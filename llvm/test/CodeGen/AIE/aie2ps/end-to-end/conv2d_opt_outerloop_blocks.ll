@@ -90,7 +90,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; REMARKS-NEXT:   - NS:              '7'
 ; REMARKS-NEXT:   - Loop:            bb.2.steady.stage1.inner.for.body55.i
 ; REMARKS-NEXT:   - Prologue:        bb.1.steady.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.3.steady.stage1.bottom.and.stage0.top
 ; REMARKS-NEXT:   - EpilogueBundles: '17'
 ; REMARKS-NEXT:   - VregMode:        Physical
@@ -107,7 +107,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; REMARKS-NEXT:   - NS:              '7'
 ; REMARKS-NEXT:   - Loop:            bb.5.lastiter.stage1.inner.for.body55.i
 ; REMARKS-NEXT:   - Prologue:        bb.4.lastiter.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.6.lastiter.stage1.bottom
 ; REMARKS-NEXT:   - EpilogueBundles: '20'
 ; REMARKS-NEXT:   - VregMode:        Physical
@@ -115,7 +115,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: conv2d:
 ; ASM:       // %bb.0: // %newFuncRoot
-; ASM-NEXT:    paddxm [sp], #64; nopb ; nopxm ; nops
+; ASM-NEXT:    paddxm [sp], #64; nopb ; nopxm
 ; ASM-NEXT:    st p6, [sp, #-64] // 4-byte Folded Spill
 ; ASM-NEXT:    mova m0, #-68; mov p6, sp
 ; ASM-NEXT:    paddb [p6], m0
@@ -140,73 +140,72 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; ASM-NEXT:    lda dj3, [p6, #0]; movx r30, #63; mov dc7, #0
 ; ASM-NEXT:    lda dn3, [p6, #-4]; movs p1, p4; movx r25, #0; mov p6, p1
 ; ASM-NEXT:    movs dc4, dc7; vldb.popx x10, [p1, lf1, r25]; mov dc0, dc7
-; ASM-NEXT:    vldb.pop.3d x1, [p1, lf1, r25, d0]
-; ASM-NEXT:    or r23, r12, r12; mov r19, r8
-; ASM-NEXT:    mova r16, #5; or r21, r10, r10; mov s0, r1
-; ASM-NEXT:    mova r18, #16; vldb.128 wl6, [p5, #0]; or r10, r3, r3; mov dc3, dc7; movs dc6, dc7
-; ASM-NEXT:    mova r12, #264; vldb.128 wl8, [p5, #16]; or r8, r7, r7; mov dc2, dc7; movs dc5, dc7
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; st p7, [sp, #-60]; add r0, r0, #-1; mov s1, r5 // 4-byte Folded Spill
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; movs p7, p0; movx crupsmode, #0; addm.nc r20, r0, #-1
-; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x2, [p7], #64; movxm p4, #.LBB0_1; movs dc1, dc7
-; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x4, [p7], #64; movx crsrsmode, #0; vshuffle x10, x10, x1, r2; movs m5, r17
+; ASM-NEXT:    vldb.pop.3d x1, [p1, lf1, r25, d0]; mov r23, r12
+; ASM-NEXT:    or r19, r8, r8; mov s0, r1
+; ASM-NEXT:    mova r16, #5; or r21, r10, r10; mov s1, r5
+; ASM-NEXT:    mova r18, #16; vldb.128 wl6, [p5, #0]; or r10, r3, r3; mov srssign0, r6; movs dc3, dc7
+; ASM-NEXT:    mova r12, #264; vldb.128 wl8, [p5, #16]; add r0, r0, #-1; mov dc6, dc7; movs dc2, dc7
+; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; st p7, [sp, #-60]; or r8, r7, r7; addm.nc r20, r0, #-1 // 4-byte Folded Spill
+; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; movs p4, p0; movxm p7, #.LBB0_1
+; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x2, [p4], #64; movx crupsmode, #0; mov dc5, dc7; movs dc1, dc7
+; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x4, [p4], #64; movx crsrsmode, #0; vshuffle x10, x10, x1, r2; movs m5, r17
 ; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25]
 ; ASM-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]
 ; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25]
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x6, r12
 ; ASM-NEXT:  .LBB0_1: // Block address taken
 ; ASM-NEXT:    // %steady.stage1.top
 ; ASM-NEXT:    // =>This Loop Header: Depth=1
 ; ASM-NEXT:    // Child Loop BB0_2 Depth 2
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x6, r12
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_2; addm.nc le, pc, #.L_LEnd1; vmul dm2, x0, x8, r12
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x10, x2, r10
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x10, x4, r10
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_2; addm.nc le, pc, #.L_LEnd1; vmul dm2, x0, x8, r12
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x10, x2, r10
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x10, x4, r10
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  .LBB0_2: // %steady.stage1.inner.for.body55.i
 ; ASM-NEXT:    // Parent Loop BB0_1 Depth=1
 ; ASM-NEXT:    // => This Inner Loop Header: Depth=2
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:  .L_LEnd1:
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  // %bb.3: // %steady.stage1.bottom.and.stage0.top
 ; ASM-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; ASM-NEXT:    vlda x2, [p7], #64; paddb.3d [p1], d1; movs dc4, dc7; nopxm ; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    vlda x4, [p7], #64; paddb [p0], m4; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda x2, [p7], #64; paddb.3d [p0], d2; mov srssign0, r6; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    movs p7, p0; vldb.popx x10, [p1, lf1, r25]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p4], #64; paddb.3d [p1], d1; movs dc4, dc7; nopxm ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x4, [p4], #64; paddb [p0], m4; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p4], #64; paddb.3d [p0], d2; nopx ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    movs p4, p0; vldb.popx x10, [p1, lf1, r25]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; vldb.pop.3d x1, [p1, lf1, r25, d0]; mov r0, dc6; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; lshl r0, r0, r16; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x2, [p7], #64; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x2, [p4], #64; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    movs dj7, r22; vldb.128 wl6, [p5, dj7]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vldb.128 wl8, [p5, dj7]; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; vmac dm5, dm1, x10, x4, r8
-; ASM-NEXT:    vldb x4, [p7], #64; vmac dm4, dm0, x10, x2, r8
-; ASM-NEXT:    jnzd r20, r20, p4
-; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25]; vshuffle x10, x10, x1, r2 // Delay Slot 5
-; ASM-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0] // Delay Slot 4
-; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25] // Delay Slot 3
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.srs.4x dm5, s1, srssign0, [p6], m5 // Delay Slot 2
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; movx srssign0, #0; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3 // Delay Slot 1
+; ASM-NEXT:    vldb x4, [p4], #64; vmac dm4, dm0, x10, x2, r8
+; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25]; jnzd r20, r20, p7
+; ASM-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]; vshuffle x10, x10, x1, r2 // Delay Slot 5
+; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25] // Delay Slot 4
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0] // Delay Slot 3
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; vst.srs.4x dm5, s1, srssign0, [p6], m5 // Delay Slot 2
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x6, r12 // Delay Slot 1
 ; ASM-NEXT:  // %bb.4: // %lastiter.stage1.top
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; add.nc lc, r4, #-6; vmul dm3, x0, x6, r12
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_5; addm.nc le, pc, #.L_LEnd0; vmul dm2, x0, x8, r12
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x10, x2, r10
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x10, x4, r10
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_5; addm.nc le, pc, #.L_LEnd0; vmul dm2, x0, x8, r12
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x10, x2, r10
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x10, x4, r10
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; movx srssign0, #0; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  .LBB0_5: // %lastiter.stage1.inner.for.body55.i
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:  .L_LEnd0:
-; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
-; ASM-NEXT:    vlda x2, [p7], #64; nopb ; movs dj0, r17; nopxm ; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    vlda x4, [p7], #64; nopb ; nops ; or r12, r23, r23; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda x2, [p7], #64; or r10, r21, r21; mov s0, r5; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x2, [p4], #64; nopb ; movs dj0, r17; nopxm ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x4, [p4], #64; nopb ; nops ; or r12, r23, r23; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p4], #64; or r10, r21, r21; mov s0, r5; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    lda p7, [sp, #-60]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    mov srssign0, r6; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
@@ -227,7 +226,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ;
 ; NO-PROLOGUE-SPLIT-LABEL: conv2d:
 ; NO-PROLOGUE-SPLIT:       // %bb.0: // %newFuncRoot
-; NO-PROLOGUE-SPLIT-NEXT:    paddxm [sp], #64; nopb ; nopxm
+; NO-PROLOGUE-SPLIT-NEXT:    paddxm [sp], #64; nopxm
 ; NO-PROLOGUE-SPLIT-NEXT:    st p6, [sp, #-64] // 4-byte Folded Spill
 ; NO-PROLOGUE-SPLIT-NEXT:    mova m0, #-68; mov p6, sp
 ; NO-PROLOGUE-SPLIT-NEXT:    paddb [p6], m0
@@ -253,75 +252,74 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; NO-PROLOGUE-SPLIT-NEXT:    lda dn3, [p6, #-4]; movs p1, p4; movx r25, #0; mov p6, p1
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.128 wl2, [p5, #0]; vldb.popx x4, [p1, lf1, r25]; movs dc4, dc7; mov dc0, dc7
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.128 wl8, [p5, #16]; vldb.pop.3d x6, [p1, lf1, r25, d0]
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; st p7, [sp, #-60] // 4-byte Folded Spill
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; movs p7, p0
-; NO-PROLOGUE-SPLIT-NEXT:    vldb x10, [p7], #64
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x1, [p7], #64; or r19, r8, r8; mov r8, r7
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; or r23, r12, r12; mov s0, r1
-; NO-PROLOGUE-SPLIT-NEXT:    add r0, r0, #-1; mov s1, r5
-; NO-PROLOGUE-SPLIT-NEXT:    mova r12, #264; movx crupsmode, #0; addm.nc r20, r0, #-1
-; NO-PROLOGUE-SPLIT-NEXT:    movs dc3, dc7; or r21, r10, r10; vshuffle x2, x4, x6, r2; vmul dm2, x0, x2, r12
-; NO-PROLOGUE-SPLIT-NEXT:    movs dc2, dc7; or r10, r3, r3; mov dc6, dc7; vmul dm3, x0, x8, r12
-; NO-PROLOGUE-SPLIT-NEXT:    mova r16, #5; nopb ; movs dc1, dc7; movx crsrsmode, #0; mov dc5, dc7; vaddmac dm1, dm1, dm2, x2, x10, r10
-; NO-PROLOGUE-SPLIT-NEXT:    mova r18, #16; nopb ; movs m5, r17; movxm p4, #.LBB0_1; vaddmac dm0, dm0, dm3, x2, x1, r10
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; movs p4, p0
+; NO-PROLOGUE-SPLIT-NEXT:    vldb x10, [p4], #64; mov r19, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x1, [p4], #64; or r8, r7, r7; mov s0, r1
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; or r21, r10, r10; mov s1, r5
+; NO-PROLOGUE-SPLIT-NEXT:    or r23, r12, r12; mov srssign0, r6
+; NO-PROLOGUE-SPLIT-NEXT:    mova r12, #264; movs dc6, dc7; movx crupsmode, #0; mov dc3, dc7
+; NO-PROLOGUE-SPLIT-NEXT:    movs dc2, dc7; add r0, r0, #-1; vshuffle x2, x4, x6, r2; vmul dm2, x0, x2, r12
+; NO-PROLOGUE-SPLIT-NEXT:    st p7, [sp, #-60]; or r10, r3, r3; addm.nc r20, r0, #-1; vmul dm3, x0, x8, r12 // 4-byte Folded Spill
+; NO-PROLOGUE-SPLIT-NEXT:    mova r16, #5; nopb ; movs dc5, dc7; movxm p7, #.LBB0_1; vaddmac dm1, dm1, dm2, x2, x10, r10
+; NO-PROLOGUE-SPLIT-NEXT:    mova r18, #16; nopb ; movs m5, r17; movx crsrsmode, #0; mov dc1, dc7; vaddmac dm0, dm0, dm3, x2, x1, r10
 ; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25]
 ; NO-PROLOGUE-SPLIT-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]
 ; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25]
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; nopv
 ; NO-PROLOGUE-SPLIT-NEXT:  .LBB0_1: // Block address taken
 ; NO-PROLOGUE-SPLIT-NEXT:    // %steady.stage1.top
 ; NO-PROLOGUE-SPLIT-NEXT:    // =>This Loop Header: Depth=1
 ; NO-PROLOGUE-SPLIT-NEXT:    // Child Loop BB0_2 Depth 2
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_2; addm.nc le, pc, #.L_LEnd1; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_2; addm.nc le, pc, #.L_LEnd1; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  .LBB0_2: // %steady.stage1.inner.for.body55.i
 ; NO-PROLOGUE-SPLIT-NEXT:    // Parent Loop BB0_1 Depth=1
 ; NO-PROLOGUE-SPLIT-NEXT:    // => This Inner Loop Header: Depth=2
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  .L_LEnd1:
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  // %bb.3: // %steady.stage1.bottom.and.stage0.top
 ; NO-PROLOGUE-SPLIT-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; paddb [p0], m4; padds.3d [p1], d1; nopxm ; vmac dm0, dm0, x10, x2, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; paddb.3d [p0], d2; movs dc4, dc7; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; nopb ; nopx ; mov r0, dc6; vmac dm0, dm0, x10, x2, r8
-; NO-PROLOGUE-SPLIT-NEXT:    movs p7, p0; vldb.popx x2, [p1, lf1, r25]; lshl r0, r0, r16; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x4, [p1, lf1, r25, d0]; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; paddb [p0], m4; padds.3d [p1], d1; nopxm ; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; paddb.3d [p0], d2; movs dc4, dc7; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; nopb ; nops ; nopx ; mov r0, dc6; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    nopa ; vldb.popx x2, [p1, lf1, r25]; movs p4, p0; lshl r0, r0, r16; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x6, [p4], #64; vldb.pop.3d x4, [p1, lf1, r25, d0]; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.128 wl8, [p5, dj7]; movs dj7, r22; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb.128 wl10, [p5, dj7]; mov srssign0, r6; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb.128 wl10, [p5, dj7]; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x1, [p7], #64; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x1, [p4], #64; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; vmac dm5, dm1, x10, x4, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vmac dm4, dm0, x10, x2, r8
-; NO-PROLOGUE-SPLIT-NEXT:    jnzd r20, r20, p4
-; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25]; vshuffle x2, x2, x4, r2; vmul dm2, x0, x8, r12 // Delay Slot 5
-; NO-PROLOGUE-SPLIT-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]; vmul dm3, x0, x10, r12 // Delay Slot 4
-; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25] // Delay Slot 3
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.srs.4x dm5, s1, srssign0, [p6], m5; vaddmac dm1, dm1, dm2, x2, x6, r10 // Delay Slot 2
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; movx srssign0, #0; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3; vaddmac dm0, dm0, dm3, x2, x1, r10 // Delay Slot 1
+; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25]; jnzd r20, r20, p7
+; NO-PROLOGUE-SPLIT-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]; vshuffle x2, x2, x4, r2; vmul dm2, x0, x8, r12 // Delay Slot 5
+; NO-PROLOGUE-SPLIT-NEXT:    vldb.popx x8, [p1, lf1, r25]; vmul dm3, x0, x10, r12 // Delay Slot 4
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0] // Delay Slot 3
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; vst.srs.4x dm5, s1, srssign0, [p6], m5; vaddmac dm1, dm1, dm2, x2, x6, r10 // Delay Slot 2
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3; add.nc lc, r4, #-6; nopm ; vaddmac dm0, dm0, dm3, x2, x1, r10 // Delay Slot 1
 ; NO-PROLOGUE-SPLIT-NEXT:  // %bb.4: // %lastiter.stage1.top
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; add.nc lc, r4, #-6
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_5; addm.nc le, pc, #.L_LEnd0; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_5; addm.nc le, pc, #.L_LEnd0; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; movx srssign0, #0; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  .LBB0_5: // %lastiter.stage1.inner.for.body55.i
 ; NO-PROLOGUE-SPLIT-NEXT:    // =>This Inner Loop Header: Depth=1
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  .L_LEnd0:
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  // %bb.6: // %lastiter.stage1.bottom
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; nopb ; movs dj0, r17; nopxm ; vmac dm0, dm0, x10, x2, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p7], #64; nopb ; nops ; or r12, r23, r23; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p7], #64; or r10, r21, r21; mov s0, r5; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; nopb ; movs dj0, r17; nopxm ; vmac dm0, dm0, x10, x2, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x4, [p4], #64; nopb ; nops ; or r12, r23, r23; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vlda x2, [p4], #64; or r10, r21, r21; mov s0, r5; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    lda p7, [sp, #-60]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8 // 4-byte Folded Reload
 ; NO-PROLOGUE-SPLIT-NEXT:    mov srssign0, r6; vmac dm0, dm0, x10, x2, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
@@ -342,7 +340,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ;
 ; NO-JNZD-LABEL: conv2d:
 ; NO-JNZD:       // %bb.0: // %newFuncRoot
-; NO-JNZD-NEXT:    paddxm [sp], #64; nopb ; nopx
+; NO-JNZD-NEXT:    paddxm [sp], #64; nopx
 ; NO-JNZD-NEXT:    st p6, [sp, #-64] // 4-byte Folded Spill
 ; NO-JNZD-NEXT:    mova m0, #-68; mov p6, sp
 ; NO-JNZD-NEXT:    paddb [p6], m0
@@ -368,10 +366,10 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; NO-JNZD-NEXT:    lda dn3, [p6, #-4]; movs p1, p4; movx r25, #0; mov p6, p1
 ; NO-JNZD-NEXT:    movs dc4, dc7; vldb.popx x6, [p1, lf1, r25]; mov dc0, dc7
 ; NO-JNZD-NEXT:    vldb.pop.3d x1, [p1, lf1, r25, d0]
-; NO-JNZD-NEXT:    mov r19, r8
-; NO-JNZD-NEXT:    or r21, r10, r10; mov r23, r12
-; NO-JNZD-NEXT:    mova r20, #1; vldb.128 wl8, [p5, #0]; movx r18, #5; mov s0, r1
-; NO-JNZD-NEXT:    mova r12, #264; vldb.128 wl10, [p5, #16]; movx r22, #16; mov s1, r5
+; NO-JNZD-NEXT:    or r19, r8, r8; mov r21, r10
+; NO-JNZD-NEXT:    or r23, r12, r12; mov s0, r1
+; NO-JNZD-NEXT:    mova r20, #1; vldb.128 wl8, [p5, #0]; movx r18, #5; mov s1, r5
+; NO-JNZD-NEXT:    mova r12, #264; vldb.128 wl10, [p5, #16]; movx r22, #16; mov srssign0, r6
 ; NO-JNZD-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; movs dc6, dc7; or r10, r3, r3; mov dc3, dc7
 ; NO-JNZD-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; movs p4, p0; or r8, r7, r7; mov dc2, dc7
 ; NO-JNZD-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x2, [p4], #64; movx crupsmode, #0; mov dc5, dc7; movs dc1, dc7
@@ -381,10 +379,10 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; NO-JNZD-NEXT:    vldb.popx x8, [p1, lf1, r25]
 ; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]
+; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x8, r12
 ; NO-JNZD-NEXT:  .LBB0_1: // %steady.stage1.top
 ; NO-JNZD-NEXT:    // =>This Loop Header: Depth=1
 ; NO-JNZD-NEXT:    // Child Loop BB0_2 Depth 2
-; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x8, r12
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_2; addm.nc le, pc, #.L_LEnd1; vmul dm2, x0, x10, r12
 ; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x6, x2, r10
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x6, x4, r10
@@ -401,29 +399,28 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %ofm, ptr %psum_0_tdm, 
 ; NO-JNZD-NEXT:    // in Loop: Header=BB0_1 Depth=1
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; paddb [p0], m4; padds.3d [p1], d1; add r0, r0, #-1; mov dc4, dc7; vmac dm0, dm0, x10, x2, r8
 ; NO-JNZD-NEXT:    vlda x4, [p4], #64; paddb.3d [p0], d2; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x6, [p1, lf1, r25]; nops ; nopx ; mov r16, dc6; vmac dm0, dm0, x10, x2, r8
-; NO-JNZD-NEXT:    nopa ; vldb.pop.3d x1, [p1, lf1, r25, d0]; movs p4, p0; lshl r16, r16, r18; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-JNZD-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; nopb ; movs dj7, r16; or r24, r16, r22; mov srssign0, r6; vmac dm0, dm0, x10, x2, r8
+; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x6, [p1, lf1, r25]; mov r16, dc6; vmac dm0, dm0, x10, x2, r8
+; NO-JNZD-NEXT:    movs p4, p0; vldb.pop.3d x1, [p1, lf1, r25, d0]; lshl r16, r16, r18; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-JNZD-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; or r24, r16, r22; mov dj7, r16; vmac dm0, dm0, x10, x2, r8
 ; NO-JNZD-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb.128 wl8, [p5, dj7]; movs dj7, r24; eq r16, r0, r20; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; NO-JNZD-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x2, [p4], #64; nopxm ; vmac dm0, dm0, x10, x2, r8
+; NO-JNZD-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x2, [p4], #64; vmac dm0, dm0, x10, x2, r8
 ; NO-JNZD-NEXT:    vldb.128 wl10, [p5, dj7]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-JNZD-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; vmac dm0, dm0, x10, x2, r8
 ; NO-JNZD-NEXT:    vldb x4, [p4], #64; vmac dm5, dm1, x10, x4, r8
 ; NO-JNZD-NEXT:    vmac dm4, dm0, x10, x2, r8
-; NO-JNZD-NEXT:    jz r16, #.LBB0_1
-; NO-JNZD-NEXT:    vldb.popx x8, [p1, lf1, r25]; vshuffle x6, x6, x1, r2 // Delay Slot 5
-; NO-JNZD-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0] // Delay Slot 4
-; NO-JNZD-NEXT:    vldb.popx x8, [p1, lf1, r25] // Delay Slot 3
-; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.srs.4x dm5, s1, srssign0, [p6], m5 // Delay Slot 2
-; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; movx srssign0, #0; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3 // Delay Slot 1
+; NO-JNZD-NEXT:    vldb.popx x8, [p1, lf1, r25]; jz r16, #.LBB0_1
+; NO-JNZD-NEXT:    vldb.pop.3d x6, [p1, lf1, r25, d0]; vshuffle x6, x6, x1, r2 // Delay Slot 5
+; NO-JNZD-NEXT:    vldb.popx x8, [p1, lf1, r25] // Delay Slot 4
+; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0] // Delay Slot 3
+; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; vst.srs.4x dm5, s1, srssign0, [p6], m5 // Delay Slot 2
+; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; vst.2d.srs.4x dm4, s1, srssign0, [p6], d3; add.nc lc, r4, #-6; nopm ; vmul dm3, x0, x8, r12 // Delay Slot 1
 ; NO-JNZD-NEXT:  // %bb.4: // %lastiter.stage1.top
-; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; add.nc lc, r4, #-6; vmul dm3, x0, x8, r12
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; add.nc ls, pc, #.LBB0_5; addm.nc le, pc, #.L_LEnd0; vmul dm2, x0, x10, r12
 ; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm3, x6, x2, r10
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x6, x4, r10
 ; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; nopv
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; nopv
-; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; NO-JNZD-NEXT:    vlda x4, [p4], #64; vldb.pop.3d x6, [p1, lf1, r25, d0]; nops ; movx srssign0, #0; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; NO-JNZD-NEXT:  .LBB0_5: // %lastiter.stage1.inner.for.body55.i
 ; NO-JNZD-NEXT:    // =>This Inner Loop Header: Depth=1
 ; NO-JNZD-NEXT:    vlda x2, [p4], #64; vldb.popx x8, [p1, lf1, r25]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
