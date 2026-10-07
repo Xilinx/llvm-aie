@@ -25,12 +25,11 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   $r0 = LDA_dms_lda_scalar_ld_idx_imm $p1, 0 :: (volatile load (s32))
@@ -39,13 +38,14 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $r1 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r1, %bb.1
@@ -93,14 +93,14 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   $r1 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r1, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
@@ -135,20 +135,20 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   $r1 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r1, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
@@ -189,12 +189,11 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $r0 = LDA_dms_lda_scalar_ld_idx_imm $p1, 0 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJZ $r0, %bb.3
@@ -202,8 +201,9 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
@@ -248,12 +248,11 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $r0 = LDA_dms_lda_scalar_ld_idx_imm $p1, 0 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJZ $r0, %bb.3
@@ -261,8 +260,9 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
@@ -301,18 +301,17 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 $x0, $p0, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   $r0 = LDA_dms_lda_scalar_ld_idx_imm $p1, 0 :: (volatile load (s32))
@@ -321,13 +320,14 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.4(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.4:
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $r1 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r1, %bb.2
@@ -335,7 +335,7 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.5:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
-  ; CHECK-NEXT:   liveins: $p0, $p1, $x0, $crsat
+  ; CHECK-NEXT:   liveins: $p0, $p1, $x0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $r2 = LDA_dms_lda_scalar_ld_idx_imm $p1, 8 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r2, %bb.1
@@ -494,14 +494,14 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p6, $p7
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT:   liveins: $p6, $p7, $crsat
+  ; CHECK-NEXT:   liveins: $p6, $p7
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   INLINEASM &nop, 1 /* sideeffect attdialect */
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   $r9 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r9, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
@@ -763,13 +763,13 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT:   liveins: $p6, $p7
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT:   liveins: $p6, $p7, $crsat
+  ; CHECK-NEXT:   liveins: $p6, $p7
   ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   INLINEASM &nop, 1 /* sideeffect attdialect */
   ; CHECK-NEXT:   $r9 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4 :: (volatile load (s32))
   ; CHECK-NEXT:   PseudoJNZ $r9, %bb.1

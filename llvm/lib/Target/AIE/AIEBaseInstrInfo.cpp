@@ -33,6 +33,7 @@
 #include "llvm/CodeGen/LivePhysRegs.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
+#include "llvm/CodeGen/MachineLoopInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/RegisterScavenging.h"
 #include "llvm/IR/Argument.h"
@@ -119,6 +120,10 @@ static cl::opt<bool>
     NoCheapInstHoisting("aie-no-cheap-inst-hoising",
                         cl::desc("Disable hoisting of cheap instructions"),
                         cl::init(false), cl::Hidden);
+static cl::opt<bool> CheckReservedRegDefs(
+    "aie-licm-check-reserved-reg-defs", cl::init(true), cl::Hidden,
+    cl::desc("Only let MachineLICM hoist a def of a reserved register that "
+             "executes before every exit and reader of the loop"));
 static cl::opt<bool> AccurateMemEdges(
     "aie-accurate-mem-edges",
     cl::desc("Model memory ordering edges with an exact latency"),
@@ -1820,6 +1825,73 @@ bool AIEBaseInstrInfo::allowDisconnectedLiveComponents(
 
 bool AIEBaseInstrInfo::canHoistCheapInst(const MachineInstr &MI) const {
   return !NoCheapInstHoisting;
+}
+
+/// Liveness does not track reserved registers, so post-RA MachineLICM does not
+/// see that \p L reads the one \p Def before \p MI writes it, or that it is
+/// live out when \p MI does not always execute. \p MI is only hoistable if it
+/// executes before every exit of \p L and every instruction of \p L that may
+/// read \p Def, calls included, in a loop without inline assembly, which may
+/// also write it.
+static bool isHoistableReservedRegDef(const MachineInstr &MI, Register Def,
+                                      const MachineLoop &L) {
+  const TargetRegisterInfo &TRI = *MI.getMF()->getSubtarget().getRegisterInfo();
+  // The blocks of L that a path from its header reaches without passing the
+  // block of MI, which that block does not dominate.
+  const MachineBasicBlock *DefMBB = MI.getParent();
+  SmallPtrSet<const MachineBasicBlock *, 16> NotDominated;
+  if (DefMBB != L.getHeader()) {
+    SmallVector<const MachineBasicBlock *, 16> Worklist = {L.getHeader()};
+    NotDominated.insert(L.getHeader());
+    while (!Worklist.empty())
+      for (const MachineBasicBlock *Succ :
+           Worklist.pop_back_val()->successors())
+        if (Succ != DefMBB && L.contains(Succ) &&
+            NotDominated.insert(Succ).second)
+          Worklist.push_back(Succ);
+  }
+  SmallVector<MachineBasicBlock *, 4> ExitingBlocks;
+  L.getExitingBlocks(ExitingBlocks);
+  if (any_of(ExitingBlocks, [&](const MachineBasicBlock *MBB) {
+        return NotDominated.contains(MBB);
+      }))
+    return false;
+  for (const MachineBasicBlock *MBB : L.blocks()) {
+    bool SeenDef = false;
+    for (const MachineInstr &UseMI : *MBB) {
+      if (&UseMI == &MI) {
+        SeenDef = true;
+        continue;
+      }
+      if (UseMI.isDebugInstr())
+        continue;
+      if (UseMI.isInlineAsm())
+        return false;
+      if (!UseMI.isCall() && !UseMI.readsRegister(Def, &TRI))
+        continue;
+      if (MBB == DefMBB ? !SeenDef : NotDominated.contains(MBB))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool AIEBaseInstrInfo::shouldHoist(const MachineInstr &MI,
+                                   const MachineLoop *FromLoop) const {
+  // Before register allocation, MachineLICM does not hoist a def of a physical
+  // register that is not dead.
+  const MachineFunction &MF = *MI.getMF();
+  if (!CheckReservedRegDefs ||
+      !MF.getProperties().hasProperty(
+          MachineFunctionProperties::Property::NoVRegs))
+    return true;
+  const MachineRegisterInfo &MRI = MF.getRegInfo();
+  return all_of(MI.all_defs(), [&](const MachineOperand &MO) {
+    Register Def = MO.getReg();
+    return !Def.isPhysical() || !MRI.isReserved(Def) ||
+           MRI.isConstantPhysReg(Def) ||
+           isHoistableReservedRegDef(MI, Def, *FromLoop);
+  });
 }
 
 // Return true if TRC is a superclass of RC or contains the given reg.
