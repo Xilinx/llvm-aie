@@ -49,6 +49,12 @@ STATISTIC(NumHoistedWrites, "Number of writes of reserved registers hoisted "
 STATISTIC(NumErasedWrites, "Number of writes of reserved registers erased "
                            "with an identical hoisted one");
 
+static cl::opt<bool>
+    MultiBlockLoops("aie-reserved-regs-licm-multi-block", cl::Hidden,
+                    cl::init(true),
+                    cl::desc("Move the writes of reserved registers out of "
+                             "loops of several blocks"));
+
 namespace {
 
 class ReservedRegsLICM : public MachineFunctionPass {
@@ -215,7 +221,7 @@ ReservedRegsLICM::getLiveIns(MCRegister Reg) {
 }
 
 void ReservedRegsLICM::runOnLoop(MachineLoop &L) {
-  if (L.getNumBlocks() != 1)
+  if (L.getNumBlocks() != 1 && !MultiBlockLoops)
     return;
   if (!L.getLoopPreheader()) {
     LLVM_DEBUG(dbgs() << "  Loop has no preheader.\n");
