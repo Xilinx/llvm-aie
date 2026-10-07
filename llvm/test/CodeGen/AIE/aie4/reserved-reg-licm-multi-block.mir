@@ -7,53 +7,91 @@
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 
 # RUN: llc -mtriple aie4 -run-pass=reserved-reg-licm -verify-machineinstrs %s \
-# RUN:   -o - | FileCheck %s
+# RUN:   -o - | FileCheck %s --check-prefixes=CHECK,MULTI
+# RUN: llc -mtriple aie4 -run-pass=reserved-reg-licm -verify-machineinstrs %s \
+# RUN:   -aie-reserved-regs-licm-multi-block=false -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,SINGLE
 
 # ReservedRegsLICM and loops of several blocks. The packs read the saturation
 # mode ($crsat). If every write of it in a loop writes the same invariant value,
 # no reader observes it before such a write in an iteration, and it is written
 # on every path to the exits where it is live, the writes can be replaced by a
-# single one in the preheader.
+# single one in the preheader. -aie-reserved-regs-licm-multi-block=false
+# keeps them in the loop.
 
 # Both blocks of the loop that write the saturation mode write 1.
 ---
 name:            same_value
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: same_value
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: same_value
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: same_value
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -352,41 +390,76 @@ body:             |
 name:            invariant_copy
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: invariant_copy
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   %w:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY %w
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY %w
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: invariant_copy
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   %w:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = COPY %w
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: invariant_copy
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   %w:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = COPY %w
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = COPY %w
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -498,42 +571,77 @@ body:             |
 name:            already_written_before
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: already_written_before
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: already_written_before
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: already_written_before
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -629,34 +737,63 @@ body:             |
 name:            exit_before_write_dead
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: exit_before_write_dead
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: exit_before_write_dead
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: exit_before_write_dead
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -689,34 +826,63 @@ body:             |
 name:            two_exits_written
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: two_exits_written
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.1(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: two_exits_written
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.2(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.1(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: two_exits_written
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.2(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.1(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -809,53 +975,99 @@ body:             |
 name:            nested_loops
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: nested_loops
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.4
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.4(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.2
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.5
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.5:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.6
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.6:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: nested_loops
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.4
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.4(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.2
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.5
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.5:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.6
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.6:
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: nested_loops
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.4
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.4(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.2
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.5
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.5:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.6
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.6:
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -971,40 +1183,75 @@ body:             |
 name:            sink_then_hoist
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: sink_then_hoist
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: sink_then_hoist
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: sink_then_hoist
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -1043,40 +1290,75 @@ body:             |
 name:            sink_from_outer_loop
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: sink_from_outer_loop
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: sink_from_outer_loop
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.2
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: sink_from_outer_loop
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.2
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -1410,46 +1692,91 @@ body:             |
 name:            sink_split_exit_edge
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: sink_split_exit_edge
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.5(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.5
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.4
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.4(0x40000000), %bb.5(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.4
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.5
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.5:
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: sink_split_exit_edge
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.5(0x40000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.5
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.4
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.4(0x40000000), %bb.6(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.6:
+  ; MULTI-NEXT:   successors: %bb.5(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.5
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   successors: %bb.2(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.5:
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: sink_split_exit_edge
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.5(0x40000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.5
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.4
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.4(0x40000000), %bb.5(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.4
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.5
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   successors: %bb.2(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.5:
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1, %bb.5
     liveins: $x0, $p0, $r0, $r1
@@ -1492,41 +1819,76 @@ body:             |
 name:            sink_to_same_write
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: sink_to_same_write
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   %d:er = COPY $r1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   PseudoJNZ %d, %bb.3
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: sink_to_same_write
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c:er = COPY $r0
+  ; MULTI-NEXT:   %d:er = COPY $r1
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %d, %bb.3
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.1(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: sink_to_same_write
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c:er = COPY $r0
+  ; SINGLE-NEXT:   %d:er = COPY $r1
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   PseudoJNZ %d, %bb.3
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.1(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0, $r1
@@ -1567,58 +1929,115 @@ body:             |
 name:            live_in_split_exit_edge
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: live_in_split_exit_edge
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.7(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1, $r2, $r3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c0:er = COPY $r0
-  ; CHECK-NEXT:   %c1:er = COPY $r1
-  ; CHECK-NEXT:   %c2:er = COPY $r2
-  ; CHECK-NEXT:   %c3:er = COPY $r3
-  ; CHECK-NEXT:   PseudoJNZ %c0, %bb.7
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.7(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   PseudoJNZ %c1, %bb.7
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.4(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   successors: %bb.5(0x40000000), %bb.6(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c2, %bb.6
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.5
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.5:
-  ; CHECK-NEXT:   successors: %bb.6(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crpacksize = MOVX_mvx_cr_imm 8
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.6
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.6:
-  ; CHECK-NEXT:   successors: %bb.4(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   PseudoJNZ %c3, %bb.4
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.7:
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; MULTI-LABEL: name: live_in_split_exit_edge
+  ; MULTI: bb.0:
+  ; MULTI-NEXT:   successors: %bb.1(0x40000000), %bb.7(0x40000000)
+  ; MULTI-NEXT:   liveins: $x0, $p0, $r0, $r1, $r2, $r3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   %v:mxs = COPY $x0
+  ; MULTI-NEXT:   %p:ep = COPY $p0
+  ; MULTI-NEXT:   %c0:er = COPY $r0
+  ; MULTI-NEXT:   %c1:er = COPY $r1
+  ; MULTI-NEXT:   %c2:er = COPY $r2
+  ; MULTI-NEXT:   %c3:er = COPY $r3
+  ; MULTI-NEXT:   PseudoJNZ %c0, %bb.7
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.1
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.1:
+  ; MULTI-NEXT:   successors: %bb.2(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.2:
+  ; MULTI-NEXT:   successors: %bb.8(0x40000000), %bb.3(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJZ %c1, %bb.3
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.8:
+  ; MULTI-NEXT:   successors: %bb.7(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.7
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.3:
+  ; MULTI-NEXT:   successors: %bb.4(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.4
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.4:
+  ; MULTI-NEXT:   successors: %bb.5(0x40000000), %bb.6(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c2, %bb.6
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.5
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.5:
+  ; MULTI-NEXT:   successors: %bb.6(0x80000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   $crpacksize = MOVX_mvx_cr_imm 8
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.6
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.6:
+  ; MULTI-NEXT:   successors: %bb.4(0x40000000), %bb.2(0x40000000)
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT:   PseudoJNZ %c3, %bb.4
+  ; MULTI-NEXT:   PseudoJ_jump_imm %bb.2
+  ; MULTI-NEXT: {{  $}}
+  ; MULTI-NEXT: bb.7:
+  ; MULTI-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; MULTI-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SINGLE-LABEL: name: live_in_split_exit_edge
+  ; SINGLE: bb.0:
+  ; SINGLE-NEXT:   successors: %bb.1(0x40000000), %bb.7(0x40000000)
+  ; SINGLE-NEXT:   liveins: $x0, $p0, $r0, $r1, $r2, $r3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   %v:mxs = COPY $x0
+  ; SINGLE-NEXT:   %p:ep = COPY $p0
+  ; SINGLE-NEXT:   %c0:er = COPY $r0
+  ; SINGLE-NEXT:   %c1:er = COPY $r1
+  ; SINGLE-NEXT:   %c2:er = COPY $r2
+  ; SINGLE-NEXT:   %c3:er = COPY $r3
+  ; SINGLE-NEXT:   PseudoJNZ %c0, %bb.7
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.1:
+  ; SINGLE-NEXT:   successors: %bb.2(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.2:
+  ; SINGLE-NEXT:   successors: %bb.7(0x40000000), %bb.3(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; SINGLE-NEXT:   PseudoJNZ %c1, %bb.7
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.3
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.3:
+  ; SINGLE-NEXT:   successors: %bb.4(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.4
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.4:
+  ; SINGLE-NEXT:   successors: %bb.5(0x40000000), %bb.6(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c2, %bb.6
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.5
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.5:
+  ; SINGLE-NEXT:   successors: %bb.6(0x80000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   $crpacksize = MOVX_mvx_cr_imm 8
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.6
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.6:
+  ; SINGLE-NEXT:   successors: %bb.4(0x40000000), %bb.2(0x40000000)
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT:   PseudoJNZ %c3, %bb.4
+  ; SINGLE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SINGLE-NEXT: {{  $}}
+  ; SINGLE-NEXT: bb.7:
+  ; SINGLE-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; SINGLE-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1, %bb.7
     liveins: $x0, $p0, $r0, $r1, $r2, $r3
