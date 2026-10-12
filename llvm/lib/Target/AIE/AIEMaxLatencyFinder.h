@@ -37,7 +37,8 @@ int maxLatency(const MachineInstr *MI, const AIEBaseInstrInfo &InstrInfo,
 int computeMinEntryLatency(const SUnit &EdgeSU, const InterBlockEdges &Edges);
 
 class MaxLatencyFinder {
-  AIEPostRASchedStrategy *const Scheduler;
+  // Null for abstract regions (no CurBB).
+  AIE::InterBlockScheduling *const InterBlock;
   const AIEBaseInstrInfo *const TII;
   const InstrItineraryData *const Itineraries;
   const MCRegisterInfo *const TRI;
@@ -56,7 +57,7 @@ class MaxLatencyFinder {
   int computeEffectiveLatency(MachineInstr &MI);
 
 public:
-  explicit MaxLatencyFinder(ScheduleDAGInstrs *DAG);
+  MaxLatencyFinder(ScheduleDAGInstrs *DAG, AIE::InterBlockScheduling *IB);
 
   // Find the maximum latency of MI taking successors into account.
   unsigned operator()(MachineInstr &MI);

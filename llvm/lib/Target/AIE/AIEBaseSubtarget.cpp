@@ -244,10 +244,10 @@ public:
 #define DEBUG_TYPE "machine-scheduler"
 
 class BiasDepth : public ScheduleDAGMutation {
+  AIE::InterBlockScheduling &InterBlock;
+
   void apply(ScheduleDAGInstrs *DAG) override {
-    auto *Sched = static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl();
-    const AIE::BlockState &BS =
-        Sched->getInterBlock().getBlockState(DAG->getBB());
+    const AIE::BlockState &BS = InterBlock.getBlockState(DAG->getBB());
 
     // It's important to iterate in topological order over SUnits, because
     // all its successors will be marked as having a "dirty" depth.
@@ -259,6 +259,9 @@ class BiasDepth : public ScheduleDAGMutation {
       }
     }
   };
+
+public:
+  explicit BiasDepth(AIE::InterBlockScheduling &IB) : InterBlock(IB) {}
 };
 
 /// Prevents the pre-scheduler from moving COPY instructions of function
@@ -345,6 +348,9 @@ class FuncArgCopyEdges : public ScheduleDAGMutation {
 };
 
 class RegionEndEdges : public ScheduleDAGMutation {
+  // Null for inter-block DDGs, which have no block and so no block state.
+  AIE::InterBlockScheduling *InterBlock;
+
   void removeExitSUPreds(ScheduleDAGInstrs *DAG) {
     SUnit &ExitSU = DAG->ExitSU;
     SmallVector<SDep, 8> ToRemove;
@@ -358,7 +364,7 @@ class RegionEndEdges : public ScheduleDAGMutation {
       ExitSU.removePred(Pred);
   }
   void apply(ScheduleDAGInstrs *DAG) override {
-    AIE::MaxLatencyFinder MaxLatency(DAG);
+    AIE::MaxLatencyFinder MaxLatency(DAG, InterBlock);
     MachineBasicBlock *PrologueMBB = DAG->getBB();
     unsigned int ZOLBundlesCount = 0;
 
@@ -462,7 +468,7 @@ class RegionEndEdges : public ScheduleDAGMutation {
   };
 
 public:
-  RegionEndEdges() {}
+  explicit RegionEndEdges(AIE::InterBlockScheduling *IB) : InterBlock(IB) {}
 };
 
 /// EntrySU latencies for free SUnits from TopFixed post-depths and pipelined
@@ -471,13 +477,15 @@ public:
 /// Only successors of a post-pipelined loop: one-stage SWP has no TopInsert,
 /// so PreDepths alone still drive EntrySU. Skip loop-aware / non-SWP preds.
 class RegionStartEdges : public ScheduleDAGMutation {
+  AIE::InterBlockScheduling &InterBlock;
+
   void apply(ScheduleDAGInstrs *DAG) override {
     MachineBasicBlock *BB = DAG->getBB();
     if (!BB)
       return;
 
     auto *Scheduler = static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl();
-    AIE::InterBlockScheduling &IB = Scheduler->getInterBlock();
+    AIE::InterBlockScheduling &IB = InterBlock;
 
     // Dedicated successors of a pipelined loop have one predecessor. Loop
     // bundles (and epilogue clones, when present) live on that edge.
@@ -564,7 +572,7 @@ class RegionStartEdges : public ScheduleDAGMutation {
   }
 
 public:
-  RegionStartEdges() {}
+  explicit RegionStartEdges(AIE::InterBlockScheduling &IB) : InterBlock(IB) {}
 };
 
 /// This Mutator is responsible for emitting "fixed" SUnits at the top or bottom
@@ -577,7 +585,8 @@ public:
 /// position only. Free vs TopFixed EntrySU spacing is RegionStartEdges.
 /// ExitSU latency for free instructions and TopFixed is RegionEndEdges.
 class EmitFixedSUnits : public ScheduleDAGMutation {
-private:
+  AIE::InterBlockScheduling &InterBlock;
+
   void createFixedSUDAGNodes(ScheduleDAGInstrs *DAG,
                              AIEPostRASchedStrategy *Scheduler,
                              const Region &CurRegion) {
@@ -608,14 +617,13 @@ private:
   }
 
 public:
-  EmitFixedSUnits() {}
+  explicit EmitFixedSUnits(AIE::InterBlockScheduling &IB) : InterBlock(IB) {}
 
   void apply(ScheduleDAGInstrs *DAG) override {
     AIEPostRASchedStrategy *Scheduler =
         static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl();
-    const Region &CurRegion = Scheduler->getInterBlock()
-                                  .getBlockState(DAG->getBB())
-                                  .getCurrentRegion();
+    const Region &CurRegion =
+        InterBlock.getBlockState(DAG->getBB()).getCurrentRegion();
     createFixedSUDAGNodes(DAG, Scheduler, CurRegion);
   }
 };
@@ -850,7 +858,8 @@ public:
     LivePhysRegs LiveRegs;
     LiveRegs.init(*TRI);
     bool AddReservedRegs = true;
-    if (InterBlock) {
+    // The inter-block DDG has no single MBB, hence no live-outs to consult.
+    if (InterBlock && DAG->getBB()) {
       MachineBasicBlock *MBB = DAG->getBB();
       const BlockState &BS = InterBlock->getBlockState(MBB);
       if (&BS.getCurrentRegion() == &BS.getBottom()) {
@@ -894,23 +903,12 @@ public:
   };
 };
 
-// Adds WAW edges for scheduling in the context of the Scheduler.
-// This class extends WAWEdges to apply WAW edges using a Scheduler if available
-// It overrides the apply method to retrieve the Scheduler from the DAG if a
-// BasicBlock is present, otherwise, it uses nullptr.
+// Adds WAW edges in the context of the inter-block state, which supplies the
+// live-outs of the region being scheduled.
 class MachineSchedWAWEdges : public WAWEdges {
-  // Without inter-block state from the owner of the DAG, a DAG with a block is
-  // the post-RA scheduler's own DAG.
-  void apply(ScheduleDAGInstrs *DAG) override {
-    if (!getInterBlock() && DAG->getBB())
-      setInterBlock(&static_cast<AIEScheduleDAGMI *>(DAG)
-                         ->getSchedImpl()
-                         ->getInterBlock());
-    WAWEdges::apply(DAG);
-  }
-
 public:
-  explicit MachineSchedWAWEdges(const AIE::InterBlockScheduling *IB = nullptr) {
+  // \p IB is null for inter-block DDGs, which have no region live-outs.
+  explicit MachineSchedWAWEdges(const AIE::InterBlockScheduling *IB) {
     setInterBlock(IB);
   }
 };
@@ -1032,22 +1030,12 @@ class ZOLOrderingEdges : public ScheduleDAGMutation {
 /// its per-MI values by the body MIs, so we look up the base MI in the
 /// first copy and pass the iteration to areAccessesDisjoint.
 class RelaxedAccumulatorAntiDeps : public ScheduleDAGMutation {
-  // Inter-block state from the owner of the DAG. Without it, a DAG with a block
-  // is the post-RA scheduler's own DAG.
-  const AIE::InterBlockScheduling *InterBlock = nullptr;
+  const AIE::InterBlockScheduling &InterBlock;
 
   void apply(ScheduleDAGInstrs *DAG) override {
     if (!DAG->getBB())
       return;
-    const AIE::InterBlockScheduling *IB = InterBlock;
-    if (!IB) {
-      auto *Sched = static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl();
-      if (!Sched)
-        return;
-      IB = &Sched->getInterBlock();
-    }
-
-    const auto &IBS = *IB;
+    const auto &IBS = InterBlock;
     const auto &IdxAnalysis = IBS.getIndexRegAnalysis();
     const auto &ST = DAG->MF.getSubtarget<AIEBaseSubtarget>();
     const auto *const TRI = ST.getRegisterInfo();
@@ -1130,8 +1118,7 @@ class RelaxedAccumulatorAntiDeps : public ScheduleDAGMutation {
   }
 
 public:
-  explicit RelaxedAccumulatorAntiDeps(
-      const AIE::InterBlockScheduling *IB = nullptr)
+  explicit RelaxedAccumulatorAntiDeps(const AIE::InterBlockScheduling &IB)
       : InterBlock(IB) {}
 };
 } // namespace
@@ -1147,26 +1134,36 @@ AIEBaseSubtarget::getPostPipelinerDAGMutationsImpl(
   Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>(&IB));
   Mutations.emplace_back(std::make_unique<ZOLOrderingEdges>());
   if (EnableRelaxedAccMatrixDeps)
-    Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>(&IB));
+    Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>(IB));
   return Mutations;
 }
 
 std::vector<std::unique_ptr<ScheduleDAGMutation>>
-AIEBaseSubtarget::getPostRAMutationsImpl(const Triple &TT, AAResults *AA) {
+AIEBaseSubtarget::getListSchedMutationsImpl(const Triple &TT) {
+  // The post-RA list scheduler is only used by AIE1, which has no inter-block
+  // scheduling state.
+  std::vector<std::unique_ptr<ScheduleDAGMutation>> Mutations;
+  Mutations.emplace_back(std::make_unique<LockDelays>());
+  return Mutations;
+}
+
+std::vector<std::unique_ptr<ScheduleDAGMutation>>
+AIEBaseSubtarget::getPostRAMutationsImpl(const Triple &TT, AAResults *AA,
+                                         AIE::InterBlockScheduling &IB) {
   std::vector<std::unique_ptr<ScheduleDAGMutation>> Mutations;
   Mutations.emplace_back(std::make_unique<LockDelays>(AA));
   if (!TT.isAIE1()) {
     if (EnableWAWStickyRegisters)
       Mutations.emplace_back(std::make_unique<WAWStickyRegistersEdges>());
     Mutations.emplace_back(std::make_unique<MemoryEdges>(true));
-    Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>());
-    Mutations.emplace_back(std::make_unique<BiasDepth>());
+    Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>(&IB));
+    Mutations.emplace_back(std::make_unique<BiasDepth>(IB));
     Mutations.emplace_back(std::make_unique<ZOLOrderingEdges>());
     if (EnableRelaxedAccMatrixDeps)
-      Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>());
-    Mutations.emplace_back(std::make_unique<EmitFixedSUnits>());
-    Mutations.emplace_back(std::make_unique<RegionStartEdges>());
-    Mutations.emplace_back(std::make_unique<RegionEndEdges>());
+      Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>(IB));
+    Mutations.emplace_back(std::make_unique<EmitFixedSUnits>(IB));
+    Mutations.emplace_back(std::make_unique<RegionStartEdges>(IB));
+    Mutations.emplace_back(std::make_unique<RegionEndEdges>(&IB));
   }
   return Mutations;
 }
@@ -1178,9 +1175,9 @@ AIEBaseSubtarget::getDDGMutationsImpl(const Triple &TT, bool ExactLatencies,
   std::vector<std::unique_ptr<ScheduleDAGMutation>> Mutations;
   Mutations.emplace_back(std::make_unique<LockDelays>(AA));
   if (!TT.isAIE1()) {
-    Mutations.emplace_back(std::make_unique<RegionEndEdges>());
+    Mutations.emplace_back(std::make_unique<RegionEndEdges>(nullptr));
     Mutations.emplace_back(std::make_unique<MemoryEdges>(ExactLatencies));
-    Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>());
+    Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>(nullptr));
   }
   return Mutations;
 }
