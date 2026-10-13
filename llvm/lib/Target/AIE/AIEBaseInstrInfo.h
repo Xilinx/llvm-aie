@@ -1002,6 +1002,8 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
 
   bool canHoistCheapInst(const MachineInstr &MI) const override;
 
+  bool useStrictPostDominatorSinking() const override { return true; }
+
   static bool regClassMatches(const TargetRegisterClass &TRC,
                               const TargetRegisterClass *RC, unsigned Reg);
 

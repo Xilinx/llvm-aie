@@ -452,6 +452,11 @@ public:
   virtual bool shouldSink(const MachineInstr &MI) const { return true; }
   virtual bool shouldPostRASink(const MachineInstr &MI) const { return true; }
 
+  /// Return true if MachineSink should only sink into a post-dominating block
+  /// when that block has a PHI use of the value, or when the value can be sunk
+  /// further later without entering a deeper cycle.
+  virtual bool useStrictPostDominatorSinking() const { return false; }
+
   /// Return false if the instruction should not be hoisted by MachineLICM.
   ///
   /// MachineLICM determines on its own whether the instruction is safe to
