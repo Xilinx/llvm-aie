@@ -205,6 +205,8 @@ AIE4LegalizerInfo::AIE4LegalizerInfo(const AIE4Subtarget &ST) : AIEHelper(ST) {
       .legalFor(AIE4AccumulatorTypes)
       .legalFor({AccV2S1024})
       .legalFor({M32V64Acc32})
+      .clampMaxNumElements(0, S8, 128)
+      .clampMaxNumElements(0, S16, 64)
       .widenScalarToNextPow2(0)
       .clampScalar(0, S32, S32);
 
@@ -616,6 +618,10 @@ AIE4LegalizerInfo::AIE4LegalizerInfo(const AIE4Subtarget &ST) : AIEHelper(ST) {
       .customIf([=](const LegalityQuery &Query) {
         return AIEHelper.isUnaligned20BitStore(Query);
       })
+      // Split 2048-bit vectors of 8- and 16-bit elements into legal 1024-bit
+      // halves.
+      .clampMaxNumElements(0, S8, 128)
+      .clampMaxNumElements(0, S16, 64)
       .widenScalarToNextPow2(0)
       .lowerIfMemSizeNotPow2()
       .bitcastIf(
