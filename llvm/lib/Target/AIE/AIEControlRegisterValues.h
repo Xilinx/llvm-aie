@@ -56,6 +56,13 @@ bool canAdvanceCtrlRegReader(const MachineInstr &Reader,
 /// get_status_reg intrinsic.
 bool isCtrlRegAccess(const MachineInstr &MI);
 
+/// \return the first instruction between \p Reader and \p Dest in their block
+/// that may read a status flag that \p FusedDesc sets and \p DestDesc does not,
+/// or write it other than by accumulating into it, if any.
+MachineInstr *findFlagAccess(MachineInstr &Reader, MachineInstr &Dest,
+                             const MCInstrDesc &FusedDesc,
+                             const MCInstrDesc *DestDesc);
+
 /// \return the control registers that \p MF accesses itself, before instruction
 /// selection: with a set_ctrl_reg or get_ctrl_reg, or with inline assembly or
 /// one of an unknown index, which may access any of them. Calls do not count:
