@@ -17,6 +17,7 @@
 #include "AIE2PRegisterInfo.h"
 #include "AIE2PTargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie2p/AIE2PMCTargetDesc.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
@@ -3824,6 +3825,11 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   std::optional<LoadStoreOpcodes> LSO =
       getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
   assert(LSO && "Unexpected VST.FIFO.CONV combine failure");
+
+  // The fused VST.PUSH.CONV executes at the push.
+  if (!canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   Register PtrOut = StoreI.getOperand(0).getReg();
   Register FifoOut = StoreI.getOperand(1).getReg();
