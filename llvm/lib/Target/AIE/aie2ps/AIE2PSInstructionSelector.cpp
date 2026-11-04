@@ -18,6 +18,7 @@
 #include "AIE2PSRegisterInfo.h"
 #include "AIE2PSTargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie2ps/AIE2PSMCTargetDesc.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
@@ -2701,8 +2702,14 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_CONV(
 
   assert(ConvOp && "Expected SSA.");
 
-  if (!canCombineCONVStore(StoreI, *ConvOp) ||
-      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+  if (StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+    return false;
+
+  // The fused VST.CONV executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
+  if (!LSO || !canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
     return false;
 
   std::optional<AddressingModeInfo> AMInfo =
@@ -2710,11 +2717,11 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_CONV(
   if (!AMInfo)
     return false;
 
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMInfo->ImmediateOffset);
+  LSO = getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMInfo->ImmediateOffset);
 
   assert(LSO && "Unexpected VST.CONV combine failure");
 
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   for (auto Def : StoreI.defs())
@@ -3138,15 +3145,27 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
   if (!canCombineSRS(StoreI, *SrsOp, MRI))
     return false;
 
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMInfo)
-    return false;
-
   // Note: Operand 1 is the ID of the intrinsic
   Register SrcReg = SrsOp->getOperand(2).getReg();
   Register ShftReg = SrsOp->getOperand(3).getReg();
   Register SignReg = SrsOp->getOperand(4).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for unsigned
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+
+  // The fused VST.SRS executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeSRS(StoreI, *SrsOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*SrsOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AMInfo)
+    return false;
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
   TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
@@ -3156,19 +3175,14 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
            (SrcRegSize == 1024 || SrcRegSize == 2048))) &&
          "Unexpected VST.SRS size");
 
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for unsigned
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeSRS(StoreI, *SrsOp, AMInfo->ImmediateOffset,
-                           ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodeSRS(StoreI, *SrsOp, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VST.SRS combine failure");
 
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(StoreI);
+  carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   switch (cast<GIntrinsic>(SrsOp)->getIntrinsicID()) {
   case Intrinsic::aie2ps_I512_v64_acc32_srs:
   case Intrinsic::aie2ps_I512_v32_acc32_srs:
@@ -3441,14 +3455,26 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
   if (!canCombinePACK(StoreI, *PackOp, MRI))
     return false;
 
+  // Note: Operand 1 is the ID of the intrinsic
+  Register SrcReg = PackOp->getOperand(2).getReg();
+  Register SignReg = PackOp->getOperand(3).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+
+  // The fused VST.PACK executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*PackOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
   std::optional<AddressingModeInfo> AMInfo =
       getOrDefineAddressingRegister(StoreI, MRI);
   if (!AMInfo)
     return false;
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = PackOp->getOperand(2).getReg();
-  Register SignReg = PackOp->getOperand(3).getReg();
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
   TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
@@ -3456,14 +3482,12 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
           (MemOpLoadStoreSize == 512 && SrcRegSize == 1024)) &&
          "Unexpected VST.PACK size");
 
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodePACK(
-      StoreI, *PackOp, AMInfo->ImmediateOffset,
-      ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VST.PACK combine failure");
+
+  carryCtrlRegs(*PackOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   // Note: the output size (I8 or I4) is not encoded as part of the instruction,
   // but it is read from the crPackSize register.
@@ -4520,6 +4544,11 @@ bool AIE2PSInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
     if (!MRI.hasOneNonDBGUse(Component))
       return false;
   }
+
+  // The fused VST.PUSH.CONV executes at the push.
+  if (!canDelayCtrlRegReader(*VConvOp, StoreI, TII.get(FusedOpcode)))
+    return false;
+  carryCtrlRegs(*VConvOp, StoreI, TII.get(FusedOpcode), MRI);
 
   // The accumulator source follows the defs and the intrinsic ID.
   const Register SrcReg = VConvOp->getOperand(NumComponents + 1).getReg();
