@@ -26,6 +26,26 @@ define <8 x i64> @ups_load(ptr %p, i32 %sh) {
   ret <8 x i64> %u
 }
 
+; The ups moves up to the load across a release.
+define <8 x i64> @ups_load_release_between(ptr %p, i32 %sh) {
+; CHECK-LABEL: ups_load_release_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    vldb wh0, [p0, #0]; nopa ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopx
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mova r0, #1; ret lr ; mov s0, r0
+; CHECK-NEXT:    rel #1, r0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vups.s32.s16 bml0, wh0, s0 // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %l = load volatile <16 x i16>, ptr %p, align 32
+  call void @llvm.aie2.release(i32 1, i32 1)
+  %u = call <8 x i64> @llvm.aie2.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  ret <8 x i64> %u
+}
+
 define <8 x i64> @conv_load(ptr %p) {
 ; CHECK-LABEL: conv_load:
 ; CHECK:       // %bb.0:
@@ -42,4 +62,5 @@ define <8 x i64> @conv_load(ptr %p) {
 }
 
 declare <8 x i64> @llvm.aie2.acc32.v16.I256.ups(<16 x i16>, i32, i32)
+declare void @llvm.aie2.release(i32, i32)
 declare <8 x i64> @llvm.aie2.v16bf16.to.v16accfloat(<16 x bfloat>)

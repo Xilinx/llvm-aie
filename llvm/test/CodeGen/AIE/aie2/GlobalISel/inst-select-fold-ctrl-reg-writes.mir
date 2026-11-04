@@ -412,6 +412,109 @@ body:             |
     PseudoRET implicit $lr
 ...
 
+# crSat is written between the load and the ups: the load moves down to the
+# ups.
+---
+name:            ups_load_ctrl_reg_write_between
+alignment:       16
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $p0, $r0, $r1
+    ; CHECK-LABEL: name: ups_load_ctrl_reg_write_between
+    ; CHECK: liveins: $p0, $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    %1:ptrregbank(p0) = COPY $p0
+    %2:gprregbank(s32) = COPY $r0
+    %v:gprregbank(s32) = COPY $r1
+    %6:gprregbank(s32) = G_CONSTANT i32 0
+    %idx:gprregbank(s32) = G_CONSTANT i32 9
+    %5:vregbank(<16 x s16>) = G_LOAD %1:ptrregbank(p0) :: (load (<16 x s16>))
+    G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.set.ctrl.reg), %idx, %v
+    %7:accregbank(<8 x s64>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %6:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %7
+...
+
+# A store, and a write of crRnd, which the ups does not read, between the load
+# and the ups: the ups moves up to the load.
+---
+name:            ups_load_store_and_unread_mode_change_between
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.1.entry:
+    liveins: $p0, $p1, $r0, $wl0, $r1
+    ; CHECK-LABEL: name: ups_load_store_and_unread_mode_change_between
+    ; CHECK: liveins: $p0, $p1, $r0, $wl0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
+    ; CHECK-NEXT: %w:er = COPY $r1
+    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crrnd = COPY %w
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY4]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    %0:ptrregbank(p0) = COPY $p0
+    %1:ptrregbank(p0) = COPY $p1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<16 x s16>) = COPY $wl0
+    %w:gprregbank(s32) = COPY $r1
+    %4:gprregbank(s32) = G_CONSTANT i32 0
+    %rnd:gprregbank(s32) = G_CONSTANT i32 6
+    %5:vregbank(<16 x s16>) = G_LOAD %0:ptrregbank(p0) :: (load (<16 x s16>))
+    G_STORE %3:vregbank(<16 x s16>), %1:ptrregbank(p0) :: (store (<16 x s16>))
+    G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.set.ctrl.reg), %rnd, %w
+    %6:accregbank(<8 x s64>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %4:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %6
+...
+
+# A lock between the load and the ups blocks the load, but not the ups, which
+# moves up to it.
+---
+name:            ups_load_lock_between
+alignment:       16
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $p0, $r0, $r1
+    ; CHECK-LABEL: name: ups_load_lock_between
+    ; CHECK: liveins: $p0, $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
+    ; CHECK-NEXT: ACQ_mLockId_imm 11, %v
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    %1:ptrregbank(p0) = COPY $p0
+    %2:gprregbank(s32) = COPY $r0
+    %v:gprregbank(s32) = COPY $r1
+    %6:gprregbank(s32) = G_CONSTANT i32 0
+    %lock:gprregbank(s32) = G_CONSTANT i32 11
+    %5:vregbank(<16 x s16>) = G_LOAD %1:ptrregbank(p0) :: (load (<16 x s16>))
+    G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.acquire), %lock, %v
+    %7:accregbank(<8 x s64>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %6:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %7
+...
+
 # The overflow flag is read between the srs and its store: no fold.
 ---
 name:            srs_store_flag_copy_between
@@ -533,4 +636,40 @@ body:             |
     %9:vec256 = VSRS_S16_S32_mv_w_srs %a, %s, implicit-def $srsrs_of, implicit $crsat, implicit $crrnd
     G_STORE %6, %3 :: (store (<16 x s16>))
     PseudoRET implicit $lr
+...
+
+# A store and a copy of srUPS_of between the load and the ups: no fold, since
+# the ups sets it.
+---
+name:            ups_load_store_and_flag_copy_between
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.1.entry:
+    liveins: $p0, $p1, $r0, $wl0
+    ; CHECK-LABEL: name: ups_load_store_and_flag_copy_between
+    ; CHECK: liveins: $p0, $p1, $r0, $wl0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
+    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $srups_of
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:mss = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY5]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]], implicit [[COPY4]]
+    %0:ptrregbank(p0) = COPY $p0
+    %1:ptrregbank(p0) = COPY $p1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<16 x s16>) = COPY $wl0
+    %4:gprregbank(s32) = G_CONSTANT i32 0
+    %5:vregbank(<16 x s16>) = G_LOAD %0:ptrregbank(p0) :: (load (<16 x s16>))
+    G_STORE %3:vregbank(<16 x s16>), %1:ptrregbank(p0) :: (store (<16 x s16>))
+    %8:gprregbank(s32) = COPY $srups_of
+    %6:accregbank(<8 x s64>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %4:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %6, implicit %8
 ...
