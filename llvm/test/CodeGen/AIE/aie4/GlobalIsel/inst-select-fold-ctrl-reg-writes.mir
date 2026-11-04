@@ -10,7 +10,7 @@
 # A fold moves an srs, conv or pack to its store, a conversion to its FIFO
 # push, or a load and its ups, unpack or conv to each other.
 # Control registers: 45 crSat, 46 crRnd, 30 crUnpackSize, 31 crSRSMode,
-# 32 crUPSMode. Status registers: 1 srSRS_of, 5 srF2FFlags.
+# 32 crUPSMode. Status registers: 1 srSRS_of, 5 srF2FFlags, 9 srF2BFlags.
 
 # The mode changes between the srs and its store.
 ---
@@ -806,6 +806,88 @@ body:             |
     %6:vregbank(<8 x s32>) = G_BITCAST %5:vregbank(<32 x s8>)
     %7:ptrregbank(p0), %8:fiforegbank(<64 x s32>), %9:gprregbank(s32) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.st.push.FP6.192), %2:ptrregbank(p0), %6:vregbank(<8 x s32>), %3:fiforegbank(<64 x s32>), %4:gprregbank(s32)
     PseudoRET implicit $lr, implicit %10
+...
+
+# As fp6_push_status_read_between, but the pointer of the push is computed
+# between the read and the push: the push cannot move up, and the conversion
+# still moves to the push, after the read (TODO).
+---
+name:            fp6_push_status_read_operand_between
+alignment:       16
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $cmal1, $s0
+    ; CHECK-LABEL: name: fp6_push_status_read_operand_between
+    ; CHECK: liveins: $cmal1, $s0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal1
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $s0
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:ep = IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF1:%[0-9]+]]:mstfifo = IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF2:%[0-9]+]]:mr26_fifo_st = IMPLICIT_DEF
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $srf2fflags
+    ; CHECK-NEXT: %p:mpfs = PADD_imm_pseudo [[DEF]], 64
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:ey = COPY [[COPY]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY3]], [[COPY4]], %p, [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY2]]
+    %0:accregbank(<32 x s32>) = COPY $cmal1
+    %1:gprregbank(s32) = COPY $s0
+    %2:ptrregbank(p0) = IMPLICIT_DEF
+    %3:fiforegbank(<64 x s32>) = IMPLICIT_DEF
+    %4:gprregbank(s32) = IMPLICIT_DEF
+    %st:gprregbank(s32) = G_CONSTANT i32 5
+    %off:gprregbank(s20) = G_CONSTANT i20 64
+    %5:vregbank(<32 x s8>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.v32accfloat.to.v32float6), %0:accregbank(<32 x s32>), %1:gprregbank(s32)
+    %10:gprregbank(s32) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.status.reg), %st
+    %p:ptrregbank(p0) = G_PTR_ADD %2, %off(s20)
+    %6:vregbank(<8 x s32>) = G_BITCAST %5:vregbank(<32 x s8>)
+    %7:ptrregbank(p0), %8:fiforegbank(<64 x s32>), %9:gprregbank(s32) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.st.push.FP6.192), %p:ptrregbank(p0), %6:vregbank(<8 x s32>), %3:fiforegbank(<64 x s32>), %4:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %10
+...
+
+# The MXINT8.288 conversion flags are read before the FIFO operand of the push
+# is copied, across register banks, and copied again: the conversion still
+# moves to the push, after the read (TODO).
+---
+name:            mxint8_push_status_read_copies_between
+tracksRegLiveness: true
+legalized: true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $dma0, $p0, $r0, $y2
+    ; CHECK-LABEL: name: mxint8_push_status_read_copies_between
+    ; CHECK: liveins: $dma0, $p0, $r0, $y2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:mpfs = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:acc2048 = COPY $dma0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r0
+    ; CHECK-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mr0_exp = MOV_RLC_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:acc1024 = COPY [[COPY1]]
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $srf2bflags
+    ; CHECK-NEXT: [[COPY6:%[0-9]+]]:fifo2048 = COPY [[COPY2]]
+    ; CHECK-NEXT: [[COPY7:%[0-9]+]]:mstfifo = COPY [[COPY6]]
+    ; CHECK-NEXT: $crf2bconvebs = MOVX_mvx_cr_imm 2
+    ; CHECK-NEXT: [[COPY8:%[0-9]+]]:ey = COPY [[COPY4]]
+    ; CHECK-NEXT: [[VST_PUSH_288_CONV_mxint8_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_288_CONV_mxint8_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_288_CONV_mxint8_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_288_CONV_mxint8_fp32 [[COPY7]], [[COPY8]], [[MOV_RLC_imm11_pseudo]], [[COPY]], [[COPY3]], implicit-def $srf2bflags, implicit-def $srfifo_of, implicit $crf2bconvebs, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd :: (store unknown-size, align 4)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY5]], implicit $crf2bconvebs
+    %0:ptrregbank(p0) = COPY $p0
+    %1:vregbank(<32 x s32>) = COPY $y2
+    %2:accregbank(<64 x s32>) = COPY $dma0
+    %3:gprregbank(s32) = COPY $r0
+    %4:gprregbank(s32) = G_CONSTANT i32 0
+    %st:gprregbank(s32) = G_CONSTANT i32 9
+    %5:accregbank(<32 x s32>) = COPY %1(<32 x s32>)
+    %6:gprregbank(s32), %7:vregbank(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.v32accfloat.to.v32mxint8.ebs32), %5(<32 x s32>), %4(s32)
+    %12:gprregbank(s32) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.status.reg), %st
+    %8:fiforegbank(<64 x s32>) = COPY %2(<64 x s32>)
+    %13:fiforegbank(<64 x s32>) = COPY %8(<64 x s32>)
+    %9:ptrregbank(p0), %10:fiforegbank(<64 x s32>), %11:gprregbank(s32) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.st.push.MXINT8.288), %0(p0), %7(s288), %13(<64 x s32>), %3(s32) :: (store unknown-size, align 4)
+    PseudoRET implicit $lr, implicit %12
 ...
 
 # The FP6 conversion is in another block: all modes it reads are carried to
