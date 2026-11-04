@@ -127,6 +127,18 @@ SmallVector<MCRegister, 4> getModes(const MCInstrDesc &Desc,
   return Modes;
 }
 
+/// \return the status flags that \p FusedDesc sets and \p DestDesc does not.
+SmallVector<MCRegister, 4> getMovedFlags(const MCInstrDesc &FusedDesc,
+                                         const MCInstrDesc *DestDesc,
+                                         const AIEBaseRegisterInfo &TRI) {
+  SmallVector<MCRegister, 4> Flags;
+  for (const MCPhysReg Reg : FusedDesc.implicit_defs())
+    if (TRI.isStatusRegister(Reg) &&
+        !(DestDesc && is_contained(DestDesc->implicit_defs(), Reg)))
+      Flags.push_back(Reg);
+  return Flags;
+}
+
 /// \return true if an instruction executing as \p FusedDesc can move across
 /// \p Crossed, ignoring the flags that \p DestDesc sets, see
 /// canDelayCtrlRegReader.
@@ -134,11 +146,8 @@ bool canCross(iterator_range<MachineBasicBlock::const_instr_iterator> Crossed,
               const MCInstrDesc &FusedDesc, const MCInstrDesc *DestDesc,
               const AIEBaseRegisterInfo &TRI) {
   const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
-  SmallVector<MCRegister, 4> Flags;
-  for (const MCPhysReg Reg : FusedDesc.implicit_defs())
-    if (TRI.isStatusRegister(Reg) &&
-        !(DestDesc && is_contained(DestDesc->implicit_defs(), Reg)))
-      Flags.push_back(Reg);
+  const SmallVector<MCRegister, 4> Flags =
+      getMovedFlags(FusedDesc, DestDesc, TRI);
   if (any_of(Flags,
              [&](MCRegister Flag) { return !TRI.isReservedStickyReg(Flag); }))
     return false;
@@ -182,6 +191,20 @@ bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
       return getCtrlRegWrite(MI, Mode) != CtrlRegWrite::None;
     });
   });
+}
+
+MachineInstr *llvm::findFlagAccess(MachineInstr &Reader, MachineInstr &Dest,
+                                   const MCInstrDesc &FusedDesc,
+                                   const MCInstrDesc *DestDesc) {
+  if (Reader.getParent() != Dest.getParent())
+    return nullptr;
+  const SmallVector<MCRegister, 4> Flags =
+      getMovedFlags(FusedDesc, DestDesc, getTRI(*Reader.getMF()));
+  for (MachineInstr &MI :
+       make_range(std::next(Reader.getIterator()), Dest.getIterator()))
+    if (mayAccessFlags(MI, Flags))
+      return &MI;
+  return nullptr;
 }
 
 static BitVector getCtrlRegsUsedByFunction(const MachineFunction &MF,

@@ -773,7 +773,7 @@ body:             |
 ...
 
 # The conversion flags are read between the FP6 conversion and its push: the
-# conversion still moves to the push, after the read (TODO).
+# push moves up to before the read.
 ---
 name:            fp6_push_status_read_between
 alignment:       16
@@ -790,11 +790,11 @@ body:             |
     ; CHECK-NEXT: [[DEF:%[0-9]+]]:mpfs = IMPLICIT_DEF
     ; CHECK-NEXT: [[DEF1:%[0-9]+]]:mstfifo = IMPLICIT_DEF
     ; CHECK-NEXT: [[DEF2:%[0-9]+]]:mr26_fifo_st = IMPLICIT_DEF
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $srf2fflags
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:ey = COPY [[COPY]]
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY3]], [[COPY4]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY2]]
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ey = COPY [[COPY]]
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY2]], [[COPY3]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $srf2fflags
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY4]]
     %0:accregbank(<32 x s32>) = COPY $cmal1
     %1:gprregbank(s32) = COPY $s0
     %2:ptrregbank(p0) = IMPLICIT_DEF
@@ -849,8 +849,8 @@ body:             |
 ...
 
 # The MXINT8.288 conversion flags are read before the FIFO operand of the push
-# is copied, across register banks, and copied again: the conversion still
-# moves to the push, after the read (TODO).
+# is copied, across register banks, and copied again: the push moves up to
+# before the read, through the copies.
 ---
 name:            mxint8_push_status_read_copies_between
 tracksRegLiveness: true
@@ -868,13 +868,12 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r0
     ; CHECK-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mr0_exp = MOV_RLC_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:acc1024 = COPY [[COPY1]]
-    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $srf2bflags
-    ; CHECK-NEXT: [[COPY6:%[0-9]+]]:fifo2048 = COPY [[COPY2]]
-    ; CHECK-NEXT: [[COPY7:%[0-9]+]]:mstfifo = COPY [[COPY6]]
     ; CHECK-NEXT: $crf2bconvebs = MOVX_mvx_cr_imm 2
-    ; CHECK-NEXT: [[COPY8:%[0-9]+]]:ey = COPY [[COPY4]]
-    ; CHECK-NEXT: [[VST_PUSH_288_CONV_mxint8_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_288_CONV_mxint8_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_288_CONV_mxint8_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_288_CONV_mxint8_fp32 [[COPY7]], [[COPY8]], [[MOV_RLC_imm11_pseudo]], [[COPY]], [[COPY3]], implicit-def $srf2bflags, implicit-def $srfifo_of, implicit $crf2bconvebs, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd :: (store unknown-size, align 4)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY5]], implicit $crf2bconvebs
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:mstfifo = COPY [[COPY2]]
+    ; CHECK-NEXT: [[COPY6:%[0-9]+]]:ey = COPY [[COPY4]]
+    ; CHECK-NEXT: [[VST_PUSH_288_CONV_mxint8_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_288_CONV_mxint8_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_288_CONV_mxint8_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_288_CONV_mxint8_fp32 [[COPY5]], [[COPY6]], [[MOV_RLC_imm11_pseudo]], [[COPY]], [[COPY3]], implicit-def $srf2bflags, implicit-def $srfifo_of, implicit $crf2bconvebs, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd :: (store unknown-size, align 4)
+    ; CHECK-NEXT: [[COPY7:%[0-9]+]]:er = COPY $srf2bflags
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY7]], implicit $crf2bconvebs
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<32 x s32>) = COPY $y2
     %2:accregbank(<64 x s32>) = COPY $dma0
