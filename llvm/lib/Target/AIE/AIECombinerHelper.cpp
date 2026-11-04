@@ -1529,7 +1529,8 @@ void llvm::applyIndexedToAutoInc(MachineInstr &MI, MachineRegisterInfo &MRI,
       DbgBetween.push_back(&*It);
   }
   if (AddIsBeforeMI) {
-    for (auto [I, Dbg] : enumerate(DbgBetween)) {
+    for (size_t I = 0, E = DbgBetween.size(); I != E; ++I) {
+      MachineInstr *const Dbg = DbgBetween[I];
       if (!Dbg->readsVirtualRegister(AddReg))
         continue;
       const bool Superseded =

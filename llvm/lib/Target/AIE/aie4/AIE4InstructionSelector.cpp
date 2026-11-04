@@ -1436,6 +1436,16 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
   auto SubRegsLowerReg = MRI.createVirtualRegister(RC1024);
   auto SubRegsHigherReg = MRI.createVirtualRegister(RC1024);
   SmallVector<MachineInstrBuilder, 4> SplitInstrs;
+
+  // The access is split into two 1024-bit (128-byte) accesses. The pointer of
+  // each piece is requested individually, as the target opcode of the piece
+  // determines the address truncation of the access.
+  const unsigned PieceBytes = 128;
+  auto GetPiecePtr = [&](unsigned PieceOpcode, int64_t PieceByteOffset) {
+    return getAccessPointer(AddrModeInfo.PtrOp.getReg(), PieceOpcode,
+                            PieceByteOffset, PieceBytes);
+  };
+
   switch (AddrModeInfo.MemI.getOpcode()) {
   case AIE4::G_STORE:
   case AIE4::G_AIE_POSTINC_STORE:
@@ -1446,15 +1456,15 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
 
     auto StoreHigher = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                            .addReg(HigherBitsReg)
-                           .addReg(AddrModeInfo.PtrOp.getReg())
-                           .addImm(128); // Offset
+                           .addReg(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                           .addImm(PieceBytes);
     auto StoreLower = MIB.buildInstr(LSO.ISelOpcode, {}, {});
     for (auto &Def : AddrModeInfo.MemI.defs())
       StoreLower.addDef(Def.getReg());
     StoreLower.addReg(LowerBitsReg);
 
     addAddressingMode(StoreLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                      MRI);
+                      MRI, PieceBytes);
 
     addSplitMemOperands(AddrModeInfo.MemI, StoreHigher, StoreLower, 0, 2);
 
@@ -1470,8 +1480,8 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
 
     auto LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                           .addDef(SubRegsHigherReg)
-                          .addUse(AddrModeInfo.PtrOp.getReg())
-                          .addImm(128); // Offset
+                          .addUse(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                          .addImm(PieceBytes);
     auto LoadLower = MIB.buildInstr(LSO.ISelOpcode, {SubRegsLowerReg}, {});
     for (auto &Def : AddrModeInfo.MemI.defs()) {
       if (Def.getReg() == AddrModeInfo.SrcDstOp.getReg())
@@ -1479,7 +1489,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       LoadLower.addDef(Def.getReg());
     }
     addAddressingMode(LoadLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                      MRI);
+                      MRI, PieceBytes);
 
     addSplitMemOperands(AddrModeInfo.MemI, LoadHigher, LoadLower, 0, 2);
     mergeCMAccumulatorVectorLowHigh(MRI, AddrModeInfo.SrcDstOp.getReg(),
@@ -1499,23 +1509,23 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
     auto [LowerBitsReg, HigherBitsReg] =
         splitDMAccumulatorVectorLowHigh(MRI, AddrModeInfo.SrcDstOp.getReg());
 
+    // If LSO.FitsImmediateRange is false, a PTR_ADD adding the offset to the
+    // base pointer has been inserted already.
+    const int64_t LowOffset = LSO.FitsImmediateRange
+                                  ? AddrModeInfo.ImmediateOffset->getSExtValue()
+                                  : 0;
+    const int64_t HighOffset = LowOffset + PieceBytes;
+
     auto StoreInstrLow = MIB.buildInstr(LSO.ISelOpcode, {}, {});
     StoreInstrLow.addReg(LowerBitsReg);
-    StoreInstrLow.addUse(AddrModeInfo.PtrOp.getReg());
-    // If LSO.FitsImmediateRange false, we have already
-    // inserted a PTR_ADD to add the offset to the base
-    // pointer
-    StoreInstrLow.addImm(LSO.FitsImmediateRange
-                             ? AddrModeInfo.ImmediateOffset->getSExtValue()
-                             : 0);
+    StoreInstrLow.addUse(GetPiecePtr(LSO.ISelOpcode, LowOffset));
+    StoreInstrLow.addImm(LowOffset);
 
-    auto StoreInstrHigh = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
-                              .addReg(HigherBitsReg)
-                              .addReg(AddrModeInfo.PtrOp.getReg());
-    StoreInstrHigh.addImm(LSO.FitsImmediateRange
-                              ? AddrModeInfo.ImmediateOffset->getSExtValue() +
-                                    128
-                              : 128); // Offset
+    auto StoreInstrHigh =
+        MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
+            .addReg(HigherBitsReg)
+            .addReg(GetPiecePtr(*LSO.OffsetOpcode, HighOffset));
+    StoreInstrHigh.addImm(HighOffset);
 
     addSplitMemOperands(AddrModeInfo.MemI, StoreInstrHigh, StoreInstrLow, 0, 2);
     AddrModeInfo.MemI.eraseFromParent();
@@ -1528,19 +1538,18 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       insertPtrAddForOffset(MRI, AddrModeInfo.MemI);
     }
 
-    auto LoadHigher =
-        MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
-            .addDef(SubRegsHigherReg)
-            .addUse(AddrModeInfo.PtrOp.getReg())
-            .addImm(LSO.FitsImmediateRange
-                        ? AddrModeInfo.ImmediateOffset->getSExtValue() + 128
-                        : 128); // Offset
-    auto LoadLower =
-        MIB.buildInstr(LSO.ISelOpcode, {SubRegsLowerReg}, {})
-            .addUse(AddrModeInfo.PtrOp.getReg())
-            .addImm(LSO.FitsImmediateRange
-                        ? AddrModeInfo.ImmediateOffset->getSExtValue()
-                        : 0);
+    const int64_t LowOffset = LSO.FitsImmediateRange
+                                  ? AddrModeInfo.ImmediateOffset->getSExtValue()
+                                  : 0;
+    const int64_t HighOffset = LowOffset + PieceBytes;
+
+    auto LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
+                          .addDef(SubRegsHigherReg)
+                          .addUse(GetPiecePtr(*LSO.OffsetOpcode, HighOffset))
+                          .addImm(HighOffset);
+    auto LoadLower = MIB.buildInstr(LSO.ISelOpcode, {SubRegsLowerReg}, {})
+                         .addUse(GetPiecePtr(LSO.ISelOpcode, LowOffset))
+                         .addImm(LowOffset);
     addSplitMemOperands(AddrModeInfo.MemI, LoadHigher, LoadLower, 0, 2);
 
     mergeCMAccumulatorVectorLowHigh(MRI, AddrModeInfo.SrcDstOp.getReg(),
@@ -1596,7 +1605,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       StoreLower.addImm(0);
     } else {
       addAddressingMode(StoreLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                        MRI);
+                        MRI, /*NumAccessBytes=*/std::nullopt);
     }
     addSplitMemOperands(AddrModeInfo.MemI, StoreHigher, StoreLower, 0, 2);
     StoreLower.addReg(LowerBitsReg);
@@ -1665,7 +1674,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
     addIndexedPostIncStoreDefs(StoreLower, I, IsIdxAutoInc, UpdatedIdxReg);
     StoreLower.addReg(Index);
     addAddressingMode(StoreLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                      MRI);
+                      MRI, /*NumAccessBytes=*/std::nullopt);
     if (IsHalfAcc) {
       for (auto *Mem : AddrModeInfo.MemI.memoperands())
         StoreLower.addMemOperand(Mem);
@@ -1752,7 +1761,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
                               SubRegsLowerReg);
     LoadLower.addUse(Index);
     addAddressingMode(LoadLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                      MRI);
+                      MRI, /*NumAccessBytes=*/std::nullopt);
     LoadLower.addUse(LowSubMatrix);
     if (IsHalfAcc) {
       for (auto *Mem : AddrModeInfo.MemI.memoperands())
@@ -1833,7 +1842,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       LoadLower.addImm(0);
     } else {
       addAddressingMode(LoadLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                        MRI);
+                        MRI, /*NumAccessBytes=*/std::nullopt);
     }
     LoadLower.addUse(LowSubMatrix);
     addSplitMemOperands(AddrModeInfo.MemI, LoadHigher, LoadLower, 0, 2);
