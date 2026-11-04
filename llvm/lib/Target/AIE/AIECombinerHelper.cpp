@@ -643,6 +643,24 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
   return canAdvanceCtrlRegReader(Dest, MemI, FusedDesc);
 }
 
+bool llvm::canAdvanceMemOp(MachineInstr &MemI, MachineInstr &Pos,
+                           const MCInstrDesc &MemDesc,
+                           ArrayRef<Register> Operands) {
+  auto UnsafeToMoveBefore = [&](const MachineInstr &MI) {
+    if (MI.isDebugInstr())
+      return false;
+    bool SawStore = true;
+    return any_of(Operands,
+                  [&](Register Reg) {
+                    return MI.definesRegister(Reg, /*TRI=*/nullptr);
+                  }) ||
+           (!isCtrlRegAccess(MI) && !MI.isSafeToMove(SawStore));
+  };
+  return canAdvanceCtrlRegReader(MemI, Pos, MemDesc) &&
+         none_of(make_range(Pos.getIterator(), MemI.getIterator()),
+                 UnsafeToMoveBefore);
+}
+
 /// Find the def instruction for \p Reg, folding away any trivial copies and
 /// bitcasts. May return nullptr if \p Reg is not a generic virtual register.
 MachineInstr *

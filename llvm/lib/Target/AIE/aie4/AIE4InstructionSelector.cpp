@@ -206,6 +206,14 @@ public:
   bool selectVLD_FIFO_POPX_1D(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVLD_FIFO_POPX_2D(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVLD_FIFO_POPX_3D(MachineInstr &I, MachineRegisterInfo &MRI);
+  /// \return where \a Push, fused with \a Conv into \a FusedDesc, executes:
+  /// before the first access between them of a flag that the conversion sets,
+  /// if \a Push can move up to it, else at \a Push. On a move, \a Operands
+  /// looks through the copies in between.
+  MachineInstr &getFusedPushPosition(MachineInstr &Conv, MachineInstr &Push,
+                                     const MCInstrDesc &FusedDesc,
+                                     SmallVectorImpl<Register> &Operands,
+                                     MachineRegisterInfo &MRI);
   bool selectVST_FIFO_PushConvFP6(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVST_FIFO_PushMXINT8_576(MachineInstr &I, MachineRegisterInfo &MRI);
   /// Select an MXINT8 1152-bit fifo pop. \p NumDims is 0 for a plain pop, and
@@ -7210,6 +7218,33 @@ bool AIE4InstructionSelector::selectFifoLdPopSSUnpack(MachineInstr &I,
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
 
+MachineInstr &AIE4InstructionSelector::getFusedPushPosition(
+    MachineInstr &Conv, MachineInstr &Push, const MCInstrDesc &FusedDesc,
+    SmallVectorImpl<Register> &Operands, MachineRegisterInfo &MRI) {
+  const MCInstrDesc &PushDesc = TII.get(AIE4::VST_PUSH_512);
+  // TODO: If the conversion is in another block, or the push cannot move up to
+  // the access (e.g. across a store), the conversion flags move past it.
+  MachineInstr *Access = findFlagAccess(Conv, Push, FusedDesc, &PushDesc);
+  if (!Access)
+    return Push;
+  SmallPtrSet<const MachineInstr *, 8> Between;
+  for (const MachineInstr &MI :
+       make_range(Access->getIterator(), Push.getIterator()))
+    Between.insert(&MI);
+  SmallVector<Register, 5> OperandsAtAccess(Operands.begin(), Operands.end());
+  for (Register &Op : OperandsAtAccess)
+    for (const MachineInstr *Def = MRI.getVRegDef(Op);
+         Between.contains(Def) && Def->isCopy() &&
+         Def->getOperand(1).getReg().isVirtual() &&
+         !Def->getOperand(1).getSubReg();
+         Def = MRI.getVRegDef(Op))
+      Op = Def->getOperand(1).getReg();
+  if (!canAdvanceMemOp(Push, *Access, PushDesc, OperandsAtAccess))
+    return Push;
+  Operands.assign(OperandsAtAccess.begin(), OperandsAtAccess.end());
+  return *Access;
+}
+
 bool AIE4InstructionSelector::selectVST_FIFO_PushConvFP6(
     MachineInstr &I, MachineRegisterInfo &MRI) {
   const unsigned IntrID = cast<GIntrinsic>(I).getIntrinsicID();
@@ -7244,12 +7279,13 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushConvFP6(
   const Register ScaleReg = ConvOp->getOperand(3).getReg();
 
   const unsigned Opcode = TII.getOpCode(I);
-  // TODO: The conversion flags move to the push, past any access in between,
-  // e.g. a get_status_reg or a call.
-  carryCtrlRegs(*ConvOp, I, TII.get(Opcode), MRI);
+  SmallVector<Register, 5> Ops = {FifoIn, AccSrc, ScaleReg, PtrIn, AvailIn};
+  MachineInstr &Pos =
+      getFusedPushPosition(*ConvOp, I, TII.get(Opcode), Ops, MRI);
+  carryCtrlRegs(*ConvOp, Pos, TII.get(Opcode), MRI);
 
   auto MI = MIB.buildInstr(Opcode, {FifoOut, PtrOut, AvailOut},
-                           {FifoIn, AccSrc, ScaleReg, PtrIn, AvailIn});
+                           {Ops[0], Ops[1], Ops[2], Ops[3], Ops[4]});
   MI.cloneMemRefs(I);
 
   makeDeadMI(*ConvOp, MRI);
@@ -7364,13 +7400,14 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushMXINT8_288(
 
   const Register AccIn = ConvOp->getOperand(3).getReg();
   const Register ExpIn = ConvOp->getOperand(4).getReg();
-  // TODO: The conversion flags move to the push, past any access in between,
-  // e.g. a get_status_reg or a call.
-  carryCtrlRegs(*ConvOp, I, TII.get(AIE4::VST_PUSH_288_CONV_mxint8_fp32), MRI);
+  const MCInstrDesc &FusedDesc = TII.get(AIE4::VST_PUSH_288_CONV_mxint8_fp32);
+  SmallVector<Register, 5> Ops = {FifoIn, AccIn, ExpIn, PtrIn, AvailIn};
+  MachineInstr &Pos = getFusedPushPosition(*ConvOp, I, FusedDesc, Ops, MRI);
+  carryCtrlRegs(*ConvOp, Pos, FusedDesc, MRI);
 
   auto MI = MIB.buildInstr(AIE4::VST_PUSH_288_CONV_mxint8_fp32,
                            {FifoOut, PtrOut, AvailOut},
-                           {FifoIn, AccIn, ExpIn, PtrIn, AvailIn});
+                           {Ops[0], Ops[1], Ops[2], Ops[3], Ops[4]});
   MI.cloneMemRefs(I);
   setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::crF2BConvEBS, *EBSEncoding);
   if (!constrainSelectedInstRegOperands(*MI, TII, TRI, RBI))
