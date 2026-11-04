@@ -28,8 +28,10 @@ body:             |
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crsat = COPY %w
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -63,8 +65,10 @@ body:             |
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -95,9 +99,12 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crrnd
     ; CHECK-NEXT: $crrnd = COPY %v
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crrnd = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -158,11 +165,14 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bml0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsat
     ; CHECK-NEXT: %sat:er = COPY $crsat
     ; CHECK-NEXT: $crsat = MOV_scalar_imm10_pseudo 1
     ; CHECK-NEXT: $crsat = COPY %sat
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %sat
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -195,9 +205,12 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsrssign
     ; CHECK-NEXT: $crsrssign = COPY %v
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsrssign = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsrssign = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -226,9 +239,10 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bml0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
-    ; CHECK-NEXT: PseudoJL 32, csr_aie2, implicit-def $lr
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: [[VSRS_D16_S32_mv_w_srs:%[0-9]+]]:vec256 = VSRS_D16_S32_mv_w_srs [[COPY]], [[COPY3]], implicit-def dead $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign
+    ; CHECK-NEXT: PseudoJL 32, csr_aie2, implicit-def $lr
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[VSRS_D16_S32_mv_w_srs]], [[COPY2]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -255,9 +269,10 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bml0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
-    ; CHECK-NEXT: INLINEASM &nop, 1 /* sideeffect attdialect */
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: [[VSRS_D16_S32_mv_w_srs:%[0-9]+]]:vec256 = VSRS_D16_S32_mv_w_srs [[COPY]], [[COPY3]], implicit-def dead $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign
+    ; CHECK-NEXT: INLINEASM &nop, 1 /* sideeffect attdialect */
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[VSRS_D16_S32_mv_w_srs]], [[COPY2]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -289,10 +304,13 @@ body:             |
     ; CHECK-NEXT: [[MOV_PD_imm10_pseudo1:%[0-9]+]]:edj = MOV_PD_imm10_pseudo 2
     ; CHECK-NEXT: [[MOV_PD_imm10_pseudo2:%[0-9]+]]:edn = MOV_PD_imm10_pseudo 3
     ; CHECK-NEXT: [[MOV_PD_imm10_pseudo3:%[0-9]+]]:edc = MOV_PD_imm10_pseudo 4
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsat
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[MOV_PD_imm10_pseudo]], %subreg.sub_mod, [[MOV_PD_imm10_pseudo2]], %subreg.sub_dim_size, [[MOV_PD_imm10_pseudo1]], %subreg.sub_dim_stride, [[MOV_PD_imm10_pseudo3]], %subreg.sub_dim_count
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VST_2D_SRS_D16_S32_:%[0-9]+]]:ep, [[VST_2D_SRS_D16_S32_1:%[0-9]+]]:edc = VST_2D_SRS_D16_S32 [[COPY2]], [[REG_SEQUENCE]], [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VST_2D_SRS_D16_S32_:%[0-9]+]]:ep, [[VST_2D_SRS_D16_S32_1:%[0-9]+]]:edc = VST_2D_SRS_D16_S32 [[COPY2]], [[REG_SEQUENCE]], [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VST_2D_SRS_D16_S32_]], implicit [[VST_2D_SRS_D16_S32_1]]
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -330,12 +348,14 @@ body:             |
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crsat = COPY %w
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:acc512 = COPY [[COPY]].sub_512_lo
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:acc512 = COPY [[COPY]].sub_512_hi
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:mss = COPY [[COPY1]]
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 96, [[COPY4]], [[COPY5]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>) into unknown-address + 32)
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:mss = COPY [[COPY1]]
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 64, [[COPY3]], [[COPY6]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>), align 64)
+    ; CHECK-NEXT: $crsat = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<16 x s64>) = COPY $cm0
     %1:gprregbank(s32) = COPY $r0
@@ -370,7 +390,9 @@ body:             |
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crsat = COPY %w
+    ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: VST_PACK_D8_D16_ag_idx_imm [[COPY1]], 0, [[COPY]], implicit $crsat, implicit $crpacksign :: (store (<32 x s8>))
+    ; CHECK-NEXT: $crsat = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:vregbank(<32 x s16>) = COPY $x0
     %2:ptrregbank(p0) = COPY $p0
@@ -400,10 +422,11 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bml0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $srsrs_of
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY3]]
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VSRS_D16_S32_mv_w_srs:%[0-9]+]]:vec256 = VSRS_D16_S32_mv_w_srs [[COPY]], [[COPY3]], implicit-def dead $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $srsrs_of
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[VSRS_D16_S32_mv_w_srs]], [[COPY2]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY4]]
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
     %3:ptrregbank(p0) = COPY $p0
@@ -457,9 +480,10 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: %z:er = MOV_RLC_imm10_pseudo 0
-    ; CHECK-NEXT: $srsrs_of = COPY %z
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: [[VSRS_D16_S32_mv_w_srs:%[0-9]+]]:vec256 = VSRS_D16_S32_mv_w_srs [[COPY]], [[COPY3]], implicit-def dead $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign
+    ; CHECK-NEXT: $srsrs_of = COPY %z
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[VSRS_D16_S32_mv_w_srs]], [[COPY2]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
