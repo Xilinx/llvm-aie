@@ -251,6 +251,110 @@ define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <32 
   ret void
 }
 
+; crSat changes between the load and the ups, and a store keeps the load in
+; place: the ups moves up to the load, with crSat carried.
+define void @ups_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y, i32 %sh) {
+; CHECK-LABEL: ups_mode_change_store_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; vldb wh2, [p0, #0]; nopxm
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov crsat, #1
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    ret lr; mov crupsmode, #0
+; CHECK-NEXT:    vups.2x bmll0, wh2, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vst x0, [p2, #0] // Delay Slot 3
+; CHECK-NEXT:    vst bmll0, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 0)
+  %l = load <16 x i16>, ptr %s0, align 32
+  store <16 x i32> %y, ptr %d1, align 64
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1)
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  store <16 x i32> %u, ptr %d0, align 64
+  ret void
+}
+
+; crSat is read between the load and its change, and a store keeps the load in
+; place: the ups moves up to the load, with crSat carried, and the read still
+; sees 0.
+define void @ups_mode_read_and_change_store_between(ptr %s0, ptr %d0, ptr %d1, i32 %sh) {
+; CHECK-LABEL: ups_mode_read_and_change_store_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopx
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov crsat, #0
+; CHECK-NEXT:    mov crupsmode, #0
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    mov r1, crsat
+; CHECK-NEXT:    ret lr; mov crsat, #1
+; CHECK-NEXT:    vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    st r1, [p2, #0] // Delay Slot 3
+; CHECK-NEXT:    vst bmll0, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 0)
+  %l = load <16 x i16>, ptr %s0, align 32
+  %m = call i32 @llvm.aie2p.get.ctrl.reg(i32 0)
+  store i32 %m, ptr %d1, align 4
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1)
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  store <16 x i32> %u, ptr %d0, align 64
+  ret void
+}
+
+; The crSat that the ups reads is computed after the load: no fold.
+define void @ups_mode_after_load(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y, i32 %sh, i32 %a0, i32 %a1) {
+; CHECK-LABEL: ups_mode_after_load:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    vldb wh2, [p0, #0]; nopxm
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    add r1, r1, r2; mov s0, r0
+; CHECK-NEXT:    mov crsat, r1
+; CHECK-NEXT:    ret lr; mov crupsmode, #0
+; CHECK-NEXT:    vups.2x bmll0, wh2, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vst x0, [p2, #0] // Delay Slot 3
+; CHECK-NEXT:    vst bmll0, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %l = load <16 x i16>, ptr %s0, align 32
+  store <16 x i32> %y, ptr %d1, align 64
+  %m = add i32 %a0, %a1
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 %m)
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  store <16 x i32> %u, ptr %d0, align 64
+  ret void
+}
+
+; The sign register of a signed unpack changes between the load and the
+; unpack, and a store keeps the load in place: the unpack moves up, and still
+; sees 1.
+define void @unpack_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y) {
+; CHECK-LABEL: unpack_mode_change_store_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; vldb wh2, [p0, #0]; nops ; nopxm ; nopv
+; CHECK-NEXT:    vunpack x2, wh2, unpacksign1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov crunpacksize, #1 // Delay Slot 5
+; CHECK-NEXT:    vst x0, [p2, #0]; mov unpacksign1, #1 // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vst x2, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie2p.set.ctrl.reg(i32 17, i32 1)
+  %l = load <32 x i8>, ptr %s0, align 32
+  store <16 x i32> %y, ptr %d1, align 64
+  call void @llvm.aie2p.set.ctrl.reg(i32 17, i32 0)
+  %u = call <32 x i16> @llvm.aie2p.unpack.I512.I16.I8(<32 x i8> %l, i32 1)
+  store <32 x i16> %u, ptr %d0, align 64
+  ret void
+}
+
 ; The FIFO overflow flag, which the push sets on its own, is read between the
 ; conversion and the push: the conversion still folds.
 define void @push_fifo_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x float> %f64, <32 x i32> %fifo, i32 %avail) {
@@ -319,6 +423,7 @@ define void @push_conv_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x
 }
 
 declare <16 x bfloat> @llvm.aie2p.v16accfloat.to.v16bf16(<16 x float>)
+declare <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16>, i32, i32)
 declare <32 x i8> @llvm.aie2p.I256.v32.acc32.srs(<32 x i32>, i32, i32)
 declare <32 x i8> @llvm.aie2p.pack.I512.I8.I16(<32 x i16>, i32)
 declare i32 @llvm.aie2p.get.ctrl.reg(i32)
@@ -327,3 +432,4 @@ declare void @ext()
 declare void @llvm.aie2p.set.ctrl.reg(i32, i32)
 declare { <64 x i8>, <8 x i8> } @llvm.aie2p.v64accfloat.to.v64bfp16ebs8(<64 x float>)
 declare { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.st.push.576.bfp16(ptr, <64 x i8>, <8 x i8>, <32 x i32>, i32)
+declare <32 x i16> @llvm.aie2p.unpack.I512.I16.I8(<32 x i8>, i32)
