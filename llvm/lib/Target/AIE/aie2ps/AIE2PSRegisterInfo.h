@@ -54,6 +54,8 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
   const TargetRegisterClass *
   getGPRRegClass(const MachineFunction &MF) const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
+  bool isControlRegister(MCRegister PhysReg) const override;
+  bool isStatusRegister(MCRegister PhysReg) const override;
   std::optional<MCRegister> getStatusRegister(unsigned Idx) const override;
 
   /// Given a register bank and operand type, return the smallest register class

@@ -22,6 +22,7 @@
 #include "AIECombinerHelper.h"
 #include "AIEMachineFunctionInfo.h"
 #include "llvm/ADT/APInt.h"
+#include "llvm/ADT/BitVector.h"
 #include "llvm/CodeGen/GlobalISel/GIMatchTableExecutorImpl.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
 #include "llvm/CodeGen/GlobalISel/InstructionSelector.h"
@@ -78,6 +79,9 @@ class AIEBaseInstructionSelector : public InstructionSelector {
 public:
   AIEBaseInstructionSelector(const AIEBaseSubtarget &STI,
                              const AIEBaseRegisterBankInfo &RBI);
+  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
+               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
+               BlockFrequencyInfo *BFI) override;
   bool selectCopy(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_IMPLICIT_DEF(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_PHI(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -93,8 +97,10 @@ public:
                         int OpIdx) const;
   void renderNegateImm(MachineInstrBuilder &MIB, const MachineInstr &MI,
                        int OpIdx) const;
-  /// set \a CRReg based on \a ValueReg before \a I and set \a CRReg based on \a
-  /// DefaultCRVal after \a I.
+  /// set \a CRReg based on \a ValueReg before \a I and restore it after \a I:
+  /// to its value before \a I if the function sets it itself (see
+  /// getCtrlRegsSetByFunction), otherwise to \a DefaultCRVal, the value that it
+  /// holds when the function does not set it.
   void setUnsetCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                             MachineRegisterInfo &MRI, Register CRReg,
                             Register ValueReg, unsigned DefaultCRVal = 0);
@@ -109,6 +115,16 @@ public:
                                       int64_t Val, unsigned Opcode);
   MachineInstrBuilder setStatusRegister(MachineIRBuilder &MIB,
                                         Register StatusReg, unsigned Val);
+  /// Write \a SrcReg to \a CtrlReg at the insertion point of \a MIB.
+  /// \return the write, or nullptr if it cannot be selected.
+  MachineInstr *buildSetCtrlRegister(MachineIRBuilder &MIB, MCRegister CtrlReg,
+                                     Register SrcReg, MachineRegisterInfo &MRI);
+  /// \a Reader moves to just before \a Dest and executes as \a FusedDesc. Write
+  /// there the values of the control registers it reads at \a Reader, then at
+  /// \a Dest (see getCtrlRegsToCarry). MIB is left in between, for the fused
+  /// instruction and the control register writes of its selection.
+  void carryCtrlRegs(MachineInstr &Reader, MachineInstr &Dest,
+                     const MCInstrDesc &FusedDesc, MachineRegisterInfo &MRI);
   AddressingModeInfo createAddressModeInfo(MachineInstr &MemI,
                                            MachineOperand &SrcDstOp,
                                            MachineOperand &PtrOp,
@@ -367,6 +383,7 @@ private:
   const AIEBaseInstrInfo &TII;
   const AIEBaseRegisterInfo &TRI;
   const AIEBaseRegisterBankInfo &RBI;
+  BitVector CtrlRegsSetByFunction;
 };
 
 inline unsigned getLoadStoreSize(const MachineInstr &MI) {

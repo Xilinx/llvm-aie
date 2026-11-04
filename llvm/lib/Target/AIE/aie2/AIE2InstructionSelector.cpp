@@ -116,13 +116,6 @@ public:
 
   static const char *getName() { return DEBUG_TYPE; }
 
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
-
 private:
   bool selectImpl(MachineInstr &I,
                   CodeGenCoverage &CoverageInfo) const override;

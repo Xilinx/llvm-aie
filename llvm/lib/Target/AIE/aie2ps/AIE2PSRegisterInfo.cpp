@@ -907,6 +907,14 @@ AIE2PSRegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2PSRegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2PS::mCRxRegClass.contains(PhysReg);
+}
+
+bool AIE2PSRegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2PS::mSRmRegClass.contains(PhysReg);
+}
+
 std::optional<MCRegister>
 AIE2PSRegisterInfo::getStatusRegister(unsigned Idx) const {
   // Status Register Map. Keys based on encoding.

@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "llvm/ADT/bit.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
@@ -37,6 +38,16 @@ AIEBaseInstructionSelector::AIEBaseInstructionSelector(
     : InstructionSelector(), TII(*STI.getInstrInfo()),
       TRI(*static_cast<const AIEBaseRegisterInfo *>(STI.getRegisterInfo())),
       RBI(RBI) {}
+
+void AIEBaseInstructionSelector::setupMF(MachineFunction &MF,
+                                         GISelValueTracking *VT,
+                                         CodeGenCoverage *CoverageInfo,
+                                         ProfileSummaryInfo *PSI,
+                                         BlockFrequencyInfo *BFI) {
+  InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
+  MIB.setMF(MF);
+  CtrlRegsSetByFunction = getCtrlRegsSetByFunction(MF);
+}
 
 void AIEBaseInstructionSelector::renderFrameIndex(MachineInstrBuilder &MIB,
                                                   const MachineInstr &MI,
@@ -351,11 +362,16 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
   auto Opcode = TII.getMvSclMultiSlotPseudoOpcode();
   // Set the crReg based on ValueReg parameter before I
   MIB.setInstr(I);
-  if (auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI)) {
-    unsigned ConstCRVal = Val->Value.getZExtValue();
-    if (ConstCRVal == DefaultCRVal)
-      return;
-    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(ConstCRVal);
+  const auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI);
+  if (Val && Val->Value.getZExtValue() == DefaultCRVal)
+    return;
+  Register Saved;
+  if (CtrlRegsSetByFunction.test(CRReg.id())) {
+    Saved = MRI.createVirtualRegister(TRI.getGPRRegClass(*I.getMF()));
+    MIB.buildCopy(Saved, CRReg);
+  }
+  if (Val) {
+    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(Val->Value.getZExtValue());
   } else {
     auto CopyInstr =
         MIB.buildInstr(TargetOpcode::COPY, {CRReg}, {}).addReg(ValueReg);
@@ -364,9 +380,12 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
       llvm_unreachable("Failed to set and unset control register");
     }
   }
-  // Set the crReg based on DefaultCRVal after I
+  // Restore the crReg after I
   MIB.setInstr(*EndI.getNextNode());
-  MIB.buildInstr(Opcode, {CRReg}, {}).addImm(DefaultCRVal);
+  if (!Saved)
+    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(DefaultCRVal);
+  else if (!buildSetCtrlRegister(MIB, CRReg, Saved, MRI))
+    llvm_unreachable("Failed to restore a control register");
 }
 
 void AIEBaseInstructionSelector::setUnsetCtrlRegister(
@@ -404,6 +423,40 @@ MachineInstrBuilder AIEBaseInstructionSelector::setStatusRegister(
     MachineIRBuilder &MIB, Register StatusReg, unsigned Val) {
   auto Opcode = TII.getSetStatusRegisterOpcode();
   return MIB.buildInstr(Opcode, {StatusReg}, {}).addImm(Val);
+}
+
+void AIEBaseInstructionSelector::carryCtrlRegs(MachineInstr &Reader,
+                                               MachineInstr &Dest,
+                                               const MCInstrDesc &FusedDesc,
+                                               MachineRegisterInfo &MRI) {
+  const TargetRegisterClass *RC = TRI.getGPRRegClass(*Dest.getMF());
+  auto copyAt = [&](MachineInstr &MI, MCRegister Reg) {
+    const Register Copy = MRI.createVirtualRegister(RC);
+    BuildMI(*MI.getParent(), MI, MI.getDebugLoc(), TII.get(TargetOpcode::COPY),
+            Copy)
+        .addReg(Reg);
+    return Copy;
+  };
+  auto write = [&](MCRegister Reg, Register Value) {
+    MachineInstr *Write = buildSetCtrlRegister(MIB, Reg, Value, MRI);
+    assert(Write && "Failed to write a carried control register");
+    return Write;
+  };
+  MIB.setInstr(Dest);
+  SmallVector<std::pair<MCRegister, Register>, 4> Restores;
+  for (const CarriedCtrlReg &C : getCtrlRegsToCarry(Reader, Dest, FusedDesc)) {
+    const Register AtReader = C.AtReader ? C.AtReader : copyAt(Reader, C.Reg);
+    Restores.push_back({C.Reg, C.AtDest ? C.AtDest : copyAt(Dest, C.Reg)});
+    write(C.Reg, AtReader);
+  }
+  MachineInstr *FirstRestore = nullptr;
+  for (const auto &[Reg, Value] : Restores) {
+    MachineInstr *Restore = write(Reg, Value);
+    if (!FirstRestore)
+      FirstRestore = Restore;
+  }
+  if (FirstRestore)
+    MIB.setInstr(*FirstRestore);
 }
 
 void AIEBaseInstructionSelector::addSplitMemOperands(
@@ -947,8 +1000,14 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
 
   assert(ConvOp && "Expected SSA.");
 
-  if (!canCombineCONVStore(StoreI, *ConvOp) ||
-      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+  if (StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+    return false;
+
+  // The fused VST.CONV executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
+  if (!LSO || !canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
     return false;
 
   std::optional<AddressingModeInfo> AddrModeInfo =
@@ -956,9 +1015,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
   if (!AddrModeInfo)
     return false;
 
-  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodeCONVStore(
-      StoreI, *ConvOp, AddrModeInfo->ImmediateOffset);
-
+  LSO = getCombinedOpcodeCONVStore(StoreI, *ConvOp,
+                                   AddrModeInfo->ImmediateOffset);
   if (!LSO)
     return false;
 
@@ -966,7 +1024,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
   // non-constant sign parameter before emitting the fused VST.CONV.
   std::optional<Register> SignReg = getConvStoreNonConstantSignReg(*ConvOp);
 
-  MIB.setInstr(StoreI);
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   for (auto Def : StoreI.defs())
@@ -1156,14 +1214,26 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_PACK(
   if (!canCombinePACK(StoreI, *PackOp, MRI))
     return false;
 
+  // Note: Operand 1 is the ID of the intrinsic
+  Register SrcReg = PackOp->getOperand(2).getReg();
+  Register SignReg = PackOp->getOperand(3).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+
+  // The fused VST.PACK executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*PackOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
   std::optional<AddressingModeInfo> AddrModeInfo =
       getOrDefineAddressingRegister(StoreI, MRI);
   if (!AddrModeInfo)
     return false;
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = PackOp->getOperand(2).getReg();
-  Register SignReg = PackOp->getOperand(3).getReg();
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
   TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
@@ -1171,14 +1241,12 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_PACK(
           (MemOpLoadStoreSize == 512 && SrcRegSize == 1024)) &&
          "Unexpected VST.PACK size");
 
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodePACK(
-      StoreI, *PackOp, AddrModeInfo->ImmediateOffset,
-      ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodePACK(StoreI, *PackOp, AddrModeInfo->ImmediateOffset,
+                              IsSigned);
 
   assert(LSO && "Unexpected VST.PACK combine failure");
+
+  carryCtrlRegs(*PackOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   // Note: the output size (I8 or I4) is not encoded as part of the instruction,
   // but it is read from the crPackSize register.
@@ -1533,33 +1601,36 @@ bool AIEBaseInstructionSelector::selectSetControlRegister(
 
   const std::optional<MCRegister> CtrlReg =
       TRI.getControlRegister(Idx.Value.getZExtValue());
-  if (!CtrlReg)
-    return false;
-
-  // Handle const input val for control regs. A value that no move encodes is
-  // copied from the register that holds it.
-  if (const auto Src = getIConstantVRegValWithLookThrough(SrcReg, MRI)) {
-    const unsigned SrcConstVal =
-        TRI.matchControlRegisterBitwidth(*CtrlReg, Src->Value.getZExtValue());
-    const unsigned Width =
-        llvm::popcount(TRI.matchControlRegisterBitwidth(*CtrlReg, ~0u));
-    for (const unsigned Opcode : TII.getMovesImmToCtrlReg(*CtrlReg)) {
-      if (const std::optional<int64_t> Imm =
-              getMoveImmediate(TII, Opcode, SrcConstVal, Width)) {
-        MachineInstrBuilder MI = setCtrlRegister(MIB, *CtrlReg, *Imm, Opcode);
-        I.eraseFromParent();
-        return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
-      }
-    }
-  }
-
-  auto CopyInstr = MIB.buildInstr(TargetOpcode::COPY, {Register(*CtrlReg)}, {})
-                       .addReg(SrcReg);
-  if (!selectCopy(*CopyInstr, MRI))
+  if (!CtrlReg || !buildSetCtrlRegister(MIB, *CtrlReg, SrcReg, MRI))
     return false;
 
   I.eraseFromParent();
   return true;
+}
+
+MachineInstr *AIEBaseInstructionSelector::buildSetCtrlRegister(
+    MachineIRBuilder &MIB, MCRegister CtrlReg, Register SrcReg,
+    MachineRegisterInfo &MRI) {
+  // Handle const input val for control regs. A value that no move encodes is
+  // copied from the register that holds it.
+  if (const auto Src = getIConstantVRegValWithLookThrough(SrcReg, MRI)) {
+    const unsigned SrcConstVal =
+        TRI.matchControlRegisterBitwidth(CtrlReg, Src->Value.getZExtValue());
+    const unsigned Width =
+        llvm::popcount(TRI.matchControlRegisterBitwidth(CtrlReg, ~0u));
+    for (const unsigned Opcode : TII.getMovesImmToCtrlReg(CtrlReg))
+      if (const std::optional<int64_t> Imm =
+              getMoveImmediate(TII, Opcode, SrcConstVal, Width)) {
+        MachineInstr *MI = setCtrlRegister(MIB, CtrlReg, *Imm, Opcode);
+        return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI) ? MI
+                                                                    : nullptr;
+      }
+  }
+
+  MachineInstr *Copy =
+      MIB.buildInstr(TargetOpcode::COPY, {Register(CtrlReg)}, {})
+          .addReg(SrcReg);
+  return selectCopy(*Copy, MRI) ? Copy : nullptr;
 }
 
 bool AIEBaseInstructionSelector::selectG_AIE_UNPAD_VECTOR(
@@ -1784,11 +1855,6 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
   if (!canCombineSRS(StoreI, *SrsOp, MRI))
     return false;
 
-  std::optional<AddressingModeInfo> AddrModeInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AddrModeInfo)
-    return false;
-
   // Note: Operand 1 is the ID of the intrinsic
   Register SrcReg = SrsOp->getOperand(2).getReg();
   Register ShftReg = SrsOp->getOperand(3).getReg();
@@ -1797,14 +1863,27 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
   auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
   bool ConstantSign = SignVal.has_value();
   // SignVal = 1 for signed and 0 for unsigned
+  const bool IsSigned = ConstantSign ? SignVal->Value == 0x1 : false;
+
+  // The fused VST.SRS executes at the store.
+  const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeSRS(StoreI, *SrsOp, AddrModeInfo->ImmediateOffset,
-                           ConstantSign ? SignVal->Value == 0x1 : false);
+      getCombinedOpcodeSRS(StoreI, *SrsOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*SrsOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AddrModeInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AddrModeInfo)
+    return false;
+
+  LSO = getCombinedOpcodeSRS(StoreI, *SrsOp, AddrModeInfo->ImmediateOffset,
+                             IsSigned);
 
   assert(LSO && "Unexpected VST.SRS combine failure");
 
   // Set SRS mode control register if needed
-  MIB.setInstr(StoreI);
+  carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   std::optional<unsigned> SRSMode =
       getSRSModeForIntrinsic(cast<GIntrinsic>(SrsOp)->getIntrinsicID());
   if (SRSMode)

@@ -59,14 +59,6 @@ public:
 
   static const char *getName() { return DEBUG_TYPE; }
 
-  // Setup per-MF selector state.
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
-
   std::optional<AddressingModeInfo>
   getOrDefineAddressingRegister(MachineInstr &MemI,
                                 MachineRegisterInfo &MRI) final;

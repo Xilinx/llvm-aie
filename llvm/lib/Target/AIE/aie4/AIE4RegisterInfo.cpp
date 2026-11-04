@@ -795,6 +795,14 @@ AIE4RegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE4RegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE4::mCRxRegClass.contains(PhysReg);
+}
+
+bool AIE4RegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE4::mSRmRegClass.contains(PhysReg);
+}
+
 const std::set<int> &AIE4RegisterInfo::getSubRegSplit(int RegClassId) const {
   static const std::set<int> NoSplit = {AIE4::NoSubRegister};
   static const std::set<int> Mod2DSplit = {AIE4::sub_mod, AIE4::sub_dim_size,
