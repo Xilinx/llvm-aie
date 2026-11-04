@@ -254,6 +254,79 @@ define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <32 
   ret void
 }
 
+; The FIFO overflow flag, which the push sets on its own, is read between the
+; conversion and the push: the conversion still folds.
+define void @push_fifo_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x float> %f64, <32 x i32> %fifo, i32 %avail) {
+; CHECK-LABEL: push_fifo_flag_read_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopx ; mov p2, sp
+; CHECK-NEXT:    padda [p2], #-256
+; CHECK-NEXT:    vlda bmhh0, [p2, #192]
+; CHECK-NEXT:    vlda bmhl0, [p2, #128]
+; CHECK-NEXT:    vlda bmlh0, [p2, #64]
+; CHECK-NEXT:    vlda bmll0, [p2, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vconv.mx6.fp32 fewl0, dm0; movx crrnd, #1
+; CHECK-NEXT:    ret lr; mov r1, srfifo_of
+; CHECK-NEXT:    st r1, [p1, #0]; vmov sfl, x4 // Delay Slot 5
+; CHECK-NEXT:    movs p2, p0; or r26, r0, r0; vmov sfh, x5 // Delay Slot 4
+; CHECK-NEXT:    vst.push.384 fewl0, [p2, sf, r26] // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie2ps.set.ctrl.reg(i32 1, i32 1)
+  %v = call { <8 x i32>, <2 x i32>, i32, i32 } @llvm.aie2ps.v64accfloat.to.v64mx6(<64 x float> %f64)
+  %vx0 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 0
+  %vx1 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 1
+  %vx2 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 2
+  %vx3 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 3
+  %st = call i32 @llvm.aie2ps.get.status.reg(i32 34)
+  store i32 %st, ptr %d1, align 4
+  %vr = call { ptr, <32 x i32>, i32 } @llvm.aie2ps.fifo.st.push.BFP384(ptr %d0, <32 x i32> %fifo, i32 %avail, <8 x i32> %vx0, <2 x i32> %vx1, i32 %vx2, i32 %vx3)
+  ret void
+}
+
+; The conversion flags, which the conversion sets, are read between the
+; conversion and the push: no fold.
+define void @push_conv_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x float> %f64, <32 x i32> %fifo, i32 %avail) {
+; CHECK-LABEL: push_conv_flag_read_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopx ; mov p2, sp
+; CHECK-NEXT:    padda [p2], #-256
+; CHECK-NEXT:    vlda bmhh0, [p2, #192]
+; CHECK-NEXT:    vlda bmhl0, [p2, #128]
+; CHECK-NEXT:    vlda bmlh0, [p2, #64]
+; CHECK-NEXT:    vlda bmll0, [p2, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vconv.mx6.fp32 fewl0, dm0; movx crrnd, #1
+; CHECK-NEXT:    vmov sfl, x4
+; CHECK-NEXT:    ret lr; vmov sfh, x5
+; CHECK-NEXT:    mov r1, srf2bflags // Delay Slot 5
+; CHECK-NEXT:    st r1, [p1, #0]; or r26, r0, r0; mov p2, p0 // Delay Slot 4
+; CHECK-NEXT:    vst.push.384 fewl0, [p2, sf, r26] // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie2ps.set.ctrl.reg(i32 1, i32 1)
+  %v = call { <8 x i32>, <2 x i32>, i32, i32 } @llvm.aie2ps.v64accfloat.to.v64mx6(<64 x float> %f64)
+  %vx0 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 0
+  %vx1 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 1
+  %vx2 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 2
+  %vx3 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 3
+  %st = call i32 @llvm.aie2ps.get.status.reg(i32 39)
+  store i32 %st, ptr %d1, align 4
+  %vr = call { ptr, <32 x i32>, i32 } @llvm.aie2ps.fifo.st.push.BFP384(ptr %d0, <32 x i32> %fifo, i32 %avail, <8 x i32> %vx0, <2 x i32> %vx1, i32 %vx2, i32 %vx3)
+  ret void
+}
+
 declare <16 x bfloat> @llvm.aie2ps.v16accfloat.to.v16bf16(<16 x float>)
 declare <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32>, i32, i32)
 declare <32 x i8> @llvm.aie2ps.pack.I512.I8.I16(<32 x i16>, i32)
