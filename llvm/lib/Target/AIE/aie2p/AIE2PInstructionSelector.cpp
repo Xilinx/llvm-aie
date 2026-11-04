@@ -56,7 +56,8 @@ public:
   bool selectCascadeStreamInsn(MachineInstr &I, MachineRegisterInfo &MRI,
                                bool isWrite);
   bool selectVST_FIFO_BFP16(MachineInstr &I, MachineRegisterInfo &MRI);
-  bool selectVST_FIFO_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
+  bool selectVST_FIFO_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI,
+                           unsigned PushOpcode);
 
   static const char *getName() { return DEBUG_TYPE; }
 
@@ -3817,7 +3818,8 @@ bool AIE2PInstructionSelector ::selectVSHUFFLE_BFP(MachineInstr &I,
 }
 
 bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
-                                                   MachineRegisterInfo &MRI) {
+                                                   MachineRegisterInfo &MRI,
+                                                   unsigned PushOpcode) {
   Register ConvResult = StoreI.getOperand(5).getReg();
   MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
   assert(ConvOp && "Expected SSA.");
@@ -3832,7 +3834,8 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   assert(LSO && "Unexpected VST.FIFO.CONV combine failure");
 
   // The fused VST.PUSH.CONV executes at the push.
-  if (!canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
+  if (!canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode),
+                             &TII.get(PushOpcode)))
     return false;
   carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
@@ -3874,15 +3877,15 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
 
 bool AIE2PInstructionSelector::selectVST_FIFO_BFP16(MachineInstr &I,
                                                     MachineRegisterInfo &MRI) {
-  // First try to match CONV combine
-  if (selectVST_FIFO_CONV(I, MRI))
-    return true;
-
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   const unsigned Opcode =
       (IntrinsicID == Intrinsic::aie2p_fifo_st_push_576_bfp16)
           ? AIE2P::VST_PUSH_576
           : AIE2P::VST_PUSH_544;
+
+  // First try to match CONV combine
+  if (selectVST_FIFO_CONV(I, MRI, Opcode))
+    return true;
 
   const Register PtrOut = I.getOperand(0).getReg();
   const Register FifoOut = I.getOperand(1).getReg();
