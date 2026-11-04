@@ -28,6 +28,28 @@ define <16 x i32> @ups_load(ptr %p, i32 %sh) {
   ret <16 x i32> %u
 }
 
+; The ups moves up to the load across a release.
+define <16 x i32> @ups_load_release_between(ptr %p, i32 %sh) {
+; CHECK-LABEL: ups_load_release_between:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    vldb wh0, [p0, #0]; nopxm
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mova r0, #1; movx crupsmode, #0; vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    rel #1, r0 // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %l = load volatile <16 x i16>, ptr %p, align 32
+  call void @llvm.aie2ps.release(i32 1, i32 1)
+  %u = call <16 x i32> @llvm.aie2ps.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  ret <16 x i32> %u
+}
+
 ; A store between the load and the ups: the ups moves up to the load.
 define <16 x i32> @ups_load_store_between(ptr %p, ptr %q, <16 x i16> %x, i32 %sh) {
 ; CHECK-LABEL: ups_load_store_between:
@@ -82,5 +104,6 @@ define <16 x float> @conv_load(ptr %p) {
 }
 
 declare <16 x i32> @llvm.aie2ps.acc32.v16.I256.ups(<16 x i16>, i32, i32)
+declare void @llvm.aie2ps.release(i32, i32)
 declare <32 x i16> @llvm.aie2ps.unpack.I512.I16.I8(<32 x i8>, i32)
 declare <16 x float> @llvm.aie2ps.v16bf16.to.v16accfloat(<16 x bfloat>)

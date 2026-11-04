@@ -4,7 +4,7 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
@@ -710,4 +710,47 @@ body:             |
     $dma0 = COPY %0(<32 x s64>)
     PseudoRET implicit $lr, implicit $dma0
 
+...
+
+# A store between the load and the ups: the ups moves up to the load, after
+# the addressing registers of the fused instruction are defined.
+---
+name:            VLDA_UPS_2x_acc32_v16_2d_store_between
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $p0, $p1, $r1, $wl0
+    ; CHECK-LABEL: name: VLDA_UPS_2x_acc32_v16_2d_store_between
+    ; CHECK: liveins: $p0, $p1, $r1, $wl0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: %q:ep = COPY $p1
+    ; CHECK-NEXT: %x:vec256 = COPY $wl0
+    ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 64
+    ; CHECK-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 32
+    ; CHECK-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 1
+    ; CHECK-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo2]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_count
+    ; CHECK-NEXT: [[VLD_2D_w_pseudo:%[0-9]+]]:vec256, [[VLD_2D_w_pseudo1:%[0-9]+]]:ep, [[VLD_2D_w_pseudo2:%[0-9]+]]:edc = VLD_2D_w_pseudo [[COPY]], [[REG_SEQUENCE]] :: (load (<16 x s16>))
+    ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm %x, %q, 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crupsmode = MOVX_mvx_cr_imm 0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:vec512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_2D_w_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]], implicit [[VLD_2D_w_pseudo1]], implicit [[VLD_2D_w_pseudo2]]
+    %0:ptrregbank(p0) = COPY $p0
+    %q:ptrregbank(p0) = COPY $p1
+    %x:vregbank(<16 x s16>) = COPY $wl0
+    %1:modregbank(s20) = G_CONSTANT i20 64
+    %2:modregbank(s20) = G_CONSTANT i20 32
+    %3:modregbank(s20) = G_CONSTANT i20 1
+    %4:modregbank(s20) = G_CONSTANT i20 0
+    %101:gprregbank(s32) = COPY $r1
+    %102:gprregbank(s32) = G_CONSTANT i32 1
+    %25:vregbank(<16 x s16>), %5:ptrregbank(p0), %6:modregbank(s20) = G_AIE_POSTINC_2D_LOAD %0, %1, %2, %3, %4 :: (load (<16 x s16>))
+    G_STORE %x, %q :: (store (<16 x s16>))
+    %103:vregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.acc32.v16.I256.ups), %25:vregbank(<16 x s16>), %101:gprregbank(s32), %102:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %103, implicit %5, implicit %6
 ...
