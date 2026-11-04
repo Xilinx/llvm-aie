@@ -663,9 +663,11 @@ body:             |
     ; CHECK-NEXT: [[DEF2:%[0-9]+]]:er = IMPLICIT_DEF
     ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: $crrnd = COPY %w
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ei = COPY [[DEF2]]
     ; CHECK-NEXT: [[VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_pstm_nrm_imm_mDM_idx_mI_idx_pm_ID:%[0-9]+]]:ei, [[VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_pstm_nrm_imm_mDM_idx_mI_idx_pm_ID1:%[0-9]+]]:ep = VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_pstm_nrm_imm_mDM_idx_mI_idx_pm_ID [[COPY]], [[DEF1]], 128, [[DEF]], implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd :: (store (<64 x s16>))
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY [[VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_pstm_nrm_imm_mDM_idx_mI_idx_pm_ID]]
+    ; CHECK-NEXT: $crrnd = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[COPY1]], implicit [[VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_pstm_nrm_imm_mDM_idx_mI_idx_pm_ID1]]
     %v:gprregbank(s32) = COPY $r1
     %w:gprregbank(s32) = COPY $r2
@@ -703,9 +705,11 @@ body:             |
     ; CHECK-NEXT: [[DEF2:%[0-9]+]]:mr26_fifo_st = IMPLICIT_DEF
     ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: $crrnd = COPY %w
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ey = COPY [[COPY]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
     ; CHECK-NEXT: [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY2]], [[COPY3]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    ; CHECK-NEXT: $crrnd = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<32 x s32>) = COPY $cmal1
     %1:gprregbank(s32) = COPY $s0
@@ -743,9 +747,11 @@ body:             |
     ; CHECK-NEXT: [[DEF2:%[0-9]+]]:mr26_fifo_st = IMPLICIT_DEF
     ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: $crrnd = COPY %v
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ey = COPY [[COPY]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
     ; CHECK-NEXT: [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY2]], [[COPY3]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<32 x s32>) = COPY $cmal1
     %1:gprregbank(s32) = COPY $s0
@@ -816,12 +822,24 @@ body:             |
   ; CHECK-NEXT:   [[DEF:%[0-9]+]]:mpfs = IMPLICIT_DEF
   ; CHECK-NEXT:   [[DEF1:%[0-9]+]]:mstfifo = IMPLICIT_DEF
   ; CHECK-NEXT:   [[DEF2:%[0-9]+]]:mr26_fifo_st = IMPLICIT_DEF
+  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:er = COPY $crf2fmask
+  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:er = COPY $crfpconvsat
+  ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:er = COPY $crrnd
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:ey = COPY [[COPY]]
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
-  ; CHECK-NEXT:   [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY2]], [[COPY3]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+  ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:er = COPY $crf2fmask
+  ; CHECK-NEXT:   $crf2fmask = COPY [[COPY2]]
+  ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:er = COPY $crfpconvsat
+  ; CHECK-NEXT:   $crfpconvsat = COPY [[COPY3]]
+  ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:er = COPY $crrnd
+  ; CHECK-NEXT:   $crrnd = COPY [[COPY4]]
+  ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:ey = COPY [[COPY]]
+  ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:es = COPY [[COPY1]]
+  ; CHECK-NEXT:   [[VST_PUSH_192_CONV_fp6_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_192_CONV_fp6_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_192_CONV_fp6_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_192_CONV_fp6_fp32 [[DEF1]], [[COPY8]], [[COPY9]], [[DEF]], [[DEF2]], implicit-def $srf2fflags, implicit-def $srfifo_of, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+  ; CHECK-NEXT:   $crf2fmask = COPY [[COPY5]]
+  ; CHECK-NEXT:   $crfpconvsat = COPY [[COPY6]]
+  ; CHECK-NEXT:   $crrnd = COPY [[COPY7]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   bb.1.entry:
     successors: %bb.2
@@ -863,9 +881,11 @@ body:             |
     ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: $crrnd = COPY %w
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:mstfifo = COPY [[COPY2]]
+    ; CHECK-NEXT: $crrnd = COPY %v
     ; CHECK-NEXT: $crf2bconvebs = MOVX_mvx_cr_imm 2
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:ey = COPY [[COPY4]]
     ; CHECK-NEXT: [[VST_PUSH_288_CONV_mxint8_fp32_:%[0-9]+]]:mstfifo, [[VST_PUSH_288_CONV_mxint8_fp32_1:%[0-9]+]]:mpfs, [[VST_PUSH_288_CONV_mxint8_fp32_2:%[0-9]+]]:mr26_fifo_st = VST_PUSH_288_CONV_mxint8_fp32 [[COPY5]], [[COPY6]], [[MOV_RLC_imm11_pseudo]], [[COPY]], [[COPY3]], implicit-def $srf2bflags, implicit-def $srfifo_of, implicit $crf2bconvebs, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd :: (store unknown-size, align 4)
+    ; CHECK-NEXT: $crrnd = COPY %w
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<32 x s32>) = COPY $y2

@@ -119,7 +119,7 @@ define void @pushmx_mode_change_reader_between(ptr addrspace(14) noalias %d0, pt
 ; CHECK-LABEL: pushmx_mode_change_reader_between:
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    nop ; paddxm [sp], #256; nopb ; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    vst cmal0, [sp, #-256]; nopx // 128-byte Folded Spill
+; CHECK-NEXT:    vst cmal0, [sp, #-256] // 128-byte Folded Spill
 ; CHECK-NEXT:    vst cmah0, [sp, #-128] // 128-byte Folded Spill
 ; CHECK-NEXT:    vlda cmal0, [sp, #-256] // 128-byte Folded Reload
 ; CHECK-NEXT:    vlda cmah0, [sp, #-128] // 128-byte Folded Reload
@@ -127,10 +127,10 @@ define void @pushmx_mode_change_reader_between(ptr addrspace(14) noalias %d0, pt
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    vlda cmal0, [sp, #-256]; mov r2, r0 // 128-byte Folded Reload
 ; CHECK-NEXT:    vlda cmah0, [sp, #-128]; movs p2, p0; mov r26, r2 // 128-byte Folded Reload
-; CHECK-NEXT:    mova r0, #0; movx crrnd, #0; vmov sfl, cmal0; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
+; CHECK-NEXT:    mova r0, #0; movx crrnd, #1; vmov sfl, cmal0; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
 ; CHECK-NEXT:    movx crf2bconvebs, #2; vmov sfh, cmah0
 ; CHECK-NEXT:    or r26, r2, r2; mov p2, p1
-; CHECK-NEXT:    vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
+; CHECK-NEXT:    vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]; movx crrnd, #0
 ; CHECK-NEXT:    ret lr; vmov sfl, cmal0
 ; CHECK-NEXT:    vmov sfh, cmah0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
@@ -152,14 +152,14 @@ define void @pushmx_mode_change_reader_between(ptr addrspace(14) noalias %d0, pt
 define void @pushmx_mode_change(ptr addrspace(14) noalias %d0, ptr addrspace(14) noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: pushmx_mode_change:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; movs p2, p0; movx crrnd, #0; mov r26, r0; nopv ; nopv2
-; CHECK-NEXT:    mova r0, #0; nopb ; movx crf2bconvebs, #2; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
+; CHECK-NEXT:    nop ; nopa ; nopb ; movs p2, p0; movx crrnd, #1; mov r26, r0; nopv ; nopv2
+; CHECK-NEXT:    mova r0, #0; movx crf2bconvebs, #2; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
 ; CHECK-NEXT:    ret lr; vmov sfl, cmal0
 ; CHECK-NEXT:    vmov sfh, cmah0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    movx crrnd, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 46, i32 1)
   %v = call { i32, i288 } @llvm.aie4.v32accfloat.to.v32mxint8.ebs32(<32 x float> %f32, i32 0)
   %vd = extractvalue { i32, i288 } %v, 1
@@ -173,13 +173,14 @@ define void @pushmx_mode_change(ptr addrspace(14) noalias %d0, ptr addrspace(14)
 define void @pushmx_conf(ptr addrspace(14) noalias %d0, ptr addrspace(14) noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: pushmx_conf:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; movs p2, p0; or r26, r0, r0; nopm ; nopv ; nopv2
-; CHECK-NEXT:    mova r0, #0; nopb ; movx crf2bconvebs, #2; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
+; CHECK-NEXT:    or r26, r0, r0
+; CHECK-NEXT:    movs p2, p0; movx crrnd, #1; mov r2, crrnd
+; CHECK-NEXT:    mova r0, #0; movx crf2bconvebs, #2; vst.push.288.conv.mxint8.fp32 y3, r0, [p2, sf, r26]
 ; CHECK-NEXT:    ret lr; vmov sfl, cmal0
 ; CHECK-NEXT:    vmov sfh, cmah0 // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    mov crrnd, r2 // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %save = call i32 @llvm.aie4.get.ctrl.reg(i32 46)
   call void @llvm.aie4.set.ctrl.reg(i32 46, i32 1)
