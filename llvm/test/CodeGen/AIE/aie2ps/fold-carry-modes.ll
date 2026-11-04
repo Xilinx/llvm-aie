@@ -259,7 +259,7 @@ define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <32 
 define void @push_fifo_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x float> %f64, <32 x i32> %fifo, i32 %avail) {
 ; CHECK-LABEL: push_fifo_flag_read_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopx ; mov p2, sp
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov p2, sp; nopv
 ; CHECK-NEXT:    padda [p2], #-256
 ; CHECK-NEXT:    vlda bmhh0, [p2, #192]
 ; CHECK-NEXT:    vlda bmhl0, [p2, #128]
@@ -269,13 +269,11 @@ define void @push_fifo_flag_read_between(ptr noalias %d0, ptr noalias %d1, <64 x
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vconv.mx6.fp32 fewl0, dm0; movx crrnd, #1
-; CHECK-NEXT:    ret lr; mov r1, srfifo_of
-; CHECK-NEXT:    st r1, [p1, #0]; vmov sfl, x4 // Delay Slot 5
-; CHECK-NEXT:    movs p2, p0; or r26, r0, r0; vmov sfh, x5 // Delay Slot 4
-; CHECK-NEXT:    vst.push.384 fewl0, [p2, sf, r26] // Delay Slot 3
+; CHECK-NEXT:    or r26, r0, r0
+; CHECK-NEXT:    movs p2, p0; ret lr; mov r1, srfifo_of
+; CHECK-NEXT:    vst.push.384.conv.mx6.fp32 dm0, [p2, sf, r26]; movx crrnd, #1; vmov sfl, x4 // Delay Slot 5
+; CHECK-NEXT:    vmov sfh, x5 // Delay Slot 4
+; CHECK-NEXT:    st r1, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 1, i32 1)

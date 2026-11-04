@@ -38,10 +38,12 @@ struct CarriedCtrlReg {
 };
 
 /// \return true if \p Reader can move down to \p Dest in its block, where it
-/// executes as \p FusedDesc: the flags it sets must be sticky and only
-/// accumulated in between, and its modes only written by set_ctrl_reg there.
+/// executes as \p FusedDesc: its modes are only written by set_ctrl_reg in
+/// between, and the flags it sets beyond \p DestDesc, the selection of \p Dest
+/// alone, are sticky and only accumulated in between.
 bool canDelayCtrlRegReader(const MachineInstr &Reader, const MachineInstr &Dest,
-                           const MCInstrDesc &FusedDesc);
+                           const MCInstrDesc &FusedDesc,
+                           const MCInstrDesc *DestDesc = nullptr);
 
 /// \return true if \p Reader can move up to just before \p Dest in its block,
 /// where it executes as \p FusedDesc: as for canDelayCtrlRegReader, nothing in

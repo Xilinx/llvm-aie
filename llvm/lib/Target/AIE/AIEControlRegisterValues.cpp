@@ -128,13 +128,16 @@ SmallVector<MCRegister, 4> getModes(const MCInstrDesc &Desc,
 }
 
 /// \return true if an instruction executing as \p FusedDesc can move across
-/// \p Crossed, see canDelayCtrlRegReader.
+/// \p Crossed, ignoring the flags that \p DestDesc sets, see
+/// canDelayCtrlRegReader.
 bool canCross(iterator_range<MachineBasicBlock::const_instr_iterator> Crossed,
-              const MCInstrDesc &FusedDesc, const AIEBaseRegisterInfo &TRI) {
+              const MCInstrDesc &FusedDesc, const MCInstrDesc *DestDesc,
+              const AIEBaseRegisterInfo &TRI) {
   const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
   SmallVector<MCRegister, 4> Flags;
   for (const MCPhysReg Reg : FusedDesc.implicit_defs())
-    if (TRI.isStatusRegister(Reg))
+    if (TRI.isStatusRegister(Reg) &&
+        !(DestDesc && is_contained(DestDesc->implicit_defs(), Reg)))
       Flags.push_back(Reg);
   if (any_of(Flags,
              [&](MCRegister Flag) { return !TRI.isReservedStickyReg(Flag); }))
@@ -156,11 +159,12 @@ bool llvm::isCtrlRegAccess(const MachineInstr &MI) {
 
 bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
                                  const MachineInstr &Dest,
-                                 const MCInstrDesc &FusedDesc) {
+                                 const MCInstrDesc &FusedDesc,
+                                 const MCInstrDesc *DestDesc) {
   return Reader.getParent() == Dest.getParent() &&
          canCross(
              make_range(std::next(Reader.getIterator()), Dest.getIterator()),
-             FusedDesc, getTRI(*Reader.getMF()));
+             FusedDesc, DestDesc, getTRI(*Reader.getMF()));
 }
 
 bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
@@ -171,7 +175,7 @@ bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
   const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
   const auto Crossed = make_range(Dest.getIterator(), Reader.getIterator());
   const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
-  if (!canCross(Crossed, FusedDesc, TRI))
+  if (!canCross(Crossed, FusedDesc, /*DestDesc=*/nullptr, TRI))
     return false;
   return none_of(Crossed, [&](const MachineInstr &MI) {
     return any_of(Modes, [&](MCRegister Mode) {
