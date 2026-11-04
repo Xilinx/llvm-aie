@@ -75,7 +75,138 @@ define void @mxint8_push_mode_change(ptr addrspace(14) %p, <32 x float> %acc, <6
   ret void
 }
 
+; The conversion flags are read between the conversion and its push: the push
+; moves up to before the read.
+define i32 @fp6_push_status_read_between(ptr addrspace(14) %p, <32 x float> %acc, i32 %scale, <64 x i32> %fifo, i32 %avail) {
+; O2-LABEL: fp6_push_status_read_between:
+; O2:       // %bb.0:
+; O2-NEXT:    nop ; nopa ; nopb ; movs p2, p0; or r26, r2, r2; nopm ; nopv ; nopv2
+; O2-NEXT:    vst.push.192.conv.fp6.fp32 y2, s0, [p2, sf, r26]; nopx ; mov s0, r1
+; O2-NEXT:    ret lr; vmov sfl, cmal0
+; O2-NEXT:    vmov sfh, cmah0 // Delay Slot 5
+; O2-NEXT:    mov r0, srf2fflags // Delay Slot 4
+; O2-NEXT:    nop // Delay Slot 3
+; O2-NEXT:    nop // Delay Slot 2
+; O2-NEXT:    nop // Delay Slot 1
+;
+; O0-LABEL: fp6_push_status_read_between:
+; O0:       // %bb.0:
+; O0-NEXT:    nop ; nopa ; nopb ; movs p2, p0; or r26, r2, r2; nopm ; nopv ; nopv2
+; O0-NEXT:    vst.push.192.conv.fp6.fp32 y2, s0, [p2, sf, r26]; nopx ; mov s0, r1
+; O0-NEXT:    ret lr; vmov sfl, cmal0
+; O0-NEXT:    vmov sfh, cmah0 // Delay Slot 5
+; O0-NEXT:    mov r0, srf2fflags // Delay Slot 4
+; O0-NEXT:    nop // Delay Slot 3
+; O0-NEXT:    nop // Delay Slot 2
+; O0-NEXT:    nop // Delay Slot 1
+  %conv = call <32 x i8> @llvm.aie4.v32accfloat.to.v32float6(<32 x float> %acc, i32 %scale)
+  %st = call i32 @llvm.aie4.get.status.reg(i32 5)
+  %data = bitcast <32 x i8> %conv to <8 x i32>
+  %r = call { ptr addrspace(14), <64 x i32>, i32 } @llvm.aie4.fifo.st.push.FP6.192.p14.p14(ptr addrspace(14) %p, <8 x i32> %data, <64 x i32> %fifo, i32 %avail)
+  ret i32 %st
+}
+
+define i32 @mxint8_push_status_read_between(ptr addrspace(14) %p, <32 x float> %acc, <64 x i32> %fifo, i32 %avail) {
+; O2-LABEL: mxint8_push_status_read_between:
+; O2:       // %bb.0:
+; O2-NEXT:    movs p2, p0; or r26, r1, r1
+; O2-NEXT:    nop ; mova r0, #0; nopb ; vst.push.288.conv.mxint8.fp32 y2, r0, [p2, sf, r26]; movx crf2bconvebs, #2; nopm ; nopv ; nopv2
+; O2-NEXT:    nopa ; ret lr; vmov sfl, cmal0
+; O2-NEXT:    vmov sfh, cmah0 // Delay Slot 5
+; O2-NEXT:    mov r2, srf2bflags // Delay Slot 4
+; O2-NEXT:    nop // Delay Slot 3
+; O2-NEXT:    or r0, r2, r2 // Delay Slot 2
+; O2-NEXT:    nop // Delay Slot 1
+;
+; O0-LABEL: mxint8_push_status_read_between:
+; O0:       // %bb.0:
+; O0-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov r2, srf2bflags; nopv ; nopv2
+; O0-NEXT:    vmov cmal0, y2
+; O0-NEXT:    vmov cmal1, cmal0
+; O0-NEXT:    paddxm [sp], #128; nopb ; vmov cmah1, cmah0; movs p2, p0
+; O0-NEXT:    st r2, [sp, #-128]; or r26, r1, r1; vmov y2, cmal0 // 4-byte Folded Spill
+; O0-NEXT:    mova r0, #0; movx crf2bconvebs, #2; vst.push.288.conv.mxint8.fp32 y2, r0, [p2, sf, r26]
+; O0-NEXT:    lda r0, [sp, #-128]; ret lr; vmov sfl, cmal1 // 4-byte Folded Reload
+; O0-NEXT:    vmov sfh, cmah1 // Delay Slot 5
+; O0-NEXT:    nop // Delay Slot 4
+; O0-NEXT:    nop // Delay Slot 3
+; O0-NEXT:    nop // Delay Slot 2
+; O0-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+  %conv = call { i32, i288 } @llvm.aie4.v32accfloat.to.v32mxint8.ebs32(<32 x float> %acc, i32 0)
+  %data = extractvalue { i32, i288 } %conv, 1
+  %st = call i32 @llvm.aie4.get.status.reg(i32 9)
+  %r = call { ptr addrspace(14), <64 x i32>, i32 } @llvm.aie4.fifo.st.push.MXINT8.288.p14.p14(ptr addrspace(14) %p, i288 %data, <64 x i32> %fifo, i32 %avail)
+  ret i32 %st
+}
+
+define i32 @fp6_push_mode_change_and_status_read_between(ptr addrspace(14) %p, <32 x float> %acc, i32 %scale, <64 x i32> %fifo, i32 %avail, i32 %v, i32 %w) {
+; O2-LABEL: fp6_push_mode_change_and_status_read_between:
+; O2:       // %bb.0:
+; O2-NEXT:    nop ; nopa ; nopb ; movs p2, p0; or r26, r2, r2; vmov sfl, cmal0; nopv ; nopv2
+; O2-NEXT:    vst.push.192.conv.fp6.fp32 y2, s0, [p2, sf, r26]; mov s0, r1
+; O2-NEXT:    ret lr; mov crrnd, r3
+; O2-NEXT:    vmov sfh, cmah0 // Delay Slot 5
+; O2-NEXT:    mov r0, srf2fflags // Delay Slot 4
+; O2-NEXT:    nop // Delay Slot 3
+; O2-NEXT:    mov crrnd, r4 // Delay Slot 2
+; O2-NEXT:    nop // Delay Slot 1
+;
+; O0-LABEL: fp6_push_mode_change_and_status_read_between:
+; O0:       // %bb.0:
+; O0-NEXT:    nop ; nopa ; nopb ; movs p2, p0; or r26, r2, r2; vmov sfl, cmal0; nopv ; nopv2
+; O0-NEXT:    vst.push.192.conv.fp6.fp32 y2, s0, [p2, sf, r26]; mov s0, r1
+; O0-NEXT:    ret lr; mov crrnd, r3
+; O0-NEXT:    vmov sfh, cmah0 // Delay Slot 5
+; O0-NEXT:    mov r0, srf2fflags // Delay Slot 4
+; O0-NEXT:    nop // Delay Slot 3
+; O0-NEXT:    mov crrnd, r4 // Delay Slot 2
+; O0-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 46, i32 %v)
+  %conv = call <32 x i8> @llvm.aie4.v32accfloat.to.v32float6(<32 x float> %acc, i32 %scale)
+  call void @llvm.aie4.set.ctrl.reg(i32 46, i32 %w)
+  %st = call i32 @llvm.aie4.get.status.reg(i32 5)
+  %data = bitcast <32 x i8> %conv to <8 x i32>
+  %r = call { ptr addrspace(14), <64 x i32>, i32 } @llvm.aie4.fifo.st.push.FP6.192.p14.p14(ptr addrspace(14) %p, <8 x i32> %data, <64 x i32> %fifo, i32 %avail)
+  ret i32 %st
+}
+
+define i32 @mxint8_push_mode_change_and_status_read_between(ptr addrspace(14) %p, <32 x float> %acc, <64 x i32> %fifo, i32 %avail, i32 %v, i32 %w) {
+; O2-LABEL: mxint8_push_mode_change_and_status_read_between:
+; O2:       // %bb.0:
+; O2-NEXT:    movs p2, p0; or r26, r1, r1
+; O2-NEXT:    mova r0, #0; movx crf2bconvebs, #2; vmov sfl, cmal0; vst.push.288.conv.mxint8.fp32 y2, r0, [p2, sf, r26]
+; O2-NEXT:    ret lr; mov crrnd, r2
+; O2-NEXT:    nopa ; nopb ; nops ; nopx ; vmov sfh, cmah0; nopv ; nopv2 // Delay Slot 5
+; O2-NEXT:    mov r4, srf2bflags // Delay Slot 4
+; O2-NEXT:    nop // Delay Slot 3
+; O2-NEXT:    or r0, r4, r4; mov crrnd, r3 // Delay Slot 2
+; O2-NEXT:    nop // Delay Slot 1
+;
+; O0-LABEL: mxint8_push_mode_change_and_status_read_between:
+; O0:       // %bb.0:
+; O0-NEXT:    mov r4, srf2bflags
+; O0-NEXT:    vmov cmal0, y2
+; O0-NEXT:    vmov cmal1, cmal0
+; O0-NEXT:    nop ; paddxm [sp], #128; nopb ; movs p2, p0; nopx ; vmov cmah1, cmah0; nopv ; nopv2
+; O0-NEXT:    st r4, [sp, #-128]; nopb ; or r26, r1, r1; vmov y2, cmal0 // 4-byte Folded Spill
+; O0-NEXT:    mova r0, #0; movx crf2bconvebs, #2; mov crrnd, r2; vst.push.288.conv.mxint8.fp32 y2, r0, [p2, sf, r26]
+; O0-NEXT:    lda r0, [sp, #-128]; ret lr; vmov sfl, cmal1 // 4-byte Folded Reload
+; O0-NEXT:    vmov sfh, cmah1 // Delay Slot 5
+; O0-NEXT:    nop // Delay Slot 4
+; O0-NEXT:    nop // Delay Slot 3
+; O0-NEXT:    mov crrnd, r3 // Delay Slot 2
+; O0-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 46, i32 %v)
+  %conv = call { i32, i288 } @llvm.aie4.v32accfloat.to.v32mxint8.ebs32(<32 x float> %acc, i32 0)
+  call void @llvm.aie4.set.ctrl.reg(i32 46, i32 %w)
+  %data = extractvalue { i32, i288 } %conv, 1
+  %st = call i32 @llvm.aie4.get.status.reg(i32 9)
+  %r = call { ptr addrspace(14), <64 x i32>, i32 } @llvm.aie4.fifo.st.push.MXINT8.288.p14.p14(ptr addrspace(14) %p, i288 %data, <64 x i32> %fifo, i32 %avail)
+  ret i32 %st
+}
+
 declare <32 x i8> @llvm.aie4.v32accfloat.to.v32float6(<32 x float>, i32)
+declare i32 @llvm.aie4.get.status.reg(i32)
 declare void @llvm.aie4.set.ctrl.reg(i32, i32)
 declare { i32, i288 } @llvm.aie4.v32accfloat.to.v32mxint8.ebs32(<32 x float>, i32)
 declare { ptr addrspace(14), <64 x i32>, i32 } @llvm.aie4.fifo.st.push.FP6.192.p14.p14(ptr addrspace(14), <8 x i32>, <64 x i32>, i32)
