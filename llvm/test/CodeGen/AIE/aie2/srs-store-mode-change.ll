@@ -106,13 +106,15 @@ define void @srs_between_confs(ptr %out, ptr %out2, ptr %out3, <16 x i64> %acc, 
 define void @srs_sign_srs_store(ptr %out, ptr %sign0, <16 x i64> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: srs_sign_srs_store:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; mov s0, r0
+; CHECK-NEXT:    nopb ; nopa ; nops ; nopx ; mov crSRSSign, #1; nopv
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    mov r2, crSRSSign
 ; CHECK-NEXT:    ret lr ; mov crSRSSign, r1
 ; CHECK-NEXT:    vst.srs.d8.s32 cm0, s0, [p0, #0] // Delay Slot 5
-; CHECK-NEXT:    mov crSRSSign, #0 // Delay Slot 4
-; CHECK-NEXT:    mov r0, crSRSSign // Delay Slot 3
-; CHECK-NEXT:    st r0, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    st r2, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    mov crSRSSign, r2 // Delay Slot 1
   call void @llvm.aie2.set.ctrl.reg(i32 8, i32 1)
   %v = call <32 x i8> @llvm.aie2.I256.v32.acc32.srs(<16 x i64> %acc, i32 %shft, i32 %sign)
   call void @llvm.aie2.set.ctrl.reg(i32 8, i32 1)
@@ -128,13 +130,15 @@ define void @srs_sign_srs_store(ptr %out, ptr %sign0, <16 x i64> %acc, i32 %shft
 define <32 x i8> @dynamic_sign_srs_between(ptr %out, ptr %sign0, <16 x i64> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: dynamic_sign_srs_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopb ; nopa ; nops ; nopx ; mov s0, r0; nopv
-; CHECK-NEXT:    nopa ; mov crSRSSign, r1
-; CHECK-NEXT:    vsrs.d8.s32 wl0, cm0, s0; ret lr ; mov crSRSSign, #0
+; CHECK-NEXT:    nopa ; nopb ; nopx ; mov crSRSSign, #1
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    mov r2, crSRSSign
+; CHECK-NEXT:    mov crSRSSign, r1
+; CHECK-NEXT:    vsrs.d8.s32 wl0, cm0, s0; ret lr ; mov crSRSSign, r2
 ; CHECK-NEXT:    vst.srs.d8.s32 cm0, s0, [p0, #0] // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    mov r0, crSRSSign // Delay Slot 3
-; CHECK-NEXT:    st r0, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    st r2, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   call void @llvm.aie2.set.ctrl.reg(i32 8, i32 1)
   %u = call <32 x i8> @llvm.aie2.I256.v32.acc32.srs(<16 x i64> %acc, i32 %shft, i32 0)

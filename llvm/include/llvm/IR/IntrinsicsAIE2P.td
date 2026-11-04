@@ -201,6 +201,10 @@ class AIE2PGetCtrlReg : DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty], [Int
 // Set Status Reg
 class AIE2PSetStatusReg : DefaultAttrsIntrinsic<[], [llvm_i32_ty, llvm_i32_ty], [IntrWriteMem, IntrInaccessibleMemOnly]>;
 // Get Status Reg
+// FIXME: Intrinsics that set a sticky status flag, e.g. srs and ups, are only
+// declared to read inaccessible memory, so IR passes may move them across a
+// get_status_reg of that flag, merge reads around them, or delete them when
+// unused. Model their flag writes.
 class AIE2PGetStatusReg : DefaultAttrsIntrinsic<[llvm_i32_ty], [llvm_i32_ty], [IntrReadMem, IntrInaccessibleMemOnly]>;
 //Semaphores
 class AIE2PLockIntr

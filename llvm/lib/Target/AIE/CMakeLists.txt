@@ -159,6 +159,7 @@ add_llvm_target(AIECodeGen
    AIEBaseTargetTransformInfo.cpp
    AIEClusterBaseAddress.cpp
    AIECombinerHelper.cpp
+   AIEControlRegisterValues.cpp
    AIEBaseRegisterBankInfo.cpp
    AIEBaseSubtarget.cpp
    AIEBaseTargetMachine.cpp

@@ -52,9 +52,9 @@ define void @pack_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <
 define void @conv_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <16 x i64> %acc, <8 x i64> %facc, <32 x i16> %x16, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: conv_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
-; CHECK-NEXT:    mov crRnd, #0 // Delay Slot 5
-; CHECK-NEXT:    vst.conv.bf16.fp32 bml1, [p0, #0] // Delay Slot 4
+; CHECK-NEXT:    nopa ; nopb ; ret lr ; nopm
+; CHECK-NEXT:    mov crRnd, #1 // Delay Slot 5
+; CHECK-NEXT:    vst.conv.bf16.fp32 bml1, [p0, #0]; mov crRnd, #0 // Delay Slot 4
 ; CHECK-NEXT:    vst.conv.bf16.fp32 bml1, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1

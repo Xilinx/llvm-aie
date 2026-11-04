@@ -106,6 +106,17 @@ unsigned AIE4InstrInfo::getMvSclMultiSlotPseudoOpcode() const {
   return AIE4::MOVX_mvx_cr_imm;
 }
 
+bool AIE4InstrInfo::isSetCtrlReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && GI->is(Intrinsic::aie4_set_ctrl_reg);
+}
+
+bool AIE4InstrInfo::accessesStatusReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && (GI->is(Intrinsic::aie4_set_status_reg) ||
+                GI->is(Intrinsic::aie4_get_status_reg));
+}
+
 unsigned AIE4InstrInfo::getSetStatusRegisterOpcode() const {
   return AIE4::MOV_alu_mv_mv_mv_sc_cg;
 }

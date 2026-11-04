@@ -415,6 +415,14 @@ AIE2RegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2RegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2::mCRmRegClass.contains(PhysReg);
+}
+
+bool AIE2RegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2::mSRmRegClass.contains(PhysReg);
+}
+
 const TargetRegisterClass *
 AIE2RegisterInfo::getLargestLegalSuperClass(const TargetRegisterClass *RC,
                                             const MachineFunction &MF) const {

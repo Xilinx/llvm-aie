@@ -11,8 +11,9 @@
 define void @srs_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: srs_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopb ; movx crrnd, #0
-; CHECK-NEXT:    vst.srs.4x y2, s0, srssign1, [p0, #0]; movx crsrsmode, #0; mov s0, r1
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx crrnd, #1; nopm ; nopv ; nopv2
+; CHECK-NEXT:    vst.srs.4x y2, s0, srssign1, [p0, #0]; nopb ; movx crsrsmode, #0; mov s0, r1
+; CHECK-NEXT:    movx crrnd, #0
 ; CHECK-NEXT:    vst.srs.4x y2, s0, srssign1, [p1, #0]; ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
@@ -33,10 +34,10 @@ define void @srs_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <3
 define void @pack_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: pack_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; movx crsat, #0; nopm
+; CHECK-NEXT:    nopa ; movx crsat, #1; nopb
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    vst.pack x2, packsign1, [p0, #0]; movx crpacksize, #1 // Delay Slot 5
-; CHECK-NEXT:    vst.pack x2, packsign1, [p1, #0] // Delay Slot 4
+; CHECK-NEXT:    vst.pack x2, packsign1, [p1, #0]; movx crsat, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -54,8 +55,9 @@ define void @pack_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <
 define void @pack_size_pack_store(ptr %out, ptr %size, <32 x i16> %x16) {
 ; CHECK-LABEL: pack_size_pack_store:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; ret lr; nopm
-; CHECK-NEXT:    vst.pack x0, packsign1, [p0, #0]; movx crpacksize, #1 // Delay Slot 5
+; CHECK-NEXT:    nopa ; movx crpacksize, #1
+; CHECK-NEXT:    vst.pack x0, packsign1, [p0, #0]; ret lr
+; CHECK-NEXT:    movx crpacksize, #0 // Delay Slot 5
 ; CHECK-NEXT:    st r0, [p1, #0]; mov r0, crpacksize // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
@@ -74,9 +76,9 @@ define void @pack_size_pack_store(ptr %out, ptr %size, <32 x i16> %x16) {
 define void @conv_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: conv_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; ret lr; nopm ; vst.conv.bf16.fp32 x0, [p0, #0]; nopb ; nopv
-; CHECK-NEXT:    vst.conv.bf16.fp32 x0, [p1, #0]; movx crrnd, #0 // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nopa ; ret lr; nopm ; nopb ; vst.conv.bf16.fp32 x0, [p0, #0]
+; CHECK-NEXT:    vst.conv.bf16.fp32 x0, [p1, #0]; movx crrnd, #1 // Delay Slot 5
+; CHECK-NEXT:    movx crrnd, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -94,11 +96,11 @@ define void @conv_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <
 define void @convint_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: convint_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    mova r0, #0; nopx
+; CHECK-NEXT:    nopb ; mova r0, #0
 ; CHECK-NEXT:    mov s3, r0
 ; CHECK-NEXT:    vst.conv.i16.fp32 y3, s3, srssign1, [p0, #0]; ret lr
-; CHECK-NEXT:    vst.conv.i16.fp32 y3, s3, srssign1, [p1, #0]; movx crrnd, #0 // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vst.conv.i16.fp32 y3, s3, srssign1, [p1, #0]; movx crrnd, #1 // Delay Slot 5
+; CHECK-NEXT:    movx crrnd, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -192,14 +194,16 @@ define void @pushmx_conf(ptr addrspace(14) noalias %d0, ptr addrspace(14) noalia
 define void @srs_mode_change_status_read_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: srs_mode_change_status_read_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx crsat, #0; nopm ; nopv ; nopv2
-; CHECK-NEXT:    nopa ; movx crsrsmode, #0; mov s0, r1
-; CHECK-NEXT:    vst.srs.4x y2, s0, srssign1, [p0, #0]; ret lr
-; CHECK-NEXT:    st r0, [p1, #0]; mov r0, srsrs_of // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    movx crsat, #1
+; CHECK-NEXT:    nop ; nopa ; nopb ; vsrs.4x wh0, y2, s0, srssign1; movx crsrsmode, #0; mov s0, r1; nopv ; nopv2
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    vst wh0, [p0, #0] // Delay Slot 5
+; CHECK-NEXT:    st r0, [p1, #0]; mov r0, srsrs_of // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    movx crsat, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 45, i32 1)
   %v = call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> %acc, i32 %sh, i32 1)
   call void @llvm.aie4.set.ctrl.reg(i32 45, i32 0)
@@ -213,25 +217,26 @@ define void @srs_mode_change_status_read_between(ptr noalias %d0, ptr noalias %d
 define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <32 x float> %f32, <64 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: srs_mode_change_call_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    paddxm [sp], #256
-; CHECK-NEXT:    st lr, [sp, #-128] // 4-byte Folded Spill
-; CHECK-NEXT:    nop ; nopa ; nopb ; st r8, [sp, #-124]; jl #ext; nopv ; nopv2 // 4-byte Folded Spill
-; CHECK-NEXT:    nopa ; st p6, [sp, #-120] // 4-byte Folded Spill Delay Slot 5
-; CHECK-NEXT:    vst y2, [sp, #-256] // 128-byte Folded Spill Delay Slot 4
-; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    mov r8, r1 // Delay Slot 2
-; CHECK-NEXT:    movs p6, p0; movx crsat, #1 // Delay Slot 1
-; CHECK-NEXT:    nop ; lda lr, [sp, #-128]; nopb ; nops ; nopxm ; nopv ; nopv2 // 4-byte Folded Reload
-; CHECK-NEXT:    vlda y0, [sp, #-256] // 128-byte Folded Reload
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop ; lda r8, [sp, #-124]; nopb ; nops ; movx crsrsmode, #0; mov s0, r8; nopv ; nopv2 // 4-byte Folded Reload
-; CHECK-NEXT:    lda p6, [sp, #-120]; nopb ; ret lr; vst.srs.4x y0, s0, srssign1, [p6, #0] // 4-byte Folded Reload
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx crsat, #1; nopm ; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; vsrs.4x wh0, y2, s0, srssign1; movx crsrsmode, #0; mov s0, r1; nopv ; nopv2
+; CHECK-NEXT:    nopb ; paddxm [sp], #128
+; CHECK-NEXT:    st lr, [sp, #-96]; jl #ext // 4-byte Folded Spill
+; CHECK-NEXT:    st p6, [sp, #-92] // 4-byte Folded Spill Delay Slot 5
+; CHECK-NEXT:    vst wh0, [sp, #-128] // 32-byte Folded Spill Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    paddxm [sp], #-256 // Delay Slot 1
+; CHECK-NEXT:    movs p6, p0 // Delay Slot 1
+; CHECK-NEXT:    nop ; lda lr, [sp, #-96]; nopb ; nops ; nopxm ; nopv ; nopv2 // 4-byte Folded Reload
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda wh0, [sp, #-128] // 32-byte Folded Reload
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    lda p6, [sp, #-92]; ret lr // 4-byte Folded Reload
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    vst wh0, [p6, #0] // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    paddxm [sp], #-128 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 45, i32 1)
   %v = call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> %acc, i32 %sh, i32 1)
   call void @ext()
