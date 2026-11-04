@@ -18,6 +18,7 @@
 #include "AIE4RegisterInfo.h"
 #include "AIE4TargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
 #include "llvm/ADT/SetVector.h"
 #include "llvm/CodeGen/GlobalISel/GISelChangeObserver.h"
@@ -2053,6 +2054,18 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
   const Intrinsic::ID IntrinsicID = static_cast<Intrinsic::ID>(
       ConvOp->getOperand(ConvOp->getNumExplicitDefs()).getIntrinsicID());
 
+  // The fused VST.CONV executes at the store. Check its modes before defining
+  // the addressing registers; all addressing variants read the same ones.
+  auto Probe = ConvIndexedStoreMap.find(
+      {ConvOpcode, IntrinsicID, StoreOpcode, /*FitsImm=*/true});
+  if (Probe == ConvIndexedStoreMap.end())
+    Probe = ConvIndexedStoreMap.find(
+        {ConvOpcode, IntrinsicID, StoreOpcode, /*FitsImm=*/false});
+  if (Probe == ConvIndexedStoreMap.end() ||
+      !canDelayCtrlRegReader(*ConvOp, StoreI,
+                             TII.get(Probe->second.ISelOpcode)))
+    return false;
+
   // Resolve the store addressing mode to determine if we can use an immediate.
   std::optional<AddressingModeInfo> AddrModeInfo =
       getOrDefineAddressingRegister(StoreI, MRI);
@@ -2078,7 +2091,7 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
   Register AccReg = ConvOp->getOperand(UseBase).getReg();
   Register IdxInReg = ConvOp->getOperand(UseBase + 1).getReg();
 
-  MIB.setInstr(StoreI);
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(Info.ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(Info.ISelOpcode);
 
   // Defs: [src_out, ][ptr_out]
@@ -7217,6 +7230,9 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushConvFP6(
   const Register ScaleReg = ConvOp->getOperand(3).getReg();
 
   const unsigned Opcode = TII.getOpCode(I);
+  // TODO: The conversion flags move to the push, past any access in between,
+  // e.g. a get_status_reg or a call.
+  carryCtrlRegs(*ConvOp, I, TII.get(Opcode), MRI);
 
   auto MI = MIB.buildInstr(Opcode, {FifoOut, PtrOut, AvailOut},
                            {FifoIn, AccSrc, ScaleReg, PtrIn, AvailIn});
@@ -7334,7 +7350,9 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushMXINT8_288(
 
   const Register AccIn = ConvOp->getOperand(3).getReg();
   const Register ExpIn = ConvOp->getOperand(4).getReg();
-  MIB.setInstr(I);
+  // TODO: The conversion flags move to the push, past any access in between,
+  // e.g. a get_status_reg or a call.
+  carryCtrlRegs(*ConvOp, I, TII.get(AIE4::VST_PUSH_288_CONV_mxint8_fp32), MRI);
   setCtrlRegister(MIB, AIE4::crF2BConvEBS, *EBSEncoding);
 
   auto MI = MIB.buildInstr(AIE4::VST_PUSH_288_CONV_mxint8_fp32,
