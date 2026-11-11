@@ -414,6 +414,12 @@ def combine_load_inttoptr_fold : GICombineRule<
          [{ return matchLoadInttoptrFold(*${root}, MRI, Helper, Observer, ${matchinfo}); }]),
   (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
 
+def combine_ptrmask_of_ptradd : GICombineRule<
+  (defs root:$root, build_fn_matchinfo:$matchinfo),
+  (match (wip_match_opcode G_PTRMASK): $root,
+         [{ return matchPtrMaskOfPtrAdd(*${root}, MRI, ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }])>;
+
 // AIE-specifc combines (currently shared by AIE2, AIE2P and AIE4).
 def aie_additional_combines : GICombineGroup<[
   combine_unpad_vector,
@@ -443,7 +449,8 @@ def aie_additional_combines : GICombineGroup<[
   combine_peel_memset,
   combine_pack_stores_into_memset,
   combine_trunc_load,
-  combine_load_inttoptr_fold
+  combine_load_inttoptr_fold,
+  combine_ptrmask_of_ptradd
 ]>;
 
 // AIE2P-specific combines.
