@@ -1633,6 +1633,7 @@ bool AIE2PInstructionSelector::selectWideG_AIE_LOAD_STORE(
     SubRegs[I] = MRI.createVirtualRegister(RC512);
   }
 
+  // Instrs holds the parts lowest address first.
   auto handleSplitMemOperands = [&](auto &Instrs) {
     if (SrcDstTySize == 1024) {
       addSplitMemOperands(AMI.MemI, Instrs[1], Instrs[0], 0, 2);
@@ -1675,7 +1676,8 @@ bool AIE2PInstructionSelector::selectWideG_AIE_LOAD_STORE(
                          .addReg(AMI.PtrOp.getReg())
                          .addImm(Offset);
       }
-      SplitInstrs.push_back(StoreInstr);
+      // Built highest part first.
+      SplitInstrs.insert(SplitInstrs.begin(), StoreInstr);
     }
 
     handleSplitMemOperands(SplitInstrs);
@@ -1745,7 +1747,8 @@ bool AIE2PInstructionSelector::selectWideG_AIE_LOAD_STORE(
                    .addUse(AMI.PtrOp.getReg())
                    .addImm(SubRegIdx * 64);
       }
-      SplitInstrs.push_back(Load);
+      // Built highest part first.
+      SplitInstrs.insert(SplitInstrs.begin(), Load);
     }
     auto RegSeq =
         MIB.buildInstr(AIE2P::REG_SEQUENCE, {AMI.SrcDstOp.getReg()}, {});

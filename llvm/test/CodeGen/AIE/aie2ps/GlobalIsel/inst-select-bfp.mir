@@ -182,8 +182,8 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
@@ -201,9 +201,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_normal_pop_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY13:%[0-9]+]]:vec1024 = COPY [[VLD_POP_768_normal_pop_pseudo2]]
     ; CHECK-NEXT: [[COPY14:%[0-9]+]]:vec512 = COPY [[COPY13]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY15:%[0-9]+]]:vec512 = COPY [[COPY13]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY15]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY15]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_768_normal_pop_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: $wl0 = COPY [[COPY4]]
     ; CHECK-NEXT: $wh0 = COPY [[COPY9]]
@@ -273,9 +273,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VST_PUSH_768_1]], [[COPY9]], 0 :: (store (p8), align 4)
     ; CHECK-NEXT: [[COPY12:%[0-9]+]]:vec1024 = COPY [[VST_PUSH_768_]]
     ; CHECK-NEXT: [[COPY13:%[0-9]+]]:vec512 = COPY [[COPY12]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY13]], [[COPY10]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY13]], [[COPY10]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY14:%[0-9]+]]:vec512 = COPY [[COPY12]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY10]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY10]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<8 x s32>) = COPY $wl0
@@ -322,8 +322,8 @@ body:             |
     ; CHECK-NEXT: [[LSHL:%[0-9]+]]:mlockid_reg = LSHL [[COPY2]], [[MOV_RLC_imm11_pseudo]]
     ; CHECK-NEXT: [[OR:%[0-9]+]]:mr30_fifo_step_e1 = OR [[LSHL]], [[COPY3]]
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p0), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo2:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 192 :: (dereferenceable load (<16 x s32>))
@@ -336,9 +336,9 @@ body:             |
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY7]], [[COPY1]], 192 :: (store (<16 x s32>))
     ; CHECK-NEXT: [[COPY8:%[0-9]+]]:vec1024 = COPY [[VLDB_FILLX1]]
     ; CHECK-NEXT: [[COPY9:%[0-9]+]]:vec512 = COPY [[COPY8]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY9]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY9]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY10:%[0-9]+]]:vec512 = COPY [[COPY8]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY10]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY10]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLDB_FILLX2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLDB_FILLX]], [[COPY]], 0 :: (store (p0), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -392,8 +392,8 @@ body:             |
     ; CHECK-NEXT: [[COPY8:%[0-9]+]]:er = COPY $r4
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY9:%[0-9]+]]:em = COPY [[COPY2]]
@@ -419,9 +419,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_3D_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY25:%[0-9]+]]:vec1024 = COPY [[VLD_POP_768_3D_pseudo2]]
     ; CHECK-NEXT: [[COPY26:%[0-9]+]]:vec512 = COPY [[COPY25]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY26]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY26]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY27:%[0-9]+]]:vec512 = COPY [[COPY25]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY27]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY27]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_768_3D_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_3D_pseudo4]], [[COPY4]], 0 :: (store (s20), align 4)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_3D_pseudo5]], [[COPY7]], 0 :: (store (s20), align 4)
@@ -495,8 +495,8 @@ body:             |
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $r2
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:em = COPY [[COPY2]]
@@ -519,9 +519,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_2D_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY20:%[0-9]+]]:vec1024 = COPY [[VLD_POP_768_2D_pseudo2]]
     ; CHECK-NEXT: [[COPY21:%[0-9]+]]:vec512 = COPY [[COPY20]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY21]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY21]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY22:%[0-9]+]]:vec512 = COPY [[COPY20]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY22]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY22]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_768_2D_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_2D_pseudo4]], [[COPY4]], 0 :: (store (s20), align 4)
     ; CHECK-NEXT: $wl0 = COPY [[COPY11]]
@@ -584,8 +584,8 @@ body:             |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:em = COPY [[COPY2]]
@@ -604,9 +604,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_768_fifo_1d_pop_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY15:%[0-9]+]]:vec1024 = COPY [[VLD_POP_768_fifo_1d_pop_pseudo2]]
     ; CHECK-NEXT: [[COPY16:%[0-9]+]]:vec512 = COPY [[COPY15]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY16]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY16]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY17:%[0-9]+]]:vec512 = COPY [[COPY15]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY17]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY17]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_768_fifo_1d_pop_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: $wl0 = COPY [[COPY6]]
     ; CHECK-NEXT: $wh0 = COPY [[COPY11]]
@@ -660,17 +660,17 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[LDA_dms_lda_scalar_ld_idx]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -709,16 +709,16 @@ body:             |
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[MOV_RLC_imm11_pseudo]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[MOV_RLC_imm11_pseudo]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -756,17 +756,17 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p14), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[LDA_dms_lda_scalar_ld_idx]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p14), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -805,16 +805,16 @@ body:             |
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[MOV_RLC_imm11_pseudo]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p14), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[MOV_RLC_imm11_pseudo]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p14), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -853,8 +853,8 @@ body:             |
     ; CHECK-NEXT: [[MOVXM_lng_cg:%[0-9]+]]:mr30_fifo_step_e1 = MOVXM_lng_cg 2015
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p0), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo2:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 192 :: (dereferenceable load (<16 x s32>))
@@ -867,9 +867,9 @@ body:             |
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 192 :: (store (<16 x s32>))
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:vec1024 = COPY [[VLDB_FILLX1]]
     ; CHECK-NEXT: [[COPY7:%[0-9]+]]:vec512 = COPY [[COPY6]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY7]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY7]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY8:%[0-9]+]]:vec512 = COPY [[COPY6]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY8]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY8]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLDB_FILLX2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLDB_FILLX]], [[COPY]], 0 :: (store (p0), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -919,8 +919,8 @@ body:             |
     ; CHECK-NEXT: [[COPY8:%[0-9]+]]:er = COPY $r4
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY9:%[0-9]+]]:em = COPY [[COPY2]]
@@ -947,9 +947,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_3D_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY23:%[0-9]+]]:vec1024 = COPY [[VLD_POP_640_3D_pseudo2]]
     ; CHECK-NEXT: [[COPY24:%[0-9]+]]:vec512 = COPY [[COPY23]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY24]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY24]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY25:%[0-9]+]]:vec512 = COPY [[COPY23]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY25]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY25]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_640_3D_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_3D_pseudo4]], [[COPY4]], 0 :: (store (s20), align 4)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_3D_pseudo5]], [[COPY7]], 0 :: (store (s20), align 4)
@@ -1013,8 +1013,8 @@ body:             |
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $r2
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:em = COPY [[COPY2]]
@@ -1038,9 +1038,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_2D_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY18:%[0-9]+]]:vec1024 = COPY [[VLD_POP_640_2D_pseudo2]]
     ; CHECK-NEXT: [[COPY19:%[0-9]+]]:vec512 = COPY [[COPY18]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY19]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY19]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY20:%[0-9]+]]:vec512 = COPY [[COPY18]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY20]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY20]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_640_2D_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_2D_pseudo4]], [[COPY4]], 0 :: (store (s20), align 4)
     ; CHECK-NEXT: $x0 = COPY [[REG_SEQUENCE2]]
@@ -1093,8 +1093,8 @@ body:             |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:em = COPY [[COPY2]]
@@ -1114,9 +1114,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_fifo_1d_pop_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY13:%[0-9]+]]:vec1024 = COPY [[VLD_POP_640_fifo_1d_pop_pseudo2]]
     ; CHECK-NEXT: [[COPY14:%[0-9]+]]:vec512 = COPY [[COPY13]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY14]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY15:%[0-9]+]]:vec512 = COPY [[COPY13]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY15]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY15]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_640_fifo_1d_pop_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[REG_SEQUENCE1]]
     ; CHECK-NEXT: $g0 = COPY [[REG_SEQUENCE2]]
@@ -1159,8 +1159,8 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
@@ -1179,9 +1179,9 @@ body:             |
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_POP_640_normal_pop_pseudo1]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: [[COPY11:%[0-9]+]]:vec1024 = COPY [[VLD_POP_640_normal_pop_pseudo2]]
     ; CHECK-NEXT: [[COPY12:%[0-9]+]]:vec512 = COPY [[COPY11]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY12]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY12]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY13:%[0-9]+]]:vec512 = COPY [[COPY11]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY13]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY13]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_POP_640_normal_pop_pseudo3]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[REG_SEQUENCE1]]
     ; CHECK-NEXT: $g0 = COPY [[REG_SEQUENCE2]]
@@ -1223,17 +1223,17 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx:%[0-9]+]]:mrf2a = LDA_dms_lda_scalar_ld_idx [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (dereferenceable load (s32))
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[LDA_dms_lda_scalar_ld_idx]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
@@ -1272,16 +1272,16 @@ body:             |
     ; CHECK-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 128
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[MOV_RLC_imm11_pseudo]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit_and_eps = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (dereferenceable load (p6), align 4)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>), align 128)
-    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 64 :: (dereferenceable load (<16 x s32>) from unknown-address + 64)
+    ; CHECK-NEXT: [[VLD_x_idx_imm_pseudo1:%[0-9]+]]:vec512 = VLD_x_idx_imm_pseudo [[COPY1]], 0 :: (dereferenceable load (<16 x s32>), align 128)
     ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VLD_x_idx_imm_pseudo1]], %subreg.sub_512_lo, [[VLD_x_idx_imm_pseudo]], %subreg.sub_512_hi
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:eldfiforeg = COPY [[REG_SEQUENCE]]
     ; CHECK-NEXT: [[VLD_FILL_512_pseudo:%[0-9]+]]:ep_as_32bit_and_eps, [[VLD_FILL_512_pseudo1:%[0-9]+]]:eldfiforeg, [[VLD_FILL_512_pseudo2:%[0-9]+]]:mrf2a = VLD_FILL_512_pseudo [[LDA_dms_lda_scalar_ld_idx_imm]], [[COPY2]], [[MOV_RLC_imm11_pseudo]]
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec1024 = COPY [[VLD_FILL_512_pseudo1]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_hi
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>), align 128)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY4]], [[COPY1]], 64 :: (store (<16 x s32>) into unknown-address + 64)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vec512 = COPY [[COPY3]].sub_512_lo
-    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>) into unknown-address + 64)
+    ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[COPY5]], [[COPY1]], 0 :: (store (<16 x s32>), align 128)
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx [[VLD_FILL_512_pseudo2]], [[COPY1]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VLD_FILL_512_pseudo]], [[COPY]], 0 :: (store (p6), align 4)
     ; CHECK-NEXT: PseudoRET implicit $lr
