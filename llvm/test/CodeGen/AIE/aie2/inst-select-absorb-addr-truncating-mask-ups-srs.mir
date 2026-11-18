@@ -41,16 +41,10 @@ body:             |
     ; FOLD-NEXT: {{  $}}
     ; FOLD-NEXT: %p:ep = COPY $p0
     ; FOLD-NEXT: %shft:er = COPY $r0
-    ; FOLD-NEXT: %cm32:er = MOV_RLC_imm10_pseudo -32
-    ; FOLD-NEXT: %int:er = COPY %p
-    ; FOLD-NEXT: %mod:mdm = COPY %int
-    ; FOLD-NEXT: %ext:er = COPY %mod
-    ; FOLD-NEXT: %qint:er = AND %ext, %cm32
-    ; FOLD-NEXT: %qtrunc:ep = COPY %qint
     ; FOLD-NEXT: [[COPY:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY]], %qtrunc, 32, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>) from unknown-address + 32)
+    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY]], %p, 32, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>) from unknown-address + 32)
     ; FOLD-NEXT: [[COPY1:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm1:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY1]], %qtrunc, 0, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>), align 64)
+    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm1:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY1]], %p, 0, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>), align 64)
     ; FOLD-NEXT: %acc:acc1024 = REG_SEQUENCE [[VLDA_UPS_S64_S32_ag_idx_imm1]], %subreg.sub_512_lo, [[VLDA_UPS_S64_S32_ag_idx_imm]], %subreg.sub_512_hi
     ; FOLD-NEXT: PseudoRET implicit $lr, implicit %acc
     %p:ptrregbank(p0) = COPY $p0
@@ -98,16 +92,10 @@ body:             |
     ; FOLD-NEXT: {{  $}}
     ; FOLD-NEXT: %p:ep = COPY $p0
     ; FOLD-NEXT: %shft:er = COPY $r0
-    ; FOLD-NEXT: %cm32:er = MOV_RLC_imm10_pseudo -32
-    ; FOLD-NEXT: %int:er = COPY %p
-    ; FOLD-NEXT: %mod:mdm = COPY %int
-    ; FOLD-NEXT: %ext:er = COPY %mod
-    ; FOLD-NEXT: %qint:er = AND %ext, %cm32
-    ; FOLD-NEXT: %qtrunc:ep = COPY %qint
     ; FOLD-NEXT: [[COPY:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY]], %qtrunc, 96, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>) from unknown-address + 32)
+    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY]], %p, 96, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>) from unknown-address + 32)
     ; FOLD-NEXT: [[COPY1:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm1:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY1]], %qtrunc, 64, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>), align 64)
+    ; FOLD-NEXT: [[VLDA_UPS_S64_S32_ag_idx_imm1:%[0-9]+]]:acc512 = VLDA_UPS_S64_S32_ag_idx_imm [[COPY1]], %p, 64, implicit-def $srups_of, implicit $crsat :: (load (<8 x s32>), align 64)
     ; FOLD-NEXT: %acc:acc1024 = REG_SEQUENCE [[VLDA_UPS_S64_S32_ag_idx_imm1]], %subreg.sub_512_lo, [[VLDA_UPS_S64_S32_ag_idx_imm]], %subreg.sub_512_hi
     ; FOLD-NEXT: PseudoRET implicit $lr, implicit %acc
     %p:ptrregbank(p0) = COPY $p0
@@ -159,18 +147,12 @@ body:             |
     ; FOLD-NEXT: %p:ep = COPY $p0
     ; FOLD-NEXT: %shft:er = COPY $r0
     ; FOLD-NEXT: %acc:acc1024 = COPY $cm0
-    ; FOLD-NEXT: %cm32:er = MOV_RLC_imm10_pseudo -32
-    ; FOLD-NEXT: %int:er = COPY %p
-    ; FOLD-NEXT: %mod:mdm = COPY %int
-    ; FOLD-NEXT: %ext:er = COPY %mod
-    ; FOLD-NEXT: %qint:er = AND %ext, %cm32
-    ; FOLD-NEXT: %qtrunc:ep = COPY %qint
     ; FOLD-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY %acc.sub_512_lo
     ; FOLD-NEXT: [[COPY1:%[0-9]+]]:acc512 = COPY %acc.sub_512_hi
     ; FOLD-NEXT: [[COPY2:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %qtrunc, 32, [[COPY1]], [[COPY2]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>) into unknown-address + 32)
+    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %p, 32, [[COPY1]], [[COPY2]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>) into unknown-address + 32)
     ; FOLD-NEXT: [[COPY3:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %qtrunc, 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>), align 64)
+    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %p, 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>), align 64)
     ; FOLD-NEXT: PseudoRET implicit $lr
     %p:ptrregbank(p0) = COPY $p0
     %shft:gprregbank(s32) = COPY $r0
@@ -221,18 +203,12 @@ body:             |
     ; FOLD-NEXT: %p:ep = COPY $p0
     ; FOLD-NEXT: %shft:er = COPY $r0
     ; FOLD-NEXT: %acc:acc1024 = COPY $cm0
-    ; FOLD-NEXT: %cm32:er = MOV_RLC_imm10_pseudo -32
-    ; FOLD-NEXT: %int:er = COPY %p
-    ; FOLD-NEXT: %mod:mdm = COPY %int
-    ; FOLD-NEXT: %ext:er = COPY %mod
-    ; FOLD-NEXT: %qint:er = AND %ext, %cm32
-    ; FOLD-NEXT: %qtrunc:ep = COPY %qint
     ; FOLD-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY %acc.sub_512_lo
     ; FOLD-NEXT: [[COPY1:%[0-9]+]]:acc512 = COPY %acc.sub_512_hi
     ; FOLD-NEXT: [[COPY2:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %qtrunc, 96, [[COPY1]], [[COPY2]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>) into unknown-address + 32)
+    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %p, 96, [[COPY1]], [[COPY2]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>) into unknown-address + 32)
     ; FOLD-NEXT: [[COPY3:%[0-9]+]]:mss = COPY %shft
-    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %qtrunc, 64, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>), align 64)
+    ; FOLD-NEXT: VST_SRS_S32_S64_ag_idx_imm %p, 64, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd :: (store (<8 x s32>), align 64)
     ; FOLD-NEXT: PseudoRET implicit $lr
     %p:ptrregbank(p0) = COPY $p0
     %shft:gprregbank(s32) = COPY $r0

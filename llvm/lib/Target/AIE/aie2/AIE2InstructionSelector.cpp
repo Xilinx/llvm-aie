@@ -1677,6 +1677,14 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
   Register Low512 = MRI.createVirtualRegister(RC);
   Register High512 = MRI.createVirtualRegister(RC);
 
+  // Each piece of the split access is a 256-bit memory access, whose pointer
+  // is obtained through getAccessPointer.
+  const unsigned PieceBytes = 32;
+  auto GetPiecePtr = [&](unsigned PieceOpcode, int64_t PieceByteOffset) {
+    return getAccessPointer(AMInfo.PtrOp.getReg(), PieceOpcode, PieceByteOffset,
+                            PieceBytes);
+  };
+
   switch (AMInfo.MemI.getOpcode()) {
   case AIE2::G_LOAD:
   case AIE2::G_AIE_POSTINC_LOAD:
@@ -1685,8 +1693,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
     auto LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode)
                           .addDef(High512)
                           .addUse(ShftReg)
-                          .addUse(AMInfo.PtrOp.getReg())
-                          .addImm(32); // Offset
+                          .addUse(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                          .addImm(PieceBytes);
 
     auto LoadLower = MIB.buildInstr(LSO.ISelOpcode, {Low512}, {});
 
@@ -1698,7 +1706,7 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
     LoadLower.addReg(ShftReg);
 
     addAddressingMode(LoadLower, AMInfo, LSO.FitsImmediateRange, false, MRI,
-                      /*NumAccessBytes=*/std::nullopt);
+                      PieceBytes);
 
     addSplitMemOperands(AMInfo.MemI, LoadHigher, LoadLower, 0, 2);
 
@@ -1726,27 +1734,30 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
   case AIE2::G_AIE_OFFSET_LOAD: {
     MachineInstrBuilder LoadHigher;
     if (LSO.FitsImmediateRange) {
-      LoadHigher =
-          MIB.buildInstr(*LSO.OffsetOpcode)
-              .addDef(High512)
-              .addUse(ShftReg)
-              .addUse(AMInfo.PtrOp.getReg())
-              .addImm(AMInfo.ImmediateOffset->getSExtValue() + 32); // Offset
+      const int64_t HighOffset =
+          AMInfo.ImmediateOffset->getSExtValue() + PieceBytes;
+      LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode)
+                       .addDef(High512)
+                       .addUse(ShftReg)
+                       .addUse(GetPiecePtr(*LSO.OffsetOpcode, HighOffset))
+                       .addImm(HighOffset);
     } else {
       // In this case we have to emit an PTR_ADD to evaluate the offset
       insertPtrAddForOffset(MRI, AMInfo.MemI);
       LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode)
                        .addDef(High512)
                        .addUse(ShftReg)
-                       .addUse(AMInfo.PtrOp.getReg())
-                       .addImm(32); // Offset
+                       .addUse(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                       .addImm(PieceBytes);
     }
 
     auto LoadLower = MIB.buildInstr(LSO.ISelOpcode, {Low512}, {});
 
     LoadLower.addReg(ShftReg);
 
-    LoadLower.addUse(AMInfo.PtrOp.getReg());
+    LoadLower.addUse(GetPiecePtr(
+        LSO.ISelOpcode,
+        LSO.FitsImmediateRange ? AMInfo.ImmediateOffset->getSExtValue() : 0));
     if (LSO.FitsImmediateRange) {
       LoadLower.addImm(AMInfo.ImmediateOffset->getSExtValue()); // Offset
     } else {
@@ -2821,6 +2832,14 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
   Register Low512 = MRI.createVirtualRegister(RC);
   Register High512 = MRI.createVirtualRegister(RC);
 
+  // Each piece of the split access is a 256-bit memory access, whose pointer
+  // is obtained through getAccessPointer.
+  const unsigned PieceBytes = 32;
+  auto GetPiecePtr = [&](unsigned PieceOpcode, int64_t PieceByteOffset) {
+    return getAccessPointer(AMInfo.PtrOp.getReg(), PieceOpcode, PieceByteOffset,
+                            PieceBytes);
+  };
+
   switch (AMInfo.MemI.getOpcode()) {
   case AIE2::G_STORE:
   case AIE2::G_AIE_POSTINC_STORE:
@@ -2831,8 +2850,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
     auto HigherBits = MIB.buildInstr(TargetOpcode::COPY, {High512}, {})
                           .addReg(SrcReg, 0, AIE2::sub_512_hi);
     auto StoreHigher = MIB.buildInstr(*LSO.OffsetOpcode)
-                           .addReg(AMInfo.PtrOp.getReg())
-                           .addImm(32) // Offset
+                           .addReg(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                           .addImm(PieceBytes)
                            .addReg(HigherBits.getReg(0))
                            .addReg(ShftReg);
 
@@ -2842,7 +2861,7 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
       StoreLower.addDef(Def.getReg());
 
     addAddressingMode(StoreLower, AMInfo, LSO.FitsImmediateRange, false, MRI,
-                      /*NumAccessBytes=*/std::nullopt);
+                      PieceBytes);
 
     StoreLower.addReg(LowerBits.getReg(0)).addReg(ShftReg);
 
@@ -2864,25 +2883,28 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
 
     MachineInstrBuilder StoreHigher;
     if (LSO.FitsImmediateRange) {
-      StoreHigher =
-          MIB.buildInstr(*LSO.OffsetOpcode)
-              .addReg(AMInfo.PtrOp.getReg())
-              .addImm(AMInfo.ImmediateOffset->getSExtValue() + 32) // Offset
-              .addReg(HigherBits.getReg(0))
-              .addReg(ShftReg);
+      const int64_t HighOffset =
+          AMInfo.ImmediateOffset->getSExtValue() + PieceBytes;
+      StoreHigher = MIB.buildInstr(*LSO.OffsetOpcode)
+                        .addReg(GetPiecePtr(*LSO.OffsetOpcode, HighOffset))
+                        .addImm(HighOffset)
+                        .addReg(HigherBits.getReg(0))
+                        .addReg(ShftReg);
     } else {
       // In this case we have to emit an PTR_ADD to evaluate the offset
       insertPtrAddForOffset(MRI, AMInfo.MemI);
       StoreHigher = MIB.buildInstr(*LSO.OffsetOpcode)
-                        .addReg(AMInfo.PtrOp.getReg())
-                        .addImm(32) // Offset
+                        .addReg(GetPiecePtr(*LSO.OffsetOpcode, PieceBytes))
+                        .addImm(PieceBytes)
                         .addReg(HigherBits.getReg(0))
                         .addReg(ShftReg);
     }
 
     auto StoreLower = MIB.buildInstr(LSO.ISelOpcode);
 
-    StoreLower.addUse(AMInfo.PtrOp.getReg());
+    StoreLower.addUse(GetPiecePtr(
+        LSO.ISelOpcode,
+        LSO.FitsImmediateRange ? AMInfo.ImmediateOffset->getSExtValue() : 0));
     if (LSO.FitsImmediateRange) {
       StoreLower.addImm(AMInfo.ImmediateOffset->getSExtValue()); // Offset
     } else {

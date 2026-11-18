@@ -32,119 +32,6 @@ static cl::opt<bool> AbsorbAddrTruncatingMask(
              "the mask only clears address bits that the selected instruction "
              "ignores"));
 
-namespace {
-
-// A pointer of the form Base & ~(MaskAlign - 1).
-class MaskedPointer {
-public:
-  Register Base;
-  Align MaskAlign;
-};
-
-// The pointer and the constant mask that a masking idiom applies to it.
-class BaseAndMask {
-public:
-  Register Base;
-  std::optional<APInt> Mask;
-};
-
-// Look through instructions that preserve the low NumBits bits of the scalar
-// Reg and return the first register that is not defined by one.
-Register lookThroughLowBitsPreserving(Register Reg, unsigned NumBits,
-                                      const MachineRegisterInfo &MRI) {
-  while (Reg.isVirtual()) {
-    const MachineInstr *Def = MRI.getVRegDef(Reg);
-    if (!Def)
-      break;
-    switch (Def->getOpcode()) {
-    case TargetOpcode::COPY:
-    case TargetOpcode::G_ANYEXT:
-    case TargetOpcode::G_ZEXT:
-    case TargetOpcode::G_SEXT:
-    case TargetOpcode::G_TRUNC: {
-      const Register Src = Def->getOperand(1).getReg();
-      if (!Src.isVirtual())
-        return Reg;
-      const LLT SrcTy = MRI.getType(Src);
-      const LLT DstTy = MRI.getType(Reg);
-      if (!SrcTy.isScalar() || !DstTy.isScalar() ||
-          SrcTy.getSizeInBits() < NumBits || DstTy.getSizeInBits() < NumBits)
-        return Reg;
-      Reg = Src;
-      continue;
-    }
-    default:
-      return Reg;
-    }
-  }
-  return Reg;
-}
-
-// Match G_PTRMASK P, C.
-BaseAndMask matchPtrMask(const MachineInstr &MI,
-                         const MachineRegisterInfo &MRI) {
-  BaseAndMask Result;
-  Result.Base = MI.getOperand(1).getReg();
-  if (auto C =
-          getIConstantVRegValWithLookThrough(MI.getOperand(2).getReg(), MRI))
-    Result.Mask = C->Value;
-  return Result;
-}
-
-// Match G_INTTOPTR (G_AND (G_PTRTOINT P), C), possibly with copies, extensions
-// and truncations in between that keep the pointer-width low bits intact (as
-// introduced by legalization).
-BaseAndMask matchIntToPtrAnd(const MachineInstr &MI,
-                             const MachineRegisterInfo &MRI, unsigned PtrBits) {
-  const Register IntReg =
-      lookThroughLowBitsPreserving(MI.getOperand(1).getReg(), PtrBits, MRI);
-  const MachineInstr *And = MRI.getVRegDef(IntReg);
-  if (!And || And->getOpcode() != TargetOpcode::G_AND)
-    return {};
-  for (unsigned ConstIdx : {1u, 2u}) {
-    auto C = getIConstantVRegValWithLookThrough(
-        And->getOperand(ConstIdx).getReg(), MRI);
-    if (!C)
-      continue;
-    const Register Other = lookThroughLowBitsPreserving(
-        And->getOperand(3 - ConstIdx).getReg(), PtrBits, MRI);
-    const MachineInstr *PtrToInt = MRI.getVRegDef(Other);
-    if (!PtrToInt || PtrToInt->getOpcode() != TargetOpcode::G_PTRTOINT)
-      continue;
-    return {PtrToInt->getOperand(1).getReg(), C->Value};
-  }
-  return {};
-}
-
-// Match MI as Q = P & ~(M - 1), either as G_PTRMASK or as the integer idiom
-// handled by matchIntToPtrAnd. MI must be a G_PTRMASK or G_INTTOPTR.
-std::optional<MaskedPointer>
-matchMaskedPointer(const MachineInstr &MI, const MachineRegisterInfo &MRI) {
-  assert((MI.getOpcode() == TargetOpcode::G_PTRMASK ||
-          MI.getOpcode() == TargetOpcode::G_INTTOPTR) &&
-         "Expected G_PTRMASK or G_INTTOPTR");
-  const LLT PtrTy = MRI.getType(MI.getOperand(0).getReg());
-  if (!PtrTy.isPointer())
-    return std::nullopt;
-  const unsigned PtrBits = PtrTy.getSizeInBits();
-
-  const BaseAndMask BM = MI.getOpcode() == TargetOpcode::G_PTRMASK
-                             ? matchPtrMask(MI, MRI)
-                             : matchIntToPtrAnd(MI, MRI, PtrBits);
-  if (!BM.Mask || !BM.Base.isVirtual() || MRI.getType(BM.Base) != PtrTy ||
-      BM.Mask->getBitWidth() < PtrBits)
-    return std::nullopt;
-
-  // Only the pointer-width low bits of the mask matter. They must clear
-  // exactly the low log2(M) bits, i.e. equal ~(M - 1), with M >= 2.
-  const APInt LowMask = BM.Mask->trunc(PtrBits);
-  if (!LowMask.isNegatedPowerOf2() || LowMask.countr_zero() == 0)
-    return std::nullopt;
-  return MaskedPointer{BM.Base, Align(uint64_t(1) << LowMask.countr_zero())};
-}
-
-} // namespace
-
 AIEBaseInstructionSelector::AIEBaseInstructionSelector(
     const AIEBaseSubtarget &STI, const AIEBaseRegisterBankInfo &RBI)
     : InstructionSelector(), TII(*STI.getInstrInfo()),
@@ -529,6 +416,8 @@ void AIEBaseInstructionSelector::addSplitMemOperands(
     unsigned SplitElemCount = OrgType.getNumElements() / SplitFactor;
     unsigned ScalarSize = OrgType.getScalarType().getScalarSizeInBits();
     LLT PartType = LLT::fixed_vector(SplitElemCount, ScalarSize);
+    assert(PartType.getSizeInBits() <= TII.getMaxLoadStoreSize() &&
+           "Split memory access piece exceeds getMaxLoadStoreSize()");
     Higher.addMemOperand(MF->getMachineMemOperand(
         MMO, Offset + ((SplitElemCount * ScalarSize) / 8), PartType));
     Lower.addMemOperand(MF->getMachineMemOperand(MMO, Offset + 0, PartType));
@@ -555,21 +444,14 @@ Register AIEBaseInstructionSelector::getUnmaskedBase(Register PtrReg,
                                                      int64_t Offset,
                                                      unsigned NumAccessBytes) {
   const MachineRegisterInfo &MRI = MF->getRegInfo();
-  const MachineInstr *Def = MRI.getVRegDef(PtrReg);
-  if (!Def || (Def->getOpcode() != TargetOpcode::G_PTRMASK &&
-               Def->getOpcode() != TargetOpcode::G_INTTOPTR))
-    return PtrReg;
 
   // An access at Offset from Q = P & ~(M - 1) touches the same bytes when made
   // at Offset from P if the instruction ignores the bits that the mask clears
   // anyway, and Offset is a multiple of M. That keeps P + Offset in the same
   // M-block as Q + Offset.
-  const std::optional<MaskedPointer> Masked = matchMaskedPointer(*Def, MRI);
+  const std::optional<MaskedPointer> Masked =
+      matchAbsorbableMaskedPointer(PtrReg, MRI, TII, Opcode, NumAccessBytes);
   if (!Masked)
-    return PtrReg;
-  const std::optional<Align> Granule =
-      TII.getSelectedMemAccessAddrTruncation(Opcode, NumAccessBytes);
-  if (!Granule || Masked->MaskAlign > *Granule)
     return PtrReg;
   if ((static_cast<uint64_t>(Offset) & (Masked->MaskAlign.value() - 1)) != 0)
     return PtrReg;
@@ -627,16 +509,6 @@ Register AIEBaseInstructionSelector::getAccessPointer(
   if (Unmasked != PtrReg)
     return Unmasked;
   return getUnmaskedPtrAdd(PtrReg, Opcode, *ByteOffset, *NumAccessBytes);
-}
-
-// The number of bytes that the memory access of MemI touches, if known.
-static std::optional<unsigned> getMemAccessBytes(const MachineInstr &MemI) {
-  if (!MemI.hasOneMemOperand())
-    return std::nullopt;
-  const LocationSize Size = (*MemI.memoperands_begin())->getSize();
-  if (!Size.hasValue() || Size.isScalable())
-    return std::nullopt;
-  return Size.getValue();
 }
 
 void AIEBaseInstructionSelector::addAddressingMode(MachineInstrBuilder &MIB,

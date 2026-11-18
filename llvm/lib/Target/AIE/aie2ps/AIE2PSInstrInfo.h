@@ -58,6 +58,7 @@ public:
   bool isOffsetInImmediateRange(unsigned Opcode, unsigned LoadStoreSize,
                                 std::optional<APInt> Immediate) const override;
   bool isGenericOffsetMemOpcode(unsigned Opcode) const override;
+  bool isGenericPostIncMemOpcode(unsigned Opcode) const override;
   bool isGenericMemOpcode(unsigned Opcode) const override;
 
   bool isFifoStoreConvOpcode(unsigned Opcode) const override;
@@ -131,6 +132,7 @@ public:
   unsigned getBasicVectorBitSize() const override;
   unsigned getMaxVectorBitSize() const override;
   unsigned getMaxSupportedLdStIncSize() const override;
+  unsigned getMaxLoadStoreSize() const override;
 
   unsigned getMachineBlockAlignmentBytes() const override { return 16; }
 

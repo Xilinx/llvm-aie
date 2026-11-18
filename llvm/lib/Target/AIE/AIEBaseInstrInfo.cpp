@@ -44,6 +44,7 @@
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/MathExtras.h"
 #include "llvm/Support/raw_ostream.h"
+#include <climits>
 #include <limits>
 
 #define DEBUG_TYPE "aie-codegen"
@@ -2255,11 +2256,21 @@ void AIEBaseInstrInfo::insertSelect(MachineBasicBlock &MBB,
       .addReg(Support->getSelectSrcOperand(InputOperands, 2));
 }
 
+unsigned AIEBaseInstrInfo::getMaxLoadStoreSizeBytes() const {
+  return getMaxLoadStoreSize() / CHAR_BIT;
+}
+
 std::optional<Align> AIEBaseInstrInfo::getSelectedMemAccessAddrTruncation(
     unsigned Opcode, unsigned NumAccessBytes) const {
   if (NumAccessBytes < 16 || !isPowerOf2_32(NumAccessBytes))
     return std::nullopt;
-  return Align(NumAccessBytes);
+  const Align Granule(NumAccessBytes);
+
+  // A generic access wider than the maximum load/store size is selected as
+  // several pieces of that size, so it only ignores the low bits of a piece.
+  if (isGenericMemOpcode(Opcode))
+    return std::min(Granule, Align(getMaxLoadStoreSizeBytes()));
+  return Granule;
 }
 
 bool AIEBaseInstrInfo::areMemAccessesTriviallyDisjoint(

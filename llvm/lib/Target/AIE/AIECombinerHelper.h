@@ -512,9 +512,6 @@ bool matchLoadInttoptrFold(MachineInstr &MI, MachineRegisterInfo &MRI,
                            CombinerHelper &Helper,
                            GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
 
-bool matchPtrMaskOfPtrAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
-                          BuildFnTy &MatchInfo);
-
 bool matchExtractVecEltAssertBcst(MachineInstr &MI, MachineRegisterInfo &MRI,
                                   const AIEBaseInstrInfo &TII,
                                   GISelChangeObserver &Observer,
@@ -715,6 +712,68 @@ void applyNarrowMatrixExtractSrc(MachineInstr &MI, MachineRegisterInfo &MRI,
 /// intermediate pointer feeds both memory operations and subsequent PTR_ADDs.
 bool matchAIEReassocPtrAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
                            CombinerHelper &Helper, BuildFnTy &MatchInfo);
+
+/// A pointer of the form Base & ~(MaskAlign - 1).
+class MaskedPointer {
+public:
+  Register Base;
+  Align MaskAlign;
+};
+
+/// Match \p MI as Q = P & ~(M - 1), either as G_PTRMASK or as the integer
+/// idiom G_INTTOPTR (G_AND (G_PTRTOINT P), C) that legalization produces,
+/// possibly with copies, extensions and truncations that keep the pointer-width
+/// low bits intact. \p MI must be a G_PTRMASK or G_INTTOPTR.
+std::optional<MaskedPointer> matchMaskedPointer(const MachineInstr &MI,
+                                                const MachineRegisterInfo &MRI);
+
+/// Match the definition of \p PtrReg as Q = P & ~(M - 1). Unlike the overload
+/// above, this accepts any register: it returns std::nullopt if \p PtrReg has
+/// no definition or its definition is neither a G_PTRMASK nor a G_INTTOPTR.
+std::optional<MaskedPointer> matchMaskedPointer(Register PtrReg,
+                                                const MachineRegisterInfo &MRI);
+
+/// \return the number of bytes that the memory access of \p MemI touches, if
+/// it has a single memory operand of known, non-scalable size.
+std::optional<unsigned> getMemAccessBytes(const MachineInstr &MemI);
+
+/// Match \p PtrReg as Q = P & ~(M - 1) where an access of \p NumAccessBytes
+/// bytes by the instruction \p Opcode ignores the address bits that the mask
+/// clears, so that accessing through P is equivalent to accessing through Q.
+std::optional<MaskedPointer>
+matchAbsorbableMaskedPointer(Register PtrReg, const MachineRegisterInfo &MRI,
+                             const AIEBaseInstrInfo &TII, unsigned Opcode,
+                             unsigned NumAccessBytes);
+
+/// \return whether no transitive user of \p Root, looking through PHIs,
+/// pointer arithmetic, integer casts and masks, depends on the \p MaskAlign
+/// low bits of \p Root.
+bool allUsersIgnoreLowBits(Register Root, Align MaskAlign,
+                           const MachineRegisterInfo &MRI,
+                           const AIEBaseInstrInfo &TII);
+
+/// Match a pointer mask Q = P & ~(M - 1) that every transitive user ignores,
+/// where P = G_PTR_ADD B, C is computed in another block, C is a multiple of M
+/// and B is used in the block of the mask. \p MatchInfo builds Q = B + C.
+bool matchRerootAbsorbedPtrMask(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                const AIEBaseInstrInfo &TII,
+                                BuildFnTy &MatchInfo);
+
+/// Match a pointer mask Q = P & ~(M - 1), as G_PTRMASK or as its legalized
+/// G_INTTOPTR form, such that every transitive user of Q ignores the low
+/// log2(M) bits. Q can then be replaced by P. \p MatchInfo is set to P.
+bool matchAbsorbPtrMask(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        const AIEBaseInstrInfo &TII, Register &MatchInfo);
+
+/// Match Q = G_PTR_ADD (P & ~(M - 1)), C where C is a multiple of M and every
+/// user of Q ignores the low bits of its address. Then Q can be computed from
+/// the unmasked pointer as G_PTR_ADD P, C, which exposes the pointer chain to
+/// the post-increment and offset combines. \p MatchInfo always builds a new
+/// G_PTR_ADD P, C.
+bool matchPtrAddOfAbsorbedMask(MachineInstr &MI, MachineRegisterInfo &MRI,
+                               CombinerHelper &Helper,
+                               const AIEBaseInstrInfo &TII,
+                               BuildFnTy &MatchInfo);
 
 } // namespace llvm
 
