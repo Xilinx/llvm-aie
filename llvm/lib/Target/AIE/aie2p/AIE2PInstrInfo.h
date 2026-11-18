@@ -85,6 +85,7 @@ public:
   unsigned getBasicVectorBitSize() const override;
   unsigned getMaxVectorBitSize() const override;
   unsigned getMaxSupportedLdStIncSize() const override;
+  unsigned getMaxLoadStoreSize() const override;
 
   virtual unsigned
   getNumReservedDelaySlots(const MachineInstr &MI) const override;
@@ -100,6 +101,7 @@ public:
   bool isBooleanNot(unsigned Opc) const override;
   bool isConstStep(const MachineInstr &MI, int64_t &Step) const override;
   bool isGenericOffsetMemOpcode(unsigned Opcode) const override;
+  bool isGenericPostIncMemOpcode(unsigned Opcode) const override;
   bool isGenericMemOpcode(unsigned Opcode) const override;
   bool isFifoStoreConvOpcode(unsigned Opcode) const override;
 

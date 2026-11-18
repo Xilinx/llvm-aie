@@ -478,3 +478,117 @@ body:             |
     G_STORE %2(s32), %adjusted(p0) :: (store (s32))
     PseudoRET implicit $lr, implicit %adjusted(p0)
 ...
+
+# ---------------------------------------------------------------------
+# Dominator publishes a chain tail %a2 at %base + 256. The dominated MBB
+# reads %a2 before its only head (%base + 384). The read precedes the
+# in-place walk of %a2, so it is harmless and the head is rerooted to
+# G_PTR_ADD %a2, 128.
+# ---------------------------------------------------------------------
+---
+name:            crossBlockAnchorUsedBeforeHead
+legalized:       true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: crossBlockAnchorUsedBeforeHead
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $p3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %base:_(p0) = COPY $p3
+  ; CHECK-NEXT:   %zero:_(s32) = G_CONSTANT i32 0
+  ; CHECK-NEXT:   %off_a1:_(s20) = G_CONSTANT i20 128
+  ; CHECK-NEXT:   %a1:_(p0) = G_PTR_ADD %base, %off_a1(s20)
+  ; CHECK-NEXT:   G_STORE %zero(s32), %a1(p0) :: (store (s32))
+  ; CHECK-NEXT:   %off_a2:_(s20) = G_CONSTANT i20 256
+  ; CHECK-NEXT:   %a2:_(p0) = G_PTR_ADD %base, %off_a2(s20)
+  ; CHECK-NEXT:   G_STORE %zero(s32), %a2(p0) :: (store (s32))
+  ; CHECK-NEXT:   G_BR %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   %v0:_(s32) = G_LOAD %a2(p0) :: (load (s32))
+  ; CHECK-NEXT:   %off_b1:_(s20) = G_CONSTANT i20 384
+  ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+  ; CHECK-NEXT:   %b1:_(p0) = G_PTR_ADD %a2, [[C]](s20)
+  ; CHECK-NEXT:   G_STORE %v0(s32), %b1(p0) :: (store (s32))
+  bb.0:
+    successors: %bb.1
+    liveins: $p3
+
+    %base:_(p0) = COPY $p3
+    %zero:_(s32) = G_CONSTANT i32 0
+
+    %off_a1:_(s20) = G_CONSTANT i20 128
+    %a1:_(p0) = G_PTR_ADD %base:_, %off_a1:_(s20)
+    G_STORE %zero:_(s32), %a1:_(p0) :: (store (s32))
+
+    %off_a2:_(s20) = G_CONSTANT i20 256
+    %a2:_(p0) = G_PTR_ADD %base:_, %off_a2:_(s20)
+    G_STORE %zero:_(s32), %a2:_(p0) :: (store (s32))
+
+    G_BR %bb.1
+
+  bb.1:
+    %v0:_(s32) = G_LOAD %a2:_(p0) :: (load (s32))
+
+    %off_b1:_(s20) = G_CONSTANT i20 384
+    %b1:_(p0) = G_PTR_ADD %base:_, %off_b1:_(s20)
+    G_STORE %v0:_(s32), %b1:_(p0) :: (store (s32))
+...
+
+# ---------------------------------------------------------------------
+# Same setup, but the dominated MBB reads the anchor %a2 after the head.
+# Rerooting would walk %a2 in place and corrupt that later read, so the
+# head stays on %base.
+# ---------------------------------------------------------------------
+---
+name:            crossBlockAnchorUsedAfterHead
+legalized:       true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: crossBlockAnchorUsedAfterHead
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $p3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %base:_(p0) = COPY $p3
+  ; CHECK-NEXT:   %zero:_(s32) = G_CONSTANT i32 0
+  ; CHECK-NEXT:   %off_a1:_(s20) = G_CONSTANT i20 128
+  ; CHECK-NEXT:   %a1:_(p0) = G_PTR_ADD %base, %off_a1(s20)
+  ; CHECK-NEXT:   G_STORE %zero(s32), %a1(p0) :: (store (s32))
+  ; CHECK-NEXT:   %off_a2:_(s20) = G_CONSTANT i20 256
+  ; CHECK-NEXT:   %a2:_(p0) = G_PTR_ADD %base, %off_a2(s20)
+  ; CHECK-NEXT:   G_STORE %zero(s32), %a2(p0) :: (store (s32))
+  ; CHECK-NEXT:   G_BR %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   %off_b1:_(s20) = G_CONSTANT i20 384
+  ; CHECK-NEXT:   %b1:_(p0) = G_PTR_ADD %base, %off_b1(s20)
+  ; CHECK-NEXT:   G_STORE %zero(s32), %b1(p0) :: (store (s32))
+  ; CHECK-NEXT:   %v0:_(s32) = G_LOAD %a2(p0) :: (load (s32))
+  ; CHECK-NEXT:   G_STORE %v0(s32), %b1(p0) :: (store (s32))
+  bb.0:
+    successors: %bb.1
+    liveins: $p3
+
+    %base:_(p0) = COPY $p3
+    %zero:_(s32) = G_CONSTANT i32 0
+
+    %off_a1:_(s20) = G_CONSTANT i20 128
+    %a1:_(p0) = G_PTR_ADD %base:_, %off_a1:_(s20)
+    G_STORE %zero:_(s32), %a1:_(p0) :: (store (s32))
+
+    %off_a2:_(s20) = G_CONSTANT i20 256
+    %a2:_(p0) = G_PTR_ADD %base:_, %off_a2:_(s20)
+    G_STORE %zero:_(s32), %a2:_(p0) :: (store (s32))
+
+    G_BR %bb.1
+
+  bb.1:
+    %off_b1:_(s20) = G_CONSTANT i20 384
+    %b1:_(p0) = G_PTR_ADD %base:_, %off_b1:_(s20)
+    G_STORE %zero:_(s32), %b1:_(p0) :: (store (s32))
+
+    %v0:_(s32) = G_LOAD %a2:_(p0) :: (load (s32))
+    G_STORE %v0:_(s32), %b1:_(p0) :: (store (s32))
+...

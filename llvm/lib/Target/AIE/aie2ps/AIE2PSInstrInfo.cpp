@@ -1144,6 +1144,13 @@ bool AIE2PSInstrInfo::isGenericOffsetMemOpcode(unsigned Opcode) const {
           (Opcode == AIE2PS::G_AIE_OFFSET_ZEXTLOAD));
 }
 
+bool AIE2PSInstrInfo::isGenericPostIncMemOpcode(unsigned Opcode) const {
+  return ((Opcode == AIE2PS::G_AIE_POSTINC_STORE) ||
+          (Opcode == AIE2PS::G_AIE_POSTINC_LOAD) ||
+          (Opcode == AIE2PS::G_AIE_POSTINC_SEXTLOAD) ||
+          (Opcode == AIE2PS::G_AIE_POSTINC_ZEXTLOAD));
+}
+
 bool AIE2PSInstrInfo::isGenericMemOpcode(unsigned Opcode) const {
   if (isGenericOffsetMemOpcode(Opcode))
     return true;
@@ -1334,6 +1341,8 @@ unsigned AIE2PSInstrInfo::getBasicVectorBitSize() const { return 512; }
 unsigned AIE2PSInstrInfo::getMaxVectorBitSize() const { return 2048; }
 
 unsigned AIE2PSInstrInfo::getMaxSupportedLdStIncSize() const { return 2048; }
+
+unsigned AIE2PSInstrInfo::getMaxLoadStoreSize() const { return 512; }
 
 unsigned AIE2PSInstrInfo::getGenericAddVectorEltOpcode() const {
   return AIE2PS::G_AIE_ADD_VECTOR_ELT_HI;

@@ -414,11 +414,40 @@ def combine_load_inttoptr_fold : GICombineRule<
          [{ return matchLoadInttoptrFold(*${root}, MRI, Helper, Observer, ${matchinfo}); }]),
   (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
 
-def combine_ptrmask_of_ptradd : GICombineRule<
+// Drop a pointer mask when every transitive user of the masked pointer ignores
+// the bits that the mask clears. This runs before AIEClusterBaseAddress, so the
+// address chains it clusters are not interrupted by the legalized mask idiom.
+def combine_absorb_ptrmask_matchdata : GIDefMatchData<"Register">;
+def combine_absorb_ptrmask : GICombineRule <
+  (defs root:$root, combine_absorb_ptrmask_matchdata:$matchinfo),
+  (match (wip_match_opcode G_PTRMASK, G_INTTOPTR):$root,
+          [{ return matchAbsorbPtrMask(*${root}, MRI, (const AIEBaseInstrInfo &)B.getTII(), ${matchinfo}); }]),
+  (apply [{ Helper.replaceSingleDefInstWithReg(*${root}, ${matchinfo}); }] )>;
+
+// Drop a pointer mask applied to a pointer increment from another block, and
+// recompute the address from the pointer before the increment, which is used in
+// this block already. This keeps the incremented pointer from being kept live
+// next to it.
+def combine_reroot_absorbed_ptrmask : GICombineRule <
   (defs root:$root, build_fn_matchinfo:$matchinfo),
-  (match (wip_match_opcode G_PTRMASK): $root,
-         [{ return matchPtrMaskOfPtrAdd(*${root}, MRI, ${matchinfo}); }]),
-  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }])>;
+  (match (wip_match_opcode G_PTRMASK, G_INTTOPTR):$root,
+          [{ return matchRerootAbsorbedPtrMask(*${root}, MRI, (const AIEBaseInstrInfo &)B.getTII(), ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }] )>;
+
+// Drop a pointer mask below a constant G_PTR_ADD when every user of the sum
+// ignores the bits that the mask clears.
+def combine_ptradd_of_absorbed_mask : GICombineRule <
+  (defs root:$root, build_fn_matchinfo:$matchinfo),
+  (match (wip_match_opcode G_PTR_ADD):$root,
+          [{ return matchPtrAddOfAbsorbedMask(*${root}, MRI, Helper, (const AIEBaseInstrInfo &)B.getTII(), ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }] )>;
+
+// The reroot has to be tried before the plain absorption.
+def combine_ptrmask_absorption : GICombineGroup<[
+  combine_reroot_absorbed_ptrmask,
+  combine_absorb_ptrmask,
+  combine_ptradd_of_absorbed_mask
+]>;
 
 // AIE-specifc combines (currently shared by AIE2, AIE2P and AIE4).
 def aie_additional_combines : GICombineGroup<[
@@ -449,8 +478,7 @@ def aie_additional_combines : GICombineGroup<[
   combine_peel_memset,
   combine_pack_stores_into_memset,
   combine_trunc_load,
-  combine_load_inttoptr_fold,
-  combine_ptrmask_of_ptradd
+  combine_load_inttoptr_fold
 ]>;
 
 // AIE2P-specific combines.
@@ -527,11 +555,11 @@ def AIE4PreLegalizerCombiner
                       }
 
 def AIE2PostLegalizerGenericCombiner
-    : GICombiner<"AIE2PostLegalizerGenericCombinerImpl", [aie_generic_combines]> {
+    : GICombiner<"AIE2PostLegalizerGenericCombinerImpl", [aie_generic_combines, combine_ptrmask_absorption]> {
 }
 
 def AIE2PPostLegalizerGenericCombiner
-    : GICombiner<"AIE2PPostLegalizerGenericCombinerImpl", [aie_generic_combines]> {
+    : GICombiner<"AIE2PPostLegalizerGenericCombinerImpl", [aie_generic_combines, combine_ptrmask_absorption]> {
 }
 
 
@@ -718,6 +746,7 @@ def combine_matrix_intrinsic_indexed : GICombineRule <
 
 // Post-legalizer custom combines: shared base plus per-target additions.
 def aie_postlegalizer_custom_shared_combines : GICombineGroup<[
+  combine_ptrmask_absorption,
   combine_broadcast_extract_to_copy,
   combine_load_store_increment,
   ptr_add_immed_chain,
@@ -828,7 +857,7 @@ def AIE2PSPreLegalizerCombiner
 }
 
 def AIE2PSPostLegalizerGenericCombiner
-    : GICombiner<"AIE2PSPostLegalizerGenericCombinerImpl", [aie_generic_combines]> {
+    : GICombiner<"AIE2PSPostLegalizerGenericCombinerImpl", [aie_generic_combines, combine_ptrmask_absorption]> {
 }
 
 def AIE2PSPostLegalizerCustomCombiner

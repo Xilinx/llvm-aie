@@ -89,6 +89,22 @@ struct IndexedAutoIncChannel {
   unsigned PostIncDefIdx;
 };
 
+/// Operand indices of the address of a generic indexed load or store. The
+/// access reads its address from the use operand \c PtrUseIdx, optionally adds
+/// the offset operand \c OffsetUseIdx to it, and optionally defines the
+/// incremented address in the def operand \c PtrDefIdx.
+class IndexedMemAddrOperands {
+public:
+  unsigned PtrUseIdx;
+  std::optional<unsigned> OffsetUseIdx;
+  std::optional<unsigned> PtrDefIdx;
+  IndexedMemAddrOperands(unsigned PtrUseIdx,
+                         std::optional<unsigned> OffsetUseIdx,
+                         std::optional<unsigned> PtrDefIdx)
+      : PtrUseIdx(PtrUseIdx), OffsetUseIdx(OffsetUseIdx), PtrDefIdx(PtrDefIdx) {
+  }
+};
+
 // Structure representing a schedule class variant.
 struct SchedVariantInfo {
   unsigned SchedClass;
@@ -634,6 +650,13 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
 
   virtual bool isGenericOffsetMemOpcode(unsigned Opcode) const { return false; }
 
+  /// Check whether \p Opcode is a plain generic post-increment load or store.
+  /// Their operands are (data, ptr_out) = (ptr, offset) for loads and
+  /// (ptr_out) = (data, ptr, offset) for stores.
+  virtual bool isGenericPostIncMemOpcode(unsigned Opcode) const {
+    return false;
+  }
+
   /// Check whether \p Opcode is a generic memory opcode.
   virtual bool isGenericMemOpcode(unsigned Opcode) const { return false; }
 
@@ -650,8 +673,10 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   ///
   /// The default assumes that a vector access of a power of two number of
   /// bytes, at least 16, ignores the address bits below its own width, which
-  /// is the natural-width model of the memory interface. Targets override this
-  /// for opcodes that deviate.
+  /// is the natural-width model of the memory interface. A generic access
+  /// wider than getMaxLoadStoreSizeBytes() is selected as several accesses of
+  /// that size, so its granule is clamped to it. Targets override this for
+  /// opcodes that deviate.
   virtual std::optional<Align>
   getSelectedMemAccessAddrTruncation(unsigned Opcode,
                                      unsigned NumAccessBytes) const;
@@ -719,6 +744,17 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   virtual SmallVector<IndexedAutoIncChannel, 2>
   getIndexedAutoIncChannels(const MachineInstr &MI) const {
     return {};
+  }
+
+  /// If \p MI is a generic indexed load or store (including the staging
+  /// loads) whose address is a pointer with an optional offset or
+  /// post-increment, return the operand indices of that address. The address
+  /// path is that of the corresponding plain access; the index register is
+  /// handled separately. Return std::nullopt for any other instruction,
+  /// including forms with several address dimensions.
+  virtual std::optional<IndexedMemAddrOperands>
+  getIndexedMemAddrOperands(const MachineInstr &MI) const {
+    return std::nullopt;
   }
 
   bool isLoopLatchBranchFixed(const MachineBasicBlock &MBB) const override;
@@ -1268,10 +1304,16 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     llvm_unreachable("Target didn't implement getVExtractOpInfo!");
   }
 
-  /// Return the maximun size for memory operations on this target.
+  /// Return the maximum size in bits of a single memory operation on this
+  /// target. Wider generic accesses are selected as several accesses of this
+  /// size.
   virtual unsigned getMaxLoadStoreSize() const {
     llvm_unreachable("Target didn't implement getMaxLoadStoreSize!");
   }
+
+  /// Return the maximum size in bytes of a single memory operation on this
+  /// target.
+  unsigned getMaxLoadStoreSizeBytes() const;
 
   /// Return true if this instruction can be combined with a memory operation.
   virtual bool canCombineWithLoadStore(const MachineInstr &MI) const {

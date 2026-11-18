@@ -7339,45 +7339,476 @@ bool llvm::matchLoadInttoptrFold(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
-/// Match G_PTRMASK (G_PTR_ADD P, C), M where M clears exactly the low bits
-/// below an alignment A and C is a multiple of A. Then
-///   (P + C) & ~(A - 1) == (P & ~(A - 1)) + C
-/// so the addition can be applied after the mask. This exposes the constant
-/// as a load/store offset and lets instruction selection absorb the mask
-/// into the access.
-bool llvm::matchPtrMaskOfPtrAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
-                                BuildFnTy &MatchInfo) {
-  assert(MI.getOpcode() == TargetOpcode::G_PTRMASK);
+namespace {
+
+// The pointer and the constant mask that a masking idiom applies to it.
+class BaseAndMask {
+public:
+  Register Base;
+  std::optional<APInt> Mask;
+};
+
+// Look through instructions that preserve the low NumBits bits of the scalar
+// Reg and return the first register that is not defined by one.
+Register lookThroughLowBitsPreserving(Register Reg, unsigned NumBits,
+                                      const MachineRegisterInfo &MRI) {
+  while (Reg.isVirtual()) {
+    const MachineInstr *Def = MRI.getVRegDef(Reg);
+    if (!Def)
+      break;
+    switch (Def->getOpcode()) {
+    case TargetOpcode::COPY:
+    case TargetOpcode::G_ANYEXT:
+    case TargetOpcode::G_ZEXT:
+    case TargetOpcode::G_SEXT:
+    case TargetOpcode::G_TRUNC: {
+      const Register Src = Def->getOperand(1).getReg();
+      if (!Src.isVirtual())
+        return Reg;
+      const LLT SrcTy = MRI.getType(Src);
+      const LLT DstTy = MRI.getType(Reg);
+      if (!SrcTy.isScalar() || !DstTy.isScalar() ||
+          SrcTy.getSizeInBits() < NumBits || DstTy.getSizeInBits() < NumBits)
+        return Reg;
+      Reg = Src;
+      continue;
+    }
+    default:
+      return Reg;
+    }
+  }
+  return Reg;
+}
+
+// Match G_PTRMASK P, C.
+BaseAndMask matchPtrMaskOperands(const MachineInstr &MI,
+                                 const MachineRegisterInfo &MRI) {
+  BaseAndMask Result;
+  Result.Base = MI.getOperand(1).getReg();
+  if (auto C =
+          getIConstantVRegValWithLookThrough(MI.getOperand(2).getReg(), MRI))
+    Result.Mask = C->Value;
+  return Result;
+}
+
+// Match G_INTTOPTR (G_AND (G_PTRTOINT P), C), possibly with copies, extensions
+// and truncations in between that keep the pointer-width low bits intact (as
+// introduced by legalization).
+BaseAndMask matchIntToPtrAnd(const MachineInstr &MI,
+                             const MachineRegisterInfo &MRI, unsigned PtrBits) {
+  const Register IntReg =
+      lookThroughLowBitsPreserving(MI.getOperand(1).getReg(), PtrBits, MRI);
+  const MachineInstr *And = MRI.getVRegDef(IntReg);
+  if (!And || And->getOpcode() != TargetOpcode::G_AND)
+    return {};
+  for (unsigned ConstIdx : {1u, 2u}) {
+    auto C = getIConstantVRegValWithLookThrough(
+        And->getOperand(ConstIdx).getReg(), MRI);
+    if (!C)
+      continue;
+    const Register Other = lookThroughLowBitsPreserving(
+        And->getOperand(3 - ConstIdx).getReg(), PtrBits, MRI);
+    const MachineInstr *PtrToInt = MRI.getVRegDef(Other);
+    if (!PtrToInt || PtrToInt->getOpcode() != TargetOpcode::G_PTRTOINT)
+      continue;
+    return {PtrToInt->getOperand(1).getReg(), C->Value};
+  }
+  return {};
+}
+
+} // namespace
+
+std::optional<MaskedPointer>
+llvm::matchMaskedPointer(const MachineInstr &MI,
+                         const MachineRegisterInfo &MRI) {
+  assert((MI.getOpcode() == TargetOpcode::G_PTRMASK ||
+          MI.getOpcode() == TargetOpcode::G_INTTOPTR) &&
+         "Expected G_PTRMASK or G_INTTOPTR");
+  const LLT PtrTy = MRI.getType(MI.getOperand(0).getReg());
+  if (!PtrTy.isPointer())
+    return std::nullopt;
+  const unsigned PtrBits = PtrTy.getSizeInBits();
+
+  const BaseAndMask BM = MI.getOpcode() == TargetOpcode::G_PTRMASK
+                             ? matchPtrMaskOperands(MI, MRI)
+                             : matchIntToPtrAnd(MI, MRI, PtrBits);
+  if (!BM.Mask || !BM.Base.isVirtual() || MRI.getType(BM.Base) != PtrTy ||
+      BM.Mask->getBitWidth() < PtrBits)
+    return std::nullopt;
+
+  // Only the pointer-width low bits of the mask matter. They must clear
+  // exactly the low log2(M) bits, i.e. equal ~(M - 1), with M >= 2.
+  const APInt LowMask = BM.Mask->trunc(PtrBits);
+  if (!LowMask.isNegatedPowerOf2() || LowMask.countr_zero() == 0)
+    return std::nullopt;
+  return MaskedPointer{BM.Base, Align(uint64_t(1) << LowMask.countr_zero())};
+}
+
+std::optional<MaskedPointer>
+llvm::matchMaskedPointer(Register PtrReg, const MachineRegisterInfo &MRI) {
+  if (!PtrReg.isVirtual())
+    return std::nullopt;
+  const MachineInstr *Def = MRI.getVRegDef(PtrReg);
+  if (!Def || (Def->getOpcode() != TargetOpcode::G_PTRMASK &&
+               Def->getOpcode() != TargetOpcode::G_INTTOPTR))
+    return std::nullopt;
+  return matchMaskedPointer(*Def, MRI);
+}
+
+std::optional<unsigned> llvm::getMemAccessBytes(const MachineInstr &MemI) {
+  if (!MemI.hasOneMemOperand())
+    return std::nullopt;
+  const LocationSize Size = (*MemI.memoperands_begin())->getSize();
+  if (!Size.hasValue() || Size.isScalable())
+    return std::nullopt;
+  return Size.getValue();
+}
+
+std::optional<MaskedPointer> llvm::matchAbsorbableMaskedPointer(
+    Register PtrReg, const MachineRegisterInfo &MRI,
+    const AIEBaseInstrInfo &TII, unsigned Opcode, unsigned NumAccessBytes) {
+  const std::optional<MaskedPointer> Masked = matchMaskedPointer(PtrReg, MRI);
+  if (!Masked)
+    return std::nullopt;
+  const std::optional<Align> Granule =
+      TII.getSelectedMemAccessAddrTruncation(Opcode, NumAccessBytes);
+  if (!Granule || Masked->MaskAlign > *Granule)
+    return std::nullopt;
+  return Masked;
+}
+
+namespace {
+
+/// \return whether the constant \p MaskReg clears at least the \p MaskAlign
+/// low bits.
+bool clearsLowBits(Register MaskReg, Align MaskAlign,
+                   const MachineRegisterInfo &MRI) {
+  const std::optional<ValueAndVReg> Mask =
+      getIConstantVRegValWithLookThrough(MaskReg, MRI);
+  if (!Mask)
+    return false;
+
+  // A constant too wide for 64 bits saturates to all ones, which is
+  // conservatively treated as not clearing the low bits.
+  const uint64_t LowBits = MaskAlign.value() - 1;
+  return (Mask->Value.getLimitedValue() & LowBits) == 0;
+}
+
+/// \return whether the load or store \p User uses \p Ptr as its address only,
+/// and ignores the \p MaskAlign low bits of that address.
+bool accessIgnoresLowBits(const MachineInstr &User, Register Ptr,
+                          Align MaskAlign, const AIEBaseInstrInfo &TII) {
+  const auto &LdSt = cast<GLoadStore>(User);
+  if (LdSt.getPointerReg() != Ptr)
+    return false;
+  if (const auto *Store = dyn_cast<GStore>(&LdSt))
+    if (Store->getValueReg() == Ptr)
+      return false;
+  const std::optional<unsigned> NumBytes = getMemAccessBytes(User);
+  if (!NumBytes)
+    return false;
+  const std::optional<Align> Granule =
+      TII.getSelectedMemAccessAddrTruncation(User.getOpcode(), *NumBytes);
+  return Granule && MaskAlign <= *Granule;
+}
+
+/// \return whether \p User is a plain offset load or store that uses \p Ptr as
+/// its address only, with a constant offset that is a multiple of \p MaskAlign,
+/// and ignores the \p MaskAlign low bits of that address.
+bool offsetAccessIgnoresLowBits(const MachineInstr &User, Register Ptr,
+                                Align MaskAlign, const MachineRegisterInfo &MRI,
+                                const AIEBaseInstrInfo &TII) {
+  const unsigned Opc = User.getOpcode();
+  if (!TII.isGenericOffsetMemOpcode(Opc))
+    return false;
+  const unsigned BaseOpcodes[] = {
+      TargetOpcode::G_LOAD, TargetOpcode::G_SEXTLOAD, TargetOpcode::G_ZEXTLOAD,
+      TargetOpcode::G_STORE};
+  const bool IsPlain = any_of(BaseOpcodes, [&](unsigned Base) {
+    return Opc == TII.getOffsetMemOpcode(Base);
+  });
+  if (!IsPlain)
+    return false;
+
+  // Operands are (data,) ptr, offset, with the data a def for loads.
+  const bool IsStore = User.getNumExplicitDefs() == 0;
+  if (IsStore && User.getOperand(0).getReg() == Ptr)
+    return false;
+  if (User.getOperand(1).getReg() != Ptr)
+    return false;
+  const std::optional<ValueAndVReg> Offset =
+      getIConstantVRegValWithLookThrough(User.getOperand(2).getReg(), MRI);
+  if (!Offset || (static_cast<uint64_t>(Offset->Value.getSExtValue()) &
+                  (MaskAlign.value() - 1)) != 0)
+    return false;
+  const std::optional<unsigned> NumBytes = getMemAccessBytes(User);
+  if (!NumBytes)
+    return false;
+  const std::optional<Align> Granule =
+      TII.getSelectedMemAccessAddrTruncation(Opc, *NumBytes);
+  return Granule && MaskAlign <= *Granule;
+}
+
+/// \return whether \p User is a plain post-increment load or store that uses
+/// \p Ptr as its address only, with a constant increment that is a multiple of
+/// \p MaskAlign, and ignores the \p MaskAlign low bits of that address. The
+/// incremented pointer still carries those bits and is appended to
+/// \p Worklist.
+bool postIncAccessIgnoresLowBits(const MachineInstr &User, Register Ptr,
+                                 Align MaskAlign,
+                                 const MachineRegisterInfo &MRI,
+                                 const AIEBaseInstrInfo &TII,
+                                 SmallVectorImpl<Register> &Worklist) {
+  const unsigned Opc = User.getOpcode();
+  if (!TII.isGenericPostIncMemOpcode(Opc))
+    return false;
+
+  // Loads define (data, ptr_out) and use (ptr, offset). Stores define
+  // (ptr_out) and use (data, ptr, offset).
+  const unsigned NumDefs = User.getNumExplicitDefs();
+  const bool IsStore = NumDefs == 1;
+  const unsigned PtrIdx = NumDefs + (IsStore ? 1 : 0);
+  if (IsStore && User.getOperand(NumDefs).getReg() == Ptr)
+    return false;
+  if (User.getOperand(PtrIdx).getReg() != Ptr)
+    return false;
+  const std::optional<ValueAndVReg> Offset = getIConstantVRegValWithLookThrough(
+      User.getOperand(PtrIdx + 1).getReg(), MRI);
+  if (!Offset || (static_cast<uint64_t>(Offset->Value.getSExtValue()) &
+                  (MaskAlign.value() - 1)) != 0)
+    return false;
+  const std::optional<unsigned> NumBytes = getMemAccessBytes(User);
+  if (!NumBytes)
+    return false;
+  const std::optional<Align> Granule =
+      TII.getSelectedMemAccessAddrTruncation(Opc, *NumBytes);
+  if (!Granule || MaskAlign > *Granule)
+    return false;
+  Worklist.push_back(User.getOperand(IsStore ? 0 : 1).getReg());
+  return true;
+}
+
+/// \return whether \p User is an indexed load or store, including the staging
+/// loads, that uses \p Ptr as its address only, with a constant offset or
+/// increment that is a multiple of \p MaskAlign, and ignores the \p MaskAlign
+/// low bits of that address. The incremented pointer, if any, still carries
+/// those bits and is appended to \p Worklist.
+bool indexedAccessIgnoresLowBits(const MachineInstr &User, Register Ptr,
+                                 Align MaskAlign,
+                                 const MachineRegisterInfo &MRI,
+                                 const AIEBaseInstrInfo &TII,
+                                 SmallVectorImpl<Register> &Worklist) {
+  const std::optional<IndexedMemAddrOperands> Addr =
+      TII.getIndexedMemAddrOperands(User);
+  if (!Addr || User.getOperand(Addr->PtrUseIdx).getReg() != Ptr)
+    return false;
+  const unsigned NumPtrUses =
+      count_if(User.uses(), [&](const MachineOperand &MO) {
+        return MO.isReg() && MO.getReg() == Ptr;
+      });
+  if (NumPtrUses != 1)
+    return false;
+  if (Addr->OffsetUseIdx) {
+    const std::optional<ValueAndVReg> Offset =
+        getIConstantVRegValWithLookThrough(
+            User.getOperand(*Addr->OffsetUseIdx).getReg(), MRI);
+    if (!Offset || (static_cast<uint64_t>(Offset->Value.getSExtValue()) &
+                    (MaskAlign.value() - 1)) != 0)
+      return false;
+  }
+  const std::optional<unsigned> NumBytes = getMemAccessBytes(User);
+  if (!NumBytes)
+    return false;
+  const std::optional<Align> Granule =
+      TII.getSelectedMemAccessAddrTruncation(User.getOpcode(), *NumBytes);
+  if (!Granule || MaskAlign > *Granule)
+    return false;
+  if (Addr->PtrDefIdx)
+    Worklist.push_back(User.getOperand(*Addr->PtrDefIdx).getReg());
+  return true;
+}
+
+/// Check one user of \p Reg, a value that depends on the \p MaskAlign low bits
+/// of a pointer. If the user passes those bits on to a result, that result is
+/// appended to \p Worklist so its users are checked as well.
+/// \return false if the user is sensitive to the low bits.
+bool visitLowBitsUser(const MachineInstr &User, Register Reg, Align MaskAlign,
+                      const MachineRegisterInfo &MRI,
+                      const AIEBaseInstrInfo &TII,
+                      SmallVectorImpl<Register> &Worklist) {
+  const Register Def =
+      User.getNumDefs() == 1 ? User.getOperand(0).getReg() : Register();
+  switch (User.getOpcode()) {
+  case TargetOpcode::G_PHI:
+  case TargetOpcode::G_PTRTOINT:
+  case TargetOpcode::G_INTTOPTR:
+  case TargetOpcode::G_ANYEXT:
+  case TargetOpcode::G_TRUNC:
+    Worklist.push_back(Def);
+    return true;
+  case TargetOpcode::COPY:
+    if (!Def.isVirtual()) {
+      return false;
+    }
+    Worklist.push_back(Def);
+    return true;
+  case TargetOpcode::G_PTR_ADD: {
+    if (User.getOperand(1).getReg() != Reg)
+      return false;
+    // Adding a multiple of the mask alignment keeps the low bits intact.
+    const std::optional<ValueAndVReg> Offset =
+        getIConstantVRegValWithLookThrough(User.getOperand(2).getReg(), MRI);
+    if (!Offset || (static_cast<uint64_t>(Offset->Value.getSExtValue()) &
+                    (MaskAlign.value() - 1)) != 0)
+      return false;
+    Worklist.push_back(Def);
+    return true;
+  }
+  case TargetOpcode::G_SELECT:
+    // The condition is not a pointer use, only the selected values are.
+    if (User.getOperand(1).getReg() == Reg)
+      return false;
+    Worklist.push_back(Def);
+    return true;
+  case TargetOpcode::G_PTRMASK:
+  case TargetOpcode::G_AND: {
+    // A mask that clears the low bits ends the dependency.
+    const unsigned MaskIdx = User.getOperand(1).getReg() == Reg ? 2 : 1;
+    if (!clearsLowBits(User.getOperand(MaskIdx).getReg(), MaskAlign, MRI))
+      Worklist.push_back(Def);
+    return true;
+  }
+  case TargetOpcode::G_LOAD:
+  case TargetOpcode::G_SEXTLOAD:
+  case TargetOpcode::G_ZEXTLOAD:
+  case TargetOpcode::G_STORE:
+    return accessIgnoresLowBits(User, Reg, MaskAlign, TII);
+  default:
+    return offsetAccessIgnoresLowBits(User, Reg, MaskAlign, MRI, TII) ||
+           postIncAccessIgnoresLowBits(User, Reg, MaskAlign, MRI, TII,
+                                       Worklist) ||
+           indexedAccessIgnoresLowBits(User, Reg, MaskAlign, MRI, TII,
+                                       Worklist);
+  }
+}
+
+} // namespace
+
+bool llvm::allUsersIgnoreLowBits(Register Root, Align MaskAlign,
+                                 const MachineRegisterInfo &MRI,
+                                 const AIEBaseInstrInfo &TII) {
+  SmallVector<Register, 8> Worklist = {Root};
+  SmallDenseSet<Register, 8> Visited;
+  while (!Worklist.empty()) {
+    const Register Reg = Worklist.pop_back_val();
+    if (!Visited.insert(Reg).second)
+      continue;
+    for (const MachineInstr &User : MRI.use_nodbg_instructions(Reg))
+      if (!visitLowBitsUser(User, Reg, MaskAlign, MRI, TII, Worklist))
+        return false;
+  }
+  return true;
+}
+
+bool llvm::matchPtrAddOfAbsorbedMask(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                     CombinerHelper &Helper,
+                                     const AIEBaseInstrInfo &TII,
+                                     BuildFnTy &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_PTR_ADD && "Expected G_PTR_ADD");
 
   const Register DstReg = MI.getOperand(0).getReg();
-  const Register PtrReg = MI.getOperand(1).getReg();
-  const Register MaskReg = MI.getOperand(2).getReg();
-
-  const auto Mask = getIConstantVRegValWithLookThrough(MaskReg, MRI);
-  if (!Mask || !Mask->Value.isNegatedPowerOf2() ||
-      Mask->Value.countr_zero() == 0)
-    return false;
-
-  const MachineInstr *PtrAdd = MRI.getVRegDef(PtrReg);
-  if (!PtrAdd || PtrAdd->getOpcode() != TargetOpcode::G_PTR_ADD)
-    return false;
-
-  const Register BaseReg = PtrAdd->getOperand(1).getReg();
-  const Register OffsetReg = PtrAdd->getOperand(2).getReg();
+  const Register OffsetReg = MI.getOperand(2).getReg();
   const auto Offset = getIConstantVRegValWithLookThrough(OffsetReg, MRI);
   if (!Offset)
     return false;
 
-  const uint64_t Alignment = uint64_t(1) << Mask->Value.countr_zero();
-  if ((static_cast<uint64_t>(Offset->Value.getSExtValue()) & (Alignment - 1)) !=
-      0)
+  const std::optional<MaskedPointer> Masked =
+      matchMaskedPointer(MI.getOperand(1).getReg(), MRI);
+  if (!Masked)
     return false;
 
-  MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-    const Register MaskedReg = MRI.cloneVirtualRegister(DstReg);
-    B.buildPtrMask(MaskedReg, BaseReg, MaskReg);
-    B.buildPtrAdd(DstReg, MaskedReg, OffsetReg);
+  // Adding a multiple of the mask alignment commutes with the mask.
+  const uint64_t LowBits = Masked->MaskAlign.value() - 1;
+  if ((static_cast<uint64_t>(Offset->Value.getSExtValue()) & LowBits) != 0)
+    return false;
+
+  if (!allUsersIgnoreLowBits(DstReg, Masked->MaskAlign, MRI, TII))
+    return false;
+
+  const Register BaseReg = Masked->Base;
+  MatchInfo = [=](MachineIRBuilder &B) {
+    B.buildPtrAdd(DstReg, BaseReg, OffsetReg);
   };
+  return true;
+}
+
+bool llvm::matchRerootAbsorbedPtrMask(MachineInstr &MI,
+                                      MachineRegisterInfo &MRI,
+                                      const AIEBaseInstrInfo &TII,
+                                      BuildFnTy &MatchInfo) {
+  assert((MI.getOpcode() == TargetOpcode::G_PTRMASK ||
+          MI.getOpcode() == TargetOpcode::G_INTTOPTR) &&
+         "Expected G_PTRMASK or G_INTTOPTR");
+
+  const std::optional<MaskedPointer> Masked = matchMaskedPointer(MI, MRI);
+  if (!Masked)
+    return false;
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  if (!allUsersIgnoreLowBits(DstReg, Masked->MaskAlign, MRI, TII))
+    return false;
+
+  // The masked pointer must be an increment computed in another block, such
+  // as the pointer increment of a loop that is masked after the loop.
+  const MachineInstr *PtrAdd = MRI.getVRegDef(Masked->Base);
+  if (!PtrAdd || PtrAdd->getOpcode() != TargetOpcode::G_PTR_ADD ||
+      PtrAdd->getParent() == MI.getParent())
+    return false;
+
+  // Adding a multiple of the mask alignment commutes with the mask.
+  const Register OffsetReg = PtrAdd->getOperand(2).getReg();
+  const std::optional<ValueAndVReg> Offset =
+      getIConstantVRegValWithLookThrough(OffsetReg, MRI);
+  if (!Offset || (static_cast<uint64_t>(Offset->Value.getSExtValue()) &
+                  (Masked->MaskAlign.value() - 1)) != 0)
+    return false;
+
+  // Only recompute the address from the pointer before the increment if that
+  // pointer is used in this block already. Otherwise it would be kept live
+  // next to the incremented pointer.
+  const Register BaseReg = PtrAdd->getOperand(1).getReg();
+  const bool BaseUsedInBlock =
+      any_of(MRI.use_nodbg_instructions(BaseReg), [&](const MachineInstr &U) {
+        return &U != PtrAdd && !U.isPHI() && U.getParent() == MI.getParent();
+      });
+  if (!BaseUsedInBlock)
+    return false;
+
+  const LLT OffsetTy = MRI.getType(OffsetReg);
+  const int64_t OffsetValue = Offset->Value.getSExtValue();
+  MatchInfo = [=](MachineIRBuilder &B) {
+    const Register NewOffset = B.buildConstant(OffsetTy, OffsetValue).getReg(0);
+    B.buildPtrAdd(DstReg, BaseReg, NewOffset);
+  };
+  return true;
+}
+
+bool llvm::matchAbsorbPtrMask(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              const AIEBaseInstrInfo &TII,
+                              Register &MatchInfo) {
+  assert((MI.getOpcode() == TargetOpcode::G_PTRMASK ||
+          MI.getOpcode() == TargetOpcode::G_INTTOPTR) &&
+         "Expected G_PTRMASK or G_INTTOPTR");
+
+  const std::optional<MaskedPointer> Masked = matchMaskedPointer(MI, MRI);
+  if (!Masked)
+    return false;
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  if (!allUsersIgnoreLowBits(DstReg, Masked->MaskAlign, MRI, TII))
+    return false;
+
+  MatchInfo = Masked->Base;
   return true;
 }
 

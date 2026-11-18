@@ -273,6 +273,13 @@ bool AIE2InstrInfo::isGenericOffsetMemOpcode(unsigned Opcode) const {
           (Opcode == AIE2::G_AIE_OFFSET_ZEXTLOAD));
 }
 
+bool AIE2InstrInfo::isGenericPostIncMemOpcode(unsigned Opcode) const {
+  return ((Opcode == AIE2::G_AIE_POSTINC_STORE) ||
+          (Opcode == AIE2::G_AIE_POSTINC_LOAD) ||
+          (Opcode == AIE2::G_AIE_POSTINC_SEXTLOAD) ||
+          (Opcode == AIE2::G_AIE_POSTINC_ZEXTLOAD));
+}
+
 bool AIE2InstrInfo::isGenericMemOpcode(unsigned Opcode) const {
   if (isGenericOffsetMemOpcode(Opcode))
     return true;
