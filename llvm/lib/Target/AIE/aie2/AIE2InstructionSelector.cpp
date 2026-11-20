@@ -1800,19 +1800,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
 
   assert(LoadOp && "Expected SSA.");
 
-  // Do not try to combine if one of the load's defs is used by another
-  // instruction between the load and the VUPS or if there is a store
-  // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI))
-    return false;
-
   if (!canCombineSRSUPS(*LoadOp, UPSI) ||
       LoadOp->getParent() != UPSI.getParent() || !MRI.hasOneUse(LoadResult))
-    return false;
-
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(*LoadOp, MRI);
-  if (!AMInfo)
     return false;
 
   Register DstReg = UPSI.getOperand(0).getReg();
@@ -1821,17 +1810,39 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   Register ShftReg = UPSI.getOperand(3).getReg();
   Register SignReg = UPSI.getOperand(4).getReg();
 
-  std::optional<LoadStoreOpcodes> LSO;
-  bool ConstantSign = false;
-  if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
-    // SignVal = 1 for signed and 0 for dynamically signed
-    LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
-                                  SignVal.value().Value == 0x1);
-    ConstantSign = true;
-  } else {
-    LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
-                                  false);
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  const bool ConstantSign = SignVal.has_value();
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeSRSUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
+  // Do not try to combine if one of the load's defs is used by another
+  // instruction between the load and the VUPS or if there is a store
+  // between the load and the VUPS.
+  MachineInstr *InsertionPoint = &UPSI;
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+    // If we cannot delay the load, we can try to advance the combined
+    // instruction to the load's position.
+    if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                      /*SideEffectsAreChecked=*/true))
+      return false;
+    InsertionPoint = LoadOp;
   }
+
+  MIB.setInstr(*InsertionPoint);
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(*LoadOp, MRI);
+  if (!AMInfo) {
+    MIB.setInstr(UPSI);
+    return false;
+  }
+
+  LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
+                                IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 

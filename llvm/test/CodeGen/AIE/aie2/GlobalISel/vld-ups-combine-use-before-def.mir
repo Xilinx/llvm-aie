@@ -4,10 +4,10 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -run-pass=liveintervals -verify-machineinstrs -o - %s 2>&1 | FileCheck %s
 
-# This tests that we don't combine if one of the load's defs is used before the VUPS instruction
+# A def of the load is used before the VUPS: the VUPS moves up to the load.
 ---
 name:            VLD_UPS_use
 legalized:       true
@@ -22,14 +22,13 @@ body: |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:em = COPY $m0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
-    ; CHECK-NEXT: [[VLD_pstm_pseudo:%[0-9]+]]:vec256, [[VLD_pstm_pseudo1:%[0-9]+]]:ep = VLD_pstm_pseudo [[COPY]], [[COPY1]] :: (load (<16 x s16>))
-    ; CHECK-NEXT: $m1 = COPY [[VLD_pstm_pseudo1]]
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:ep = COPY $m1
     ; CHECK-NEXT: $crupssign = COPY [[COPY2]]
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VUPS_S64_D16_mv_ups_w2c:%[0-9]+]]:mcms = VUPS_S64_D16_mv_ups_w2c [[VLD_pstm_pseudo]], [[COPY4]], implicit-def $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VLDA_UPS_S64_D16_ag_pstm_nrm:%[0-9]+]]:mcms, [[VLDA_UPS_S64_D16_ag_pstm_nrm1:%[0-9]+]]:ep = VLDA_UPS_S64_D16_ag_pstm_nrm [[COPY3]], [[COPY]], [[COPY1]], implicit-def $srups_of, implicit $crsat, implicit $crupssign :: (load (<16 x s16>))
     ; CHECK-NEXT: $crupssign = MOV_scalar_imm10_pseudo 0
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S64_D16_mv_ups_w2c]], implicit [[COPY3]]
+    ; CHECK-NEXT: $m1 = COPY [[VLDA_UPS_S64_D16_ag_pstm_nrm1]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ep = COPY $m1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_S64_D16_ag_pstm_nrm]], implicit [[COPY4]]
     %0:ptrregbank(p0) = COPY $p0
     %7:modregbank(s20) = COPY $m0
     %70:gprregbank(s32) = COPY $r0

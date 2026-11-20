@@ -800,12 +800,11 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %2:gprregbank(s32) = COPY $r0
     %v:gprregbank(s32) = COPY $r1
@@ -920,13 +919,12 @@ body:             |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
     ; CHECK-NEXT: %w:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: VST_dmw_sts_w_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
-    ; CHECK-NEXT: $crrnd = COPY %w
     ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY4]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: VST_dmw_sts_w_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crrnd = COPY %w
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -998,12 +996,13 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
-    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
     ; CHECK-NEXT: VST_dmw_sts_w_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
-    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $srups_of
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]], implicit [[COPY5]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $srups_of
+    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:es = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY5]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]], implicit [[COPY4]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -1075,12 +1074,11 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: ACQ_mLockId_imm 11, %v
     ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: ACQ_mLockId_imm 11, %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %2:gprregbank(s32) = COPY $r0
     %v:gprregbank(s32) = COPY $r1
@@ -1209,12 +1207,13 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:ep = COPY $p1
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
-    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
     ; CHECK-NEXT: VST_dmw_sts_w_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
-    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $srups_of
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]], implicit [[COPY5]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $srups_of
+    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:es = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY5]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]], implicit [[COPY4]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0

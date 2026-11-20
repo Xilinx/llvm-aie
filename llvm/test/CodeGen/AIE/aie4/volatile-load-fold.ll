@@ -29,12 +29,11 @@ define <16 x i32> @ups_load(ptr %p, i32 %sh) {
 define <16 x i32> @ups_load_release_between(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_load_release_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; vldb wh0, [p0, #0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    nopb ; vlda.ups.2x x0, s0, upssign1, [p0, #0]
 ; CHECK-NEXT:    mov s0, r0
 ; CHECK-NEXT:    mova r0, #1; ret lr
 ; CHECK-NEXT:    rel #1, r0 // Delay Slot 5
-; CHECK-NEXT:    movx crupsmode, #0; vups.2x x0, wh0, s0, upssign1 // Delay Slot 4
+; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1

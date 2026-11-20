@@ -1060,12 +1060,6 @@ AIEBaseInstructionSelector::getCombinedOpcodeCONVStore(
   return {};
 }
 
-bool AIEBaseInstructionSelector::canCombineCONVLoad(MachineInstr &MemOp,
-                                                    MachineInstr &CombOp) {
-  const std::optional<APInt> NoImmediate = {};
-  return getCombinedOpcodeCONVLoad(MemOp, CombOp, NoImmediate).has_value();
-}
-
 std::optional<Register>
 AIEBaseInstructionSelector::getConvStoreNonConstantSignReg(
     const MachineInstr &ConvOp) const {
@@ -1145,11 +1139,20 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
   Register LoadResult = CONVI.getOperand(2).getReg();
   MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
   assert(LoadOp && "Expected SSA.");
+
+  if (LoadOp->getParent() != CONVI.getParent() || !MRI.hasOneUse(LoadResult))
+    return false;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeCONVLoad(*LoadOp, CONVI, NoImmediate);
+  if (!LSO)
+    return false;
+
   MachineInstr *InsertionPoint = &CONVI;
 
   // We can try to advance the combined
   // instruction to the load's position.
-  if (canAdvanceOp(*LoadOp, CONVI, MRI)) {
+  if (canAdvanceOp(*LoadOp, CONVI, MRI, TII.get(LSO->ISelOpcode))) {
     InsertionPoint = LoadOp;
   } else if (!canDelayMemOp(*LoadOp, CONVI, MRI)) {
     // Do not try to combine if one of the load's defs is used by another
@@ -1157,10 +1160,6 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
     // between the load and the VCONV.
     return false;
   }
-
-  if (!canCombineCONVLoad(*LoadOp, CONVI) ||
-      LoadOp->getParent() != CONVI.getParent() || !MRI.hasOneUse(LoadResult))
-    return false;
 
   MIB.setInstr(*InsertionPoint);
 
@@ -1173,8 +1172,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
     return false;
   }
 
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeCONVLoad(AMInfo->MemI, CONVI, AMInfo->ImmediateOffset);
+  LSO = getCombinedOpcodeCONVLoad(AMInfo->MemI, CONVI, AMInfo->ImmediateOffset);
+  assert(LSO && "Unexpected VLDA.CONV combine failure");
 
   Register DstReg = CONVI.getOperand(0).getReg();
 
@@ -1224,6 +1223,23 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
   if (!TII.isGenericMemOpcode(LoadOp->getOpcode()))
     return false;
 
+  if (!canCombineUNPACKLoad(*LoadOp, UNPACKI, MRI))
+    return false;
+
+  Register DstReg = UNPACKI.getOperand(0).getReg();
+  // In this case of G_INTRINSIC operand 1 is target intrinsic
+  // In this case the operand 2 is the source register which is the loaded value
+  Register SignReg = UNPACKI.getOperand(3).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal.has_value();
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeUNPACKLoad(*LoadOp, UNPACKI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
   // Should we build the instruction at load's position?
   bool ShouldAdvanceOp = false;
 
@@ -1233,14 +1249,11 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
   if (!canDelayMemOp(*LoadOp, UNPACKI, MRI)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
-    if (canAdvanceOp(*LoadOp, UNPACKI, MRI))
+    if (canAdvanceOp(*LoadOp, UNPACKI, MRI, TII.get(LSO->ISelOpcode)))
       ShouldAdvanceOp = true;
     else
       return false;
   }
-
-  if (!canCombineUNPACKLoad(*LoadOp, UNPACKI, MRI))
-    return false;
 
   MIB.setInstr(ShouldAdvanceOp ? *LoadOp : UNPACKI);
   std::optional<AddressingModeInfo> AddrModeInfo =
@@ -1250,16 +1263,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
     return false;
   }
 
-  Register DstReg = UNPACKI.getOperand(0).getReg();
-  // In this case of G_INTRINSIC operand 1 is target intrinsic
-  // In this case the operand 2 is the source register which is the loaded value
-  Register SignReg = UNPACKI.getOperand(3).getReg();
-
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal.has_value();
-  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodeUNPACKLoad(
-      *LoadOp, UNPACKI, AddrModeInfo->ImmediateOffset,
-      ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodeUNPACKLoad(*LoadOp, UNPACKI,
+                                    AddrModeInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDB.UNPACK combine failure");
 

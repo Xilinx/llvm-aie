@@ -428,11 +428,10 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    ; CHECK-NEXT: [[VLDA_UPS_S32_D16_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S32_D16_ag_idx_imm [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign :: (load (<16 x s16>))
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_S32_D16_ag_idx_imm]]
     %1:ptrregbank(p0) = COPY $p0
     %2:gprregbank(s32) = COPY $r0
     %v:gprregbank(s32) = COPY $r1
@@ -463,12 +462,11 @@ body:             |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
     ; CHECK-NEXT: %w:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY2]]
+    ; CHECK-NEXT: [[VLDA_UPS_S32_D16_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S32_D16_ag_idx_imm [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign :: (load (<16 x s16>))
     ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: $crrnd = COPY %w
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY4]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_S32_D16_ag_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -499,11 +497,10 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
-    ; CHECK-NEXT: [[VLD_idx_imm_3x32_pseudo:%[0-9]+]]:vec256 = VLD_idx_imm_3x32_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: ACQ_mLockId_imm 11, %v
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mss = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_S32_D16_mv_ups_w2b:%[0-9]+]]:acc512 = VUPS_S32_D16_mv_ups_w2b [[VLD_idx_imm_3x32_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupssign
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S32_D16_mv_ups_w2b]]
+    ; CHECK-NEXT: [[VLDA_UPS_S32_D16_ag_idx_imm:%[0-9]+]]:acc512 = VLDA_UPS_S32_D16_ag_idx_imm [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign :: (load (<16 x s16>))
+    ; CHECK-NEXT: ACQ_mLockId_imm 11, %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_S32_D16_ag_idx_imm]]
     %1:ptrregbank(p0) = COPY $p0
     %2:gprregbank(s32) = COPY $r0
     %v:gprregbank(s32) = COPY $r1

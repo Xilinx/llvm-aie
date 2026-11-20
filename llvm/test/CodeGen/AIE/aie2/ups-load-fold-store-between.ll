@@ -11,14 +11,13 @@
 define <16 x i32> @ups256_store_between(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 ; CHECK-LABEL: ups256_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopx
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #0]; nopb ; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr ; mov s0, r0
-; CHECK-NEXT:    vups.s32.s16 bmh0, wh0, s0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    paddb [p1], #32; vst wl2, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst wh2, [p1, #0]; vmov x0, bmh0 // Delay Slot 2
@@ -33,15 +32,13 @@ define <16 x i32> @ups256_store_between(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) 
 define <32 x i32> @ups512_store_between(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 ; CHECK-LABEL: ups512_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh2, [p0, #32]; nopxm ; nops
-; CHECK-NEXT:    vldb wl2, [p0, #0]
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopx
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #32]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr ; vups.s32.s16 cm0, x2, s0
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vmov x4, bml0 // Delay Slot 3
@@ -54,7 +51,8 @@ define <32 x i32> @ups512_store_between(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) 
   ret <32 x i32> %b
 }
 
-; The same with a non-constant sign and a write of crSat (9) that keeps it.
+; The same with a non-constant sign and a write of crSat (9) that keeps it:
+; the ups does not move up.
 define <32 x i32> @ups512_dynamic_sign_same_mode(ptr %p, ptr %q, <16 x i32> %x, i32 %sh, i32 %s) {
 ; CHECK-LABEL: ups512_dynamic_sign_same_mode:
 ; CHECK:       // %bb.0:
@@ -113,15 +111,14 @@ define <32 x i32> @ups512_mode_change(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 define <16 x i32> @ups256_large_offset(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 ; CHECK-LABEL: ups256_large_offset:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopb ; nopa ; nops ; movxm dj0, #100000; nopv
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, dj0]; nopx
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop ; movxm dj0, #100000
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, dj0]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr ; mov s0, r0
-; CHECK-NEXT:    vups.s32.s16 bmh0, wh0, s0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    paddb [p1], #32; vst wl2, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst wh2, [p1, #0]; vmov x0, bmh0 // Delay Slot 2
@@ -137,17 +134,15 @@ define <16 x i32> @ups256_large_offset(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 define <32 x i32> @ups512_large_offset(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 ; CHECK-LABEL: ups512_large_offset:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    movxm m0, #100000
+; CHECK-NEXT:    nopa ; nopb ; movxm m0, #100000; nops
 ; CHECK-NEXT:    paddb [p0], m0
-; CHECK-NEXT:    vlda wh2, [p0, #32]
-; CHECK-NEXT:    vlda wl2, [p0, #0]
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #32]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr ; vups.s32.s16 cm0, x2, s0
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vmov x4, bml0 // Delay Slot 3

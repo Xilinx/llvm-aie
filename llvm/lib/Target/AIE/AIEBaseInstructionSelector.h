@@ -294,7 +294,6 @@ protected:
   getCombinedOpcodeCONVLoad(const MachineInstr &MemOp,
                             const MachineInstr &CombOp,
                             const std::optional<APInt> Immediate);
-  bool canCombineCONVLoad(MachineInstr &MemOp, MachineInstr &CombOp);
   bool selectG_AIE_LOAD_CONV(MachineInstr &CONVI, MachineRegisterInfo &MRI);
   bool selectG_AIE_STORE_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
   bool selectVCONV(MachineInstr &I, MachineRegisterInfo &MRI);

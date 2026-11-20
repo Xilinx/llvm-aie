@@ -12,6 +12,7 @@
 #include "AIE.h"
 #include "AIEBaseInstrInfo.h"
 #include "AIEBaseSubtarget.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SetVector.h"
@@ -590,8 +591,8 @@ bool isNonCoalesceableUseOf(const MachineInstr &MemI,
   return isUseOf(InBetweenMI, MemI);
 }
 
-/// \return true if \a MemI can be moved just before \a Dest in order to allow
-/// post-increment combining
+/// \return true if \a MemI and \a Dest can be combined into one instruction
+/// built at \a Dest's position.
 bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
                          const MachineRegisterInfo &MRI) {
   if (MemI.getParent() != Dest.getParent())
@@ -600,17 +601,30 @@ bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
   auto MIE = Dest.getIterator();
   auto InstrRange = make_range(MII, MIE);
   bool SawStore = MemI.mayStore();
+  const auto &TII = *static_cast<const AIEBaseInstrInfo *>(
+      MemI.getMF()->getSubtarget().getInstrInfo());
+  // A plain load reads no program-set control register (an AIE4 staging load
+  // reads crIntMMode, which its selection sets), and control and status
+  // register accesses do not touch memory. A store does not cross them, to
+  // stay next to the srs, conv or pack that selection folds into it.
+  const bool IsPlainLoad =
+      TII.isGenericMemOpcode(MemI.getOpcode()) && !MemI.mayStore();
   auto UnsafeToMovePast = [&](const MachineInstr &MI) {
+    // A debug instruction does not order MemI, unless it uses its result.
+    if (MI.isDebugInstr())
+      return isUseOf(MI, MemI);
     return isNonCoalesceableUseOf(MemI, MI, Dest, MRI) ||
-           !MI.isSafeToMove(SawStore);
+           (!(IsPlainLoad && isCtrlRegAccess(MI)) &&
+            !MI.isSafeToMove(SawStore));
   };
   return none_of(InstrRange, UnsafeToMovePast);
 }
 
-/// \return true if \a Dest can be moved just after \a MemI in order to allow
-/// combining
+/// \return true if \a MemI and \a Dest can be combined into one instruction
+/// built at \a MemI's position, which executes as \a FusedDesc.
 bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
                         const MachineRegisterInfo &MRI,
+                        const MCInstrDesc &FusedDesc,
                         bool SideEffectsAreChecked) {
   if (!SideEffectsAreChecked) {
     assert(Dest.getOpcode() != TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS &&
@@ -621,17 +635,12 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
     return false;
   auto MII = std::next(MemI.getIterator());
   auto MIE = Dest.getIterator();
-  auto InstrRange = make_range(MII, MIE);
-  auto UnsafeToMoveBefore = [&](const MachineInstr &MI) {
-    // Conditions that indicate it is unsafe to move:
-    // 1 - G_INTRINSIC_W_SIDE_EFFECTS without explicit output, which may include
-    // writing to a control register.
-    // 2 - Crossing the definition of an input operand of Dest.
-    return ((MI.getOpcode() == TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS &&
-             MI.defs().empty()) ||
-            isUseOf(Dest, MI));
-  };
-  return none_of(InstrRange, UnsafeToMoveBefore);
+  // Dest cannot move above the definition of one of its operands.
+  if (any_of(make_range(MII, MIE),
+             [&](const MachineInstr &MI) { return isUseOf(Dest, MI); }))
+    return false;
+  // Dest then executes at MemI, see canAdvanceCtrlRegReader.
+  return canAdvanceCtrlRegReader(Dest, MemI, FusedDesc);
 }
 
 /// Find the def instruction for \p Reg, folding away any trivial copies and
