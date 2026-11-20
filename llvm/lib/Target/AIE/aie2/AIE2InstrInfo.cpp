@@ -866,6 +866,11 @@ bool AIE2InstrInfo::isSetCtrlReg(const MachineInstr &MI) const {
   return GI && GI->is(Intrinsic::aie2_set_ctrl_reg);
 }
 
+bool AIE2InstrInfo::isGetCtrlReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && GI->is(Intrinsic::aie2_get_ctrl_reg);
+}
+
 unsigned AIE2InstrInfo::getAddSclOpcode() const { return AIE2::ADD; }
 
 unsigned AIE2InstrInfo::getMoveToMSOpcode(MachineInstr &I,

@@ -357,9 +357,11 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = COPY %v
     ; CHECK-NEXT: $crsrsmode = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: VST_SRS_2x_dmw_sts_srs_bm_idx_imm_srsSign1 [[COPY]], [[COPY4]], [[COPY2]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s16>))
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: VST_SRS_2x_dmw_sts_srs_bm_idx_imm_srsSign1 [[COPY]], [[COPY5]], [[COPY2]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsrsmode = COPY [[COPY4]]
     ; CHECK-NEXT: $crsrsmode = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<16 x s32>) = COPY $bmll0
@@ -451,9 +453,11 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bmll0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VSRS_2x_mv_w_srs_bm_srsSign1_:%[0-9]+]]:vec256 = VSRS_2x_mv_w_srs_bm_srsSign1 [[COPY]], [[COPY3]], implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VSRS_2x_mv_w_srs_bm_srsSign1_:%[0-9]+]]:vec256 = VSRS_2x_mv_w_srs_bm_srsSign1 [[COPY]], [[COPY4]], implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    ; CHECK-NEXT: $crsrsmode = COPY [[COPY3]]
     ; CHECK-NEXT: INLINEASM &nop, 1 /* sideeffect attdialect */
     ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm [[VSRS_2x_mv_w_srs_bm_srsSign1_]], [[COPY2]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr

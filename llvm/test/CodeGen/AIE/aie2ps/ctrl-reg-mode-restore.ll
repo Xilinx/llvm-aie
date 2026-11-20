@@ -9,13 +9,14 @@
 define <32 x i8> @srs_set_get(ptr %mode, <32 x i32> %acc, i32 %shft) {
 ; CHECK-LABEL: srs_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopx ; vmov bmll0, x4
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmll0, x4; nopv
+; CHECK-NEXT:    movx crsrsmode, #1; mov s0, r0
 ; CHECK-NEXT:    ret lr; vmov bmlh0, x5
-; CHECK-NEXT:    movx crsrsmode, #0; mov s0, r0 // Delay Slot 5
+; CHECK-NEXT:    movx crsrsmode, #0; mov r1, crsrsmode // Delay Slot 5
 ; CHECK-NEXT:    vsrs.4x wl0, cml0, s0, srssign1 // Delay Slot 4
-; CHECK-NEXT:    mov r1, crsrsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p0, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crsrsmode, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 8, i32 1)
   %v = call <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32> %acc, i32 %shft, i32 1)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 8)
@@ -26,14 +27,15 @@ define <32 x i8> @srs_set_get(ptr %mode, <32 x i32> %acc, i32 %shft) {
 define <32 x i8> @srs_dynamic_sign_set_get(ptr %mode, <32 x i32> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: srs_dynamic_sign_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov s0, r0; nopv
-; CHECK-NEXT:    vmov bmll0, x4
+; CHECK-NEXT:    nopa ; nopx ; vmov bmll0, x4
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    movx crsrsmode, #1; mov srssign0, r1
 ; CHECK-NEXT:    ret lr; vmov bmlh0, x5
-; CHECK-NEXT:    movx crsrsmode, #0; mov srssign0, r1 // Delay Slot 5
+; CHECK-NEXT:    movx crsrsmode, #0; mov r3, crsrsmode // Delay Slot 5
 ; CHECK-NEXT:    vsrs.4x wl0, cml0, s0, srssign0 // Delay Slot 4
-; CHECK-NEXT:    mov r3, crsrsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r3, [p0, #0] // Delay Slot 2
-; CHECK-NEXT:    movx srssign0, #0 // Delay Slot 1
+; CHECK-NEXT:    movx srssign0, #0; mov crsrsmode, r3 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 8, i32 1)
   %v = call <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32> %acc, i32 %shft, i32 %sign)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 8)
@@ -44,15 +46,15 @@ define <32 x i8> @srs_dynamic_sign_set_get(ptr %mode, <32 x i32> %acc, i32 %shft
 define void @srs_dynamic_sign_get(ptr %before, ptr %after, <32 x i32> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: srs_dynamic_sign_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nops ; mov r3, srssign0
+; CHECK-NEXT:    nopa ; nopb ; nopx ; mov r3, srssign0
 ; CHECK-NEXT:    mov s0, r0
 ; CHECK-NEXT:    vmov bmll0, x4
 ; CHECK-NEXT:    ret lr; vmov bmlh0, x5
 ; CHECK-NEXT:    movx crsrsmode, #0; mov srssign0, r1 // Delay Slot 5
-; CHECK-NEXT:    vsrs.4x wh0, cml0, s0, srssign0; movx srssign0, #0 // Delay Slot 4
-; CHECK-NEXT:    st r3, [p0, #0]; mov r1, srssign0 // Delay Slot 3
-; CHECK-NEXT:    st r1, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    vsrs.4x wh0, cml0, s0, srssign0 // Delay Slot 4
+; CHECK-NEXT:    st r3, [p0, #0] // Delay Slot 3
+; CHECK-NEXT:    st r3, [p1, #0] // Delay Slot 2
+; CHECK-NEXT:    mov srssign0, r3 // Delay Slot 1
   %in = call i32 @llvm.aie2ps.get.ctrl.reg(i32 19)
   store i32 %in, ptr %before, align 4
   %v = call <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32> %acc, i32 %shft, i32 %sign)
@@ -64,15 +66,16 @@ define void @srs_dynamic_sign_get(ptr %before, ptr %after, <32 x i32> %acc, i32 
 define void @srs_store_set_get(ptr %out, ptr %mode, <32 x i32> %acc, i32 %shft) {
 ; CHECK-LABEL: srs_store_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov s0, r0; nopv
-; CHECK-NEXT:    nopx ; vmov bmll0, x4
-; CHECK-NEXT:    movx crsrsmode, #0; vmov bmlh0, x5
+; CHECK-NEXT:    nopa ; nopb ; nopx ; mov s0, r0
+; CHECK-NEXT:    vmov bmll0, x4
+; CHECK-NEXT:    movx crsrsmode, #1; vmov bmlh0, x5
+; CHECK-NEXT:    movx crsrsmode, #0; mov r1, crsrsmode
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    vst.srs.4x cml0, s0, srssign1, [p0, #0] // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    mov r1, crsrsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crsrsmode, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 8, i32 1)
   %v = call <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32> %acc, i32 %shft, i32 1)
   store <32 x i8> %v, ptr %out, align 32
@@ -84,13 +87,14 @@ define void @srs_store_set_get(ptr %out, ptr %mode, <32 x i32> %acc, i32 %shft) 
 define <16 x i16> @srs_acc64_get(ptr %mode, <16 x i64> %acc, i32 %shft) {
 ; CHECK-LABEL: srs_acc64_get:
 ; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov r1, crsrsmode; nopv
 ; CHECK-NEXT:    nopx ; vmov bmll0, x4
 ; CHECK-NEXT:    ret lr; vmov bmlh0, x5
 ; CHECK-NEXT:    movx crsrsmode, #1; mov s0, r0 // Delay Slot 5
 ; CHECK-NEXT:    vsrs.4x wl0, cml0, s0, srssign1 // Delay Slot 4
-; CHECK-NEXT:    mov r1, crsrsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p0, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crsrsmode, r1 // Delay Slot 1
   %v = call <16 x i16> @llvm.aie2ps.I256.v16.acc64.srs(<16 x i64> %acc, i32 %shft, i32 1)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 8)
   store i32 %m, ptr %mode, align 4
@@ -115,13 +119,13 @@ define void @srs_store(ptr %out, <32 x i32> %acc, i32 %shft) {
 define <16 x i32> @ups_set_get(ptr %mode, <16 x i16> %x, i32 %shft) {
 ; CHECK-LABEL: ups_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopx ; mov s0, r0
-; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nopa ; nopb ; nops ; movx crupsmode, #1; mov s0, r0; nopv
+; CHECK-NEXT:    nopa ; ret lr; mov r1, crupsmode
 ; CHECK-NEXT:    movx crupsmode, #0; vups.2x bmll0, wl2, s0, upssign1 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    mov r1, crupsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p0, #0]; vmov x0, bmll0 // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crupsmode, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 7, i32 1)
   %v = call <16 x i32> @llvm.aie2ps.acc32.v16.I256.ups(<16 x i16> %x, i32 %shft, i32 1)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 7)
@@ -132,17 +136,17 @@ define <16 x i32> @ups_set_get(ptr %mode, <16 x i16> %x, i32 %shft) {
 define <16 x i32> @ups_load_set_get(ptr %in, ptr %mode, i32 %shft) {
 ; CHECK-LABEL: ups_load_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nopxm ; nops
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    movx crupsmode, #1; mov s0, r0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 5
+; CHECK-NEXT:    movx crupsmode, #0; mov r1, crupsmode // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    mov r1, crupsmode // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p1, #0]; vmov x0, bmll0 // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crupsmode, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 7, i32 1)
   %x = load <16 x i16>, ptr %in, align 32
   %v = call <16 x i32> @llvm.aie2ps.acc32.v16.I256.ups(<16 x i16> %x, i32 %shft, i32 1)
@@ -154,12 +158,12 @@ define <16 x i32> @ups_load_set_get(ptr %in, ptr %mode, i32 %shft) {
 define <32 x i8> @pack_set_get(ptr %mode, <32 x i16> %x) {
 ; CHECK-LABEL: pack_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; ret lr; nopm
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crpacksize, #1 // Delay Slot 4
-; CHECK-NEXT:    vpack wl0, x2, packsign1; mov r1, crpacksize // Delay Slot 3
+; CHECK-NEXT:    nopa ; ret lr; nopm
+; CHECK-NEXT:    movx crpacksize, #0 // Delay Slot 5
+; CHECK-NEXT:    movx crpacksize, #1; mov r1, crpacksize // Delay Slot 4
+; CHECK-NEXT:    vpack wl0, x2, packsign1 // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p0, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crpacksize, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 6, i32 0)
   %v = call <32 x i8> @llvm.aie2ps.pack.I512.I8.I16(<32 x i16> %x, i32 1)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 6)
@@ -170,12 +174,12 @@ define <32 x i8> @pack_set_get(ptr %mode, <32 x i16> %x) {
 define void @pack_store_set_get(ptr %out, ptr %mode, <32 x i16> %x) {
 ; CHECK-LABEL: pack_store_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; ret lr; nopm
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crpacksize, #1 // Delay Slot 4
-; CHECK-NEXT:    vst.pack x0, packsign1, [p0, #0]; mov r1, crpacksize // Delay Slot 3
+; CHECK-NEXT:    nopa ; ret lr; nopm
+; CHECK-NEXT:    movx crpacksize, #0 // Delay Slot 5
+; CHECK-NEXT:    movx crpacksize, #1; mov r1, crpacksize // Delay Slot 4
+; CHECK-NEXT:    vst.pack x0, packsign1, [p0, #0] // Delay Slot 3
 ; CHECK-NEXT:    st r1, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crpacksize, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 6, i32 0)
   %v = call <32 x i8> @llvm.aie2ps.pack.I512.I8.I16(<32 x i16> %x, i32 1)
   store <32 x i8> %v, ptr %out, align 32
@@ -187,13 +191,13 @@ define void @pack_store_set_get(ptr %out, ptr %mode, <32 x i16> %x) {
 define <32 x i16> @unpack_set_get(ptr %mode, <32 x i8> %x) {
 ; CHECK-LABEL: unpack_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vunpack x0, wl2, unpacksign1; nopxm
+; CHECK-NEXT:    nopa ; vunpack x0, wl2, unpacksign1; nopx
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crunpacksize, #1 // Delay Slot 4
+; CHECK-NEXT:    movx crunpacksize, #0 // Delay Slot 4
 ; CHECK-NEXT:    mov r1, crunpacksize // Delay Slot 3
-; CHECK-NEXT:    st r1, [p0, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    st r1, [p0, #0]; movx crunpacksize, #1 // Delay Slot 2
+; CHECK-NEXT:    mov crunpacksize, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 5, i32 0)
   %v = call <32 x i16> @llvm.aie2ps.unpack.I512.I16.I8(<32 x i8> %x, i32 1)
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 5)
@@ -204,13 +208,13 @@ define <32 x i16> @unpack_set_get(ptr %mode, <32 x i8> %x) {
 define <32 x i16> @unpack_load_set_get(ptr %in, ptr %mode) {
 ; CHECK-LABEL: unpack_load_set_get:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb.unpack x0, unpacksign1, [p0, #0]; nopxm
+; CHECK-NEXT:    nopa ; vldb.unpack x0, unpacksign1, [p0, #0]; nopx
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crunpacksize, #1 // Delay Slot 4
+; CHECK-NEXT:    movx crunpacksize, #0 // Delay Slot 4
 ; CHECK-NEXT:    mov r1, crunpacksize // Delay Slot 3
-; CHECK-NEXT:    st r1, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    st r1, [p1, #0]; movx crunpacksize, #1 // Delay Slot 2
+; CHECK-NEXT:    mov crunpacksize, r1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 5, i32 0)
   %x = load <32 x i8>, ptr %in, align 32
   %v = call <32 x i16> @llvm.aie2ps.unpack.I512.I16.I8(<32 x i8> %x, i32 1)

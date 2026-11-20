@@ -98,9 +98,9 @@ public:
   void renderNegateImm(MachineInstrBuilder &MIB, const MachineInstr &MI,
                        int OpIdx) const;
   /// set \a CRReg based on \a ValueReg before \a I and restore it after \a I:
-  /// to its value before \a I if the function sets it itself (see
-  /// getCtrlRegsSetByFunction), otherwise to \a DefaultCRVal, the value that it
-  /// holds when the function does not set it.
+  /// to its value before \a I if the function accesses it (see
+  /// getCtrlRegsAccessedByFunction), otherwise to \a DefaultCRVal, the value
+  /// that it holds when the function does not set it.
   void setUnsetCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                             MachineRegisterInfo &MRI, Register CRReg,
                             Register ValueReg, unsigned DefaultCRVal = 0);
@@ -113,6 +113,13 @@ public:
   /// Write \p Val to \p CRReg with \p Opcode, a move of an immediate.
   MachineInstrBuilder setCtrlRegister(MachineIRBuilder &MIB, Register CRReg,
                                       int64_t Val, unsigned Opcode);
+  Register saveCtrlRegister(MachineIRBuilder &MIB, Register CRReg,
+                            MachineRegisterInfo &MRI);
+  void restoreCtrlRegister(MachineInstr &I, Register CRReg, Register Saved,
+                           MachineRegisterInfo &MRI);
+  void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                              MachineRegisterInfo &MRI, Register CRReg,
+                              int64_t Val);
   MachineInstrBuilder setStatusRegister(MachineIRBuilder &MIB,
                                         Register StatusReg, unsigned Val);
   /// Write \a SrcReg to \a CtrlReg at the insertion point of \a MIB.
@@ -310,7 +317,8 @@ protected:
                                     std::optional<unsigned> crUPSModeVal) {
     return false;
   }
-  virtual bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  virtual bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                                     MachineRegisterInfo &MRI,
                                      Intrinsic::ID IntrinsicID) {
     return false;
   }
@@ -383,7 +391,7 @@ private:
   const AIEBaseInstrInfo &TII;
   const AIEBaseRegisterInfo &TRI;
   const AIEBaseRegisterBankInfo &RBI;
-  BitVector CtrlRegsSetByFunction;
+  BitVector CtrlRegsAccessedByFunction;
 };
 
 inline unsigned getLoadStoreSize(const MachineInstr &MI) {

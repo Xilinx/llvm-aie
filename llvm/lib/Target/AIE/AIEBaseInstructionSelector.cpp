@@ -46,7 +46,7 @@ void AIEBaseInstructionSelector::setupMF(MachineFunction &MF,
                                          BlockFrequencyInfo *BFI) {
   InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
   MIB.setMF(MF);
-  CtrlRegsSetByFunction = getCtrlRegsSetByFunction(MF);
+  CtrlRegsAccessedByFunction = getCtrlRegsAccessedByFunction(MF);
 }
 
 void AIEBaseInstructionSelector::renderFrameIndex(MachineInstrBuilder &MIB,
@@ -365,11 +365,7 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
   const auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI);
   if (Val && Val->Value.getZExtValue() == DefaultCRVal)
     return;
-  Register Saved;
-  if (CtrlRegsSetByFunction.test(CRReg.id())) {
-    Saved = MRI.createVirtualRegister(TRI.getGPRRegClass(*I.getMF()));
-    MIB.buildCopy(Saved, CRReg);
-  }
+  const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
   if (Val) {
     MIB.buildInstr(Opcode, {CRReg}, {}).addImm(Val->Value.getZExtValue());
   } else {
@@ -417,6 +413,36 @@ MachineInstrBuilder AIEBaseInstructionSelector::setCtrlRegister(
   const std::optional<int64_t> Imm = TII.getMoveImmOperand(Opcode, Val);
   assert(Imm && "Unencodable immediate");
   return MIB.buildInstr(Opcode, {CRReg}, {}).addImm(*Imm);
+}
+
+Register AIEBaseInstructionSelector::saveCtrlRegister(
+    MachineIRBuilder &MIB, Register CRReg, MachineRegisterInfo &MRI) {
+  if (!CtrlRegsAccessedByFunction.test(CRReg.id()))
+    return Register();
+  const Register Saved =
+      MRI.createVirtualRegister(TRI.getGPRRegClass(MIB.getMF()));
+  MIB.buildCopy(Saved, CRReg);
+  return Saved;
+}
+
+void AIEBaseInstructionSelector::restoreCtrlRegister(MachineInstr &I,
+                                                     Register CRReg,
+                                                     Register Saved,
+                                                     MachineRegisterInfo &MRI) {
+  if (!Saved)
+    return;
+  MachineIRBuilder RestoreMIB(*I.getParent(), std::next(I.getIterator()));
+  if (!buildSetCtrlRegister(RestoreMIB, CRReg, Saved, MRI))
+    llvm_unreachable("Failed to restore a control register");
+}
+
+void AIEBaseInstructionSelector::setRestoreCtrlRegister(
+    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
+    Register CRReg, int64_t Val) {
+  MIB.setInstr(I);
+  const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
+  setCtrlRegister(MIB, CRReg, Val);
+  restoreCtrlRegister(I, CRReg, Saved, MRI);
 }
 
 MachineInstrBuilder AIEBaseInstructionSelector::setStatusRegister(
@@ -1175,8 +1201,6 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
 
   assert(LSO && "Unexpected VLDB.UNPACK combine failure");
 
-  setUnpackSizeRegister(MIB, cast<GIntrinsic>(UNPACKI).getIntrinsicID());
-
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   NewInstr.addDef(DstReg);
@@ -1190,6 +1214,9 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
                     MRI);
 
   NewInstr.cloneMemRefs(*LoadOp);
+
+  setUnpackSizeRegister(MIB, *NewInstr, MRI,
+                        cast<GIntrinsic>(UNPACKI).getIntrinsicID());
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getUnpackSignCtrlReg(),
@@ -1270,9 +1297,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_PACK(
   if (PackSizeReg.isValid()) {
     const bool Is8Bit =
         isPackI8Intrinsic(cast<GIntrinsic>(PackOp)->getIntrinsicID());
-    auto Opcode = TII.getMvSclMultiSlotPseudoOpcode();
-    MIB.setInstr(*NewInstr);
-    MIB.buildInstr(Opcode, {PackSizeReg}, {}).addImm((unsigned)Is8Bit);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, PackSizeReg, Is8Bit);
   }
 
   Register PackSignReg = TRI.getPackSignCtrlReg();
@@ -1826,8 +1851,8 @@ bool AIEBaseInstructionSelector::selectVUPS(
     // Selects the mode of the accumulator for UPS instructions
     // 0 – 32-bit accumulator lane
     // 1 – 64-bit accumulator lane
-    MIB.setInstr(I);
-    setCtrlRegister(MIB, TII.getUPSModeControlRegister(), *crUPSModeVal);
+    setRestoreCtrlRegister(MIB, I, MRI, TII.getUPSModeControlRegister(),
+                           *crUPSModeVal);
   }
 
   if (const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
@@ -1882,12 +1907,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
 
   assert(LSO && "Unexpected VST.SRS combine failure");
 
-  // Set SRS mode control register if needed
   carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
-  std::optional<unsigned> SRSMode =
-      getSRSModeForIntrinsic(cast<GIntrinsic>(SrsOp)->getIntrinsicID());
-  if (SRSMode)
-    setCtrlRegister(MIB, TRI.getSRSModeCtrlReg(), *SRSMode);
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
@@ -1901,6 +1921,13 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
                     MRI);
 
   NewInstr.cloneMemRefs(StoreI);
+
+  // Set SRS mode control register if needed
+  std::optional<unsigned> SRSMode =
+      getSRSModeForIntrinsic(cast<GIntrinsic>(SrsOp)->getIntrinsicID());
+  if (SRSMode)
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSModeCtrlReg(),
+                           *SRSMode);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(), SignReg);

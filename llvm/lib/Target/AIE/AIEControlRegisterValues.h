@@ -43,10 +43,10 @@ struct CarriedCtrlReg {
 bool canDelayCtrlRegReader(const MachineInstr &Reader, const MachineInstr &Dest,
                            const MCInstrDesc &FusedDesc);
 
-/// \return the control registers that \p MF sets itself, before instruction
-/// selection: with a set_ctrl_reg, or with inline assembly or a set_ctrl_reg
-/// of an unknown index, which may set any of them.
-BitVector getCtrlRegsSetByFunction(const MachineFunction &MF);
+/// \return the control registers that \p MF accesses itself, before instruction
+/// selection: with a set_ctrl_reg or get_ctrl_reg, or with inline assembly or
+/// one of an unknown index, which may access any of them.
+BitVector getCtrlRegsAccessedByFunction(const MachineFunction &MF);
 
 /// \return the control registers that \p FusedDesc reads and that the program
 /// may write between \p Reader and \p Dest: those written in between, or all of

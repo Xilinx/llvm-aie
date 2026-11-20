@@ -61,8 +61,8 @@ enum class CtrlRegWrite {
 
 /// \return how \p MI may write the control register \p Reg as the program sees
 /// it. Writes of selected instructions are ignored: selection restores the
-/// program's value after its instruction, or every instruction that reads the
-/// register sets it (see getCtrlRegsSetByFunction).
+/// program's value after its instruction where the program may observe it (see
+/// getCtrlRegsAccessedByFunction).
 CtrlRegWrite getCtrlRegWrite(const MachineInstr &MI, MCRegister Reg) {
   if (MI.isCall() || MI.isInlineAsm())
     return CtrlRegWrite::Unknown;
@@ -145,14 +145,14 @@ bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
       });
 }
 
-BitVector llvm::getCtrlRegsSetByFunction(const MachineFunction &MF) {
+BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
   const AIEBaseInstrInfo &TII = getTII(MF);
   BitVector Regs(getTRI(MF).getNumRegs());
   for (const MachineBasicBlock &MBB : MF)
     for (const MachineInstr &MI : MBB) {
       if (MI.isInlineAsm())
         return Regs.set();
-      if (!TII.isSetCtrlReg(MI))
+      if (!TII.isSetCtrlReg(MI) && !TII.isGetCtrlReg(MI))
         continue;
       const std::optional<MCRegister> Reg =
           getAccessedReg(MI, /*Status=*/false);

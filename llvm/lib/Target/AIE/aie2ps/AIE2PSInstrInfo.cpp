@@ -107,6 +107,11 @@ bool AIE2PSInstrInfo::isSetCtrlReg(const MachineInstr &MI) const {
   return GI && GI->is(Intrinsic::aie2ps_set_ctrl_reg);
 }
 
+bool AIE2PSInstrInfo::isGetCtrlReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && GI->is(Intrinsic::aie2ps_get_ctrl_reg);
+}
+
 bool AIE2PSInstrInfo::accessesStatusReg(const MachineInstr &MI) const {
   const auto *GI = dyn_cast<GIntrinsic>(&MI);
   return GI && (GI->is(Intrinsic::aie2ps_set_status_reg) ||
