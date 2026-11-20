@@ -259,14 +259,13 @@ define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <32 
 define void @ups_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y, i32 %sh) {
 ; CHECK-LABEL: ups_mode_change_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh2, [p0, #0]; nopxm
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    movx crsat, #1; mov s0, r0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    movx crupsmode, #0; vups.2x bmll0, wh2, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    vst x0, [p2, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst bmll0, [p1, #0] // Delay Slot 2
@@ -286,18 +285,17 @@ define void @ups_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32>
 define void @ups_mode_read_and_change_store_between(ptr %s0, ptr %d0, ptr %d1, i32 %sh) {
 ; CHECK-LABEL: ups_mode_read_and_change_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopx
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    movx crsat, #0; mov s0, r0
-; CHECK-NEXT:    movx crsat, #1; mov r1, crsat
+; CHECK-NEXT:    movx crsat, #1
+; CHECK-NEXT:    movx crupsmode, #0; mov s0, r0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    movx crupsmode, #0; vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    movx crsat, #0 // Delay Slot 5
+; CHECK-NEXT:    mov r1, crsat // Delay Slot 4
 ; CHECK-NEXT:    st r1, [p2, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst bmll0, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    movx crsat, #1 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 0, i32 0)
   %l = load <16 x i16>, ptr %s0, align 32
   %m = call i32 @llvm.aie2ps.get.ctrl.reg(i32 0)
@@ -339,14 +337,13 @@ define void @ups_mode_after_load(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y, i32 %
 define void @unpack_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y) {
 ; CHECK-LABEL: unpack_mode_change_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh2, [p0, #0]; nops ; nopxm ; nopv
-; CHECK-NEXT:    vunpack x2, wh2, unpacksign1; nopx
+; CHECK-NEXT:    vldb.unpack x2, unpacksign1, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    movx crunpacksize, #1 // Delay Slot 5
-; CHECK-NEXT:    vst x0, [p2, #0]; movx unpacksign1, #1 // Delay Slot 4
-; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    movx unpacksign1, #1 // Delay Slot 4
+; CHECK-NEXT:    vst x0, [p2, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst x2, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 14, i32 1)
