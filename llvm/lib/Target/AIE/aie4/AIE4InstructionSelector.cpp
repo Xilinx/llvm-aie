@@ -6889,6 +6889,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
                              IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
+  carryCtrlRegs(UPSI, *InsertionPoint, TII.get(LSO->ISelOpcode), MRI);
 
   const TypeSize DstRegSize = MRI.getType(DstReg).getSizeInBits();
   assert(

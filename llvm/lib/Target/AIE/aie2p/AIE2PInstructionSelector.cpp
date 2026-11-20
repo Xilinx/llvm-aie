@@ -567,6 +567,7 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
   LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
+  carryCtrlRegs(UPSI, *InsertionPoint, TII.get(LSO->ISelOpcode), MRI);
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(*LoadOp);
   TypeSize DstRegSize = MRI.getType(DstReg).getSizeInBits();
