@@ -91,6 +91,22 @@ const MachineInstr *getLastWrite(MCRegister Reg, const MachineInstr &MI) {
   return getLastWrite(Reg, MI.getParent()->instr_begin(), MI.getIterator());
 }
 
+/// \return true if \p A is \p B or precedes it, in time linear in their
+/// distance.
+bool precedes(const MachineInstr &A, const MachineInstr &B) {
+  assert(A.getParent() == B.getParent() && "Expected one block");
+  const MachineBasicBlock::const_instr_iterator End =
+      A.getParent()->instr_end();
+  for (MachineBasicBlock::const_instr_iterator I = A.getIterator(),
+                                               J = B.getIterator();
+       ; ++I, ++J) {
+    if (I == B.getIterator() || J == End)
+      return true;
+    if (J == A.getIterator() || I == End)
+      return false;
+  }
+}
+
 /// \return the value that \p Write gives \p Reg, if it is a set_ctrl_reg.
 Register getWrittenValue(const MachineInstr *Write, MCRegister Reg) {
   if (!Write || getCtrlRegWrite(*Write, Reg) != CtrlRegWrite::Known)
@@ -158,6 +174,34 @@ bool canCross(iterator_range<MachineBasicBlock::const_instr_iterator> Crossed,
   });
 }
 
+SmallVector<CarriedCtrlReg, 4>
+collectCtrlRegsToCarry(const MachineInstr &Reader, const MachineInstr &Dest,
+                       const MCInstrDesc &FusedDesc, bool ReaderFirst) {
+  const bool SameBlock = Reader.getParent() == Dest.getParent();
+  const MachineInstr &First = ReaderFirst ? Reader : Dest;
+  const MachineInstr &Second = ReaderFirst ? Dest : Reader;
+  SmallVector<CarriedCtrlReg, 4> Carried;
+  for (const MCRegister Reg : getModes(FusedDesc, getTRI(*Reader.getMF()))) {
+    const MachineInstr *WriteAtReader;
+    const MachineInstr *WriteAtDest;
+    if (SameBlock) {
+      const MachineInstr *Between =
+          getLastWrite(Reg, First.getIterator(), Second.getIterator());
+      if (!Between)
+        continue;
+      const MachineInstr *Before = getLastWrite(Reg, First);
+      WriteAtReader = ReaderFirst ? Before : Between;
+      WriteAtDest = ReaderFirst ? Between : Before;
+    } else {
+      WriteAtReader = getLastWrite(Reg, Reader);
+      WriteAtDest = getLastWrite(Reg, Dest);
+    }
+    Carried.push_back({Reg, getWrittenValue(WriteAtReader, Reg),
+                       getWrittenValue(WriteAtDest, Reg)});
+  }
+  return Carried;
+}
+
 } // namespace
 
 bool llvm::isCtrlRegAccess(const MachineInstr &MI) {
@@ -183,14 +227,30 @@ bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
     return false;
   const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
   const auto Crossed = make_range(Dest.getIterator(), Reader.getIterator());
-  const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
   if (!canCross(Crossed, FusedDesc, /*DestDesc=*/nullptr, TRI))
     return false;
-  return none_of(Crossed, [&](const MachineInstr &MI) {
-    return any_of(Modes, [&](MCRegister Mode) {
-      return getCtrlRegWrite(MI, Mode) != CtrlRegWrite::None;
-    });
-  });
+  const bool CanCarry =
+      getTII(*Dest.getMF()).isGenericMemOpcode(Dest.getOpcode());
+  const MachineRegisterInfo &MRI = Reader.getMF()->getRegInfo();
+  SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
+  SmallVector<Register, 4> ValuesAtReader;
+  for (const MachineInstr &MI : reverse(Crossed)) {
+    if (any_of(ValuesAtReader, [&](Register Value) {
+          return MI.definesRegister(Value, /*TRI=*/nullptr);
+        }))
+      return false;
+    for (MCRegister &Mode : Modes) {
+      if (!Mode || getCtrlRegWrite(MI, Mode) == CtrlRegWrite::None)
+        continue;
+      if (!CanCarry)
+        return false;
+      const Register Value = getWrittenValue(&MI, Mode);
+      if (!getIConstantVRegValWithLookThrough(Value, MRI))
+        ValuesAtReader.push_back(Value);
+      Mode = MCRegister();
+    }
+  }
+  return true;
 }
 
 MachineInstr *llvm::findFlagAccess(MachineInstr &Reader, MachineInstr &Dest,
@@ -246,18 +306,10 @@ BitVector llvm::getCtrlRegsWrittenByFunction(const MachineFunction &MF) {
 SmallVector<CarriedCtrlReg, 4>
 llvm::getCtrlRegsToCarry(const MachineInstr &Reader, const MachineInstr &Dest,
                          const MCInstrDesc &FusedDesc) {
-  SmallVector<CarriedCtrlReg, 4> Carried;
-  for (const MCRegister Reg : getModes(FusedDesc, getTRI(*Reader.getMF()))) {
-    const MachineInstr *WriteAtDest;
-    if (Reader.getParent() == Dest.getParent()) {
-      WriteAtDest = getLastWrite(Reg, Reader.getIterator(), Dest.getIterator());
-      if (!WriteAtDest)
-        continue;
-    } else {
-      WriteAtDest = getLastWrite(Reg, Dest);
-    }
-    Carried.push_back({Reg, getWrittenValue(getLastWrite(Reg, Reader), Reg),
-                       getWrittenValue(WriteAtDest, Reg)});
-  }
-  return Carried;
+  const bool SameBlock = Reader.getParent() == Dest.getParent();
+  const bool ReaderFirst = SameBlock && precedes(Reader, Dest);
+  assert((!SameBlock || ReaderFirst ||
+          canAdvanceCtrlRegReader(Reader, Dest, FusedDesc)) &&
+         "Expected FusedDesc to let Reader move up to Dest");
+  return collectCtrlRegsToCarry(Reader, Dest, FusedDesc, ReaderFirst);
 }
