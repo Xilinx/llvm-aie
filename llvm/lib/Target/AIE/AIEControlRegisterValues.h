@@ -9,9 +9,9 @@
 //===----------------------------------------------------------------------===//
 //
 // Helpers for folds that move an instruction that reads control registers
-// (modes) and sets status flags, e.g. an srs into its store. Modes written in
-// between are carried: the moved instruction reads their values at its
-// original position. Flags are not, so nothing in between may observe them.
+// (modes) and sets status flags, e.g. an srs into its store or an ups into its
+// load. Modes written in between are carried when it moves down, reading their
+// values at its original position. Flags are not, so nothing may observe them.
 //
 //===----------------------------------------------------------------------===//
 
@@ -42,6 +42,17 @@ struct CarriedCtrlReg {
 /// accumulated in between, and its modes only written by set_ctrl_reg there.
 bool canDelayCtrlRegReader(const MachineInstr &Reader, const MachineInstr &Dest,
                            const MCInstrDesc &FusedDesc);
+
+/// \return true if \p Reader can move up to just before \p Dest in its block,
+/// where it executes as \p FusedDesc: as for canDelayCtrlRegReader, nothing in
+/// between may set a mode it reads.
+bool canAdvanceCtrlRegReader(const MachineInstr &Reader,
+                             const MachineInstr &Dest,
+                             const MCInstrDesc &FusedDesc);
+
+/// \return true if \p MI is a set_ctrl_reg, get_ctrl_reg, set_status_reg or
+/// get_status_reg intrinsic.
+bool isCtrlRegAccess(const MachineInstr &MI);
 
 /// \return the control registers that \p MF accesses itself, before instruction
 /// selection: with a set_ctrl_reg or get_ctrl_reg, or with inline assembly or

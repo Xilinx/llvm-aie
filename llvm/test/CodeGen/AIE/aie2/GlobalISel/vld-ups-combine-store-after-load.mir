@@ -4,10 +4,10 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -verify-machineinstrs -o - %s | FileCheck %s
 
-# This tests that we don't combine if a store is in between the load and VUPS instruction
+# A store between the load and the VUPS: the VUPS moves up to the load.
 ---
 name:            VLD_UPS_store
 legalized:       true
@@ -24,13 +24,12 @@ body: |
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:em = COPY $m0
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vec256 = COPY $amll0
-    ; CHECK-NEXT: [[VLD_pstm_pseudo:%[0-9]+]]:vec256, [[VLD_pstm_pseudo1:%[0-9]+]]:ep = VLD_pstm_pseudo [[COPY]], [[COPY2]] :: (load (<16 x s16>))
-    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[COPY4]], [[COPY1]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: $crupssign = COPY [[COPY3]]
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:mss = COPY [[COPY3]]
-    ; CHECK-NEXT: [[VUPS_S64_D16_mv_ups_w2c:%[0-9]+]]:mcms = VUPS_S64_D16_mv_ups_w2c [[VLD_pstm_pseudo]], [[COPY5]], implicit-def $srups_of, implicit $crsat, implicit $crupssign
+    ; CHECK-NEXT: [[VLDA_UPS_S64_D16_ag_pstm_nrm:%[0-9]+]]:mcms, [[VLDA_UPS_S64_D16_ag_pstm_nrm1:%[0-9]+]]:ep = VLDA_UPS_S64_D16_ag_pstm_nrm [[COPY5]], [[COPY]], [[COPY2]], implicit-def $srups_of, implicit $crsat, implicit $crupssign :: (load (<16 x s16>))
     ; CHECK-NEXT: $crupssign = MOV_scalar_imm10_pseudo 0
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_S64_D16_mv_ups_w2c]]
+    ; CHECK-NEXT: VST_dmw_sts_w_ag_idx_imm [[COPY4]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_S64_D16_ag_pstm_nrm]]
     %0:ptrregbank(p0) = COPY $p0
     %20:ptrregbank(p0) = COPY $p1
     %7:modregbank(s20) = COPY $m0

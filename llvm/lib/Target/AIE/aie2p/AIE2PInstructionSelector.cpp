@@ -521,20 +521,37 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
 
   assert(LoadOp && "Expected SSA.");
 
+  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
+    return false;
+
+  Register DstReg = UPSI.getOperand(0).getReg();
+  // In this case of G_INTRINSIC_W_SIDE_EFFECTS operand 1 is target intrinsic
+  // In this case the operand 2 is the source register which is the loaded value
+  Register ShftReg = UPSI.getOperand(3).getReg();
+  Register SignReg = UPSI.getOperand(4).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
-    if (canAdvanceOp(*LoadOp, UPSI, MRI, /*SideEffectsAreChecked=*/true))
+    if (canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                     /*SideEffectsAreChecked=*/true))
       InsertionPoint = LoadOp;
     else
       return false;
   }
-
-  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
-    return false;
 
   assert(getLoadStoreSize(*LoadOp) == 256 || getLoadStoreSize(*LoadOp) == 512);
 
@@ -546,18 +563,7 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
     return false;
   }
 
-  Register DstReg = UPSI.getOperand(0).getReg();
-  // In this case of G_INTRINSIC_W_SIDE_EFFECTS operand 1 is target intrinsic
-  // In this case the operand 2 is the source register which is the loaded value
-  Register ShftReg = UPSI.getOperand(3).getReg();
-  Register SignReg = UPSI.getOperand(4).getReg();
-
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset,
-                           ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 

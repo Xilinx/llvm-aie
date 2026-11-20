@@ -40,23 +40,23 @@ define <16 x i32> @ups_load_call_between(ptr %p, i32 %sh) {
 define <64 x i8> @unpack_load_call_between(ptr %p) {
 ; CHECK-LABEL: unpack_load_call_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb.unpack.2x x0, unpacksign1, [p0, #0]
+; CHECK-NEXT:    vldb wh0, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    paddxm [sp], #128; jl #ext
-; CHECK-NEXT:    st lr, [sp, #-64]; movx crunpacksize, #0 // 4-byte Folded Spill Delay Slot 5
-; CHECK-NEXT:    vst x0, [sp, #-128] // 64-byte Folded Spill Delay Slot 4
+; CHECK-NEXT:    st lr, [sp, #-96] // 4-byte Folded Spill Delay Slot 5
+; CHECK-NEXT:    vst wh0, [sp, #-128] // 32-byte Folded Spill Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:    lda lr, [sp, #-64] // 4-byte Folded Reload
+; CHECK-NEXT:    nop ; lda lr, [sp, #-96]; nopb ; nops ; nopxm ; nopv ; nopv2 // 4-byte Folded Reload
+; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda x0, [sp, #-128]; ret lr // 64-byte Folded Reload
+; CHECK-NEXT:    vlda wh0, [sp, #-128] // 32-byte Folded Reload
+; CHECK-NEXT:    vunpack.2x x0, wh0, unpacksign1; ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    movx crunpacksize, #0 // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    paddxm [sp], #-128 // Delay Slot 1
   %l = load <32 x i8>, ptr %p, align 32

@@ -6831,23 +6831,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!LoadOp)
     return false;
 
-  // Do not try to combine if one of the load's defs is used by another
-  // instruction between the load and the VUPS or if there is a store
-  // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI))
-    return false;
-
-  if (!canCombineUPS(*LoadOp, UPSI, MRI))
-    return false;
-
-  const unsigned LoadStoreSize = getLoadStoreSize(*LoadOp);
-  assert(
-      (LoadStoreSize == 256 || LoadStoreSize == 512 || LoadStoreSize == 1024) &&
-      "Unexpected load size for VLDA.UPS combine");
-
-  std::optional<AddressingModeInfo> AddrModeInfo =
-      getOrDefineAddressingRegister(*LoadOp, MRI);
-  if (!AddrModeInfo)
+  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
     return false;
 
   const Register DstReg = UPSI.getOperand(0).getReg();
@@ -6859,9 +6843,42 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
   const bool ConstantSign = SignVal ? true : false;
   // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+  const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeUPS(*LoadOp, UPSI, AddrModeInfo->ImmediateOffset,
-                           ConstantSign && SignVal->Value == 0x1);
+      getCombinedOpcodeUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
+  // Do not try to combine if one of the load's defs is used by another
+  // instruction between the load and the VUPS or if there is a store
+  // between the load and the VUPS.
+  MachineInstr *InsertionPoint = &UPSI;
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+    // If we cannot delay the load, we can try to advance the combined
+    // instruction to the load's position.
+    if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                      /*SideEffectsAreChecked=*/true))
+      return false;
+    InsertionPoint = LoadOp;
+  }
+
+  const unsigned LoadStoreSize = getLoadStoreSize(*LoadOp);
+  assert(
+      (LoadStoreSize == 256 || LoadStoreSize == 512 || LoadStoreSize == 1024) &&
+      "Unexpected load size for VLDA.UPS combine");
+
+  // The addressing registers are defined at the fused instruction.
+  MIB.setInstr(*InsertionPoint);
+  std::optional<AddressingModeInfo> AddrModeInfo =
+      getOrDefineAddressingRegister(*LoadOp, MRI);
+  if (!AddrModeInfo) {
+    MIB.setInstr(UPSI);
+    return false;
+  }
+
+  LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AddrModeInfo->ImmediateOffset,
+                             IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 
@@ -6872,9 +6889,6 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
        (LoadStoreSize == 1024 && DstRegSize == 2048)) &&
       "Unexpected VLDA.UPS size");
 
-  if (!crUPSModeVal.has_value())
-    return false;
-  MIB.setInstr(UPSI);
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   NewInstr.addDef(DstReg);
@@ -6924,7 +6938,7 @@ bool AIE4InstructionSelector::selectExp2AddReduce(MachineInstr &ReduceI,
   // Place at Exp2I's position so the exp2 result stays available for other
   // users. Bail out if the reduce can't be safely advanced to Exp2I's position
   // (e.g. the scalar accumulator is defined between exp2 and add_reduce).
-  if (!canAdvanceOp(*Exp2I, ReduceI, MRI))
+  if (!canAdvanceOp(*Exp2I, ReduceI, MRI, TII.get(AIE4::VEXP2_ADDR_f)))
     return false;
 
   const Register Exp2Result = Exp2I->getOperand(0).getReg();

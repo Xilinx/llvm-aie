@@ -117,18 +117,21 @@ bool mayAccessFlags(const MachineInstr &MI, ArrayRef<MCRegister> Flags) {
   });
 }
 
-} // namespace
-
-bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
-                                 const MachineInstr &Dest,
-                                 const MCInstrDesc &FusedDesc) {
-  if (Reader.getParent() != Dest.getParent())
-    return false;
-  const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
+/// \return the control registers that \p Desc reads.
+SmallVector<MCRegister, 4> getModes(const MCInstrDesc &Desc,
+                                    const AIEBaseRegisterInfo &TRI) {
   SmallVector<MCRegister, 4> Modes;
-  for (const MCPhysReg Reg : FusedDesc.implicit_uses())
+  for (const MCPhysReg Reg : Desc.implicit_uses())
     if (TRI.isControlRegister(Reg))
       Modes.push_back(Reg);
+  return Modes;
+}
+
+/// \return true if an instruction executing as \p FusedDesc can move across
+/// \p Crossed, see canDelayCtrlRegReader.
+bool canCross(iterator_range<MachineBasicBlock::const_instr_iterator> Crossed,
+              const MCInstrDesc &FusedDesc, const AIEBaseRegisterInfo &TRI) {
+  const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
   SmallVector<MCRegister, 4> Flags;
   for (const MCPhysReg Reg : FusedDesc.implicit_defs())
     if (TRI.isStatusRegister(Reg))
@@ -136,13 +139,45 @@ bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
   if (any_of(Flags,
              [&](MCRegister Flag) { return !TRI.isReservedStickyReg(Flag); }))
     return false;
-  return none_of(
-      make_range(std::next(Reader.getIterator()), Dest.getIterator()),
-      [&](const MachineInstr &MI) {
-        return mayAccessFlags(MI, Flags) || any_of(Modes, [&](MCRegister Mode) {
-                 return getCtrlRegWrite(MI, Mode) == CtrlRegWrite::Unknown;
-               });
-      });
+  return none_of(Crossed, [&](const MachineInstr &MI) {
+    return mayAccessFlags(MI, Flags) || any_of(Modes, [&](MCRegister Mode) {
+             return getCtrlRegWrite(MI, Mode) == CtrlRegWrite::Unknown;
+           });
+  });
+}
+
+} // namespace
+
+bool llvm::isCtrlRegAccess(const MachineInstr &MI) {
+  const AIEBaseInstrInfo &TII = getTII(*MI.getMF());
+  return TII.isSetCtrlReg(MI) || TII.isGetCtrlReg(MI) ||
+         TII.accessesStatusReg(MI);
+}
+
+bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
+                                 const MachineInstr &Dest,
+                                 const MCInstrDesc &FusedDesc) {
+  return Reader.getParent() == Dest.getParent() &&
+         canCross(
+             make_range(std::next(Reader.getIterator()), Dest.getIterator()),
+             FusedDesc, getTRI(*Reader.getMF()));
+}
+
+bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
+                                   const MachineInstr &Dest,
+                                   const MCInstrDesc &FusedDesc) {
+  if (Reader.getParent() != Dest.getParent())
+    return false;
+  const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
+  const auto Crossed = make_range(Dest.getIterator(), Reader.getIterator());
+  const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
+  if (!canCross(Crossed, FusedDesc, TRI))
+    return false;
+  return none_of(Crossed, [&](const MachineInstr &MI) {
+    return any_of(Modes, [&](MCRegister Mode) {
+      return getCtrlRegWrite(MI, Mode) != CtrlRegWrite::None;
+    });
+  });
 }
 
 static BitVector getCtrlRegsUsedByFunction(const MachineFunction &MF,
@@ -184,11 +219,8 @@ BitVector llvm::getCtrlRegsWrittenByFunction(const MachineFunction &MF) {
 SmallVector<CarriedCtrlReg, 4>
 llvm::getCtrlRegsToCarry(const MachineInstr &Reader, const MachineInstr &Dest,
                          const MCInstrDesc &FusedDesc) {
-  const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
   SmallVector<CarriedCtrlReg, 4> Carried;
-  for (const MCPhysReg Reg : FusedDesc.implicit_uses()) {
-    if (!TRI.isControlRegister(Reg))
-      continue;
+  for (const MCRegister Reg : getModes(FusedDesc, getTRI(*Reader.getMF()))) {
     const MachineInstr *WriteAtDest;
     if (Reader.getParent() == Dest.getParent()) {
       WriteAtDest = getLastWrite(Reg, Reader.getIterator(), Dest.getIterator());

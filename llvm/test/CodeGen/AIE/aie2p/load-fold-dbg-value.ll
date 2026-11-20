@@ -12,14 +12,13 @@ define <16 x i32> @ups_load_mode_write_between(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_load_mode_write_between:
 ; CHECK:       .Lfunc_begin0:
 ; CHECK-NEXT:  // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopxm ; nops
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov crsat, #1
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr; mov crupsmode, #0
-; CHECK-NEXT:    vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    ret lr; mov crsat, #1
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
@@ -39,16 +38,15 @@ define <16 x i32> @ups_load_mode_write_and_dbg_value_between(ptr %p, i32 %sh, i3
 ; CHECK-NEXT:  // %bb.0:
 ; CHECK-NEXT:    .file 1 "/" "load-fold-dbg-value.c"
 ; CHECK-NEXT:    .loc 1 1 0 prologue_end // load-fold-dbg-value.c:1
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopxm ; nops
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov s0, r0
 ; CHECK-NEXT:  .Ltmp0:
 ; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_dbg_value_between:x <- $r1
-; CHECK-NEXT:    mov crsat, #1
-; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr; mov crupsmode, #0
-; CHECK-NEXT:    vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    ret lr; mov crsat, #1
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2

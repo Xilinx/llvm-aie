@@ -30,14 +30,13 @@ define <8 x i64> @ups_load(ptr %p, i32 %sh) {
 define <8 x i64> @ups_load_release_between(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_load_release_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh0, [p0, #0]; nopa ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopx
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mova r0, #1; ret lr ; mov s0, r0
 ; CHECK-NEXT:    rel #1, r0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    vups.s32.s16 bml0, wh0, s0 // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %l = load volatile <16 x i16>, ptr %p, align 32
