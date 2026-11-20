@@ -98,12 +98,14 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %s:er = COPY $r1
     ; CHECK-NEXT: INLINEASM &nop, 1 /* sideeffect attdialect */
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $srssign0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $srssign0
     ; CHECK-NEXT: $srssign0 = COPY %s
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VSRS_4x_mv_w_srs_cm_srsSign0_:%[0-9]+]]:vec256 = VSRS_4x_mv_w_srs_cm_srsSign0 [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
-    ; CHECK-NEXT: $srssign0 = COPY [[COPY2]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY1]]
+    ; CHECK-NEXT: [[VSRS_4x_mv_w_srs_cm_srsSign0_:%[0-9]+]]:vec256 = VSRS_4x_mv_w_srs_cm_srsSign0 [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    ; CHECK-NEXT: $srssign0 = COPY [[COPY3]]
+    ; CHECK-NEXT: $crsrsmode = COPY [[COPY2]]
     ; CHECK-NEXT: $wl0 = COPY [[VSRS_4x_mv_w_srs_cm_srsSign0_]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $wl0
     %0:accregbank(<32 x s32>) = COPY $cml0

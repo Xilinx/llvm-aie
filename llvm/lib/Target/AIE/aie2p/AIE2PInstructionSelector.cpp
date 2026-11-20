@@ -150,7 +150,8 @@ private:
   bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
                      MachineRegisterInfo &MRI) override;
   std::optional<unsigned> getSRSModeForIntrinsic(Intrinsic::ID ID) override;
-  bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                             MachineRegisterInfo &MRI,
                              Intrinsic::ID IntrinsicID) override;
   bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
                             MachineRegisterInfo &MRI) override;
@@ -491,8 +492,7 @@ bool AIE2PInstructionSelector::selectVSRS(MachineInstr &I,
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE2P::crSRSMode, crSRSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crSRSMode, crSRSModeVal);
 
   if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
     // Handle constant sign through instruction patterns
@@ -567,11 +567,6 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
            (DstRegSize != 1024 || DstRegSize != 2048))) &&
          "Unexpected VLDA.UPS size");
 
-  // Selects the mode of the accumulator for UPS instructions
-  // 0 – 32-bit accumulator lane
-  // 1 – 64-bit accumulator lane
-  setCtrlRegister(MIB, AIE2P::crUPSMode, *crUPSModeVal);
-
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   NewInstr.addDef(DstReg);
@@ -585,6 +580,11 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
   addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(*LoadOp);
+
+  // Selects the mode of the accumulator for UPS instructions
+  // 0 – 32-bit accumulator lane
+  // 1 – 64-bit accumulator lane
+  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2P::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2P::upsSign0, SignReg);
@@ -2596,12 +2596,10 @@ bool AIE2PInstructionSelector::selectVUNPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie2p_unpack_I1024_I16_I8 ||
                 IntrinsicID == Intrinsic::aie2p_unpack_I512_I16_I8;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the UNPACK instructions
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
-  setCtrlRegister(MIB, AIE2P::crUnpackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2P::crUnpackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2613,12 +2611,10 @@ bool AIE2PInstructionSelector::selectVPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie2p_pack_I512_I8_I16 ||
                 IntrinsicID == Intrinsic::aie2p_pack_I1024_I8_I16;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the Pack instructions
   // 0 – Destination is 4 bits
   // 1 – Destination is 8 bits
-  setCtrlRegister(MIB, AIE2P::crPackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2P::crPackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2935,18 +2931,19 @@ AIE2PInstructionSelector::getCombinedOpcodeUNPACKLoad(
 }
 
 bool AIE2PInstructionSelector::setUnpackSizeRegister(
-    MachineIRBuilder &MIB, Intrinsic::ID IntrinsicID) {
+    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
+    Intrinsic::ID IntrinsicID) {
   // Selects the size of the UNPACK instructions based on source size
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
   switch (IntrinsicID) {
   case Intrinsic::aie2p_unpack_I512_I8_I4:
   case Intrinsic::aie2p_unpack_I1024_I8_I4:
-    setCtrlRegister(MIB, AIE2P::crUnpackSize, 0);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crUnpackSize, 0);
     break;
   case Intrinsic::aie2p_unpack_I512_I16_I8:
   case Intrinsic::aie2p_unpack_I1024_I16_I8:
-    setCtrlRegister(MIB, AIE2P::crUnpackSize, 1);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crUnpackSize, 1);
     break;
   default:
     return false;

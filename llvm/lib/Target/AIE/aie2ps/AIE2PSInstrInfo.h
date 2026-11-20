@@ -46,6 +46,7 @@ public:
   std::optional<int64_t> getMoveImmOperand(unsigned Opcode,
                                            int64_t Imm) const override;
   bool isSetCtrlReg(const MachineInstr &MI) const override;
+  bool isGetCtrlReg(const MachineInstr &MI) const override;
   bool accessesStatusReg(const MachineInstr &MI) const override;
   unsigned getOppositeBranchOpcode(unsigned Opc) const override;
   unsigned getJumpOpcode() const override;

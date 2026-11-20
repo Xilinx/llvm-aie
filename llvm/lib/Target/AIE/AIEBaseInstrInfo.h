@@ -388,6 +388,9 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   /// \return true if \p MI is a set_ctrl_reg intrinsic. Its first argument
   /// indexes the control register, see AIEBaseRegisterInfo::getControlRegister.
   virtual bool isSetCtrlReg(const MachineInstr &MI) const { return false; }
+  /// \return true if \p MI is a get_ctrl_reg intrinsic. Its first argument
+  /// indexes the control register.
+  virtual bool isGetCtrlReg(const MachineInstr &MI) const { return false; }
   /// \return true if \p MI is a set_status_reg or get_status_reg intrinsic. Its
   /// first argument indexes the status register, see
   /// AIEBaseRegisterInfo::getStatusRegister.

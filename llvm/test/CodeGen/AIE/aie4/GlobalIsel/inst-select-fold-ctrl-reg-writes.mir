@@ -325,10 +325,12 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = COPY %v
     ; CHECK-NEXT: $crsrsmode = COPY [[COPY3]]
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY $crsrsmode
     ; CHECK-NEXT: $crsrsmode = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ey = COPY [[COPY1]]
-    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: VST_SRS_8x_dmv_sts_srs_y_idx_imm_srsSign0 [[COPY4]], [[COPY5]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s8>))
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:ey = COPY [[COPY1]]
+    ; CHECK-NEXT: [[COPY6:%[0-9]+]]:es = COPY [[COPY2]]
+    ; CHECK-NEXT: VST_SRS_8x_dmv_sts_srs_y_idx_imm_srsSign0 [[COPY5]], [[COPY6]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s8>))
+    ; CHECK-NEXT: $crsrsmode = COPY [[COPY4]]
     ; CHECK-NEXT: $crsrsmode = COPY %v
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:ptrregbank(p0) = COPY $p0
@@ -364,15 +366,17 @@ body:             |
     ; CHECK-NEXT: %x:vec256 = COPY $wl0
     ; CHECK-NEXT: $crunpacksize = COPY %v
     ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $crunpacksize
     ; CHECK-NEXT: $crunpacksize = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: %u:vec512 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 %x, implicit $crunpacksize, implicit $unpacksign1
+    ; CHECK-NEXT: $crunpacksize = COPY [[COPY3]]
     ; CHECK-NEXT: %s:er = COPY $crunpacksize
     ; CHECK-NEXT: $crsat = COPY %s
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crsrsmode = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:ey = COPY [[COPY1]]
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: VST_SRS_8x_dmv_sts_srs_y_idx_imm_srsSign0 [[COPY3]], [[COPY4]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s8>))
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ey = COPY [[COPY1]]
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:es = COPY [[COPY2]]
+    ; CHECK-NEXT: VST_SRS_8x_dmv_sts_srs_y_idx_imm_srsSign0 [[COPY4]], [[COPY5]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s8>))
     ; CHECK-NEXT: $crsat = COPY %s
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u
     %0:ptrregbank(p0) = COPY $p0
