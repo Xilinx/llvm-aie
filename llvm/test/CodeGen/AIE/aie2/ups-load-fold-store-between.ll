@@ -51,20 +51,17 @@ define <32 x i32> @ups512_store_between(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) 
   ret <32 x i32> %b
 }
 
-; The same with a non-constant sign and a write of crSat (9) that keeps it:
-; the ups does not move up.
+; The same with a non-constant sign and a write of crSat (9) that keeps it.
 define <32 x i32> @ups512_dynamic_sign_same_mode(ptr %p, ptr %q, <16 x i32> %x, i32 %sh, i32 %s) {
 ; CHECK-LABEL: ups512_dynamic_sign_same_mode:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh2, [p0, #32]; nopx
-; CHECK-NEXT:    vldb wl2, [p0, #0]
+; CHECK-NEXT:    vlda.ups.s32.d16 bml0, s0, [p0, #0]; nopb ; nopxm ; nops
+; CHECK-NEXT:    vlda.ups.s32.d16 bmh0, s0, [p0, #32]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov crSat, #1
 ; CHECK-NEXT:    mov s0, r0
 ; CHECK-NEXT:    mov crUPSSign, r1
-; CHECK-NEXT:    ret lr ; vups.s32.d16 cm0, x2, s0
+; CHECK-NEXT:    ret lr ; mov crSat, #1
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vmov x4, bml0 // Delay Slot 3
@@ -79,19 +76,18 @@ define <32 x i32> @ups512_dynamic_sign_same_mode(ptr %p, ptr %q, <16 x i32> %x, 
   ret <32 x i32> %b
 }
 
-; crSat changes between the load and the ups: the ups does not move up.
+; crSat changes between the load and the ups: the ups moves up to the load,
+; with crSat carried.
 define <32 x i32> @ups512_mode_change(ptr %p, ptr %q, <16 x i32> %x, i32 %sh) {
 ; CHECK-LABEL: ups512_mode_change:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh2, [p0, #32]; nopxm
-; CHECK-NEXT:    vldb wl2, [p0, #0]
+; CHECK-NEXT:    nopb ; vlda.ups.s32.s16 bml0, s0, [p0, #0]; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #32]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov crSat, #1
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr ; vups.s32.s16 cm0, x2, s0
+; CHECK-NEXT:    ret lr ; mov crSat, #1
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vmov x4, bml0 // Delay Slot 3

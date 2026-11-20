@@ -104,14 +104,13 @@ define void @srs_mode_change_call_between(ptr noalias %d0, ptr noalias %d1, <16 
 define void @ups_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32> %y, i32 %sh) {
 ; CHECK-LABEL: ups_mode_change_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh2, [p0, #0]
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #0]; nopb ; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov crSat, #1
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr ; vups.s32.s16 bmh0, wh2, s0
+; CHECK-NEXT:    ret lr ; mov crSat, #1
 ; CHECK-NEXT:    paddb [p2], #32; vst wl0, [p2, #0] // Delay Slot 5
 ; CHECK-NEXT:    vst wh0, [p2, #0] // Delay Slot 4
 ; CHECK-NEXT:    vst amhh0, [p1, #32] // Delay Slot 3
@@ -132,19 +131,19 @@ define void @ups_mode_change_store_between(ptr %s0, ptr %d0, ptr %d1, <16 x i32>
 define void @ups_mode_read_and_change_store_between(ptr %s0, ptr %d0, ptr %d1, i32 %sh) {
 ; CHECK-LABEL: ups_mode_read_and_change_store_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh0, [p0, #0]
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #0]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    mov crSat, #0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    mov r1, crSat
 ; CHECK-NEXT:    mov crSat, #1
-; CHECK-NEXT:    ret lr ; vups.s32.s16 bmh0, wh0, s0
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    st r1, [p2, #0] // Delay Slot 4
+; CHECK-NEXT:    ret lr ; mov crSat, #0
+; CHECK-NEXT:    mov r0, crSat // Delay Slot 5
+; CHECK-NEXT:    st r0, [p2, #0] // Delay Slot 4
 ; CHECK-NEXT:    vst amhh0, [p1, #32] // Delay Slot 3
 ; CHECK-NEXT:    vst amhl0, [p1, #0] // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    mov crSat, #1 // Delay Slot 1
   call void @llvm.aie2.set.ctrl.reg(i32 9, i32 0)
   %l = load <16 x i16>, ptr %s0, align 32
   %m = call i32 @llvm.aie2.get.ctrl.reg(i32 9)
