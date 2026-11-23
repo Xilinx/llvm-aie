@@ -958,6 +958,28 @@ Register AIE4RegisterInfo::getUnpackSignCtrlReg() const {
   return AIE4::unpackSign0;
 }
 
+std::optional<int64_t>
+AIE4RegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE4::srsSign0:
+  case AIE4::upsSign0:
+  case AIE4::packSign0:
+  case AIE4::unpackSign0:
+  case AIE4::vaddSign0:
+    return 0;
+  case AIE4::srsSign1:
+  case AIE4::upsSign1:
+  case AIE4::packSign1:
+  case AIE4::unpackSign1:
+  case AIE4::vaddSign1:
+  case AIE4::crMCDEn:
+  case AIE4::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
+}
+
 Register AIE4RegisterInfo::getPackSignCtrlReg() const {
   return AIE4::packSign0;
 }

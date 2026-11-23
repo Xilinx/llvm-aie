@@ -3359,8 +3359,10 @@ bool AIE4InstructionSelector::select(MachineInstr &I) {
   MatrixStateDefKeeper KeepMatrixDefsLive(*AllObservers, I, TRI);
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
 

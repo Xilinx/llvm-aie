@@ -14,11 +14,12 @@
 define <32 x i8> @unsigned_srs(<32 x i32> %acc, i32 %shft, ptr %out) {
 ; CHECK-LABEL: unsigned_srs:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx srssign0, #1; nopm ; nopv ; nopv2
-; CHECK-NEXT:    nopa ; movx crsrsmode, #0; mov s0, r0
+; CHECK-NEXT:    movx srssign0, #1
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx crsrsmode, #0; mov s0, r0; nopv ; nopv2
+; CHECK-NEXT:    nopa ; movx srssign0, #0; mov r2, srssign0
 ; CHECK-NEXT:    vsrs.4x wl0, y2, s0, srssign0; ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    st r2, [p0, #0]; mov r2, srssign0 // Delay Slot 4
+; CHECK-NEXT:    st r2, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -33,8 +34,8 @@ define <32 x i8> @unsigned_srs(<32 x i32> %acc, i32 %shft, ptr %out) {
 define <32 x i8> @signed_srs(<32 x i32> %acc, i32 %shft) {
 ; CHECK-LABEL: signed_srs:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; movx srssign1, #0
-; CHECK-NEXT:    movx crsrsmode, #0; mov s0, r0
+; CHECK-NEXT:    nopa ; movx crsrsmode, #0
+; CHECK-NEXT:    movx srssign1, #1; mov s0, r0
 ; CHECK-NEXT:    vsrs.4x wl0, y2, s0, srssign1; ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
@@ -53,7 +54,7 @@ define <16 x i32> @signed_load_ups(ptr %in, i32 %shft) {
 ; CHECK-NEXT:    vlda.ups.2x x0, s0, upssign1, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    movx upssign1, #0; mov s0, r0 // Delay Slot 5
+; CHECK-NEXT:    movx upssign1, #1; mov s0, r0 // Delay Slot 5
 ; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
@@ -70,7 +71,7 @@ define i32 @zext_extract(<64 x i8> %vec, i32 %idx) {
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx vaddsign0, #1 // Delay Slot 4
+; CHECK-NEXT:    movx vaddsign0, #0 // Delay Slot 4
 ; CHECK-NEXT:    vextract.8 r0, x0, r1, vaddsign0 // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -86,7 +87,7 @@ define i32 @sext_extract(<64 x i8> %vec, i32 %idx) {
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx vaddsign1, #0 // Delay Slot 4
+; CHECK-NEXT:    movx vaddsign1, #1 // Delay Slot 4
 ; CHECK-NEXT:    vextract.8 r0, x0, r1, vaddsign1 // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -101,7 +102,7 @@ define <16 x i32> @unsigned_float_to_int(<16 x float> %a, i32 %scale) {
 ; CHECK-LABEL: unsigned_float_to_int:
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    nopa ; ret lr; nopm ; nops
-; CHECK-NEXT:    vconv.i32.fp32 x0, x2, s3, srssign0; movx srssign0, #1; mov s3, r0 // Delay Slot 5
+; CHECK-NEXT:    vconv.i32.fp32 x0, x2, s3, srssign0; movx srssign0, #0; mov s3, r0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
@@ -117,7 +118,7 @@ define void @enabled_cascade_write(<16 x i32> %vec) {
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    vmov mcd, x0; movx crmcden, #0 // Delay Slot 4
+; CHECK-NEXT:    vmov mcd, x0; movx crmcden, #1 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -130,12 +131,13 @@ define void @enabled_cascade_write(<16 x i32> %vec) {
 define <16 x float> @float_min_order(<16 x float> %a, <16 x float> %b, ptr %cmp) {
 ; CHECK-LABEL: float_min_order:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; movx crfporder, #1; nopm ; nops
+; CHECK-NEXT:    movx crfporder, #1
+; CHECK-NEXT:    movx crfporder, #0; mov r0, crfporder
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    vmin_ge.fp32 x0, r16, x2, x4 // Delay Slot 5
 ; CHECK-NEXT:    st r16, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    mov crfporder, r0 // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
   %r = call { <16 x float>, i32 } @llvm.aie4.vaddfloat.512(<16 x float> %a, <16 x float> %b, i32 1, i32 36, i32 0)
@@ -154,7 +156,7 @@ define void @sign_write_return() {
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    movx srssign0, #1 // Delay Slot 1
+; CHECK-NEXT:    movx srssign0, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 42, i32 1)
   ret void
 }
@@ -164,23 +166,24 @@ define void @sign_write_return() {
 define void @sign_write_call(ptr %out) {
 ; CHECK-LABEL: sign_write_call:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    paddxm [sp], #128; jl #callee; nops
-; CHECK-NEXT:    st lr, [sp, #-128] // 4-byte Folded Spill Delay Slot 5
-; CHECK-NEXT:    st p6, [sp, #-124] // 4-byte Folded Spill Delay Slot 4
-; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    movs p6, p0; movx srssign0, #1 // Delay Slot 1
+; CHECK-NEXT:    nop ; paddxm [sp], #128; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-NEXT:    st lr, [sp, #-128]; jl #callee // 4-byte Folded Spill
+; CHECK-NEXT:    st r8, [sp, #-124] // 4-byte Folded Spill Delay Slot 5
+; CHECK-NEXT:    st p6, [sp, #-120] // 4-byte Folded Spill Delay Slot 4
+; CHECK-NEXT:    movx srssign0, #1 // Delay Slot 3
+; CHECK-NEXT:    mov r8, srssign0 // Delay Slot 2
+; CHECK-NEXT:    movs p6, p0; movx srssign0, #0 // Delay Slot 1
 ; CHECK-NEXT:    lda lr, [sp, #-128] // 4-byte Folded Reload
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop ; lda p6, [sp, #-124]; nopb ; nops ; ret lr; nopm ; nopv ; nopv2 // 4-byte Folded Reload
-; CHECK-NEXT:    nopx // Delay Slot 5
-; CHECK-NEXT:    st r0, [p6, #0]; mov r0, srssign0 // Delay Slot 4
+; CHECK-NEXT:    lda p6, [sp, #-120] // 4-byte Folded Reload
+; CHECK-NEXT:    nop ; lda r8, [sp, #-124]; nopb ; nops ; ret lr; nopm ; nopv ; nopv2 // 4-byte Folded Reload
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    st r8, [p6, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+; CHECK-NEXT:    paddxm [sp], #-128; movx srssign0, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 42, i32 1)
   call void @callee()
   %m = call i32 @llvm.aie4.get.ctrl.reg(i32 42)

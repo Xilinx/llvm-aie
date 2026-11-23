@@ -87,6 +87,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = COPY [[COPY1]]
     ; CHECK-NEXT: $crunpacksize = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[VUNPACK_mv_unpack_w_unpackSign1_:%[0-9]+]]:vec512 = VUNPACK_mv_unpack_w_unpackSign1 [[VLD_w_pstm_nrm_pseudo]], implicit $crunpacksize, implicit $unpacksign1
+    ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUNPACK_mv_unpack_w_unpackSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = COPY $r0

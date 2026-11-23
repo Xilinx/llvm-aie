@@ -147,6 +147,13 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     llvm_unreachable("Target didn't implement getSRSModeCtrlReg!");
   }
 
+  /// \return the value of \p Reg that selected instructions assume and that it
+  /// holds across calls, if any, e.g. 0 for the sign register of an unsigned
+  /// srs.
+  virtual std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const {
+    return std::nullopt;
+  }
+
   /// Given a register bank and operand type, return the smallest register class
   /// that can hold a value on that bank.
   virtual const TargetRegisterClass &

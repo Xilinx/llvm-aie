@@ -47,6 +47,12 @@ void AIEBaseInstructionSelector::setupMF(MachineFunction &MF,
   InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
   MIB.setMF(MF);
   CtrlRegsAccessedByFunction = getCtrlRegsAccessedByFunction(MF);
+  CtrlRegsWrittenByFunction = getCtrlRegsWrittenByFunction(MF);
+  WritesAssumedCtrlRegs =
+      any_of(CtrlRegsWrittenByFunction.set_bits(), [&](unsigned Reg) {
+        return TRI.getAssumedCtrlRegValue(MCRegister(Reg)).has_value();
+      });
+  CtrlRegsSetForInstr.clear();
 }
 
 void AIEBaseInstructionSelector::renderFrameIndex(MachineInstrBuilder &MIB,
@@ -363,8 +369,13 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
   // Set the crReg based on ValueReg parameter before I
   MIB.setInstr(I);
   const auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI);
-  if (Val && Val->Value.getZExtValue() == DefaultCRVal)
+  if (Val && Val->Value.getZExtValue() == DefaultCRVal &&
+      !CtrlRegsWrittenByFunction.test(CRReg.id()))
     return;
+  if (WritesAssumedCtrlRegs)
+    for (const MachineInstr &MI :
+         make_range(I.getIterator(), std::next(EndI.getIterator())))
+      CtrlRegsSetForInstr.insert({&MI, CRReg.id()});
   const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
   if (Val) {
     MIB.buildInstr(Opcode, {CRReg}, {}).addImm(Val->Value.getZExtValue());
@@ -443,6 +454,57 @@ void AIEBaseInstructionSelector::setRestoreCtrlRegister(
   const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
   setCtrlRegister(MIB, CRReg, Val);
   restoreCtrlRegister(I, CRReg, Saved, MRI);
+}
+
+void AIEBaseInstructionSelector::setAssumedCtrlRegs(
+    ArrayRef<MachineInstr *> Instrs, MachineRegisterInfo &MRI) {
+  for (MachineInstr *MI : Instrs)
+    for (const MachineOperand &MO : MI->implicit_operands()) {
+      if (!MO.isReg() || !MO.isUse())
+        continue;
+      const MCRegister Reg = MO.getReg().asMCReg();
+      if (!CtrlRegsWrittenByFunction.test(Reg.id()) ||
+          CtrlRegsSetForInstr.contains({MI, Reg.id()}))
+        continue;
+      if (const std::optional<int64_t> Val = TRI.getAssumedCtrlRegValue(Reg))
+        setRestoreCtrlRegister(MIB, *MI, MRI, Reg, *Val);
+    }
+  CtrlRegsSetForInstr.clear();
+}
+
+void AIEBaseInstructionSelector::setCtrlRegsAcrossCall(
+    MachineInstr &I, MachineRegisterInfo &MRI) {
+  if (!WritesAssumedCtrlRegs)
+    return;
+  MIB.setInstrAndDebugLoc(I);
+  for (const unsigned Reg : CtrlRegsWrittenByFunction.set_bits()) {
+    const std::optional<int64_t> Val =
+        TRI.getAssumedCtrlRegValue(MCRegister(Reg));
+    if (!Val)
+      continue;
+    if (!I.isReturn()) {
+      setRestoreCtrlRegister(MIB, I, MRI, MCRegister(Reg), *Val);
+      continue;
+    }
+    MIB.setInstr(I);
+    setCtrlRegister(MIB, MCRegister(Reg), *Val);
+  }
+}
+
+AssumedCtrlRegKeeper::AssumedCtrlRegKeeper(AIEBaseInstructionSelector &ISel,
+                                           MachineInstr &I,
+                                           MachineRegisterInfo &MRI)
+    : ISel(ISel), MRI(MRI) {
+  if (!ISel.writesAssumedCtrlRegs() || !I.isPreISelOpcode())
+    return;
+  assert(ISel.AllObservers && "Expected InstructionSelect's observers");
+  Created.insert(&I);
+  Installer.emplace(*ISel.AllObservers, *this);
+}
+
+AssumedCtrlRegKeeper::~AssumedCtrlRegKeeper() {
+  if (Installer)
+    ISel.setAssumedCtrlRegs(Created.takeVector(), MRI);
 }
 
 MachineInstrBuilder AIEBaseInstructionSelector::setStatusRegister(

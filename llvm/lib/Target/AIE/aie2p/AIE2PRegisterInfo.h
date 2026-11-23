@@ -127,6 +127,7 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
   Register getPackSizeCtrlReg() const override;
   Register getSRSSignCtrlReg() const override;
   Register getSRSModeCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 };
 } // namespace llvm
 

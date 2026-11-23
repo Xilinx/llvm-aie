@@ -145,14 +145,24 @@ bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
       });
 }
 
-BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
+static BitVector getCtrlRegsUsedByFunction(const MachineFunction &MF,
+                                           bool Reads) {
   const AIEBaseInstrInfo &TII = getTII(MF);
-  BitVector Regs(getTRI(MF).getNumRegs());
+  const AIEBaseRegisterInfo &TRI = getTRI(MF);
+  BitVector Regs(TRI.getNumRegs());
   for (const MachineBasicBlock &MBB : MF)
     for (const MachineInstr &MI : MBB) {
-      if (MI.isInlineAsm())
-        return Regs.set();
-      if (!TII.isSetCtrlReg(MI) && !TII.isGetCtrlReg(MI))
+      if (MI.isInlineAsm()) {
+        if (Reads)
+          return Regs.set();
+        for (const MachineOperand &MO : MI.all_defs())
+          if (MO.getReg().isPhysical())
+            for (MCRegAliasIterator AI(MO.getReg(), &TRI, true); AI.isValid();
+                 ++AI)
+              Regs.set(*AI);
+        continue;
+      }
+      if (!TII.isSetCtrlReg(MI) && !(Reads && TII.isGetCtrlReg(MI)))
         continue;
       const std::optional<MCRegister> Reg =
           getAccessedReg(MI, /*Status=*/false);
@@ -161,6 +171,14 @@ BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
       Regs.set(*Reg);
     }
   return Regs;
+}
+
+BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
+  return getCtrlRegsUsedByFunction(MF, /*Reads=*/true);
+}
+
+BitVector llvm::getCtrlRegsWrittenByFunction(const MachineFunction &MF) {
+  return getCtrlRegsUsedByFunction(MF, /*Reads=*/false);
 }
 
 SmallVector<CarriedCtrlReg, 4>

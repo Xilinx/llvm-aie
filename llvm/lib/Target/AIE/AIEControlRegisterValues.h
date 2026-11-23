@@ -45,8 +45,13 @@ bool canDelayCtrlRegReader(const MachineInstr &Reader, const MachineInstr &Dest,
 
 /// \return the control registers that \p MF accesses itself, before instruction
 /// selection: with a set_ctrl_reg or get_ctrl_reg, or with inline assembly or
-/// one of an unknown index, which may access any of them.
+/// one of an unknown index, which may access any of them. Calls do not count:
+/// a callee may only rely on the registers that hold a value across calls.
 BitVector getCtrlRegsAccessedByFunction(const MachineFunction &MF);
+
+/// \return the control registers that \p MF may write itself, as above, except
+/// that inline assembly only writes the registers that it defines.
+BitVector getCtrlRegsWrittenByFunction(const MachineFunction &MF);
 
 /// \return the control registers that \p FusedDesc reads and that the program
 /// may write between \p Reader and \p Dest: those written in between, or all of

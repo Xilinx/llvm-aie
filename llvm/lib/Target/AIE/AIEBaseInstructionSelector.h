@@ -23,7 +23,10 @@
 #include "AIEMachineFunctionInfo.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/BitVector.h"
+#include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/SetVector.h"
 #include "llvm/CodeGen/GlobalISel/GIMatchTableExecutorImpl.h"
+#include "llvm/CodeGen/GlobalISel/GISelChangeObserver.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
 #include "llvm/CodeGen/GlobalISel/InstructionSelector.h"
 #include "llvm/CodeGen/GlobalISel/MIPatternMatch.h"
@@ -120,6 +123,16 @@ public:
   void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                               MachineRegisterInfo &MRI, Register CRReg,
                               int64_t Val);
+  /// Around each of \p Instrs, set the control registers that it reads, that
+  /// the function writes and that selection did not set for it to the value
+  /// it assumes (see AIEBaseRegisterInfo::getAssumedCtrlRegValue).
+  void setAssumedCtrlRegs(ArrayRef<MachineInstr *> Instrs,
+                          MachineRegisterInfo &MRI);
+  /// Before \p I, a call or return, set the control registers that the
+  /// function writes to the value they hold across calls, and restore them
+  /// after a call.
+  void setCtrlRegsAcrossCall(MachineInstr &I, MachineRegisterInfo &MRI);
+  bool writesAssumedCtrlRegs() const { return WritesAssumedCtrlRegs; }
   MachineInstrBuilder setStatusRegister(MachineIRBuilder &MIB,
                                         Register StatusReg, unsigned Val);
   /// Write \a SrcReg to \a CtrlReg at the insertion point of \a MIB.
@@ -392,6 +405,29 @@ private:
   const AIEBaseRegisterInfo &TRI;
   const AIEBaseRegisterBankInfo &RBI;
   BitVector CtrlRegsAccessedByFunction;
+  BitVector CtrlRegsWrittenByFunction;
+  bool WritesAssumedCtrlRegs = false;
+  DenseSet<std::pair<const MachineInstr *, unsigned>> CtrlRegsSetForInstr;
+};
+
+/// Collects the instructions that selecting \p I creates or mutates while it
+/// lives, then calls setAssumedCtrlRegs on them.
+class AssumedCtrlRegKeeper : public GISelChangeObserver {
+public:
+  AssumedCtrlRegKeeper(AIEBaseInstructionSelector &ISel, MachineInstr &I,
+                       MachineRegisterInfo &MRI);
+  ~AssumedCtrlRegKeeper() override;
+
+  void createdInstr(MachineInstr &MI) override { Created.insert(&MI); }
+  void erasingInstr(MachineInstr &MI) override { Created.remove(&MI); }
+  void changingInstr(MachineInstr &MI) override {}
+  void changedInstr(MachineInstr &MI) override {}
+
+private:
+  AIEBaseInstructionSelector &ISel;
+  MachineRegisterInfo &MRI;
+  SmallSetVector<MachineInstr *, 8> Created;
+  std::optional<RAIITemporaryObserverInstaller> Installer;
 };
 
 inline unsigned getLoadStoreSize(const MachineInstr &MI) {
