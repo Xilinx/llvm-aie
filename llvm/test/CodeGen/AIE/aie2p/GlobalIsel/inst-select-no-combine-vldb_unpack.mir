@@ -4,7 +4,7 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 
@@ -87,6 +87,7 @@ body:             |
     ; CHECK-NEXT: $srssign1 = COPY [[COPY1]]
     ; CHECK-NEXT: $crunpacksize = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[VUNPACK_mv_unpack_w_unpackSign1_:%[0-9]+]]:vec512 = VUNPACK_mv_unpack_w_unpackSign1 [[VLD_w_pstm_nrm_pseudo]], implicit $crunpacksize, implicit $unpacksign1
+    ; CHECK-NEXT: $srssign1 = MOV_scalar_imm11_pseudo 1
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUNPACK_mv_unpack_w_unpackSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = COPY $r0

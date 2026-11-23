@@ -108,6 +108,7 @@ struct AIE4RegisterInfo : public AIE4GenRegisterInfo {
   Register getPackSizeCtrlReg() const override;
   Register getSRSSignCtrlReg() const override;
   Register getSRSModeCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 
   bool shouldCoalesce(MachineInstr *MI, const TargetRegisterClass *SrcRC,
                       unsigned SubReg, const TargetRegisterClass *DstRC,

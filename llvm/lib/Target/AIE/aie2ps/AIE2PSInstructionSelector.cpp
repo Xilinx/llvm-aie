@@ -1792,8 +1792,10 @@ bool AIE2PSInstructionSelector::selectBFP16_ADDMAC_CONF(
 bool AIE2PSInstructionSelector::select(MachineInstr &I) {
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
 

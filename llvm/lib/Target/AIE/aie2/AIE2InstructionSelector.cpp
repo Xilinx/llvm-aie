@@ -183,9 +183,11 @@ bool AIE2InstructionSelector::select(MachineInstr &I) {
 
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
 
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
     return true;

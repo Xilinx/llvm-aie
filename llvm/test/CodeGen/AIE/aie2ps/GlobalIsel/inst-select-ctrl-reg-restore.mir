@@ -8,8 +8,8 @@
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 
 # Selection sets srsSign0 (19) to the dynamic sign of an srs, and after it
-# restores the value of srsSign0 before it if the function may set srsSign0,
-# or resets it to 0. Control register 0 is crSat.
+# restores the value of srsSign0 before it if the function may access
+# srsSign0, or resets it to 0. Control register 0 is crSat.
 
 # The function sets srsSign0: the srs saves and restores it.
 ---
@@ -35,6 +35,7 @@ body:             |
     ; CHECK-NEXT: [[VSRS_4x_mv_w_srs_cm_srsSign0_:%[0-9]+]]:vec256 = VSRS_4x_mv_w_srs_cm_srsSign0 [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
     ; CHECK-NEXT: $srssign0 = COPY [[COPY2]]
     ; CHECK-NEXT: $wl0 = COPY [[VSRS_4x_mv_w_srs_cm_srsSign0_]]
+    ; CHECK-NEXT: $srssign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $wl0
     %0:accregbank(<32 x s32>) = COPY $cml0
     %1:gprregbank(s32) = COPY $r0
@@ -82,7 +83,7 @@ body:             |
     PseudoRET implicit $lr, implicit $wl0
 ...
 
-# Inline assembly may set srsSign0.
+# Inline assembly may read srsSign0.
 ---
 name:            srs_dynamic_sign_inline_asm_in_function
 alignment:       16

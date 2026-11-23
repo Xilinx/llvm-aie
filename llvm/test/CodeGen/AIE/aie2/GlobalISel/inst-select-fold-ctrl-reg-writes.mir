@@ -137,6 +137,7 @@ body:             |
     ; CHECK-NEXT: $crupssign = COPY %v
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mss = COPY [[COPY1]]
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY3]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crupssign = MOV_scalar_imm10_pseudo 0
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0
@@ -188,8 +189,8 @@ body:             |
     PseudoRET implicit $lr
 ...
 
-# An unsigned srs reads crSRSSign, which its selection does not set and the
-# program writes between: crSRSSign is carried to the store.
+# An unsigned srs assumes crSRSSign holds 0, and the program writes crSRSSign
+# between it and its store: the store sets crSRSSign to 0.
 ---
 name:            srs_store_selection_sign_write
 alignment:       16
@@ -209,8 +210,12 @@ body:             |
     ; CHECK-NEXT: $crsrssign = COPY %v
     ; CHECK-NEXT: $crsrssign = COPY [[COPY3]]
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:mss = COPY [[COPY1]]
+    ; CHECK-NEXT: [[COPY5:%[0-9]+]]:er = COPY $crsrssign
+    ; CHECK-NEXT: $crsrssign = MOV_scalar_imm10_pseudo 0
     ; CHECK-NEXT: VST_SRS_D16_S32_ag_idx_imm [[COPY2]], 0, [[COPY]], [[COPY4]], implicit-def $srsrs_of, implicit $crsat, implicit $crrnd, implicit $crsrssign :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsrssign = COPY [[COPY5]]
     ; CHECK-NEXT: $crsrssign = COPY %v
+    ; CHECK-NEXT: $crsrssign = MOV_scalar_imm10_pseudo 0
     ; CHECK-NEXT: PseudoRET implicit $lr
     %0:accregbank(<8 x s64>) = COPY $bml0
     %1:gprregbank(s32) = COPY $r0

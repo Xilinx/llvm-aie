@@ -136,14 +136,14 @@ define void @srs_mode_srs_store(ptr %out, ptr %mode, <32 x i32> %acc, i32 %shft)
 define void @srs_sign_srs_store(ptr %out, ptr %sign0, <32 x i32> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: srs_sign_srs_store:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov s0, r0; nopv ; nopv2
-; CHECK-NEXT:    vst.srs.4x y2, s0, srssign0, [p0, #0]; movx crsrsmode, #0; mov srssign0, r1
-; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    nop ; nopa ; nopb ; vst.srs.4x y2, s0, srssign0, [p0, #0]; movx crsrsmode, #0; mov srssign0, r1; nopv ; nopv2
+; CHECK-NEXT:    nopa ; ret lr
 ; CHECK-NEXT:    movx srssign0, #1 // Delay Slot 5
 ; CHECK-NEXT:    st r0, [p1, #0]; mov r0, srssign0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    movx srssign0, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 42, i32 1)
   %v = call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> %acc, i32 %shft, i32 %sign)
   call void @llvm.aie4.set.ctrl.reg(i32 42, i32 1)
@@ -153,18 +153,18 @@ define void @srs_sign_srs_store(ptr %out, ptr %sign0, <32 x i32> %acc, i32 %shft
   ret void
 }
 
-; srsSign0 (42) is 1 for the unsigned srs, and the srs with a dynamic
-; sign between it and its store sets srsSign0 for itself: the store and the
-; read after it must see 1.
+; srsSign0 (42) is 1, and the srs with a dynamic sign between the unsigned srs
+; and its store sets srsSign0 for itself: the store must see 0, and the read
+; after it 1.
 define <32 x i8> @dynamic_sign_srs_between(ptr %out, ptr %sign0, <32 x i32> %acc, i32 %shft, i32 %sign) {
 ; CHECK-LABEL: dynamic_sign_srs_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    movx srssign0, #1; mov s0, r0
-; CHECK-NEXT:    mov r2, srssign0
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movx srssign0, #1; mov s0, r0; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov r2, srssign0; nopv ; nopv2
 ; CHECK-NEXT:    vsrs.4x wl0, y2, s0, srssign0; movx crsrsmode, #0; mov srssign0, r1
-; CHECK-NEXT:    vst.srs.4x y2, s0, srssign0, [p0, #0]; mov srssign0, r2
+; CHECK-NEXT:    vst.srs.4x y2, s0, srssign0, [p0, #0]; movx srssign0, #0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    st r2, [p1, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2

@@ -939,6 +939,28 @@ Register AIE2PSRegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2PS::unpackSign0;
 }
 
+std::optional<int64_t>
+AIE2PSRegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE2PS::srsSign0:
+  case AIE2PS::upsSign0:
+  case AIE2PS::packSign0:
+  case AIE2PS::unpackSign0:
+  case AIE2PS::vaddSign0:
+    return 0;
+  case AIE2PS::srsSign1:
+  case AIE2PS::upsSign1:
+  case AIE2PS::packSign1:
+  case AIE2PS::unpackSign1:
+  case AIE2PS::vaddSign1:
+  case AIE2PS::crMCDEn:
+  case AIE2PS::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
+}
+
 unsigned
 AIE2PSRegisterInfo::matchControlRegisterBitwidth(Register CtrlReg,
                                                  unsigned SrcConstVal) const {

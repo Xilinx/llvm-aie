@@ -109,6 +109,7 @@ struct AIE2RegisterInfo : public AIE2GenRegisterInfo {
                                         unsigned SrcConstVal) const override;
 
   Register getUnpackSignCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 };
 } // namespace llvm
 
