@@ -508,3 +508,73 @@ body:             |
     %v:vregbank(<16 x s32>) = G_AIE_OFFSET_LOAD %r(p0), %off(s20) :: (load (<16 x s32>))
     $x0 = COPY %v(<16 x s32>)
 ...
+
+# A 2048-bit access is selected as two 1024-bit pieces, so a 256-byte mask is
+# larger than a piece and stays.
+---
+name:            load_2048_mask_256
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $p0
+    ; CHECK-LABEL: name: load_2048_mask_256
+    ; CHECK: liveins: $p0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %p:ep = COPY $p0
+    ; CHECK-NEXT: %cm256:mlockid_reg = MOV_RLC_imm11_pseudo -256
+    ; CHECK-NEXT: %int:er = COPY %p
+    ; CHECK-NEXT: %mod:mdm = COPY %int
+    ; CHECK-NEXT: %ext:mlockid_reg = COPY %mod
+    ; CHECK-NEXT: %qint:mlockid_reg = AND %ext, %cm256
+    ; CHECK-NEXT: %qtrunc:ep = COPY %qint
+    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm:%[0-9]+]]:acc1024 = VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm %qtrunc, 128 :: (load (<32 x s32>) from unknown-address + 128)
+    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm1:%[0-9]+]]:acc1024 = VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm %qtrunc, 0 :: (load (<32 x s32>), align 256)
+    ; CHECK-NEXT: %acc:acc2048 = REG_SEQUENCE [[VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm1]], %subreg.sub_1024_acc_lo, [[VLDA_dmy_lda_cm_ld_idx_imm_mCM_imm]], %subreg.sub_1024_acc_hi
+    ; CHECK-NEXT: $dma0 = COPY %acc
+    %p:ptrregbank(p0) = COPY $p0
+    %cm256:gprregbank(s32) = G_CONSTANT i32 -256
+    %int:gprregbank(s20) = G_PTRTOINT %p(p0)
+    %mod:modregbank(s20) = COPY %int(s20)
+    %ext:gprregbank(s32) = G_ANYEXT %mod(s20)
+    %qint:gprregbank(s32) = G_AND %ext, %cm256
+    %qtrunc:ptrregbank(s20) = G_TRUNC %qint(s32)
+    %q:ptrregbank(p0) = G_INTTOPTR %qtrunc(s20)
+    %acc:accregbank(<64 x s32>) = G_LOAD %q(p0) :: (load (<64 x s32>))
+    $dma0 = COPY %acc(<64 x s32>)
+...
+
+# Stores are split like loads: a 256-byte mask is larger than a 1024-bit piece.
+---
+name:            store_2048_mask_256
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $p0, $dma0
+    ; CHECK-LABEL: name: store_2048_mask_256
+    ; CHECK: liveins: $p0, $dma0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %p:ep = COPY $p0
+    ; CHECK-NEXT: %acc:acc2048 = COPY $dma0
+    ; CHECK-NEXT: %cm256:mlockid_reg = MOV_RLC_imm11_pseudo -256
+    ; CHECK-NEXT: %int:er = COPY %p
+    ; CHECK-NEXT: %mod:mdm = COPY %int
+    ; CHECK-NEXT: %ext:mlockid_reg = COPY %mod
+    ; CHECK-NEXT: %qint:mlockid_reg = AND %ext, %cm256
+    ; CHECK-NEXT: %qtrunc:ep = COPY %qint
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY %acc.sub_1024_acc_lo
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:acc1024 = COPY %acc.sub_1024_acc_hi
+    ; CHECK-NEXT: VST_dmy_sts_cm_st_idx_imm_mCM_imm [[COPY1]], %qtrunc, 128 :: (store (<32 x s32>) into unknown-address + 128)
+    ; CHECK-NEXT: VST_dmy_sts_cm_st_idx_imm_mCM_imm [[COPY]], %qtrunc, 0 :: (store (<32 x s32>), align 256)
+    %p:ptrregbank(p0) = COPY $p0
+    %acc:accregbank(<64 x s32>) = COPY $dma0
+    %cm256:gprregbank(s32) = G_CONSTANT i32 -256
+    %int:gprregbank(s20) = G_PTRTOINT %p(p0)
+    %mod:modregbank(s20) = COPY %int(s20)
+    %ext:gprregbank(s32) = G_ANYEXT %mod(s20)
+    %qint:gprregbank(s32) = G_AND %ext, %cm256
+    %qtrunc:ptrregbank(s20) = G_TRUNC %qint(s32)
+    %q:ptrregbank(p0) = G_INTTOPTR %qtrunc(s20)
+    G_STORE %acc(<64 x s32>), %q(p0) :: (store (<64 x s32>))
+...
