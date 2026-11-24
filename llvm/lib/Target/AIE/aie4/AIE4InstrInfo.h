@@ -268,7 +268,10 @@ protected:
   bool canHoistCheapInst(const MachineInstr &MI) const override;
   unsigned getNopOpcode() const override;
   bool isGenericOffsetMemOpcode(unsigned Opcode) const override;
+  bool isGenericPostIncMemOpcode(unsigned Opcode) const override;
   bool isGenericMemOpcode(unsigned Opcode) const override;
+  std::optional<IndexedMemAddrOperands>
+  getIndexedMemAddrOperands(const MachineInstr &MI) const override;
 };
 } // namespace llvm
 #endif

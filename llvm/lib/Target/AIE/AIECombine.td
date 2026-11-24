@@ -871,7 +871,8 @@ def AIE4PostLegalizerGenericCombiner
     : GICombiner<"AIE4PostLegalizerGenericCombinerImpl", [aie_generic_combines,
                                                             combine_matrix_upd_ext,
                                                             combine_staging_insert,
-                                                            combine_indexed_to_autoinc]> {
+                                                            combine_indexed_to_autoinc,
+                                                            combine_ptrmask_absorption]> {
 }
 
 def AIE4PostLegalizerCustomCombiner

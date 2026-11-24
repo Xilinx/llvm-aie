@@ -28,6 +28,7 @@
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/TypeSize.h"
 #include <cassert>
+#include <climits>
 #include <optional>
 #include <utility>
 
@@ -1584,15 +1585,21 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
 
     Register Index =
         I.getOperand(2 + IsPostIncOffset + IsOffsetAddrOffset).getReg();
+    // When the offset does not fit the immediate, the pointer operand already
+    // includes it and there is no constant offset to absorb a mask with.
+    const int64_t HighOffset =
+        LSO.FitsImmediateRange
+            ? AddrModeInfo.ImmediateOffset->getSExtValue() + PieceBytes
+            : PieceBytes;
+    const Register HighPtr = LSO.FitsImmediateRange
+                                 ? GetPiecePtr(*LSO.OffsetOpcode, HighOffset)
+                                 : AddrModeInfo.PtrOp.getReg();
     // Extract values at the index from both low/high submatrices.
-    auto StoreHigher =
-        MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
-            .addReg(Index)
-            .addReg(AddrModeInfo.PtrOp.getReg())
-            .addImm(LSO.FitsImmediateRange
-                        ? AddrModeInfo.ImmediateOffset->getSExtValue() + 128
-                        : 128)
-            .addReg(HigherBitsReg); // Offset
+    auto StoreHigher = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
+                           .addReg(Index)
+                           .addReg(HighPtr)
+                           .addImm(HighOffset)
+                           .addReg(HigherBitsReg);
 
     auto StoreLower = MIB.buildInstr(LSO.ISelOpcode, {}, {});
     if (IsPostInc) {
@@ -1605,7 +1612,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       StoreLower.addImm(0);
     } else {
       addAddressingMode(StoreLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                        MRI, /*NumAccessBytes=*/std::nullopt);
+                        MRI, PieceBytes);
     }
     addSplitMemOperands(AddrModeInfo.MemI, StoreHigher, StoreLower, 0, 2);
     StoreLower.addReg(LowerBitsReg);
@@ -1821,15 +1828,21 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
         MRI.createVirtualRegister(&AIE4::eCMClassRegClass);
     Register UpdatedIdxReg = MRI.createVirtualRegister(&AIE4::eIRegClass);
 
-    auto LoadHigher =
-        MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
-            .addDef(SubRegsHigherReg)
-            .addUse(Index)
-            .addUse(AddrModeInfo.PtrOp.getReg())
-            .addImm(LSO.FitsImmediateRange
-                        ? AddrModeInfo.ImmediateOffset->getSExtValue() + 128
-                        : 128)
-            .addUse(HighSubMatrix); // Offset
+    // When the offset does not fit the immediate, the pointer operand already
+    // includes it and there is no constant offset to absorb a mask with.
+    const int64_t HighOffset =
+        LSO.FitsImmediateRange
+            ? AddrModeInfo.ImmediateOffset->getSExtValue() + PieceBytes
+            : PieceBytes;
+    const Register HighPtr = LSO.FitsImmediateRange
+                                 ? GetPiecePtr(*LSO.OffsetOpcode, HighOffset)
+                                 : AddrModeInfo.PtrOp.getReg();
+    auto LoadHigher = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
+                          .addDef(SubRegsHigherReg)
+                          .addUse(Index)
+                          .addUse(HighPtr)
+                          .addImm(HighOffset)
+                          .addUse(HighSubMatrix);
     auto LoadLower = MIB.buildInstr(LSO.ISelOpcode, {}, {});
     if (IsPostInc) {
       LoadLower.addDef(UpdatedIdxReg);
@@ -1842,7 +1855,7 @@ bool AIE4InstructionSelector::selectWideG_AIE_LOAD_STORE(
       LoadLower.addImm(0);
     } else {
       addAddressingMode(LoadLower, AddrModeInfo, LSO.FitsImmediateRange, false,
-                        MRI, /*NumAccessBytes=*/std::nullopt);
+                        MRI, PieceBytes);
     }
     LoadLower.addUse(LowSubMatrix);
     addSplitMemOperands(AddrModeInfo.MemI, LoadHigher, LoadLower, 0, 2);
@@ -3958,6 +3971,19 @@ static bool isStagingLoadAutoInc(unsigned Opcode) {
   }
 }
 
+// Staging loads that do not define a post-incremented pointer.
+static bool isStagingLoadWithoutPtrOut(unsigned Opcode) {
+  switch (Opcode) {
+  case AIE4::G_AIE_INDEXED_STAGING_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_LOAD:
+  case AIE4::G_AIE_INDEXED_STAGING_OFFSET_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_OFFSET_LOAD:
+    return true;
+  default:
+    return false;
+  }
+}
+
 struct StagingLoadInfo {
   unsigned VLDBImmOpcode;
   unsigned VLDBRegOpcode;
@@ -4232,6 +4258,10 @@ bool AIE4InstructionSelector::selectStagingLoad(MachineInstr &I,
 
   unsigned SelectedOpcode =
       Info.FitsImmediateRange ? Info.VLDBImmOpcode : Info.VLDBRegOpcode;
+  if (isStagingLoadWithoutPtrOut(GenericOpcode))
+    Operands.BaseReg =
+        getAccessPointer(Operands.BaseReg, SelectedOpcode, ImmOffset,
+                         getLoadStoreSize(I) / CHAR_BIT);
   if (!buildSelectedStagingLoad(I, MRI, SelectedOpcode, Operands, IsAutoInc,
                                 AddrModeReg, ImmOffset))
     return false;
