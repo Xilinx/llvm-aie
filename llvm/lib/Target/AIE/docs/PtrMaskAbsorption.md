@@ -24,7 +24,7 @@ Keeping the mask in the address chain has a cost:
   incoming pointer that lingers after the increment requires an extra move.
 
 Masks are therefore absorbed early, in the post-legalizer generic combiner of
-every target (AIE2, AIE2P and AIE2PS), which runs before
+every target (AIE2, AIE2P, AIE2PS and AIE4), which runs before
 `AIEClusterBaseAddress`. The clustering and the normal `PTR_ADD` +
 `LOAD`/`STORE` combines then see an unmasked pointer chain. The same rules are
 also part of the post-legalizer custom combiner, for masks that only appear
@@ -47,9 +47,10 @@ per access.
 
 ## Legalization of `G_PTRMASK`
 
-Pointers live in 20-bit registers, but the only legal bitwise operation is 32
-bits wide. `G_PTRMASK` is therefore marked `custom` in the legalizer of every
-target, and `AIELegalizerHelper::legalizeG_PTRMASK` expands it to
+Pointers live in 20-bit registers (AIE2, AIE2P, AIE2PS, AIE4), but the only
+legal bitwise operation is 32 bits wide. `G_PTRMASK` is therefore marked
+`custom` in the legalizer of every target, and
+`AIELegalizerHelper::legalizeG_PTRMASK` expands it to
 
 ```
 %i:_(s20) = G_PTRTOINT %p
@@ -80,9 +81,9 @@ The default implementation models the natural width of the memory interface:
   Its granule is clamped to that size.
 
 `getMaxLoadStoreSize()` (in bits) is defined by each target: 256 on AIE2, 512 on
-AIE2P and AIE2PS. `AIEBaseInstrInfo::getMaxLoadStoreSizeBytes()` converts it to
-bytes. `addSplitMemOperands` asserts that no piece of a split access exceeds
-`getMaxLoadStoreSize()`.
+AIE2P and AIE2PS, 1024 on AIE4. `AIEBaseInstrInfo::getMaxLoadStoreSizeBytes()`
+converts it to bytes. `addSplitMemOperands` asserts that no piece of a split
+access exceeds `getMaxLoadStoreSize()`.
 
 ## Rule
 
@@ -107,8 +108,8 @@ and a visited set. Per user:
 |                                             | of `M`, granule >= `M`.        |
 | Plain `G_AIE_POSTINC_*` access              | As above; the incremented      |
 |                                             | pointer is followed further.   |
-| Indexed loads/stores that the target        | As above, through              |
-| describes                                   | `getIndexedMemAddrOperands`.   |
+| AIE4 indexed and staging loads/stores       | As above, through              |
+| (`G_AIE_[AUTOINC_]INDEXED_*`)               | `getIndexedMemAddrOperands`.   |
 |                                             | The pointer must be used once. |
 | `G_PHI`, `COPY` (virtual), `G_PTRTOINT`,    | Follow the result.             |
 | `G_INTTOPTR`, `G_ANYEXT`, `G_TRUNC`         |                                |
@@ -121,12 +122,11 @@ and a visited set. Per user:
 
 The post-increment opcodes are identified through
 `AIEBaseInstrInfo::isGenericPostIncMemOpcode`, implemented by each target.
-The indexed opcodes are described by the optional hook
+The indexed opcodes are described by
 `AIEBaseInstrInfo::getIndexedMemAddrOperands`, which returns the operand
 indices of the pointer, the optional offset and the optional incremented
-pointer (`IndexedMemAddrOperands`). It returns `std::nullopt` by default, and
-no target of AIE2, AIE2P and AIE2PS implements it. The access size comes from
-the memory operand of the instruction.
+pointer (`IndexedMemAddrOperands`). Only AIE4 implements it. The access size of
+the staging loads comes from their memory operand.
 
 ## Interfaces
 
@@ -154,11 +154,12 @@ the memory operand of the instruction.
 * `llvm/lib/Target/AIE/AIECombine.td` - `combine_ptrmask_absorption`, a group
   of `combine_reroot_absorbed_ptrmask`, `combine_absorb_ptrmask` and
   `combine_ptradd_of_absorbed_mask`, in the post-legalizer generic combiners
-  of AIE2, AIE2P and AIE2PS, and in `aie_postlegalizer_custom_shared_combines`.
+  of AIE2, AIE2P, AIE2PS and AIE4, and in
+  `aie_postlegalizer_custom_shared_combines`.
 * `llvm/lib/Target/AIE/AIEBaseInstrInfo.{h,cpp}` and the per-target
   `*InstrInfo` files - `getSelectedMemAccessAddrTruncation`,
   `getMaxLoadStoreSize[Bytes]`, `isGenericPostIncMemOpcode` and
-  `getIndexedMemAddrOperands`.
+  `getIndexedMemAddrOperands` (AIE4 only).
 * `llvm/lib/Target/AIE/AIELegalizerHelper.cpp` and the per-target
   `*LegalizerInfo.cpp` - `legalizeG_PTRMASK`.
 * `llvm/lib/Target/AIE/AIEGlobalCombinerPtrMods.cpp` - post-increment combine
@@ -222,9 +223,22 @@ The check is per access: it does not look at the other users of the mask.
 A wide generic access that is split during selection asks for each piece
 separately, with the byte offset and size of that piece, since a piece only
 ignores the bits below its own size. This is done for the 512-bit UPS/SRS
-accesses of AIE2 and the split accesses of AIE2P and AIE2PS. When the offset of
-a split piece does not fit the immediate, the pointer operand already includes
-it and is used as is.
+accesses of AIE2, the split accesses of AIE2P and AIE2PS, and the wide
+loads and stores of AIE4 (`selectWideG_AIE_LOAD_STORE`, 128-byte pieces). The
+AIE4 staging loads that do not define an incremented pointer also go through
+`getAccessPointer` (`selectStagingLoad`). When the offset of a split piece does
+not fit the immediate, the pointer operand already includes it and is used as
+is.
+
+## AIE4
+
+AIE4 splits generic memory accesses into pieces of at most 1024 bits
+(`getMaxLoadStoreSize`), so the granule of a wider generic access is clamped to
+128 bytes. AIE4 additionally has indexed and staging loads and stores
+(`G_AIE_[AUTOINC_]INDEXED_*`). They are described by
+`getIndexedMemAddrOperands`, so that `allUsersIgnoreLowBits` handles their
+pointer, offset and incremented pointer like those of the plain accesses.
+`AIE4PostLegalizerGenericCombiner` includes `combine_ptrmask_absorption`.
 
 ## Tests
 
@@ -232,16 +246,30 @@ it and is used as is.
   `llvm.ptrmask`.
 * `llvm/test/CodeGen/AIE/GlobalISel/combine-absorb-ptrmask.mir` - positive and
   negative cases (scalar load, physical register copy, pointer as store data,
-  unaligned increment, mixed users, loop PHI, escaping PHI).
+  unaligned increment, mixed users, loop PHI, escaping PHI) on all four
+  targets.
+* `llvm/test/CodeGen/AIE/aie4/GlobalIsel/combine-ptradd-of-absorbed-mask.mir`
+  - offset and post-increment leaves.
+* `llvm/test/CodeGen/AIE/aie4/GlobalIsel/combine-reroot-absorbed-ptrmask.mir`
+  - reroot onto the pre-increment pointer, and the cases where it does not
+  apply (pre-increment pointer unused in the block, unaligned increment).
 * `llvm/test/CodeGen/AIE/GlobalISel/combine-ptradd-of-absorbed-mask.mir` -
-  `combine_ptradd_of_absorbed_mask`.
+  `combine_ptradd_of_absorbed_mask` on the targets that share the generic
+  opcodes.
 * `llvm/test/CodeGen/AIE/GlobalISel/cluster-base-address-cross-block-reroot.mir`
   - `AIEClusterBaseAddress` rerooting on the unmasked chains.
 * `llvm/test/CodeGen/AIE/GlobalISel/fold-addr-truncating-mask.ll` - end-to-end
   selector-side absorption.
-* `inst-select-absorb-addr-truncating-mask*.mir` under `aie2`, `aie2p` and
-  `aie2ps` (plain and `-ups-srs`) - selector-side absorption per access,
-  including split pieces.
+* `llvm/test/CodeGen/AIE/aie4/GlobalIsel/ptrmod-postinc-through-mask.mir` -
+  post-increment combine through an ignored mask.
+* `inst-select-absorb-addr-truncating-mask*.mir` under `aie2`, `aie2p`,
+  `aie2ps` and `aie4/GlobalIsel` (plain, `-ups-srs`, `-indexed`, `-fused`) -
+  selector-side absorption per access, including split pieces.
+* `llvm/test/CodeGen/AIE/aie4/GlobalIsel/inst-select-absorb-addr-truncating-
+  mask-e2e-indexed.mir` - a `G_PTRMASK` in front of indexed and staging
+  accesses, from the legalizer through instruction selection. The mask must
+  neither block the combines that create the indexed forms nor survive their
+  selection.
 
 ## Future work
 

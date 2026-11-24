@@ -1974,6 +1974,54 @@ bool AIE4InstrInfo::isGenericOffsetMemOpcode(unsigned Opcode) const {
   }
 }
 
+bool AIE4InstrInfo::isGenericPostIncMemOpcode(unsigned Opcode) const {
+  return ((Opcode == AIE4::G_AIE_POSTINC_STORE) ||
+          (Opcode == AIE4::G_AIE_POSTINC_LOAD) ||
+          (Opcode == AIE4::G_AIE_POSTINC_SEXTLOAD) ||
+          (Opcode == AIE4::G_AIE_POSTINC_ZEXTLOAD));
+}
+
+std::optional<IndexedMemAddrOperands>
+AIE4InstrInfo::getIndexedMemAddrOperands(const MachineInstr &MI) const {
+  using Operands = IndexedMemAddrOperands;
+  const unsigned NumDefs = MI.getNumExplicitDefs();
+  switch (MI.getOpcode()) {
+  // Loads define the value first and use (base, [offset,] idx, matrix).
+  case AIE4::G_AIE_INDEXED_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_LOAD:
+    return Operands(NumDefs, std::nullopt, std::nullopt);
+  case AIE4::G_AIE_INDEXED_OFFSET_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_OFFSET_LOAD:
+    return Operands(NumDefs, NumDefs + 1, std::nullopt);
+  case AIE4::G_AIE_INDEXED_POSTINC_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_POSTINC_LOAD:
+    return Operands(NumDefs, NumDefs + 1, 1);
+  // Stores use (value, base, [offset,] idx).
+  case AIE4::G_AIE_INDEXED_STORE:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STORE:
+    return Operands(NumDefs + 1, std::nullopt, std::nullopt);
+  case AIE4::G_AIE_INDEXED_OFFSET_STORE:
+  case AIE4::G_AIE_AUTOINC_INDEXED_OFFSET_STORE:
+    return Operands(NumDefs + 1, NumDefs + 2, std::nullopt);
+  case AIE4::G_AIE_INDEXED_POSTINC_STORE:
+  case AIE4::G_AIE_AUTOINC_INDEXED_POSTINC_STORE:
+    return Operands(NumDefs + 1, NumDefs + 2, 0);
+  // Staging loads use (intrinsic, base, [offset or modifier,] idx, ...).
+  case AIE4::G_AIE_INDEXED_STAGING_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_LOAD:
+    return Operands(NumDefs + 1, std::nullopt, std::nullopt);
+  case AIE4::G_AIE_INDEXED_STAGING_OFFSET_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_OFFSET_LOAD:
+    return Operands(NumDefs + 1, NumDefs + 2, std::nullopt);
+  case AIE4::G_AIE_INDEXED_STAGING_POSTINC_LOAD:
+    return Operands(NumDefs + 1, NumDefs + 2, 0);
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_POSTINC_LOAD:
+    return Operands(NumDefs + 1, NumDefs + 2, 1);
+  default:
+    return std::nullopt;
+  }
+}
+
 bool AIE4InstrInfo::isGenericMemOpcode(unsigned Opcode) const {
   // The indexed-offset and autoinc-indexed-offset variants are handled by
   // isGenericOffsetMemOpcode.

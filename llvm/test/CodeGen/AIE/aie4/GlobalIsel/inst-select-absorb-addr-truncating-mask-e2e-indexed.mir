@@ -153,13 +153,13 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:ecmclass = COPY [[DEF]].sub_cml
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ecmclass = COPY [[DEF]].sub_cmh
     ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[COPY]], 128, [[COPY4]] :: (load (<32 x s32>) from unknown-address + 128)
-    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5_:%[0-9]+]]:ep, [[VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5_1:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[COPY]], 256, [[COPY3]] :: (load (<32 x s32>), align 256)
-    ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:acc65536 = REG_SEQUENCE [[VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5_1]], %subreg.sub_cml, [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_]], %subreg.sub_cmh
+    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_1:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[COPY]], 0, [[COPY3]] :: (load (<32 x s32>), align 256)
+    ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:acc65536 = REG_SEQUENCE [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_1]], %subreg.sub_cml, [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_]], %subreg.sub_cmh
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:ecmclass = COPY [[REG_SEQUENCE]].sub_cml
     ; CHECK-NEXT: [[COPY6:%[0-9]+]]:ecmclass = COPY [[REG_SEQUENCE]].sub_cmh
-    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_1:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5_]], 128, [[COPY6]] :: (load (<32 x s32>) from unknown-address + 128)
-    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_2:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[VLDA_dmy_lda_cm_idx_pstm_nrm_imm_mCM_idx_mI_idx_raw_E5_]], 0, [[COPY5]] :: (load (<32 x s32>), align 256)
-    ; CHECK-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:acc65536 = REG_SEQUENCE [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_2]], %subreg.sub_cml, [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_1]], %subreg.sub_cmh
+    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_2:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[COPY]], 384, [[COPY6]] :: (load (<32 x s32>) from unknown-address + 128)
+    ; CHECK-NEXT: [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_3:%[0-9]+]]:ecmclass = VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5 [[COPY2]], [[COPY]], 256, [[COPY5]] :: (load (<32 x s32>), align 256)
+    ; CHECK-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:acc65536 = REG_SEQUENCE [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_3]], %subreg.sub_cml, [[VLDA_dmy_lda_cm_idx_idx_imm_mCM_idx_mI_idx_raw_E5_2]], %subreg.sub_cmh
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE1]]
     %0:_(p0) = COPY $p0
     %1:_(s32) = COPY $r0
