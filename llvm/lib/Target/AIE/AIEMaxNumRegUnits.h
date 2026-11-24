@@ -38,16 +38,16 @@ constexpr const int TotalNumRegUnits =
 
 /// RegUnit: a register unit, as an index into a PartSet. MCRegUnit is opaque so
 /// that TableGen can emit tables for unknown targets. PartSet is specific to
-/// the union of the AIE targets, so here the index can be exposed. Building a
-/// RegUnit from a raw index is explicit, an MCRegUnit converts implicitly, and
-/// it converts back to unsigned to index a PartSet.
+/// the union of the AIE targets, so here the index can be exposed. A RegUnit is
+/// built explicitly from an MCRegUnit, and converts to unsigned to index a
+/// PartSet.
 class RegUnit {
   unsigned Idx;
 
 public:
   RegUnit() : Idx(0) {}
   explicit RegUnit(unsigned Idx) : Idx(Idx) {}
-  RegUnit(llvm::MCRegUnit Unit) : Idx(static_cast<unsigned>(Unit)) {}
+  explicit RegUnit(llvm::MCRegUnit Unit) : Idx(static_cast<unsigned>(Unit)) {}
   operator unsigned() const { return Idx; }
 };
 
