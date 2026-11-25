@@ -162,6 +162,7 @@ public:
 
   unsigned getBasicVectorBitSize() const override;
   unsigned getMaxSupportedLdStIncSize() const override;
+  unsigned getMaxLoadStoreSize() const override;
   unsigned getScalarRegSize() const override;
   unsigned getBasicVecRegSize() const override;
   std::pair<unsigned, unsigned>
