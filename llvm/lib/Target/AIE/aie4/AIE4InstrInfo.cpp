@@ -1639,6 +1639,8 @@ unsigned AIE4InstrInfo::getMaxVectorBitSize() const { return 2048; }
 
 unsigned AIE4InstrInfo::getMaxSupportedLdStIncSize() const { return 2048; }
 
+unsigned AIE4InstrInfo::getMaxLoadStoreSize() const { return 1024; }
+
 unsigned AIE4InstrInfo::getGenericInsertVectorEltOpcode() const {
   return AIE4::G_AIE_INSERT_VECTOR_ELT;
 }
