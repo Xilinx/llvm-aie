@@ -366,23 +366,9 @@ bool RegLiveRangeTracker::hasTiedOperands(const RegLiveRange &LR) const {
     MachineInstr *MI = MO->getParent();
     assert(MI);
 
-    // Get the operand index for this def
-    unsigned OpIdx = MO->getOperandNo();
-
     // Check AIE-specific tied register info
-    const auto TiedInfo = TII->getTiedRegInfo(*MI);
-    for (const auto &TiedSet : TiedInfo) {
-      // Check if this operand is in the destination operands of a tied set
-      for (const auto &DstOp : TiedSet.DstOps) {
-        if (DstOp.OpIdx == OpIdx)
-          return true;
-      }
-      // Check if this operand is in the source operands of a tied set
-      for (const auto &SrcOp : TiedSet.SrcOps) {
-        if (SrcOp.OpIdx == OpIdx)
-          return true;
-      }
-    }
+    if (TII->isInTiedRegSet(*MI, MO->getOperandNo(), /*IncludeUseOnly=*/true))
+      return true;
 
     const MCRegister R = MO->getReg().asMCReg();
     const int DefIdx = MI->findRegisterDefOperandIdx(R, TRI);
@@ -393,26 +379,14 @@ bool RegLiveRangeTracker::hasTiedOperands(const RegLiveRange &LR) const {
   // Also check uses for tied operands
   for (const auto &Use : LR.uses()) {
     MachineOperand *MO = Use.getOperand();
-
-    // Get the operand index for this use
-    unsigned OpIdx = MO->getOperandNo();
-
     MachineInstr *MI = Use.getOperand()->getParent();
     assert(MI);
 
-    // Check AIE-specific tied register info.
-    // Skip use-only tied sets (empty DstOps): those tie source operands
-    // together (e.g., two sub-registers of the same superregister) but do
-    // not constrain any def, so they do not glue live ranges together.
-    const auto TiedInfo = TII->getTiedRegInfo(*MI);
-    for (const auto &TiedSet : TiedInfo) {
-      if (TiedSet.DstOps.empty())
-        continue;
-      for (const auto &SrcOp : TiedSet.SrcOps) {
-        if (SrcOp.OpIdx == OpIdx)
-          return true;
-      }
-    }
+    // Check AIE-specific tied register info. Skip use-only tied sets: they
+    // tie sub-registers of the same composite register together but do not
+    // constrain any def, so they do not glue live ranges together.
+    if (TII->isInTiedRegSet(*MI, MO->getOperandNo(), /*IncludeUseOnly=*/false))
+      return true;
   }
 
   return false;
@@ -1724,13 +1698,9 @@ void RegLiveRange::setRegisterClass(const TargetRegisterClass *RC) {
   }
 }
 
-void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
-  if (LR.getBaseReg() == MCRegister::NoRegister)
-    return;
-
-  LLVM_DEBUG(dbgs() << "  computeRegisterClass for LR#" << LR.getID()
-                    << " (base=" << TRI->getName(LR.getBaseReg()) << "):\n");
-
+const TargetRegisterClass *llvm::computeOperandsRegisterClass(
+    MCRegister BaseReg, ArrayRef<RegOperandInfo> Operands,
+    const AIEBaseInstrInfo *TII, const TargetRegisterInfo *TRI) {
   // createVirtualRegister requires an allocatable class. Operand constraints
   // such as AIE2 mMvBMXDst are intentionally non-allocatable unions used only
   // for encoding. Project them to the largest allocatable subclass that still
@@ -1742,7 +1712,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
     for (BitMaskClassIterator It(RC->getSubClassMask(), *TRI); It.isValid();
          ++It) {
       const TargetRegisterClass *SubRC = TRI->getRegClass(It.getID());
-      if (!SubRC->isAllocatable() || !SubRC->contains(LR.getBaseReg()))
+      if (!SubRC->isAllocatable() || !SubRC->contains(BaseReg))
         continue;
       if (!Best || SubRC->getNumRegs() > Best->getNumRegs())
         Best = SubRC;
@@ -1755,7 +1725,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
   const TargetRegisterClass *CommonRC = nullptr;
 
   // Process all operands (defs and uses) to compute register class constraints
-  for (const auto &OpInfo : LR.operands()) {
+  for (const RegOperandInfo &OpInfo : Operands) {
     MachineInstr *MI = OpInfo.getOperand()->getParent();
     const unsigned OpIdx = OpInfo.getOperand()->getOperandNo();
 
@@ -1790,7 +1760,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
       if (OpInfo.getSubRegIdx() != 0) {
         const TargetRegisterClass *OrigOpRC = OpRC;
         const TargetRegisterClass *BaseRC =
-            CommonRC ? CommonRC : TRI->getMinimalPhysRegClass(LR.getBaseReg());
+            CommonRC ? CommonRC : TRI->getMinimalPhysRegClass(BaseReg);
         OpRC =
             TRI->getMatchingSuperRegClass(BaseRC, OpRC, OpInfo.getSubRegIdx());
         LLVM_DEBUG(dbgs() << "      getMatchingSuperRegClass("
@@ -1801,8 +1771,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
                           << "\n");
         if (!OpRC) {
           // Constraint is inexpressible at the base register class level.
-          LR.setRegisterClass(nullptr);
-          return;
+          return nullptr;
         }
       }
 
@@ -1814,8 +1783,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
                           << (OpRC ? TRI->getRegClassName(OpRC) : "(null)")
                           << "\n");
         if (!OpRC) {
-          LR.setRegisterClass(nullptr);
-          return;
+          return nullptr;
         }
       }
 
@@ -1835,8 +1803,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
         });
         if (!CommonRC) {
           // No common class possible - this live range is illegal.
-          LR.setRegisterClass(nullptr);
-          return;
+          return nullptr;
         }
       }
     }
@@ -1844,7 +1811,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
 
   // If no operand constraints were found, fall back to minimal class.
   if (!CommonRC) {
-    CommonRC = TRI->getMinimalPhysRegClass(LR.getBaseReg());
+    CommonRC = TRI->getMinimalPhysRegClass(BaseReg);
     assert(CommonRC && "Physical register must have a register class");
     LLVM_DEBUG(dbgs() << "    No operand constraints, fallback MinRC = "
                       << TRI->getRegClassName(CommonRC) << "\n");
@@ -1877,7 +1844,17 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
   LLVM_DEBUG(dbgs() << "    Final RC = " << TRI->getRegClassName(CommonRC)
                     << "\n");
 
-  LR.setRegisterClass(CommonRC);
+  return CommonRC;
+}
+
+void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
+  if (LR.getBaseReg() == MCRegister::NoRegister)
+    return;
+  LLVM_DEBUG(dbgs() << "  computeRegisterClass for LR#" << LR.getID()
+                    << " (base=" << TRI->getName(LR.getBaseReg()) << "):\n");
+  const SmallVector<RegOperandInfo, 8> Operands = to_vector<8>(LR.operands());
+  LR.setRegisterClass(
+      computeOperandsRegisterClass(LR.getBaseReg(), Operands, TII, TRI));
 }
 
 void RegLiveRangeTracker::virtualizeFilteredPhysRegs(OverlapPolicy Policy) {

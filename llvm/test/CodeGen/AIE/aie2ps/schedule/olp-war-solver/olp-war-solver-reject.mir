@@ -1,0 +1,511 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc -mtriple=aie2ps --start-before=postmisched -verify-machineinstrs \
+# RUN:     -debug-only=aie-olp-war-solver -o /dev/null %s 2>&1 | FileCheck %s
+# REQUIRES: asserts
+#
+# Cases where OLPWARSolver must not rename a def in the epilogue of the inner
+# loop. Each function varies one aspect of the dm3 recurrence that is stored
+# and reloaded in the OLP latch (SteadyBottom).
+
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in tied_def
+# CHECK: OLPWARSolver: reject $dm2: implicit or tied def
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in not_a_recurrence
+# CHECK: OLPWARSolver: reject $dm3: not a recurrence
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in other_clone
+# CHECK: OLPWARSolver: reject $dm3: another epilogue clone uses the register
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in mixed_reader
+# CHECK: OLPWARSolver: reject $dm3: reader cannot be renamed
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in partial_redefinition
+# CHECK: OLPWARSolver: reject $dm3: not completely redefined
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in no_war
+# CHECK: OLPWARSolver: reject $dm3: no WAR dependence
+# CHECK-NOT: OLPWARSolver: renaming
+# CHECK-LABEL: OLPWARSolver: analyzing {{.*}} in no_free_register
+# CHECK: OLPWARSolver: no free register for $dm3
+# CHECK-NOT: OLPWARSolver: renaming
+
+--- |
+  define void @tied_def() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !100
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !103
+  exit:
+    ret void
+  }
+
+  define void @not_a_recurrence() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !110
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !113
+  exit:
+    ret void
+  }
+
+  define void @other_clone() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !120
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !123
+  exit:
+    ret void
+  }
+
+  define void @mixed_reader() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !130
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !133
+  exit:
+    ret void
+  }
+
+  define void @partial_redefinition() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !140
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !143
+  exit:
+    ret void
+  }
+
+  define void @no_war() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !150
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !153
+  exit:
+    ret void
+  }
+
+  define void @no_free_register() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !160
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !163
+  exit:
+    ret void
+  }
+
+  !100 = distinct !{!100, !101, !102}
+  !101 = !{!"llvm.loop.mustprogress"}
+  !102 = !{!"llvm.loop.itercount.range", i64 8}
+  !103 = distinct !{!103, !101, !104, !105, !106}
+  !104 = !{!"llvm.loop.itercount.range", i32 1}
+  !105 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !106 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !110 = distinct !{!110, !111, !112}
+  !111 = !{!"llvm.loop.mustprogress"}
+  !112 = !{!"llvm.loop.itercount.range", i64 8}
+  !113 = distinct !{!113, !111, !114, !115, !116}
+  !114 = !{!"llvm.loop.itercount.range", i32 1}
+  !115 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !116 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !120 = distinct !{!120, !121, !122}
+  !121 = !{!"llvm.loop.mustprogress"}
+  !122 = !{!"llvm.loop.itercount.range", i64 8}
+  !123 = distinct !{!123, !121, !124, !125, !126}
+  !124 = !{!"llvm.loop.itercount.range", i32 1}
+  !125 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !126 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !130 = distinct !{!130, !131, !132}
+  !131 = !{!"llvm.loop.mustprogress"}
+  !132 = !{!"llvm.loop.itercount.range", i64 8}
+  !133 = distinct !{!133, !131, !134, !135, !136}
+  !134 = !{!"llvm.loop.itercount.range", i32 1}
+  !135 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !136 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !140 = distinct !{!140, !141, !142}
+  !141 = !{!"llvm.loop.mustprogress"}
+  !142 = !{!"llvm.loop.itercount.range", i64 8}
+  !143 = distinct !{!143, !141, !144, !145, !146}
+  !144 = !{!"llvm.loop.itercount.range", i32 1}
+  !145 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !146 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !150 = distinct !{!150, !151, !152}
+  !151 = !{!"llvm.loop.mustprogress"}
+  !152 = !{!"llvm.loop.itercount.range", i64 8}
+  !153 = distinct !{!153, !151, !154, !155, !156}
+  !154 = !{!"llvm.loop.itercount.range", i32 1}
+  !155 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !156 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !160 = distinct !{!160, !161, !162}
+  !161 = !{!"llvm.loop.mustprogress"}
+  !162 = !{!"llvm.loop.itercount.range", i64 8}
+  !163 = distinct !{!163, !161, !164, !165, !166}
+  !164 = !{!"llvm.loop.itercount.range", i32 1}
+  !165 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !166 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+...
+---
+name:            tied_def
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $dm4, $r12
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $dm4, $r12
+
+    ; VADDMAC ties its accumulator input to its def.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd0>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $dm4, $r12
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm2 = VADDMAC_vaddmac_vmul_cm_core_X_X killed renamable $dm2, renamable $dm4, renamable $x8, renamable $x5, renamable $r12
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $dm4, $r12
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm2, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml2, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh2, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            not_a_recurrence
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    ; Without the recurrence, earlier-iteration clones of the
+    ; VMUL in the epilogue keep writing dm3 after the rename,
+    ; and nothing orders them before the reloads. Renaming
+    ; here would let the reloads issue in the first epilogue
+    ; cycles, so that a VMUL clone issued in cycle 4 (latency
+    ; 6) overwrites the reloaded value (latency 9) in cycle 10.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd1>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMUL_vmul_vmul_cm_core_X_X renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd1>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<64 x s8>), addrspace 6)
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<32 x s16>), addrspace 5)
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<32 x s16>), addrspace 5)
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            other_clone
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $r12
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $r12
+
+    ; Another epilogue clone reads dm3.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd2>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $r12
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    renamable $dm2 = VADDMAC_vaddmac_vmul_cm_core_X_X killed renamable $dm2, renamable $dm3, renamable $x8, renamable $x5, renamable $r12
+    PseudoLoopEnd <mcsymbol .L_LEnd2>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm2, $r12
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            mixed_reader
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    ; The store reads the reloaded cml3 and the epilogue's cmh3.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd3>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd3>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            partial_redefinition
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    ; cmh3 is not reloaded, so the old value may still be read
+    ; after the latch.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd4>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd4>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            no_war
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    ; The only reader redefines dm3 itself: nothing to gain.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd5>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd5>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x0, renamable $x2, renamable $r10
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            no_free_register
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm0, $dm1, $dm2, $dm4, $dm5, $dm6, $dm7
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm0, $dm1, $dm2, $dm4, $dm5, $dm6, $dm7
+
+    ; Every other dm register is live through the latch.
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd6>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm0, $dm1, $dm2, $dm4, $dm5, $dm6, $dm7
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd6>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $dm0, $dm1, $dm2, $dm4, $dm5, $dm6, $dm7
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
