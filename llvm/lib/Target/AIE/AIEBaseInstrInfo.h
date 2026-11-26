@@ -685,6 +685,22 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     return getTiedRegInfo(MI.getOpcode());
   }
 
+  /// True if operand \p OpIdx of \p MI belongs to a set of getTiedRegInfo().
+  /// Sets that only tie uses together, e.g. the sub-registers of one composite
+  /// register, are skipped unless \p IncludeUseOnly is set.
+  bool isInTiedRegSet(const MachineInstr &MI, unsigned OpIdx,
+                      bool IncludeUseOnly) const {
+    auto Contains = [OpIdx](ArrayRef<OperandSubRegMapping> Ops) {
+      return any_of(Ops, [OpIdx](const OperandSubRegMapping &Op) {
+        return Op.OpIdx == OpIdx;
+      });
+    };
+    return any_of(getTiedRegInfo(MI), [&](const TiedRegOperands &Set) {
+      return (IncludeUseOnly || !Set.DstOps.empty()) &&
+             (Contains(Set.DstOps) || Contains(Set.SrcOps));
+    });
+  }
+
   /// Information about tied operands which can be splitted.
   virtual TiedRegOperands getTiedRegInfoForSplitting(unsigned Opcode) const {
     return {};

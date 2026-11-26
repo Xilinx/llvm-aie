@@ -58,6 +58,13 @@ public:
   unsigned getSubRegIdx() const { return SubRegIdx; }
 };
 
+/// Compute the allocatable register class whose registers can replace
+/// \p BaseReg in all of \p Operands, each of which accesses \p BaseReg or its
+/// sub-register at the given index. Returns nullptr if there is none.
+const TargetRegisterClass *computeOperandsRegisterClass(
+    MCRegister BaseReg, ArrayRef<RegOperandInfo> Operands,
+    const AIEBaseInstrInfo *TII, const TargetRegisterInfo *TRI);
+
 /// Structure representing a live range for a register
 /// A live range can have multiple definitions (e.g., when different
 /// sub-registers are defined separately) and multiple uses
