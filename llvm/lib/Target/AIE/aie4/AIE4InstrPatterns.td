@@ -1274,8 +1274,8 @@ def : Pat<(int_aie4_sqrtf eR:$src), (SQRT_nlf_sqrt eR:$src)>;
 
 // Scalar fp32 comparisons. These instructions implicitly use crFPOrder, which
 // controls IEEE partial order (+0 == -0) vs total order (+0 > -0). G_FCMP
-// from LLVM IR always uses IEEE semantics, so crFPOrder = 0 is correct and
-// no explicit set/unset is needed.
+// from LLVM IR always uses IEEE semantics, i.e. crFPOrder = 0, its assumed
+// value: if the function writes crFPOrder, selection sets it to 0 around them.
 // OGT uses lt_f with swapped operands; OLE uses ge_f with swapped operands
 // (AIE4 has no dedicated gt.f / le.f instructions).
 def : Pat<(i32 (setoeq f32:$s0, f32:$s1)), (EQ_f eR:$s0, eR:$s1)>;

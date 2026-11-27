@@ -966,6 +966,7 @@ AIE4RegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
   case AIE4::packSign0:
   case AIE4::unpackSign0:
   case AIE4::vaddSign0:
+  case AIE4::crFPOrder:
     return 0;
   case AIE4::srsSign1:
   case AIE4::upsSign1:
