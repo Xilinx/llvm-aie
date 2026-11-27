@@ -147,6 +147,101 @@ define <16 x float> @float_min_order(<16 x float> %a, <16 x float> %b, ptr %cmp)
   ret <16 x float> %v
 }
 
+; A float compare from IR assumes crFPOrder (47) holds 0.
+define i32 @fcmp_order(float %a, float %b, ptr %out) {
+; CHECK-LABEL: fcmp_order:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopb ; ret lr; nopm
+; CHECK-NEXT:    movx crfporder, #1 // Delay Slot 5
+; CHECK-NEXT:    st r4, [p0, #0]; mov r4, crfporder // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    eq.f r0, r1, r2 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
+  %c = fcmp oeq float %a, %b
+  %m = call i32 @llvm.aie4.get.ctrl.reg(i32 47)
+  store i32 %m, ptr %out, align 4
+  %z = zext i1 %c to i32
+  ret i32 %z
+}
+
+; So does a float max from IR.
+define float @fmax_order(float %a, float %b) {
+; CHECK-LABEL: fmax_order:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    movx crfporder, #1 // Delay Slot 3
+; CHECK-NEXT:    max.f r0, r1, r2 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
+  %r = call float @llvm.maxnum.f32(float %a, float %b)
+  ret float %r
+}
+
+; A float max reduction of a select assumes crFPOrder (47) holds 0, which the
+; reduction alone does not read.
+define float @select_max_reduce_order(<32 x i32> %a, <32 x i32> %b, i32 %m, float %s) {
+; CHECK-LABEL: select_max_reduce_order:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopb ; movx crfporder, #1; mov r16, r1
+; CHECK-NEXT:    ret lr; vselmaxr.f y0, r0, y2, y3, r0, r16
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    mov r0, r2 // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
+  %v = call <32 x i32> @llvm.aie4.vadd32.mask.1024(<32 x i32> %a, <32 x i32> %b, i32 0, i32 2, i32 %m, i32 0)
+  %f = bitcast <32 x i32> %v to <32 x float>
+  %r = call float @llvm.aie4.max.reduce.FP1024.scl(<32 x float> %f, float %s)
+  ret float %r
+}
+
+; crFPOrder (47) must hold its value across calls again at the return.
+define void @fp_order_write_return() {
+; CHECK-LABEL: fp_order_write_return:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    movx crfporder, #1 // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
+  ret void
+}
+
+; crFPOrder (47) holds its value across calls at the call, and the program's 1
+; after it.
+define void @fp_order_write_call(ptr %out) {
+; CHECK-LABEL: fp_order_write_call:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    paddxm [sp], #128; jl #callee; nops
+; CHECK-NEXT:    st lr, [sp, #-128] // 4-byte Folded Spill Delay Slot 5
+; CHECK-NEXT:    st p6, [sp, #-124] // 4-byte Folded Spill Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    movs p6, p0; movx crfporder, #1 // Delay Slot 1
+; CHECK-NEXT:    lda lr, [sp, #-128] // 4-byte Folded Reload
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop ; lda p6, [sp, #-124]; nopb ; nops ; ret lr; nopm ; nopv ; nopv2 // 4-byte Folded Reload
+; CHECK-NEXT:    nopx // Delay Slot 5
+; CHECK-NEXT:    st r0, [p6, #0]; mov r0, crfporder // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+  call void @llvm.aie4.set.ctrl.reg(i32 47, i32 1)
+  call void @callee()
+  %m = call i32 @llvm.aie4.get.ctrl.reg(i32 47)
+  store i32 %m, ptr %out, align 4
+  ret void
+}
+
 ; srsSign0 (42) must hold its value across calls again at the return.
 define void @sign_write_return() {
 ; CHECK-LABEL: sign_write_return:
@@ -217,3 +312,6 @@ declare <16 x i32> @llvm.aie4.acc32.v16.I256.ups(<16 x i16>, i32, i32)
 declare <16 x i32> @llvm.aie4.v16float.to.v16int32(<16 x float>, i32, i32)
 declare void @llvm.aie4.mcd.write.vec(<16 x i32>, i32)
 declare { <16 x float>, i32 } @llvm.aie4.vaddfloat.512(<16 x float>, <16 x float>, i32, i32, i32)
+declare float @llvm.maxnum.f32(float, float)
+declare <32 x i32> @llvm.aie4.vadd32.mask.1024(<32 x i32>, <32 x i32>, i32, i32, i32, i32)
+declare float @llvm.aie4.max.reduce.FP1024.scl(<32 x float>, float)
