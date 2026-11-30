@@ -23,6 +23,7 @@
 #include "AIEBaseInstrInfo.h"
 #include "AIEBaseRegisterInfo.h"
 #include "Utils/AIEMachineInstrPrint.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineOperand.h"
@@ -803,13 +804,12 @@ void RegLiveRangeTracker::markScarceRanges() {
 // Analyze helper methods (decomposition of analyze())
 //===----------------------------------------------------------------------===//
 
-void RegLiveRangeTracker::buildInstructionOrderAndCollectOperands(
+void RegLiveRangeTracker::collectOperandsAndFirstDefs(
     ArrayRef<MachineInstr *> SemanticOrder, LivenessScanState &State) {
   State.FirstDefOrder.assign(TotalNumRegUnits, LivenessScanState::NotDefined);
-  unsigned InstrIdx = 0;
-  for (MachineInstr *MI : SemanticOrder) {
-    const unsigned Order = InstrIdx++;
-    InstrOrder[MI] = Order;
+  for (const auto &Entry : llvm::enumerate(SemanticOrder)) {
+    MachineInstr *MI = Entry.value();
+    const unsigned Order = Entry.index();
 
     for (MachineOperand &MO : MI->operands()) {
       if (!MO.isReg() || !MO.getReg().isPhysical()) {
@@ -853,8 +853,7 @@ bool RegLiveRangeTracker::isJoinableAccess(
   // safe when the still-live units have no producer above: otherwise both
   // reads share that producer.
   const PartSet &LiveUnits = State.LiveUnits[LRIdx];
-  return LiveUnits.covers(RegUnits) ||
-         areUnitsDefinedBefore(LiveUnits, *MO.getParent(), State);
+  return LiveUnits.covers(RegUnits) || areUnitsDefinedBefore(LiveUnits, State);
 }
 
 std::optional<unsigned> RegLiveRangeTracker::selectLiveRangeToJoin(
@@ -902,7 +901,7 @@ unsigned RegLiveRangeTracker::createLiveRange(MCRegister Reg,
                                               const MachineOperand &MO,
                                               LivenessScanState &State) {
   const unsigned NewLRIdx = LiveRanges.size();
-  LiveRanges.emplace_back(NextLiveRangeID++, Reg, /*IsReserved=*/false);
+  LiveRanges.emplace_back(NextLiveRangeID++, Reg);
   State.LiveUnits.emplace_back();
   LLVM_DEBUG(dbgs() << "LR#" << LiveRanges[NewLRIdx].getID()
                     << (MO.isDef() ? " Def " : " Use ") << TRI->getName(Reg)
@@ -932,11 +931,9 @@ unsigned RegLiveRangeTracker::getOrCreateLiveRangeForOperand(
 }
 
 bool RegLiveRangeTracker::areUnitsDefinedBefore(
-    const PartSet &Units, const MachineInstr &MI,
-    const LivenessScanState &State) const {
-  const unsigned Order = InstrOrder.lookup(&MI);
+    const PartSet &Units, const LivenessScanState &State) const {
   for (const RegUnit Unit : Units)
-    if (State.FirstDefOrder[Unit] < Order)
+    if (State.FirstDefOrder[Unit] < State.CurrentOrder)
       return true;
   return false;
 }
@@ -1044,7 +1041,9 @@ void RegLiveRangeTracker::mergeCompositeSubregLRs(MachineInstr &MI,
 void RegLiveRangeTracker::performLivenessScan(
     ArrayRef<MachineInstr *> SemanticOrder, LivenessScanState &State) {
   // Process instructions in reverse semantic order (backward pass).
-  for (MachineInstr *MI : llvm::reverse(SemanticOrder)) {
+  for (unsigned Order = SemanticOrder.size(); Order-- > 0;) {
+    MachineInstr *MI = SemanticOrder[Order];
+    State.CurrentOrder = Order;
     // In backward pass: process defs first (they kill liveness), then uses
     // (they start liveness). This order is critical for read-modify-write
     // instructions where the same register is both read and written.
@@ -1375,10 +1374,9 @@ void RegLiveRangeTracker::analyze(MachineBasicBlock &MBB,
 
   // Initialize state for liveness scan.
   LivenessScanState State;
-  State.SemanticOrder = SemanticOrder;
 
-  // Build instruction order map and collect operands.
-  buildInstructionOrderAndCollectOperands(SemanticOrder, State);
+  // Collect the operands and the first def of each register unit.
+  collectOperandsAndFirstDefs(SemanticOrder, State);
 
   // Initialize the out-live units from live-outs.
   initOutLive(MBB, State);
@@ -1523,7 +1521,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
       // constraint cannot be expressed through any valid register class, so
       // the live range cannot be safely virtualized.
       if (OpInfo.getSubRegIdx() != 0) {
-        const TargetRegisterClass *OrigOpRC = OpRC;
+        [[maybe_unused]] const TargetRegisterClass *OrigOpRC = OpRC;
         const TargetRegisterClass *BaseRC =
             CommonRC ? CommonRC : TRI->getMinimalPhysRegClass(LR.getBaseReg());
         OpRC =
@@ -1542,7 +1540,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
       }
 
       if (OpRC && !OpRC->isAllocatable()) {
-        const TargetRegisterClass *OrigOpRC = OpRC;
+        [[maybe_unused]] const TargetRegisterClass *OrigOpRC = OpRC;
         OpRC = getAllocatableContainingBase(OpRC);
         LLVM_DEBUG(dbgs() << "      Narrow non-allocatable "
                           << TRI->getRegClassName(OrigOpRC) << " -> "
@@ -1560,7 +1558,7 @@ void RegLiveRangeTracker::computeRegisterClass(RegLiveRange &LR) const {
         LLVM_DEBUG(dbgs() << "      Initial RC = "
                           << TRI->getRegClassName(CommonRC) << "\n");
       } else {
-        const TargetRegisterClass *PrevRC = CommonRC;
+        [[maybe_unused]] const TargetRegisterClass *PrevRC = CommonRC;
         CommonRC = TRI->getCommonSubClass(CommonRC, OpRC);
         LLVM_DEBUG({
           dbgs() << "      Intersect(" << TRI->getRegClassName(PrevRC) << ", "
@@ -1763,45 +1761,9 @@ void RegLiveRangeTracker::dump(const char *Header,
   dbgs() << "================================\n";
   dbgs() << "Total live ranges: " << LiveRanges.size() << "\n\n";
 
-  // Create a sorted index array to ensure deterministic output
-  SmallVector<size_t, 16> SortedIndices;
-  for (size_t LRIdx = 0; LRIdx < LiveRanges.size(); ++LRIdx) {
-    SortedIndices.push_back(LRIdx);
-  }
-
-  // Sort by base register ID first, then by first def instruction pointer
-  // This ensures a stable, deterministic order
-  llvm::sort(SortedIndices, [this](size_t A, size_t B) {
-    const RegLiveRange &LRA = LiveRanges[A];
-    const RegLiveRange &LRB = LiveRanges[B];
-
-    // First sort by base register ID
-    if (LRA.getBaseReg() != LRB.getBaseReg()) {
-      return LRA.getBaseReg() < LRB.getBaseReg();
-    }
-
-    // Then by first def instruction address (if any)
-    if (!LRA.defs().empty() && !LRB.defs().empty()) {
-      const MachineInstr *MIA = LRA.defs().begin()->getOperand()->getParent();
-      const MachineInstr *MIB = LRB.defs().begin()->getOperand()->getParent();
-      if (MIA != MIB) {
-        // Use instruction order if available
-        auto ItA = InstrOrder.find(MIA);
-        auto ItB = InstrOrder.find(MIB);
-        if (ItA != InstrOrder.end() && ItB != InstrOrder.end()) {
-          return ItA->second < ItB->second;
-        }
-      }
-    }
-
-    // Finally by original index for stability
-    return A < B;
-  });
-
-  for (size_t SortedIdx = 0; SortedIdx < SortedIndices.size(); ++SortedIdx) {
-    const size_t LRIdx = SortedIndices[SortedIdx];
-    const RegLiveRange &LR = LiveRanges[LRIdx];
-
+  // Live ranges are created in scan order and never reordered, so the vector
+  // order is deterministic.
+  for (const RegLiveRange &LR : LiveRanges) {
     // Skip invalid/cleared ranges.
     if (!LR.isValid())
       continue;
