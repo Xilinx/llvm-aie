@@ -146,6 +146,13 @@ bool AIE2RegisterInfo::isReservedStickyReg(MCRegister PhysReg) const {
   }
 }
 
+bool AIE2RegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
+                                          PhysRegProperty Prop) const {
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return AIE2::mCRmRegClass.contains(PhysReg);
+  return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
+}
+
 const uint32_t *AIE2RegisterInfo::getNoPreservedMask() const {
   return CSR_NoRegs_RegMask;
 }

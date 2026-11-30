@@ -8,7 +8,6 @@
 
 ; Callees read crSat (0) and crRnd (1), so a write that restores them
 ; before a call is live.
-; FIXME: MachineCSE removes the restores as duplicates of the first writes.
 
 define void @restore_before_call() {
   ; CHECK-LABEL: name: restore_before_call
@@ -16,16 +15,19 @@ define void @restore_before_call() {
   ; CHECK-NEXT:   $crsat = MOV_scalar_imm11_pseudo 1
   ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 11
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr, implicit $crrnd, implicit $crsat
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+  ; CHECK-NEXT:   $crsat = MOV_scalar_imm11_pseudo 1
   ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 12
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr, implicit $crrnd, implicit $crsat
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+  ; CHECK-NEXT:   $crsat = MOV_scalar_imm11_pseudo 1
+  ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 11
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @h, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @h, csr_aie2p, implicit-def $lr, implicit $crrnd, implicit $crsat
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crrnd, implicit $crsat
   call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1)
   call void @llvm.aie2p.set.ctrl.reg(i32 1, i32 11)
   call void @f()
@@ -52,21 +54,22 @@ define void @restore_before_call_in_loop(i32 %n) {
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[PHI:%[0-9]+]]:er = PHI %6, %bb.2, [[COPY]], %bb.1
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr, implicit $crrnd
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
   ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 12
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr, implicit $crrnd
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+  ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 11
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @h, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @h, csr_aie2p, implicit-def $lr, implicit $crrnd
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
   ; CHECK-NEXT:   [[ADD_add_r_ri:%[0-9]+]]:er = ADD_add_r_ri [[PHI]], -1, implicit-def dead $srcarry
   ; CHECK-NEXT:   PseudoJNZ [[ADD_add_r_ri]], %bb.2
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3.exit:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crrnd
 entry:
   call void @llvm.aie2p.set.ctrl.reg(i32 1, i32 11)
   br label %loop
@@ -93,9 +96,9 @@ define void @redundant_before_call() {
   ; CHECK: bb.1 (%ir-block.0):
   ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 11
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr, implicit $crrnd
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crrnd
   call void @llvm.aie2p.set.ctrl.reg(i32 1, i32 11)
   call void @llvm.aie2p.set.ctrl.reg(i32 1, i32 11)
   call void @f()
@@ -103,7 +106,6 @@ define void @redundant_before_call() {
 }
 
 ; SRS resets the sign register to its default, which callees rely on.
-; FIXME: MachineCSE removes the reset before @g.
 define void @sign_reset_before_call(<16 x i32> %acc, i32 %sign, ptr %p, ptr %q) {
   ; CHECK-LABEL: name: sign_reset_before_call
   ; CHECK: bb.1 (%ir-block.0):
@@ -121,17 +123,18 @@ define void @sign_reset_before_call(<16 x i32> %acc, i32 %sign, ptr %p, ptr %q) 
   ; CHECK-NEXT:   VST_SRS_2x_dmw_sts_srs_bm_idx_imm_srsSign0 [[COPY4]], [[COPY5]], [[COPY2]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s16>) into %ir.p)
   ; CHECK-NEXT:   $srssign0 = MOV_scalar_imm11_pseudo 0
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @f, csr_aie2p, implicit-def $lr, implicit $crsrsmode, implicit $srssign0
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:acc512 = COPY [[COPY]]
   ; CHECK-NEXT:   $crsrsmode = MOV_scalar_imm11_pseudo 0
   ; CHECK-NEXT:   $srssign0 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:es = COPY [[MOV_RLC_imm11_pseudo]]
   ; CHECK-NEXT:   VST_SRS_2x_dmw_sts_srs_bm_idx_imm_srsSign0 [[COPY6]], [[COPY7]], [[COPY3]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0 :: (store (<16 x s16>) into %ir.q)
+  ; CHECK-NEXT:   $srssign0 = MOV_scalar_imm11_pseudo 0
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr, implicit $crsrsmode, implicit $srssign0
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsrsmode, implicit $srssign0
   %a = call <16 x i16> @llvm.aie2p.I256.v16.acc32.srs(<16 x i32> %acc, i32 0, i32 %sign)
   store <16 x i16> %a, ptr %p
   call void @f()

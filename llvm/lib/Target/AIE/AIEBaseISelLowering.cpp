@@ -14,11 +14,13 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIEBaseISelLowering.h"
+#include "AIEBaseRegisterInfo.h"
 #include "AIEBaseSubtarget.h"
 #include "MCTargetDesc/AIE2MCTargetDesc.h"
 #include "MCTargetDesc/AIEMCTargetDesc.h"
 #include "MCTargetDesc/aie2p/AIE2PMCTargetDesc.h"
 #include "MCTargetDesc/aie2ps/AIE2PSMCTargetDesc.h"
+#include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/RuntimeLibcalls.h"
@@ -942,4 +944,30 @@ bool AIEBaseTargetLowering::mayBeEmittedAsTailCall(const CallInst *CI) const {
   if (CI->getIntrinsicID() != Intrinsic::not_intrinsic)
     return false;
   return CI->isTailCall();
+}
+
+void AIEBaseTargetLowering::finalizeLowering(MachineFunction &MF) const {
+  TargetLowering::finalizeLowering(MF);
+
+  const auto &TRI = *static_cast<const AIEBaseRegisterInfo *>(
+      MF.getSubtarget().getRegisterInfo());
+  BitVector WrittenCtrlRegs(TRI.getNumRegs());
+  for (const MachineBasicBlock &MBB : MF)
+    for (const MachineInstr &MI : MBB)
+      for (const MachineOperand &MO : MI.all_defs())
+        if (MO.getReg().isPhysical() &&
+            TRI.hasPhysRegProperty(
+                MO.getReg().asMCReg(),
+                AIEBaseRegisterInfo::PhysRegProperty::ReadByCallee))
+          WrittenCtrlRegs.set(MO.getReg().id());
+
+  if (WrittenCtrlRegs.none())
+    return;
+
+  for (MachineBasicBlock &MBB : MF)
+    for (MachineInstr &MI : MBB)
+      if (MI.isCall() || MI.isReturn())
+        for (MCPhysReg Reg : WrittenCtrlRegs.set_bits())
+          if (!MI.readsRegister(Reg, &TRI))
+            MachineInstrBuilder(MF, &MI).addUse(Reg, RegState::Implicit);
 }

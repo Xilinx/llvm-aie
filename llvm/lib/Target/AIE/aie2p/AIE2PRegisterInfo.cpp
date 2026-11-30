@@ -115,6 +115,14 @@ bool AIE2PRegisterInfo::isSimplifiableReservedReg(MCRegister PhysReg) const {
           AIE2P::mCRFPRegClass.contains(PhysReg));
 }
 
+bool AIE2PRegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
+                                           PhysRegProperty Prop) const {
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return AIE2P::mCRmRegClass.contains(PhysReg) ||
+           AIE2P::mCRFPRegClass.contains(PhysReg);
+  return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
+}
+
 const uint32_t *AIE2PRegisterInfo::getNoPreservedMask() const {
   return CSR_NoRegs_RegMask;
 }
