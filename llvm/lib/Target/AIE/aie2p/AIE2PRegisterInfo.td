@@ -678,16 +678,19 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def mYb : AIE2PVector1024RegisterClass<(add eY)>;
 
   // mask registers
-  foreach i = 0 - 3 in {
+  foreach i = 0 - 1 in {
     // Synthetic 64-bit mask registers
     // Mask registers are actually 128-bit wide, but the 64-bit sub-registers can
     // be grouped together with 256-bit vector registers to form 320-bit
     // vector-mask registers
-    def ql #i : AIE2P3BitReg<i, "ql" #i>;
-    def qh #i : AIE2P3BitReg<i, "qh" #i>;
+    def ql #!mul(i,2) : AIE2P1BitReg<i, "ql" #!mul(i,2)>;
+    def ql #!add(!mul(i,2), 1) : AIE2P1BitReg<i, "ql" #!add(!mul(i,2), 1)>;
+    def qh #!mul(i,2) : AIE2P1BitReg<i, "qh" #!mul(i,2)>;
+    def qh #!add(!mul(i,2), 1) : AIE2P1BitReg<i, "qh" #!add(!mul(i,2), 1)>;
     // 128-bit mask registers
     let SubRegIndices = [sub_lo_mask, sub_hi_mask], CoveredBySubRegs = 1 in {
-      def q #i : AIE2P3BitReg<i, "q" #i, [!cast<Register>("ql" #i), !cast<Register>("qh" #i)]>;
+      def q #!mul(i,2) : AIE2P1BitReg<i, "q" #!mul(i,2), [!cast<Register>("ql" #!mul(i,2)), !cast<Register>("qh" #!mul(i,2))]>;
+      def q #!add(!mul(i,2), 1) : AIE2P1BitReg<i, "q" #!add(!mul(i,2), 1), [!cast<Register>("ql" #!add(!mul(i,2), 1)), !cast<Register>("qh" #!add(!mul(i,2), 1))]>;
     }
   }
 
@@ -699,10 +702,12 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
 
   // 320-bit vector-mask registers
   // These consist of 64-bit mask + 256-bit vector registers
-  foreach i = 0 - 3 in {
+  foreach i = 0 - 1 in {
     let SubRegIndices = [sub_q, sub_w], CoveredBySubRegs = 1 in {
-      def qwl #i : AIE2P3BitReg<i, "qwl" #i, [!cast<Register>("ql" #i), !cast<Register>("wl" #i)]>;
-      def qwh #i : AIE2P3BitReg<i, "qwh" #i, [!cast<Register>("qh" #i), !cast<Register>("wh" #i)]>;
+      def qwl #!mul(i,2) : AIE2P1BitReg<i, "qwl" #!mul(i,2), [!cast<Register>("ql" #!mul(i,2)), !cast<Register>("wl" #!mul(i,2))]>;
+      def qwh #!mul(i,2) : AIE2P1BitReg<i, "qwh" #!mul(i,2), [!cast<Register>("qh" #!mul(i,2)), !cast<Register>("wh" #!mul(i,2))]>;
+      def qwl #!add(!mul(i,2), 1) : AIE2P1BitReg<i, "qwl" #!add(!mul(i,2), 1), [!cast<Register>("ql" #!add(!mul(i,2), 1)), !cast<Register>("wl" #!add(!mul(i,2), 1))]>;
+      def qwh #!add(!mul(i,2), 1) : AIE2P1BitReg<i, "qwh" #!add(!mul(i,2), 1), [!cast<Register>("qh" #!add(!mul(i,2), 1)), !cast<Register>("wh" #!add(!mul(i,2), 1))]>;
     }
   }
 
@@ -856,10 +861,12 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     let HWEncoding{1 - 0} = Enc;
     let SubRegs = subregs;
   }
-  foreach i = 0 - 3 in {
+  foreach i = 0 - 1 in {
     let SubRegIndices = [sub_q_vecmaskexp_352, sub_e_vecmaskexp_352, sub_w_vecmaskexp_352], CoveredBySubRegs = 1 in {
-      def qewl #i : AIE2PVExpMaskReg<i, "qewl" #i, [!cast<Register>("ql" #i), !cast<Register>("el" #i), !cast<Register>("wl" #i)]>;
-      def qewh #i : AIE2PVExpMaskReg<i, "qewh" #i, [!cast<Register>("qh" #i), !cast<Register>("eh" #i), !cast<Register>("wh" #i)]>;  
+      def qewl #!mul(i,2) : AIE2PVExpMaskReg<i, "qewl" #!mul(i,2), [!cast<Register>("ql" #!mul(i,2)), !cast<Register>("el" #!mul(i,2)), !cast<Register>("wl" #!mul(i,2))]>;
+      def qewh #!mul(i,2) : AIE2PVExpMaskReg<i, "qewh" #!mul(i,2), [!cast<Register>("qh" #!mul(i,2)), !cast<Register>("eh" #!mul(i,2)), !cast<Register>("wh" #!mul(i,2))]>;
+      def qewl #!add(!mul(i,2), 1) : AIE2PVExpMaskReg<i, "qewl" #!add(!mul(i,2), 1), [!cast<Register>("ql" #!add(!mul(i,2), 1)), !cast<Register>("el" #!add(!mul(i,2), 1)), !cast<Register>("wl" #!add(!mul(i,2), 1))]>;
+      def qewh #!add(!mul(i,2), 1) : AIE2PVExpMaskReg<i, "qewh" #!add(!mul(i,2), 1), [!cast<Register>("qh" #!add(!mul(i,2), 1)), !cast<Register>("eh" #!add(!mul(i,2), 1)), !cast<Register>("wh" #!add(!mul(i,2), 1))]>;
     }
   }
 
