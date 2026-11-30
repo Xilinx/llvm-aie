@@ -37,6 +37,7 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     // confined within a single loop iteration and does not carry a value
     // across the loop back-edge.
     LocalScope,
+    ReadByCallee,
   };
 
   // Query a boolean property of a physical register.
@@ -54,6 +55,7 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     case PhysRegProperty::Sticky:
       return isReservedStickyReg(PhysReg);
     case PhysRegProperty::LocalScope:
+    case PhysRegProperty::ReadByCallee:
       return false;
     }
     llvm_unreachable("Unknown PhysRegProperty");

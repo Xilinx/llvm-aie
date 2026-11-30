@@ -107,6 +107,9 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
 
   bool isSimplifiableReservedReg(MCRegister PhysReg) const override;
 
+  bool hasPhysRegProperty(MCRegister PhysReg,
+                          PhysRegProperty Prop) const override;
+
   bool shouldCoalesce(MachineInstr *MI, const TargetRegisterClass *SrcRC,
                       unsigned SubReg, const TargetRegisterClass *DstRC,
                       unsigned DstSubReg, const TargetRegisterClass *NewRC,

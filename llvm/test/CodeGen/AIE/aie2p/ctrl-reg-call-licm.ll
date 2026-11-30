@@ -7,7 +7,6 @@
 ; RUN: llc -O2 -mtriple=aie2p -stop-after=reserved-reg-licm %s -o - | FileCheck %s
 
 ; @g reads the crRnd (1) written at the end of the previous iteration.
-; FIXME: ReservedRegsLICM sinks that write to the exit block.
 
 define void @write_after_call_in_loop(i32 %n) {
   ; CHECK-LABEL: name: write_after_call_in_loop
@@ -23,15 +22,15 @@ define void @write_after_call_in_loop(i32 %n) {
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[PHI:%[0-9]+]]:er = PHI %6, %bb.2, [[COPY]], %bb.1
   ; CHECK-NEXT:   ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr
+  ; CHECK-NEXT:   PseudoJL @g, csr_aie2p, implicit-def $lr, implicit $crrnd
   ; CHECK-NEXT:   ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+  ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 12
   ; CHECK-NEXT:   [[ADD_add_r_ri:%[0-9]+]]:er = ADD_add_r_ri [[PHI]], -1, implicit-def dead $srcarry
   ; CHECK-NEXT:   PseudoJNZ [[ADD_add_r_ri]], %bb.2
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3.exit:
-  ; CHECK-NEXT:   $crrnd = MOV_scalar_imm11_pseudo 12
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crrnd
 entry:
   call void @llvm.aie2p.set.ctrl.reg(i32 1, i32 11)
   br label %loop

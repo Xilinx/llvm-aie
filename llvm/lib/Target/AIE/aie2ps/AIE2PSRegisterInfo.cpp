@@ -805,6 +805,10 @@ bool AIE2PSRegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
                                             PhysRegProperty Prop) const {
   if (Prop == PhysRegProperty::LocalScope && PhysReg == AIE2PS::crSRSMode)
     return true;
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return (AIE2PS::mSCmRegClass.contains(PhysReg) &&
+            !AIE2PS::mSRmRegClass.contains(PhysReg)) ||
+           AIE2PS::mCRm_fileRegClass.contains(PhysReg);
   return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
 }
 

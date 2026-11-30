@@ -97,6 +97,8 @@ public:
 
   bool mayBeEmittedAsTailCall(const CallInst *CI) const override;
 
+  void finalizeLowering(MachineFunction &MF) const override;
+
 protected:
   bool isEligibleForTailCallOptimization(
       CCState &CCInfo, CallLoweringInfo &CLI, MachineFunction &MF,
