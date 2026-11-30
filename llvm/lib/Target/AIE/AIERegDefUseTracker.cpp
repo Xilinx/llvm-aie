@@ -24,6 +24,7 @@
 #include "AIEBaseRegisterInfo.h"
 #include "Utils/AIEMachineInstrPrint.h"
 #include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/ADT/SmallSet.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineOperand.h"
@@ -966,8 +967,11 @@ void RegLiveRangeTracker::mergeCompositeSubregLRs(MachineInstr &MI,
     if (TiedSet.SrcOps.size() < 2)
       continue;
 
-    // Collect (LRIndex, PhysReg) for each operand in the tied group.
-    SmallVector<std::pair<unsigned, MCRegister>, 4> SubRegLRs;
+    // Collect the distinct live range indices of the operands in the tied
+    // group, in operand order. Operands may share a live range, and a range
+    // that was absorbed is cleared, so each index must be visited only once.
+    SmallVector<unsigned, 4> GroupLRs;
+    SmallSet<unsigned, 4> SeenLRs;
     for (const OperandSubRegMapping &SrcOp : TiedSet.SrcOps) {
       if (SrcOp.OpIdx >= MI.getNumOperands())
         continue;
@@ -977,23 +981,16 @@ void RegLiveRangeTracker::mergeCompositeSubregLRs(MachineInstr &MI,
       const std::optional<unsigned> LRIdx = findLiveRangeOfOperand(&SubMO);
       if (!LRIdx)
         continue;
-      SubRegLRs.push_back({*LRIdx, SubMO.getReg().asMCReg()});
+      if (SeenLRs.insert(*LRIdx).second)
+        GroupLRs.push_back(*LRIdx);
     }
 
-    if (SubRegLRs.size() < 2)
+    if (GroupLRs.size() < 2)
       continue;
 
-    const unsigned TargetIdx = SubRegLRs.front().first;
-    if (llvm::all_of(SubRegLRs, [TargetIdx](const auto &P) {
-          return P.first == TargetIdx;
-        }))
-      continue;
-
+    const unsigned TargetIdx = GroupLRs.front();
     bool MergeFailed = false;
-    for (size_t I = 1; I < SubRegLRs.size(); ++I) {
-      const unsigned SrcIdx = SubRegLRs[I].first;
-      if (SrcIdx == TargetIdx)
-        continue;
+    for (const unsigned SrcIdx : ArrayRef(GroupLRs).drop_front()) {
       if (!absorbLiveRange(TargetIdx, SrcIdx, State)) {
         MergeFailed = true;
         break;
@@ -1001,7 +998,12 @@ void RegLiveRangeTracker::mergeCompositeSubregLRs(MachineInstr &MI,
     }
 
     if (MergeFailed) {
-      discardLiveRange(TargetIdx, State);
+      // Sources that were already absorbed are cleared. Every other range of
+      // the group, including the sources not reached yet, must be discarded so
+      // that no half of the composite register is virtualized on its own.
+      for (const unsigned Idx : GroupLRs)
+        if (LiveRanges[Idx].isValid())
+          discardLiveRange(Idx, State);
       continue;
     }
 
