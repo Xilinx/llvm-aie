@@ -15,10 +15,13 @@
 #ifndef LLVM_LIB_TARGET_AIE_AIEBASEREGISTERINFO_H
 #define LLVM_LIB_TARGET_AIE_AIEBASEREGISTERINFO_H
 
+#include "AIEMaxNumRegUnits.h"
 #include "llvm/ADT/SmallSet.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include <mutex>
 #include <optional>
 #include <set>
+#include <vector>
 
 namespace llvm {
 
@@ -195,6 +198,16 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
                                                unsigned SrcConstVal) const {
     llvm_unreachable("Target didn't implement matchStatusRegisterBitwidth!");
   }
+
+  /// Return the set of register units of \p Reg. The table is specific to this
+  /// target's register info. It is built on first use and persists for the
+  /// lifetime of this object, so it is shared by all functions compiled with
+  /// it.
+  const PartSet &getRegUnitSet(MCRegister Reg) const;
+
+private:
+  mutable std::once_flag RegUnitSetsBuilt;
+  mutable std::vector<PartSet> RegUnitSets;
 };
 
 template <int N, unsigned step> bool isEncodableAsNegativeInt(int Value) {

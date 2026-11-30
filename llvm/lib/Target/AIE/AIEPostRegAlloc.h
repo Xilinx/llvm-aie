@@ -33,6 +33,7 @@
 
 namespace llvm {
 
+struct AIEBaseRegisterInfo;
 class TargetRegisterInfo;
 class TargetRegisterClass;
 class RegLiveRangeTracker;
@@ -183,8 +184,8 @@ private:
     // set for each RegUnit that is occupied at modulo cycle c.
     std::vector<PartSet> CycleOccupancy;
 
-    // Cached RegUnit set per physical register.
-    const DenseMap<MCRegister, PartSet> *PhysRegUnitSets = nullptr;
+    // Target register info, providing the RegUnit set per physical register.
+    const AIEBaseRegisterInfo *AIETRI = nullptr;
 
     /// Pre-computed interference graphs (reused across scoring attempts).
     WeightedAsymmetricGraph RCInterferenceGraph;
