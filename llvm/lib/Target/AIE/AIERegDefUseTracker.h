@@ -158,11 +158,8 @@ public:
   const PartSet &getAdmissibleRegUnits() const { return AdmissibleRegUnits; }
 
   /// Fill AdmissibleRegUnits with the union of register units of
-  /// AdmissibleRegs. \p PhysRegUnits caches each physical register's unit set
-  /// across live ranges so the same register is not expanded twice. Called
-  /// once at the end of analyze().
-  void fillAdmissibleRegUnits(const TargetRegisterInfo *TRI,
-                              DenseMap<MCRegister, PartSet> &PhysRegUnits);
+  /// AdmissibleRegs. Called once at the end of analyze().
+  void fillAdmissibleRegUnits(const AIEBaseRegisterInfo *TRI);
 
   /// Get the virtual register assigned to this live range
   Register getVReg() const { return VReg; }
@@ -266,10 +263,6 @@ class RegLiveRangeTracker {
   // register is available if all its units are in this set.
   PartSet AvailableUnits;
 
-  // Cached RegUnit set per admissible physical register (computed during
-  // analyze). Built while filling each live range's AdmissibleRegUnits.
-  DenseMap<MCRegister, PartSet> PhysRegUnitSets;
-
   // Cached most promising scarce range set (computed during analyze)
   std::vector<const RegLiveRange *> MostPromisingScarceRanges;
 
@@ -291,7 +284,7 @@ class RegLiveRangeTracker {
   unsigned getSubRegIndex(MCRegister AccessReg, MCRegister BaseReg) const;
 
   /// Return the set of register units of \p Reg.
-  PartSet getRegUnits(MCRegister Reg) const;
+  const PartSet &getRegUnits(MCRegister Reg) const;
 
   /// Return the union of the register units of all registers in \p Regs.
   PartSet getRegUnits(const DenseSet<MCRegister> &Regs) const;
@@ -606,12 +599,6 @@ public:
   /// Get the register units available for reallocation.
   /// Valid after analyze().
   const PartSet &getAvailableUnits() const { return AvailableUnits; }
-
-  /// Get the cached RegUnit set per admissible physical register.
-  /// Valid after analyze().
-  const DenseMap<MCRegister, PartSet> &getPhysRegUnitSets() const {
-    return PhysRegUnitSets;
-  }
 
   /// Rewrite virtual registers to physical registers using the provided
   /// mapping.

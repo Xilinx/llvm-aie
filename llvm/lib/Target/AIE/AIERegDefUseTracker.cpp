@@ -299,11 +299,8 @@ unsigned RegLiveRangeTracker::getSubRegIndex(MCRegister AccessReg,
   return ::getSubRegIdx(AccessReg, BaseReg, TRI);
 }
 
-PartSet RegLiveRangeTracker::getRegUnits(MCRegister Reg) const {
-  PartSet Units;
-  for (MCRegUnitIterator UI(Reg, TRI); UI.isValid(); ++UI)
-    Units.set(RegUnit(*UI));
-  return Units;
+const PartSet &RegLiveRangeTracker::getRegUnits(MCRegister Reg) const {
+  return TRI->getRegUnitSet(Reg);
 }
 
 PartSet
@@ -1322,11 +1319,10 @@ void RegLiveRangeTracker::finalizeAvailabilityAndScarcity(
 
   // Assign compact indices now that all filtering is finalized, and
   // precompute the admissible RegUnit PartSet for each live range.
-  PhysRegUnitSets.clear();
   for (unsigned I = 0; I < LiveRanges.size(); ++I) {
     RegLiveRange &LR = LiveRanges[I];
     LR.setIndex(I);
-    LR.fillAdmissibleRegUnits(TRI, PhysRegUnitSets);
+    LR.fillAdmissibleRegUnits(TRI);
   }
 
   // Compute the register units available for reallocation.
@@ -1400,15 +1396,10 @@ void RegLiveRangeTracker::analyze(MachineBasicBlock &MBB,
   finalizeAvailabilityAndScarcity(MBB, State);
 }
 
-void RegLiveRange::fillAdmissibleRegUnits(
-    const TargetRegisterInfo *TRI,
-    DenseMap<MCRegister, PartSet> &PhysRegUnits) {
+void RegLiveRange::fillAdmissibleRegUnits(const AIEBaseRegisterInfo *TRI) {
   AdmissibleRegUnits.clear();
   for (MCRegister Reg : AdmissibleRegs) {
-    PartSet &RegUnits = PhysRegUnits[Reg];
-    if (RegUnits.empty())
-      for (MCRegUnitIterator UI(Reg, TRI); UI.isValid(); ++UI)
-        RegUnits.set(RegUnit(*UI));
+    const PartSet &RegUnits = TRI->getRegUnitSet(Reg);
 
     // Admissible registers must not share register units. Lane-derived units
     // of a live range are only equivalent to the per-register lane-derived

@@ -44,8 +44,8 @@ void AIEPostRegAlloc::AllocState::init(
   const unsigned II = LivenessByLRIndex.begin()->second.size();
   this->CycleOccupancy.assign(II, PartSet());
 
-  // Point at the tracker's per-physreg PartSet cache.
-  this->PhysRegUnitSets = &RegTracker->getPhysRegUnitSets();
+  // The register info provides the persistent per-physreg PartSet table.
+  this->AIETRI = static_cast<const AIEBaseRegisterInfo *>(InTRI);
 
   // Build register class interference graph once.
   DenseSet<unsigned> UsedRCIds;
@@ -87,10 +87,10 @@ void AIEPostRegAlloc::AllocState::init(
 // registers of the live range, which are pairwise unit-disjoint, so the
 // restriction to PhysReg is exact.
 template <typename FnT>
-static bool
-forEachLiveCycle(Register PhysReg, const AIE::LivenessVector &VRegLiveness,
-                 const DenseMap<MCRegister, PartSet> &UnitSets, FnT Fn) {
-  const PartSet &RegUnits = UnitSets.find(PhysReg.asMCReg())->second;
+static bool forEachLiveCycle(Register PhysReg,
+                             const AIE::LivenessVector &VRegLiveness,
+                             const AIEBaseRegisterInfo &TRI, FnT Fn) {
+  const PartSet &RegUnits = TRI.getRegUnitSet(PhysReg.asMCReg());
   const auto &Elements = VRegLiveness.getElements();
   for (size_t C = 0, E = Elements.size(); C != E; ++C) {
     if (Elements[C].getUnits().empty())
@@ -104,7 +104,7 @@ forEachLiveCycle(Register PhysReg, const AIE::LivenessVector &VRegLiveness,
 // Check if PhysReg can accommodate VRegLiveness without conflicts.
 bool AIEPostRegAlloc::AllocState::canPlace(
     Register PhysReg, const AIE::LivenessVector &VRegLiveness) const {
-  return forEachLiveCycle(PhysReg, VRegLiveness, *PhysRegUnitSets,
+  return forEachLiveCycle(PhysReg, VRegLiveness, *AIETRI,
                           [&](size_t C, const PartSet &Active) {
                             return !Active.overlap(CycleOccupancy[C]);
                           });
@@ -113,7 +113,7 @@ bool AIEPostRegAlloc::AllocState::canPlace(
 // Mark the RegUnits of PhysReg occupied per cycle.
 void AIEPostRegAlloc::AllocState::place(
     Register PhysReg, const AIE::LivenessVector &VRegLiveness) {
-  forEachLiveCycle(PhysReg, VRegLiveness, *PhysRegUnitSets,
+  forEachLiveCycle(PhysReg, VRegLiveness, *AIETRI,
                    [&](size_t C, const PartSet &Active) {
                      CycleOccupancy[C] |= Active;
                      return true;
@@ -125,7 +125,7 @@ void AIEPostRegAlloc::AllocState::place(
 // Clear the RegUnits place() occupied for VRegLiveness.
 void AIEPostRegAlloc::AllocState::unplace(
     Register PhysReg, const AIE::LivenessVector &VRegLiveness) {
-  forEachLiveCycle(PhysReg, VRegLiveness, *PhysRegUnitSets,
+  forEachLiveCycle(PhysReg, VRegLiveness, *AIETRI,
                    [&](size_t C, const PartSet &Active) {
                      CycleOccupancy[C] &= ~Active;
                      return true;
@@ -257,12 +257,12 @@ namespace {
 
 // The admissible registers of a live range whose units are all available.
 std::vector<Register> getCandidatePhysRegs(const RegLiveRange &LR,
-                                           const RegLiveRangeTracker &Tracker) {
+                                           const RegLiveRangeTracker &Tracker,
+                                           const AIEBaseRegisterInfo &TRI) {
   const PartSet &AvailableUnits = Tracker.getAvailableUnits();
-  const auto &UnitSets = Tracker.getPhysRegUnitSets();
   std::vector<Register> Candidates;
   for (MCRegister PhysReg : LR.getAdmissibleRegs())
-    if (AvailableUnits.covers(UnitSets.find(PhysReg)->second))
+    if (AvailableUnits.covers(TRI.getRegUnitSet(PhysReg)))
       Candidates.push_back(PhysReg);
   return Candidates;
 }
@@ -286,7 +286,7 @@ AIEPostRegAlloc::Placement::Placement(
       continue;
     Ranges.push_back(&LR);
     const unsigned Index = LR.getIndex();
-    AllCands[Index] = getCandidatePhysRegs(LR, Tracker);
+    AllCands[Index] = getCandidatePhysRegs(LR, Tracker, *State.AIETRI);
     Cands[Index].resize(AllCands[Index].size());
     const auto &Elements = livenessOf(LR).getElements();
     LiveCycles[Index].resize(Elements.size());
@@ -319,7 +319,7 @@ bool AIEPostRegAlloc::Placement::mayBlock(const RegLiveRange &LR,
                                           MCRegister PhysReg,
                                           const RegLiveRange &Other) const {
   return LiveCycles[LR.getIndex()].anyCommon(LiveCycles[Other.getIndex()]) &&
-         State.PhysRegUnitSets->find(PhysReg)->second.overlap(
+         State.AIETRI->getRegUnitSet(PhysReg).overlap(
              Other.getAdmissibleRegUnits());
 }
 
@@ -346,7 +346,7 @@ void AIEPostRegAlloc::Placement::place(const RegLiveRange &LR,
   // The occupancy only grew, by units of PhysReg: drop the candidates of the
   // unplaced ranges that now conflict. Candidates of a placed range are
   // recomputed when it is unplaced.
-  const PartSet &Units = State.PhysRegUnitSets->find(PhysReg)->second;
+  const PartSet &Units = State.AIETRI->getRegUnitSet(PhysReg.asMCReg());
   for (const RegLiveRange *Other : Ranges) {
     if (Placed.test(Other->getIndex()) ||
         !mayBlock(LR, PhysReg.asMCReg(), *Other))
@@ -355,7 +355,7 @@ void AIEPostRegAlloc::Placement::place(const RegLiveRange &LR,
     BitVector &Admitted = Cands[Other->getIndex()];
     unsigned &Count = NumCands[Other->getIndex()];
     for (int I = Admitted.find_first(); I >= 0; I = Admitted.find_next(I))
-      if (State.PhysRegUnitSets->find(Regs[I])->second.overlap(Units) &&
+      if (State.AIETRI->getRegUnitSet(Regs[I].asMCReg()).overlap(Units) &&
           !State.canPlace(Regs[I], livenessOf(*Other))) {
         Admitted.reset(I);
         --Count;
@@ -435,7 +435,8 @@ AIEPostRegAlloc::VRegMetrics AIEPostRegAlloc::computeMetrics(
   }
 
   // Count available registers using per-LR AdmissibleRegs.
-  const std::vector<Register> Candidates = getCandidatePhysRegs(LR, RegTracker);
+  const std::vector<Register> Candidates = getCandidatePhysRegs(
+      LR, RegTracker, static_cast<const AIEBaseRegisterInfo &>(TRI));
   Metrics.NumAvailableRegs = Candidates.size();
 
   return Metrics;
