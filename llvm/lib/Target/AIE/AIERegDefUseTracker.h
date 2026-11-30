@@ -27,7 +27,6 @@
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
-#include "llvm/ADT/SmallSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/CodeGen/Register.h"
@@ -36,13 +35,11 @@
 
 namespace llvm {
 
-struct AIEBaseInstrInfo;
 struct LaneBitmask;
 class MachineBasicBlock;
 class MachineFunction;
 class MachineInstr;
 class MachineOperand;
-class MachineRegisterInfo;
 class TargetRegisterInfo;
 class TargetRegisterClass;
 
@@ -123,12 +120,8 @@ class RegLiveRange {
   unsigned Index = 0;
 
 public:
-  RegLiveRange() = default;
-
-  /// Construct a live range with the given ID, base register, and reserved
-  /// status. This is the primary constructor used when creating new ranges.
-  RegLiveRange(int ID, MCRegister BaseReg, bool IsReserved = false)
-      : BaseReg(BaseReg), IsReserved(IsReserved), ID(ID) {}
+  /// Construct a live range with the given ID and base register.
+  RegLiveRange(int ID, MCRegister BaseReg) : BaseReg(BaseReg), ID(ID) {}
 
   void addDef(MachineOperand *DefOp, unsigned SubRegIdx);
   void addUse(MachineOperand *UseOp, unsigned SubRegIdx);
@@ -170,14 +163,6 @@ public:
   /// once at the end of analyze().
   void fillAdmissibleRegUnits(const TargetRegisterInfo *TRI,
                               DenseMap<MCRegister, PartSet> &PhysRegUnits);
-
-  /// Check if a register is admissible for this live range.
-  bool isAdmissible(MCRegister Reg) const {
-    return AdmissibleRegs.contains(Reg);
-  }
-
-  /// Get the number of admissible registers.
-  size_t getNumAdmissibleRegs() const { return AdmissibleRegs.size(); }
 
   /// Get the virtual register assigned to this live range
   Register getVReg() const { return VReg; }
@@ -273,9 +258,6 @@ class RegLiveRangeTracker {
 
   // All physical register operands in the block
   SmallVector<MachineOperand *, 32> AllPhysRegOperands;
-
-  // Instruction order mapping for determining earliest operand
-  DenseMap<const MachineInstr *, unsigned> InstrOrder;
 
   // Track whether registers have been virtualized
   bool RegistersVirtualized = false;
@@ -379,8 +361,8 @@ class RegLiveRangeTracker {
     /// Register units of the registers used implicitly.
     PartSet ImplicitUnits;
 
-    /// Instructions in semantic order, indexed by InstrOrder.
-    ArrayRef<MachineInstr *> SemanticOrder;
+    /// Semantic order of the instruction the scan is currently processing.
+    unsigned CurrentOrder = 0;
 
     /// Value of FirstDefOrder for a register unit that is not defined in the
     /// block. It compares greater than any semantic order.
@@ -388,7 +370,7 @@ class RegLiveRangeTracker {
 
     /// For each register unit, indexed by RegUnit, the semantic order of the
     /// first instruction that defines it, or NotDefined. Sized and filled by
-    /// buildInstructionOrderAndCollectOperands.
+    /// collectOperandsAndFirstDefs.
     SmallVector<unsigned, TotalNumRegUnits> FirstDefOrder;
   };
 
@@ -425,16 +407,17 @@ class RegLiveRangeTracker {
   /// Mark live ranges as scarce if they have exactly 1 available register.
   void markScarceRanges();
 
-  /// Return true if an instruction before \p MI in semantic order defines any
-  /// of the register units in \p Units. Answered from FirstDefOrder, so the
-  /// cost is linear in the number of units, not in the number of instructions.
-  bool areUnitsDefinedBefore(const PartSet &Units, const MachineInstr &MI,
+  /// Return true if an instruction before the one being scanned, in semantic
+  /// order, defines any of the register units in \p Units. Answered from
+  /// FirstDefOrder, so the cost is linear in the number of units, not in the
+  /// number of instructions.
+  bool areUnitsDefinedBefore(const PartSet &Units,
                              const LivenessScanState &State) const;
 
-  /// Build instruction order map and collect physical register operands.
+  /// Collect the physical register operands and compute FirstDefOrder.
   /// Also populates ImplicitUnits.
-  void buildInstructionOrderAndCollectOperands(
-      ArrayRef<MachineInstr *> SemanticOrder, LivenessScanState &State);
+  void collectOperandsAndFirstDefs(ArrayRef<MachineInstr *> SemanticOrder,
+                                   LivenessScanState &State);
 
   /// Initialize the out-live units from the live-out registers.
   void initOutLive(const MachineBasicBlock &MBB, LivenessScanState &State);

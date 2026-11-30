@@ -27,11 +27,17 @@
 # CHECK-NEXT:  ================================
 # CHECK-NEXT:  Total live ranges: 6
 # CHECK-EMPTY:
-# CHECK-NEXT:  Live Range #{{[0-9]+}} for crSRSMode:
-# CHECK-NEXT:    Definitions (0):
-# CHECK-NEXT:    Uses (2):
-# CHECK-NEXT:      [0] Register: crSRSMode $x3 = VSRS_2x_mv_x_srs_cm_srsSign1 $cmh1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
-# CHECK-NEXT:      [1] Register: crSRSMode $x2 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# (B) is not merged into (A) because it kills every lane. It has no uses
+# because nothing uses it afterwards.
+# CHECK-NEXT:  Live Range #{{[0-9]+}} for dm1:
+# CHECK-NEXT:    Definitions (1):
+# CHECK-NEXT:      [0] Register: dm1 renamable $dm1 = VADD_f_vacc_fp renamable $dm3, renamable $dm4, renamable $r8, implicit-def dead $srfpflags, implicit $crfpmask
+# CHECK-NEXT:    Uses (0):
+# CHECK-EMPTY:
+# CHECK-NEXT:  Live Range #{{[0-9]+}} for x3:
+# CHECK-NEXT:    Definitions (1):
+# CHECK-NEXT:      [0] Register: x3 $x3 = VSRS_2x_mv_x_srs_cm_srsSign1 $cmh1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# CHECK-NEXT:    Uses (0):
 # CHECK-EMPTY:
 # (A) full def of dm1, read as cmh1, cml1, and dm1.
 # CHECK-NEXT:  Live Range #{{[0-9]+}} for dm1:
@@ -42,26 +48,20 @@
 # CHECK-NEXT:      [1] Register: dm1 renamable $dm5 = VADD_f_vacc_fp renamable $dm1, renamable $dm4, renamable $r8, implicit-def dead $srfpflags, implicit $crfpmask
 # CHECK-NEXT:      [2] Register: cml1 (SubRegIdx: 10) $x2 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
 # CHECK-EMPTY:
-# (B) is not merged into (A) because it kills every lane. It has no uses
-# because nothing uses it afterwards.
-# CHECK-NEXT:  Live Range #{{[0-9]+}} for dm1:
-# CHECK-NEXT:    Definitions (1):
-# CHECK-NEXT:      [0] Register: dm1 renamable $dm1 = VADD_f_vacc_fp renamable $dm3, renamable $dm4, renamable $r8, implicit-def dead $srfpflags, implicit $crfpmask
-# CHECK-NEXT:    Uses (0):
-# CHECK-EMPTY:
-# CHECK-NEXT:  Live Range #{{[0-9]+}} for dm5:
-# CHECK-NEXT:    Definitions (1):
-# CHECK-NEXT:      [0] Register: dm5 renamable $dm5 = VADD_f_vacc_fp renamable $dm1, renamable $dm4, renamable $r8, implicit-def dead $srfpflags, implicit $crfpmask
-# CHECK-NEXT:    Uses (0):
+# CHECK-NEXT:  Live Range #{{[0-9]+}} for crSRSMode:
+# CHECK-NEXT:    Definitions (0):
+# CHECK-NEXT:    Uses (2):
+# CHECK-NEXT:      [0] Register: crSRSMode $x3 = VSRS_2x_mv_x_srs_cm_srsSign1 $cmh1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# CHECK-NEXT:      [1] Register: crSRSMode $x2 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
 # CHECK-EMPTY:
 # CHECK-NEXT:  Live Range #{{[0-9]+}} for x2:
 # CHECK-NEXT:    Definitions (1):
 # CHECK-NEXT:      [0] Register: x2 $x2 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
 # CHECK-NEXT:    Uses (0):
 # CHECK-EMPTY:
-# CHECK-NEXT:  Live Range #{{[0-9]+}} for x3:
+# CHECK-NEXT:  Live Range #{{[0-9]+}} for dm5:
 # CHECK-NEXT:    Definitions (1):
-# CHECK-NEXT:      [0] Register: x3 $x3 = VSRS_2x_mv_x_srs_cm_srsSign1 $cmh1, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# CHECK-NEXT:      [0] Register: dm5 renamable $dm5 = VADD_f_vacc_fp renamable $dm1, renamable $dm4, renamable $r8, implicit-def dead $srfpflags, implicit $crfpmask
 # CHECK-NEXT:    Uses (0):
 # CHECK-EMPTY:
 # CHECK-NEXT:  Available Physical Registers for Reallocation:
