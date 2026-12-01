@@ -549,6 +549,19 @@ void RegLiveRangeTracker::discardLiveRange(unsigned LRIdx,
   LiveRanges[LRIdx].clear();
 }
 
+void RegLiveRangeTracker::killLiveUnits(const PartSet &Units,
+                                        LivenessScanState &State) const {
+  PartSet Remaining = Units & State.AllLive;
+  State.AllLive -= Remaining;
+  for (PartSet &LiveUnits : State.LiveUnits) {
+    if (!Remaining.any())
+      return;
+    const PartSet Found = LiveUnits & Remaining;
+    LiveUnits -= Found;
+    Remaining -= Found;
+  }
+}
+
 bool RegLiveRangeTracker::areLiveUnitsDisjoint(
     const LivenessScanState &State) const {
   if (State.LiveUnits.size() != LiveRanges.size())
@@ -828,7 +841,8 @@ bool RegLiveRangeTracker::isJoinableAccess(
   // read belongs to an earlier range. Joining here would glue two distinct
   // values into one range and orphan the earlier producer. Splitting is only
   // safe when the still-live units have no producer above: otherwise both
-  // reads share that producer.
+  // reads share that producer. A killed read in between has already removed
+  // those units (see applyKillsInInstruction), so it never reaches this check.
   const PartSet &LiveUnits = State.LiveUnits[LRIdx];
   return LiveUnits.covers(RegUnits) || areUnitsDefinedBefore(LiveUnits, State);
 }
@@ -947,6 +961,26 @@ void RegLiveRangeTracker::processDefsInInstruction(MachineInstr &MI,
       processOperand(MO, State);
 }
 
+void RegLiveRangeTracker::applyKillsInInstruction(MachineInstr &MI,
+                                                  LivenessScanState &State) {
+  PartSet KilledUnits;
+  for (const MachineOperand &MO : MI.operands()) {
+    if (!MO.isReg() || !MO.isUse() || !MO.isKill() || !MO.getReg().isPhysical())
+      continue;
+
+    const MCRegister KilledReg = MO.getReg().asMCReg();
+    LLVM_DEBUG(if (State.AllLive.overlap(getRegUnits(KilledReg))) dbgs()
+               << "Kill of " << TRI->getName(KilledReg)
+               << " ends pending units\n");
+    KilledUnits |= getRegUnits(KilledReg);
+  }
+
+  // The killed units are dead from here on. The unowned units are not
+  // touched: a live-out register cannot be killed in the block and stays
+  // reserved.
+  killLiveUnits(KilledUnits, State);
+}
+
 void RegLiveRangeTracker::processUsesInInstruction(MachineInstr &MI,
                                                    LivenessScanState &State) {
   // Process all use operands — both explicit and implicit. Implicit uses
@@ -1030,7 +1064,11 @@ void RegLiveRangeTracker::performLivenessScan(
     // (they start liveness). This order is critical for read-modify-write
     // instructions where the same register is both read and written.
     // The def terminates the current live range, and the use starts a new one.
+    // Kill flags are applied between the two: the defs of MI must still join
+    // the later reads of the units they write, while all uses of MI, killed or
+    // not, must see the same state.
     processDefsInInstruction(*MI, State);
+    applyKillsInInstruction(*MI, State);
     processUsesInInstruction(*MI, State);
   }
 }

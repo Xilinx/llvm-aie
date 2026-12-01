@@ -18,13 +18,12 @@
   ; CHECK-NEXT:  .LBB0_1: // %loop
   ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
   ; CHECK-NEXT:    nopa ; nopx ; vldb wh1, [p0], #32
-  ; CHECK-NEXT:    vlda wl1, [p0], #32
+  ; CHECK-NEXT:    vlda wh5, [p0], #32
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vst wl1, [p1], #32
-  ; CHECK-NEXT:    vadd.32 x5, x1, x4
-  ; CHECK-NEXT:    vst wh5, [p1], #32
+  ; CHECK-NEXT:    vst wh5, [p1], #32; vadd.32 x1, x1, x4
+  ; CHECK-NEXT:    vst wh1, [p1], #32
   ; CHECK-NEXT:  .L_LEnd0:
   ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
   ; CHECK-NEXT:  // %bb.2: // %exit
