@@ -26,12 +26,9 @@
 # The VADD reads x1 after the kill of wl1, so its wl1 lanes are undefined.
 # The read of x1 belongs to (A) only, and (B) is a separate range that ends at
 # the store. x4 is live-in and never redefined, so it has no range.
-#
-# The tracker ignores the kill flag on the first store. It treats the wl1 lanes
-# as still live at the VADD and merges (A) and (B) into a single x1 range.
 # CHECK-LABEL: FINAL LIVE RANGES
 # CHECK-NEXT:  ================================
-# CHECK-NEXT:  Total live ranges: 2
+# CHECK-NEXT:  Total live ranges: 3
 # CHECK-EMPTY:
 # CHECK-NEXT:  Live Range #{{[0-9]+}} for x5:
 # CHECK-NEXT:    Definitions (1):
@@ -39,14 +36,19 @@
 # CHECK-NEXT:    Uses (1):
 # CHECK-NEXT:      [0] Register: wh5 (SubRegIdx: 9) renamable $p1 = VST_dmw_sts_w_st_pstm_nrm_imm killed renamable $wh5, killed renamable $p1(tied-def 0), 32 :: (store (<8 x s32>), addrspace 6)
 # CHECK-EMPTY:
-# (A) and (B) merged, read as x1 by the VADD and as wl1 by the store.
+# (A) def of wh1, read as x1 by the VADD.
 # CHECK-NEXT:  Live Range #{{[0-9]+}} for x1:
-# CHECK-NEXT:    Definitions (2):
-# CHECK-NEXT:      [0] Register: wl1 (SubRegIdx: 10) renamable $wl1, renamable $p0 = VLDA_dmw_lda_w_ld_pstm_nrm_imm killed renamable $p0(tied-def 1), 32 :: (load (<8 x s32>), addrspace 5)
-# CHECK-NEXT:      [1] Register: wh1 (SubRegIdx: 9) renamable $wh1, renamable $p0 = VLDB_dmw_ldb_pstm_nrm_imm killed renamable $p0(tied-def 1), 32 :: (load (<8 x s32>), addrspace 5)
-# CHECK-NEXT:    Uses (2):
+# CHECK-NEXT:    Definitions (1):
+# CHECK-NEXT:      [0] Register: wh1 (SubRegIdx: 9) renamable $wh1, renamable $p0 = VLDB_dmw_ldb_pstm_nrm_imm killed renamable $p0(tied-def 1), 32 :: (load (<8 x s32>), addrspace 5)
+# CHECK-NEXT:    Uses (1):
 # CHECK-NEXT:      [0] Register: x1 renamable $x5 = VADD_32_vec_add renamable $x1, renamable $x4
-# CHECK-NEXT:      [1] Register: wl1 (SubRegIdx: 10) renamable $p1 = VST_dmw_sts_w_st_pstm_nrm_imm killed renamable $wl1, killed renamable $p1(tied-def 0), 32 :: (store (<8 x s32>), addrspace 6)
+# CHECK-EMPTY:
+# (B) def of wl1, read only by the killing store.
+# CHECK-NEXT:  Live Range #{{[0-9]+}} for wl1:
+# CHECK-NEXT:    Definitions (1):
+# CHECK-NEXT:      [0] Register: wl1 renamable $wl1, renamable $p0 = VLDA_dmw_lda_w_ld_pstm_nrm_imm killed renamable $p0(tied-def 1), 32 :: (load (<8 x s32>), addrspace 5)
+# CHECK-NEXT:    Uses (1):
+# CHECK-NEXT:      [0] Register: wl1 renamable $p1 = VST_dmw_sts_w_st_pstm_nrm_imm killed renamable $wl1, killed renamable $p1(tied-def 0), 32 :: (store (<8 x s32>), addrspace 6)
 # CHECK-EMPTY:
 # CHECK-NEXT:  Available Physical Registers for Reallocation:
 # CHECK:       === END FINAL LIVE RANGES

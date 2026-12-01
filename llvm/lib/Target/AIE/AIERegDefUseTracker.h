@@ -420,6 +420,12 @@ class RegLiveRangeTracker {
   /// Initialize the unowned units from the live-out registers.
   void initUnownedUnits(const MachineBasicBlock &MBB, LivenessScanState &State);
 
+  /// Make the live units \p Units dead: remove them from AllLive and from the
+  /// range that holds them. The live units of the ranges are pairwise
+  /// disjoint, so the scan over the ranges stops as soon as all of them have
+  /// been found.
+  void killLiveUnits(const PartSet &Units, LivenessScanState &State) const;
+
   /// Return true if the live units of all live ranges are pairwise disjoint,
   /// discarded or absorbed ranges hold no live units, and AllLive is exactly
   /// their union.
@@ -476,6 +482,13 @@ class RegLiveRangeTracker {
 
   /// Process def operands for a single instruction (reverse pass).
   void processDefsInInstruction(MachineInstr &MI, LivenessScanState &State);
+
+  /// Apply the kill flags of MI's register uses (reverse pass). A killed use
+  /// means that none of its units is live after MI, so a later read of those
+  /// units observes an undefined value. Remove such units from the live
+  /// ranges so that the uses of MI start a new live range instead of joining
+  /// the later one.
+  void applyKillsInInstruction(MachineInstr &MI, LivenessScanState &State);
 
   /// Process use operands for a single instruction (reverse pass).
   void processUsesInInstruction(MachineInstr &MI, LivenessScanState &State);

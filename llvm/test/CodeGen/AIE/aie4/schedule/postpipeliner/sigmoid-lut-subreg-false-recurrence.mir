@@ -16,8 +16,7 @@
 # (include/misc/sigmoid_lut_impl.h), test SigmoidLUTBf163D_0, ifmsv_size=1536.
 # The MIR is the loop as it reaches postmisched (llc -stop-before=postmisched).
 #
-# ResMII of the loop is 10, but the postpipeliner only finds II=25 for
-# @sigmoid_lut_shared_x1, which is no better than the non-pipelined loop.
+# ResMII of the loop is 10.
 #
 # The output vector is 16 x bf16 (256 bits) while VSEL_16 operates on 512 bits,
 # so ISel widens it with an undefined high half:
@@ -32,15 +31,15 @@
 #   $wl1 = VCONV_bf16_fp32 ...         ; writes only the low half
 #   $x1  = VSEL_16 $x1, ...            ; reads $wh1 -> "depends on" VSRS
 # The post-RA DAG therefore has VSRS -> VSEL (via $wh1) plus loop-carried
-# VSEL/VST -> next VSRS (physical mode) or VCONV/VSEL -> next VSRS on a single
-# re-virtualized live range (virtual mode). That circuit spans the whole LUT
-# chain: RecMII=23 (physical) / RecMII=20 (virtual), ResMII=10.
-# (-debug-only=postpipeliner: "Backedge 18 -> 2 circuit=23",
-#  "Backedge 14 -> 2 circuit=20", "Backedge 17 -> 2 circuit=20").
+# VSEL/VST -> next VSRS, a circuit over the whole LUT chain (physical mode:
+# RecMII=23). The register live range tracker honors the kill flag on
+# VMIN_GE_32: the $wh1 lanes read by the VSEL are undefined, so VSRS/VMIN_GE_32
+# and VCONV/VSEL get separate live ranges. Without that, both values were one
+# re-virtualized live range (virtual mode: RecMII=20) and the loop only
+# reached II=25.
 #
-# If VSRS/VMIN_GE_32 used a register dedicated to the output chain (e.g. $x3)
-# instead of $x1, virtual-mode RecMII drops to 1. That is the schedule this
-# loop should get.
+# The loop pipelines at II=13; II 10-12 fail in postpipeliner register
+# allocation.
 
 --- |
   @__aie_common_lookup_table = external global [0 x i8]
@@ -49,71 +48,96 @@
   ; CHECK-LABEL: sigmoid_lut_shared_x1:
   ; CHECK:       // %bb.0: // %entry
   ; CHECK-NEXT:    vlda.ups.4x y7, s0, upssign1, [p2], #32
-  ; CHECK-NEXT:    vlda wl5, [p0], #32
+  ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    mov s0, r0
   ; CHECK-NEXT:    movx crupsmode, #1
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop ; nopa ; nopb ; vsrs.2x x12, y7, s1, srssign0; movx crsrsmode, #1; mov s1, r4; nopv ; nopv2
+  ; CHECK-NEXT:    nop ; nopa ; nopb ; vsrs.2x x11, y7, s1, srssign0; movx crsrsmode, #1; mov s1, r4; nopv ; nopv2
   ; CHECK-NEXT:    nopx
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    movxm ls, #.LBB0_1
-  ; CHECK-NEXT:    movxm le, #.L_LEnd0
-  ; CHECK-NEXT:    vmin_ge.32 x7, r16, x12, x0, vaddsign0
-  ; CHECK-NEXT:    vadd.32 x9, x7, x10
-  ; CHECK-NEXT:    vlt.bf16 r20, x5, x2
-  ; CHECK-NEXT:    vldb.4x32 .lo wl9, wl9; add.nc lc, r20, #-1; vge.bf16 r16, x5, x4
-  ; CHECK-NEXT:    vldb.4x32 .hi wh9, wl9
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vlda.ups.4x y7, s0, upssign1, [p2], #32
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vmin_ge.32 x3, r16, x11, x0, vaddsign0
+  ; CHECK-NEXT:    vadd.32 x9, x3, x10
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vsrs.2x x11, y7, s1, srssign0
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vldb.4x32 .lo wl7, wl9
+  ; CHECK-NEXT:    vldb.4x32 .hi wh7, wl9
+  ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    vldb.4x32 .lo wl11, wh9
   ; CHECK-NEXT:    vldb.4x32 .hi wh11, wh9
+  ; CHECK-NEXT:    vlda.ups.4x y7, s0, upssign1, [p2], #32
   ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vmin_ge.32 x3, r16, x11, x0, vaddsign0
+  ; CHECK-NEXT:    vadd.32 x9, x3, x10
+  ; CHECK-NEXT:    vshuffle x7, x7, x11, r6
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vshuffle x3, x9, x11, r6
-  ; CHECK-NEXT:    vshuffle x9, x3, x3, r18
-  ; CHECK-NEXT:    vshuffle x1, x3, x3, r2
+  ; CHECK-NEXT:    vsrs.2x x11, y7, s1, srssign0
+  ; CHECK-NEXT:    vlda wl5, [p0], #32; movxm ls, #.LBB0_1
+  ; CHECK-NEXT:    vldb.4x32 .lo wl7, wl9; movxm le, #.L_LEnd0
+  ; CHECK-NEXT:    vldb.4x32 .hi wh7, wl9; add.nc lc, r20, #-3; vshuffle x15, x7, x7, r18
   ; CHECK-NEXT:  .LBB0_1: // %loop
   ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-  ; CHECK-NEXT:    vlda.ups.4x y7, s0, upssign1, [p2], #32; nopx ; vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x9, r8
-  ; CHECK-NEXT:    vlda wl5, [p0], #32
+  ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vshuffle x1, x7, x7, r2; nopv ; nopv2
+  ; CHECK-NEXT:    vldb.4x32 .lo wl11, wh9; vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x15, r8
+  ; CHECK-NEXT:    vldb.4x32 .hi wh11, wh9
+  ; CHECK-NEXT:    vlda.ups.4x y7, s0, upssign1, [p2], #32
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vconv.bf16.fp32 wl12, x14
-  ; CHECK-NEXT:    vsrs.2x x12, y7, s1, srssign0
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vsel.16 x13, x12, x6, r20
-  ; CHECK-NEXT:    vsel.16 x11, x13, x8, r16
-  ; CHECK-NEXT:    vmin_ge.32 x7, r16, x12, x0, vaddsign0
-  ; CHECK-NEXT:    vst wl11, [p1], #32; vadd.32 x9, x7, x10
+  ; CHECK-NEXT:    vmin_ge.32 x3, r16, x11, x0, vaddsign0
+  ; CHECK-NEXT:    vconv.bf16.fp32 wl12, x14; vadd.32 x9, x3, x10
+  ; CHECK-NEXT:    vshuffle x7, x7, x11, r6
   ; CHECK-NEXT:    vlt.bf16 r20, x5, x2
-  ; CHECK-NEXT:    vldb.4x32 .lo wl9, wl9; vge.bf16 r16, x5, x4
-  ; CHECK-NEXT:    vldb.4x32 .hi wh9, wl9
-  ; CHECK-NEXT:    vldb.4x32 .lo wl11, wh9
+  ; CHECK-NEXT:    vsrs.2x x11, y7, s1, srssign0; vge.bf16 r16, x5, x4
+  ; CHECK-NEXT:    vlda wl5, [p0], #32; vsel.16 x13, x12, x6, r20
+  ; CHECK-NEXT:    vldb.4x32 .lo wl7, wl9; vsel.16 x11, x13, x8, r16
+  ; CHECK-NEXT:  .L_LEnd0:
+  ; CHECK-NEXT:    nop ; nopa ; vldb.4x32 .hi wh7, wl9; vst wl11, [p1], #32; nopx ; vshuffle x15, x7, x7, r18; nopv ; nopv2
+  ; CHECK-NEXT:  // %bb.2: // %exit
+  ; CHECK-NEXT:    nopx ; vshuffle x1, x7, x7, r2
+  ; CHECK-NEXT:    vldb.4x32 .lo wl11, wh9; vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x15, r8
+  ; CHECK-NEXT:    vldb.4x32 .hi wh11, wh9
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vmin_ge.32 x3, r16, x11, x0, vaddsign0
+  ; CHECK-NEXT:    vconv.bf16.fp32 wl12, x14; vadd.32 x9, x3, x10
+  ; CHECK-NEXT:    vshuffle x7, x7, x11, r6
+  ; CHECK-NEXT:    vlt.bf16 r20, x5, x2
+  ; CHECK-NEXT:    vge.bf16 r16, x5, x4
+  ; CHECK-NEXT:    vlda wl5, [p0], #32; vsel.16 x13, x12, x6, r20
+  ; CHECK-NEXT:    vldb.4x32 .lo wl7, wl9; vsel.16 x11, x13, x8, r16
+  ; CHECK-NEXT:    vldb.4x32 .hi wh7, wl9; vst wl11, [p1], #32; vshuffle x15, x7, x7, r18
+  ; CHECK-NEXT:    vshuffle x1, x7, x7, r2
+  ; CHECK-NEXT:    vldb.4x32 .lo wl11, wh9; vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x15, r8
   ; CHECK-NEXT:    vldb.4x32 .hi wh11, wh9
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vconv.bf16.fp32 wl12, x14
+  ; CHECK-NEXT:    vshuffle x7, x7, x11, r6
+  ; CHECK-NEXT:    vlt.bf16 r20, x5, x2
+  ; CHECK-NEXT:    vge.bf16 r16, x5, x4
+  ; CHECK-NEXT:    vlda wl5, [p0], #32; vsel.16 x13, x12, x6, r20
+  ; CHECK-NEXT:    vsel.16 x11, x13, x8, r16
+  ; CHECK-NEXT:    vst wl11, [p1], #32; vshuffle x15, x7, x7, r18
+  ; CHECK-NEXT:    vshuffle x1, x7, x7, r2
+  ; CHECK-NEXT:    vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x15, r8
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vshuffle x3, x9, x11, r6
-  ; CHECK-NEXT:    vshuffle x9, x3, x3, r18
-  ; CHECK-NEXT:  .L_LEnd0:
-  ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vshuffle x1, x3, x3, r2; nopv ; nopv2
-  ; CHECK-NEXT:  // %bb.2: // %exit
-  ; CHECK-NEXT:    vconv.fp32.bf16 y7, x1; vmac.f y7, y7, x5, x9, r8
-  ; CHECK-NEXT:    nopa ; nopxm ; nopb ; nops
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    vconv.bf16.fp32 wl12, x14
   ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    nop
-  ; CHECK-NEXT:    vsel.16 x13, x12, x6, r20
-  ; CHECK-NEXT:    ret lr; vsel.16 x11, x13, x8, r16
-  ; CHECK-NEXT:    nop // Delay Slot 5
+  ; CHECK-NEXT:    vlt.bf16 r20, x5, x2
+  ; CHECK-NEXT:    vge.bf16 r16, x5, x4
+  ; CHECK-NEXT:    ret lr; vsel.16 x13, x12, x6, r20
+  ; CHECK-NEXT:    vsel.16 x11, x13, x8, r16 // Delay Slot 5
   ; CHECK-NEXT:    vst wl11, [p1], #32 // Delay Slot 4
   ; CHECK-NEXT:    nop // Delay Slot 3
   ; CHECK-NEXT:    nop // Delay Slot 2
@@ -150,15 +174,15 @@ body:             |
   ; REMARKS-NEXT: Args:
   ; REMARKS-NEXT:   - String:          Schedule found
   ; REMARKS-NEXT:   - Pipeliner:       postpipeliner
-  ; REMARKS-NEXT:   - II:              '25'
-  ; REMARKS-NEXT:   - NS:              '2'
+  ; REMARKS-NEXT:   - II:              '13'
+  ; REMARKS-NEXT:   - NS:              '4'
   ; REMARKS-NEXT:   - Loop:            bb.1.loop
   ; REMARKS-NEXT:   - Prologue:        bb.0.entry
-  ; REMARKS-NEXT:   - PrologueBundles: '25'
+  ; REMARKS-NEXT:   - PrologueBundles: '36'
   ; REMARKS-NEXT:   - Epilogue:        bb.2.exit
-  ; REMARKS-NEXT:   - EpilogueBundles: '16'
+  ; REMARKS-NEXT:   - EpilogueBundles: '42'
   ; REMARKS-NEXT:   - VregMode:        Virtual
-  ; REMARKS-NEXT:   - SchedHeuristic:  Config_75_1_0_EffHeight_Latest_Defer_Run4
+  ; REMARKS-NEXT:   - SchedHeuristic:  Config_52_0_0_NodeNum
   ; REMARKS-NEXT:   - AllocHeuristic:  scarce register class scoring
   ; REMARKS-NEXT: ...
   bb.0.entry:
