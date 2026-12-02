@@ -459,8 +459,8 @@ The table below lists the `AIE_*` wrapper macros and their underlying
 | `AIE_LOOP_UNROLL_FULL`            | `unroll(full)`                     | Fully unroll the loop                                           |
 | `AIE_LOOP_UNROLL(N)`              | `unroll_count(N)`                  | Unroll by factor N                                              |
 | `AIE_LOOP_HINT(key, value)`       | `hint(key, value)`                 | Pass arbitrary per-loop metadata to specific compiler passes (see [Section 6](#6-loop-hints))   |
-| `AIE_KEEP_SWLOOP`                 | (TBD)                              | Keep the software loop structure (prevent ZOL conversion); use `AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` meanwhile (see [Section 6](#6-loop-hints)) |
-| `AIE_NO_PIPELINING`               | (TBD)                              | Disable all software pipelining for the loop                    |
+| `AIE_KEEP_SWLOOP`                 | `AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` | Keep the software loop structure by disabling hardware-loop conversion for this loop (see [Section 6](#6-loop-hints)) |
+| `AIE_NO_PIPELINING`               | No single Clang loop pragma        | Disable both AIE software pipeliners for this loop; `pipeline(disable)` alone disables the pre-RA pipeliner, not the post-RA pipeliner |
 
 The macros that matter most for kernel performance are
 `AIE_PREPARE_FOR_POSTPIPELINING`, `AIE_TRY_INITIATION_INTERVAL`,
