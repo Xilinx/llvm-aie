@@ -106,7 +106,7 @@ static cl::opt<std::string> ExcludeLiveRangesByRegClass(
              "Empty string means no filtering."));
 
 static cl::opt<bool> AddUnusedCallerSavedRegs(
-    "aie-add-unused-caller-saved-regs", cl::Hidden, cl::init(false),
+    "aie-add-unused-caller-saved-regs", cl::Hidden, cl::init(true),
     cl::desc("[AIE] Add unused caller-saved registers to the available "
              "register pool for pipelining. Only safe when loops with calls "
              "are excluded from pipelining."));
