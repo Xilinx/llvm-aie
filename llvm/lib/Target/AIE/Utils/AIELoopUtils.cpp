@@ -437,18 +437,27 @@ OuterLoopStructure::tryBuildFrom(MachineBasicBlock &OuterLatch) {
   OLS.SteadyBottom = &OuterLatch;
   OLS.Speculative = isOuterLoopSpeculative(OuterLatch);
 
-  // SteadyInner is the single predecessor of the latch - always a single-block
-  // loop in valid OLP output.
+  // SteadyInner is expected to be the single predecessor of the latch, and to
+  // be a single-block loop. This does not hold when the inner loop was
+  // software-pipelined by the MachinePipeliner (SMS): the kernel is then
+  // surrounded by prologue/epilogue blocks, so the latch is reached from an
+  // epilogue block rather than from the loop itself. The passes relying on
+  // this structure (sibling loop merging, OLP mov rotation, inter-block
+  // scheduling...) cannot handle such multi-block inner loops, so reject them.
+  if (OuterLatch.pred_size() != 1)
+    return std::nullopt;
   OLS.SteadyInner = *OuterLatch.pred_begin();
-  assert(isSingleMBBLoop(OLS.SteadyInner) &&
-         "OLP latch predecessor must be a single-block inner loop");
+  if (!isSingleMBBLoop(OLS.SteadyInner))
+    return std::nullopt;
 
   // Find SteadyTop: predecessor of SteadyInner (not the loop back-edge)
   OLS.SteadyTop = FindOther(OLS.SteadyInner->predecessors(), OLS.SteadyInner);
   if (!OLS.SteadyTop)
     return std::nullopt;
-  assert(OLS.SteadyTop->isPredecessor(&OuterLatch) &&
-         "SteadyTop must have OuterLatch as back-edge predecessor");
+  // SteadyTop must be the target of the outer back-edge. Extra blocks between
+  // SteadyTop and the inner loop (e.g. an SMS prologue) break this.
+  if (!OLS.SteadyTop->isPredecessor(&OuterLatch))
+    return std::nullopt;
 
   // Find OuterPreheader: predecessor of SteadyTop that is not SteadyBottom
   // (the back-edge). This is the entry block to the outer loop. It is left

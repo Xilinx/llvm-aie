@@ -262,7 +262,10 @@ struct OuterLoopStructure {
   /// Try to build the structure from an outer loop latch that has OLP metadata.
   /// For speculative loops, only the steady-state region is populated and
   /// Speculative is set to true. Returns nullopt if the CFG doesn't match
-  /// the expected OLP pattern.
+  /// the expected OLP pattern. In particular, inner loops software-pipelined
+  /// by the MachinePipeliner (SMS) are rejected: their prologue/epilogue
+  /// blocks break the single-block inner loop shape, which the users of this
+  /// structure cannot handle.
   static std::optional<OuterLoopStructure>
   tryBuildFrom(MachineBasicBlock &OuterLatch);
 
