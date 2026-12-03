@@ -635,26 +635,25 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
 }
 
 /// Find the def instruction for \p Reg, folding away any trivial copies and
-/// bitcasts. May return nullptr if \p Reg is not a generic virtual register.
-MachineInstr *
-llvm::getDefIgnoringCopiesAndBitcasts(Register Reg,
-                                      const MachineRegisterInfo &MRI) {
+/// bitcasts. If \p OnlySingleUse is set, a copy or bitcast is only folded away
+/// if it has no other non-debug use. May return nullptr if \p Reg is not a
+/// generic virtual register.
+MachineInstr *llvm::getDefIgnoringCopiesAndBitcasts(
+    Register Reg, const MachineRegisterInfo &MRI, bool OnlySingleUse) {
 
   MachineInstr *DefInstr = MRI.getVRegDef(Reg);
 
-  auto IsSingleUseCopyOrBitcast = [&](const MachineInstr *MI) {
-    return (MI->isCopy() ||
-            (DefInstr->getOpcode() == TargetOpcode::G_BITCAST)) &&
-           MRI.hasOneNonDBGUse(MI->getOperand(0).getReg());
+  auto IsFoldableCopyOrBitcast = [&](const MachineInstr *MI) {
+    return (MI->isCopy() || MI->getOpcode() == TargetOpcode::G_BITCAST) &&
+           (!OnlySingleUse || MRI.hasOneNonDBGUse(MI->getOperand(0).getReg()));
   };
 
   auto UseVirtReg = [&](const MachineInstr *MI) {
     return MI->getOperand(1).getReg().isVirtual();
   };
 
-  // No other use for this copy/bitcast.
-  // Stop if we reach an use of a physical register.
-  while (DefInstr && IsSingleUseCopyOrBitcast(DefInstr) && UseVirtReg(DefInstr))
+  // Stop if we reach a use of a physical register.
+  while (DefInstr && IsFoldableCopyOrBitcast(DefInstr) && UseVirtReg(DefInstr))
     DefInstr = MRI.getVRegDef(DefInstr->getOperand(1).getReg());
 
   return DefInstr;
