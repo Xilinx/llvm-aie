@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -51,6 +51,7 @@
 #include "llvm/IR/Intrinsics.h"
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/IntrinsicsPowerPC.h"
 #include "llvm/IR/MatrixBuilder.h"
 #include "llvm/IR/Module.h"
@@ -4547,56 +4548,55 @@ static Value* tryEmitFMulAdd(const BinOpInfo &op,
 }
 
 namespace {
-enum AIEOperationControl {
-  I32 = 0x0,
-  I64 = 0x2,
-  FP32 = 0x1C,
-  ACC_FLOAT = 0x3C
-};
+// Control: (bmode << 3) | (amode << 1)
+namespace AIE2OperationControl {
+enum { I32 = 0x0, I64 = 0x2, FP32 = 0x1C, ACC_FLOAT = 0x3C };
+} // namespace AIE2OperationControl
+
+// Control: (sgn_x << 9) | (bmode << 3) | (amode << 1)
+// FIXME: Do we need to set these bits for float?
+namespace AIE4OperationControl {
+enum { I32 = 0x208, I64 = 0x218, FP32 = 0x0 };
+} // namespace AIE4OperationControl
+
+// Shuffle masks for 512-bit <-> 1024-bit conversion
+// For 32-bit elements (ACC32, ACCFLOAT): 16 elements <-> 32 elements
+constexpr int ExtendMask32[] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10,
+                                11, 12, 13, 14, 15, -1, -1, -1, -1, -1, -1,
+                                -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+constexpr int TruncateMask32[] = {0, 1, 2,  3,  4,  5,  6,  7,
+                                  8, 9, 10, 11, 12, 13, 14, 15};
+// For 64-bit elements (ACC64): 8 elements <-> 16 elements
+constexpr int ExtendMask64[] = {0,  1,  2,  3,  4,  5,  6,  7,
+                                -1, -1, -1, -1, -1, -1, -1, -1};
+constexpr int TruncateMask64[] = {0, 1, 2, 3, 4, 5, 6, 7};
 } // namespace
 
 static std::optional<std::pair<int, int>>
 getAIE2IntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
   assert(op.Ty->isVectorType() && "Expected a vector type");
   QualType ElemTy = op.Ty->castAs<VectorType>()->getElementType();
-  assert(ElemTy->isAIEAccumulatorType() && "Expected an AIE accumulator type");
-
   uint64_t Size = CGF.getContext().getTypeSize(op.Ty);
+  bool IsAdd = (op.Opcode == BO_Add || op.Opcode == BO_AddAssign);
+  bool IsSub = (op.Opcode == BO_Sub || op.Opcode == BO_SubAssign);
+
+  if (!IsAdd && !IsSub)
+    return std::nullopt;
 
   if (Size == 1024) {
-    switch (op.Opcode) {
-    case clang::BinaryOperator::Opcode::BO_Add: {
-      if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC32))
-        return {{llvm::Intrinsic::aie2_add_acc, AIEOperationControl::I32}};
-      else if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC64))
-        return {{llvm::Intrinsic::aie2_add_acc, AIEOperationControl::I64}};
-    } break;
-    case clang::BinaryOperator::Opcode::BO_Sub: {
-      if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC32))
-        return {{llvm::Intrinsic::aie2_sub_acc, AIEOperationControl::I32}};
-      else if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC64))
-        return {{llvm::Intrinsic::aie2_sub_acc, AIEOperationControl::I64}};
-    } break;
-    default:
-      break;
-    }
+    int Intrinsic =
+        IsAdd ? llvm::Intrinsic::aie2_add_acc : llvm::Intrinsic::aie2_sub_acc;
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC32))
+      return {{Intrinsic, AIE2OperationControl::I32}};
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC64))
+      return {{Intrinsic, AIE2OperationControl::I64}};
   } else if (Size == 512) {
-    switch (op.Opcode) {
-    case clang::BinaryOperator::Opcode::BO_Add: {
-      if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT))
-        return {
-            {llvm::Intrinsic::aie2_add_accfloat, AIEOperationControl::FP32}};
-    } break;
-    case clang::BinaryOperator::Opcode::BO_Sub: {
-      if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT))
-        return {
-            {llvm::Intrinsic::aie2_sub_accfloat, AIEOperationControl::FP32}};
-    } break;
-    default:
-      break;
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
+      int Intrinsic = IsAdd ? llvm::Intrinsic::aie2_add_accfloat
+                            : llvm::Intrinsic::aie2_sub_accfloat;
+      return {{Intrinsic, AIE2OperationControl::FP32}};
     }
   }
-
   return std::nullopt;
 }
 
@@ -4614,14 +4614,14 @@ getAIE2PSIntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
     case clang::BinaryOperator::Opcode::BO_AddAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC2048_accfloat_add_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
     } break;
     case clang::BinaryOperator::Opcode::BO_Sub:
     case clang::BinaryOperator::Opcode::BO_SubAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC2048_accfloat_sub_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
     } break;
     default:
@@ -4633,14 +4633,14 @@ getAIE2PSIntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
     case clang::BinaryOperator::Opcode::BO_AddAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC1024_accfloat_add_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
     } break;
     case clang::BinaryOperator::Opcode::BO_Sub:
     case clang::BinaryOperator::Opcode::BO_SubAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC1024_accfloat_sub_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
 
     } break;
@@ -4653,14 +4653,14 @@ getAIE2PSIntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
     case clang::BinaryOperator::Opcode::BO_AddAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC1024_accfloat_add_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
     } break;
     case clang::BinaryOperator::Opcode::BO_Sub:
     case clang::BinaryOperator::Opcode::BO_SubAssign: {
       if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
         return {{llvm::Intrinsic::aie2ps_ACC1024_accfloat_sub_conf,
-                 AIEOperationControl::ACC_FLOAT}};
+                 AIE2OperationControl::ACC_FLOAT}};
       }
     } break;
     default:
@@ -4671,26 +4671,49 @@ getAIE2PSIntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
   return std::nullopt;
 }
 
+static std::optional<std::pair<int, int>>
+getAIE4IntrinsicForOp(const BinOpInfo &op, const CodeGenFunction &CGF) {
+  QualType ElemTy = op.Ty->castAs<VectorType>()->getElementType();
+  uint64_t Size = CGF.getContext().getTypeSize(op.Ty);
+  bool IsAdd = (op.Opcode == BO_Add || op.Opcode == BO_AddAssign);
+  bool IsSub = (op.Opcode == BO_Sub || op.Opcode == BO_SubAssign);
+
+  if (!IsAdd && !IsSub)
+    return std::nullopt;
+
+  // AIE4 uses 1024-bit intrinsics; 512-bit types use extend/truncate
+  if (Size == 1024 || Size == 512) {
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC32)) {
+      int Intrinsic = IsAdd ? llvm::Intrinsic::aie4_vadd32_ACC1024_ACC1024
+                            : llvm::Intrinsic::aie4_vsub32_ACC1024_ACC1024;
+      return {{Intrinsic, AIE4OperationControl::I32}};
+    }
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACC64)) {
+      int Intrinsic = IsAdd ? llvm::Intrinsic::aie4_vadd64_ACC1024_ACC1024
+                            : llvm::Intrinsic::aie4_vsub64_ACC1024_ACC1024;
+      return {{Intrinsic, AIE4OperationControl::I64}};
+    }
+    if (ElemTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
+      int Intrinsic = IsAdd ? llvm::Intrinsic::aie4_vadd32f_ACC1024_ACC1024
+                            : llvm::Intrinsic::aie4_vsub32f_ACC1024_ACC1024;
+      return {{Intrinsic, AIE4OperationControl::FP32}};
+    }
+  }
+  return std::nullopt;
+}
+
 static Value *handleAIE2AccumulatorBinOp(const BinOpInfo &op,
                                          CodeGenFunction &CGF,
                                          CGBuilderTy &Builder) {
-  if (op.Ty->isVectorType()) {
-    QualType ElemTy = op.Ty->castAs<VectorType>()->getElementType();
-    if (ElemTy->isAIEAccumulatorType()) {
-      // Get the intrinsic and register configuration for the given operator
-      auto IntrinsicCfg = getAIE2IntrinsicForOp(op, CGF);
-      if (IntrinsicCfg) {
-        llvm::Function *F = CGF.CGM.getIntrinsic(IntrinsicCfg->first);
-        auto *LHSTmp = Builder.CreateBitCast(op.LHS, F->getReturnType());
-        auto *RHSTmp = Builder.CreateBitCast(op.RHS, F->getReturnType());
-        Value *ConfigParam = Builder.getInt32(IntrinsicCfg->second);
-        return Builder.CreateCall(F, {LHSTmp, RHSTmp, ConfigParam});
-      }
+  auto IntrinsicCfg = getAIE2IntrinsicForOp(op, CGF);
+  if (!IntrinsicCfg)
+    return nullptr;
 
-      CGF.ErrorUnsupported(op.E, "operator for accumulator type");
-    }
-  }
-  return nullptr;
+  llvm::Function *F = CGF.CGM.getIntrinsic(IntrinsicCfg->first);
+  Value *LHS = Builder.CreateBitCast(op.LHS, F->getReturnType());
+  Value *RHS = Builder.CreateBitCast(op.RHS, F->getReturnType());
+  Value *Config = Builder.getInt32(IntrinsicCfg->second);
+  return Builder.CreateCall(F, {LHS, RHS, Config});
 }
 
 static Value *handleAIE2PSAccumulatorBinOp(const BinOpInfo &op,
@@ -4740,18 +4763,77 @@ static Value *handleAIE2PSAccumulatorBinOp(const BinOpInfo &op,
   return nullptr;
 }
 
+static Value *handleAIE4AccumulatorBinOp(const BinOpInfo &op,
+                                         CodeGenFunction &CGF,
+                                         CGBuilderTy &Builder) {
+  auto IntrinsicCfg = getAIE4IntrinsicForOp(op, CGF);
+  if (!IntrinsicCfg)
+    return nullptr;
+
+  llvm::Function *F = CGF.CGM.getIntrinsic(IntrinsicCfg->first);
+  uint64_t Size = CGF.getContext().getTypeSize(op.Ty);
+  QualType ElemTy = op.Ty->castAs<VectorType>()->getElementType();
+  bool Is64BitElem = ElemTy->isSpecificBuiltinType(BuiltinType::ACC64);
+  Value *LHS = op.LHS;
+  Value *RHS = op.RHS;
+
+  if (Size == 512) {
+    // Extend 512-bit to 1024-bit using element-size-appropriate mask
+    if (Is64BitElem) {
+      LHS = Builder.CreateShuffleVector(LHS, ExtendMask64);
+      RHS = Builder.CreateShuffleVector(RHS, ExtendMask64);
+    } else {
+      LHS = Builder.CreateShuffleVector(LHS, ExtendMask32);
+      RHS = Builder.CreateShuffleVector(RHS, ExtendMask32);
+    }
+  } else {
+    LHS = Builder.CreateBitCast(LHS, F->getReturnType());
+    RHS = Builder.CreateBitCast(RHS, F->getReturnType());
+  }
+
+  Value *Config = Builder.getInt32(IntrinsicCfg->second);
+  Value *Result = Builder.CreateCall(F, {LHS, RHS, Config});
+
+  if (Size == 512) {
+    // Truncate 1024-bit back to 512-bit
+    if (Is64BitElem)
+      Result = Builder.CreateShuffleVector(Result, TruncateMask64);
+    else
+      Result = Builder.CreateShuffleVector(Result, TruncateMask32);
+  }
+  return Result;
+}
+
 static Value *handleAIEAccumulatorBinOp(const BinOpInfo &op,
                                         CodeGenFunction &CGF,
                                         CGBuilderTy &Builder) {
-  llvm::Triple Triple = CGF.getContext().getTargetInfo().getTriple();
-  switch (Triple.getArch()) {
-  default:
+  if (!op.Ty->isVectorType())
     return nullptr;
+
+  QualType ElemTy = op.Ty->castAs<VectorType>()->getElementType();
+  if (!ElemTy->isAIEAccumulatorType())
+    return nullptr;
+
+  llvm::Triple::ArchType Arch =
+      CGF.getContext().getTargetInfo().getTriple().getArch();
+
+  Value *Result = nullptr;
+  switch (Arch) {
   case llvm::Triple::ArchType::aie2:
-    return handleAIE2AccumulatorBinOp(op, CGF, Builder);
+    Result = handleAIE2AccumulatorBinOp(op, CGF, Builder);
+    break;
   case llvm::Triple::ArchType::aie2ps:
     return handleAIE2PSAccumulatorBinOp(op, CGF, Builder);
+  case llvm::Triple::ArchType::aie4:
+    Result = handleAIE4AccumulatorBinOp(op, CGF, Builder);
+    break;
+  default:
+    break;
   }
+
+  if (!Result)
+    CGF.ErrorUnsupported(op.E, "operator for accumulator type");
+  return Result;
 }
 
 Value *ScalarExprEmitter::EmitAdd(const BinOpInfo &op) {

@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -506,6 +506,7 @@ enum : unsigned {
   EF_AIE_AIE2 = 0x00000002,    // AMD-Xilinx AIE-ML
   EF_AIE_AIE2P = 0x00000003,   // AMD-Xilinx AIE-ML P
   EF_AIE_AIE2PS = 0x00000004,  // AMD-Xilinx AIE-ML PS
+  EF_AIE_AIE4 = 0x00000006,    // AMD-Xilinx AIE-4
   EF_AIE_AIEMASK = 0x00000007, // AIE Arch Selection Mask
 };
 

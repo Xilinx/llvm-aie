@@ -376,6 +376,12 @@ def IIT_V2048 : IIT_Vec<2048, 52>;
 def IIT_V4096 : IIT_Vec<4096, 53>;
 def IIT_I20 : IIT_Int<20, 59>;
 def IIT_I48 : IIT_Int<48, 60>;
+def IIT_ONE_THIRD_VEC_ARG : IIT_Base<67>;
+def IIT_ONE_FIFTH_VEC_ARG : IIT_Base<68>;
+def IIT_ONE_SEVENTH_VEC_ARG : IIT_Base<69>;
+// AIE custom integer types for MX format types
+def IIT_I288 : IIT_Int<288, 70>;
+def IIT_I264 : IIT_Int<264, 71>;
 }
 
 defvar IIT_all_FixedTypes = !filter(iit, IIT_all,
@@ -646,8 +652,12 @@ def llvm_v16f64_ty     : LLVMType<v16f64>;   // 16 x double
 
 /* AIE */
 def llvm_i20_ty        : LLVMType<i20>;
-def llvm_v8i48_ty      : LLVMType<v8i48>;    //  8 x i48
+def llvm_v8i48_ty      : LLVMType<v8i48>;    //   8 x i48
 def llvm_v16i48_ty     : LLVMType<v16i48>;   //  16 x i48
+def llvm_v256i4_ty     : LLVMType<v256i4>;   // 256 x i4
+// Custom integer types for MX format types
+def llvm_i288_ty       : LLVMType<i288>; // e.g. v32mxint8_ebs8
+def llvm_i264_ty       : LLVMType<i264>; // e.g. v32mxfp8
 /* End AIE */
 
 def llvm_vararg_ty     : LLVMType<isVoid>;   // this means vararg here
@@ -2952,6 +2962,7 @@ include "llvm/IR/IntrinsicsAIE.td"
 include "llvm/IR/IntrinsicsAIE2.td"
 include "llvm/IR/IntrinsicsAIE2P.td"
 include "llvm/IR/IntrinsicsAIE2PS.td"
+include "llvm/IR/IntrinsicsAIE4.td"
 include "llvm/IR/IntrinsicsXCore.td"
 include "llvm/IR/IntrinsicsHexagon.td"
 include "llvm/IR/IntrinsicsNVVM.td"

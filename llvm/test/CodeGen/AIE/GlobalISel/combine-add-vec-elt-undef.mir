@@ -8,6 +8,7 @@
 # RUN: llc -mtriple aie2 -run-pass=aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2p -run-pass=aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
 name:            add_vector_elt_left_undef

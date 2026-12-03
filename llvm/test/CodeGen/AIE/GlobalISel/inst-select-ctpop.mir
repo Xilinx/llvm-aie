@@ -6,7 +6,8 @@
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
-# RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS_4
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS_4
 
 ---
 name: ctpop_s32
@@ -20,10 +21,10 @@ body: |
     ; AIE2P-NEXT: [[POPCOUNT:%[0-9]+]]:er = POPCOUNT [[COPY]]
     ; AIE2P-NEXT: $r0 = COPY [[POPCOUNT]]
     ;
-    ; AIE2PS-LABEL: name: ctpop_s32
-    ; AIE2PS: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
-    ; AIE2PS-NEXT: [[POPCOUNT:%[0-9]+]]:mlockid_reg = POPCOUNT [[COPY]]
-    ; AIE2PS-NEXT: $r0 = COPY [[POPCOUNT]]
+    ; AIE2PS_4-LABEL: name: ctpop_s32
+    ; AIE2PS_4: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE2PS_4-NEXT: [[POPCOUNT:%[0-9]+]]:mlockid_reg = POPCOUNT [[COPY]]
+    ; AIE2PS_4-NEXT: $r0 = COPY [[POPCOUNT]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CTPOP %0
     $r0 = COPY %1

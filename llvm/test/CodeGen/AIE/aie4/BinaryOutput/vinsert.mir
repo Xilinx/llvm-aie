@@ -1,0 +1,486 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VINSERT_16_mIdxImm0
+    $x13 = VINSERT_16_mIdxImm0 $x13, $r1
+    $x9 = VINSERT_16_mIdxImm0 $x6, $r18
+    $x2 = VINSERT_16_mIdxImm0 $x10, $r15
+    $x0 = VINSERT_16_mIdxImm0 $x14, $r10
+    $x11 = VINSERT_16_mIdxImm0 $x7, $r0
+    $x5 = VINSERT_16_mIdxImm0 $x5, $r31
+    $x15 = VINSERT_16_mIdxImm0 $x4, $r2
+    $x6 = VINSERT_16_mIdxImm0 $x8, $r23
+    $x7 = VINSERT_16_mIdxImm0 $x12, $r14
+    $x8 = VINSERT_16_mIdxImm0 $x11, $r27
+    $x1 = VINSERT_16_mIdxImm0 $x2, $r5
+    $x3 = VINSERT_16_mIdxImm0 $x1, $r29
+    $x12 = VINSERT_16_mIdxImm0 $x3, $r21
+    $x4 = VINSERT_16_mIdxImm0 $x0, $r13
+    $x14 = VINSERT_16_mIdxImm0 $x15, $r6
+    $x10 = VINSERT_16_mIdxImm0 $x9, $r11
+    $x13 = VINSERT_16_mIdxImm0 $x13, $r17
+    $x9 = VINSERT_16_mIdxImm0 $x6, $r7
+    $x2 = VINSERT_16_mIdxImm0 $x10, $r8
+    $x0 = VINSERT_16_mIdxImm0 $x14, $r24
+    $x11 = VINSERT_16_mIdxImm0 $x7, $r30
+    $x5 = VINSERT_16_mIdxImm0 $x5, $r25
+    $x15 = VINSERT_16_mIdxImm0 $x4, $r28
+    $x6 = VINSERT_16_mIdxImm0 $x8, $r22
+    $x7 = VINSERT_16_mIdxImm0 $x12, $r4
+    $x8 = VINSERT_16_mIdxImm0 $x11, $r20
+    $x1 = VINSERT_16_mIdxImm0 $x2, $r9
+    $x3 = VINSERT_16_mIdxImm0 $x1, $r12
+    $x12 = VINSERT_16_mIdxImm0 $x3, $r3
+    $x4 = VINSERT_16_mIdxImm0 $x0, $r26
+    $x14 = VINSERT_16_mIdxImm0 $x15, $r19
+    $x10 = VINSERT_16_mIdxImm0 $x9, $r16
+
+    ; VINSERT_16_mR29_insert
+    $x14 = VINSERT_16_mR29_insert $x10, $r29, $r27
+    $x9 = VINSERT_16_mR29_insert $x1, $r29, $r30
+    $x6 = VINSERT_16_mR29_insert $x0, $r29, $r20
+    $x5 = VINSERT_16_mR29_insert $x8, $r29, $r0
+    $x3 = VINSERT_16_mR29_insert $x9, $r29, $r6
+    $x0 = VINSERT_16_mR29_insert $x6, $r29, $r5
+    $x13 = VINSERT_16_mR29_insert $x12, $r29, $r17
+    $x4 = VINSERT_16_mR29_insert $x7, $r29, $r29
+    $x2 = VINSERT_16_mR29_insert $x5, $r29, $r19
+    $x12 = VINSERT_16_mR29_insert $x14, $r29, $r18
+    $x10 = VINSERT_16_mR29_insert $x15, $r29, $r2
+    $x11 = VINSERT_16_mR29_insert $x3, $r29, $r16
+    $x1 = VINSERT_16_mR29_insert $x4, $r29, $r7
+    $x7 = VINSERT_16_mR29_insert $x2, $r29, $r31
+    $x15 = VINSERT_16_mR29_insert $x13, $r29, $r26
+    $x8 = VINSERT_16_mR29_insert $x11, $r29, $r25
+    $x14 = VINSERT_16_mR29_insert $x10, $r29, $r14
+    $x9 = VINSERT_16_mR29_insert $x1, $r29, $r11
+    $x6 = VINSERT_16_mR29_insert $x0, $r29, $r28
+    $x5 = VINSERT_16_mR29_insert $x8, $r29, $r24
+    $x3 = VINSERT_16_mR29_insert $x9, $r29, $r12
+    $x0 = VINSERT_16_mR29_insert $x6, $r29, $r13
+    $x13 = VINSERT_16_mR29_insert $x12, $r29, $r15
+    $x4 = VINSERT_16_mR29_insert $x7, $r29, $r23
+    $x2 = VINSERT_16_mR29_insert $x5, $r29, $r4
+    $x12 = VINSERT_16_mR29_insert $x14, $r29, $r21
+    $x10 = VINSERT_16_mR29_insert $x15, $r29, $r1
+    $x11 = VINSERT_16_mR29_insert $x3, $r29, $r10
+    $x1 = VINSERT_16_mR29_insert $x4, $r29, $r22
+    $x7 = VINSERT_16_mR29_insert $x2, $r29, $r9
+    $x15 = VINSERT_16_mR29_insert $x13, $r29, $r8
+    $x8 = VINSERT_16_mR29_insert $x11, $r29, $r3
+
+    ; VINSERT_32_mIdxImm0
+    $x8 = VINSERT_32_mIdxImm0 $x3, $r0
+    $x4 = VINSERT_32_mIdxImm0 $x5, $r24
+    $x9 = VINSERT_32_mIdxImm0 $x4, $r15
+    $x10 = VINSERT_32_mIdxImm0 $x8, $r30
+    $x12 = VINSERT_32_mIdxImm0 $x12, $r23
+    $x3 = VINSERT_32_mIdxImm0 $x1, $r20
+    $x2 = VINSERT_32_mIdxImm0 $x0, $r29
+    $x6 = VINSERT_32_mIdxImm0 $x13, $r25
+    $x15 = VINSERT_32_mIdxImm0 $x15, $r4
+    $x14 = VINSERT_32_mIdxImm0 $x7, $r17
+    $x11 = VINSERT_32_mIdxImm0 $x2, $r13
+    $x7 = VINSERT_32_mIdxImm0 $x6, $r11
+    $x1 = VINSERT_32_mIdxImm0 $x14, $r10
+    $x0 = VINSERT_32_mIdxImm0 $x11, $r1
+    $x5 = VINSERT_32_mIdxImm0 $x9, $r18
+    $x13 = VINSERT_32_mIdxImm0 $x10, $r8
+    $x8 = VINSERT_32_mIdxImm0 $x3, $r21
+    $x4 = VINSERT_32_mIdxImm0 $x5, $r26
+    $x9 = VINSERT_32_mIdxImm0 $x4, $r19
+    $x10 = VINSERT_32_mIdxImm0 $x8, $r12
+    $x12 = VINSERT_32_mIdxImm0 $x12, $r9
+    $x3 = VINSERT_32_mIdxImm0 $x1, $r2
+    $x2 = VINSERT_32_mIdxImm0 $x0, $r5
+    $x6 = VINSERT_32_mIdxImm0 $x13, $r6
+    $x15 = VINSERT_32_mIdxImm0 $x15, $r28
+    $x14 = VINSERT_32_mIdxImm0 $x7, $r16
+    $x11 = VINSERT_32_mIdxImm0 $x2, $r14
+    $x7 = VINSERT_32_mIdxImm0 $x6, $r27
+    $x1 = VINSERT_32_mIdxImm0 $x14, $r7
+    $x0 = VINSERT_32_mIdxImm0 $x11, $r3
+    $x5 = VINSERT_32_mIdxImm0 $x9, $r22
+    $x13 = VINSERT_32_mIdxImm0 $x10, $r31
+
+    ; VINSERT_32_mR29_insert
+    $x12 = VINSERT_32_mR29_insert $x0, $r29, $r18
+    $x10 = VINSERT_32_mR29_insert $x8, $r29, $r2
+    $x14 = VINSERT_32_mR29_insert $x1, $r29, $r0
+    $x11 = VINSERT_32_mR29_insert $x7, $r29, $r29
+    $x15 = VINSERT_32_mR29_insert $x10, $r29, $r16
+    $x6 = VINSERT_32_mR29_insert $x9, $r29, $r30
+    $x9 = VINSERT_32_mR29_insert $x6, $r29, $r26
+    $x1 = VINSERT_32_mR29_insert $x15, $r29, $r13
+    $x13 = VINSERT_32_mR29_insert $x12, $r29, $r15
+    $x8 = VINSERT_32_mR29_insert $x3, $r29, $r3
+    $x3 = VINSERT_32_mR29_insert $x4, $r29, $r25
+    $x0 = VINSERT_32_mR29_insert $x13, $r29, $r1
+    $x7 = VINSERT_32_mR29_insert $x11, $r29, $r6
+    $x2 = VINSERT_32_mR29_insert $x2, $r29, $r19
+    $x4 = VINSERT_32_mR29_insert $x5, $r29, $r20
+    $x5 = VINSERT_32_mR29_insert $x14, $r29, $r27
+    $x12 = VINSERT_32_mR29_insert $x0, $r29, $r14
+    $x10 = VINSERT_32_mR29_insert $x8, $r29, $r9
+    $x14 = VINSERT_32_mR29_insert $x1, $r29, $r23
+    $x11 = VINSERT_32_mR29_insert $x7, $r29, $r12
+    $x15 = VINSERT_32_mR29_insert $x10, $r29, $r5
+    $x6 = VINSERT_32_mR29_insert $x9, $r29, $r10
+    $x9 = VINSERT_32_mR29_insert $x6, $r29, $r8
+    $x1 = VINSERT_32_mR29_insert $x15, $r29, $r17
+    $x13 = VINSERT_32_mR29_insert $x12, $r29, $r28
+    $x8 = VINSERT_32_mR29_insert $x3, $r29, $r11
+    $x3 = VINSERT_32_mR29_insert $x4, $r29, $r24
+    $x0 = VINSERT_32_mR29_insert $x13, $r29, $r4
+    $x7 = VINSERT_32_mR29_insert $x11, $r29, $r22
+    $x2 = VINSERT_32_mR29_insert $x2, $r29, $r31
+    $x4 = VINSERT_32_mR29_insert $x5, $r29, $r7
+    $x5 = VINSERT_32_mR29_insert $x14, $r29, $r21
+
+    ; VINSERT_64_mIdxImm0
+    $x0 = VINSERT_64_mIdxImm0 $x4, $l4
+    $x11 = VINSERT_64_mIdxImm0 $x9, $l5
+    $x14 = VINSERT_64_mIdxImm0 $x7, $l13
+    $x7 = VINSERT_64_mIdxImm0 $x10, $l15
+    $x4 = VINSERT_64_mIdxImm0 $x5, $l11
+    $x12 = VINSERT_64_mIdxImm0 $x1, $l14
+    $x8 = VINSERT_64_mIdxImm0 $x13, $l3
+    $x15 = VINSERT_64_mIdxImm0 $x15, $l7
+    $x10 = VINSERT_64_mIdxImm0 $x8, $l2
+    $x2 = VINSERT_64_mIdxImm0 $x11, $l6
+    $x5 = VINSERT_64_mIdxImm0 $x6, $l1
+    $x9 = VINSERT_64_mIdxImm0 $x3, $l0
+    $x3 = VINSERT_64_mIdxImm0 $x2, $l12
+    $x13 = VINSERT_64_mIdxImm0 $x12, $l10
+    $x1 = VINSERT_64_mIdxImm0 $x14, $l9
+    $x6 = VINSERT_64_mIdxImm0 $x0, $l8
+
+    ; VINSERT_64_mR29_insert
+    $x1 = VINSERT_64_mR29_insert $x13, $r29, $l4
+    $x2 = VINSERT_64_mR29_insert $x8, $r29, $l9
+    $x11 = VINSERT_64_mR29_insert $x10, $r29, $l13
+    $x7 = VINSERT_64_mR29_insert $x14, $r29, $l14
+    $x0 = VINSERT_64_mR29_insert $x6, $r29, $l1
+    $x5 = VINSERT_64_mR29_insert $x5, $r29, $l6
+    $x9 = VINSERT_64_mR29_insert $x0, $r29, $l0
+    $x14 = VINSERT_64_mR29_insert $x12, $r29, $l12
+    $x8 = VINSERT_64_mR29_insert $x3, $r29, $l10
+    $x12 = VINSERT_64_mR29_insert $x7, $r29, $l8
+    $x13 = VINSERT_64_mR29_insert $x2, $r29, $l15
+    $x4 = VINSERT_64_mR29_insert $x1, $r29, $l11
+    $x3 = VINSERT_64_mR29_insert $x4, $r29, $l2
+    $x10 = VINSERT_64_mR29_insert $x11, $r29, $l3
+    $x6 = VINSERT_64_mR29_insert $x15, $r29, $l5
+    $x15 = VINSERT_64_mR29_insert $x9, $r29, $l7
+
+    ; VINSERT_8_mIdxImm0
+    $x4 = VINSERT_8_mIdxImm0 $x5, $r17
+    $x8 = VINSERT_8_mIdxImm0 $x2, $r14
+    $x13 = VINSERT_8_mIdxImm0 $x7, $r6
+    $x3 = VINSERT_8_mIdxImm0 $x0, $r24
+    $x15 = VINSERT_8_mIdxImm0 $x12, $r30
+    $x12 = VINSERT_8_mIdxImm0 $x11, $r26
+    $x14 = VINSERT_8_mIdxImm0 $x1, $r13
+    $x0 = VINSERT_8_mIdxImm0 $x9, $r21
+    $x7 = VINSERT_8_mIdxImm0 $x15, $r28
+    $x6 = VINSERT_8_mIdxImm0 $x4, $r29
+    $x1 = VINSERT_8_mIdxImm0 $x13, $r15
+    $x10 = VINSERT_8_mIdxImm0 $x6, $r10
+    $x9 = VINSERT_8_mIdxImm0 $x3, $r27
+    $x11 = VINSERT_8_mIdxImm0 $x10, $r20
+    $x5 = VINSERT_8_mIdxImm0 $x14, $r19
+    $x2 = VINSERT_8_mIdxImm0 $x8, $r7
+    $x4 = VINSERT_8_mIdxImm0 $x5, $r25
+    $x8 = VINSERT_8_mIdxImm0 $x2, $r23
+    $x13 = VINSERT_8_mIdxImm0 $x7, $r2
+    $x3 = VINSERT_8_mIdxImm0 $x0, $r1
+    $x15 = VINSERT_8_mIdxImm0 $x12, $r8
+    $x12 = VINSERT_8_mIdxImm0 $x11, $r5
+    $x14 = VINSERT_8_mIdxImm0 $x1, $r0
+    $x0 = VINSERT_8_mIdxImm0 $x9, $r22
+    $x7 = VINSERT_8_mIdxImm0 $x15, $r9
+    $x6 = VINSERT_8_mIdxImm0 $x4, $r31
+    $x1 = VINSERT_8_mIdxImm0 $x13, $r3
+    $x10 = VINSERT_8_mIdxImm0 $x6, $r12
+    $x9 = VINSERT_8_mIdxImm0 $x3, $r18
+    $x11 = VINSERT_8_mIdxImm0 $x10, $r16
+    $x5 = VINSERT_8_mIdxImm0 $x14, $r4
+    $x2 = VINSERT_8_mIdxImm0 $x8, $r11
+
+    ; VINSERT_8_mR29_insert
+    $x4 = VINSERT_8_mR29_insert $x4, $r29, $r4
+    $x2 = VINSERT_8_mR29_insert $x7, $r29, $r9
+    $x15 = VINSERT_8_mR29_insert $x1, $r29, $r2
+    $x3 = VINSERT_8_mR29_insert $x14, $r29, $r15
+    $x6 = VINSERT_8_mR29_insert $x5, $r29, $r12
+    $x12 = VINSERT_8_mR29_insert $x12, $r29, $r29
+    $x5 = VINSERT_8_mR29_insert $x9, $r29, $r16
+    $x14 = VINSERT_8_mR29_insert $x13, $r29, $r25
+    $x10 = VINSERT_8_mR29_insert $x15, $r29, $r7
+    $x7 = VINSERT_8_mR29_insert $x11, $r29, $r11
+    $x13 = VINSERT_8_mR29_insert $x0, $r29, $r27
+    $x1 = VINSERT_8_mR29_insert $x2, $r29, $r5
+    $x0 = VINSERT_8_mR29_insert $x6, $r29, $r0
+    $x11 = VINSERT_8_mR29_insert $x10, $r29, $r1
+    $x8 = VINSERT_8_mR29_insert $x8, $r29, $r14
+    $x9 = VINSERT_8_mR29_insert $x3, $r29, $r21
+    $x4 = VINSERT_8_mR29_insert $x4, $r29, $r17
+    $x2 = VINSERT_8_mR29_insert $x7, $r29, $r20
+    $x15 = VINSERT_8_mR29_insert $x1, $r29, $r31
+    $x3 = VINSERT_8_mR29_insert $x14, $r29, $r8
+    $x6 = VINSERT_8_mR29_insert $x5, $r29, $r6
+    $x12 = VINSERT_8_mR29_insert $x12, $r29, $r26
+    $x5 = VINSERT_8_mR29_insert $x9, $r29, $r3
+    $x14 = VINSERT_8_mR29_insert $x13, $r29, $r13
+    $x10 = VINSERT_8_mR29_insert $x15, $r29, $r30
+    $x7 = VINSERT_8_mR29_insert $x11, $r29, $r22
+    $x13 = VINSERT_8_mR29_insert $x0, $r29, $r10
+    $x1 = VINSERT_8_mR29_insert $x2, $r29, $r28
+    $x0 = VINSERT_8_mR29_insert $x6, $r29, $r24
+    $x11 = VINSERT_8_mR29_insert $x10, $r29, $r18
+    $x8 = VINSERT_8_mR29_insert $x8, $r29, $r23
+    $x9 = VINSERT_8_mR29_insert $x3, $r29, $r19
+...
+
+# CHECK: 0: 7c 78 05 dd vinsert.16 x13, x13, #0, r1
+# CHECK: 4: 7c 78 49 96 vinsert.16 x9, x6, #0, r18
+# CHECK: 8: 7c 78 3d 2a vinsert.16 x2, x10, #0, r15
+# CHECK: c: 7c 78 29 0e vinsert.16 x0, x14, #0, r10
+# CHECK: 10: 7c 78 01 b7 vinsert.16 x11, x7, #0, r0
+# CHECK: 14: 7c 78 7d 55 vinsert.16 x5, x5, #0, r31
+# CHECK: 18: 7c 78 09 f4 vinsert.16 x15, x4, #0, r2
+# CHECK: 1c: 7c 78 5d 68 vinsert.16 x6, x8, #0, r23
+# CHECK: 20: 7c 78 39 7c vinsert.16 x7, x12, #0, r14
+# CHECK: 24: 7c 78 6d 8b vinsert.16 x8, x11, #0, r27
+# CHECK: 28: 7c 78 15 12 vinsert.16 x1, x2, #0, r5
+# CHECK: 2c: 7c 78 75 31 vinsert.16 x3, x1, #0, r29
+# CHECK: 30: 7c 78 55 c3 vinsert.16 x12, x3, #0, r21
+# CHECK: 34: 7c 78 35 40 vinsert.16 x4, x0, #0, r13
+# CHECK: 38: 7c 78 19 ef vinsert.16 x14, x15, #0, r6
+# CHECK: 3c: 7c 78 2d a9 vinsert.16 x10, x9, #0, r11
+# CHECK: 40: 7c 78 45 dd vinsert.16 x13, x13, #0, r17
+# CHECK: 44: 7c 78 1d 96 vinsert.16 x9, x6, #0, r7
+# CHECK: 48: 7c 78 21 2a vinsert.16 x2, x10, #0, r8
+# CHECK: 4c: 7c 78 61 0e vinsert.16 x0, x14, #0, r24
+# CHECK: 50: 7c 78 79 b7 vinsert.16 x11, x7, #0, r30
+# CHECK: 54: 7c 78 65 55 vinsert.16 x5, x5, #0, r25
+# CHECK: 58: 7c 78 71 f4 vinsert.16 x15, x4, #0, r28
+# CHECK: 5c: 7c 78 59 68 vinsert.16 x6, x8, #0, r22
+# CHECK: 60: 7c 78 11 7c vinsert.16 x7, x12, #0, r4
+# CHECK: 64: 7c 78 51 8b vinsert.16 x8, x11, #0, r20
+# CHECK: 68: 7c 78 25 12 vinsert.16 x1, x2, #0, r9
+# CHECK: 6c: 7c 78 31 31 vinsert.16 x3, x1, #0, r12
+# CHECK: 70: 7c 78 0d c3 vinsert.16 x12, x3, #0, r3
+# CHECK: 74: 7c 78 69 40 vinsert.16 x4, x0, #0, r26
+# CHECK: 78: 7c 78 4d ef vinsert.16 x14, x15, #0, r19
+# CHECK: 7c: 7c 78 41 a9 vinsert.16 x10, x9, #0, r16
+# CHECK: 80: 7c 78 ed ea vinsert.16 x14, x10, r29, r27
+# CHECK: 84: 7c 78 f9 91 vinsert.16 x9, x1, r29, r30
+# CHECK: 88: 7c 78 d1 60 vinsert.16 x6, x0, r29, r20
+# CHECK: 8c: 7c 78 81 58 vinsert.16 x5, x8, r29, r0
+# CHECK: 90: 7c 78 99 39 vinsert.16 x3, x9, r29, r6
+# CHECK: 94: 7c 78 95 06 vinsert.16 x0, x6, r29, r5
+# CHECK: 98: 7c 78 c5 dc vinsert.16 x13, x12, r29, r17
+# CHECK: 9c: 7c 78 f5 47 vinsert.16 x4, x7, r29, r29
+# CHECK: a0: 7c 78 cd 25 vinsert.16 x2, x5, r29, r19
+# CHECK: a4: 7c 78 c9 ce vinsert.16 x12, x14, r29, r18
+# CHECK: a8: 7c 78 89 af vinsert.16 x10, x15, r29, r2
+# CHECK: ac: 7c 78 c1 b3 vinsert.16 x11, x3, r29, r16
+# CHECK: b0: 7c 78 9d 14 vinsert.16 x1, x4, r29, r7
+# CHECK: b4: 7c 78 fd 72 vinsert.16 x7, x2, r29, r31
+# CHECK: b8: 7c 78 e9 fd vinsert.16 x15, x13, r29, r26
+# CHECK: bc: 7c 78 e5 8b vinsert.16 x8, x11, r29, r25
+# CHECK: c0: 7c 78 b9 ea vinsert.16 x14, x10, r29, r14
+# CHECK: c4: 7c 78 ad 91 vinsert.16 x9, x1, r29, r11
+# CHECK: c8: 7c 78 f1 60 vinsert.16 x6, x0, r29, r28
+# CHECK: cc: 7c 78 e1 58 vinsert.16 x5, x8, r29, r24
+# CHECK: d0: 7c 78 b1 39 vinsert.16 x3, x9, r29, r12
+# CHECK: d4: 7c 78 b5 06 vinsert.16 x0, x6, r29, r13
+# CHECK: d8: 7c 78 bd dc vinsert.16 x13, x12, r29, r15
+# CHECK: dc: 7c 78 dd 47 vinsert.16 x4, x7, r29, r23
+# CHECK: e0: 7c 78 91 25 vinsert.16 x2, x5, r29, r4
+# CHECK: e4: 7c 78 d5 ce vinsert.16 x12, x14, r29, r21
+# CHECK: e8: 7c 78 85 af vinsert.16 x10, x15, r29, r1
+# CHECK: ec: 7c 78 a9 b3 vinsert.16 x11, x3, r29, r10
+# CHECK: f0: 7c 78 d9 14 vinsert.16 x1, x4, r29, r22
+# CHECK: f4: 7c 78 a5 72 vinsert.16 x7, x2, r29, r9
+# CHECK: f8: 7c 78 a1 fd vinsert.16 x15, x13, r29, r8
+# CHECK: fc: 7c 78 8d 8b vinsert.16 x8, x11, r29, r3
+# CHECK: 100: 7c 78 02 83 vinsert.32 x8, x3, #0, r0
+# CHECK: 104: 7c 78 62 45 vinsert.32 x4, x5, #0, r24
+# CHECK: 108: 7c 78 3e 94 vinsert.32 x9, x4, #0, r15
+# CHECK: 10c: 7c 78 7a a8 vinsert.32 x10, x8, #0, r30
+# CHECK: 110: 7c 78 5e cc vinsert.32 x12, x12, #0, r23
+# CHECK: 114: 7c 78 52 31 vinsert.32 x3, x1, #0, r20
+# CHECK: 118: 7c 78 76 20 vinsert.32 x2, x0, #0, r29
+# CHECK: 11c: 7c 78 66 6d vinsert.32 x6, x13, #0, r25
+# CHECK: 120: 7c 78 12 ff vinsert.32 x15, x15, #0, r4
+# CHECK: 124: 7c 78 46 e7 vinsert.32 x14, x7, #0, r17
+# CHECK: 128: 7c 78 36 b2 vinsert.32 x11, x2, #0, r13
+# CHECK: 12c: 7c 78 2e 76 vinsert.32 x7, x6, #0, r11
+# CHECK: 130: 7c 78 2a 1e vinsert.32 x1, x14, #0, r10
+# CHECK: 134: 7c 78 06 0b vinsert.32 x0, x11, #0, r1
+# CHECK: 138: 7c 78 4a 59 vinsert.32 x5, x9, #0, r18
+# CHECK: 13c: 7c 78 22 da vinsert.32 x13, x10, #0, r8
+# CHECK: 140: 7c 78 56 83 vinsert.32 x8, x3, #0, r21
+# CHECK: 144: 7c 78 6a 45 vinsert.32 x4, x5, #0, r26
+# CHECK: 148: 7c 78 4e 94 vinsert.32 x9, x4, #0, r19
+# CHECK: 14c: 7c 78 32 a8 vinsert.32 x10, x8, #0, r12
+# CHECK: 150: 7c 78 26 cc vinsert.32 x12, x12, #0, r9
+# CHECK: 154: 7c 78 0a 31 vinsert.32 x3, x1, #0, r2
+# CHECK: 158: 7c 78 16 20 vinsert.32 x2, x0, #0, r5
+# CHECK: 15c: 7c 78 1a 6d vinsert.32 x6, x13, #0, r6
+# CHECK: 160: 7c 78 72 ff vinsert.32 x15, x15, #0, r28
+# CHECK: 164: 7c 78 42 e7 vinsert.32 x14, x7, #0, r16
+# CHECK: 168: 7c 78 3a b2 vinsert.32 x11, x2, #0, r14
+# CHECK: 16c: 7c 78 6e 76 vinsert.32 x7, x6, #0, r27
+# CHECK: 170: 7c 78 1e 1e vinsert.32 x1, x14, #0, r7
+# CHECK: 174: 7c 78 0e 0b vinsert.32 x0, x11, #0, r3
+# CHECK: 178: 7c 78 5a 59 vinsert.32 x5, x9, #0, r22
+# CHECK: 17c: 7c 78 7e da vinsert.32 x13, x10, #0, r31
+# CHECK: 180: 7c 78 ca c0 vinsert.32 x12, x0, r29, r18
+# CHECK: 184: 7c 78 8a a8 vinsert.32 x10, x8, r29, r2
+# CHECK: 188: 7c 78 82 e1 vinsert.32 x14, x1, r29, r0
+# CHECK: 18c: 7c 78 f6 b7 vinsert.32 x11, x7, r29, r29
+# CHECK: 190: 7c 78 c2 fa vinsert.32 x15, x10, r29, r16
+# CHECK: 194: 7c 78 fa 69 vinsert.32 x6, x9, r29, r30
+# CHECK: 198: 7c 78 ea 96 vinsert.32 x9, x6, r29, r26
+# CHECK: 19c: 7c 78 b6 1f vinsert.32 x1, x15, r29, r13
+# CHECK: 1a0: 7c 78 be dc vinsert.32 x13, x12, r29, r15
+# CHECK: 1a4: 7c 78 8e 83 vinsert.32 x8, x3, r29, r3
+# CHECK: 1a8: 7c 78 e6 34 vinsert.32 x3, x4, r29, r25
+# CHECK: 1ac: 7c 78 86 0d vinsert.32 x0, x13, r29, r1
+# CHECK: 1b0: 7c 78 9a 7b vinsert.32 x7, x11, r29, r6
+# CHECK: 1b4: 7c 78 ce 22 vinsert.32 x2, x2, r29, r19
+# CHECK: 1b8: 7c 78 d2 45 vinsert.32 x4, x5, r29, r20
+# CHECK: 1bc: 7c 78 ee 5e vinsert.32 x5, x14, r29, r27
+# CHECK: 1c0: 7c 78 ba c0 vinsert.32 x12, x0, r29, r14
+# CHECK: 1c4: 7c 78 a6 a8 vinsert.32 x10, x8, r29, r9
+# CHECK: 1c8: 7c 78 de e1 vinsert.32 x14, x1, r29, r23
+# CHECK: 1cc: 7c 78 b2 b7 vinsert.32 x11, x7, r29, r12
+# CHECK: 1d0: 7c 78 96 fa vinsert.32 x15, x10, r29, r5
+# CHECK: 1d4: 7c 78 aa 69 vinsert.32 x6, x9, r29, r10
+# CHECK: 1d8: 7c 78 a2 96 vinsert.32 x9, x6, r29, r8
+# CHECK: 1dc: 7c 78 c6 1f vinsert.32 x1, x15, r29, r17
+# CHECK: 1e0: 7c 78 f2 dc vinsert.32 x13, x12, r29, r28
+# CHECK: 1e4: 7c 78 ae 83 vinsert.32 x8, x3, r29, r11
+# CHECK: 1e8: 7c 78 e2 34 vinsert.32 x3, x4, r29, r24
+# CHECK: 1ec: 7c 78 92 0d vinsert.32 x0, x13, r29, r4
+# CHECK: 1f0: 7c 78 da 7b vinsert.32 x7, x11, r29, r22
+# CHECK: 1f4: 7c 78 fe 22 vinsert.32 x2, x2, r29, r31
+# CHECK: 1f8: 7c 78 9e 45 vinsert.32 x4, x5, r29, r7
+# CHECK: 1fc: 7c 78 d6 5e vinsert.32 x5, x14, r29, r21
+# CHECK: 200: 7c 78 23 04 vinsert.64 x0, x4, #0, r9:r8
+# CHECK: 204: 7c 78 2b b9 vinsert.64 x11, x9, #0, r11:r10
+# CHECK: 208: 7c 78 6b e7 vinsert.64 x14, x7, #0, r27:r26
+# CHECK: 20c: 7c 78 7b 7a vinsert.64 x7, x10, #0, r31:r30
+# CHECK: 210: 7c 78 5b 45 vinsert.64 x4, x5, #0, r23:r22
+# CHECK: 214: 7c 78 73 c1 vinsert.64 x12, x1, #0, r29:r28
+# CHECK: 218: 7c 78 1b 8d vinsert.64 x8, x13, #0, r7:r6
+# CHECK: 21c: 7c 78 3b ff vinsert.64 x15, x15, #0, r15:r14
+# CHECK: 220: 7c 78 13 a8 vinsert.64 x10, x8, #0, r5:r4
+# CHECK: 224: 7c 78 33 2b vinsert.64 x2, x11, #0, r13:r12
+# CHECK: 228: 7c 78 0b 56 vinsert.64 x5, x6, #0, r3:r2
+# CHECK: 22c: 7c 78 03 93 vinsert.64 x9, x3, #0, r1:r0
+# CHECK: 230: 7c 78 63 32 vinsert.64 x3, x2, #0, r25:r24
+# CHECK: 234: 7c 78 53 dc vinsert.64 x13, x12, #0, r21:r20
+# CHECK: 238: 7c 78 4b 1e vinsert.64 x1, x14, #0, r19:r18
+# CHECK: 23c: 7c 78 43 60 vinsert.64 x6, x0, #0, r17:r16
+# CHECK: 240: 7c 78 a3 1d vinsert.64 x1, x13, r29, r9:r8
+# CHECK: 244: 7c 78 cb 28 vinsert.64 x2, x8, r29, r19:r18
+# CHECK: 248: 7c 78 eb ba vinsert.64 x11, x10, r29, r27:r26
+# CHECK: 24c: 7c 78 f3 7e vinsert.64 x7, x14, r29, r29:r28
+# CHECK: 250: 7c 78 8b 06 vinsert.64 x0, x6, r29, r3:r2
+# CHECK: 254: 7c 78 b3 55 vinsert.64 x5, x5, r29, r13:r12
+# CHECK: 258: 7c 78 83 90 vinsert.64 x9, x0, r29, r1:r0
+# CHECK: 25c: 7c 78 e3 ec vinsert.64 x14, x12, r29, r25:r24
+# CHECK: 260: 7c 78 d3 83 vinsert.64 x8, x3, r29, r21:r20
+# CHECK: 264: 7c 78 c3 c7 vinsert.64 x12, x7, r29, r17:r16
+# CHECK: 268: 7c 78 fb d2 vinsert.64 x13, x2, r29, r31:r30
+# CHECK: 26c: 7c 78 db 41 vinsert.64 x4, x1, r29, r23:r22
+# CHECK: 270: 7c 78 93 34 vinsert.64 x3, x4, r29, r5:r4
+# CHECK: 274: 7c 78 9b ab vinsert.64 x10, x11, r29, r7:r6
+# CHECK: 278: 7c 78 ab 6f vinsert.64 x6, x15, r29, r11:r10
+# CHECK: 27c: 7c 78 bb f9 vinsert.64 x15, x9, r29, r15:r14
+# CHECK: 280: 7c 78 44 45 vinsert.8 x4, x5, #0, r17
+# CHECK: 284: 7c 78 38 82 vinsert.8 x8, x2, #0, r14
+# CHECK: 288: 7c 78 18 d7 vinsert.8 x13, x7, #0, r6
+# CHECK: 28c: 7c 78 60 30 vinsert.8 x3, x0, #0, r24
+# CHECK: 290: 7c 78 78 fc vinsert.8 x15, x12, #0, r30
+# CHECK: 294: 7c 78 68 cb vinsert.8 x12, x11, #0, r26
+# CHECK: 298: 7c 78 34 e1 vinsert.8 x14, x1, #0, r13
+# CHECK: 29c: 7c 78 54 09 vinsert.8 x0, x9, #0, r21
+# CHECK: 2a0: 7c 78 70 7f vinsert.8 x7, x15, #0, r28
+# CHECK: 2a4: 7c 78 74 64 vinsert.8 x6, x4, #0, r29
+# CHECK: 2a8: 7c 78 3c 1d vinsert.8 x1, x13, #0, r15
+# CHECK: 2ac: 7c 78 28 a6 vinsert.8 x10, x6, #0, r10
+# CHECK: 2b0: 7c 78 6c 93 vinsert.8 x9, x3, #0, r27
+# CHECK: 2b4: 7c 78 50 ba vinsert.8 x11, x10, #0, r20
+# CHECK: 2b8: 7c 78 4c 5e vinsert.8 x5, x14, #0, r19
+# CHECK: 2bc: 7c 78 1c 28 vinsert.8 x2, x8, #0, r7
+# CHECK: 2c0: 7c 78 64 45 vinsert.8 x4, x5, #0, r25
+# CHECK: 2c4: 7c 78 5c 82 vinsert.8 x8, x2, #0, r23
+# CHECK: 2c8: 7c 78 08 d7 vinsert.8 x13, x7, #0, r2
+# CHECK: 2cc: 7c 78 04 30 vinsert.8 x3, x0, #0, r1
+# CHECK: 2d0: 7c 78 20 fc vinsert.8 x15, x12, #0, r8
+# CHECK: 2d4: 7c 78 14 cb vinsert.8 x12, x11, #0, r5
+# CHECK: 2d8: 7c 78 00 e1 vinsert.8 x14, x1, #0, r0
+# CHECK: 2dc: 7c 78 58 09 vinsert.8 x0, x9, #0, r22
+# CHECK: 2e0: 7c 78 24 7f vinsert.8 x7, x15, #0, r9
+# CHECK: 2e4: 7c 78 7c 64 vinsert.8 x6, x4, #0, r31
+# CHECK: 2e8: 7c 78 0c 1d vinsert.8 x1, x13, #0, r3
+# CHECK: 2ec: 7c 78 30 a6 vinsert.8 x10, x6, #0, r12
+# CHECK: 2f0: 7c 78 48 93 vinsert.8 x9, x3, #0, r18
+# CHECK: 2f4: 7c 78 40 ba vinsert.8 x11, x10, #0, r16
+# CHECK: 2f8: 7c 78 10 5e vinsert.8 x5, x14, #0, r4
+# CHECK: 2fc: 7c 78 2c 28 vinsert.8 x2, x8, #0, r11
+# CHECK: 300: 7c 78 90 44 vinsert.8 x4, x4, r29, r4
+# CHECK: 304: 7c 78 a4 27 vinsert.8 x2, x7, r29, r9
+# CHECK: 308: 7c 78 88 f1 vinsert.8 x15, x1, r29, r2
+# CHECK: 30c: 7c 78 bc 3e vinsert.8 x3, x14, r29, r15
+# CHECK: 310: 7c 78 b0 65 vinsert.8 x6, x5, r29, r12
+# CHECK: 314: 7c 78 f4 cc vinsert.8 x12, x12, r29, r29
+# CHECK: 318: 7c 78 c0 59 vinsert.8 x5, x9, r29, r16
+# CHECK: 31c: 7c 78 e4 ed vinsert.8 x14, x13, r29, r25
+# CHECK: 320: 7c 78 9c af vinsert.8 x10, x15, r29, r7
+# CHECK: 324: 7c 78 ac 7b vinsert.8 x7, x11, r29, r11
+# CHECK: 328: 7c 78 ec d0 vinsert.8 x13, x0, r29, r27
+# CHECK: 32c: 7c 78 94 12 vinsert.8 x1, x2, r29, r5
+# CHECK: 330: 7c 78 80 06 vinsert.8 x0, x6, r29, r0
+# CHECK: 334: 7c 78 84 ba vinsert.8 x11, x10, r29, r1
+# CHECK: 338: 7c 78 b8 88 vinsert.8 x8, x8, r29, r14
+# CHECK: 33c: 7c 78 d4 93 vinsert.8 x9, x3, r29, r21
+# CHECK: 340: 7c 78 c4 44 vinsert.8 x4, x4, r29, r17
+# CHECK: 344: 7c 78 d0 27 vinsert.8 x2, x7, r29, r20
+# CHECK: 348: 7c 78 fc f1 vinsert.8 x15, x1, r29, r31
+# CHECK: 34c: 7c 78 a0 3e vinsert.8 x3, x14, r29, r8
+# CHECK: 350: 7c 78 98 65 vinsert.8 x6, x5, r29, r6
+# CHECK: 354: 7c 78 e8 cc vinsert.8 x12, x12, r29, r26
+# CHECK: 358: 7c 78 8c 59 vinsert.8 x5, x9, r29, r3
+# CHECK: 35c: 7c 78 b4 ed vinsert.8 x14, x13, r29, r13
+# CHECK: 360: 7c 78 f8 af vinsert.8 x10, x15, r29, r30
+# CHECK: 364: 7c 78 d8 7b vinsert.8 x7, x11, r29, r22
+# CHECK: 368: 7c 78 a8 d0 vinsert.8 x13, x0, r29, r10
+# CHECK: 36c: 7c 78 f0 12 vinsert.8 x1, x2, r29, r28
+# CHECK: 370: 7c 78 e0 06 vinsert.8 x0, x6, r29, r24
+# CHECK: 374: 7c 78 c8 ba vinsert.8 x11, x10, r29, r18
+# CHECK: 378: 7c 78 dc 88 vinsert.8 x8, x8, r29, r23
+# CHECK: 37c: 7c 78 cc 93 vinsert.8 x9, x3, r29, r19

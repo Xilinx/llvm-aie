@@ -1,0 +1,84 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOV_OR
+    $r31 = MOV_OR $r8
+    $r14 = MOV_OR $r15
+    $r24 = MOV_OR $r28
+    $r1 = MOV_OR $r27
+    $r30 = MOV_OR $r29
+    $r10 = MOV_OR $r9
+    $r22 = MOV_OR $r7
+    $r26 = MOV_OR $r3
+    $r3 = MOV_OR $r10
+    $r28 = MOV_OR $r6
+    $r21 = MOV_OR $r4
+    $r7 = MOV_OR $r23
+    $r8 = MOV_OR $r1
+    $r29 = MOV_OR $r5
+    $r19 = MOV_OR $r26
+    $r17 = MOV_OR $r12
+    $r23 = MOV_OR $r2
+    $r2 = MOV_OR $r17
+    $r12 = MOV_OR $r24
+    $r18 = MOV_OR $r31
+    $r20 = MOV_OR $r13
+    $r13 = MOV_OR $r25
+    $r6 = MOV_OR $r20
+    $r9 = MOV_OR $r16
+    $r11 = MOV_OR $r21
+    $r16 = MOV_OR $r0
+    $r4 = MOV_OR $r19
+    $r15 = MOV_OR $r11
+    $r27 = MOV_OR $r30
+    $r25 = MOV_OR $r18
+    $r5 = MOV_OR $r22
+    $r0 = MOV_OR $r14
+...
+# CHECK: 0: bc a2 d0 47 or r31, r8, r8
+# CHECK: 4: bc a2 9e 7b or r14, r15, r15
+# CHECK: 8: bc a2 38 e6 or r24, r28, r28
+# CHECK: c: bc a2 76 d8 or r1, r27, r27
+# CHECK: 10: bc a2 ba ef or r30, r29, r29
+# CHECK: 14: bc a2 92 4a or r10, r9, r9
+# CHECK: 18: bc a2 8e 3d or r22, r7, r7
+# CHECK: 1c: bc a2 86 1e or r26, r3, r3
+# CHECK: 20: bc a2 d4 50 or r3, r10, r10
+# CHECK: 24: bc a2 0c 37 or r28, r6, r6
+# CHECK: 28: bc a2 48 25 or r21, r4, r4
+# CHECK: 2c: bc a2 ee b9 or r7, r23, r23
+# CHECK: 30: bc a2 02 0a or r8, r1, r1
+# CHECK: 34: bc a2 4a 2f or r29, r5, r5
+# CHECK: 38: bc a2 f4 d4 or r19, r26, r26
+# CHECK: 3c: bc a2 58 64 or r17, r12, r12
+# CHECK: 40: bc a2 c4 15 or r23, r2, r2
+# CHECK: 44: bc a2 a2 88 or r2, r17, r17
+# CHECK: 48: bc a2 30 c3 or r12, r24, r24
+# CHECK: 4c: bc a2 be fc or r18, r31, r31
+# CHECK: 50: bc a2 1a 6d or r20, r13, r13
+# CHECK: 54: bc a2 72 cb or r13, r25, r25
+# CHECK: 58: bc a2 a8 a1 or r6, r20, r20
+# CHECK: 5c: bc a2 60 82 or r9, r16, r16
+# CHECK: 60: bc a2 ea aa or r11, r21, r21
+# CHECK: 64: bc a2 00 04 or r16, r0, r0
+# CHECK: 68: bc a2 26 99 or r4, r19, r19
+# CHECK: 6c: bc a2 d6 5b or r15, r11, r11
+# CHECK: 70: bc a2 fc f6 or r27, r30, r30
+# CHECK: 74: bc a2 64 96 or r25, r18, r18
+# CHECK: 78: bc a2 6c b1 or r5, r22, r22
+# CHECK: 7c: bc a2 1c 70 or r0, r14, r14

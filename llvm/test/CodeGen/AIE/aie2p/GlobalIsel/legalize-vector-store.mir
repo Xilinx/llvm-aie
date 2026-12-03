@@ -5,8 +5,10 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE2P
+# RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck -DEVR=2p --check-prefixes=CHECK,AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck -DEVR=4 --check-prefixes=CHECK,AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck -DEVR=4 --check-prefixes=CHECK,AIE4 %s
 
 ---
 name:            test_v64acc32
@@ -1576,6 +1578,24 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v8acc32_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<4 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<4 x s64>), %0(p0) :: (store (<4 x s64>), align 16)
@@ -1631,6 +1651,24 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v4acc64_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<4 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<4 x s64>), %0(p0) :: (store (<4 x s64>), align 16)
@@ -1718,6 +1756,36 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v16acc32_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 32
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C3]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD3]](p0) :: (store (s64) into unknown-address + 32, align 16)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s20) = G_CONSTANT i20 40
+    ; AIE4-NEXT: [[PTR_ADD4:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C4]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD4]](p0) :: (store (s64) into unknown-address + 40)
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s20) = G_CONSTANT i20 48
+    ; AIE4-NEXT: [[PTR_ADD5:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C5]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD5]](p0) :: (store (s64) into unknown-address + 48, align 16)
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s20) = G_CONSTANT i20 56
+    ; AIE4-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<8 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<8 x s64>), %0(p0) :: (store (<8 x s64>), align 16)
@@ -1805,6 +1873,36 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v8acc64_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 32
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C3]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD3]](p0) :: (store (s64) into unknown-address + 32, align 16)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s20) = G_CONSTANT i20 40
+    ; AIE4-NEXT: [[PTR_ADD4:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C4]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD4]](p0) :: (store (s64) into unknown-address + 40)
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s20) = G_CONSTANT i20 48
+    ; AIE4-NEXT: [[PTR_ADD5:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C5]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD5]](p0) :: (store (s64) into unknown-address + 48, align 16)
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s20) = G_CONSTANT i20 56
+    ; AIE4-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<8 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<8 x s64>), %0(p0) :: (store (<8 x s64>), align 16)
@@ -1956,6 +2054,60 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD14:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C14]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD14]](p0) :: (store (s64) into unknown-address + 120)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v32acc32_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 32
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C3]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD3]](p0) :: (store (s64) into unknown-address + 32, align 16)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s20) = G_CONSTANT i20 40
+    ; AIE4-NEXT: [[PTR_ADD4:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C4]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD4]](p0) :: (store (s64) into unknown-address + 40)
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s20) = G_CONSTANT i20 48
+    ; AIE4-NEXT: [[PTR_ADD5:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C5]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD5]](p0) :: (store (s64) into unknown-address + 48, align 16)
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s20) = G_CONSTANT i20 56
+    ; AIE4-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD7:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C7]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD7]](p0) :: (store (s64) into unknown-address + 64, align 16)
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s20) = G_CONSTANT i20 72
+    ; AIE4-NEXT: [[PTR_ADD8:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C8]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD8]](p0) :: (store (s64) into unknown-address + 72)
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s20) = G_CONSTANT i20 80
+    ; AIE4-NEXT: [[PTR_ADD9:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C9]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD9]](p0) :: (store (s64) into unknown-address + 80, align 16)
+    ; AIE4-NEXT: [[C10:%[0-9]+]]:_(s20) = G_CONSTANT i20 88
+    ; AIE4-NEXT: [[PTR_ADD10:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C10]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD10]](p0) :: (store (s64) into unknown-address + 88)
+    ; AIE4-NEXT: [[C11:%[0-9]+]]:_(s20) = G_CONSTANT i20 96
+    ; AIE4-NEXT: [[PTR_ADD11:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C11]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD11]](p0) :: (store (s64) into unknown-address + 96, align 16)
+    ; AIE4-NEXT: [[C12:%[0-9]+]]:_(s20) = G_CONSTANT i20 104
+    ; AIE4-NEXT: [[PTR_ADD12:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C12]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD12]](p0) :: (store (s64) into unknown-address + 104)
+    ; AIE4-NEXT: [[C13:%[0-9]+]]:_(s20) = G_CONSTANT i20 112
+    ; AIE4-NEXT: [[PTR_ADD13:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C13]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD13]](p0) :: (store (s64) into unknown-address + 112, align 16)
+    ; AIE4-NEXT: [[C14:%[0-9]+]]:_(s20) = G_CONSTANT i20 120
+    ; AIE4-NEXT: [[PTR_ADD14:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C14]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD14]](p0) :: (store (s64) into unknown-address + 120)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<16 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<16 x s64>), %0(p0) :: (store (<16 x s64>), align 16)
@@ -2107,6 +2259,60 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD14:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C14]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD14]](p0) :: (store (s64) into unknown-address + 120)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v16acc64_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 32
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C3]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD3]](p0) :: (store (s64) into unknown-address + 32, align 16)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s20) = G_CONSTANT i20 40
+    ; AIE4-NEXT: [[PTR_ADD4:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C4]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD4]](p0) :: (store (s64) into unknown-address + 40)
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s20) = G_CONSTANT i20 48
+    ; AIE4-NEXT: [[PTR_ADD5:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C5]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD5]](p0) :: (store (s64) into unknown-address + 48, align 16)
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s20) = G_CONSTANT i20 56
+    ; AIE4-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD7:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C7]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD7]](p0) :: (store (s64) into unknown-address + 64, align 16)
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s20) = G_CONSTANT i20 72
+    ; AIE4-NEXT: [[PTR_ADD8:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C8]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD8]](p0) :: (store (s64) into unknown-address + 72)
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s20) = G_CONSTANT i20 80
+    ; AIE4-NEXT: [[PTR_ADD9:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C9]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD9]](p0) :: (store (s64) into unknown-address + 80, align 16)
+    ; AIE4-NEXT: [[C10:%[0-9]+]]:_(s20) = G_CONSTANT i20 88
+    ; AIE4-NEXT: [[PTR_ADD10:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C10]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD10]](p0) :: (store (s64) into unknown-address + 88)
+    ; AIE4-NEXT: [[C11:%[0-9]+]]:_(s20) = G_CONSTANT i20 96
+    ; AIE4-NEXT: [[PTR_ADD11:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C11]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD11]](p0) :: (store (s64) into unknown-address + 96, align 16)
+    ; AIE4-NEXT: [[C12:%[0-9]+]]:_(s20) = G_CONSTANT i20 104
+    ; AIE4-NEXT: [[PTR_ADD12:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C12]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD12]](p0) :: (store (s64) into unknown-address + 104)
+    ; AIE4-NEXT: [[C13:%[0-9]+]]:_(s20) = G_CONSTANT i20 112
+    ; AIE4-NEXT: [[PTR_ADD13:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C13]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD13]](p0) :: (store (s64) into unknown-address + 112, align 16)
+    ; AIE4-NEXT: [[C14:%[0-9]+]]:_(s20) = G_CONSTANT i20 120
+    ; AIE4-NEXT: [[PTR_ADD14:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C14]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD14]](p0) :: (store (s64) into unknown-address + 120)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<16 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<16 x s64>), %0(p0) :: (store (<16 x s64>), align 16)
@@ -2595,6 +2801,108 @@ body:             |
     ; AIE2PS-NEXT: [[PTR_ADD30:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C30]](s20)
     ; AIE2PS-NEXT: G_STORE [[MV]](s64), [[PTR_ADD30]](p0) :: (store (s64) into unknown-address + 248)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v32acc64_unaligned
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(s32) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[DEF]](s32), [[DEF]](s32)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[COPY]](p0) :: (store (s64), align 16)
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD]](p0) :: (store (s64) into unknown-address + 8)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 16
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD1]](p0) :: (store (s64) into unknown-address + 16, align 16)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 24
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD2]](p0) :: (store (s64) into unknown-address + 24)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 32
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C3]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD3]](p0) :: (store (s64) into unknown-address + 32, align 16)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s20) = G_CONSTANT i20 40
+    ; AIE4-NEXT: [[PTR_ADD4:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C4]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD4]](p0) :: (store (s64) into unknown-address + 40)
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s20) = G_CONSTANT i20 48
+    ; AIE4-NEXT: [[PTR_ADD5:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C5]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD5]](p0) :: (store (s64) into unknown-address + 48, align 16)
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s20) = G_CONSTANT i20 56
+    ; AIE4-NEXT: [[PTR_ADD6:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C6]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD6]](p0) :: (store (s64) into unknown-address + 56)
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD7:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C7]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD7]](p0) :: (store (s64) into unknown-address + 64, align 16)
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s20) = G_CONSTANT i20 72
+    ; AIE4-NEXT: [[PTR_ADD8:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C8]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD8]](p0) :: (store (s64) into unknown-address + 72)
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s20) = G_CONSTANT i20 80
+    ; AIE4-NEXT: [[PTR_ADD9:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C9]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD9]](p0) :: (store (s64) into unknown-address + 80, align 16)
+    ; AIE4-NEXT: [[C10:%[0-9]+]]:_(s20) = G_CONSTANT i20 88
+    ; AIE4-NEXT: [[PTR_ADD10:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C10]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD10]](p0) :: (store (s64) into unknown-address + 88)
+    ; AIE4-NEXT: [[C11:%[0-9]+]]:_(s20) = G_CONSTANT i20 96
+    ; AIE4-NEXT: [[PTR_ADD11:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C11]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD11]](p0) :: (store (s64) into unknown-address + 96, align 16)
+    ; AIE4-NEXT: [[C12:%[0-9]+]]:_(s20) = G_CONSTANT i20 104
+    ; AIE4-NEXT: [[PTR_ADD12:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C12]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD12]](p0) :: (store (s64) into unknown-address + 104)
+    ; AIE4-NEXT: [[C13:%[0-9]+]]:_(s20) = G_CONSTANT i20 112
+    ; AIE4-NEXT: [[PTR_ADD13:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C13]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD13]](p0) :: (store (s64) into unknown-address + 112, align 16)
+    ; AIE4-NEXT: [[C14:%[0-9]+]]:_(s20) = G_CONSTANT i20 120
+    ; AIE4-NEXT: [[PTR_ADD14:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C14]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD14]](p0) :: (store (s64) into unknown-address + 120)
+    ; AIE4-NEXT: [[C15:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE4-NEXT: [[PTR_ADD15:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C15]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD15]](p0) :: (store (s64) into unknown-address + 128, align 16)
+    ; AIE4-NEXT: [[C16:%[0-9]+]]:_(s20) = G_CONSTANT i20 136
+    ; AIE4-NEXT: [[PTR_ADD16:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C16]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD16]](p0) :: (store (s64) into unknown-address + 136)
+    ; AIE4-NEXT: [[C17:%[0-9]+]]:_(s20) = G_CONSTANT i20 144
+    ; AIE4-NEXT: [[PTR_ADD17:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C17]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD17]](p0) :: (store (s64) into unknown-address + 144, align 16)
+    ; AIE4-NEXT: [[C18:%[0-9]+]]:_(s20) = G_CONSTANT i20 152
+    ; AIE4-NEXT: [[PTR_ADD18:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C18]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD18]](p0) :: (store (s64) into unknown-address + 152)
+    ; AIE4-NEXT: [[C19:%[0-9]+]]:_(s20) = G_CONSTANT i20 160
+    ; AIE4-NEXT: [[PTR_ADD19:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C19]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD19]](p0) :: (store (s64) into unknown-address + 160, align 16)
+    ; AIE4-NEXT: [[C20:%[0-9]+]]:_(s20) = G_CONSTANT i20 168
+    ; AIE4-NEXT: [[PTR_ADD20:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C20]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD20]](p0) :: (store (s64) into unknown-address + 168)
+    ; AIE4-NEXT: [[C21:%[0-9]+]]:_(s20) = G_CONSTANT i20 176
+    ; AIE4-NEXT: [[PTR_ADD21:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C21]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD21]](p0) :: (store (s64) into unknown-address + 176, align 16)
+    ; AIE4-NEXT: [[C22:%[0-9]+]]:_(s20) = G_CONSTANT i20 184
+    ; AIE4-NEXT: [[PTR_ADD22:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C22]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD22]](p0) :: (store (s64) into unknown-address + 184)
+    ; AIE4-NEXT: [[C23:%[0-9]+]]:_(s20) = G_CONSTANT i20 192
+    ; AIE4-NEXT: [[PTR_ADD23:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C23]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD23]](p0) :: (store (s64) into unknown-address + 192, align 16)
+    ; AIE4-NEXT: [[C24:%[0-9]+]]:_(s20) = G_CONSTANT i20 200
+    ; AIE4-NEXT: [[PTR_ADD24:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C24]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD24]](p0) :: (store (s64) into unknown-address + 200)
+    ; AIE4-NEXT: [[C25:%[0-9]+]]:_(s20) = G_CONSTANT i20 208
+    ; AIE4-NEXT: [[PTR_ADD25:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C25]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD25]](p0) :: (store (s64) into unknown-address + 208, align 16)
+    ; AIE4-NEXT: [[C26:%[0-9]+]]:_(s20) = G_CONSTANT i20 216
+    ; AIE4-NEXT: [[PTR_ADD26:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C26]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD26]](p0) :: (store (s64) into unknown-address + 216)
+    ; AIE4-NEXT: [[C27:%[0-9]+]]:_(s20) = G_CONSTANT i20 224
+    ; AIE4-NEXT: [[PTR_ADD27:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C27]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD27]](p0) :: (store (s64) into unknown-address + 224, align 16)
+    ; AIE4-NEXT: [[C28:%[0-9]+]]:_(s20) = G_CONSTANT i20 232
+    ; AIE4-NEXT: [[PTR_ADD28:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C28]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD28]](p0) :: (store (s64) into unknown-address + 232)
+    ; AIE4-NEXT: [[C29:%[0-9]+]]:_(s20) = G_CONSTANT i20 240
+    ; AIE4-NEXT: [[PTR_ADD29:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C29]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD29]](p0) :: (store (s64) into unknown-address + 240, align 16)
+    ; AIE4-NEXT: [[C30:%[0-9]+]]:_(s20) = G_CONSTANT i20 248
+    ; AIE4-NEXT: [[PTR_ADD30:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C30]](s20)
+    ; AIE4-NEXT: G_STORE [[MV]](s64), [[PTR_ADD30]](p0) :: (store (s64) into unknown-address + 248)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:_(p0) = COPY $p0
     %1:_(<32 x s64>) = G_IMPLICIT_DEF
     G_STORE %1(<32 x s64>), %0(p0) :: (store (<32 x s64>), align 16)

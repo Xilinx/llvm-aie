@@ -7,6 +7,7 @@
 # (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -verify-machineinstrs --march=aie2p -run-pass=prologepilog %s -o - | FileCheck %s
 # RUN: llc -verify-machineinstrs --march=aie2ps -run-pass=prologepilog %s -o - | FileCheck %s
+# RUN: llc -verify-machineinstrs --march=aie4 -run-pass=prologepilog %s -o - | FileCheck %s
 
 # l4 is composed of r8-r9, which are callee-saved. None of those regs
 # are used as CC registers, so r16-r17 should be saved-restored by PEI.

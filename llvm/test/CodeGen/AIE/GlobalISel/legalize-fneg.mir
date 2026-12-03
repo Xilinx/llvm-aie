@@ -12,6 +12,8 @@
 #   G_AIE_BROADCAST_VECTOR + G_XOR.
 #
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
 name: fneg_s16

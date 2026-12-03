@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefixes=CHECK,AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefixes=CHECK,AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefixes=CHECK,AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefixes=CHECK,AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefixes=CHECK,AIE4 %s
 
 ---
 name:            test_build_vector_32
@@ -503,6 +505,24 @@ body:           |
     ; AIE2PS-NEXT: [[FRAME_INDEX:%[0-9]+]]:_(p0) = G_FRAME_INDEX %stack.0
     ; AIE2PS-NEXT: G_STORE [[AIE_UNPAD_VECTOR]](<4 x s32>), [[FRAME_INDEX]](p0) :: (store (<4 x s32>))
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_build_vector_32bit_128
+    ; AIE4: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 42
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 19
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 32
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 12
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(<16 x s32>) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[AIE_ADD_VECTOR_ELT_HI:%[0-9]+]]:_(<16 x s32>) = G_AIE_ADD_VECTOR_ELT_HI [[DEF]], [[C]](s32)
+    ; AIE4-NEXT: [[AIE_ADD_VECTOR_ELT_HI1:%[0-9]+]]:_(<16 x s32>) = G_AIE_ADD_VECTOR_ELT_HI [[AIE_ADD_VECTOR_ELT_HI]], [[C1]](s32)
+    ; AIE4-NEXT: [[AIE_ADD_VECTOR_ELT_HI2:%[0-9]+]]:_(<16 x s32>) = G_AIE_ADD_VECTOR_ELT_HI [[AIE_ADD_VECTOR_ELT_HI1]], [[C2]](s32)
+    ; AIE4-NEXT: [[AIE_ADD_VECTOR_ELT_HI3:%[0-9]+]]:_(<16 x s32>) = G_AIE_ADD_VECTOR_ELT_HI [[AIE_ADD_VECTOR_ELT_HI2]], [[C3]](s32)
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 48
+    ; AIE4-NEXT: [[INT:%[0-9]+]]:_(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie4.vshift.I512.I512), [[AIE_ADD_VECTOR_ELT_HI3]](<16 x s32>), [[AIE_ADD_VECTOR_ELT_HI3]](<16 x s32>), [[C4]](s32), [[C5]](s32)
+    ; AIE4-NEXT: [[AIE_UNPAD_VECTOR:%[0-9]+]]:_(<4 x s32>) = G_AIE_UNPAD_VECTOR [[INT]](<16 x s32>)
+    ; AIE4-NEXT: [[FRAME_INDEX:%[0-9]+]]:_(p0) = G_FRAME_INDEX %stack.0
+    ; AIE4-NEXT: G_STORE [[AIE_UNPAD_VECTOR]](<4 x s32>), [[FRAME_INDEX]](p0) :: (store (<4 x s32>))
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %2:_(s32) = G_CONSTANT i32 42
     %3:_(s32) = G_CONSTANT i32 19
     %4:_(s32) = G_CONSTANT i32 32

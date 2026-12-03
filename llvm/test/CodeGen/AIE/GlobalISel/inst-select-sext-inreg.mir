@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name: sext_inreg_s32_8
@@ -45,6 +47,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
     ; AIE2PS-NEXT: [[EXTEND_s8_:%[0-9]+]]:mlockid_reg = EXTEND_s8 [[COPY]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[EXTEND_s8_]]
+    ;
+    ; AIE4-LABEL: name: sext_inreg_s32_8
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[EXTEND_s8_:%[0-9]+]]:mlockid_reg = EXTEND_s8 [[COPY]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[EXTEND_s8_]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_SEXT_INREG %0, 8
     PseudoRET implicit $lr, implicit %1
@@ -85,6 +94,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
     ; AIE2PS-NEXT: [[EXTEND_s16_:%[0-9]+]]:mlockid_reg = EXTEND_s16 [[COPY]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[EXTEND_s16_]]
+    ;
+    ; AIE4-LABEL: name: sext_inreg_s32_16
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[EXTEND_s16_:%[0-9]+]]:mlockid_reg = EXTEND_s16 [[COPY]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[EXTEND_s16_]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_SEXT_INREG %0, 16
     PseudoRET implicit $lr, implicit %1

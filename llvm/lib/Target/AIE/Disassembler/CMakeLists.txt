@@ -9,6 +9,7 @@ add_llvm_component_library(LLVMAIEDisassembler
   AIE2Disassembler.cpp
   AIE2PDisassembler.cpp
   AIE2PSDisassembler.cpp
+  AIE4Disassembler.cpp
   InitializeDisassemblers.cpp
 
   LINK_COMPONENTS

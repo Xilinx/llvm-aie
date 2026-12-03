@@ -15,6 +15,7 @@
 #include "llvm/CodeGen/GlobalISel/CombinerHelper.h"
 #include "llvm/CodeGen/GlobalISel/MachineIRBuilder.h"
 #include "llvm/CodeGen/MachineInstr.h"
+#include <array>
 namespace llvm {
 
 struct AIEBaseInstrInfo;
@@ -137,6 +138,150 @@ void applyLdStInc(MachineInstr &MI, MachineRegisterInfo &MRI,
                   CombinerHelper &Helper, MachineIRBuilder &B,
                   GISelChangeObserver &Observer,
                   const AIE::Combiner &MatchInfo);
+/// Lower an upd/ext intrinsic to its target indexed instruction
+/// (G_AIE_EXTRACT_MATRIX_INDEXED / G_AIE_INSERT_MATRIX_INDEXED). The
+/// idx+1 → autoinc promotion is handled separately by
+/// matchIndexedToAutoInc / applyIndexedToAutoInc.
+bool matchUpdExt(MachineInstr &MI, MachineRegisterInfo &MRI,
+                 const TargetInstrInfo &TII, unsigned &MatchInfo);
+void applyUpdExt(MachineInstr &MI, MachineRegisterInfo &MRI,
+                 CombinerHelper &Helper, MachineIRBuilder &B,
+                 GISelChangeObserver &Observer, unsigned &MatchInfo);
+/// Lower insert_staging intrinsics (bf16/int/fp8) to
+/// G_AIE_INSERT_STAGING_INDEXED. The idx+1 → autoinc promotion is handled
+/// separately by matchIndexedToAutoInc / applyIndexedToAutoInc.
+bool matchStagingInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        const TargetInstrInfo &TII, unsigned &MatchInfo);
+void applyStagingInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        CombinerHelper &Helper, MachineIRBuilder &B,
+                        GISelChangeObserver &Observer, unsigned &MatchInfo);
+/// The G_AIE_ADD_IDX %idx, 1 that combine_indexed_to_autoinc absorbs, together
+/// with the opcode the root becomes and the def position the post-incremented
+/// index takes in it.
+struct IndexedToAutoIncMatch {
+  MachineInstr *AddMI = nullptr;
+  unsigned AutoIncOpcode = 0;
+  unsigned PostIncDefIdx = 0;
+};
+/// Match a G_AIE_..._INDEXED whose index register has a G_ADD %x, 1 that
+/// can be absorbed as a post-increment, upgrading the instruction to the
+/// corresponding G_AIE_..._AUTOINC. Instructions with two index channels are
+/// upgraded one channel at a time.
+bool matchIndexedToAutoInc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           const TargetInstrInfo &TII,
+                           IndexedToAutoIncMatch &MatchInfo);
+void applyIndexedToAutoInc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           MachineIRBuilder &B, GISelChangeObserver &Observer,
+                           const TargetInstrInfo &TII,
+                           IndexedToAutoIncMatch &MatchInfo);
+/// Keeps index-register values in their own type (s5) instead of s32.
+///
+/// Index operands of the G_AIE_* indexed instructions only use the low 5 bits
+/// of their index. The pre-legalizer combiner truncates the index operand of
+/// the intrinsics to s5, and \c narrowTruncToIndex rebuilds the computation of
+/// a truncated scalar of any width >= 5 (constants, adds of constants as
+/// G_AIE_ADD_IDX, masks, extensions and loop-carried PHIs) in s5, leaving the
+/// wide computation to its other users. The post-legalizer combiners only see
+/// s5 index operands. The s5 values are mapped to the index register bank by
+/// RegBankSelect.
+class AIEIndexNarrower {
+public:
+  /// Rebuild a G_TRUNC to s5 of a narrowable computation in s5.
+  bool narrowTruncToIndex(MachineInstr &MI, MachineRegisterInfo &MRI,
+                          CombinerHelper &Helper, MachineIRBuilder &B,
+                          GISelChangeObserver &Observer);
+
+private:
+  /// Clones of wide values computed in s5, valid as long as they have a def.
+  DenseMap<Register, Register> Cache;
+};
+
+/// Match data for combine_vselmaxmin.
+/// Holds the vadd32.mask VSEL def and the combined G_AIE_VSEL[MAX/MIN]R opcode.
+struct VselMaxMinMatchData {
+  MachineInstr *VselMI = nullptr;
+  unsigned CombinedOpcode = 0;
+};
+/// Match a max/min reduce intrinsic fed by vadd32.mask mode=2 (VSEL) for
+/// fusion into G_AIE_VSEL[MAX/MIN]R.
+bool matchVselMaxMin(MachineInstr &MI, MachineRegisterInfo &MRI,
+                     CombinerHelper &Helper, const AIEBaseInstrInfo &TII,
+                     VselMaxMinMatchData &MatchInfo);
+/// Fuse the matched reduce and VSEL into G_AIE_VSEL[MAX/MIN]R.
+void applyVselMaxMin(MachineInstr &MI, MachineRegisterInfo &MRI,
+                     CombinerHelper &Helper, MachineIRBuilder &B,
+                     GISelChangeObserver &Observer,
+                     VselMaxMinMatchData &MatchInfo);
+/// Look for G_AIE_INSERT_MATRIX_* with insert operand defined in a
+/// different basic block and  sink the  instruction just above
+/// G_AIE_INSERT_MATRIX_* \return true if the pattern is found
+bool matchSinkInsertMatrixOperand(
+    MachineInstr &MI, MachineRegisterInfo &MRI, GISelChangeObserver &Observer,
+    CombinerHelper &Helper, std::function<void(MachineIRBuilder &)> &MatchInfo);
+/// Look for any G_AIE_INSERT_MATRIX_INDEXED/POSTINC instruction that consumes
+/// the loaded value of \a MI.
+/// \return true if an instruction is found
+bool matchMatrixUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        CombinerHelper &Helper, const TargetInstrInfo &TII,
+                        std::pair<bool, MachineInstr *> &MatchInfo);
+void applyMatrixUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        CombinerHelper &Helper, MachineIRBuilder &B,
+                        GISelChangeObserver &Observer,
+                        std::pair<bool, MachineInstr *> &MatchInfo);
+/// Look for any G_AIE_INSERT_STAGING_INDEXED/AUTOINC instruction that consumes
+/// the loaded value of \a MI.
+/// \return true if an instruction is found
+bool matchStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                         CombinerHelper &Helper, const TargetInstrInfo &TII,
+                         std::pair<bool, MachineInstr *> &MatchInfo);
+void applyStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                         CombinerHelper &Helper, MachineIRBuilder &B,
+                         GISelChangeObserver &Observer,
+                         std::pair<bool, MachineInstr *> &MatchInfo);
+/// Match MX fifo_ld_pop followed by insert_staging for fusion into
+/// G_AIE_MX_INDEXED_STAGING_FIFO_LOAD. Absorbing a following idx + 1 into the
+/// autoinc form is left to combine_indexed_to_autoinc.
+bool matchMXStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           CombinerHelper &Helper, const TargetInstrInfo &TII,
+                           MachineInstr *&MatchInfo);
+void applyMXStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           CombinerHelper &Helper, MachineIRBuilder &B,
+                           GISelChangeObserver &Observer,
+                           const TargetInstrInfo &TII,
+                           MachineInstr *&MatchInfo);
+/// Look for any G_AIE_EXTRACT_MATRIX_INDEXED/POSTINC instruction that consumed
+/// by the \a MI.
+/// \return true if an instruction is found
+bool matchMatrixExtStore(MachineInstr &MI, MachineRegisterInfo &MRI,
+                         CombinerHelper &Helper, const TargetInstrInfo &TII,
+                         std::pair<bool, MachineInstr *> &MatchInfo);
+void applyMatrixExtStore(MachineInstr &MI, MachineRegisterInfo &MRI,
+                         CombinerHelper &Helper, MachineIRBuilder &B,
+                         GISelChangeObserver &Observer,
+                         std::pair<bool, MachineInstr *> &MatchInfo);
+/// Look for any intrinsic instruction that can be combined with matrix
+/// update/extract
+/// \return true if an instruction is found
+bool matchMatrixIntrinsicIndexed(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    const TargetInstrInfo &TII,
+    std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>
+        &MatchInfo);
+void applyMatrixIntrinsicIndexed(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    MachineIRBuilder &B, GISelChangeObserver &Observer,
+    std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>
+        &MatchInfo);
+/// Eliminate redundant pre-index adds by rewriting G_ADD uses of the
+/// pre-increment index register in terms of the AUTOINC's post-index def.
+bool matchPreIdxAddToPostIdx(MachineInstr &MI, MachineRegisterInfo &MRI,
+                             CombinerHelper &Helper,
+                             const AIEBaseInstrInfo &TII, Register &MatchInfo);
+void applyPreIdxAddToPostIdx(MachineInstr &MI, MachineRegisterInfo &MRI,
+                             CombinerHelper &Helper, MachineIRBuilder &B,
+                             GISelChangeObserver &Observer,
+                             Register &MatchInfo);
+
 /// Look for  with G_IMPLICIT_DEF source operands
 /// \return true if such an instruction is found
 bool matchAddVecEltUndef(MachineInstr &MI, MachineRegisterInfo &MRI,
@@ -341,6 +486,10 @@ bool matchPhiBitcast(MachineInstr &Phi, MachineRegisterInfo &MRI,
 bool matchPhiOfUndef(MachineInstr &MI, MachineRegisterInfo &MRI,
                      GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
 
+bool matchPhiOfUnpads(GPhi &Phi, MachineRegisterInfo &MRI,
+                      const AIEBaseInstrInfo &TII,
+                      GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
+
 bool matchAlignMemset(MachineInstr &MI, MachineRegisterInfo &MRI,
                       const AIEBaseInstrInfo &TII,
                       GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
@@ -504,6 +653,57 @@ bool matchPostIncLoadStorePtrAddWithTrunc(MachineInstr &MI,
                                           const AIEBaseInstrInfo &TII,
                                           GISelChangeObserver &Observer,
                                           BuildFnTy &MatchInfo);
+
+struct PairedConcatMatrixInsertMatchData {
+  MachineInstr *LoInsert = nullptr;
+  MachineInstr *ExtractMI = nullptr;
+  Register OrigMatReg;
+  Register ValLo;
+  Register ValHi;
+  Register LoValReg;
+  Register IdxIn;
+  bool IsPostInc = false;
+};
+
+bool matchExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                             CombinerHelper &Helper, const TargetInstrInfo &TII,
+                             Register &MatchInfo);
+void applyExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                             CombinerHelper &Helper, MachineIRBuilder &B,
+                             GISelChangeObserver &Observer,
+                             Register &MatchInfo);
+
+bool matchPairedConcatMatrixInsert(
+    MachineInstr &MI, MachineRegisterInfo &MRI, const TargetInstrInfo &TII,
+    PairedConcatMatrixInsertMatchData &MatchInfo);
+void applyPairedConcatMatrixInsert(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    MachineIRBuilder &B, GISelChangeObserver &Observer,
+    PairedConcatMatrixInsertMatchData &MatchInfo);
+
+bool matchNarrowMatrixExtract(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              CombinerHelper &Helper,
+                              const TargetInstrInfo &TII,
+                              MachineInstr *&MatchInfo);
+void applyNarrowMatrixExtract(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              CombinerHelper &Helper, MachineIRBuilder &B,
+                              GISelChangeObserver &Observer,
+                              MachineInstr *&MatchInfo);
+
+/// Extract-rooted variant of the narrow-matrix-extract combine. Matches a wide
+/// G_AIE_EXTRACT_MATRIX_INDEXED/AUTOINC on an ACC65536 matrix whose 2048-bit
+/// result is consumed (optionally through a single G_BITCAST) only by two or
+/// more G_UNMERGE_VALUES into 1024-bit halves, and rewrites it to split the
+/// matrix once and extract each ACC32768 half directly. Unlike the
+/// G_UNMERGE-rooted matchNarrowMatrixExtract, this handles a post-inc extract
+/// feeding multiple unmerges (the post-incremented index is materialized once
+/// as idx + 1). The single-consumer case is left to the unmerge-rooted variant,
+/// which preserves the autoinc.
+bool matchNarrowMatrixExtractSrc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 const TargetInstrInfo &TII);
+void applyNarrowMatrixExtractSrc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 MachineIRBuilder &B,
+                                 GISelChangeObserver &Observer);
 
 /// AIE-specific reassociation of G_PTR_ADD chains with constant offsets.
 /// Unlike the upstream reassoc_ptradd, this variant only triggers when the

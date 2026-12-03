@@ -3930,6 +3930,12 @@ def AIE2IsSparse : InheritableAttr,
   let Subjects = SubjectList<[Record], ErrorDiag>;
   let Documentation = [Undocumented];
 }
+def AIEExactBitIntLayout : InheritableAttr,
+                                   TargetSpecificAttr<TargetAIE2> {
+  let Spellings = [GCC<"aie_exact_bitint_layout">];
+  let Subjects = SubjectList<[Record], ErrorDiag>;
+  let Documentation = [Undocumented];
+}
 
 def AIEPropagateRestrict : InheritableAttr,
                                    TargetSpecificAttr<TargetAIE2> {

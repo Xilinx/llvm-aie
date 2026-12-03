@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -2235,6 +2235,14 @@ static void handleIsSparseAttr(Sema &S, Decl *D, const ParsedAttr &AL) {
     return;
   }
   D->addAttr(::new (S.Context) AIE2IsSparseAttr(S.Context, AL));
+}
+static void handleAIEExactBitIntLayoutAttr(Sema &S, Decl *D,
+                                           const ParsedAttr &AL) {
+  if (AIEExactBitIntLayoutAttr *A = D->getAttr<AIEExactBitIntLayoutAttr>()) {
+    S.Diag(AL.getLoc(), diag::err_repeat_attribute) << A;
+    return;
+  }
+  D->addAttr(::new (S.Context) AIEExactBitIntLayoutAttr(S.Context, AL));
 }
 
 static void handleDependencyAttr(Sema &S, Scope *Scope, Decl *D,
@@ -7525,6 +7533,9 @@ ProcessDeclAttribute(Sema &S, Scope *scope, Decl *D, const ParsedAttr &AL,
     break;
   case ParsedAttr::AT_AIE2IsSparse:
     handleIsSparseAttr(S, D, AL);
+    break;
+  case ParsedAttr::AT_AIEExactBitIntLayout:
+    handleAIEExactBitIntLayoutAttr(S, D, AL);
     break;
   case ParsedAttr::AT_ObjCOwnership:
     S.ObjC().handleOwnershipAttr(D, AL);

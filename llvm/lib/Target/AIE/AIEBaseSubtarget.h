@@ -22,10 +22,12 @@
 #include "llvm/CodeGen/ScheduleDAGMutation.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 #include "llvm/CodeGenTypes/MachineValueType.h"
+#include "llvm/IR/Intrinsics.h"
 #include "llvm/MC/MCInstrItineraries.h"
 
 namespace llvm {
 
+class CallBase;
 class TargetRegisterInfo;
 class TargetFrameLowering;
 class TargetInstrInfo;
@@ -49,6 +51,7 @@ public:
   bool isAIE2() const { return getTargetTriple().isAIE2(); }
   bool isAIE2P() const { return getTargetTriple().isAIE2P(); }
   bool isAIE2PS() const { return getTargetTriple().isAIE2PS(); }
+  bool isAIE4() const { return getTargetTriple().isAIE4(); }
 
   void getSMSMutations(std::vector<std::unique_ptr<ScheduleDAGMutation>>
                            &Mutations) const override {
@@ -99,6 +102,14 @@ public:
   std::optional<Register>
   getSpillGroupOriginal(const MachineFunction &MF,
                         Register VirtReg) const override;
+
+  /// For alias-analysis root tracing: returns true when \p Call is a fifo
+  /// *load* intrinsic supported on \p TT. On success, \p InPtrIdx is the
+  /// operand that supplies the updated buffer pointer (always 0 for current
+  /// targets).
+  static bool getFifoLoadAliasRootPtrOperand(const Triple &TT,
+                                             const CallBase *Call,
+                                             unsigned &InPtrIdx);
 };
 } // namespace llvm
 

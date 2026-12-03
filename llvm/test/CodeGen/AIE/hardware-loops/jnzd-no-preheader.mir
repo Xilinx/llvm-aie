@@ -8,6 +8,7 @@
 
 # RUN: llc -O2 -mtriple=aie2p -run-pass=aie-hardware-loops -verify-machineinstrs %s -o - | FileCheck %s
 # RUN: llc -O2 -mtriple=aie2ps -run-pass=aie-hardware-loops -verify-machineinstrs %s -o - | FileCheck %s
+# RUN: llc -O2 -mtriple=aie4 -run-pass=aie-hardware-loops -verify-machineinstrs %s -o - | FileCheck %s
 
 # JNZD loops without a dedicated preheader. Only the ZOL LoopStart search needs
 # a preheader: a JNZD is built from its LoopDec and LoopJNZ alone.

@@ -127,6 +127,7 @@ std::unique_ptr<TargetInfo> AllocateTarget(const llvm::Triple &Triple,
   case llvm::Triple::aie2:
   case llvm::Triple::aie2p:
   case llvm::Triple::aie2ps:
+  case llvm::Triple::aie4:
     return std::make_unique<AIETargetInfo>(Triple, Opts);
 
   case llvm::Triple::xcore:

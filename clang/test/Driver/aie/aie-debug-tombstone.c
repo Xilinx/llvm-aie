@@ -14,6 +14,10 @@
 // RUN:   | FileCheck -check-prefix=TOMB %s
 // RUN: %clang %s -### --target=aie2ps-none-unknown-elf 2>&1 \
 // RUN:   | FileCheck -check-prefix=TOMB %s
+// RUN: %clang %s -### --target=aie4-none-unknown-elf 2>&1 \
+// RUN:   | FileCheck -check-prefix=TOMB %s
+// RUN: %clang %s -### --target=aie4a-none-unknown-elf 2>&1 \
+// RUN:   | FileCheck -check-prefix=TOMB %s
 // TOMB: "{{[^"]*}}ld.lld{{[^"]*}}"
 // TOMB-SAME: "-z" "dead-reloc-in-nonalloc=.debug_info=0xfffff"
 

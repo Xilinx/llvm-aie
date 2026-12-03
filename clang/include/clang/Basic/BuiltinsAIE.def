@@ -544,4 +544,7 @@ BUILTIN(__builtin_aiev2_sparse_peek_16_bfloat_insert_hi, "vV32y&LLLi&V32y&LLLi&i
 // aie2ps
 #include "BuiltinsAIE2PS.def"
 
+// aie4
+#include "BuiltinsAIE4.def"
+
 #undef BUILTIN

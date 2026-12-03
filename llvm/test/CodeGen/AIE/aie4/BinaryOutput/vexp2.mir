@@ -1,0 +1,140 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VEXP2_ADDR_f
+    $y7, $r31 = VEXP2_ADDR_f $y3, $r31
+    $y0, $r29 = VEXP2_ADDR_f $y7, $r29
+    $y6, $r12 = VEXP2_ADDR_f $y2, $r12
+    $y1, $r9 = VEXP2_ADDR_f $y6, $r9
+    $y5, $r1 = VEXP2_ADDR_f $y0, $r1
+    $y4, $r5 = VEXP2_ADDR_f $y1, $r5
+    $y3, $r23 = VEXP2_ADDR_f $y5, $r23
+    $y2, $r21 = VEXP2_ADDR_f $y4, $r21
+    $y7, $r13 = VEXP2_ADDR_f $y3, $r13
+    $y0, $r28 = VEXP2_ADDR_f $y7, $r28
+    $y6, $r20 = VEXP2_ADDR_f $y2, $r20
+    $y1, $r27 = VEXP2_ADDR_f $y6, $r27
+    $y5, $r6 = VEXP2_ADDR_f $y0, $r6
+    $y4, $r14 = VEXP2_ADDR_f $y1, $r14
+    $y3, $r26 = VEXP2_ADDR_f $y5, $r26
+    $y2, $r17 = VEXP2_ADDR_f $y4, $r17
+    $y7, $r22 = VEXP2_ADDR_f $y3, $r22
+    $y0, $r24 = VEXP2_ADDR_f $y7, $r24
+    $y6, $r10 = VEXP2_ADDR_f $y2, $r10
+    $y1, $r4 = VEXP2_ADDR_f $y6, $r4
+    $y5, $r2 = VEXP2_ADDR_f $y0, $r2
+    $y4, $r18 = VEXP2_ADDR_f $y1, $r18
+    $y3, $r15 = VEXP2_ADDR_f $y5, $r15
+    $y2, $r8 = VEXP2_ADDR_f $y4, $r8
+    $y7, $r19 = VEXP2_ADDR_f $y3, $r19
+    $y0, $r25 = VEXP2_ADDR_f $y7, $r25
+    $y6, $r3 = VEXP2_ADDR_f $y2, $r3
+    $y1, $r7 = VEXP2_ADDR_f $y6, $r7
+    $y5, $r16 = VEXP2_ADDR_f $y0, $r16
+    $y4, $r30 = VEXP2_ADDR_f $y1, $r30
+    $y3, $r0 = VEXP2_ADDR_f $y5, $r0
+    $y2, $r11 = VEXP2_ADDR_f $y4, $r11
+
+    ; VEXP2_bf16
+    $x7 = VEXP2_bf16 $y2
+    $x3 = VEXP2_bf16 $y6
+    $x15 = VEXP2_bf16 $y7
+    $x2 = VEXP2_bf16 $y4
+    $x10 = VEXP2_bf16 $y0
+    $x6 = VEXP2_bf16 $y1
+    $x9 = VEXP2_bf16 $y3
+    $x1 = VEXP2_bf16 $y5
+    $x12 = VEXP2_bf16 $y2
+    $x4 = VEXP2_bf16 $y6
+    $x5 = VEXP2_bf16 $y7
+    $x8 = VEXP2_bf16 $y4
+    $x11 = VEXP2_bf16 $y0
+    $x14 = VEXP2_bf16 $y1
+    $x0 = VEXP2_bf16 $y3
+    $x13 = VEXP2_bf16 $y5
+
+    ; VEXP2_fp32
+    $y7 = VEXP2_fp32 $y3
+    $y4 = VEXP2_fp32 $y4
+    $y3 = VEXP2_fp32 $y1
+    $y2 = VEXP2_fp32 $y0
+    $y0 = VEXP2_fp32 $y2
+    $y1 = VEXP2_fp32 $y7
+    $y6 = VEXP2_fp32 $y6
+    $y5 = VEXP2_fp32 $y5
+...
+
+# CHECK: 0: 7c 6a 7e ff vexp2.addr.f y7, r31, y3, r31
+# CHECK: 4: 7c 6a fe 1d vexp2.addr.f y0, r29, y7, r29
+# CHECK: 8: 7c 6a 5e cc vexp2.addr.f y6, r12, y2, r12
+# CHECK: c: 7c 6a de 29 vexp2.addr.f y1, r9, y6, r9
+# CHECK: 10: 7c 6a 1e a1 vexp2.addr.f y5, r1, y0, r1
+# CHECK: 14: 7c 6a 3e 85 vexp2.addr.f y4, r5, y1, r5
+# CHECK: 18: 7c 6a be 77 vexp2.addr.f y3, r23, y5, r23
+# CHECK: 1c: 7c 6a 9e 55 vexp2.addr.f y2, r21, y4, r21
+# CHECK: 20: 7c 6a 7e ed vexp2.addr.f y7, r13, y3, r13
+# CHECK: 24: 7c 6a fe 1c vexp2.addr.f y0, r28, y7, r28
+# CHECK: 28: 7c 6a 5e d4 vexp2.addr.f y6, r20, y2, r20
+# CHECK: 2c: 7c 6a de 3b vexp2.addr.f y1, r27, y6, r27
+# CHECK: 30: 7c 6a 1e a6 vexp2.addr.f y5, r6, y0, r6
+# CHECK: 34: 7c 6a 3e 8e vexp2.addr.f y4, r14, y1, r14
+# CHECK: 38: 7c 6a be 7a vexp2.addr.f y3, r26, y5, r26
+# CHECK: 3c: 7c 6a 9e 51 vexp2.addr.f y2, r17, y4, r17
+# CHECK: 40: 7c 6a 7e f6 vexp2.addr.f y7, r22, y3, r22
+# CHECK: 44: 7c 6a fe 18 vexp2.addr.f y0, r24, y7, r24
+# CHECK: 48: 7c 6a 5e ca vexp2.addr.f y6, r10, y2, r10
+# CHECK: 4c: 7c 6a de 24 vexp2.addr.f y1, r4, y6, r4
+# CHECK: 50: 7c 6a 1e a2 vexp2.addr.f y5, r2, y0, r2
+# CHECK: 54: 7c 6a 3e 92 vexp2.addr.f y4, r18, y1, r18
+# CHECK: 58: 7c 6a be 6f vexp2.addr.f y3, r15, y5, r15
+# CHECK: 5c: 7c 6a 9e 48 vexp2.addr.f y2, r8, y4, r8
+# CHECK: 60: 7c 6a 7e f3 vexp2.addr.f y7, r19, y3, r19
+# CHECK: 64: 7c 6a fe 19 vexp2.addr.f y0, r25, y7, r25
+# CHECK: 68: 7c 6a 5e c3 vexp2.addr.f y6, r3, y2, r3
+# CHECK: 6c: 7c 6a de 27 vexp2.addr.f y1, r7, y6, r7
+# CHECK: 70: 7c 6a 1e b0 vexp2.addr.f y5, r16, y0, r16
+# CHECK: 74: 7c 6a 3e 9e vexp2.addr.f y4, r30, y1, r30
+# CHECK: 78: 7c 6a be 60 vexp2.addr.f y3, r0, y5, r0
+# CHECK: 7c: 7c 6a 9e 4b vexp2.addr.f y2, r11, y4, r11
+# CHECK: 80: 7c ea a2 75 vexp2.bf16 x7, y2
+# CHECK: 84: 7c ea a2 3d vexp2.bf16 x3, y6
+# CHECK: 88: 7c ea a2 ff vexp2.bf16 x15, y7
+# CHECK: 8c: 7c ea a2 29 vexp2.bf16 x2, y4
+# CHECK: 90: 7c ea a2 a1 vexp2.bf16 x10, y0
+# CHECK: 94: 7c ea a2 63 vexp2.bf16 x6, y1
+# CHECK: 98: 7c ea a2 97 vexp2.bf16 x9, y3
+# CHECK: 9c: 7c ea a2 1b vexp2.bf16 x1, y5
+# CHECK: a0: 7c ea a2 c5 vexp2.bf16 x12, y2
+# CHECK: a4: 7c ea a2 4d vexp2.bf16 x4, y6
+# CHECK: a8: 7c ea a2 5f vexp2.bf16 x5, y7
+# CHECK: ac: 7c ea a2 89 vexp2.bf16 x8, y4
+# CHECK: b0: 7c ea a2 b1 vexp2.bf16 x11, y0
+# CHECK: b4: 7c ea a2 e3 vexp2.bf16 x14, y1
+# CHECK: b8: 7c ea a2 07 vexp2.bf16 x0, y3
+# CHECK: bc: 7c ea a2 db vexp2.bf16 x13, y5
+# CHECK: c0: 7c ea e2 ee vexp2.fp32 y7, y3
+# CHECK: c4: 7c ea e2 92 vexp2.fp32 y4, y4
+# CHECK: c8: 7c ea e2 66 vexp2.fp32 y3, y1
+# CHECK: cc: 7c ea e2 42 vexp2.fp32 y2, y0
+# CHECK: d0: 7c ea e2 0a vexp2.fp32 y0, y2
+# CHECK: d4: 7c ea e2 3e vexp2.fp32 y1, y7
+# CHECK: d8: 7c ea e2 da vexp2.fp32 y6, y6
+# CHECK: dc: 7c ea e2 b6 vexp2.fp32 y5, y5

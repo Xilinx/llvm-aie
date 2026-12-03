@@ -25,6 +25,8 @@
 #include "aie2/AIE2TargetMachine.h"
 #include "aie2p/AIE2PTargetMachine.h"
 #include "aie2ps/AIE2PSTargetMachine.h"
+#include "aie4/AIE4.h"
+#include "aie4/AIE4TargetMachine.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/CodeGen/CSEConfigBase.h"
 #include "llvm/CodeGen/CodeGenTargetMachineImpl.h"
@@ -168,6 +170,7 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIETarget() {
   RegisterTargetMachine<AIE2TargetMachine> Y(getTheAIE2Target());
   RegisterTargetMachine<AIE2PTargetMachine> A(getTheAIE2PTarget());
   RegisterTargetMachine<AIE2PSTargetMachine> B(getTheAIE2PSTarget());
+  RegisterTargetMachine<AIE4TargetMachine> C(getTheAIE4Target());
   //  auto PR = PassRegistry::getPassRegistry();
   //  initializeAIEExpandPseudoPass(*PR);
   auto *PR = PassRegistry::getPassRegistry();
@@ -180,6 +183,7 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIETarget() {
   initializeAIEPreLegalizerCombinerPass(*PR);
   initializeAIEPostLegalizerGenericCombinerPass(*PR);
   initializeAIEPostLegalizerCustomCombinerPass(*PR);
+  initializeAIE4ConvertFP16ScalarOperationPassPass(*PR);
   initializeAIEPreISelCombinerPass(*PR);
   initializeAIEPostSelectOptimizePass(*PR);
   initializeAIEPseudoBranchExpansionPass(*PR);
@@ -212,9 +216,14 @@ static Reloc::Model getEffectiveRelocModel(const Triple &TT,
                                            std::optional<Reloc::Model> RM) {
   if (!RM.has_value())
     return Reloc::Static;
-  // AIE does not support PIC code.  If PIC code is asked for then just ignore
-  // it. The main user of this is compiling the builtin library, which asks for
-  // PIC.
+
+  // AIE4 supports PIC code for position-independent code generation
+  if (TT.getArch() == Triple::aie4 && *RM == Reloc::PIC_)
+    return Reloc::PIC_;
+
+  // AIE1/AIE2/AIE2P do not support PIC code. If PIC code is asked for then
+  // just ignore it. The main user of this is compiling the builtin library,
+  // which asks for PIC.
   if (*RM == Reloc::PIC_)
     return Reloc::Static;
   return *RM;

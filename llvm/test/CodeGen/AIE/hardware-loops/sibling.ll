@@ -12,6 +12,8 @@
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2P
 ; RUN: llc -O2 -mtriple=aie2ps --issue-limit=1 --enable-aie-zero-overhead-loops=false \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: llc -O2 -mtriple=aie4 --issue-limit=1 --enable-aie-zero-overhead-loops=false \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
 
 define void @sibling(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef %size, i32 noundef %size2) {
 ; AIE2-LABEL: sibling:
@@ -160,6 +162,50 @@ define void @sibling(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: sibling:
+; AIE4:       // %bb.0: // %for.body.lr.ph
+; AIE4-NEXT:    nopa ; nopb ; nopx ; addm.nc r2, r1, #-1
+; AIE4-NEXT:    mova r4, #0
+; AIE4-NEXT:    addm.nc r0, r0, #-1
+; AIE4-NEXT:    mova r16, #2
+; AIE4-NEXT:    mova r18, #0
+; AIE4-NEXT:    lda r6, [p0, #0]
+; AIE4-NEXT:  .LBB0_1: // Block address taken
+; AIE4-NEXT:    // %for.body
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    lshl r20, r18, r16
+; AIE4-NEXT:    mov dj0, r20
+; AIE4-NEXT:    lda r20, [p1, dj0]
+; AIE4-NEXT:    jnzd r0, r0, pc[#.LBB0_1]
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r18, r18, #1 // Delay Slot 3
+; AIE4-NEXT:    add r6, r6, r20 // Delay Slot 2
+; AIE4-NEXT:    st r6, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:  // %bb.2: // %for.body6.lr.ph
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    mova r6, #2
+; AIE4-NEXT:    lda r0, [p0, #0]
+; AIE4-NEXT:  .LBB0_3: // Block address taken
+; AIE4-NEXT:    // %for.body6
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nopa ; lshl r16, r4, r6; nopm ; nops ; nopb ; nopv
+; AIE4-NEXT:    mov dj0, r16
+; AIE4-NEXT:    lda r16, [p1, dj0]
+; AIE4-NEXT:    jnzd r2, r2, pc[#.LBB0_3]
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r4, r4, #1 // Delay Slot 3
+; AIE4-NEXT:    add r0, r0, r16 // Delay Slot 2
+; AIE4-NEXT:    st r0, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:  // %bb.4: // %for.cond.cleanup5
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 for.body.lr.ph:
   %out.promoted = load i32, ptr %out, align 4
   br label %for.body

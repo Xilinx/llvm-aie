@@ -7,6 +7,8 @@
 # (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
 name:            test_bitcast_s256
@@ -66,15 +68,12 @@ body:             |
 name:            test_bitcast_s2048
 body:             |
   bb.1.entry:
-    liveins: $dm0
     ; CHECK-LABEL: name: test_bitcast_s2048
-    ; CHECK: liveins: $dm0
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<64 x s32>) = COPY $dm0
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(s2048) = G_BITCAST [[COPY]](<64 x s32>)
+    ; CHECK: [[DEF:%[0-9]+]]:_(<64 x s32>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(s2048) = G_BITCAST [[DEF]](<64 x s32>)
     ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<128 x s16>) = G_BITCAST [[BITCAST]](s2048)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[BITCAST1]](<128 x s16>)
-    %0:_(<64 x s32>) = COPY $dm0
+    %0:_(<64 x s32>) = G_IMPLICIT_DEF
     %1:_(s2048) = G_BITCAST %0(<64 x s32>)
     %2:_(<128 x s16>) = G_BITCAST %1
     PseudoRET implicit $lr, implicit %2

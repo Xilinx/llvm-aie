@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -61,6 +61,7 @@ public:
     aie2,        // AIE: Xilinx AIMLEngine
     aie2p,       // AIE: Xilinx AIMLEngine+
     aie2ps,      // AIE: Xilinx AIMLEngineps
+    aie4,        // AIE: Xilinx AIE4
     arc,         // ARC: Synopsys ARC
     avr,         // AVR: Atmel AVR microcontroller
     bpfel,       // eBPF or extended BPF or 64-bit BPF (little endian)
@@ -953,8 +954,11 @@ public:
   /// Tests whether the target is AIE2PS.
   bool isAIE2PS() const { return getArch() == Triple::aie2ps; }
 
+  /// Tests whether the target is AIE4.
+  bool isAIE4() const { return getArch() == Triple::aie4; }
+
   /// Tests whether the target is AIE.
-  bool isAIE() const { return isAIE1() || isAIE2() || isAIE2P() || isAIE2PS(); }
+  bool isAIE() const { return isAIE1() || isAIE2() || isAIE2P() || isAIE2PS() || isAIE4(); }
 
   /// Tests whether the target is Thumb (little and big endian).
   bool isThumb() const {

@@ -15,10 +15,15 @@
 #include "AIEBaseSubtarget.h"
 #include "AIE.h"
 #include "AIEBaseRegisterInfo.h"
+#include "AIEIndexRegisterAnalysis.h"
 #include "AIEInterBlockScheduling.h"
 #include "AIEMachineFunctionInfo.h"
 #include "AIEMachineScheduler.h"
 #include "AIEMaxLatencyFinder.h"
+#include "aie1/AIE1Subtarget.h"
+#include "aie2p/AIE2PSubtarget.h"
+#include "aie2ps/AIE2PSSubtarget.h"
+#include "aie4/AIE4Subtarget.h"
 #include "llvm/Analysis/AliasAnalysis.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
@@ -59,6 +64,11 @@ static cl::opt<unsigned> IfConversionCritPathLimit(
 static cl::opt<bool> EnableWAWStickyRegisters(
     "aie-pipeliner-waw-sticky-registers", cl::Hidden, cl::init(true),
     cl::desc("Apply sticky registers WAW dependency removal"));
+
+static cl::opt<bool> EnableRelaxedAccMatrixDeps(
+    "aie-relaxed-acc-matrix-deps", cl::Hidden, cl::init(true),
+    cl::desc("Remove false dependencies on accumulator matrix registers "
+             "when symbolic index analysis proves disjoint element access"));
 
 static cl::opt<bool> ForcePostPipeliner(
     "aie-force-postpipeliner",
@@ -186,7 +196,7 @@ public:
         // Ensure the memory operation retires before the core stalls. The same
         // per-(memop, lock) delay backs the cross-block exit edge in
         // MaxLatencyFinder, so spacing is identical across an MBB border.
-        std::optional<int> Delay = TII->getLockStallDelay(*LdSt);
+        std::optional<int> Delay = TII->getLockStallDelay(*MI, *LdSt);
         if (!Delay)
           continue;
         updatePredLatency(PredEdge, SU, *Delay);
@@ -952,6 +962,160 @@ class WAWStickyRegistersEdges : public ScheduleDAGMutation {
   }
 };
 
+/// Enforce ZOL register write ordering.
+/// The lc (loop count) register write must happen after ls (loop start)
+/// and le (loop end) register writes.
+class ZOLOrderingEdges : public ScheduleDAGMutation {
+  void apply(ScheduleDAGInstrs *DAG) override {
+    const auto *TII = static_cast<const AIEBaseInstrInfo *>(DAG->TII);
+    auto ZOLSupport = TII->getZOLSupport();
+
+    // Only apply if this target has the LC-after-LS/LE constraint
+    if (!ZOLSupport || !ZOLSupport->LCWriteAfterLSLE)
+      return;
+
+    SUnit *LCWriteSU = nullptr;
+    SmallVector<SUnit *, 2> LSLEWriteSUs;
+
+    for (SUnit &SU : DAG->SUnits) {
+      MachineInstr *MI = SU.getInstr();
+      if (!MI)
+        continue;
+
+      // Check if this is the lc write instruction
+      if (TII->isZOLTripCountDef(*MI)) {
+        assert(!LCWriteSU && "Found multiple lc write instructions");
+        LCWriteSU = &SU;
+        continue;
+      }
+
+      // Check if this is an ls or le write instruction
+      unsigned Opc = MI->getOpcode();
+      if (Opc == ZOLSupport->SetLoopStartOpcode ||
+          Opc == ZOLSupport->SetLoopEndOpcode) {
+        LSLEWriteSUs.push_back(&SU);
+      }
+    }
+
+    // Verify we found the expected number of ZOL setup instructions
+    assert((LCWriteSU ? LSLEWriteSUs.size() == 2 : LSLEWriteSUs.empty()) &&
+           "Expected exactly two ls/le writes with lc write, or none");
+
+    // Add ordering edges: ls/le -> lc
+    if (LCWriteSU) {
+      for (SUnit *LSLESU : LSLEWriteSUs) {
+        assert(DAG->canAddEdge(LCWriteSU, LSLESU) &&
+               "Cannot add ZOL ordering edge - Loss of correctness: "
+               "lc write must be scheduled after ls/le writes");
+        SDep Dep(LSLESU, SDep::Artificial);
+        Dep.setLatency(1);
+        LCWriteSU->addPred(Dep);
+        LLVM_DEBUG(dbgs() << "ZOLOrderingEdges: Added edge SU("
+                          << LSLESU->NodeNum << ") -> SU(" << LCWriteSU->NodeNum
+                          << ")\n");
+      }
+    }
+  }
+};
+
+/// Remove false anti, output, and data dependencies on accumulator matrix
+/// registers ($dma/$dmb on AIE4) by proving that the two instructions access
+/// disjoint element indices, using the symbolic index register analysis.
+///
+/// For post-pipeliner DAGs (two copies of the loop body) the per-SUnit
+/// iteration is recovered from NodeNum / NInstr; the analysis already keys
+/// its per-MI values by the body MIs, so we look up the base MI in the
+/// first copy and pass the iteration to areAccessesDisjoint.
+class RelaxedAccumulatorAntiDeps : public ScheduleDAGMutation {
+  void apply(ScheduleDAGInstrs *DAG) override {
+    if (!DAG->getBB())
+      return;
+    auto *Sched = static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl();
+    if (!Sched)
+      return;
+
+    const auto &IBS = Sched->getInterBlock();
+    const auto &IdxAnalysis = IBS.getIndexRegAnalysis();
+    const auto &ST = DAG->MF.getSubtarget<AIEBaseSubtarget>();
+    const auto *const TRI = ST.getRegisterInfo();
+    const auto &TII = *ST.getInstrInfo();
+    ArrayRef<MCPhysReg> IndexRegs = TII.getIndexRegisters();
+    ArrayRef<MCPhysReg> AccRegs = TII.getAccumulatorMatrixRegisters();
+    if (IndexRegs.empty() || AccRegs.empty())
+      return;
+
+    // Pipelined DAG detection: post-pipeliner lays out two copies of the
+    // body, so NumSUs == 2 * region-size. In that mode SUnit NodeNum
+    // mod NInstr recovers the body MI's index; the iteration is
+    // NodeNum / NInstr.
+    const auto &BS = IBS.getBlockState(DAG->getBB());
+    const int NInstr = BS.getCurrentRegion().getFreeInstructions().size();
+    const int NumSUs = DAG->SUnits.size();
+    const bool IsPipelined = NumSUs >= 2 * NInstr;
+    auto IterationDomain = IdxAnalysis.getIterationDomain(DAG->getBB());
+
+    auto IterAndBase =
+        [&](const SUnit *S) -> std::pair<int, const MachineInstr *> {
+      if (!IsPipelined)
+        return {0, S->getInstr()};
+      // In a pipelined DAG, duplicated SUnits share the same MI.
+      return {S->NodeNum / NInstr, S->getInstr()};
+    };
+
+    for (SUnit &SU : DAG->SUnits) {
+      // Snapshot preds because removePred mutates SU.Preds.
+      SmallVector<SDep, 4> Preds(SU.Preds.begin(), SU.Preds.end());
+      for (const SDep &Dep : Preds) {
+        SDep::Kind K = Dep.getKind();
+        if (K != SDep::Anti && K != SDep::Output && K != SDep::Data)
+          continue;
+        Register Reg = Dep.getReg();
+        if (!llvm::any_of(AccRegs, [&](MCPhysReg AR) {
+              return TRI->regsOverlap(Reg, AR);
+            }))
+          continue;
+
+        SUnit *PredSU = Dep.getSUnit();
+        auto IdxRegsSU = AIE::findIndexRegs(IndexRegs, *SU.getInstr());
+        auto IdxRegsPred = AIE::findIndexRegs(IndexRegs, *PredSU->getInstr());
+        if (IdxRegsSU.empty() || IdxRegsPred.empty())
+          continue;
+
+        // Conservatively require every (idx, idx) pair to be provably
+        // disjoint before removing the edge. Instructions with multiple
+        // eI operands (e.g. MMAC with two indices) must agree on all
+        // pairings.
+        auto [IterSU, BaseSU] = IterAndBase(&SU);
+        auto [IterPred, BasePred] = IterAndBase(PredSU);
+        // Copy into plain variables so the lambda capture is C++17-legal
+        // (capturing structured bindings requires C++20).
+        const int ISU = IterSU;
+        const int IPred = IterPred;
+        const MachineInstr *BSU = BaseSU;
+        const MachineInstr *BPred = BasePred;
+        auto AllDisjoint = [&]() {
+          for (MCRegister A : IdxRegsSU)
+            for (MCRegister B : IdxRegsPred)
+              if (!IdxAnalysis.areAccessesDisjoint(BSU, A, ISU, BPred, B, IPred,
+                                                   IterationDomain))
+                return false;
+          return true;
+        };
+        if (!AllDisjoint())
+          continue;
+
+        LLVM_DEBUG(dbgs() << "RelaxedAccumulatorAntiDeps: removing "
+                          << (K == SDep::Anti     ? "anti"
+                              : K == SDep::Output ? "output"
+                                                  : "data")
+                          << " dep SU" << PredSU->NodeNum << " -> SU"
+                          << SU.NodeNum << " on " << printReg(Reg, TRI)
+                          << "\n");
+        SU.removePred(Dep);
+      }
+    }
+  }
+};
 } // namespace
 
 std::vector<std::unique_ptr<ScheduleDAGMutation>>
@@ -964,6 +1128,9 @@ AIEBaseSubtarget::getPostRAMutationsImpl(const Triple &TT, AAResults *AA) {
     Mutations.emplace_back(std::make_unique<MemoryEdges>(true));
     Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>());
     Mutations.emplace_back(std::make_unique<BiasDepth>());
+    Mutations.emplace_back(std::make_unique<ZOLOrderingEdges>());
+    if (EnableRelaxedAccMatrixDeps)
+      Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>());
     Mutations.emplace_back(std::make_unique<EmitFixedSUnits>());
     Mutations.emplace_back(std::make_unique<RegionStartEdges>());
     Mutations.emplace_back(std::make_unique<RegionEndEdges>());
@@ -1031,4 +1198,16 @@ AIEBaseSubtarget::classifyGlobalReference(const GlobalValue *GV,
     return AIEII::MO_GLOBAL;
   }
   return AIEII::MO_None;
+}
+
+bool AIEBaseSubtarget::getFifoLoadAliasRootPtrOperand(const Triple &TT,
+                                                      const CallBase *Call,
+                                                      unsigned &InPtrIdx) {
+  if (TT.isAIE4())
+    return AIE4Subtarget::getFifoLoadAliasRootPtrOperand(Call, InPtrIdx);
+  if (TT.isAIE2P())
+    return AIE2PSubtarget::getFifoLoadAliasRootPtrOperand(Call, InPtrIdx);
+  if (TT.isAIE2PS())
+    return AIE2PSSubtarget::getFifoLoadAliasRootPtrOperand(Call, InPtrIdx);
+  return false;
 }

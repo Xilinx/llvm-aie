@@ -8,6 +8,8 @@
 # RUN: llc -verify-machineinstrs -mtriple=aie2 -run-pass=postrapseudos %s -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -verify-machineinstrs -mtriple=aie2p -run-pass=postrapseudos %s -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -verify-machineinstrs -mtriple=aie2ps -run-pass=postrapseudos %s -o - | FileCheck %s --check-prefix=AIE2P
+# RUN: llc -verify-machineinstrs -mtriple=aie4 -run-pass=postrapseudos %s -o - | FileCheck %s --check-prefix=AIE4
+# RUN: llc -verify-machineinstrs -mtriple=aie4a -run-pass=postrapseudos %s -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name:            pseudoMov_GPR
@@ -19,6 +21,9 @@ body:             |
     ;
     ; AIE2P-LABEL: name: pseudoMov_GPR
     ; AIE2P: $r1 = MOV_OR_pseudo $r0
+    ;
+    ; AIE4-LABEL: name: pseudoMov_GPR
+    ; AIE4: $r1 = MOV_OR_pseudo $r0
     $r1 = PseudoMove $r0
 ...
 
@@ -42,6 +47,14 @@ body:             |
     ; AIE2P-NEXT: $r1 = MOV_alu_mv_mv_mv_scl $s0
     ; AIE2P-NEXT: $s0 = MOV_alu_mv_mv_mv_scl $r1
     ; AIE2P-NEXT: $s1 = MOV_alu_mv_mv_mv_scl $s0
+    ;
+    ; AIE4-LABEL: name: pseudoMov_non_GPR
+    ; AIE4: $r1 = MOV_alu_mv_mv_mv_scl $p0
+    ; AIE4-NEXT: $p0 = MOV_scalar_pseudo $r1
+    ; AIE4-NEXT: $p1 = MOV_scalar_pseudo $p0
+    ; AIE4-NEXT: $r1 = MOV_alu_mv_mv_mv_scl $s0
+    ; AIE4-NEXT: $s0 = MOV_alu_mv_mv_mv_scl $r1
+    ; AIE4-NEXT: $s1 = MOV_alu_mv_mv_mv_scl $s0
     $r1 = PseudoMove $p0
     $p0 = PseudoMove $r1
     $p1 = PseudoMove $p0
@@ -60,6 +73,9 @@ body:             |
     ;
     ; AIE2P-LABEL: name: COPY_GPR
     ; AIE2P: $r1 = MOV_OR_pseudo $r0
+    ;
+    ; AIE4-LABEL: name: COPY_GPR
+    ; AIE4: $r1 = MOV_OR_pseudo $r0
     $r1 = COPY $r0
 ...
 
@@ -83,6 +99,14 @@ body:             |
     ; AIE2P-NEXT: $r1 = MOV_alu_mv_mv_mv_scl $s0
     ; AIE2P-NEXT: $s0 = MOV_alu_mv_mv_mv_scl $r1
     ; AIE2P-NEXT: $s1 = MOV_alu_mv_mv_mv_scl $s0
+    ;
+    ; AIE4-LABEL: name: COPY_non_GPR
+    ; AIE4: $r1 = MOV_alu_mv_mv_mv_scl $p0
+    ; AIE4-NEXT: $p0 = MOV_scalar_pseudo $r1
+    ; AIE4-NEXT: $p1 = MOV_scalar_pseudo $p0
+    ; AIE4-NEXT: $r1 = MOV_alu_mv_mv_mv_scl $s0
+    ; AIE4-NEXT: $s0 = MOV_alu_mv_mv_mv_scl $r1
+    ; AIE4-NEXT: $s1 = MOV_alu_mv_mv_mv_scl $s0
     $r1 = COPY $p0
     $p0 = COPY $r1
     $p1 = COPY $p0

@@ -1,0 +1,286 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; SQRT_nlf_sqrt
+    $r31 = SQRT_nlf_sqrt $r31, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r13 = SQRT_nlf_sqrt $r2, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r1 = SQRT_nlf_sqrt $r11, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r10 = SQRT_nlf_sqrt $r30, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r27 = SQRT_nlf_sqrt $r9, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r17 = SQRT_nlf_sqrt $r19, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r8 = SQRT_nlf_sqrt $r25, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r28 = SQRT_nlf_sqrt $r8, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r20 = SQRT_nlf_sqrt $r21, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r26 = SQRT_nlf_sqrt $r4, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r9 = SQRT_nlf_sqrt $r24, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r5 = SQRT_nlf_sqrt $r20, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r29 = SQRT_nlf_sqrt $r26, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r23 = SQRT_nlf_sqrt $r5, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r18 = SQRT_nlf_sqrt $r6, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r24 = SQRT_nlf_sqrt $r7, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r15 = SQRT_nlf_sqrt $r13, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r3 = SQRT_nlf_sqrt $r0, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r14 = SQRT_nlf_sqrt $r27, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r19 = SQRT_nlf_sqrt $r17, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r4 = SQRT_nlf_sqrt $r28, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r2 = SQRT_nlf_sqrt $r29, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r7 = SQRT_nlf_sqrt $r12, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r16 = SQRT_nlf_sqrt $r3, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r21 = SQRT_nlf_sqrt $r16, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r6 = SQRT_nlf_sqrt $r23, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r22 = SQRT_nlf_sqrt $r22, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r30 = SQRT_nlf_sqrt $r1, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r12 = SQRT_nlf_sqrt $r14, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r0 = SQRT_nlf_sqrt $r15, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r11 = SQRT_nlf_sqrt $r10, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r25 = SQRT_nlf_sqrt $r18, implicit-def $srfpnlf, implicit $crfpnlfmask
+
+    ; SQRT_nlf_sqrt_mOptConvDel_mS3
+    $r28 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r11, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r30 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r3, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r17 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r8, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r1 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r4, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r15 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r12, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r29 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r15, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r2 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r25, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r14 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r0, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r13 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r2, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r7 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r10, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r21 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r19, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r24 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r22, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r22 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r27, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r19 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r9, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r8 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r24, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r23 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r13, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r0 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r14, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r26 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r21, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r5 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r17, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r18 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r29, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r31 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r31, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r6 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r6, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r4 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r30, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r9 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r5, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r10 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r20, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r3 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r16, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r12 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r28, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r20 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r26, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r25 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r7, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r27 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r1, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r11 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r23, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r16 = SQRT_nlf_sqrt_mOptConvDel_mS3 $s3, $r18, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+
+    ; SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv
+    $r28 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r27, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r16 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r17, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r27 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r13, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r18 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r16, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r31 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r21, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r4 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r22, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r10 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r11, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r26 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r23, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r12 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r19, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r29 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r8, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r20 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r1, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r25 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r18, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r9 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r15, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r5 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r3, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r17 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r5, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r13 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r29, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r19 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r25, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r6 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r2, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r7 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r14, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r22 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r7, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r0 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r10, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r1 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r0, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r3 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r24, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r8 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r28, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r24 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r6, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r14 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r20, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r30 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r4, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r2 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r30, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r15 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r31, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r23 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r26, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r21 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r9, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r11 = SQRT_nlf_sqrt_mOptConvDel_mS3_mOptConv $s3, $r12, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+
+    ; SQRT_nlf_sqrt_mOptConv
+    $r14 = SQRT_nlf_sqrt_mOptConv $r30, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r20 = SQRT_nlf_sqrt_mOptConv $r27, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r12 = SQRT_nlf_sqrt_mOptConv $r21, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r30 = SQRT_nlf_sqrt_mOptConv $r2, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r28 = SQRT_nlf_sqrt_mOptConv $r1, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r31 = SQRT_nlf_sqrt_mOptConv $r24, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r1 = SQRT_nlf_sqrt_mOptConv $r4, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r2 = SQRT_nlf_sqrt_mOptConv $r13, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r16 = SQRT_nlf_sqrt_mOptConv $r22, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r27 = SQRT_nlf_sqrt_mOptConv $r6, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r3 = SQRT_nlf_sqrt_mOptConv $r5, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r21 = SQRT_nlf_sqrt_mOptConv $r7, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r29 = SQRT_nlf_sqrt_mOptConv $r23, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r24 = SQRT_nlf_sqrt_mOptConv $r25, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r26 = SQRT_nlf_sqrt_mOptConv $r28, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r17 = SQRT_nlf_sqrt_mOptConv $r3, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r9 = SQRT_nlf_sqrt_mOptConv $r29, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r15 = SQRT_nlf_sqrt_mOptConv $r0, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r5 = SQRT_nlf_sqrt_mOptConv $r9, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r13 = SQRT_nlf_sqrt_mOptConv $r11, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r7 = SQRT_nlf_sqrt_mOptConv $r17, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r4 = SQRT_nlf_sqrt_mOptConv $r12, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r23 = SQRT_nlf_sqrt_mOptConv $r15, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r11 = SQRT_nlf_sqrt_mOptConv $r16, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r8 = SQRT_nlf_sqrt_mOptConv $r19, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r18 = SQRT_nlf_sqrt_mOptConv $r14, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r6 = SQRT_nlf_sqrt_mOptConv $r20, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r10 = SQRT_nlf_sqrt_mOptConv $r18, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r22 = SQRT_nlf_sqrt_mOptConv $r26, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r19 = SQRT_nlf_sqrt_mOptConv $r10, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r0 = SQRT_nlf_sqrt_mOptConv $r8, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r25 = SQRT_nlf_sqrt_mOptConv $r31, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+...
+
+# CHECK: 0: bc ba c3 ff sqrt r31, r31
+# CHECK: 4: bc ba 43 13 sqrt r13, r2
+# CHECK: 8: bc ba 43 58 sqrt r1, r11
+# CHECK: c: bc ba 83 f2 sqrt r10, r30
+# CHECK: 10: bc ba c3 4e sqrt r27, r9
+# CHECK: 14: bc ba 43 9c sqrt r17, r19
+# CHECK: 18: bc ba 03 ca sqrt r8, r25
+# CHECK: 1c: bc ba 03 47 sqrt r28, r8
+# CHECK: 20: bc ba 03 ad sqrt r20, r21
+# CHECK: 24: bc ba 83 26 sqrt r26, r4
+# CHECK: 28: bc ba 43 c2 sqrt r9, r24
+# CHECK: 2c: bc ba 43 a1 sqrt r5, r20
+# CHECK: 30: bc ba 43 d7 sqrt r29, r26
+# CHECK: 34: bc ba c3 2d sqrt r23, r5
+# CHECK: 38: bc ba 83 34 sqrt r18, r6
+# CHECK: 3c: bc ba 03 3e sqrt r24, r7
+# CHECK: 40: bc ba c3 6b sqrt r15, r13
+# CHECK: 44: bc ba c3 00 sqrt r3, r0
+# CHECK: 48: bc ba 83 db sqrt r14, r27
+# CHECK: 4c: bc ba c3 8c sqrt r19, r17
+# CHECK: 50: bc ba 03 e1 sqrt r4, r28
+# CHECK: 54: bc ba 83 e8 sqrt r2, r29
+# CHECK: 58: bc ba c3 61 sqrt r7, r12
+# CHECK: 5c: bc ba 03 1c sqrt r16, r3
+# CHECK: 60: bc ba 43 85 sqrt r21, r16
+# CHECK: 64: bc ba 83 b9 sqrt r6, r23
+# CHECK: 68: bc ba 83 b5 sqrt r22, r22
+# CHECK: 6c: bc ba 83 0f sqrt r30, r1
+# CHECK: 70: bc ba 03 73 sqrt r12, r14
+# CHECK: 74: bc ba 03 78 sqrt r0, r15
+# CHECK: 78: bc ba c3 52 sqrt r11, r10
+# CHECK: 7c: bc ba 43 96 sqrt r25, r18
+# CHECK: 80: bc ba 0b 5f sqrt r28.flt2fx, s3, r11
+# CHECK: 84: bc ba 8b 1f sqrt r30.flt2fx, s3, r3
+# CHECK: 88: bc ba 4b 44 sqrt r17.flt2fx, s3, r8
+# CHECK: 8c: bc ba 4b 20 sqrt r1.flt2fx, s3, r4
+# CHECK: 90: bc ba cb 63 sqrt r15.flt2fx, s3, r12
+# CHECK: 94: bc ba 4b 7f sqrt r29.flt2fx, s3, r15
+# CHECK: 98: bc ba 8b c8 sqrt r2.flt2fx, s3, r25
+# CHECK: 9c: bc ba 8b 03 sqrt r14.flt2fx, s3, r0
+# CHECK: a0: bc ba 4b 13 sqrt r13.flt2fx, s3, r2
+# CHECK: a4: bc ba cb 51 sqrt r7.flt2fx, s3, r10
+# CHECK: a8: bc ba 4b 9d sqrt r21.flt2fx, s3, r19
+# CHECK: ac: bc ba 0b b6 sqrt r24.flt2fx, s3, r22
+# CHECK: b0: bc ba 8b dd sqrt r22.flt2fx, s3, r27
+# CHECK: b4: bc ba cb 4c sqrt r19.flt2fx, s3, r9
+# CHECK: b8: bc ba 0b c2 sqrt r8.flt2fx, s3, r24
+# CHECK: bc: bc ba cb 6d sqrt r23.flt2fx, s3, r13
+# CHECK: c0: bc ba 0b 70 sqrt r0.flt2fx, s3, r14
+# CHECK: c4: bc ba 8b ae sqrt r26.flt2fx, s3, r21
+# CHECK: c8: bc ba 4b 89 sqrt r5.flt2fx, s3, r17
+# CHECK: cc: bc ba 8b ec sqrt r18.flt2fx, s3, r29
+# CHECK: d0: bc ba cb ff sqrt r31.flt2fx, s3, r31
+# CHECK: d4: bc ba 8b 31 sqrt r6.flt2fx, s3, r6
+# CHECK: d8: bc ba 0b f1 sqrt r4.flt2fx, s3, r30
+# CHECK: dc: bc ba 4b 2a sqrt r9.flt2fx, s3, r5
+# CHECK: e0: bc ba 8b a2 sqrt r10.flt2fx, s3, r20
+# CHECK: e4: bc ba cb 80 sqrt r3.flt2fx, s3, r16
+# CHECK: e8: bc ba 0b e3 sqrt r12.flt2fx, s3, r28
+# CHECK: ec: bc ba 0b d5 sqrt r20.flt2fx, s3, r26
+# CHECK: f0: bc ba 4b 3e sqrt r25.flt2fx, s3, r7
+# CHECK: f4: bc ba cb 0e sqrt r27.flt2fx, s3, r1
+# CHECK: f8: bc ba cb ba sqrt r11.flt2fx, s3, r23
+# CHECK: fc: bc ba 0b 94 sqrt r16.flt2fx, s3, r18
+# CHECK: 100: bc ba 0f df sqrt r28.flt2fx, s3, r27.fx2flt, s2
+# CHECK: 104: bc ba 0f 8c sqrt r16.flt2fx, s3, r17.fx2flt, s2
+# CHECK: 108: bc ba cf 6e sqrt r27.flt2fx, s3, r13.fx2flt, s2
+# CHECK: 10c: bc ba 8f 84 sqrt r18.flt2fx, s3, r16.fx2flt, s2
+# CHECK: 110: bc ba cf af sqrt r31.flt2fx, s3, r21.fx2flt, s2
+# CHECK: 114: bc ba 0f b1 sqrt r4.flt2fx, s3, r22.fx2flt, s2
+# CHECK: 118: bc ba 8f 5a sqrt r10.flt2fx, s3, r11.fx2flt, s2
+# CHECK: 11c: bc ba 8f be sqrt r26.flt2fx, s3, r23.fx2flt, s2
+# CHECK: 120: bc ba 0f 9b sqrt r12.flt2fx, s3, r19.fx2flt, s2
+# CHECK: 124: bc ba 4f 47 sqrt r29.flt2fx, s3, r8.fx2flt, s2
+# CHECK: 128: bc ba 0f 0d sqrt r20.flt2fx, s3, r1.fx2flt, s2
+# CHECK: 12c: bc ba 4f 96 sqrt r25.flt2fx, s3, r18.fx2flt, s2
+# CHECK: 130: bc ba 4f 7a sqrt r9.flt2fx, s3, r15.fx2flt, s2
+# CHECK: 134: bc ba 4f 19 sqrt r5.flt2fx, s3, r3.fx2flt, s2
+# CHECK: 138: bc ba 4f 2c sqrt r17.flt2fx, s3, r5.fx2flt, s2
+# CHECK: 13c: bc ba 4f eb sqrt r13.flt2fx, s3, r29.fx2flt, s2
+# CHECK: 140: bc ba cf cc sqrt r19.flt2fx, s3, r25.fx2flt, s2
+# CHECK: 144: bc ba 8f 11 sqrt r6.flt2fx, s3, r2.fx2flt, s2
+# CHECK: 148: bc ba cf 71 sqrt r7.flt2fx, s3, r14.fx2flt, s2
+# CHECK: 14c: bc ba 8f 3d sqrt r22.flt2fx, s3, r7.fx2flt, s2
+# CHECK: 150: bc ba 0f 50 sqrt r0.flt2fx, s3, r10.fx2flt, s2
+# CHECK: 154: bc ba 4f 00 sqrt r1.flt2fx, s3, r0.fx2flt, s2
+# CHECK: 158: bc ba cf c0 sqrt r3.flt2fx, s3, r24.fx2flt, s2
+# CHECK: 15c: bc ba 0f e2 sqrt r8.flt2fx, s3, r28.fx2flt, s2
+# CHECK: 160: bc ba 0f 36 sqrt r24.flt2fx, s3, r6.fx2flt, s2
+# CHECK: 164: bc ba 8f a3 sqrt r14.flt2fx, s3, r20.fx2flt, s2
+# CHECK: 168: bc ba 8f 27 sqrt r30.flt2fx, s3, r4.fx2flt, s2
+# CHECK: 16c: bc ba 8f f0 sqrt r2.flt2fx, s3, r30.fx2flt, s2
+# CHECK: 170: bc ba cf fb sqrt r15.flt2fx, s3, r31.fx2flt, s2
+# CHECK: 174: bc ba cf d5 sqrt r23.flt2fx, s3, r26.fx2flt, s2
+# CHECK: 178: bc ba 4f 4d sqrt r21.flt2fx, s3, r9.fx2flt, s2
+# CHECK: 17c: bc ba cf 62 sqrt r11.flt2fx, s3, r12.fx2flt, s2
+# CHECK: 180: bc ba 87 f3 sqrt r14, r30.fx2flt, s2
+# CHECK: 184: bc ba 07 dd sqrt r20, r27.fx2flt, s2
+# CHECK: 188: bc ba 07 ab sqrt r12, r21.fx2flt, s2
+# CHECK: 18c: bc ba 87 17 sqrt r30, r2.fx2flt, s2
+# CHECK: 190: bc ba 07 0f sqrt r28, r1.fx2flt, s2
+# CHECK: 194: bc ba c7 c7 sqrt r31, r24.fx2flt, s2
+# CHECK: 198: bc ba 47 20 sqrt r1, r4.fx2flt, s2
+# CHECK: 19c: bc ba 87 68 sqrt r2, r13.fx2flt, s2
+# CHECK: 1a0: bc ba 07 b4 sqrt r16, r22.fx2flt, s2
+# CHECK: 1a4: bc ba c7 36 sqrt r27, r6.fx2flt, s2
+# CHECK: 1a8: bc ba c7 28 sqrt r3, r5.fx2flt, s2
+# CHECK: 1ac: bc ba 47 3d sqrt r21, r7.fx2flt, s2
+# CHECK: 1b0: bc ba 47 bf sqrt r29, r23.fx2flt, s2
+# CHECK: 1b4: bc ba 07 ce sqrt r24, r25.fx2flt, s2
+# CHECK: 1b8: bc ba 87 e6 sqrt r26, r28.fx2flt, s2
+# CHECK: 1bc: bc ba 47 1c sqrt r17, r3.fx2flt, s2
+# CHECK: 1c0: bc ba 47 ea sqrt r9, r29.fx2flt, s2
+# CHECK: 1c4: bc ba c7 03 sqrt r15, r0.fx2flt, s2
+# CHECK: 1c8: bc ba 47 49 sqrt r5, r9.fx2flt, s2
+# CHECK: 1cc: bc ba 47 5b sqrt r13, r11.fx2flt, s2
+# CHECK: 1d0: bc ba c7 89 sqrt r7, r17.fx2flt, s2
+# CHECK: 1d4: bc ba 07 61 sqrt r4, r12.fx2flt, s2
+# CHECK: 1d8: bc ba c7 7d sqrt r23, r15.fx2flt, s2
+# CHECK: 1dc: bc ba c7 82 sqrt r11, r16.fx2flt, s2
+# CHECK: 1e0: bc ba 07 9a sqrt r8, r19.fx2flt, s2
+# CHECK: 1e4: bc ba 87 74 sqrt r18, r14.fx2flt, s2
+# CHECK: 1e8: bc ba 87 a1 sqrt r6, r20.fx2flt, s2
+# CHECK: 1ec: bc ba 87 92 sqrt r10, r18.fx2flt, s2
+# CHECK: 1f0: bc ba 87 d5 sqrt r22, r26.fx2flt, s2
+# CHECK: 1f4: bc ba c7 54 sqrt r19, r10.fx2flt, s2
+# CHECK: 1f8: bc ba 07 40 sqrt r0, r8.fx2flt, s2
+# CHECK: 1fc: bc ba 47 fe sqrt r25, r31.fx2flt, s2

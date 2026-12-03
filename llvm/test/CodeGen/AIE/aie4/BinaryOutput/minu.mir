@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MINU
+    $r21 = MINU $r25, $r20, implicit $crfporder
+    $r24 = MINU $r29, $r31, implicit $crfporder
+    $r20 = MINU $r28, $r21, implicit $crfporder
+    $r25 = MINU $r31, $r30, implicit $crfporder
+    $r9 = MINU $r5, $r11, implicit $crfporder
+    $r26 = MINU $r4, $r24, implicit $crfporder
+    $r13 = MINU $r21, $r10, implicit $crfporder
+    $r14 = MINU $r17, $r14, implicit $crfporder
+    $r5 = MINU $r7, $r12, implicit $crfporder
+    $r30 = MINU $r27, $r26, implicit $crfporder
+    $r31 = MINU $r6, $r2, implicit $crfporder
+    $r1 = MINU $r11, $r27, implicit $crfporder
+    $r4 = MINU $r12, $r15, implicit $crfporder
+    $r29 = MINU $r24, $r16, implicit $crfporder
+    $r6 = MINU $r1, $r4, implicit $crfporder
+    $r7 = MINU $r8, $r28, implicit $crfporder
+    $r11 = MINU $r15, $r8, implicit $crfporder
+    $r28 = MINU $r14, $r0, implicit $crfporder
+    $r8 = MINU $r22, $r18, implicit $crfporder
+    $r0 = MINU $r20, $r23, implicit $crfporder
+    $r27 = MINU $r9, $r1, implicit $crfporder
+    $r3 = MINU $r18, $r5, implicit $crfporder
+    $r10 = MINU $r16, $r3, implicit $crfporder
+    $r17 = MINU $r2, $r22, implicit $crfporder
+    $r23 = MINU $r3, $r29, implicit $crfporder
+    $r15 = MINU $r10, $r9, implicit $crfporder
+    $r12 = MINU $r19, $r25, implicit $crfporder
+    $r19 = MINU $r26, $r13, implicit $crfporder
+    $r18 = MINU $r30, $r7, implicit $crfporder
+    $r2 = MINU $r13, $r6, implicit $crfporder
+    $r22 = MINU $r23, $r17, implicit $crfporder
+    $r16 = MINU $r0, $r19, implicit $crfporder
+...
+
+# CHECK: 0: bc 6a 68 cd minu r21, r25, r20
+# CHECK: 4: bc 6a 3e ee minu r24, r29, r31
+# CHECK: 8: bc 6a 2a e5 minu r20, r28, r21
+# CHECK: c: bc 6a 7c fe minu r25, r31, r30
+# CHECK: 10: bc 6a 56 2a minu r9, r5, r11
+# CHECK: 14: bc 6a b0 26 minu r26, r4, r24
+# CHECK: 18: bc 6a 54 ab minu r13, r21, r10
+# CHECK: 1c: bc 6a 9c 8b minu r14, r17, r14
+# CHECK: 20: bc 6a 58 39 minu r5, r7, r12
+# CHECK: 24: bc 6a b4 df minu r30, r27, r26
+# CHECK: 28: bc 6a c4 37 minu r31, r6, r2
+# CHECK: 2c: bc 6a 76 58 minu r1, r11, r27
+# CHECK: 30: bc 6a 1e 61 minu r4, r12, r15
+# CHECK: 34: bc 6a 60 c7 minu r29, r24, r16
+# CHECK: 38: bc 6a 88 09 minu r6, r1, r4
+# CHECK: 3c: bc 6a f8 41 minu r7, r8, r28
+# CHECK: 40: bc 6a d0 7a minu r11, r15, r8
+# CHECK: 44: bc 6a 00 77 minu r28, r14, r0
+# CHECK: 48: bc 6a 24 b2 minu r8, r22, r18
+# CHECK: 4c: bc 6a 2e a0 minu r0, r20, r23
+# CHECK: 50: bc 6a c2 4e minu r27, r9, r1
+# CHECK: 54: bc 6a ca 90 minu r3, r18, r5
+# CHECK: 58: bc 6a 86 82 minu r10, r16, r3
+# CHECK: 5c: bc 6a 6c 14 minu r17, r2, r22
+# CHECK: 60: bc 6a fa 1d minu r23, r3, r29
+# CHECK: 64: bc 6a d2 53 minu r15, r10, r9
+# CHECK: 68: bc 6a 32 9b minu r12, r19, r25
+# CHECK: 6c: bc 6a da d4 minu r19, r26, r13
+# CHECK: 70: bc 6a 8e f4 minu r18, r30, r7
+# CHECK: 74: bc 6a 8c 68 minu r2, r13, r6
+# CHECK: 78: bc 6a a2 bd minu r22, r23, r17
+# CHECK: 7c: bc 6a 26 04 minu r16, r0, r19

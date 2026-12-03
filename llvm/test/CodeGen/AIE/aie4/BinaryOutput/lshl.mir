@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; LSHL
+    $r6 = LSHL $r28, $r28
+    $r30 = LSHL $r12, $r13
+    $r14 = LSHL $r13, $r8
+    $r10 = LSHL $r6, $r5
+    $r4 = LSHL $r9, $r14
+    $r11 = LSHL $r3, $r4
+    $r23 = LSHL $r15, $r20
+    $r18 = LSHL $r7, $r3
+    $r1 = LSHL $r21, $r1
+    $r17 = LSHL $r10, $r7
+    $r8 = LSHL $r4, $r16
+    $r15 = LSHL $r23, $r29
+    $r31 = LSHL $r25, $r15
+    $r13 = LSHL $r2, $r19
+    $r7 = LSHL $r16, $r2
+    $r12 = LSHL $r17, $r10
+    $r16 = LSHL $r29, $r25
+    $r20 = LSHL $r27, $r27
+    $r2 = LSHL $r8, $r17
+    $r28 = LSHL $r11, $r22
+    $r24 = LSHL $r14, $r12
+    $r5 = LSHL $r30, $r30
+    $r27 = LSHL $r18, $r18
+    $r25 = LSHL $r26, $r0
+    $r29 = LSHL $r1, $r31
+    $r26 = LSHL $r20, $r26
+    $r22 = LSHL $r19, $r9
+    $r9 = LSHL $r31, $r23
+    $r19 = LSHL $r0, $r11
+    $r3 = LSHL $r24, $r21
+    $r21 = LSHL $r5, $r24
+    $r0 = LSHL $r22, $r6
+...
+
+# CHECK: 0: bc a2 b9 e1 lshl r6, r28, r28
+# CHECK: 4: bc a2 9b 67 lshl r30, r12, r13
+# CHECK: 8: bc a2 91 6b lshl r14, r13, r8
+# CHECK: c: bc a2 8b 32 lshl r10, r6, r5
+# CHECK: 10: bc a2 1d 49 lshl r4, r9, r14
+# CHECK: 14: bc a2 c9 1a lshl r11, r3, r4
+# CHECK: 18: bc a2 e9 7d lshl r23, r15, r20
+# CHECK: 1c: bc a2 87 3c lshl r18, r7, r3
+# CHECK: 20: bc a2 43 a8 lshl r1, r21, r1
+# CHECK: 24: bc a2 4f 54 lshl r17, r10, r7
+# CHECK: 28: bc a2 21 22 lshl r8, r4, r16
+# CHECK: 2c: bc a2 fb bb lshl r15, r23, r29
+# CHECK: 30: bc a2 df cf lshl r31, r25, r15
+# CHECK: 34: bc a2 67 13 lshl r13, r2, r19
+# CHECK: 38: bc a2 c5 81 lshl r7, r16, r2
+# CHECK: 3c: bc a2 15 8b lshl r12, r17, r10
+# CHECK: 40: bc a2 33 ec lshl r16, r29, r25
+# CHECK: 44: bc a2 37 dd lshl r20, r27, r27
+# CHECK: 48: bc a2 a3 40 lshl r2, r8, r17
+# CHECK: 4c: bc a2 2d 5f lshl r28, r11, r22
+# CHECK: 50: bc a2 19 76 lshl r24, r14, r12
+# CHECK: 54: bc a2 7d f1 lshl r5, r30, r30
+# CHECK: 58: bc a2 e5 96 lshl r27, r18, r18
+# CHECK: 5c: bc a2 41 d6 lshl r25, r26, r0
+# CHECK: 60: bc a2 7f 0f lshl r29, r1, r31
+# CHECK: 64: bc a2 b5 a6 lshl r26, r20, r26
+# CHECK: 68: bc a2 93 9d lshl r22, r19, r9
+# CHECK: 6c: bc a2 6f fa lshl r9, r31, r23
+# CHECK: 70: bc a2 d7 04 lshl r19, r0, r11
+# CHECK: 74: bc a2 eb c0 lshl r3, r24, r21
+# CHECK: 78: bc a2 71 2d lshl r21, r5, r24
+# CHECK: 7c: bc a2 0d b0 lshl r0, r22, r6

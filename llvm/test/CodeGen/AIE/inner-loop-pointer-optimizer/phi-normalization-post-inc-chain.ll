@@ -22,6 +22,25 @@
 ; RUN:     -aie-enable-inner-loop-pointer-opt=false \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=DISABLED
+;
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-inner-loop-pointer-opt=true \
+; RUN:     -aie-enable-phi-normalization=true \
+; RUN:     -aie-enable-post-inc-chain=false \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=NORM
+;
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-inner-loop-pointer-opt=true \
+; RUN:     -aie-enable-phi-normalization=false \
+; RUN:     -aie-enable-post-inc-chain=true \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=POSTINC
+;
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-inner-loop-pointer-opt=false \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=DISABLED
 
 ; Test that AIEInnerLoopPointerOptimizer handles two patterns in standalone
 ; single-block loops:

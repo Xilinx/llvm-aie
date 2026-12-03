@@ -31,7 +31,10 @@ namespace llvm {
 // More can be added.
 // These object representations live in the machine function, and
 // are (de)serialized to/from mir using some overloads in MIRFormatter
-enum AIETargetPSV { AIETileMem = PseudoSourceValue::TargetCustom };
+enum AIETargetPSV {
+  AIETileMem = PseudoSourceValue::TargetCustom,
+  AIEStream,
+};
 
 class AIEPseudoSourceValue : public PseudoSourceValue {
 public:
@@ -60,6 +63,14 @@ public:
   void printCustom(raw_ostream &O) const override { O << "TileMemory"; }
 };
 
+// Stream FIFOs. Accesses on this object are ordered among each other,
+// but never alias data memory.
+class StreamPSV : public AIEPseudoSourceValue {
+public:
+  StreamPSV(const TargetMachine &TM) : AIEPseudoSourceValue(AIEStream, TM) {}
+  void printCustom(raw_ostream &O) const override { O << "Stream"; }
+};
+
 namespace yaml {
 struct AIEMachineFunctionInfo;
 } // namespace yaml
@@ -75,6 +86,7 @@ private:
   unsigned BytesInStackArgArea = 0;
 
   const TileMemoryPSV TileMemory;
+  const StreamPSV Stream;
 
   /// Side map: descendant vreg -> "logical group original" (the VRM Original
   /// before the split-from chain was deliberately severed by an AIE
@@ -113,6 +125,7 @@ public:
   int getVarArgsFrameIndex() const { return VarArgsFrameIndex; }
   void setVarArgsFrameIndex(int Index) { VarArgsFrameIndex = Index; }
   const PseudoSourceValue *getTileMemory() const { return &TileMemory; }
+  const PseudoSourceValue *getStream() const { return &Stream; }
 
   unsigned getBytesInStackArgArea() const { return BytesInStackArgArea; }
   void setBytesInStackArgArea(unsigned bytes) { BytesInStackArgArea = bytes; }

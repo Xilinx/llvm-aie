@@ -34,6 +34,7 @@
 #include "llvm/Analysis/ScalarEvolutionAliasAnalysis.h"
 #include "llvm/Analysis/ScalarEvolutionExpressions.h"
 #include "llvm/IR/DIBuilder.h"
+#include "llvm/IR/DiagnosticInfo.h"
 #include "llvm/IR/Dominators.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicInst.h"
@@ -49,6 +50,7 @@
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/Local.h"
 #include "llvm/Transforms/Utils/ScalarEvolutionExpander.h"
+#include <limits>
 
 using namespace llvm;
 using namespace llvm::PatternMatch;
@@ -57,7 +59,6 @@ using namespace llvm::PatternMatch;
 
 static const char *LLVMLoopDisableNonforced = "llvm.loop.disable_nonforced";
 static const char *LLVMLoopDisableLICM = "llvm.licm.disable";
-static const char *LLVMLoopIterCount = "llvm.loop.itercount.range";
 static const char *LLVMLoopInitiationInterval =
     "llvm.loop.pipeline.initiationinterval";
 
@@ -357,6 +358,9 @@ MDNode *createMetadata(LLVMContext &Context, StringRef Name,
   MDs[0] = MDString::get(Context, Name);
   size_t Op = 1;
   for (auto V : Values) {
+    // Operands are read back sign-extended, so a value outside i32 would come
+    // out as a different number entirely.
+    assert(isInt<32>(V) && "loop metadata operand does not fit i32");
     MDs[Op++] =
         ConstantAsMetadata::get(ConstantInt::get(Type::getInt32Ty(Context), V));
   }
@@ -373,7 +377,6 @@ MDNode *llvm::updateIterCounts(LLVMContext &Context, MDNode *LoopID,
     return LoopID;
   }
 
-  const char *const IterCountName = "llvm.loop.itercount.range";
   SmallVector<Metadata *, 4> MDs;
   SmallVector<int64_t, 2> IterCounts;
   bool Found = false;
@@ -383,7 +386,7 @@ MDNode *llvm::updateIterCounts(LLVMContext &Context, MDNode *LoopID,
     MDNode *Node = cast<MDNode>(LoopID->getOperand(Lop));
     if (Node->getNumOperands()) {
       MDString *S = dyn_cast<MDString>(Node->getOperand(0));
-      if (S && S->getString() == IterCountName) {
+      if (S && S->getString() == LLVMLoopIterCount) {
         if (Node->getNumOperands() > 1) {
           if (ConstantInt *IntMD =
                   mdconst::extract_or_null<ConstantInt>(Node->getOperand(1))) {
@@ -411,7 +414,7 @@ MDNode *llvm::updateIterCounts(LLVMContext &Context, MDNode *LoopID,
     return LoopID;
 
   // Create the updated metadata.
-  MDs.push_back(createMetadata(Context, IterCountName, IterCounts));
+  MDs.push_back(createMetadata(Context, LLVMLoopIterCount, IterCounts));
   // Reserve operand 0 for the self-reference so replaceOperandWith does not
   // clobber the first surviving hint entry.
   MDs.insert(MDs.begin(), nullptr);
@@ -474,24 +477,71 @@ std::optional<int64_t> llvm::getInitiationInterval(const MDNode *LoopID) {
   return Values.at(0);
 }
 
+/// Replace any llvm.loop.itercount.range entry on \p L with the exact
+/// range [TripCount, TripCount].
+static void setExactIterCount(Loop *L, int64_t TripCount) {
+  LLVMContext &Context = L->getHeader()->getContext();
+  SmallVector<Metadata *, 4> MDs(1);
+  if (MDNode *LoopID = L->getLoopID()) {
+    for (unsigned I = 1, E = LoopID->getNumOperands(); I < E; ++I) {
+      MDNode *Node = cast<MDNode>(LoopID->getOperand(I));
+      const MDString *S = Node->getNumOperands()
+                              ? dyn_cast<MDString>(Node->getOperand(0))
+                              : nullptr;
+      if (S && S->getString() == LLVMLoopIterCount)
+        continue;
+      MDs.push_back(Node);
+    }
+  }
+  MDs.push_back(
+      createMetadata(Context, LLVMLoopIterCount, {TripCount, TripCount}));
+
+  MDNode *NewLoopID = MDNode::get(Context, MDs);
+  NewLoopID->replaceOperandWith(0, NewLoopID);
+  L->setLoopID(NewLoopID);
+}
+
 std::optional<int64_t> llvm::getMinTripCount(Loop *L, ScalarEvolution *SE) {
 
-  std ::optional<int64_t> MinTripCount = getMinTripCount(L->getLoopID());
-  if (MinTripCount.has_value()) {
-    return MinTripCount;
+  auto Operands = getNumericOperands(L->getLoopID(), LLVMLoopIterCount);
+  std::optional<int64_t> DeclaredMin;
+  std::optional<int64_t> DeclaredMax;
+  if (Operands && !Operands->empty()) {
+    DeclaredMin = Operands->front();
+    if (Operands->size() == 2)
+      DeclaredMax = Operands->back();
   }
 
   if (SE && L->isRotatedForm()) {
-    if (SE->hasLoopInvariantBackedgeTakenCount(L)) {
-      const SCEV *BackedgeTakenCount = SE->getBackedgeTakenCount(L);
-      if (const SCEVConstant *CT = dyn_cast<SCEVConstant>(BackedgeTakenCount)) {
-        addStringMetadataToLoop(L, LLVMLoopIterCount,
-                                CT->getValue()->getSExtValue() + 1);
-        return CT->getValue()->getSExtValue() + 1;
-      }
+    // Returns 0 for a non-constant count and for one exceeding 32 bits, which
+    // also absorbs the +1 overflow on a maximal backedge-taken count.
+    const int64_t TripCount = SE->getSmallConstantTripCount(L);
+    // Operands are built as signed 32-bit constants, so a count above
+    // INT32_MAX would be read back negative.
+    if (TripCount == 0 || TripCount > std::numeric_limits<int32_t>::max())
+      return DeclaredMin;
+
+    // A declared range the loop cannot honour is a false promise, and
+    // LoopIterCountAssumptions will already have turned the minimum into an
+    // llvm.assume, so the IR is compromised before we get here. Report it
+    // rather than laundering either number into the metadata.
+    if ((DeclaredMin && TripCount < *DeclaredMin) ||
+        (DeclaredMax && TripCount > *DeclaredMax)) {
+      Function *F = L->getHeader()->getParent();
+      F->getContext().diagnose(DiagnosticInfoUnsupported(
+          *F,
+          "loop iteration count metadata [" + Twine(*DeclaredMin) + ", " +
+              (DeclaredMax ? Twine(*DeclaredMax) : Twine("inf")) +
+              "] excludes the provable trip count (" + Twine(TripCount) + ")",
+          L->getStartLoc(), DS_Warning));
+      return DeclaredMin;
     }
+    // An exact count subsumes any declared range, so replace both ends.
+    if (DeclaredMin != TripCount || DeclaredMax != TripCount)
+      setExactIterCount(L, TripCount);
+    return TripCount;
   }
-  return std::nullopt;
+  return DeclaredMin;
 }
 
 bool llvm::hasDisableAllTransformsHint(const Loop *L) {

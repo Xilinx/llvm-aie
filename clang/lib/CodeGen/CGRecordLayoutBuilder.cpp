@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // Builder implementation for CGRecordLayout objects.
@@ -145,6 +148,17 @@ struct CGRecordLowering {
   /// Gets the storage type for a field decl and handles storage
   /// for itanium bitfields that are smaller than their declared type.
   llvm::Type *getStorageType(const FieldDecl *FD) const {
+    // For records with aie_exact_bitint_layout attribute, use exact bit widths
+    // for _BitInt types to preserve precise memory layout.
+    if (D->hasAttr<AIEExactBitIntLayoutAttr>()) {
+      QualType FieldType = FD->getType();
+      if (const auto *BIT = FieldType->getAs<BitIntType>()) {
+        unsigned NumBits =
+            FD->isBitField() ? FD->getBitWidthValue() : BIT->getNumBits();
+        unsigned AlignedBits = llvm::alignTo(NumBits, Context.getCharWidth());
+        return llvm::Type::getIntNTy(Types.getLLVMContext(), AlignedBits);
+      }
+    }
     llvm::Type *Type = Types.ConvertTypeForMem(FD->getType());
     if (!FD->isBitField()) return Type;
     if (isDiscreteBitFieldABI()) return Type;

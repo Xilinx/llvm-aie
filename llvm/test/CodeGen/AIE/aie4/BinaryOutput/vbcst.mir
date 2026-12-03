@@ -1,0 +1,486 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VBCST_16_vec_broadcast_x
+    $x14 = VBCST_16_vec_broadcast_x $r25
+    $x6 = VBCST_16_vec_broadcast_x $r21
+    $x4 = VBCST_16_vec_broadcast_x $r12
+    $x12 = VBCST_16_vec_broadcast_x $r15
+    $x13 = VBCST_16_vec_broadcast_x $r31
+    $x0 = VBCST_16_vec_broadcast_x $r17
+    $x10 = VBCST_16_vec_broadcast_x $r9
+    $x9 = VBCST_16_vec_broadcast_x $r28
+    $x3 = VBCST_16_vec_broadcast_x $r5
+    $x5 = VBCST_16_vec_broadcast_x $r18
+    $x11 = VBCST_16_vec_broadcast_x $r11
+    $x8 = VBCST_16_vec_broadcast_x $r22
+    $x2 = VBCST_16_vec_broadcast_x $r26
+    $x1 = VBCST_16_vec_broadcast_x $r30
+    $x7 = VBCST_16_vec_broadcast_x $r27
+    $x15 = VBCST_16_vec_broadcast_x $r29
+    $x14 = VBCST_16_vec_broadcast_x $r3
+    $x6 = VBCST_16_vec_broadcast_x $r1
+    $x4 = VBCST_16_vec_broadcast_x $r0
+    $x12 = VBCST_16_vec_broadcast_x $r19
+    $x13 = VBCST_16_vec_broadcast_x $r23
+    $x0 = VBCST_16_vec_broadcast_x $r2
+    $x10 = VBCST_16_vec_broadcast_x $r20
+    $x9 = VBCST_16_vec_broadcast_x $r7
+    $x3 = VBCST_16_vec_broadcast_x $r14
+    $x5 = VBCST_16_vec_broadcast_x $r13
+    $x11 = VBCST_16_vec_broadcast_x $r8
+    $x8 = VBCST_16_vec_broadcast_x $r6
+    $x2 = VBCST_16_vec_broadcast_x $r4
+    $x1 = VBCST_16_vec_broadcast_x $r24
+    $x7 = VBCST_16_vec_broadcast_x $r10
+    $x15 = VBCST_16_vec_broadcast_x $r16
+
+    ; VBCST_16_vec_broadcast_y
+    $y6 = VBCST_16_vec_broadcast_y $r13
+    $y2 = VBCST_16_vec_broadcast_y $r23
+    $y1 = VBCST_16_vec_broadcast_y $r14
+    $y4 = VBCST_16_vec_broadcast_y $r30
+    $y7 = VBCST_16_vec_broadcast_y $r28
+    $y0 = VBCST_16_vec_broadcast_y $r19
+    $y3 = VBCST_16_vec_broadcast_y $r9
+    $y5 = VBCST_16_vec_broadcast_y $r25
+    $y6 = VBCST_16_vec_broadcast_y $r15
+    $y2 = VBCST_16_vec_broadcast_y $r31
+    $y1 = VBCST_16_vec_broadcast_y $r4
+    $y4 = VBCST_16_vec_broadcast_y $r11
+    $y7 = VBCST_16_vec_broadcast_y $r6
+    $y0 = VBCST_16_vec_broadcast_y $r27
+    $y3 = VBCST_16_vec_broadcast_y $r8
+    $y5 = VBCST_16_vec_broadcast_y $r12
+    $y6 = VBCST_16_vec_broadcast_y $r26
+    $y2 = VBCST_16_vec_broadcast_y $r21
+    $y1 = VBCST_16_vec_broadcast_y $r2
+    $y4 = VBCST_16_vec_broadcast_y $r29
+    $y7 = VBCST_16_vec_broadcast_y $r3
+    $y0 = VBCST_16_vec_broadcast_y $r0
+    $y3 = VBCST_16_vec_broadcast_y $r22
+    $y5 = VBCST_16_vec_broadcast_y $r18
+    $y6 = VBCST_16_vec_broadcast_y $r17
+    $y2 = VBCST_16_vec_broadcast_y $r5
+    $y1 = VBCST_16_vec_broadcast_y $r10
+    $y4 = VBCST_16_vec_broadcast_y $r7
+    $y7 = VBCST_16_vec_broadcast_y $r16
+    $y0 = VBCST_16_vec_broadcast_y $r1
+    $y3 = VBCST_16_vec_broadcast_y $r24
+    $y5 = VBCST_16_vec_broadcast_y $r20
+
+    ; VBCST_32_vec_broadcast_x
+    $x2 = VBCST_32_vec_broadcast_x $r5
+    $x7 = VBCST_32_vec_broadcast_x $r29
+    $x13 = VBCST_32_vec_broadcast_x $r12
+    $x0 = VBCST_32_vec_broadcast_x $r30
+    $x14 = VBCST_32_vec_broadcast_x $r19
+    $x12 = VBCST_32_vec_broadcast_x $r23
+    $x6 = VBCST_32_vec_broadcast_x $r20
+    $x5 = VBCST_32_vec_broadcast_x $r25
+    $x1 = VBCST_32_vec_broadcast_x $r14
+    $x9 = VBCST_32_vec_broadcast_x $r3
+    $x10 = VBCST_32_vec_broadcast_x $r6
+    $x11 = VBCST_32_vec_broadcast_x $r22
+    $x3 = VBCST_32_vec_broadcast_x $r1
+    $x15 = VBCST_32_vec_broadcast_x $r24
+    $x4 = VBCST_32_vec_broadcast_x $r4
+    $x8 = VBCST_32_vec_broadcast_x $r21
+    $x2 = VBCST_32_vec_broadcast_x $r26
+    $x7 = VBCST_32_vec_broadcast_x $r27
+    $x13 = VBCST_32_vec_broadcast_x $r2
+    $x0 = VBCST_32_vec_broadcast_x $r13
+    $x14 = VBCST_32_vec_broadcast_x $r8
+    $x12 = VBCST_32_vec_broadcast_x $r15
+    $x6 = VBCST_32_vec_broadcast_x $r17
+    $x5 = VBCST_32_vec_broadcast_x $r0
+    $x1 = VBCST_32_vec_broadcast_x $r9
+    $x9 = VBCST_32_vec_broadcast_x $r31
+    $x10 = VBCST_32_vec_broadcast_x $r28
+    $x11 = VBCST_32_vec_broadcast_x $r10
+    $x3 = VBCST_32_vec_broadcast_x $r7
+    $x15 = VBCST_32_vec_broadcast_x $r11
+    $x4 = VBCST_32_vec_broadcast_x $r16
+    $x8 = VBCST_32_vec_broadcast_x $r18
+
+    ; VBCST_32_vec_broadcast_y
+    $y1 = VBCST_32_vec_broadcast_y $r29
+    $y2 = VBCST_32_vec_broadcast_y $r25
+    $y5 = VBCST_32_vec_broadcast_y $r3
+    $y7 = VBCST_32_vec_broadcast_y $r14
+    $y4 = VBCST_32_vec_broadcast_y $r1
+    $y0 = VBCST_32_vec_broadcast_y $r2
+    $y3 = VBCST_32_vec_broadcast_y $r12
+    $y6 = VBCST_32_vec_broadcast_y $r27
+    $y1 = VBCST_32_vec_broadcast_y $r11
+    $y2 = VBCST_32_vec_broadcast_y $r16
+    $y5 = VBCST_32_vec_broadcast_y $r28
+    $y7 = VBCST_32_vec_broadcast_y $r30
+    $y4 = VBCST_32_vec_broadcast_y $r10
+    $y0 = VBCST_32_vec_broadcast_y $r9
+    $y3 = VBCST_32_vec_broadcast_y $r26
+    $y6 = VBCST_32_vec_broadcast_y $r4
+    $y1 = VBCST_32_vec_broadcast_y $r15
+    $y2 = VBCST_32_vec_broadcast_y $r8
+    $y5 = VBCST_32_vec_broadcast_y $r17
+    $y7 = VBCST_32_vec_broadcast_y $r5
+    $y4 = VBCST_32_vec_broadcast_y $r18
+    $y0 = VBCST_32_vec_broadcast_y $r0
+    $y3 = VBCST_32_vec_broadcast_y $r31
+    $y6 = VBCST_32_vec_broadcast_y $r13
+    $y1 = VBCST_32_vec_broadcast_y $r6
+    $y2 = VBCST_32_vec_broadcast_y $r22
+    $y5 = VBCST_32_vec_broadcast_y $r21
+    $y7 = VBCST_32_vec_broadcast_y $r7
+    $y4 = VBCST_32_vec_broadcast_y $r23
+    $y0 = VBCST_32_vec_broadcast_y $r20
+    $y3 = VBCST_32_vec_broadcast_y $r24
+    $y6 = VBCST_32_vec_broadcast_y $r19
+
+    ; VBCST_64_vec_broadcast_x
+    $x1 = VBCST_64_vec_broadcast_x $l9
+    $x13 = VBCST_64_vec_broadcast_x $l11
+    $x0 = VBCST_64_vec_broadcast_x $l2
+    $x9 = VBCST_64_vec_broadcast_x $l13
+    $x10 = VBCST_64_vec_broadcast_x $l8
+    $x4 = VBCST_64_vec_broadcast_x $l6
+    $x12 = VBCST_64_vec_broadcast_x $l7
+    $x8 = VBCST_64_vec_broadcast_x $l15
+    $x2 = VBCST_64_vec_broadcast_x $l0
+    $x5 = VBCST_64_vec_broadcast_x $l3
+    $x15 = VBCST_64_vec_broadcast_x $l12
+    $x11 = VBCST_64_vec_broadcast_x $l5
+    $x6 = VBCST_64_vec_broadcast_x $l10
+    $x14 = VBCST_64_vec_broadcast_x $l1
+    $x7 = VBCST_64_vec_broadcast_x $l14
+    $x3 = VBCST_64_vec_broadcast_x $l4
+
+    ; VBCST_64_vec_broadcast_y
+    $y5 = VBCST_64_vec_broadcast_y $l4
+    $y1 = VBCST_64_vec_broadcast_y $l11
+    $y4 = VBCST_64_vec_broadcast_y $l7
+    $y6 = VBCST_64_vec_broadcast_y $l5
+    $y0 = VBCST_64_vec_broadcast_y $l2
+    $y7 = VBCST_64_vec_broadcast_y $l15
+    $y2 = VBCST_64_vec_broadcast_y $l8
+    $y3 = VBCST_64_vec_broadcast_y $l12
+    $y5 = VBCST_64_vec_broadcast_y $l1
+    $y1 = VBCST_64_vec_broadcast_y $l10
+    $y4 = VBCST_64_vec_broadcast_y $l9
+    $y6 = VBCST_64_vec_broadcast_y $l3
+    $y0 = VBCST_64_vec_broadcast_y $l6
+    $y7 = VBCST_64_vec_broadcast_y $l13
+    $y2 = VBCST_64_vec_broadcast_y $l14
+    $y3 = VBCST_64_vec_broadcast_y $l0
+
+    ; VBCST_8_vec_broadcast_x
+    $x8 = VBCST_8_vec_broadcast_x $r5
+    $x13 = VBCST_8_vec_broadcast_x $r11
+    $x1 = VBCST_8_vec_broadcast_x $r0
+    $x2 = VBCST_8_vec_broadcast_x $r12
+    $x4 = VBCST_8_vec_broadcast_x $r18
+    $x5 = VBCST_8_vec_broadcast_x $r28
+    $x15 = VBCST_8_vec_broadcast_x $r2
+    $x9 = VBCST_8_vec_broadcast_x $r9
+    $x6 = VBCST_8_vec_broadcast_x $r17
+    $x7 = VBCST_8_vec_broadcast_x $r30
+    $x0 = VBCST_8_vec_broadcast_x $r19
+    $x10 = VBCST_8_vec_broadcast_x $r15
+    $x12 = VBCST_8_vec_broadcast_x $r10
+    $x14 = VBCST_8_vec_broadcast_x $r23
+    $x3 = VBCST_8_vec_broadcast_x $r31
+    $x11 = VBCST_8_vec_broadcast_x $r1
+    $x8 = VBCST_8_vec_broadcast_x $r26
+    $x13 = VBCST_8_vec_broadcast_x $r20
+    $x1 = VBCST_8_vec_broadcast_x $r27
+    $x2 = VBCST_8_vec_broadcast_x $r25
+    $x4 = VBCST_8_vec_broadcast_x $r13
+    $x5 = VBCST_8_vec_broadcast_x $r29
+    $x15 = VBCST_8_vec_broadcast_x $r21
+    $x9 = VBCST_8_vec_broadcast_x $r7
+    $x6 = VBCST_8_vec_broadcast_x $r24
+    $x7 = VBCST_8_vec_broadcast_x $r4
+    $x0 = VBCST_8_vec_broadcast_x $r8
+    $x10 = VBCST_8_vec_broadcast_x $r14
+    $x12 = VBCST_8_vec_broadcast_x $r3
+    $x14 = VBCST_8_vec_broadcast_x $r16
+    $x3 = VBCST_8_vec_broadcast_x $r22
+    $x11 = VBCST_8_vec_broadcast_x $r6
+
+    ; VBCST_8_vec_broadcast_y
+    $y7 = VBCST_8_vec_broadcast_y $r1
+    $y2 = VBCST_8_vec_broadcast_y $r13
+    $y4 = VBCST_8_vec_broadcast_y $r30
+    $y6 = VBCST_8_vec_broadcast_y $r6
+    $y1 = VBCST_8_vec_broadcast_y $r27
+    $y5 = VBCST_8_vec_broadcast_y $r23
+    $y3 = VBCST_8_vec_broadcast_y $r7
+    $y0 = VBCST_8_vec_broadcast_y $r26
+    $y7 = VBCST_8_vec_broadcast_y $r12
+    $y2 = VBCST_8_vec_broadcast_y $r17
+    $y4 = VBCST_8_vec_broadcast_y $r22
+    $y6 = VBCST_8_vec_broadcast_y $r10
+    $y1 = VBCST_8_vec_broadcast_y $r11
+    $y5 = VBCST_8_vec_broadcast_y $r5
+    $y3 = VBCST_8_vec_broadcast_y $r9
+    $y0 = VBCST_8_vec_broadcast_y $r8
+    $y7 = VBCST_8_vec_broadcast_y $r31
+    $y2 = VBCST_8_vec_broadcast_y $r24
+    $y4 = VBCST_8_vec_broadcast_y $r15
+    $y6 = VBCST_8_vec_broadcast_y $r18
+    $y1 = VBCST_8_vec_broadcast_y $r4
+    $y5 = VBCST_8_vec_broadcast_y $r14
+    $y3 = VBCST_8_vec_broadcast_y $r21
+    $y0 = VBCST_8_vec_broadcast_y $r0
+    $y7 = VBCST_8_vec_broadcast_y $r28
+    $y2 = VBCST_8_vec_broadcast_y $r3
+    $y4 = VBCST_8_vec_broadcast_y $r19
+    $y6 = VBCST_8_vec_broadcast_y $r2
+    $y1 = VBCST_8_vec_broadcast_y $r25
+    $y5 = VBCST_8_vec_broadcast_y $r20
+    $y3 = VBCST_8_vec_broadcast_y $r29
+    $y0 = VBCST_8_vec_broadcast_y $r16
+...
+
+# CHECK: 0: 7c 6a bd ec vbcst.16 x14, r25
+# CHECK: 4: 7c 6a bd 6a vbcst.16 x6, r21
+# CHECK: 8: 7c 6a 3d 46 vbcst.16 x4, r12
+# CHECK: c: 7c 6a bd c7 vbcst.16 x12, r15
+# CHECK: 10: 7c 6a bd df vbcst.16 x13, r31
+# CHECK: 14: 7c 6a bd 08 vbcst.16 x0, r17
+# CHECK: 18: 7c 6a bd a4 vbcst.16 x10, r9
+# CHECK: 1c: 7c 6a 3d 9e vbcst.16 x9, r28
+# CHECK: 20: 7c 6a bd 32 vbcst.16 x3, r5
+# CHECK: 24: 7c 6a 3d 59 vbcst.16 x5, r18
+# CHECK: 28: 7c 6a bd b5 vbcst.16 x11, r11
+# CHECK: 2c: 7c 6a 3d 8b vbcst.16 x8, r22
+# CHECK: 30: 7c 6a 3d 2d vbcst.16 x2, r26
+# CHECK: 34: 7c 6a 3d 1f vbcst.16 x1, r30
+# CHECK: 38: 7c 6a bd 7d vbcst.16 x7, r27
+# CHECK: 3c: 7c 6a bd fe vbcst.16 x15, r29
+# CHECK: 40: 7c 6a bd e1 vbcst.16 x14, r3
+# CHECK: 44: 7c 6a bd 60 vbcst.16 x6, r1
+# CHECK: 48: 7c 6a 3d 40 vbcst.16 x4, r0
+# CHECK: 4c: 7c 6a bd c9 vbcst.16 x12, r19
+# CHECK: 50: 7c 6a bd db vbcst.16 x13, r23
+# CHECK: 54: 7c 6a 3d 01 vbcst.16 x0, r2
+# CHECK: 58: 7c 6a 3d aa vbcst.16 x10, r20
+# CHECK: 5c: 7c 6a bd 93 vbcst.16 x9, r7
+# CHECK: 60: 7c 6a 3d 37 vbcst.16 x3, r14
+# CHECK: 64: 7c 6a bd 56 vbcst.16 x5, r13
+# CHECK: 68: 7c 6a 3d b4 vbcst.16 x11, r8
+# CHECK: 6c: 7c 6a 3d 83 vbcst.16 x8, r6
+# CHECK: 70: 7c 6a 3d 22 vbcst.16 x2, r4
+# CHECK: 74: 7c 6a 3d 1c vbcst.16 x1, r24
+# CHECK: 78: 7c 6a 3d 75 vbcst.16 x7, r10
+# CHECK: 7c: 7c 6a 3d f8 vbcst.16 x15, r16
+# CHECK: 80: 7c ea 44 cd vbcst.16 y6, r13
+# CHECK: 84: 7c ea 44 57 vbcst.16 y2, r23
+# CHECK: 88: 7c ea 44 2e vbcst.16 y1, r14
+# CHECK: 8c: 7c ea 44 9e vbcst.16 y4, r30
+# CHECK: 90: 7c ea 44 fc vbcst.16 y7, r28
+# CHECK: 94: 7c ea 44 13 vbcst.16 y0, r19
+# CHECK: 98: 7c ea 44 69 vbcst.16 y3, r9
+# CHECK: 9c: 7c ea 44 b9 vbcst.16 y5, r25
+# CHECK: a0: 7c ea 44 cf vbcst.16 y6, r15
+# CHECK: a4: 7c ea 44 5f vbcst.16 y2, r31
+# CHECK: a8: 7c ea 44 24 vbcst.16 y1, r4
+# CHECK: ac: 7c ea 44 8b vbcst.16 y4, r11
+# CHECK: b0: 7c ea 44 e6 vbcst.16 y7, r6
+# CHECK: b4: 7c ea 44 1b vbcst.16 y0, r27
+# CHECK: b8: 7c ea 44 68 vbcst.16 y3, r8
+# CHECK: bc: 7c ea 44 ac vbcst.16 y5, r12
+# CHECK: c0: 7c ea 44 da vbcst.16 y6, r26
+# CHECK: c4: 7c ea 44 55 vbcst.16 y2, r21
+# CHECK: c8: 7c ea 44 22 vbcst.16 y1, r2
+# CHECK: cc: 7c ea 44 9d vbcst.16 y4, r29
+# CHECK: d0: 7c ea 44 e3 vbcst.16 y7, r3
+# CHECK: d4: 7c ea 44 00 vbcst.16 y0, r0
+# CHECK: d8: 7c ea 44 76 vbcst.16 y3, r22
+# CHECK: dc: 7c ea 44 b2 vbcst.16 y5, r18
+# CHECK: e0: 7c ea 44 d1 vbcst.16 y6, r17
+# CHECK: e4: 7c ea 44 45 vbcst.16 y2, r5
+# CHECK: e8: 7c ea 44 2a vbcst.16 y1, r10
+# CHECK: ec: 7c ea 44 87 vbcst.16 y4, r7
+# CHECK: f0: 7c ea 44 f0 vbcst.16 y7, r16
+# CHECK: f4: 7c ea 44 01 vbcst.16 y0, r1
+# CHECK: f8: 7c ea 44 78 vbcst.16 y3, r24
+# CHECK: fc: 7c ea 44 b4 vbcst.16 y5, r20
+# CHECK: 100: 7c 6a dd 22 vbcst.32 x2, r5
+# CHECK: 104: 7c 6a dd 7e vbcst.32 x7, r29
+# CHECK: 108: 7c 6a 5d d6 vbcst.32 x13, r12
+# CHECK: 10c: 7c 6a 5d 0f vbcst.32 x0, r30
+# CHECK: 110: 7c 6a dd e9 vbcst.32 x14, r19
+# CHECK: 114: 7c 6a dd cb vbcst.32 x12, r23
+# CHECK: 118: 7c 6a 5d 6a vbcst.32 x6, r20
+# CHECK: 11c: 7c 6a dd 5c vbcst.32 x5, r25
+# CHECK: 120: 7c 6a 5d 17 vbcst.32 x1, r14
+# CHECK: 124: 7c 6a dd 91 vbcst.32 x9, r3
+# CHECK: 128: 7c 6a 5d a3 vbcst.32 x10, r6
+# CHECK: 12c: 7c 6a 5d bb vbcst.32 x11, r22
+# CHECK: 130: 7c 6a dd 30 vbcst.32 x3, r1
+# CHECK: 134: 7c 6a 5d fc vbcst.32 x15, r24
+# CHECK: 138: 7c 6a 5d 42 vbcst.32 x4, r4
+# CHECK: 13c: 7c 6a dd 8a vbcst.32 x8, r21
+# CHECK: 140: 7c 6a 5d 2d vbcst.32 x2, r26
+# CHECK: 144: 7c 6a dd 7d vbcst.32 x7, r27
+# CHECK: 148: 7c 6a 5d d1 vbcst.32 x13, r2
+# CHECK: 14c: 7c 6a dd 06 vbcst.32 x0, r13
+# CHECK: 150: 7c 6a 5d e4 vbcst.32 x14, r8
+# CHECK: 154: 7c 6a dd c7 vbcst.32 x12, r15
+# CHECK: 158: 7c 6a dd 68 vbcst.32 x6, r17
+# CHECK: 15c: 7c 6a 5d 50 vbcst.32 x5, r0
+# CHECK: 160: 7c 6a dd 14 vbcst.32 x1, r9
+# CHECK: 164: 7c 6a dd 9f vbcst.32 x9, r31
+# CHECK: 168: 7c 6a 5d ae vbcst.32 x10, r28
+# CHECK: 16c: 7c 6a 5d b5 vbcst.32 x11, r10
+# CHECK: 170: 7c 6a dd 33 vbcst.32 x3, r7
+# CHECK: 174: 7c 6a dd f5 vbcst.32 x15, r11
+# CHECK: 178: 7c 6a 5d 48 vbcst.32 x4, r16
+# CHECK: 17c: 7c 6a 5d 89 vbcst.32 x8, r18
+# CHECK: 180: 7c ea 84 3d vbcst.32 y1, r29
+# CHECK: 184: 7c ea 84 59 vbcst.32 y2, r25
+# CHECK: 188: 7c ea 84 a3 vbcst.32 y5, r3
+# CHECK: 18c: 7c ea 84 ee vbcst.32 y7, r14
+# CHECK: 190: 7c ea 84 81 vbcst.32 y4, r1
+# CHECK: 194: 7c ea 84 02 vbcst.32 y0, r2
+# CHECK: 198: 7c ea 84 6c vbcst.32 y3, r12
+# CHECK: 19c: 7c ea 84 db vbcst.32 y6, r27
+# CHECK: 1a0: 7c ea 84 2b vbcst.32 y1, r11
+# CHECK: 1a4: 7c ea 84 50 vbcst.32 y2, r16
+# CHECK: 1a8: 7c ea 84 bc vbcst.32 y5, r28
+# CHECK: 1ac: 7c ea 84 fe vbcst.32 y7, r30
+# CHECK: 1b0: 7c ea 84 8a vbcst.32 y4, r10
+# CHECK: 1b4: 7c ea 84 09 vbcst.32 y0, r9
+# CHECK: 1b8: 7c ea 84 7a vbcst.32 y3, r26
+# CHECK: 1bc: 7c ea 84 c4 vbcst.32 y6, r4
+# CHECK: 1c0: 7c ea 84 2f vbcst.32 y1, r15
+# CHECK: 1c4: 7c ea 84 48 vbcst.32 y2, r8
+# CHECK: 1c8: 7c ea 84 b1 vbcst.32 y5, r17
+# CHECK: 1cc: 7c ea 84 e5 vbcst.32 y7, r5
+# CHECK: 1d0: 7c ea 84 92 vbcst.32 y4, r18
+# CHECK: 1d4: 7c ea 84 00 vbcst.32 y0, r0
+# CHECK: 1d8: 7c ea 84 7f vbcst.32 y3, r31
+# CHECK: 1dc: 7c ea 84 cd vbcst.32 y6, r13
+# CHECK: 1e0: 7c ea 84 26 vbcst.32 y1, r6
+# CHECK: 1e4: 7c ea 84 56 vbcst.32 y2, r22
+# CHECK: 1e8: 7c ea 84 b5 vbcst.32 y5, r21
+# CHECK: 1ec: 7c ea 84 e7 vbcst.32 y7, r7
+# CHECK: 1f0: 7c ea 84 97 vbcst.32 y4, r23
+# CHECK: 1f4: 7c ea 84 14 vbcst.32 y0, r20
+# CHECK: 1f8: 7c ea 84 78 vbcst.32 y3, r24
+# CHECK: 1fc: 7c ea 84 d3 vbcst.32 y6, r19
+# CHECK: 200: 7c 6a 7d 19 vbcst.64 x1, r19:r18
+# CHECK: 204: 7c 6a 7d db vbcst.64 x13, r23:r22
+# CHECK: 208: 7c 6a 7d 02 vbcst.64 x0, r5:r4
+# CHECK: 20c: 7c 6a 7d 9d vbcst.64 x9, r27:r26
+# CHECK: 210: 7c 6a 7d a8 vbcst.64 x10, r17:r16
+# CHECK: 214: 7c 6a 7d 46 vbcst.64 x4, r13:r12
+# CHECK: 218: 7c 6a 7d c7 vbcst.64 x12, r15:r14
+# CHECK: 21c: 7c 6a 7d 8f vbcst.64 x8, r31:r30
+# CHECK: 220: 7c 6a 7d 20 vbcst.64 x2, r1:r0
+# CHECK: 224: 7c 6a 7d 53 vbcst.64 x5, r7:r6
+# CHECK: 228: 7c 6a 7d fc vbcst.64 x15, r25:r24
+# CHECK: 22c: 7c 6a 7d b5 vbcst.64 x11, r11:r10
+# CHECK: 230: 7c 6a 7d 6a vbcst.64 x6, r21:r20
+# CHECK: 234: 7c 6a 7d e1 vbcst.64 x14, r3:r2
+# CHECK: 238: 7c 6a 7d 7e vbcst.64 x7, r29:r28
+# CHECK: 23c: 7c 6a 7d 34 vbcst.64 x3, r9:r8
+# CHECK: 240: 7c ea c4 a8 vbcst.64 y5, r9:r8
+# CHECK: 244: 7c ea c4 36 vbcst.64 y1, r23:r22
+# CHECK: 248: 7c ea c4 8e vbcst.64 y4, r15:r14
+# CHECK: 24c: 7c ea c4 ca vbcst.64 y6, r11:r10
+# CHECK: 250: 7c ea c4 04 vbcst.64 y0, r5:r4
+# CHECK: 254: 7c ea c4 fe vbcst.64 y7, r31:r30
+# CHECK: 258: 7c ea c4 50 vbcst.64 y2, r17:r16
+# CHECK: 25c: 7c ea c4 78 vbcst.64 y3, r25:r24
+# CHECK: 260: 7c ea c4 a2 vbcst.64 y5, r3:r2
+# CHECK: 264: 7c ea c4 34 vbcst.64 y1, r21:r20
+# CHECK: 268: 7c ea c4 92 vbcst.64 y4, r19:r18
+# CHECK: 26c: 7c ea c4 c6 vbcst.64 y6, r7:r6
+# CHECK: 270: 7c ea c4 0c vbcst.64 y0, r13:r12
+# CHECK: 274: 7c ea c4 fa vbcst.64 y7, r27:r26
+# CHECK: 278: 7c ea c4 5c vbcst.64 y2, r29:r28
+# CHECK: 27c: 7c ea c4 60 vbcst.64 y3, r1:r0
+# CHECK: 280: 7c 6a 9d 82 vbcst.8 x8, r5
+# CHECK: 284: 7c 6a 9d d5 vbcst.8 x13, r11
+# CHECK: 288: 7c 6a 1d 10 vbcst.8 x1, r0
+# CHECK: 28c: 7c 6a 1d 26 vbcst.8 x2, r12
+# CHECK: 290: 7c 6a 1d 49 vbcst.8 x4, r18
+# CHECK: 294: 7c 6a 1d 5e vbcst.8 x5, r28
+# CHECK: 298: 7c 6a 1d f1 vbcst.8 x15, r2
+# CHECK: 29c: 7c 6a 9d 94 vbcst.8 x9, r9
+# CHECK: 2a0: 7c 6a 9d 68 vbcst.8 x6, r17
+# CHECK: 2a4: 7c 6a 1d 7f vbcst.8 x7, r30
+# CHECK: 2a8: 7c 6a 9d 09 vbcst.8 x0, r19
+# CHECK: 2ac: 7c 6a 9d a7 vbcst.8 x10, r15
+# CHECK: 2b0: 7c 6a 1d c5 vbcst.8 x12, r10
+# CHECK: 2b4: 7c 6a 9d eb vbcst.8 x14, r23
+# CHECK: 2b8: 7c 6a 9d 3f vbcst.8 x3, r31
+# CHECK: 2bc: 7c 6a 9d b0 vbcst.8 x11, r1
+# CHECK: 2c0: 7c 6a 1d 8d vbcst.8 x8, r26
+# CHECK: 2c4: 7c 6a 1d da vbcst.8 x13, r20
+# CHECK: 2c8: 7c 6a 9d 1d vbcst.8 x1, r27
+# CHECK: 2cc: 7c 6a 9d 2c vbcst.8 x2, r25
+# CHECK: 2d0: 7c 6a 9d 46 vbcst.8 x4, r13
+# CHECK: 2d4: 7c 6a 9d 5e vbcst.8 x5, r29
+# CHECK: 2d8: 7c 6a 9d fa vbcst.8 x15, r21
+# CHECK: 2dc: 7c 6a 9d 93 vbcst.8 x9, r7
+# CHECK: 2e0: 7c 6a 1d 6c vbcst.8 x6, r24
+# CHECK: 2e4: 7c 6a 1d 72 vbcst.8 x7, r4
+# CHECK: 2e8: 7c 6a 1d 04 vbcst.8 x0, r8
+# CHECK: 2ec: 7c 6a 1d a7 vbcst.8 x10, r14
+# CHECK: 2f0: 7c 6a 9d c1 vbcst.8 x12, r3
+# CHECK: 2f4: 7c 6a 1d e8 vbcst.8 x14, r16
+# CHECK: 2f8: 7c 6a 1d 3b vbcst.8 x3, r22
+# CHECK: 2fc: 7c 6a 1d b3 vbcst.8 x11, r6
+# CHECK: 300: 7c ea 04 e1 vbcst.8 y7, r1
+# CHECK: 304: 7c ea 04 4d vbcst.8 y2, r13
+# CHECK: 308: 7c ea 04 9e vbcst.8 y4, r30
+# CHECK: 30c: 7c ea 04 c6 vbcst.8 y6, r6
+# CHECK: 310: 7c ea 04 3b vbcst.8 y1, r27
+# CHECK: 314: 7c ea 04 b7 vbcst.8 y5, r23
+# CHECK: 318: 7c ea 04 67 vbcst.8 y3, r7
+# CHECK: 31c: 7c ea 04 1a vbcst.8 y0, r26
+# CHECK: 320: 7c ea 04 ec vbcst.8 y7, r12
+# CHECK: 324: 7c ea 04 51 vbcst.8 y2, r17
+# CHECK: 328: 7c ea 04 96 vbcst.8 y4, r22
+# CHECK: 32c: 7c ea 04 ca vbcst.8 y6, r10
+# CHECK: 330: 7c ea 04 2b vbcst.8 y1, r11
+# CHECK: 334: 7c ea 04 a5 vbcst.8 y5, r5
+# CHECK: 338: 7c ea 04 69 vbcst.8 y3, r9
+# CHECK: 33c: 7c ea 04 08 vbcst.8 y0, r8
+# CHECK: 340: 7c ea 04 ff vbcst.8 y7, r31
+# CHECK: 344: 7c ea 04 58 vbcst.8 y2, r24
+# CHECK: 348: 7c ea 04 8f vbcst.8 y4, r15
+# CHECK: 34c: 7c ea 04 d2 vbcst.8 y6, r18
+# CHECK: 350: 7c ea 04 24 vbcst.8 y1, r4
+# CHECK: 354: 7c ea 04 ae vbcst.8 y5, r14
+# CHECK: 358: 7c ea 04 75 vbcst.8 y3, r21
+# CHECK: 35c: 7c ea 04 00 vbcst.8 y0, r0
+# CHECK: 360: 7c ea 04 fc vbcst.8 y7, r28
+# CHECK: 364: 7c ea 04 43 vbcst.8 y2, r3
+# CHECK: 368: 7c ea 04 93 vbcst.8 y4, r19
+# CHECK: 36c: 7c ea 04 c2 vbcst.8 y6, r2
+# CHECK: 370: 7c ea 04 39 vbcst.8 y1, r25
+# CHECK: 374: 7c ea 04 b4 vbcst.8 y5, r20
+# CHECK: 378: 7c ea 04 7d vbcst.8 y3, r29
+# CHECK: 37c: 7c ea 04 10 vbcst.8 y0, r16

@@ -284,6 +284,7 @@ createTargetCodeGenInfo(CodeGenModule &CGM) {
   case llvm::Triple::aie2:
   case llvm::Triple::aie2p:
   case llvm::Triple::aie2ps:
+  case llvm::Triple::aie4:
     return createAIETargetCodeGenInfo(CGM);
   case llvm::Triple::r600:
     return createAMDGPUTargetCodeGenInfo(CGM);

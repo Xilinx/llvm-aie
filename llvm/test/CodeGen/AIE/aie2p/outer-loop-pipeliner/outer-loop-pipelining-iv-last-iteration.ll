@@ -7,6 +7,9 @@
 ; RUN: llc -mtriple=aie2p -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
 ; RUN:     -aie-outer-loop-type=hw -stop-after=aie-outer-loop-pipeliner \
 ; RUN:     -o - %s | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-type=hw -stop-after=aie-outer-loop-pipeliner \
+; RUN:     -o - %s | FileCheck %s
 
 ; The peeled last iteration must read the outer IV as the value the steady loop
 ; carries out on its back edge, like every other outer header PHI.

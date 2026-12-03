@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; NEZ
+    $r4 = NEZ $r26, implicit $crfporder
+    $r17 = NEZ $r11, implicit $crfporder
+    $r31 = NEZ $r30, implicit $crfporder
+    $r28 = NEZ $r9, implicit $crfporder
+    $r5 = NEZ $r0, implicit $crfporder
+    $r14 = NEZ $r2, implicit $crfporder
+    $r29 = NEZ $r7, implicit $crfporder
+    $r24 = NEZ $r1, implicit $crfporder
+    $r23 = NEZ $r27, implicit $crfporder
+    $r16 = NEZ $r24, implicit $crfporder
+    $r13 = NEZ $r23, implicit $crfporder
+    $r7 = NEZ $r29, implicit $crfporder
+    $r9 = NEZ $r13, implicit $crfporder
+    $r12 = NEZ $r19, implicit $crfporder
+    $r15 = NEZ $r25, implicit $crfporder
+    $r21 = NEZ $r20, implicit $crfporder
+    $r8 = NEZ $r4, implicit $crfporder
+    $r10 = NEZ $r22, implicit $crfporder
+    $r25 = NEZ $r16, implicit $crfporder
+    $r27 = NEZ $r14, implicit $crfporder
+    $r22 = NEZ $r21, implicit $crfporder
+    $r19 = NEZ $r18, implicit $crfporder
+    $r2 = NEZ $r5, implicit $crfporder
+    $r20 = NEZ $r8, implicit $crfporder
+    $r18 = NEZ $r12, implicit $crfporder
+    $r26 = NEZ $r31, implicit $crfporder
+    $r1 = NEZ $r15, implicit $crfporder
+    $r30 = NEZ $r17, implicit $crfporder
+    $r6 = NEZ $r28, implicit $crfporder
+    $r11 = NEZ $r3, implicit $crfporder
+    $r0 = NEZ $r10, implicit $crfporder
+    $r3 = NEZ $r6, implicit $crfporder
+...
+
+# CHECK: 0: bc ba 1d d1 nez r4, r26
+# CHECK: 4: bc ba 5d 5c nez r17, r11
+# CHECK: 8: bc ba dd f7 nez r31, r30
+# CHECK: c: bc ba 1d 4f nez r28, r9
+# CHECK: 10: bc ba 5d 01 nez r5, r0
+# CHECK: 14: bc ba 9d 13 nez r14, r2
+# CHECK: 18: bc ba 5d 3f nez r29, r7
+# CHECK: 1c: bc ba 1d 0e nez r24, r1
+# CHECK: 20: bc ba dd dd nez r23, r27
+# CHECK: 24: bc ba 1d c4 nez r16, r24
+# CHECK: 28: bc ba 5d bb nez r13, r23
+# CHECK: 2c: bc ba dd e9 nez r7, r29
+# CHECK: 30: bc ba 5d 6a nez r9, r13
+# CHECK: 34: bc ba 1d 9b nez r12, r19
+# CHECK: 38: bc ba dd cb nez r15, r25
+# CHECK: 3c: bc ba 5d a5 nez r21, r20
+# CHECK: 40: bc ba 1d 22 nez r8, r4
+# CHECK: 44: bc ba 9d b2 nez r10, r22
+# CHECK: 48: bc ba 5d 86 nez r25, r16
+# CHECK: 4c: bc ba dd 76 nez r27, r14
+# CHECK: 50: bc ba 9d ad nez r22, r21
+# CHECK: 54: bc ba dd 94 nez r19, r18
+# CHECK: 58: bc ba 9d 28 nez r2, r5
+# CHECK: 5c: bc ba 1d 45 nez r20, r8
+# CHECK: 60: bc ba 9d 64 nez r18, r12
+# CHECK: 64: bc ba 9d fe nez r26, r31
+# CHECK: 68: bc ba 5d 78 nez r1, r15
+# CHECK: 6c: bc ba 9d 8f nez r30, r17
+# CHECK: 70: bc ba 9d e1 nez r6, r28
+# CHECK: 74: bc ba dd 1a nez r11, r3
+# CHECK: 78: bc ba 1d 50 nez r0, r10
+# CHECK: 7c: bc ba dd 30 nez r3, r6

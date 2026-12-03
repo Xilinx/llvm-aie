@@ -1,0 +1,70 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: split-file %s %t
+# RUN: not --crash llc --mtriple=aie4 -verify-machineinstrs --run-pass=none -o /dev/null %t/generic.mir 2>&1 | FileCheck %s
+# RUN: not --crash llc --mtriple=aie4a -verify-machineinstrs --run-pass=none -o /dev/null %t/generic.mir 2>&1 | FileCheck %s
+# RUN: not --crash llc --mtriple=aie4 -verify-machineinstrs --run-pass=aie-postlegalizer-generic-combiner -o /dev/null %t/generic.mir 2>&1 | FileCheck %s
+# RUN: not --crash llc --mtriple=aie4 -verify-machineinstrs --run-pass=aie-postlegalizer-custom-combiner -o /dev/null %t/generic.mir 2>&1 | FileCheck %s
+# RUN: not --crash llc --mtriple=aie4 -verify-machineinstrs --run-pass=none -o /dev/null %t/regbank-selected.mir 2>&1 | FileCheck %s --check-prefix=RBS
+# RUN: not --crash llc --mtriple=aie4a -verify-machineinstrs --run-pass=none -o /dev/null %t/regbank-selected.mir 2>&1 | FileCheck %s --check-prefix=RBS
+
+# The index operands of the indexed instructions are s5: the pre-legalizer
+# combiner truncates the index of the intrinsics. The machine verifier rejects
+# an index operand of another type. The immediate of G_AIE_ADD_IDX is in
+# [0, 31], also after register bank selection.
+
+# CHECK: Bad machine code: index operand of a G_AIE instruction must be s5
+# CHECK: - instruction: {{%[0-9]+}}:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED
+# CHECK: Bad machine code: index operand of a G_AIE instruction must be s5
+# CHECK: - instruction: {{%[0-9]+}}:_(s32) = G_AIE_ADD_IDX {{%[0-9]+}}:_, 1
+# CHECK: Bad machine code: G_AIE_ADD_IDX immediate must be in [0, 31]
+# CHECK: - instruction: {{%[0-9]+}}:_(s5) = G_AIE_ADD_IDX {{%[0-9]+}}:_, 52
+# CHECK: Bad machine code: G_AIE_ADD_IDX immediate must be in [0, 31]
+# CHECK: - instruction: {{%[0-9]+}}:_(s5) = G_AIE_ADD_IDX {{%[0-9]+}}:_, -1
+# CHECK-NOT: Bad machine code
+
+# RBS: Bad machine code: G_AIE_ADD_IDX immediate must be in [0, 31]
+# RBS: - instruction: {{%[0-9]+}}:idxregbank(s5) = G_AIE_ADD_IDX {{%[0-9]+}}:idxregbank, 32
+# RBS-NOT: Bad machine code
+
+#--- generic.mir
+---
+name:            s32_index_operand
+legalized:       true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r0
+    %0:_(s32) = COPY $r0
+    %1:_(<2048 x s32>) = G_IMPLICIT_DEF
+    %2:_(<64 x s32>) = G_IMPLICIT_DEF
+    %3:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %1, %2, %0(s32)
+    %5:_(s32) = G_AIE_ADD_IDX %0, 1
+    %6:_(s5) = G_TRUNC %0(s32)
+    %7:_(s5) = G_AIE_ADD_IDX %6, 52
+    %8:_(s5) = G_AIE_ADD_IDX %6, -1
+    %9:_(s5) = G_AIE_ADD_IDX %6, 31
+    PseudoRET implicit $lr, implicit %3, implicit %5, implicit %7, implicit %8, implicit %9
+...
+
+#--- regbank-selected.mir
+---
+name:            add_idx_immediate_after_regbankselect
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r0
+    %0:gprregbank(s32) = COPY $r0
+    %1:idxregbank(s5) = G_TRUNC %0(s32)
+    %2:idxregbank(s5) = G_AIE_ADD_IDX %1, 32
+    %3:idxregbank(s5) = G_AIE_ADD_IDX %1, 0
+    %4:gprregbank(s32) = G_ZEXT %2(s5)
+    %5:gprregbank(s32) = G_ZEXT %3(s5)
+    PseudoRET implicit $lr, implicit %4, implicit %5
+...

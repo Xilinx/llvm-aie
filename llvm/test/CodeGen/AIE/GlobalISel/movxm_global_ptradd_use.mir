@@ -8,6 +8,7 @@
 # RUN: llc -mtriple aie2 -run-pass=aie-prelegalizer-combiner -aie2prelegalizercombiner-only-enable-rule="combine_globalval_offset" %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner -aie2pprelegalizercombiner-only-enable-rule="combine_globalval_offset" %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner -aie2psprelegalizercombiner-only-enable-rule="combine_globalval_offset" %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner -aie4prelegalizercombiner-only-enable-rule="combine_globalval_offset" %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 --- |
   %struct.anon = type { i16, i16, i8, i32 }
 
@@ -98,6 +99,28 @@ body:             |
     ; AIE2PS-NEXT: G_STORE [[ADD1]](s32), [[PTR_ADD1]](p0) :: (store (s32) into `ptr getelementptr inbounds (%struct.anon, ptr @Y, i32 0, i32 3)`)
     ; AIE2PS-NEXT: $p0 = COPY [[PTR_ADD1]](p0)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $p0
+    ;
+    ; AIE4-LABEL: name: movxm_ptr_add_use
+    ; AIE4: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE target-flags(aie4-global) @Y + 4
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 -4
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = G_PTR_ADD [[GV]], [[C]](s20)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 8
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = G_PTR_ADD [[PTR_ADD]], [[C1]](s20)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 2
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = G_PTR_ADD [[PTR_ADD]], [[C2]](s20)
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 4
+    ; AIE4-NEXT: [[PTR_ADD3:%[0-9]+]]:_(p0) = G_PTR_ADD [[PTR_ADD]], [[C3]](s20)
+    ; AIE4-NEXT: [[LOAD:%[0-9]+]]:_(s16) = G_LOAD [[PTR_ADD]](p0) :: (dereferenceable load (s16) from @Y, align 4)
+    ; AIE4-NEXT: [[SEXT:%[0-9]+]]:_(s32) = G_SEXT [[LOAD]](s16)
+    ; AIE4-NEXT: [[LOAD1:%[0-9]+]]:_(s16) = G_LOAD [[PTR_ADD2]](p0) :: (dereferenceable load (s16) from `ptr getelementptr inbounds (%struct.anon, ptr @Y, i32 0, i32 1)`)
+    ; AIE4-NEXT: [[SEXT1:%[0-9]+]]:_(s32) = G_SEXT [[LOAD1]](s16)
+    ; AIE4-NEXT: [[ADD:%[0-9]+]]:_(s32) = nsw G_ADD [[SEXT]], [[SEXT1]]
+    ; AIE4-NEXT: [[LOAD2:%[0-9]+]]:_(s8) = G_LOAD [[PTR_ADD3]](p0) :: (dereferenceable load (s8) from `ptr getelementptr inbounds (%struct.anon, ptr @Y, i32 0, i32 2)`, align 4)
+    ; AIE4-NEXT: [[SEXT2:%[0-9]+]]:_(s32) = G_SEXT [[LOAD2]](s8)
+    ; AIE4-NEXT: [[ADD1:%[0-9]+]]:_(s32) = nsw G_ADD [[ADD]], [[SEXT2]]
+    ; AIE4-NEXT: G_STORE [[ADD1]](s32), [[PTR_ADD1]](p0) :: (store (s32) into `ptr getelementptr inbounds (%struct.anon, ptr @Y, i32 0, i32 3)`)
+    ; AIE4-NEXT: $p0 = COPY [[PTR_ADD1]](p0)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $p0
     %1:_(p0) = G_GLOBAL_VALUE @Y
     %2:_(s20) = G_CONSTANT i20 8
     %0:_(p0) = G_PTR_ADD %1, %2(s20)

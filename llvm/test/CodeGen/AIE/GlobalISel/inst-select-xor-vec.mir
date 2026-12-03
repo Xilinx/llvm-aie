@@ -7,6 +7,7 @@
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
 
 ---
 name: xor_v2s16
@@ -30,6 +31,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
     ; AIE2PS-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[COPY]], [[COPY1]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[XOR]]
+    ;
+    ; AIE4-LABEL: name: xor_v2s16
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[XOR]]
     %0:gprregbank(<2 x s16>) = COPY $r6
     %1:gprregbank(<2 x s16>) = COPY $r7
     %2:gprregbank(<2 x s16>) = G_XOR %0, %1
@@ -57,6 +66,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
     ; AIE2PS-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[COPY]], [[COPY1]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[XOR]]
+    ;
+    ; AIE4-LABEL: name: xor_v4s8
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[XOR]]
     %0:gprregbank(<4 x s8>) = COPY $r6
     %1:gprregbank(<4 x s8>) = COPY $r7
     %2:gprregbank(<4 x s8>) = G_XOR %0, %1

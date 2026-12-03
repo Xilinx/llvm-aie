@@ -5,11 +5,12 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple aie2 -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=AIE2-FOLD %s
-# RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=AIE2P-FOLD %s
+# RUN: llc -mtriple aie2 -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=COMMON-FOLD %s
+# RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=COMMON-FOLD %s
 # RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner \
 # RUN:      -aie-try-fold-loads=false -verify-machineinstrs %s -o - | FileCheck --check-prefix=AIE2P-NOFOLD %s
-# RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=AIE2P-FOLD %s
+# RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=COMMON-FOLD %s
+# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner -verify-machineinstrs %s -o - | FileCheck --check-prefix=COMMON-FOLD %s
 --- |
   @constinit1 = local_unnamed_addr constant [16 x i32] [i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 1053459, i32 0, i32 320012288, i32 4883, i32 0, i32 0, i32 993394688, i32 0], align 4
 
@@ -76,87 +77,46 @@ tracksRegLiveness: true
 
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_all_constant_data
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 1053459
-    ; AIE2-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2-FOLD-NEXT: [[C11:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C11]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2-FOLD-NEXT: [[C12:%[0-9]+]]:_(s32) = G_CONSTANT i32 320012288
-    ; AIE2-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2-FOLD-NEXT: G_STORE [[C12]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2-FOLD-NEXT: [[C14:%[0-9]+]]:_(s32) = G_CONSTANT i32 4883
-    ; AIE2-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2-FOLD-NEXT: G_STORE [[C14]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2-FOLD-NEXT: [[C18:%[0-9]+]]:_(s32) = G_CONSTANT i32 993394688
-    ; AIE2-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2-FOLD-NEXT: G_STORE [[C18]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_all_constant_data
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2P-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2P-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2P-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2P-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2P-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2P-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2P-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2P-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2P-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 1053459
-    ; AIE2P-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2P-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2P-FOLD-NEXT: [[C11:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C11]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2P-FOLD-NEXT: [[C12:%[0-9]+]]:_(s32) = G_CONSTANT i32 320012288
-    ; AIE2P-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2P-FOLD-NEXT: G_STORE [[C12]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2P-FOLD-NEXT: [[C14:%[0-9]+]]:_(s32) = G_CONSTANT i32 4883
-    ; AIE2P-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2P-FOLD-NEXT: G_STORE [[C14]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2P-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2P-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2P-FOLD-NEXT: [[C18:%[0-9]+]]:_(s32) = G_CONSTANT i32 993394688
-    ; AIE2P-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2P-FOLD-NEXT: G_STORE [[C18]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2P-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_all_constant_data
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; COMMON-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
+    ; COMMON-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
+    ; COMMON-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
+    ; COMMON-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
+    ; COMMON-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
+    ; COMMON-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
+    ; COMMON-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
+    ; COMMON-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
+    ; COMMON-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 1053459
+    ; COMMON-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
+    ; COMMON-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 32)
+    ; COMMON-FOLD-NEXT: [[C11:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C11]](p0) :: (store (s32) into `ptr null` + 36)
+    ; COMMON-FOLD-NEXT: [[C12:%[0-9]+]]:_(s32) = G_CONSTANT i32 320012288
+    ; COMMON-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
+    ; COMMON-FOLD-NEXT: G_STORE [[C12]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 40)
+    ; COMMON-FOLD-NEXT: [[C14:%[0-9]+]]:_(s32) = G_CONSTANT i32 4883
+    ; COMMON-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
+    ; COMMON-FOLD-NEXT: G_STORE [[C14]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 44)
+    ; COMMON-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
+    ; COMMON-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 52)
+    ; COMMON-FOLD-NEXT: [[C18:%[0-9]+]]:_(s32) = G_CONSTANT i32 993394688
+    ; COMMON-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
+    ; COMMON-FOLD-NEXT: G_STORE [[C18]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 56)
+    ; COMMON-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 60)
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_all_constant_data
     ; AIE2P-NOFOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
@@ -260,91 +220,48 @@ selected:        false
 tracksRegLiveness: true
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_all_constant_struct
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
-    ; AIE2-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
-    ; AIE2-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_all_constant_struct
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2P-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2P-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2P-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2P-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2P-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2P-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2P-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2P-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2P-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2P-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
-    ; AIE2P-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2P-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2P-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
-    ; AIE2P-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2P-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2P-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2P-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2P-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2P-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2P-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2P-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2P-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2P-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2P-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2P-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2P-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2P-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2P-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_all_constant_struct
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; COMMON-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
+    ; COMMON-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
+    ; COMMON-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
+    ; COMMON-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
+    ; COMMON-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
+    ; COMMON-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
+    ; COMMON-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
+    ; COMMON-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
+    ; COMMON-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
+    ; COMMON-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
+    ; COMMON-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
+    ; COMMON-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
+    ; COMMON-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
+    ; COMMON-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
+    ; COMMON-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
+    ; COMMON-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
+    ; COMMON-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
+    ; COMMON-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
+    ; COMMON-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
+    ; COMMON-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
+    ; COMMON-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
+    ; COMMON-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
+    ; COMMON-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
+    ; COMMON-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
+    ; COMMON-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
+    ; COMMON-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
+    ; COMMON-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
+    ; COMMON-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_all_constant_struct
     ; AIE2P-NOFOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
@@ -448,91 +365,48 @@ selected:        false
 tracksRegLiveness: true
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_constant_struct_mixed
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 4210560
-    ; AIE2-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
-    ; AIE2-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_constant_struct_mixed
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2P-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2P-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2P-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2P-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2P-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2P-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2P-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2P-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2P-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2P-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 4210560
-    ; AIE2P-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2P-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2P-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2P-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2P-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2P-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
-    ; AIE2P-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2P-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2P-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2P-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2P-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2P-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2P-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2P-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2P-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2P-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2P-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2P-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_constant_struct_mixed
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; COMMON-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
+    ; COMMON-FOLD-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
+    ; COMMON-FOLD-NEXT: G_STORE [[C2]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
+    ; COMMON-FOLD-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
+    ; COMMON-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
+    ; COMMON-FOLD-NEXT: G_STORE [[C3]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 4)
+    ; COMMON-FOLD-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
+    ; COMMON-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
+    ; COMMON-FOLD-NEXT: G_STORE [[C5]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 8)
+    ; COMMON-FOLD-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 4210560
+    ; COMMON-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
+    ; COMMON-FOLD-NEXT: G_STORE [[C7]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 12)
+    ; COMMON-FOLD-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
+    ; COMMON-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
+    ; COMMON-FOLD-NEXT: G_STORE [[C9]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 16)
+    ; COMMON-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+    ; COMMON-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
+    ; COMMON-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 20)
+    ; COMMON-FOLD-NEXT: [[C13:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C13]](p0) :: (store (s32) into `ptr null` + 24)
+    ; COMMON-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 28)
+    ; COMMON-FOLD-NEXT: [[C15:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C15]](p0) :: (store (s32) into `ptr null` + 32)
+    ; COMMON-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 36)
+    ; COMMON-FOLD-NEXT: [[C17:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C17]](p0) :: (store (s32) into `ptr null` + 40)
+    ; COMMON-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 44)
+    ; COMMON-FOLD-NEXT: [[C19:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C19]](p0) :: (store (s32) into `ptr null` + 48)
+    ; COMMON-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 52)
+    ; COMMON-FOLD-NEXT: [[C21:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C21]](p0) :: (store (s32) into `ptr null` + 56)
+    ; COMMON-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_constant_struct_mixed
     ; AIE2P-NOFOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
@@ -636,15 +510,10 @@ selected:        false
 tracksRegLiveness: true
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_constant_struct_aligned_load
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_constant_struct_aligned_load
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_constant_struct_aligned_load
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_constant_struct_aligned_load
     ; AIE2P-NOFOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit4
@@ -669,15 +538,10 @@ selected:        false
 tracksRegLiveness: true
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_constant_struct_unaligned_load
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 197376
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_constant_struct_unaligned_load
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 197376
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_constant_struct_unaligned_load
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 197376
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_constant_struct_unaligned_load
     ; AIE2P-NOFOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit4
@@ -702,19 +566,12 @@ selected:        false
 tracksRegLiveness: true
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_constant_struct_unaligned_load_mixed_types
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 34
-    ; AIE2-FOLD-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 4
-    ; AIE2-FOLD-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 16
-    ; AIE2-FOLD-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 196632
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit [[C]](s8), implicit [[C1]](s8), implicit [[C2]](s8), implicit [[C3]](s20)
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_constant_struct_unaligned_load_mixed_types
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 34
-    ; AIE2P-FOLD-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 4
-    ; AIE2P-FOLD-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 16
-    ; AIE2P-FOLD-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 196632
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit [[C]](s8), implicit [[C1]](s8), implicit [[C2]](s8), implicit [[C3]](s20)
+    ; COMMON-FOLD-LABEL: name: combine_constant_struct_unaligned_load_mixed_types
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s8) = G_CONSTANT i8 34
+    ; COMMON-FOLD-NEXT: [[C1:%[0-9]+]]:_(s8) = G_CONSTANT i8 4
+    ; COMMON-FOLD-NEXT: [[C2:%[0-9]+]]:_(s8) = G_CONSTANT i8 16
+    ; COMMON-FOLD-NEXT: [[C3:%[0-9]+]]:_(s20) = G_CONSTANT i20 196632
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit [[C]](s8), implicit [[C1]](s8), implicit [[C2]](s8), implicit [[C3]](s20)
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_constant_struct_unaligned_load_mixed_types
     ; AIE2P-NOFOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit4
@@ -754,91 +611,48 @@ tracksRegLiveness: true
 
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: combine_all_constant_struct_first_is_array
-    ; AIE2-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2-FOLD-NEXT: [[C9:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C9]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2-FOLD-NEXT: G_STORE [[C]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2-FOLD-NEXT: [[C13:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2-FOLD-NEXT: G_STORE [[C13]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2-FOLD-NEXT: [[C15:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2-FOLD-NEXT: G_STORE [[C15]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2-FOLD-NEXT: [[C17:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
-    ; AIE2-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2-FOLD-NEXT: G_STORE [[C17]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2-FOLD-NEXT: [[C19:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
-    ; AIE2-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2-FOLD-NEXT: G_STORE [[C19]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2-FOLD-NEXT: [[C21:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2-FOLD-NEXT: G_STORE [[C21]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
-    ;
-    ; AIE2P-FOLD-LABEL: name: combine_all_constant_struct_first_is_array
-    ; AIE2P-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; AIE2P-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
-    ; AIE2P-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
-    ; AIE2P-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
-    ; AIE2P-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
-    ; AIE2P-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
-    ; AIE2P-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
-    ; AIE2P-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
-    ; AIE2P-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
-    ; AIE2P-FOLD-NEXT: [[C9:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C9]](p0) :: (store (s32) into `ptr null` + 32)
-    ; AIE2P-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
-    ; AIE2P-FOLD-NEXT: G_STORE [[C]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 36)
-    ; AIE2P-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
-    ; AIE2P-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
-    ; AIE2P-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 40)
-    ; AIE2P-FOLD-NEXT: [[C13:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
-    ; AIE2P-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
-    ; AIE2P-FOLD-NEXT: G_STORE [[C13]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 44)
-    ; AIE2P-FOLD-NEXT: [[C15:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
-    ; AIE2P-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
-    ; AIE2P-FOLD-NEXT: G_STORE [[C15]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
-    ; AIE2P-FOLD-NEXT: [[C17:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
-    ; AIE2P-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
-    ; AIE2P-FOLD-NEXT: G_STORE [[C17]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 52)
-    ; AIE2P-FOLD-NEXT: [[C19:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
-    ; AIE2P-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
-    ; AIE2P-FOLD-NEXT: G_STORE [[C19]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 56)
-    ; AIE2P-FOLD-NEXT: [[C21:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
-    ; AIE2P-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
-    ; AIE2P-FOLD-NEXT: G_STORE [[C21]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
-    ; AIE2P-FOLD-NEXT: $r0 = COPY [[C]](s32)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; COMMON-FOLD-LABEL: name: combine_all_constant_struct_first_is_array
+    ; COMMON-FOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; COMMON-FOLD-NEXT: [[C1:%[0-9]+]]:_(p0) = G_CONSTANT i20 0
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C1]](p0) :: (store (s32) into `ptr null`)
+    ; COMMON-FOLD-NEXT: [[C2:%[0-9]+]]:_(p0) = G_CONSTANT i20 4
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C2]](p0) :: (store (s32) into `ptr null` + 4)
+    ; COMMON-FOLD-NEXT: [[C3:%[0-9]+]]:_(p0) = G_CONSTANT i20 8
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C3]](p0) :: (store (s32) into `ptr null` + 8)
+    ; COMMON-FOLD-NEXT: [[C4:%[0-9]+]]:_(p0) = G_CONSTANT i20 12
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C4]](p0) :: (store (s32) into `ptr null` + 12)
+    ; COMMON-FOLD-NEXT: [[C5:%[0-9]+]]:_(p0) = G_CONSTANT i20 16
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C5]](p0) :: (store (s32) into `ptr null` + 16)
+    ; COMMON-FOLD-NEXT: [[C6:%[0-9]+]]:_(p0) = G_CONSTANT i20 20
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C6]](p0) :: (store (s32) into `ptr null` + 20)
+    ; COMMON-FOLD-NEXT: [[C7:%[0-9]+]]:_(p0) = G_CONSTANT i20 24
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C7]](p0) :: (store (s32) into `ptr null` + 24)
+    ; COMMON-FOLD-NEXT: [[C8:%[0-9]+]]:_(p0) = G_CONSTANT i20 28
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C8]](p0) :: (store (s32) into `ptr null` + 28)
+    ; COMMON-FOLD-NEXT: [[C9:%[0-9]+]]:_(p0) = G_CONSTANT i20 32
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C9]](p0) :: (store (s32) into `ptr null` + 32)
+    ; COMMON-FOLD-NEXT: [[C10:%[0-9]+]]:_(p0) = G_CONSTANT i20 36
+    ; COMMON-FOLD-NEXT: G_STORE [[C]](s32), [[C10]](p0) :: (store (s32) into `ptr null` + 36)
+    ; COMMON-FOLD-NEXT: [[C11:%[0-9]+]]:_(s32) = G_CONSTANT i32 1049634
+    ; COMMON-FOLD-NEXT: [[C12:%[0-9]+]]:_(p0) = G_CONSTANT i20 40
+    ; COMMON-FOLD-NEXT: G_STORE [[C11]](s32), [[C12]](p0) :: (store (s32) into `ptr null` + 40)
+    ; COMMON-FOLD-NEXT: [[C13:%[0-9]+]]:_(s32) = G_CONSTANT i32 50528280
+    ; COMMON-FOLD-NEXT: [[C14:%[0-9]+]]:_(p0) = G_CONSTANT i20 44
+    ; COMMON-FOLD-NEXT: G_STORE [[C13]](s32), [[C14]](p0) :: (store (s32) into `ptr null` + 44)
+    ; COMMON-FOLD-NEXT: [[C15:%[0-9]+]]:_(s32) = G_CONSTANT i32 34078720
+    ; COMMON-FOLD-NEXT: [[C16:%[0-9]+]]:_(p0) = G_CONSTANT i20 48
+    ; COMMON-FOLD-NEXT: G_STORE [[C15]](s32), [[C16]](p0) :: (store (s32) into `ptr null` + 48)
+    ; COMMON-FOLD-NEXT: [[C17:%[0-9]+]]:_(s32) = G_CONSTANT i32 16256
+    ; COMMON-FOLD-NEXT: [[C18:%[0-9]+]]:_(p0) = G_CONSTANT i20 52
+    ; COMMON-FOLD-NEXT: G_STORE [[C17]](s32), [[C18]](p0) :: (store (s32) into `ptr null` + 52)
+    ; COMMON-FOLD-NEXT: [[C19:%[0-9]+]]:_(s32) = G_CONSTANT i32 65600
+    ; COMMON-FOLD-NEXT: [[C20:%[0-9]+]]:_(p0) = G_CONSTANT i20 56
+    ; COMMON-FOLD-NEXT: G_STORE [[C19]](s32), [[C20]](p0) :: (store (s32) into `ptr null` + 56)
+    ; COMMON-FOLD-NEXT: [[C21:%[0-9]+]]:_(s32) = G_CONSTANT i32 65537
+    ; COMMON-FOLD-NEXT: [[C22:%[0-9]+]]:_(p0) = G_CONSTANT i20 60
+    ; COMMON-FOLD-NEXT: G_STORE [[C21]](s32), [[C22]](p0) :: (store (s32) into `ptr null` + 60)
+    ; COMMON-FOLD-NEXT: $r0 = COPY [[C]](s32)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit $r0
     ;
     ; AIE2P-NOFOLD-LABEL: name: combine_all_constant_struct_first_is_array
     ; AIE2P-NOFOLD: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
@@ -944,15 +758,10 @@ tracksRegLiveness: true
 
 body:             |
   bb.1.entry:
-    ; AIE2-FOLD-LABEL: name: cant_combine_external_constant
-    ; AIE2-FOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit_external
-    ; AIE2-FOLD-NEXT: [[LOAD:%[0-9]+]]:_(s8) = G_LOAD [[GV]](p0) :: (dereferenceable invariant load (s8) from @constinit_external)
-    ; AIE2-FOLD-NEXT: PseudoRET implicit $lr, implicit [[LOAD]](s8)
-    ;
-    ; AIE2P-FOLD-LABEL: name: cant_combine_external_constant
-    ; AIE2P-FOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit_external
-    ; AIE2P-FOLD-NEXT: [[LOAD:%[0-9]+]]:_(s8) = G_LOAD [[GV]](p0) :: (dereferenceable invariant load (s8) from @constinit_external)
-    ; AIE2P-FOLD-NEXT: PseudoRET implicit $lr, implicit [[LOAD]](s8)
+    ; COMMON-FOLD-LABEL: name: cant_combine_external_constant
+    ; COMMON-FOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit_external
+    ; COMMON-FOLD-NEXT: [[LOAD:%[0-9]+]]:_(s8) = G_LOAD [[GV]](p0) :: (dereferenceable invariant load (s8) from @constinit_external)
+    ; COMMON-FOLD-NEXT: PseudoRET implicit $lr, implicit [[LOAD]](s8)
     ;
     ; AIE2P-NOFOLD-LABEL: name: cant_combine_external_constant
     ; AIE2P-NOFOLD: [[GV:%[0-9]+]]:_(p0) = G_GLOBAL_VALUE @constinit_external

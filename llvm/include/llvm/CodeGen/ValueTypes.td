@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 //
@@ -30,6 +30,7 @@ class ValueType<int size, string llvm_name = NAME> {
   // [FIRST_VALUETYPE,LAST_VALUETYPE] range.
   bit isNormalValueType = true;
   bit isAIE = false;
+  bit isAIEMX = false;
   bit isCheriCapability = false;
 }
 
@@ -371,8 +372,21 @@ def c128 : VTCheriCapability<128>; // 128-bit CHERI capability value
 let isAIE = true in {
   def i48    : VTInt<48>;      // 48-bit acc type
   def i20    : VTInt<20>;      // 20 bit pointers
+  let isAIEMX = true in {
+    def i192   : VTInt<192>;  // v32mx6
+    def i384   : VTInt<384>;  // v64mx6
+    def i768   : VTInt<768>;  // v128mx6
+    def i1536  : VTInt<1536>; // v256mx6
+    def i288   : VTInt<288>;  // v32mxint8_ebs32
+    def i576   : VTInt<576>;  // v64mxint8_ebs32
+    def i1152  : VTInt<1152>; // v128mxint8_ebs32
+    def i264   : VTInt<264>;  // v32mxfp8
+    def i528   : VTInt<528>;  // v64mxfp8
+    def i1056  : VTInt<1056>; // v128mxfp8
+  }
   def v8i48  : VTVec<8, i48>;  // 8 x i48 vector value
   def v16i48 : VTVec<16, i48>; // 16 x i48 vector value
+  def v256i4 : VTVec<256, i4>; // 256 x i4 vector value
 }
 /* End AIE */
 

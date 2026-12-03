@@ -1,0 +1,420 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; ADDM_NC_mv_add_ri
+    $dn5 = ADDM_NC_mv_add_ri $r31, 1
+    $r12 = ADDM_NC_mv_add_ri $r19, -128
+    $r21 = ADDM_NC_mv_add_ri $r3, 0
+    $r5 = ADDM_NC_mv_add_ri $r21, 127
+    $r30 = ADDM_NC_mv_add_ri $r1, 1
+    $r6 = ADDM_NC_mv_add_ri $r0, -128
+    $dc3 = ADDM_NC_mv_add_ri $r25, 0
+    $upssign1 = ADDM_NC_mv_add_ri $r2, 127
+    $dc1 = ADDM_NC_mv_add_ri $r28, 1
+    $packsign0 = ADDM_NC_mv_add_ri $r5, -128
+    $s3 = ADDM_NC_mv_add_ri $r26, 0
+    $m7 = ADDM_NC_mv_add_ri $r14, 127
+    $dj2 = ADDM_NC_mv_add_ri $r27, 1
+    $r0 = ADDM_NC_mv_add_ri $r22, -128
+    $lc = ADDM_NC_mv_add_ri $r4, 0
+    $dj5 = ADDM_NC_mv_add_ri $r23, 127
+    $r28 = ADDM_NC_mv_add_ri $r13, 1
+    $srssign1 = ADDM_NC_mv_add_ri $r20, -128
+    $p3 = ADDM_NC_mv_add_ri $r11, 0
+    $r14 = ADDM_NC_mv_add_ri $r30, 127
+    $unpacksign0 = ADDM_NC_mv_add_ri $r12, 1
+    $r3 = ADDM_NC_mv_add_ri $r17, -128
+    $dn4 = ADDM_NC_mv_add_ri $r6, 0
+    $m5 = ADDM_NC_mv_add_ri $r18, 127
+    $dn0 = ADDM_NC_mv_add_ri $r7, 1
+    $dn1 = ADDM_NC_mv_add_ri $r8, -128
+    $r4 = ADDM_NC_mv_add_ri $r16, 0
+    $s1 = ADDM_NC_mv_add_ri $r15, 127
+    $r20 = ADDM_NC_mv_add_ri $r9, 1
+    $p1 = ADDM_NC_mv_add_ri $r10, -128
+    $dj4 = ADDM_NC_mv_add_ri $r24, 0
+    $r31 = ADDM_NC_mv_add_ri $r29, 127
+    $dn7 = ADDM_NC_mv_add_ri $r31, 1
+    $r2 = ADDM_NC_mv_add_ri $r19, -128
+    $dn2 = ADDM_NC_mv_add_ri $r3, 0
+    $p6 = ADDM_NC_mv_add_ri $r21, 127
+    $m6 = ADDM_NC_mv_add_ri $r1, 1
+    $dn6 = ADDM_NC_mv_add_ri $r0, -128
+    $r18 = ADDM_NC_mv_add_ri $r25, 0
+    $r16 = ADDM_NC_mv_add_ri $r2, 127
+    $dc6 = ADDM_NC_mv_add_ri $r28, 1
+    $packsign1 = ADDM_NC_mv_add_ri $r5, -128
+    $r17 = ADDM_NC_mv_add_ri $r26, 0
+    $m4 = ADDM_NC_mv_add_ri $r14, 127
+    $vaddsign0 = ADDM_NC_mv_add_ri $r27, 1
+    $dn3 = ADDM_NC_mv_add_ri $r22, -128
+    $lr = ADDM_NC_mv_add_ri $r4, 0
+    $dc7 = ADDM_NC_mv_add_ri $r23, 127
+    $r9 = ADDM_NC_mv_add_ri $r13, 1
+    $dj1 = ADDM_NC_mv_add_ri $r20, -128
+    $m0 = ADDM_NC_mv_add_ri $r11, 0
+    $s2 = ADDM_NC_mv_add_ri $r30, 127
+    $srssign0 = ADDM_NC_mv_add_ri $r12, 1
+    $r27 = ADDM_NC_mv_add_ri $r17, -128
+    $p4 = ADDM_NC_mv_add_ri $r6, 0
+    $r15 = ADDM_NC_mv_add_ri $r18, 127
+    $dc0 = ADDM_NC_mv_add_ri $r7, 1
+    $r25 = ADDM_NC_mv_add_ri $r8, -128
+    $r24 = ADDM_NC_mv_add_ri $r16, 0
+    $upssign0 = ADDM_NC_mv_add_ri $r15, 127
+    $m1 = ADDM_NC_mv_add_ri $r9, 1
+    $dc4 = ADDM_NC_mv_add_ri $r10, -128
+    $r13 = ADDM_NC_mv_add_ri $r24, 0
+    $dj6 = ADDM_NC_mv_add_ri $r29, 127
+    $dj3 = ADDM_NC_mv_add_ri $r31, 1
+    $p5 = ADDM_NC_mv_add_ri $r19, -128
+    $p7 = ADDM_NC_mv_add_ri $r3, 0
+    $r10 = ADDM_NC_mv_add_ri $r21, 127
+    $r29 = ADDM_NC_mv_add_ri $r1, 1
+    $vaddsign1 = ADDM_NC_mv_add_ri $r0, -128
+    $unpacksign1 = ADDM_NC_mv_add_ri $r25, 0
+    $r26 = ADDM_NC_mv_add_ri $r2, 127
+    $m2 = ADDM_NC_mv_add_ri $r28, 1
+    $r11 = ADDM_NC_mv_add_ri $r5, -128
+    $r1 = ADDM_NC_mv_add_ri $r26, 0
+    $r23 = ADDM_NC_mv_add_ri $r14, 127
+    $s0 = ADDM_NC_mv_add_ri $r27, 1
+    $dj0 = ADDM_NC_mv_add_ri $r22, -128
+    $dj7 = ADDM_NC_mv_add_ri $r4, 0
+    $p0 = ADDM_NC_mv_add_ri $r23, 127
+    $p2 = ADDM_NC_mv_add_ri $r13, 1
+    $dc5 = ADDM_NC_mv_add_ri $r20, -128
+    $r19 = ADDM_NC_mv_add_ri $r11, 0
+    $sp = ADDM_NC_mv_add_ri $r30, 127
+    $dc2 = ADDM_NC_mv_add_ri $r12, 1
+    $m3 = ADDM_NC_mv_add_ri $r17, -128
+    $r22 = ADDM_NC_mv_add_ri $r6, 0
+    $r7 = ADDM_NC_mv_add_ri $r18, 127
+    $r8 = ADDM_NC_mv_add_ri $r7, 1
+
+    ; ADDM_NC_mv_add_rr
+    $dc0 = ADDM_NC_mv_add_rr $r25, $r17
+    $dc7 = ADDM_NC_mv_add_rr $r13, $r30
+    $r31 = ADDM_NC_mv_add_rr $r10, $r31
+    $r23 = ADDM_NC_mv_add_rr $r8, $r20
+    $r1 = ADDM_NC_mv_add_rr $r18, $r26
+    $r29 = ADDM_NC_mv_add_rr $r2, $r27
+    $r10 = ADDM_NC_mv_add_rr $r21, $r6
+    $dc6 = ADDM_NC_mv_add_rr $r11, $r13
+    $r16 = ADDM_NC_mv_add_rr $r15, $r1
+    $dn2 = ADDM_NC_mv_add_rr $r14, $r18
+    $m1 = ADDM_NC_mv_add_rr $r31, $r22
+    $dj1 = ADDM_NC_mv_add_rr $r26, $r16
+    $dn3 = ADDM_NC_mv_add_rr $r24, $r5
+    $srssign0 = ADDM_NC_mv_add_rr $r6, $r28
+    $r2 = ADDM_NC_mv_add_rr $r0, $r7
+    $s0 = ADDM_NC_mv_add_rr $r9, $r8
+    $dj2 = ADDM_NC_mv_add_rr $r16, $r19
+    $m5 = ADDM_NC_mv_add_rr $r7, $r4
+    $dj5 = ADDM_NC_mv_add_rr $r28, $r2
+    $p0 = ADDM_NC_mv_add_rr $r27, $r25
+    $dc5 = ADDM_NC_mv_add_rr $r1, $r12
+    $upssign1 = ADDM_NC_mv_add_rr $r5, $r29
+    $lr = ADDM_NC_mv_add_rr $r17, $r23
+    $dc3 = ADDM_NC_mv_add_rr $r12, $r3
+    $r12 = ADDM_NC_mv_add_rr $r22, $r14
+    $r11 = ADDM_NC_mv_add_rr $r20, $r15
+    $r0 = ADDM_NC_mv_add_rr $r19, $r21
+    $dj7 = ADDM_NC_mv_add_rr $r4, $r9
+    $r28 = ADDM_NC_mv_add_rr $r30, $r0
+    $r26 = ADDM_NC_mv_add_rr $r3, $r24
+    $unpacksign0 = ADDM_NC_mv_add_rr $r23, $r10
+    $r17 = ADDM_NC_mv_add_rr $r29, $r11
+    $dj0 = ADDM_NC_mv_add_rr $r25, $r17
+    $r19 = ADDM_NC_mv_add_rr $r13, $r30
+    $m2 = ADDM_NC_mv_add_rr $r10, $r31
+    $r6 = ADDM_NC_mv_add_rr $r8, $r20
+    $m7 = ADDM_NC_mv_add_rr $r18, $r26
+    $r14 = ADDM_NC_mv_add_rr $r2, $r27
+    $r30 = ADDM_NC_mv_add_rr $r21, $r6
+    $p6 = ADDM_NC_mv_add_rr $r11, $r13
+    $r9 = ADDM_NC_mv_add_rr $r15, $r1
+    $upssign0 = ADDM_NC_mv_add_rr $r14, $r18
+    $r24 = ADDM_NC_mv_add_rr $r31, $r22
+    $dj4 = ADDM_NC_mv_add_rr $r26, $r16
+    $r5 = ADDM_NC_mv_add_rr $r24, $r5
+    $s1 = ADDM_NC_mv_add_rr $r6, $r28
+    $srssign1 = ADDM_NC_mv_add_rr $r0, $r7
+    $r22 = ADDM_NC_mv_add_rr $r9, $r8
+    $r13 = ADDM_NC_mv_add_rr $r16, $r19
+    $p2 = ADDM_NC_mv_add_rr $r7, $r4
+    $dj6 = ADDM_NC_mv_add_rr $r28, $r2
+    $p1 = ADDM_NC_mv_add_rr $r27, $r25
+    $m0 = ADDM_NC_mv_add_rr $r1, $r12
+    $dn7 = ADDM_NC_mv_add_rr $r5, $r29
+    $r3 = ADDM_NC_mv_add_rr $r17, $r23
+    $dj3 = ADDM_NC_mv_add_rr $r12, $r3
+    $r8 = ADDM_NC_mv_add_rr $r22, $r14
+    $r7 = ADDM_NC_mv_add_rr $r20, $r15
+    $dc4 = ADDM_NC_mv_add_rr $r19, $r21
+    $packsign1 = ADDM_NC_mv_add_rr $r4, $r9
+    $dn6 = ADDM_NC_mv_add_rr $r30, $r0
+    $p4 = ADDM_NC_mv_add_rr $r3, $r24
+    $m6 = ADDM_NC_mv_add_rr $r23, $r10
+    $r20 = ADDM_NC_mv_add_rr $r29, $r11
+    $dn4 = ADDM_NC_mv_add_rr $r25, $r17
+    $r27 = ADDM_NC_mv_add_rr $r13, $r30
+    $dc2 = ADDM_NC_mv_add_rr $r10, $r31
+    $vaddsign0 = ADDM_NC_mv_add_rr $r8, $r20
+    $p5 = ADDM_NC_mv_add_rr $r18, $r26
+    $p3 = ADDM_NC_mv_add_rr $r2, $r27
+    $s2 = ADDM_NC_mv_add_rr $r21, $r6
+    $dc1 = ADDM_NC_mv_add_rr $r11, $r13
+    $dn5 = ADDM_NC_mv_add_rr $r15, $r1
+    $lc = ADDM_NC_mv_add_rr $r14, $r18
+    $packsign0 = ADDM_NC_mv_add_rr $r31, $r22
+    $sp = ADDM_NC_mv_add_rr $r26, $r16
+    $r18 = ADDM_NC_mv_add_rr $r24, $r5
+    $vaddsign1 = ADDM_NC_mv_add_rr $r6, $r28
+    $unpacksign1 = ADDM_NC_mv_add_rr $r0, $r7
+    $r25 = ADDM_NC_mv_add_rr $r9, $r8
+    $dn0 = ADDM_NC_mv_add_rr $r16, $r19
+    $r21 = ADDM_NC_mv_add_rr $r7, $r4
+    $s3 = ADDM_NC_mv_add_rr $r28, $r2
+    $r15 = ADDM_NC_mv_add_rr $r27, $r25
+    $m4 = ADDM_NC_mv_add_rr $r1, $r12
+    $m3 = ADDM_NC_mv_add_rr $r5, $r29
+    $r4 = ADDM_NC_mv_add_rr $r17, $r23
+    $p7 = ADDM_NC_mv_add_rr $r12, $r3
+    $dn1 = ADDM_NC_mv_add_rr $r22, $r14
+
+    ; ADDM_NC_mv_cg_or_mv_cg_le_rel
+    ADDM_NC_mv_cg_or_mv_cg_le_rel 2046, implicit-def $le, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_le_rel 1, implicit-def $le, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_le_rel 0, implicit-def $le, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_le_rel 2047, implicit-def $le, implicit $pc
+
+    ; ADDM_NC_mv_cg_or_mv_cg_ls_rel
+    ADDM_NC_mv_cg_or_mv_cg_ls_rel 0, implicit-def $ls, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_ls_rel 2046, implicit-def $ls, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_ls_rel 2047, implicit-def $ls, implicit $pc
+    ADDM_NC_mv_cg_or_mv_cg_ls_rel 1, implicit-def $ls, implicit $pc
+
+    ; ADDM
+    $idx1 = ADDM $idx2, 31
+    $idx6 = ADDM $idx6, 1
+    $idx7 = ADDM $idx7, 0
+    $idx4 = ADDM $idx4, 30
+    $idx2 = ADDM $idx5, 31
+    $idx0 = ADDM $idx1, 1
+    $idx3 = ADDM $idx3, 0
+    $idx5 = ADDM $idx0, 30
+...
+
+# CHECK: 0: 7c 10 f0 a9 addm.nc dn5, r31, #1
+# CHECK: 4: 7c 00 38 63 addm.nc r12, r19, #-128
+# CHECK: 8: 7c 00 30 aa addm.nc r21, r3, #0
+# CHECK: c: 7c f0 57 2b addm.nc r5, r21, #127
+# CHECK: 10: 7c 10 10 f2 addm.nc r30, r1, #1
+# CHECK: 14: 7c 00 08 32 addm.nc r6, r0, #-128
+# CHECK: 18: 7c 00 90 79 addm.nc dc3, r25, #0
+# CHECK: 1c: 7c f0 27 a4 addm.nc upssign1, r2, #127
+# CHECK: 20: 7c 10 c0 39 addm.nc dc1, r28, #1
+# CHECK: 24: 7c 00 58 04 addm.nc packsign0, r5, #-128
+# CHECK: 28: 7c 00 a0 dd addm.nc s3, r26, #0
+# CHECK: 2c: 7c f0 e7 e0 addm.nc m7, r14, #127
+# CHECK: 30: 7c 10 b0 51 addm.nc dj2, r27, #1
+# CHECK: 34: 7c 00 68 03 addm.nc r0, r22, #-128
+# CHECK: 38: 7c 00 40 3c addm.nc lc, r4, #0
+# CHECK: 3c: 7c f0 77 b1 addm.nc dj5, r23, #127
+# CHECK: 40: 7c 10 d0 e2 addm.nc r28, r13, #1
+# CHECK: 44: 7c 00 48 95 addm.nc srssign1, r20, #-128
+# CHECK: 48: 7c 00 b0 6c addm.nc p3, r11, #0
+# CHECK: 4c: 7c f0 e7 73 addm.nc r14, r30, #127
+# CHECK: 50: 7c 10 c0 34 addm.nc unpacksign0, r12, #1
+# CHECK: 54: 7c 00 18 1b addm.nc r3, r17, #-128
+# CHECK: 58: 7c 00 60 88 addm.nc dn4, r6, #0
+# CHECK: 5c: 7c f0 27 a1 addm.nc m5, r18, #127
+# CHECK: 60: 7c 10 70 08 addm.nc dn0, r7, #1
+# CHECK: 64: 7c 00 88 28 addm.nc dn1, r8, #-128
+# CHECK: 68: 7c 00 00 23 addm.nc r4, r16, #0
+# CHECK: 6c: 7c f0 f7 5c addm.nc s1, r15, #127
+# CHECK: 70: 7c 10 90 a2 addm.nc r20, r9, #1
+# CHECK: 74: 7c 00 a8 2c addm.nc p1, r10, #-128
+# CHECK: 78: 7c 00 80 91 addm.nc dj4, r24, #0
+# CHECK: 7c: 7c f0 d7 fb addm.nc r31, r29, #127
+# CHECK: 80: 7c 10 f0 e9 addm.nc dn7, r31, #1
+# CHECK: 84: 7c 00 38 13 addm.nc r2, r19, #-128
+# CHECK: 88: 7c 00 30 48 addm.nc dn2, r3, #0
+# CHECK: 8c: 7c f0 57 cd addm.nc p6, r21, #127
+# CHECK: 90: 7c 10 10 c0 addm.nc m6, r1, #1
+# CHECK: 94: 7c 00 08 c8 addm.nc dn6, r0, #-128
+# CHECK: 98: 7c 00 90 93 addm.nc r18, r25, #0
+# CHECK: 9c: 7c f0 27 82 addm.nc r16, r2, #127
+# CHECK: a0: 7c 10 c0 d9 addm.nc dc6, r28, #1
+# CHECK: a4: 7c 00 58 84 addm.nc packsign1, r5, #-128
+# CHECK: a8: 7c 00 a0 8b addm.nc r17, r26, #0
+# CHECK: ac: 7c f0 e7 80 addm.nc m4, r14, #127
+# CHECK: b0: 7c 10 b0 45 addm.nc vaddsign0, r27, #1
+# CHECK: b4: 7c 00 68 69 addm.nc dn3, r22, #-128
+# CHECK: b8: 7c 00 40 7c addm.nc lr, r4, #0
+# CHECK: bc: 7c f0 77 f9 addm.nc dc7, r23, #127
+# CHECK: c0: 7c 10 d0 4a addm.nc r9, r13, #1
+# CHECK: c4: 7c 00 48 31 addm.nc dj1, r20, #-128
+# CHECK: c8: 7c 00 b0 00 addm.nc m0, r11, #0
+# CHECK: cc: 7c f0 e7 9d addm.nc s2, r30, #127
+# CHECK: d0: 7c 10 c0 14 addm.nc srssign0, r12, #1
+# CHECK: d4: 7c 00 18 db addm.nc r27, r17, #-128
+# CHECK: d8: 7c 00 60 8c addm.nc p4, r6, #0
+# CHECK: dc: 7c f0 27 7b addm.nc r15, r18, #127
+# CHECK: e0: 7c 10 70 18 addm.nc dc0, r7, #1
+# CHECK: e4: 7c 00 88 ca addm.nc r25, r8, #-128
+# CHECK: e8: 7c 00 00 c3 addm.nc r24, r16, #0
+# CHECK: ec: 7c f0 f7 24 addm.nc upssign0, r15, #127
+# CHECK: f0: 7c 10 90 20 addm.nc m1, r9, #1
+# CHECK: f4: 7c 00 a8 98 addm.nc dc4, r10, #-128
+# CHECK: f8: 7c 00 80 6b addm.nc r13, r24, #0
+# CHECK: fc: 7c f0 d7 d1 addm.nc dj6, r29, #127
+# CHECK: 100: 7c 10 f0 71 addm.nc dj3, r31, #1
+# CHECK: 104: 7c 00 38 ad addm.nc p5, r19, #-128
+# CHECK: 108: 7c 00 30 ec addm.nc p7, r3, #0
+# CHECK: 10c: 7c f0 57 53 addm.nc r10, r21, #127
+# CHECK: 110: 7c 10 10 ea addm.nc r29, r1, #1
+# CHECK: 114: 7c 00 08 c4 addm.nc vaddsign1, r0, #-128
+# CHECK: 118: 7c 00 90 b5 addm.nc unpacksign1, r25, #0
+# CHECK: 11c: 7c f0 27 d2 addm.nc r26, r2, #127
+# CHECK: 120: 7c 10 c0 41 addm.nc m2, r28, #1
+# CHECK: 124: 7c 00 58 5a addm.nc r11, r5, #-128
+# CHECK: 128: 7c 00 a0 0b addm.nc r1, r26, #0
+# CHECK: 12c: 7c f0 e7 ba addm.nc r23, r14, #127
+# CHECK: 130: 7c 10 b0 1d addm.nc s0, r27, #1
+# CHECK: 134: 7c 00 68 11 addm.nc dj0, r22, #-128
+# CHECK: 138: 7c 00 40 f0 addm.nc dj7, r4, #0
+# CHECK: 13c: 7c f0 77 0d addm.nc p0, r23, #127
+# CHECK: 140: 7c 10 d0 4c addm.nc p2, r13, #1
+# CHECK: 144: 7c 00 48 b9 addm.nc dc5, r20, #-128
+# CHECK: 148: 7c 00 b0 9a addm.nc r19, r11, #0
+# CHECK: 14c: 7c f0 e7 bd addm.nc sp, r30, #127
+# CHECK: 150: 7c 10 c0 58 addm.nc dc2, r12, #1
+# CHECK: 154: 7c 00 18 61 addm.nc m3, r17, #-128
+# CHECK: 158: 7c 00 60 b2 addm.nc r22, r6, #0
+# CHECK: 15c: 7c f0 27 3b addm.nc r7, r18, #127
+# CHECK: 160: 7c 10 70 42 addm.nc r8, r7, #1
+# CHECK: 164: 7c b6 98 19 addm.nc dc0, r25, r17
+# CHECK: 168: 7c 36 df f8 addm.nc dc7, r13, r30
+# CHECK: 16c: 7c b6 af fa addm.nc r31, r10, r31
+# CHECK: 170: 7c 36 8a ba addm.nc r23, r8, r20
+# CHECK: 174: 7c 36 2d 0b addm.nc r1, r18, r26
+# CHECK: 178: 7c b6 2d ea addm.nc r29, r2, r27
+# CHECK: 17c: 7c 36 53 53 addm.nc r10, r21, r6
+# CHECK: 180: 7c b6 b6 d8 addm.nc dc6, r11, r13
+# CHECK: 184: 7c b6 f0 82 addm.nc r16, r15, r1
+# CHECK: 188: 7c 36 e9 48 addm.nc dn2, r14, r18
+# CHECK: 18c: 7c 36 fb 21 addm.nc m1, r31, r22
+# CHECK: 190: 7c 36 a8 31 addm.nc dj1, r26, r16
+# CHECK: 194: 7c b6 82 69 addm.nc dn3, r24, r5
+# CHECK: 198: 7c 36 6e 14 addm.nc srssign0, r6, r28
+# CHECK: 19c: 7c b6 03 12 addm.nc r2, r0, r7
+# CHECK: 1a0: 7c 36 94 1c addm.nc s0, r9, r8
+# CHECK: 1a4: 7c b6 09 51 addm.nc dj2, r16, r19
+# CHECK: 1a8: 7c 36 72 a0 addm.nc m5, r7, r4
+# CHECK: 1ac: 7c 36 c1 b1 addm.nc dj5, r28, r2
+# CHECK: 1b0: 7c b6 bc 0d addm.nc p0, r27, r25
+# CHECK: 1b4: 7c 36 16 b8 addm.nc dc5, r1, r12
+# CHECK: 1b8: 7c b6 5e a4 addm.nc upssign1, r5, r29
+# CHECK: 1bc: 7c b6 1b 7d addm.nc lr, r17, r23
+# CHECK: 1c0: 7c b6 c1 78 addm.nc dc3, r12, r3
+# CHECK: 1c4: 7c 36 67 63 addm.nc r12, r22, r14
+# CHECK: 1c8: 7c b6 47 5b addm.nc r11, r20, r15
+# CHECK: 1cc: 7c b6 3a 03 addm.nc r0, r19, r21
+# CHECK: 1d0: 7c b6 44 f0 addm.nc dj7, r4, r9
+# CHECK: 1d4: 7c 36 e0 e3 addm.nc r28, r30, r0
+# CHECK: 1d8: 7c 36 3c d2 addm.nc r26, r3, r24
+# CHECK: 1dc: 7c 36 75 35 addm.nc unpacksign0, r23, r10
+# CHECK: 1e0: 7c b6 d5 8b addm.nc r17, r29, r11
+# CHECK: 1e4: 7c b6 98 11 addm.nc dj0, r25, r17
+# CHECK: 1e8: 7c 36 df 9a addm.nc r19, r13, r30
+# CHECK: 1ec: 7c b6 af 40 addm.nc m2, r10, r31
+# CHECK: 1f0: 7c 36 8a 32 addm.nc r6, r8, r20
+# CHECK: 1f4: 7c 36 2d e1 addm.nc m7, r18, r26
+# CHECK: 1f8: 7c b6 2d 72 addm.nc r14, r2, r27
+# CHECK: 1fc: 7c 36 53 f3 addm.nc r30, r21, r6
+# CHECK: 200: 7c b6 b6 cc addm.nc p6, r11, r13
+# CHECK: 204: 7c b6 f0 4a addm.nc r9, r15, r1
+# CHECK: 208: 7c 36 e9 24 addm.nc upssign0, r14, r18
+# CHECK: 20c: 7c 36 fb c3 addm.nc r24, r31, r22
+# CHECK: 210: 7c 36 a8 91 addm.nc dj4, r26, r16
+# CHECK: 214: 7c b6 82 2b addm.nc r5, r24, r5
+# CHECK: 218: 7c 36 6e 5c addm.nc s1, r6, r28
+# CHECK: 21c: 7c b6 03 94 addm.nc srssign1, r0, r7
+# CHECK: 220: 7c 36 94 b2 addm.nc r22, r9, r8
+# CHECK: 224: 7c b6 09 6b addm.nc r13, r16, r19
+# CHECK: 228: 7c 36 72 4c addm.nc p2, r7, r4
+# CHECK: 22c: 7c 36 c1 d1 addm.nc dj6, r28, r2
+# CHECK: 230: 7c b6 bc 2d addm.nc p1, r27, r25
+# CHECK: 234: 7c 36 16 00 addm.nc m0, r1, r12
+# CHECK: 238: 7c b6 5e e8 addm.nc dn7, r5, r29
+# CHECK: 23c: 7c b6 1b 1b addm.nc r3, r17, r23
+# CHECK: 240: 7c b6 c1 70 addm.nc dj3, r12, r3
+# CHECK: 244: 7c 36 67 43 addm.nc r8, r22, r14
+# CHECK: 248: 7c b6 47 3b addm.nc r7, r20, r15
+# CHECK: 24c: 7c b6 3a 99 addm.nc dc4, r19, r21
+# CHECK: 250: 7c b6 44 84 addm.nc packsign1, r4, r9
+# CHECK: 254: 7c 36 e0 c9 addm.nc dn6, r30, r0
+# CHECK: 258: 7c 36 3c 8c addm.nc p4, r3, r24
+# CHECK: 25c: 7c 36 75 c1 addm.nc m6, r23, r10
+# CHECK: 260: 7c b6 d5 a3 addm.nc r20, r29, r11
+# CHECK: 264: 7c b6 98 89 addm.nc dn4, r25, r17
+# CHECK: 268: 7c 36 df da addm.nc r27, r13, r30
+# CHECK: 26c: 7c b6 af 58 addm.nc dc2, r10, r31
+# CHECK: 270: 7c 36 8a 44 addm.nc vaddsign0, r8, r20
+# CHECK: 274: 7c 36 2d ad addm.nc p5, r18, r26
+# CHECK: 278: 7c b6 2d 6c addm.nc p3, r2, r27
+# CHECK: 27c: 7c 36 53 9d addm.nc s2, r21, r6
+# CHECK: 280: 7c b6 b6 38 addm.nc dc1, r11, r13
+# CHECK: 284: 7c b6 f0 a8 addm.nc dn5, r15, r1
+# CHECK: 288: 7c 36 e9 3c addm.nc lc, r14, r18
+# CHECK: 28c: 7c 36 fb 05 addm.nc packsign0, r31, r22
+# CHECK: 290: 7c 36 a8 bd addm.nc sp, r26, r16
+# CHECK: 294: 7c b6 82 93 addm.nc r18, r24, r5
+# CHECK: 298: 7c 36 6e c4 addm.nc vaddsign1, r6, r28
+# CHECK: 29c: 7c b6 03 b4 addm.nc unpacksign1, r0, r7
+# CHECK: 2a0: 7c 36 94 ca addm.nc r25, r9, r8
+# CHECK: 2a4: 7c b6 09 09 addm.nc dn0, r16, r19
+# CHECK: 2a8: 7c 36 72 aa addm.nc r21, r7, r4
+# CHECK: 2ac: 7c 36 c1 dd addm.nc s3, r28, r2
+# CHECK: 2b0: 7c b6 bc 7b addm.nc r15, r27, r25
+# CHECK: 2b4: 7c 36 16 80 addm.nc m4, r1, r12
+# CHECK: 2b8: 7c b6 5e 60 addm.nc m3, r5, r29
+# CHECK: 2bc: 7c b6 1b 23 addm.nc r4, r17, r23
+# CHECK: 2c0: 7c b6 c1 ec addm.nc p7, r12, r3
+# CHECK: 2c4: 7c 36 67 29 addm.nc dn1, r22, r14
+# CHECK: 2c8: 7c f4 fb fd addm.nc le, pc, #2046
+# CHECK: 2cc: 7c 34 04 fc addm.nc le, pc, #1
+# CHECK: 2d0: 7c 34 00 fc addm.nc le, pc, #0
+# CHECK: 2d4: 7c f4 ff fd addm.nc le, pc, #2047
+# CHECK: 2d8: 7c 34 00 fe addm.nc ls, pc, #0
+# CHECK: 2dc: 7c f4 fb ff addm.nc ls, pc, #2046
+# CHECK: 2e0: 7c f4 ff ff addm.nc ls, pc, #2047
+# CHECK: 2e4: 7c 34 04 fe addm.nc ls, pc, #1
+# CHECK: 2e8: 7c 6a ee 2b addm i1, i2, #31
+# CHECK: 2ec: 7c 6a 2e d8 addm i6, i6, #1
+# CHECK: 2f0: 7c 6a 0e fc addm i7, i7, #0
+# CHECK: 2f4: 7c 6a ce 93 addm i4, i4, #30
+# CHECK: 2f8: 7c 6a ee 57 addm i2, i5, #31
+# CHECK: 2fc: 7c 6a 2e 04 addm i0, i1, #1
+# CHECK: 300: 7c 6a 0e 6c addm i3, i3, #0
+# CHECK: 304: 7c 6a ce a3 addm i5, i0, #30

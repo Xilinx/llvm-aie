@@ -1,0 +1,107 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# The asm round-trip is disabled because the assembler selects a different
+# (but semantically equivalent) encoding for instructions that use the general
+# VLDB_dmy_ldb_zz_fp8 / VLDB_dmy_ldb_zz_int opcodes with f_za0 or za index 0.
+# These have specialized _zz0 variants (VLDB_dmy_ldb_zz0_fp8_idx_imm etc.)
+# that the assembler matches first, producing a different encoding.
+# TODO: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# TODO: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VLDB_dmy_ldb_zz_fp8
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p0, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p4, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p1, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p6, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p2, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p3, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p5, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p7, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p0, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p4, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p1, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p6, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p2, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p3, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p5, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p7, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p0, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p4, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p1, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p6, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p2, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p3, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p5, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p7, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p0, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p4, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p1, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p6, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VLDB_dmy_ldb_zz_fp8 $p2, 128, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VLDB_dmy_ldb_zz_fp8 $p3, 0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VLDB_dmy_ldb_zz_fp8 $p5, 3840, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VLDB_dmy_ldb_zz_fp8 $p7, 3968, implicit-def $na, implicit-def $za, implicit-def $zsa
+
+    ; VLDB_dmy_ldb_zz_int
+    VLDB_dmy_ldb_zz_int 0, $p3, 0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 31, $p7, 3968, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 30, $p4, 3840, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 1, $p2, 128, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 0, $p1, 0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 31, $p0, 3968, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 30, $p5, 3840, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VLDB_dmy_ldb_zz_int 1, $p6, 128, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+...
+
+# CHECK: 0: bc e6 33 01 vldb f_za1, [p0, #128]
+# CHECK: 4: bc e6 33 80 vldb f_za0, [p4, #0]
+# CHECK: 8: bc e6 33 3e vldb f_za30, [p1, #3840]
+# CHECK: c: bc e6 33 df vldb f_za31, [p6, #3968]
+# CHECK: 10: bc e6 33 41 vldb f_za1, [p2, #128]
+# CHECK: 14: bc e6 33 60 vldb f_za0, [p3, #0]
+# CHECK: 18: bc e6 33 be vldb f_za30, [p5, #3840]
+# CHECK: 1c: bc e6 33 ff vldb f_za31, [p7, #3968]
+# CHECK: 20: bc e6 33 01 vldb f_za1, [p0, #128]
+# CHECK: 24: bc e6 33 80 vldb f_za0, [p4, #0]
+# CHECK: 28: bc e6 33 3e vldb f_za30, [p1, #3840]
+# CHECK: 2c: bc e6 33 df vldb f_za31, [p6, #3968]
+# CHECK: 30: bc e6 33 41 vldb f_za1, [p2, #128]
+# CHECK: 34: bc e6 33 60 vldb f_za0, [p3, #0]
+# CHECK: 38: bc e6 33 be vldb f_za30, [p5, #3840]
+# CHECK: 3c: bc e6 33 ff vldb f_za31, [p7, #3968]
+# CHECK: 40: bc e6 33 01 vldb f_za1, [p0, #128]
+# CHECK: 44: bc e6 33 80 vldb f_za0, [p4, #0]
+# CHECK: 48: bc e6 33 3e vldb f_za30, [p1, #3840]
+# CHECK: 4c: bc e6 33 df vldb f_za31, [p6, #3968]
+# CHECK: 50: bc e6 33 41 vldb f_za1, [p2, #128]
+# CHECK: 54: bc e6 33 60 vldb f_za0, [p3, #0]
+# CHECK: 58: bc e6 33 be vldb f_za30, [p5, #3840]
+# CHECK: 5c: bc e6 33 ff vldb f_za31, [p7, #3968]
+# CHECK: 60: bc e6 33 01 vldb f_za1, [p0, #128]
+# CHECK: 64: bc e6 33 80 vldb f_za0, [p4, #0]
+# CHECK: 68: bc e6 33 3e vldb f_za30, [p1, #3840]
+# CHECK: 6c: bc e6 33 df vldb f_za31, [p6, #3968]
+# CHECK: 70: bc e6 33 41 vldb f_za1, [p2, #128]
+# CHECK: 74: bc e6 33 60 vldb f_za0, [p3, #0]
+# CHECK: 78: bc e6 33 be vldb f_za30, [p5, #3840]
+# CHECK: 7c: bc e6 33 ff vldb f_za31, [p7, #3968]
+# CHECK: 80: bc e6 b3 60 vldb za0, [p3, #0]
+# CHECK: 84: bc e6 b3 ff vldb za31, [p7, #3968]
+# CHECK: 88: bc e6 b3 9e vldb za30, [p4, #3840]
+# CHECK: 8c: bc e6 b3 41 vldb za1, [p2, #128]
+# CHECK: 90: bc e6 b3 20 vldb za0, [p1, #0]
+# CHECK: 94: bc e6 b3 1f vldb za31, [p0, #3968]
+# CHECK: 98: bc e6 b3 be vldb za30, [p5, #3840]
+# CHECK: 9c: bc e6 b3 c1 vldb za1, [p6, #128]

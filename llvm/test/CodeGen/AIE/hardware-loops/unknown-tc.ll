@@ -4,10 +4,11 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2023-2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 
 ; RUN: llc -O2 -mtriple=aie2 --issue-limit=1 %s -o - | FileCheck %s
 ; RUN: llc -O2 -mtriple=aie2p --issue-limit=1 %s -o - | FileCheck %s
+; RUN: llc -O2 -mtriple=aie4 --issue-limit=1 %s -o - | FileCheck --check-prefix=AIE4 %s
 
 define void @cbz_exit(ptr %in, ptr %res) {
 ; CHECK-LABEL: cbz_exit:
@@ -16,7 +17,7 @@ define void @cbz_exit(ptr %in, ptr %res) {
 ; CHECK-NEXT:    mova r1, #2
 ; CHECK-NEXT:  .LBB0_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    add r0, r0, #1
+; CHECK-NEXT:    nopa ; nopb ; add r0, r0, #1
 ; CHECK-NEXT:    lshl r2, r0, r1
 ; CHECK-NEXT:    mov dj0, r2
 ; CHECK-NEXT:    lda r2, [p0, dj0]
@@ -39,6 +40,34 @@ define void @cbz_exit(ptr %in, ptr %res) {
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r0, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: cbz_exit:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nop ; mova r0, #-1; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    nop ; mova r2, #2; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:  .LBB0_1: // %loop
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nopa ; add r0, r0, #1; nopb
+; AIE4-NEXT:    lshl r4, r0, r2
+; AIE4-NEXT:    mov dj0, r4
+; AIE4-NEXT:    lda r4, [p0, dj0]
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    jnz r4, #.LBB0_1
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.2: // %exit
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    st r0, [p1, #0] // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 entry:
   br label %loop
 
@@ -62,7 +91,7 @@ define void @cbnz_exit(ptr %in, ptr %res) {
 ; CHECK-NEXT:    mova r1, #2
 ; CHECK-NEXT:  .LBB1_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    add r0, r0, #1
+; CHECK-NEXT:    nopa ; nopb ; add r0, r0, #1
 ; CHECK-NEXT:    lshl r2, r0, r1
 ; CHECK-NEXT:    mov dj0, r2
 ; CHECK-NEXT:    lda r2, [p0, dj0]
@@ -85,6 +114,34 @@ define void @cbnz_exit(ptr %in, ptr %res) {
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    st r0, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: cbnz_exit:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nop ; mova r0, #-1; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    nop ; mova r2, #2; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:  .LBB1_1: // %loop
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nopa ; add r0, r0, #1; nopb
+; AIE4-NEXT:    lshl r4, r0, r2
+; AIE4-NEXT:    mov dj0, r4
+; AIE4-NEXT:    lda r4, [p0, dj0]
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    jz r4, #.LBB1_1
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.2: // %exit
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    st r0, [p1, #0] // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 entry:
   br label %loop
 

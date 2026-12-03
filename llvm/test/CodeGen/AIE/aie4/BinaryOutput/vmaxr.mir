@@ -1,0 +1,286 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMAXR_max_reduce
+    $r7 = VMAXR_max_reduce $y6
+    $r23 = VMAXR_max_reduce $y2
+    $r8 = VMAXR_max_reduce $y5
+    $r15 = VMAXR_max_reduce $y3
+    $r18 = VMAXR_max_reduce $y0
+    $r14 = VMAXR_max_reduce $y7
+    $r16 = VMAXR_max_reduce $y1
+    $r3 = VMAXR_max_reduce $y4
+    $r0 = VMAXR_max_reduce $y6
+    $r19 = VMAXR_max_reduce $y2
+    $r5 = VMAXR_max_reduce $y5
+    $r31 = VMAXR_max_reduce $y3
+    $r2 = VMAXR_max_reduce $y0
+    $r11 = VMAXR_max_reduce $y7
+    $r12 = VMAXR_max_reduce $y1
+    $r9 = VMAXR_max_reduce $y4
+    $r10 = VMAXR_max_reduce $y6
+    $r6 = VMAXR_max_reduce $y2
+    $r4 = VMAXR_max_reduce $y5
+    $r21 = VMAXR_max_reduce $y3
+    $r25 = VMAXR_max_reduce $y0
+    $r26 = VMAXR_max_reduce $y7
+    $r24 = VMAXR_max_reduce $y1
+    $r29 = VMAXR_max_reduce $y4
+    $r27 = VMAXR_max_reduce $y6
+    $r1 = VMAXR_max_reduce $y2
+    $r17 = VMAXR_max_reduce $y5
+    $r22 = VMAXR_max_reduce $y3
+    $r13 = VMAXR_max_reduce $y0
+    $r20 = VMAXR_max_reduce $y7
+    $r28 = VMAXR_max_reduce $y1
+    $r30 = VMAXR_max_reduce $y4
+
+    ; VMAXR_max_reduce_scalar
+    $r15 = VMAXR_max_reduce_scalar $y5, $r23
+    $r0 = VMAXR_max_reduce_scalar $y1, $r19
+    $r21 = VMAXR_max_reduce_scalar $y7, $r13
+    $r23 = VMAXR_max_reduce_scalar $y3, $r2
+    $r1 = VMAXR_max_reduce_scalar $y4, $r25
+    $r5 = VMAXR_max_reduce_scalar $y0, $r30
+    $r27 = VMAXR_max_reduce_scalar $y6, $r26
+    $r31 = VMAXR_max_reduce_scalar $y2, $r22
+    $r2 = VMAXR_max_reduce_scalar $y5, $r12
+    $r18 = VMAXR_max_reduce_scalar $y1, $r6
+    $r16 = VMAXR_max_reduce_scalar $y7, $r10
+    $r28 = VMAXR_max_reduce_scalar $y3, $r7
+    $r20 = VMAXR_max_reduce_scalar $y4, $r18
+    $r12 = VMAXR_max_reduce_scalar $y0, $r9
+    $r11 = VMAXR_max_reduce_scalar $y6, $r20
+    $r24 = VMAXR_max_reduce_scalar $y2, $r5
+    $r30 = VMAXR_max_reduce_scalar $y5, $r17
+    $r19 = VMAXR_max_reduce_scalar $y1, $r1
+    $r10 = VMAXR_max_reduce_scalar $y7, $r8
+    $r17 = VMAXR_max_reduce_scalar $y3, $r31
+    $r6 = VMAXR_max_reduce_scalar $y4, $r3
+    $r8 = VMAXR_max_reduce_scalar $y0, $r4
+    $r7 = VMAXR_max_reduce_scalar $y6, $r0
+    $r4 = VMAXR_max_reduce_scalar $y2, $r28
+    $r3 = VMAXR_max_reduce_scalar $y5, $r24
+    $r26 = VMAXR_max_reduce_scalar $y1, $r29
+    $r14 = VMAXR_max_reduce_scalar $y7, $r15
+    $r9 = VMAXR_max_reduce_scalar $y3, $r14
+    $r22 = VMAXR_max_reduce_scalar $y4, $r21
+    $r25 = VMAXR_max_reduce_scalar $y0, $r16
+    $r13 = VMAXR_max_reduce_scalar $y6, $r27
+    $r29 = VMAXR_max_reduce_scalar $y2, $r11
+
+    ; VMAXR_f_max_reduce
+    $r8 = VMAXR_f_max_reduce $y5
+    $r12 = VMAXR_f_max_reduce $y7
+    $r23 = VMAXR_f_max_reduce $y1
+    $r29 = VMAXR_f_max_reduce $y2
+    $r18 = VMAXR_f_max_reduce $y3
+    $r31 = VMAXR_f_max_reduce $y0
+    $r13 = VMAXR_f_max_reduce $y4
+    $r14 = VMAXR_f_max_reduce $y6
+    $r19 = VMAXR_f_max_reduce $y5
+    $r11 = VMAXR_f_max_reduce $y7
+    $r2 = VMAXR_f_max_reduce $y1
+    $r5 = VMAXR_f_max_reduce $y2
+    $r4 = VMAXR_f_max_reduce $y3
+    $r27 = VMAXR_f_max_reduce $y0
+    $r24 = VMAXR_f_max_reduce $y4
+    $r17 = VMAXR_f_max_reduce $y6
+    $r7 = VMAXR_f_max_reduce $y5
+    $r26 = VMAXR_f_max_reduce $y7
+    $r20 = VMAXR_f_max_reduce $y1
+    $r28 = VMAXR_f_max_reduce $y2
+    $r22 = VMAXR_f_max_reduce $y3
+    $r15 = VMAXR_f_max_reduce $y0
+    $r16 = VMAXR_f_max_reduce $y4
+    $r1 = VMAXR_f_max_reduce $y6
+    $r10 = VMAXR_f_max_reduce $y5
+    $r9 = VMAXR_f_max_reduce $y7
+    $r25 = VMAXR_f_max_reduce $y1
+    $r3 = VMAXR_f_max_reduce $y2
+    $r6 = VMAXR_f_max_reduce $y3
+    $r21 = VMAXR_f_max_reduce $y0
+    $r30 = VMAXR_f_max_reduce $y4
+    $r0 = VMAXR_f_max_reduce $y6
+
+    ; VMAXR_f_max_reduce_scalar
+    $r30 = VMAXR_f_max_reduce_scalar $y0, $r16
+    $r10 = VMAXR_f_max_reduce_scalar $y6, $r24
+    $r11 = VMAXR_f_max_reduce_scalar $y2, $r25
+    $r7 = VMAXR_f_max_reduce_scalar $y3, $r7
+    $r29 = VMAXR_f_max_reduce_scalar $y7, $r15
+    $r15 = VMAXR_f_max_reduce_scalar $y4, $r19
+    $r17 = VMAXR_f_max_reduce_scalar $y5, $r31
+    $r22 = VMAXR_f_max_reduce_scalar $y1, $r3
+    $r13 = VMAXR_f_max_reduce_scalar $y0, $r10
+    $r19 = VMAXR_f_max_reduce_scalar $y6, $r1
+    $r8 = VMAXR_f_max_reduce_scalar $y2, $r9
+    $r3 = VMAXR_f_max_reduce_scalar $y3, $r5
+    $r20 = VMAXR_f_max_reduce_scalar $y7, $r23
+    $r21 = VMAXR_f_max_reduce_scalar $y4, $r8
+    $r26 = VMAXR_f_max_reduce_scalar $y5, $r29
+    $r25 = VMAXR_f_max_reduce_scalar $y1, $r12
+    $r27 = VMAXR_f_max_reduce_scalar $y0, $r21
+    $r0 = VMAXR_f_max_reduce_scalar $y6, $r26
+    $r16 = VMAXR_f_max_reduce_scalar $y2, $r18
+    $r23 = VMAXR_f_max_reduce_scalar $y3, $r0
+    $r14 = VMAXR_f_max_reduce_scalar $y7, $r28
+    $r9 = VMAXR_f_max_reduce_scalar $y4, $r30
+    $r6 = VMAXR_f_max_reduce_scalar $y5, $r20
+    $r5 = VMAXR_f_max_reduce_scalar $y1, $r22
+    $r4 = VMAXR_f_max_reduce_scalar $y0, $r4
+    $r18 = VMAXR_f_max_reduce_scalar $y6, $r27
+    $r24 = VMAXR_f_max_reduce_scalar $y2, $r14
+    $r28 = VMAXR_f_max_reduce_scalar $y3, $r11
+    $r1 = VMAXR_f_max_reduce_scalar $y7, $r17
+    $r12 = VMAXR_f_max_reduce_scalar $y4, $r13
+    $r2 = VMAXR_f_max_reduce_scalar $y5, $r2
+    $r31 = VMAXR_f_max_reduce_scalar $y1, $r6
+...
+
+# CHECK: 0: 7c 6a 51 3e vmaxr r7, y6
+# CHECK: 4: 7c 6a 51 ba vmaxr r23, y2
+# CHECK: 8: 7c 6a 51 45 vmaxr r8, y5
+# CHECK: c: 7c 6a 51 7b vmaxr r15, y3
+# CHECK: 10: 7c 6a 51 90 vmaxr r18, y0
+# CHECK: 14: 7c 6a 51 77 vmaxr r14, y7
+# CHECK: 18: 7c 6a 51 81 vmaxr r16, y1
+# CHECK: 1c: 7c 6a 51 1c vmaxr r3, y4
+# CHECK: 20: 7c 6a 51 06 vmaxr r0, y6
+# CHECK: 24: 7c 6a 51 9a vmaxr r19, y2
+# CHECK: 28: 7c 6a 51 2d vmaxr r5, y5
+# CHECK: 2c: 7c 6a 51 fb vmaxr r31, y3
+# CHECK: 30: 7c 6a 51 10 vmaxr r2, y0
+# CHECK: 34: 7c 6a 51 5f vmaxr r11, y7
+# CHECK: 38: 7c 6a 51 61 vmaxr r12, y1
+# CHECK: 3c: 7c 6a 51 4c vmaxr r9, y4
+# CHECK: 40: 7c 6a 51 56 vmaxr r10, y6
+# CHECK: 44: 7c 6a 51 32 vmaxr r6, y2
+# CHECK: 48: 7c 6a 51 25 vmaxr r4, y5
+# CHECK: 4c: 7c 6a 51 ab vmaxr r21, y3
+# CHECK: 50: 7c 6a 51 c8 vmaxr r25, y0
+# CHECK: 54: 7c 6a 51 d7 vmaxr r26, y7
+# CHECK: 58: 7c 6a 51 c1 vmaxr r24, y1
+# CHECK: 5c: 7c 6a 51 ec vmaxr r29, y4
+# CHECK: 60: 7c 6a 51 de vmaxr r27, y6
+# CHECK: 64: 7c 6a 51 0a vmaxr r1, y2
+# CHECK: 68: 7c 6a 51 8d vmaxr r17, y5
+# CHECK: 6c: 7c 6a 51 b3 vmaxr r22, y3
+# CHECK: 70: 7c 6a 51 68 vmaxr r13, y0
+# CHECK: 74: 7c 6a 51 a7 vmaxr r20, y7
+# CHECK: 78: 7c 6a 51 e1 vmaxr r28, y1
+# CHECK: 7c: 7c 6a 51 f4 vmaxr r30, y4
+# CHECK: 80: 7c 18 ba 7d vmaxr r15, y5, r23
+# CHECK: 84: 7c 18 9a 01 vmaxr r0, y1, r19
+# CHECK: 88: 7c 18 6a af vmaxr r21, y7, r13
+# CHECK: 8c: 7c 18 12 bb vmaxr r23, y3, r2
+# CHECK: 90: 7c 18 ca 0c vmaxr r1, y4, r25
+# CHECK: 94: 7c 18 f2 28 vmaxr r5, y0, r30
+# CHECK: 98: 7c 18 d2 de vmaxr r27, y6, r26
+# CHECK: 9c: 7c 18 b2 fa vmaxr r31, y2, r22
+# CHECK: a0: 7c 18 62 15 vmaxr r2, y5, r12
+# CHECK: a4: 7c 18 32 91 vmaxr r18, y1, r6
+# CHECK: a8: 7c 18 52 87 vmaxr r16, y7, r10
+# CHECK: ac: 7c 18 3a e3 vmaxr r28, y3, r7
+# CHECK: b0: 7c 18 92 a4 vmaxr r20, y4, r18
+# CHECK: b4: 7c 18 4a 60 vmaxr r12, y0, r9
+# CHECK: b8: 7c 18 a2 5e vmaxr r11, y6, r20
+# CHECK: bc: 7c 18 2a c2 vmaxr r24, y2, r5
+# CHECK: c0: 7c 18 8a f5 vmaxr r30, y5, r17
+# CHECK: c4: 7c 18 0a 99 vmaxr r19, y1, r1
+# CHECK: c8: 7c 18 42 57 vmaxr r10, y7, r8
+# CHECK: cc: 7c 18 fa 8b vmaxr r17, y3, r31
+# CHECK: d0: 7c 18 1a 34 vmaxr r6, y4, r3
+# CHECK: d4: 7c 18 22 40 vmaxr r8, y0, r4
+# CHECK: d8: 7c 18 02 3e vmaxr r7, y6, r0
+# CHECK: dc: 7c 18 e2 22 vmaxr r4, y2, r28
+# CHECK: e0: 7c 18 c2 1d vmaxr r3, y5, r24
+# CHECK: e4: 7c 18 ea d1 vmaxr r26, y1, r29
+# CHECK: e8: 7c 18 7a 77 vmaxr r14, y7, r15
+# CHECK: ec: 7c 18 72 4b vmaxr r9, y3, r14
+# CHECK: f0: 7c 18 aa b4 vmaxr r22, y4, r21
+# CHECK: f4: 7c 18 82 c8 vmaxr r25, y0, r16
+# CHECK: f8: 7c 18 da 6e vmaxr r13, y6, r27
+# CHECK: fc: 7c 18 5a ea vmaxr r29, y2, r11
+# CHECK: 100: 7c 6a 71 45 vmaxr.f r8, y5
+# CHECK: 104: 7c 6a 71 67 vmaxr.f r12, y7
+# CHECK: 108: 7c 6a 71 b9 vmaxr.f r23, y1
+# CHECK: 10c: 7c 6a 71 ea vmaxr.f r29, y2
+# CHECK: 110: 7c 6a 71 93 vmaxr.f r18, y3
+# CHECK: 114: 7c 6a 71 f8 vmaxr.f r31, y0
+# CHECK: 118: 7c 6a 71 6c vmaxr.f r13, y4
+# CHECK: 11c: 7c 6a 71 76 vmaxr.f r14, y6
+# CHECK: 120: 7c 6a 71 9d vmaxr.f r19, y5
+# CHECK: 124: 7c 6a 71 5f vmaxr.f r11, y7
+# CHECK: 128: 7c 6a 71 11 vmaxr.f r2, y1
+# CHECK: 12c: 7c 6a 71 2a vmaxr.f r5, y2
+# CHECK: 130: 7c 6a 71 23 vmaxr.f r4, y3
+# CHECK: 134: 7c 6a 71 d8 vmaxr.f r27, y0
+# CHECK: 138: 7c 6a 71 c4 vmaxr.f r24, y4
+# CHECK: 13c: 7c 6a 71 8e vmaxr.f r17, y6
+# CHECK: 140: 7c 6a 71 3d vmaxr.f r7, y5
+# CHECK: 144: 7c 6a 71 d7 vmaxr.f r26, y7
+# CHECK: 148: 7c 6a 71 a1 vmaxr.f r20, y1
+# CHECK: 14c: 7c 6a 71 e2 vmaxr.f r28, y2
+# CHECK: 150: 7c 6a 71 b3 vmaxr.f r22, y3
+# CHECK: 154: 7c 6a 71 78 vmaxr.f r15, y0
+# CHECK: 158: 7c 6a 71 84 vmaxr.f r16, y4
+# CHECK: 15c: 7c 6a 71 0e vmaxr.f r1, y6
+# CHECK: 160: 7c 6a 71 55 vmaxr.f r10, y5
+# CHECK: 164: 7c 6a 71 4f vmaxr.f r9, y7
+# CHECK: 168: 7c 6a 71 c9 vmaxr.f r25, y1
+# CHECK: 16c: 7c 6a 71 1a vmaxr.f r3, y2
+# CHECK: 170: 7c 6a 71 33 vmaxr.f r6, y3
+# CHECK: 174: 7c 6a 71 a8 vmaxr.f r21, y0
+# CHECK: 178: 7c 6a 71 f4 vmaxr.f r30, y4
+# CHECK: 17c: 7c 6a 71 06 vmaxr.f r0, y6
+# CHECK: 180: 7c 18 83 f0 vmaxr.f r30, y0, r16
+# CHECK: 184: 7c 18 c3 56 vmaxr.f r10, y6, r24
+# CHECK: 188: 7c 18 cb 5a vmaxr.f r11, y2, r25
+# CHECK: 18c: 7c 18 3b 3b vmaxr.f r7, y3, r7
+# CHECK: 190: 7c 18 7b ef vmaxr.f r29, y7, r15
+# CHECK: 194: 7c 18 9b 7c vmaxr.f r15, y4, r19
+# CHECK: 198: 7c 18 fb 8d vmaxr.f r17, y5, r31
+# CHECK: 19c: 7c 18 1b b1 vmaxr.f r22, y1, r3
+# CHECK: 1a0: 7c 18 53 68 vmaxr.f r13, y0, r10
+# CHECK: 1a4: 7c 18 0b 9e vmaxr.f r19, y6, r1
+# CHECK: 1a8: 7c 18 4b 42 vmaxr.f r8, y2, r9
+# CHECK: 1ac: 7c 18 2b 1b vmaxr.f r3, y3, r5
+# CHECK: 1b0: 7c 18 bb a7 vmaxr.f r20, y7, r23
+# CHECK: 1b4: 7c 18 43 ac vmaxr.f r21, y4, r8
+# CHECK: 1b8: 7c 18 eb d5 vmaxr.f r26, y5, r29
+# CHECK: 1bc: 7c 18 63 c9 vmaxr.f r25, y1, r12
+# CHECK: 1c0: 7c 18 ab d8 vmaxr.f r27, y0, r21
+# CHECK: 1c4: 7c 18 d3 06 vmaxr.f r0, y6, r26
+# CHECK: 1c8: 7c 18 93 82 vmaxr.f r16, y2, r18
+# CHECK: 1cc: 7c 18 03 bb vmaxr.f r23, y3, r0
+# CHECK: 1d0: 7c 18 e3 77 vmaxr.f r14, y7, r28
+# CHECK: 1d4: 7c 18 f3 4c vmaxr.f r9, y4, r30
+# CHECK: 1d8: 7c 18 a3 35 vmaxr.f r6, y5, r20
+# CHECK: 1dc: 7c 18 b3 29 vmaxr.f r5, y1, r22
+# CHECK: 1e0: 7c 18 23 20 vmaxr.f r4, y0, r4
+# CHECK: 1e4: 7c 18 db 96 vmaxr.f r18, y6, r27
+# CHECK: 1e8: 7c 18 73 c2 vmaxr.f r24, y2, r14
+# CHECK: 1ec: 7c 18 5b e3 vmaxr.f r28, y3, r11
+# CHECK: 1f0: 7c 18 8b 0f vmaxr.f r1, y7, r17
+# CHECK: 1f4: 7c 18 6b 64 vmaxr.f r12, y4, r13
+# CHECK: 1f8: 7c 18 13 15 vmaxr.f r2, y5, r2
+# CHECK: 1fc: 7c 18 33 f9 vmaxr.f r31, y1, r6

@@ -1,0 +1,3360 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; LDA_2D_dml_lda_scalar_L
+    $l7, $p7, $dc2 = LDA_2D_dml_lda_scalar_L $p7, $d2
+    $l8, $p4, $dc0 = LDA_2D_dml_lda_scalar_L $p4, $d0
+    $l5, $p6, $dc1 = LDA_2D_dml_lda_scalar_L $p6, $d1
+    $l1, $p5, $dc7 = LDA_2D_dml_lda_scalar_L $p5, $d7
+    $l11, $p2, $dc6 = LDA_2D_dml_lda_scalar_L $p2, $d6
+    $l0, $p0, $dc3 = LDA_2D_dml_lda_scalar_L $p0, $d3
+    $l13, $p3, $dc5 = LDA_2D_dml_lda_scalar_L $p3, $d5
+    $l10, $p1, $dc4 = LDA_2D_dml_lda_scalar_L $p1, $d4
+    $l14, $p7, $dc2 = LDA_2D_dml_lda_scalar_L $p7, $d2
+    $l3, $p4, $dc0 = LDA_2D_dml_lda_scalar_L $p4, $d0
+    $l15, $p6, $dc1 = LDA_2D_dml_lda_scalar_L $p6, $d1
+    $l12, $p5, $dc7 = LDA_2D_dml_lda_scalar_L $p5, $d7
+    $l6, $p2, $dc6 = LDA_2D_dml_lda_scalar_L $p2, $d6
+    $l9, $p0, $dc3 = LDA_2D_dml_lda_scalar_L $p0, $d3
+    $l2, $p3, $dc5 = LDA_2D_dml_lda_scalar_L $p3, $d5
+    $l4, $p1, $dc4 = LDA_2D_dml_lda_scalar_L $p1, $d4
+
+    ; LDA_2D_dms_lda_scalar
+    $r0, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r8, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $dn7, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $p6, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $r24, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $p5, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $r29, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r15, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $dj1, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r28, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $dc2, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $m3, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $r4, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $dj7, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $p3, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r13, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $dn3, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $lr, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $m5, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $dn0, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $dj0, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $p7, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $m0, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r3, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $r6, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r9, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $dn6, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $xe0, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $m4, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $r11, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $r17, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $dj4, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $xe3, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r22, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $p1, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $dc4, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $dn5, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $r21, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $r2, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r16, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $m2, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r23, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $xe2, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $dj2, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $p0, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $dc7, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $xe1, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r30, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $r5, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r7, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $r31, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $r19, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $dc6, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $dc5, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $dj6, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $ye1, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $r27, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $r14, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $r1, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $m7, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $ye0, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $p4, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $dn1, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $r25, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $r26, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $dn2, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $p2, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $dj3, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $m1, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $dc0, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $dc1, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+    $dn4, $p4, $dc4 = LDA_2D_dms_lda_scalar $p4, $d4
+    $m6, $p2, $dc6 = LDA_2D_dms_lda_scalar $p2, $d6
+    $dj5, $p3, $dc5 = LDA_2D_dms_lda_scalar $p3, $d5
+    $dc3, $p6, $dc0 = LDA_2D_dms_lda_scalar $p6, $d0
+    $r10, $p7, $dc3 = LDA_2D_dms_lda_scalar $p7, $d3
+    $r18, $p5, $dc1 = LDA_2D_dms_lda_scalar $p5, $d1
+    $r20, $p1, $dc2 = LDA_2D_dms_lda_scalar $p1, $d2
+    $r12, $p0, $dc7 = LDA_2D_dms_lda_scalar $p0, $d7
+
+    ; LDA_2D_s16
+    $r8, $p3, $dc5 = LDA_2D_s16 $p3, $d5
+    $r9, $p7, $dc2 = LDA_2D_s16 $p7, $d2
+    $r13, $p1, $dc6 = LDA_2D_s16 $p1, $d6
+    $r3, $p6, $dc1 = LDA_2D_s16 $p6, $d1
+    $r22, $p2, $dc7 = LDA_2D_s16 $p2, $d7
+    $r29, $p4, $dc3 = LDA_2D_s16 $p4, $d3
+    $r12, $p0, $dc0 = LDA_2D_s16 $p0, $d0
+    $r17, $p5, $dc4 = LDA_2D_s16 $p5, $d4
+    $r28, $p3, $dc5 = LDA_2D_s16 $p3, $d5
+    $r23, $p7, $dc2 = LDA_2D_s16 $p7, $d2
+    $r25, $p1, $dc6 = LDA_2D_s16 $p1, $d6
+    $r2, $p6, $dc1 = LDA_2D_s16 $p6, $d1
+    $r27, $p2, $dc7 = LDA_2D_s16 $p2, $d7
+    $r10, $p4, $dc3 = LDA_2D_s16 $p4, $d3
+    $r20, $p0, $dc0 = LDA_2D_s16 $p0, $d0
+    $r18, $p5, $dc4 = LDA_2D_s16 $p5, $d4
+    $r0, $p3, $dc5 = LDA_2D_s16 $p3, $d5
+    $r11, $p7, $dc2 = LDA_2D_s16 $p7, $d2
+    $r31, $p1, $dc6 = LDA_2D_s16 $p1, $d6
+    $r21, $p6, $dc1 = LDA_2D_s16 $p6, $d1
+    $r4, $p2, $dc7 = LDA_2D_s16 $p2, $d7
+    $r1, $p4, $dc3 = LDA_2D_s16 $p4, $d3
+    $r19, $p0, $dc0 = LDA_2D_s16 $p0, $d0
+    $r30, $p5, $dc4 = LDA_2D_s16 $p5, $d4
+    $r7, $p3, $dc5 = LDA_2D_s16 $p3, $d5
+    $r15, $p7, $dc2 = LDA_2D_s16 $p7, $d2
+    $r5, $p1, $dc6 = LDA_2D_s16 $p1, $d6
+    $r14, $p6, $dc1 = LDA_2D_s16 $p6, $d1
+    $r6, $p2, $dc7 = LDA_2D_s16 $p2, $d7
+    $r16, $p4, $dc3 = LDA_2D_s16 $p4, $d3
+    $r26, $p0, $dc0 = LDA_2D_s16 $p0, $d0
+    $r24, $p5, $dc4 = LDA_2D_s16 $p5, $d4
+
+    ; LDA_2D_s8
+    $r12, $p4, $dc7 = LDA_2D_s8 $p4, $d7
+    $r16, $p5, $dc5 = LDA_2D_s8 $p5, $d5
+    $r14, $p3, $dc4 = LDA_2D_s8 $p3, $d4
+    $r22, $p0, $dc2 = LDA_2D_s8 $p0, $d2
+    $r11, $p1, $dc1 = LDA_2D_s8 $p1, $d1
+    $r17, $p7, $dc3 = LDA_2D_s8 $p7, $d3
+    $r7, $p6, $dc6 = LDA_2D_s8 $p6, $d6
+    $r10, $p2, $dc0 = LDA_2D_s8 $p2, $d0
+    $r31, $p4, $dc7 = LDA_2D_s8 $p4, $d7
+    $r9, $p5, $dc5 = LDA_2D_s8 $p5, $d5
+    $r4, $p3, $dc4 = LDA_2D_s8 $p3, $d4
+    $r27, $p0, $dc2 = LDA_2D_s8 $p0, $d2
+    $r20, $p1, $dc1 = LDA_2D_s8 $p1, $d1
+    $r24, $p7, $dc3 = LDA_2D_s8 $p7, $d3
+    $r19, $p6, $dc6 = LDA_2D_s8 $p6, $d6
+    $r1, $p2, $dc0 = LDA_2D_s8 $p2, $d0
+    $r25, $p4, $dc7 = LDA_2D_s8 $p4, $d7
+    $r2, $p5, $dc5 = LDA_2D_s8 $p5, $d5
+    $r5, $p3, $dc4 = LDA_2D_s8 $p3, $d4
+    $r28, $p0, $dc2 = LDA_2D_s8 $p0, $d2
+    $r3, $p1, $dc1 = LDA_2D_s8 $p1, $d1
+    $r15, $p7, $dc3 = LDA_2D_s8 $p7, $d3
+    $r29, $p6, $dc6 = LDA_2D_s8 $p6, $d6
+    $r30, $p2, $dc0 = LDA_2D_s8 $p2, $d0
+    $r21, $p4, $dc7 = LDA_2D_s8 $p4, $d7
+    $r6, $p5, $dc5 = LDA_2D_s8 $p5, $d5
+    $r0, $p3, $dc4 = LDA_2D_s8 $p3, $d4
+    $r26, $p0, $dc2 = LDA_2D_s8 $p0, $d2
+    $r13, $p1, $dc1 = LDA_2D_s8 $p1, $d1
+    $r23, $p7, $dc3 = LDA_2D_s8 $p7, $d3
+    $r18, $p6, $dc6 = LDA_2D_s8 $p6, $d6
+    $r8, $p2, $dc0 = LDA_2D_s8 $p2, $d0
+
+    ; LDA_2D_u16
+    $r9, $p0, $dc1 = LDA_2D_u16 $p0, $d1
+    $r20, $p3, $dc4 = LDA_2D_u16 $p3, $d4
+    $r18, $p7, $dc5 = LDA_2D_u16 $p7, $d5
+    $r31, $p2, $dc2 = LDA_2D_u16 $p2, $d2
+    $r29, $p6, $dc0 = LDA_2D_u16 $p6, $d0
+    $r11, $p1, $dc3 = LDA_2D_u16 $p1, $d3
+    $r26, $p5, $dc7 = LDA_2D_u16 $p5, $d7
+    $r4, $p4, $dc6 = LDA_2D_u16 $p4, $d6
+    $r19, $p0, $dc1 = LDA_2D_u16 $p0, $d1
+    $r1, $p3, $dc4 = LDA_2D_u16 $p3, $d4
+    $r21, $p7, $dc5 = LDA_2D_u16 $p7, $d5
+    $r16, $p2, $dc2 = LDA_2D_u16 $p2, $d2
+    $r3, $p6, $dc0 = LDA_2D_u16 $p6, $d0
+    $r25, $p1, $dc3 = LDA_2D_u16 $p1, $d3
+    $r8, $p5, $dc7 = LDA_2D_u16 $p5, $d7
+    $r24, $p4, $dc6 = LDA_2D_u16 $p4, $d6
+    $r7, $p0, $dc1 = LDA_2D_u16 $p0, $d1
+    $r12, $p3, $dc4 = LDA_2D_u16 $p3, $d4
+    $r13, $p7, $dc5 = LDA_2D_u16 $p7, $d5
+    $r22, $p2, $dc2 = LDA_2D_u16 $p2, $d2
+    $r15, $p6, $dc0 = LDA_2D_u16 $p6, $d0
+    $r30, $p1, $dc3 = LDA_2D_u16 $p1, $d3
+    $r10, $p5, $dc7 = LDA_2D_u16 $p5, $d7
+    $r2, $p4, $dc6 = LDA_2D_u16 $p4, $d6
+    $r17, $p0, $dc1 = LDA_2D_u16 $p0, $d1
+    $r6, $p3, $dc4 = LDA_2D_u16 $p3, $d4
+    $r27, $p7, $dc5 = LDA_2D_u16 $p7, $d5
+    $r23, $p2, $dc2 = LDA_2D_u16 $p2, $d2
+    $r5, $p6, $dc0 = LDA_2D_u16 $p6, $d0
+    $r0, $p1, $dc3 = LDA_2D_u16 $p1, $d3
+    $r28, $p5, $dc7 = LDA_2D_u16 $p5, $d7
+    $r14, $p4, $dc6 = LDA_2D_u16 $p4, $d6
+
+    ; LDA_2D_u8
+    $r2, $p1, $dc0 = LDA_2D_u8 $p1, $d0
+    $r18, $p4, $dc7 = LDA_2D_u8 $p4, $d7
+    $r30, $p7, $dc3 = LDA_2D_u8 $p7, $d3
+    $r11, $p5, $dc2 = LDA_2D_u8 $p5, $d2
+    $r19, $p2, $dc1 = LDA_2D_u8 $p2, $d1
+    $r10, $p3, $dc4 = LDA_2D_u8 $p3, $d4
+    $r23, $p6, $dc6 = LDA_2D_u8 $p6, $d6
+    $r26, $p0, $dc5 = LDA_2D_u8 $p0, $d5
+    $r12, $p1, $dc0 = LDA_2D_u8 $p1, $d0
+    $r29, $p4, $dc7 = LDA_2D_u8 $p4, $d7
+    $r9, $p7, $dc3 = LDA_2D_u8 $p7, $d3
+    $r22, $p5, $dc2 = LDA_2D_u8 $p5, $d2
+    $r15, $p2, $dc1 = LDA_2D_u8 $p2, $d1
+    $r0, $p3, $dc4 = LDA_2D_u8 $p3, $d4
+    $r25, $p6, $dc6 = LDA_2D_u8 $p6, $d6
+    $r17, $p0, $dc5 = LDA_2D_u8 $p0, $d5
+    $r13, $p1, $dc0 = LDA_2D_u8 $p1, $d0
+    $r20, $p4, $dc7 = LDA_2D_u8 $p4, $d7
+    $r16, $p7, $dc3 = LDA_2D_u8 $p7, $d3
+    $r3, $p5, $dc2 = LDA_2D_u8 $p5, $d2
+    $r1, $p2, $dc1 = LDA_2D_u8 $p2, $d1
+    $r5, $p3, $dc4 = LDA_2D_u8 $p3, $d4
+    $r7, $p6, $dc6 = LDA_2D_u8 $p6, $d6
+    $r21, $p0, $dc5 = LDA_2D_u8 $p0, $d5
+    $r14, $p1, $dc0 = LDA_2D_u8 $p1, $d0
+    $r31, $p4, $dc7 = LDA_2D_u8 $p4, $d7
+    $r4, $p7, $dc3 = LDA_2D_u8 $p7, $d3
+    $r27, $p5, $dc2 = LDA_2D_u8 $p5, $d2
+    $r24, $p2, $dc1 = LDA_2D_u8 $p2, $d1
+    $r28, $p3, $dc4 = LDA_2D_u8 $p3, $d4
+    $r6, $p6, $dc6 = LDA_2D_u8 $p6, $d6
+    $r8, $p0, $dc5 = LDA_2D_u8 $p0, $d5
+
+    ; LDA_3D_dml_lda_scalar_L
+    $l1, $p0, $dc2, $dc6 = LDA_3D_dml_lda_scalar_L $p0, $d2_3d
+    $l5, $p1, $dc3, $dc7 = LDA_3D_dml_lda_scalar_L $p1, $d3_3d
+    $l15, $p7, $dc1, $dc5 = LDA_3D_dml_lda_scalar_L $p7, $d1_3d
+    $l2, $p5, $dc0, $dc4 = LDA_3D_dml_lda_scalar_L $p5, $d0_3d
+    $l14, $p2, $dc2, $dc6 = LDA_3D_dml_lda_scalar_L $p2, $d2_3d
+    $l4, $p6, $dc3, $dc7 = LDA_3D_dml_lda_scalar_L $p6, $d3_3d
+    $l13, $p4, $dc1, $dc5 = LDA_3D_dml_lda_scalar_L $p4, $d1_3d
+    $l10, $p3, $dc0, $dc4 = LDA_3D_dml_lda_scalar_L $p3, $d0_3d
+    $l6, $p0, $dc2, $dc6 = LDA_3D_dml_lda_scalar_L $p0, $d2_3d
+    $l0, $p1, $dc3, $dc7 = LDA_3D_dml_lda_scalar_L $p1, $d3_3d
+    $l9, $p7, $dc1, $dc5 = LDA_3D_dml_lda_scalar_L $p7, $d1_3d
+    $l11, $p5, $dc0, $dc4 = LDA_3D_dml_lda_scalar_L $p5, $d0_3d
+    $l3, $p2, $dc2, $dc6 = LDA_3D_dml_lda_scalar_L $p2, $d2_3d
+    $l8, $p6, $dc3, $dc7 = LDA_3D_dml_lda_scalar_L $p6, $d3_3d
+    $l12, $p4, $dc1, $dc5 = LDA_3D_dml_lda_scalar_L $p4, $d1_3d
+    $l7, $p3, $dc0, $dc4 = LDA_3D_dml_lda_scalar_L $p3, $d0_3d
+
+    ; LDA_3D_dms_lda_scalar
+    $xe1, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $r5, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $lr, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $m6, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $dn6, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $dn2, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $dj4, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $p7, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $p3, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $p2, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $r2, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $r18, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $p1, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r1, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r30, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $dn7, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $r24, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $r21, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $r31, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $r27, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $dc6, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $m5, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r15, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $r25, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $dj7, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $r20, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $r23, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $p6, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $r4, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r8, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r7, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $m4, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $xe3, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $ye1, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $dj5, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $r22, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $dn0, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r13, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r26, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $r14, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $m3, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $dc3, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $dn4, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $dc5, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $m7, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r12, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $dc7, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $p4, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $dj6, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $dn3, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $xe0, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $r19, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $r28, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r3, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $ye0, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $dj1, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $dn5, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $r0, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $dn1, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $p5, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $r11, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $dj2, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r29, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $r16, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $r17, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $p0, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $m2, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $m0, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $dc4, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $xe2, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $r10, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+    $dc1, $p1, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p1, $d1_3d
+    $dj3, $p5, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p5, $d3_3d
+    $m1, $p4, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p4, $d0_3d
+    $dj0, $p3, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p3, $d2_3d
+    $dc0, $p2, $dc1, $dc5 = LDA_3D_dms_lda_scalar $p2, $d1_3d
+    $r9, $p0, $dc3, $dc7 = LDA_3D_dms_lda_scalar $p0, $d3_3d
+    $r6, $p6, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p6, $d0_3d
+    $dc2, $p7, $dc2, $dc6 = LDA_3D_dms_lda_scalar $p7, $d2_3d
+
+    ; LDA_3D_s16
+    $r22, $p0, $dc1, $dc5 = LDA_3D_s16 $p0, $d1_3d
+    $r21, $p7, $dc3, $dc7 = LDA_3D_s16 $p7, $d3_3d
+    $r5, $p2, $dc2, $dc6 = LDA_3D_s16 $p2, $d2_3d
+    $r23, $p5, $dc0, $dc4 = LDA_3D_s16 $p5, $d0_3d
+    $r9, $p4, $dc1, $dc5 = LDA_3D_s16 $p4, $d1_3d
+    $r1, $p3, $dc3, $dc7 = LDA_3D_s16 $p3, $d3_3d
+    $r17, $p6, $dc2, $dc6 = LDA_3D_s16 $p6, $d2_3d
+    $r18, $p1, $dc0, $dc4 = LDA_3D_s16 $p1, $d0_3d
+    $r8, $p0, $dc1, $dc5 = LDA_3D_s16 $p0, $d1_3d
+    $r2, $p7, $dc3, $dc7 = LDA_3D_s16 $p7, $d3_3d
+    $r4, $p2, $dc2, $dc6 = LDA_3D_s16 $p2, $d2_3d
+    $r29, $p5, $dc0, $dc4 = LDA_3D_s16 $p5, $d0_3d
+    $r3, $p4, $dc1, $dc5 = LDA_3D_s16 $p4, $d1_3d
+    $r20, $p3, $dc3, $dc7 = LDA_3D_s16 $p3, $d3_3d
+    $r11, $p6, $dc2, $dc6 = LDA_3D_s16 $p6, $d2_3d
+    $r28, $p1, $dc0, $dc4 = LDA_3D_s16 $p1, $d0_3d
+    $r27, $p0, $dc1, $dc5 = LDA_3D_s16 $p0, $d1_3d
+    $r30, $p7, $dc3, $dc7 = LDA_3D_s16 $p7, $d3_3d
+    $r10, $p2, $dc2, $dc6 = LDA_3D_s16 $p2, $d2_3d
+    $r31, $p5, $dc0, $dc4 = LDA_3D_s16 $p5, $d0_3d
+    $r6, $p4, $dc1, $dc5 = LDA_3D_s16 $p4, $d1_3d
+    $r14, $p3, $dc3, $dc7 = LDA_3D_s16 $p3, $d3_3d
+    $r26, $p6, $dc2, $dc6 = LDA_3D_s16 $p6, $d2_3d
+    $r19, $p1, $dc0, $dc4 = LDA_3D_s16 $p1, $d0_3d
+    $r24, $p0, $dc1, $dc5 = LDA_3D_s16 $p0, $d1_3d
+    $r13, $p7, $dc3, $dc7 = LDA_3D_s16 $p7, $d3_3d
+    $r16, $p2, $dc2, $dc6 = LDA_3D_s16 $p2, $d2_3d
+    $r0, $p5, $dc0, $dc4 = LDA_3D_s16 $p5, $d0_3d
+    $r15, $p4, $dc1, $dc5 = LDA_3D_s16 $p4, $d1_3d
+    $r12, $p3, $dc3, $dc7 = LDA_3D_s16 $p3, $d3_3d
+    $r25, $p6, $dc2, $dc6 = LDA_3D_s16 $p6, $d2_3d
+    $r7, $p1, $dc0, $dc4 = LDA_3D_s16 $p1, $d0_3d
+
+    ; LDA_3D_s8
+    $r31, $p2, $dc2, $dc6 = LDA_3D_s8 $p2, $d2_3d
+    $r14, $p0, $dc0, $dc4 = LDA_3D_s8 $p0, $d0_3d
+    $r13, $p1, $dc3, $dc7 = LDA_3D_s8 $p1, $d3_3d
+    $r19, $p5, $dc1, $dc5 = LDA_3D_s8 $p5, $d1_3d
+    $r2, $p7, $dc2, $dc6 = LDA_3D_s8 $p7, $d2_3d
+    $r30, $p4, $dc0, $dc4 = LDA_3D_s8 $p4, $d0_3d
+    $r3, $p6, $dc3, $dc7 = LDA_3D_s8 $p6, $d3_3d
+    $r20, $p3, $dc1, $dc5 = LDA_3D_s8 $p3, $d1_3d
+    $r5, $p2, $dc2, $dc6 = LDA_3D_s8 $p2, $d2_3d
+    $r7, $p0, $dc0, $dc4 = LDA_3D_s8 $p0, $d0_3d
+    $r9, $p1, $dc3, $dc7 = LDA_3D_s8 $p1, $d3_3d
+    $r22, $p5, $dc1, $dc5 = LDA_3D_s8 $p5, $d1_3d
+    $r15, $p7, $dc2, $dc6 = LDA_3D_s8 $p7, $d2_3d
+    $r23, $p4, $dc0, $dc4 = LDA_3D_s8 $p4, $d0_3d
+    $r24, $p6, $dc3, $dc7 = LDA_3D_s8 $p6, $d3_3d
+    $r29, $p3, $dc1, $dc5 = LDA_3D_s8 $p3, $d1_3d
+    $r8, $p2, $dc2, $dc6 = LDA_3D_s8 $p2, $d2_3d
+    $r26, $p0, $dc0, $dc4 = LDA_3D_s8 $p0, $d0_3d
+    $r28, $p1, $dc3, $dc7 = LDA_3D_s8 $p1, $d3_3d
+    $r16, $p5, $dc1, $dc5 = LDA_3D_s8 $p5, $d1_3d
+    $r6, $p7, $dc2, $dc6 = LDA_3D_s8 $p7, $d2_3d
+    $r12, $p4, $dc0, $dc4 = LDA_3D_s8 $p4, $d0_3d
+    $r17, $p6, $dc3, $dc7 = LDA_3D_s8 $p6, $d3_3d
+    $r25, $p3, $dc1, $dc5 = LDA_3D_s8 $p3, $d1_3d
+    $r18, $p2, $dc2, $dc6 = LDA_3D_s8 $p2, $d2_3d
+    $r11, $p0, $dc0, $dc4 = LDA_3D_s8 $p0, $d0_3d
+    $r0, $p1, $dc3, $dc7 = LDA_3D_s8 $p1, $d3_3d
+    $r1, $p5, $dc1, $dc5 = LDA_3D_s8 $p5, $d1_3d
+    $r27, $p7, $dc2, $dc6 = LDA_3D_s8 $p7, $d2_3d
+    $r21, $p4, $dc0, $dc4 = LDA_3D_s8 $p4, $d0_3d
+    $r10, $p6, $dc3, $dc7 = LDA_3D_s8 $p6, $d3_3d
+    $r4, $p3, $dc1, $dc5 = LDA_3D_s8 $p3, $d1_3d
+
+    ; LDA_3D_u16
+    $r25, $p5, $dc3, $dc7 = LDA_3D_u16 $p5, $d3_3d
+    $r0, $p4, $dc0, $dc4 = LDA_3D_u16 $p4, $d0_3d
+    $r1, $p2, $dc1, $dc5 = LDA_3D_u16 $p2, $d1_3d
+    $r29, $p7, $dc2, $dc6 = LDA_3D_u16 $p7, $d2_3d
+    $r6, $p6, $dc3, $dc7 = LDA_3D_u16 $p6, $d3_3d
+    $r18, $p3, $dc0, $dc4 = LDA_3D_u16 $p3, $d0_3d
+    $r13, $p1, $dc1, $dc5 = LDA_3D_u16 $p1, $d1_3d
+    $r8, $p0, $dc2, $dc6 = LDA_3D_u16 $p0, $d2_3d
+    $r23, $p5, $dc3, $dc7 = LDA_3D_u16 $p5, $d3_3d
+    $r28, $p4, $dc0, $dc4 = LDA_3D_u16 $p4, $d0_3d
+    $r30, $p2, $dc1, $dc5 = LDA_3D_u16 $p2, $d1_3d
+    $r21, $p7, $dc2, $dc6 = LDA_3D_u16 $p7, $d2_3d
+    $r4, $p6, $dc3, $dc7 = LDA_3D_u16 $p6, $d3_3d
+    $r14, $p3, $dc0, $dc4 = LDA_3D_u16 $p3, $d0_3d
+    $r19, $p1, $dc1, $dc5 = LDA_3D_u16 $p1, $d1_3d
+    $r7, $p0, $dc2, $dc6 = LDA_3D_u16 $p0, $d2_3d
+    $r11, $p5, $dc3, $dc7 = LDA_3D_u16 $p5, $d3_3d
+    $r26, $p4, $dc0, $dc4 = LDA_3D_u16 $p4, $d0_3d
+    $r3, $p2, $dc1, $dc5 = LDA_3D_u16 $p2, $d1_3d
+    $r31, $p7, $dc2, $dc6 = LDA_3D_u16 $p7, $d2_3d
+    $r27, $p6, $dc3, $dc7 = LDA_3D_u16 $p6, $d3_3d
+    $r17, $p3, $dc0, $dc4 = LDA_3D_u16 $p3, $d0_3d
+    $r2, $p1, $dc1, $dc5 = LDA_3D_u16 $p1, $d1_3d
+    $r24, $p0, $dc2, $dc6 = LDA_3D_u16 $p0, $d2_3d
+    $r12, $p5, $dc3, $dc7 = LDA_3D_u16 $p5, $d3_3d
+    $r10, $p4, $dc0, $dc4 = LDA_3D_u16 $p4, $d0_3d
+    $r15, $p2, $dc1, $dc5 = LDA_3D_u16 $p2, $d1_3d
+    $r20, $p7, $dc2, $dc6 = LDA_3D_u16 $p7, $d2_3d
+    $r16, $p6, $dc3, $dc7 = LDA_3D_u16 $p6, $d3_3d
+    $r9, $p3, $dc0, $dc4 = LDA_3D_u16 $p3, $d0_3d
+    $r22, $p1, $dc1, $dc5 = LDA_3D_u16 $p1, $d1_3d
+    $r5, $p0, $dc2, $dc6 = LDA_3D_u16 $p0, $d2_3d
+
+    ; LDA_3D_u8
+    $r7, $p4, $dc2, $dc6 = LDA_3D_u8 $p4, $d2_3d
+    $r9, $p7, $dc3, $dc7 = LDA_3D_u8 $p7, $d3_3d
+    $r25, $p2, $dc0, $dc4 = LDA_3D_u8 $p2, $d0_3d
+    $r28, $p3, $dc1, $dc5 = LDA_3D_u8 $p3, $d1_3d
+    $r27, $p0, $dc2, $dc6 = LDA_3D_u8 $p0, $d2_3d
+    $r18, $p1, $dc3, $dc7 = LDA_3D_u8 $p1, $d3_3d
+    $r22, $p6, $dc0, $dc4 = LDA_3D_u8 $p6, $d0_3d
+    $r15, $p5, $dc1, $dc5 = LDA_3D_u8 $p5, $d1_3d
+    $r6, $p4, $dc2, $dc6 = LDA_3D_u8 $p4, $d2_3d
+    $r14, $p7, $dc3, $dc7 = LDA_3D_u8 $p7, $d3_3d
+    $r0, $p2, $dc0, $dc4 = LDA_3D_u8 $p2, $d0_3d
+    $r21, $p3, $dc1, $dc5 = LDA_3D_u8 $p3, $d1_3d
+    $r11, $p0, $dc2, $dc6 = LDA_3D_u8 $p0, $d2_3d
+    $r10, $p1, $dc3, $dc7 = LDA_3D_u8 $p1, $d3_3d
+    $r29, $p6, $dc0, $dc4 = LDA_3D_u8 $p6, $d0_3d
+    $r12, $p5, $dc1, $dc5 = LDA_3D_u8 $p5, $d1_3d
+    $r19, $p4, $dc2, $dc6 = LDA_3D_u8 $p4, $d2_3d
+    $r16, $p7, $dc3, $dc7 = LDA_3D_u8 $p7, $d3_3d
+    $r30, $p2, $dc0, $dc4 = LDA_3D_u8 $p2, $d0_3d
+    $r23, $p3, $dc1, $dc5 = LDA_3D_u8 $p3, $d1_3d
+    $r13, $p0, $dc2, $dc6 = LDA_3D_u8 $p0, $d2_3d
+    $r3, $p1, $dc3, $dc7 = LDA_3D_u8 $p1, $d3_3d
+    $r4, $p6, $dc0, $dc4 = LDA_3D_u8 $p6, $d0_3d
+    $r31, $p5, $dc1, $dc5 = LDA_3D_u8 $p5, $d1_3d
+    $r20, $p4, $dc2, $dc6 = LDA_3D_u8 $p4, $d2_3d
+    $r1, $p7, $dc3, $dc7 = LDA_3D_u8 $p7, $d3_3d
+    $r24, $p2, $dc0, $dc4 = LDA_3D_u8 $p2, $d0_3d
+    $r5, $p3, $dc1, $dc5 = LDA_3D_u8 $p3, $d1_3d
+    $r26, $p0, $dc2, $dc6 = LDA_3D_u8 $p0, $d2_3d
+    $r8, $p1, $dc3, $dc7 = LDA_3D_u8 $p1, $d3_3d
+    $r17, $p6, $dc0, $dc4 = LDA_3D_u8 $p6, $d0_3d
+    $r2, $p5, $dc1, $dc5 = LDA_3D_u8 $p5, $d1_3d
+
+    ; LDA_TM_2D
+    $r18, $p2, $dc2 = LDA_TM_2D $p2, $d2
+    $r10, $p0, $dc6 = LDA_TM_2D $p0, $d6
+    $r20, $p6, $dc5 = LDA_TM_2D $p6, $d5
+    $r6, $p5, $dc0 = LDA_TM_2D $p5, $d0
+    $r22, $p1, $dc3 = LDA_TM_2D $p1, $d3
+    $r27, $p7, $dc4 = LDA_TM_2D $p7, $d4
+    $r24, $p3, $dc7 = LDA_TM_2D $p3, $d7
+    $r30, $p4, $dc1 = LDA_TM_2D $p4, $d1
+    $r23, $p2, $dc2 = LDA_TM_2D $p2, $d2
+    $r16, $p0, $dc6 = LDA_TM_2D $p0, $d6
+    $r3, $p6, $dc5 = LDA_TM_2D $p6, $d5
+    $r2, $p5, $dc0 = LDA_TM_2D $p5, $d0
+    $r12, $p1, $dc3 = LDA_TM_2D $p1, $d3
+    $r19, $p7, $dc4 = LDA_TM_2D $p7, $d4
+    $r29, $p3, $dc7 = LDA_TM_2D $p3, $d7
+    $r31, $p4, $dc1 = LDA_TM_2D $p4, $d1
+    $r28, $p2, $dc2 = LDA_TM_2D $p2, $d2
+    $r17, $p0, $dc6 = LDA_TM_2D $p0, $d6
+    $r26, $p6, $dc5 = LDA_TM_2D $p6, $d5
+    $r7, $p5, $dc0 = LDA_TM_2D $p5, $d0
+    $r25, $p1, $dc3 = LDA_TM_2D $p1, $d3
+    $r9, $p7, $dc4 = LDA_TM_2D $p7, $d4
+    $r11, $p3, $dc7 = LDA_TM_2D $p3, $d7
+    $r0, $p4, $dc1 = LDA_TM_2D $p4, $d1
+    $r8, $p2, $dc2 = LDA_TM_2D $p2, $d2
+    $r14, $p0, $dc6 = LDA_TM_2D $p0, $d6
+    $r4, $p6, $dc5 = LDA_TM_2D $p6, $d5
+    $r5, $p5, $dc0 = LDA_TM_2D $p5, $d0
+    $r15, $p1, $dc3 = LDA_TM_2D $p1, $d3
+    $r13, $p7, $dc4 = LDA_TM_2D $p7, $d4
+    $r21, $p3, $dc7 = LDA_TM_2D $p3, $d7
+    $r1, $p4, $dc1 = LDA_TM_2D $p4, $d1
+
+    ; LDA_TM_3D
+    $r25, $p4, $dc3, $dc7 = LDA_TM_3D $p4, $d3_3d
+    $r22, $p3, $dc0, $dc4 = LDA_TM_3D $p3, $d0_3d
+    $r6, $p5, $dc2, $dc6 = LDA_TM_3D $p5, $d2_3d
+    $r16, $p1, $dc1, $dc5 = LDA_TM_3D $p1, $d1_3d
+    $r1, $p6, $dc3, $dc7 = LDA_TM_3D $p6, $d3_3d
+    $r31, $p2, $dc0, $dc4 = LDA_TM_3D $p2, $d0_3d
+    $r23, $p0, $dc2, $dc6 = LDA_TM_3D $p0, $d2_3d
+    $r21, $p7, $dc1, $dc5 = LDA_TM_3D $p7, $d1_3d
+    $r12, $p4, $dc3, $dc7 = LDA_TM_3D $p4, $d3_3d
+    $r20, $p3, $dc0, $dc4 = LDA_TM_3D $p3, $d0_3d
+    $r24, $p5, $dc2, $dc6 = LDA_TM_3D $p5, $d2_3d
+    $r17, $p1, $dc1, $dc5 = LDA_TM_3D $p1, $d1_3d
+    $r29, $p6, $dc3, $dc7 = LDA_TM_3D $p6, $d3_3d
+    $r26, $p2, $dc0, $dc4 = LDA_TM_3D $p2, $d0_3d
+    $r0, $p0, $dc2, $dc6 = LDA_TM_3D $p0, $d2_3d
+    $r30, $p7, $dc1, $dc5 = LDA_TM_3D $p7, $d1_3d
+    $r19, $p4, $dc3, $dc7 = LDA_TM_3D $p4, $d3_3d
+    $r2, $p3, $dc0, $dc4 = LDA_TM_3D $p3, $d0_3d
+    $r3, $p5, $dc2, $dc6 = LDA_TM_3D $p5, $d2_3d
+    $r14, $p1, $dc1, $dc5 = LDA_TM_3D $p1, $d1_3d
+    $r27, $p6, $dc3, $dc7 = LDA_TM_3D $p6, $d3_3d
+    $r8, $p2, $dc0, $dc4 = LDA_TM_3D $p2, $d0_3d
+    $r9, $p0, $dc2, $dc6 = LDA_TM_3D $p0, $d2_3d
+    $r28, $p7, $dc1, $dc5 = LDA_TM_3D $p7, $d1_3d
+    $r18, $p4, $dc3, $dc7 = LDA_TM_3D $p4, $d3_3d
+    $r11, $p3, $dc0, $dc4 = LDA_TM_3D $p3, $d0_3d
+    $r15, $p5, $dc2, $dc6 = LDA_TM_3D $p5, $d2_3d
+    $r10, $p1, $dc1, $dc5 = LDA_TM_3D $p1, $d1_3d
+    $r4, $p6, $dc3, $dc7 = LDA_TM_3D $p6, $d3_3d
+    $r5, $p2, $dc0, $dc4 = LDA_TM_3D $p2, $d0_3d
+    $r13, $p0, $dc2, $dc6 = LDA_TM_3D $p0, $d2_3d
+    $r7, $p7, $dc1, $dc5 = LDA_TM_3D $p7, $d1_3d
+
+    ; LDA_TM_idx
+    $r8 = LDA_TM_idx $p2, $dj1
+    $r16 = LDA_TM_idx $p7, $dj2
+    $r19 = LDA_TM_idx $p6, $dj6
+    $r24 = LDA_TM_idx $p0, $dj5
+    $r29 = LDA_TM_idx $p1, $dj0
+    $r4 = LDA_TM_idx $p3, $dj3
+    $r17 = LDA_TM_idx $p5, $dj4
+    $r20 = LDA_TM_idx $p4, $dj7
+    $r5 = LDA_TM_idx $p2, $dj1
+    $r6 = LDA_TM_idx $p7, $dj2
+    $r10 = LDA_TM_idx $p6, $dj6
+    $r11 = LDA_TM_idx $p0, $dj5
+    $r2 = LDA_TM_idx $p1, $dj0
+    $r14 = LDA_TM_idx $p3, $dj3
+    $r22 = LDA_TM_idx $p5, $dj4
+    $r12 = LDA_TM_idx $p4, $dj7
+    $r25 = LDA_TM_idx $p2, $dj1
+    $r13 = LDA_TM_idx $p7, $dj2
+    $r31 = LDA_TM_idx $p6, $dj6
+    $r15 = LDA_TM_idx $p0, $dj5
+    $r27 = LDA_TM_idx $p1, $dj0
+    $r21 = LDA_TM_idx $p3, $dj3
+    $r30 = LDA_TM_idx $p5, $dj4
+    $r23 = LDA_TM_idx $p4, $dj7
+    $r26 = LDA_TM_idx $p2, $dj1
+    $r1 = LDA_TM_idx $p7, $dj2
+    $r0 = LDA_TM_idx $p6, $dj6
+    $r18 = LDA_TM_idx $p0, $dj5
+    $r28 = LDA_TM_idx $p1, $dj0
+    $r7 = LDA_TM_idx $p3, $dj3
+    $r3 = LDA_TM_idx $p5, $dj4
+    $r9 = LDA_TM_idx $p4, $dj7
+
+    ; LDA_TM_idx_imm
+    $r9 = LDA_TM_idx_imm $p7, 28
+    $r23 = LDA_TM_idx_imm $p1, 4
+    $r8 = LDA_TM_idx_imm $p4, -32
+    $r19 = LDA_TM_idx_imm $p5, 0
+    $r11 = LDA_TM_idx_imm $p0, 28
+    $r21 = LDA_TM_idx_imm $p3, 4
+    $r20 = LDA_TM_idx_imm $p6, -32
+    $r29 = LDA_TM_idx_imm $p2, 0
+    $r16 = LDA_TM_idx_imm $p7, 28
+    $r17 = LDA_TM_idx_imm $p1, 4
+    $r14 = LDA_TM_idx_imm $p4, -32
+    $r27 = LDA_TM_idx_imm $p5, 0
+    $r13 = LDA_TM_idx_imm $p0, 28
+    $r1 = LDA_TM_idx_imm $p3, 4
+    $r6 = LDA_TM_idx_imm $p6, -32
+    $r2 = LDA_TM_idx_imm $p2, 0
+    $r12 = LDA_TM_idx_imm $p7, 28
+    $r25 = LDA_TM_idx_imm $p1, 4
+    $r24 = LDA_TM_idx_imm $p4, -32
+    $r3 = LDA_TM_idx_imm $p5, 0
+    $r18 = LDA_TM_idx_imm $p0, 28
+    $r5 = LDA_TM_idx_imm $p3, 4
+    $r26 = LDA_TM_idx_imm $p6, -32
+    $r7 = LDA_TM_idx_imm $p2, 0
+    $r4 = LDA_TM_idx_imm $p7, 28
+    $r22 = LDA_TM_idx_imm $p1, 4
+    $r10 = LDA_TM_idx_imm $p4, -32
+    $r30 = LDA_TM_idx_imm $p5, 0
+    $r31 = LDA_TM_idx_imm $p0, 28
+    $r15 = LDA_TM_idx_imm $p3, 4
+    $r0 = LDA_TM_idx_imm $p6, -32
+    $r28 = LDA_TM_idx_imm $p2, 0
+
+    ; LDA_TM_pstm_nrm
+    $r28, $p0 = LDA_TM_pstm_nrm $p0, $m6
+    $r22, $p1 = LDA_TM_pstm_nrm $p1, $m3
+    $r11, $p2 = LDA_TM_pstm_nrm $p2, $m1
+    $r10, $p4 = LDA_TM_pstm_nrm $p4, $m0
+    $r9, $p3 = LDA_TM_pstm_nrm $p3, $m2
+    $r3, $p7 = LDA_TM_pstm_nrm $p7, $m4
+    $r19, $p6 = LDA_TM_pstm_nrm $p6, $m5
+    $r21, $p5 = LDA_TM_pstm_nrm $p5, $m7
+    $r23, $p0 = LDA_TM_pstm_nrm $p0, $m6
+    $r17, $p1 = LDA_TM_pstm_nrm $p1, $m3
+    $r13, $p2 = LDA_TM_pstm_nrm $p2, $m1
+    $r4, $p4 = LDA_TM_pstm_nrm $p4, $m0
+    $r5, $p3 = LDA_TM_pstm_nrm $p3, $m2
+    $r0, $p7 = LDA_TM_pstm_nrm $p7, $m4
+    $r12, $p6 = LDA_TM_pstm_nrm $p6, $m5
+    $r20, $p5 = LDA_TM_pstm_nrm $p5, $m7
+    $r7, $p0 = LDA_TM_pstm_nrm $p0, $m6
+    $r15, $p1 = LDA_TM_pstm_nrm $p1, $m3
+    $r30, $p2 = LDA_TM_pstm_nrm $p2, $m1
+    $r18, $p4 = LDA_TM_pstm_nrm $p4, $m0
+    $r16, $p3 = LDA_TM_pstm_nrm $p3, $m2
+    $r27, $p7 = LDA_TM_pstm_nrm $p7, $m4
+    $r25, $p6 = LDA_TM_pstm_nrm $p6, $m5
+    $r26, $p5 = LDA_TM_pstm_nrm $p5, $m7
+    $r31, $p0 = LDA_TM_pstm_nrm $p0, $m6
+    $r8, $p1 = LDA_TM_pstm_nrm $p1, $m3
+    $r1, $p2 = LDA_TM_pstm_nrm $p2, $m1
+    $r24, $p4 = LDA_TM_pstm_nrm $p4, $m0
+    $r29, $p3 = LDA_TM_pstm_nrm $p3, $m2
+    $r6, $p7 = LDA_TM_pstm_nrm $p7, $m4
+    $r2, $p6 = LDA_TM_pstm_nrm $p6, $m5
+    $r14, $p5 = LDA_TM_pstm_nrm $p5, $m7
+
+    ; LDA_TM_pstm_nrm_imm
+    $r12, $p1 = LDA_TM_pstm_nrm_imm $p1, 0
+    $r11, $p6 = LDA_TM_pstm_nrm_imm $p6, -32
+    $r5, $p5 = LDA_TM_pstm_nrm_imm $p5, 28
+    $r19, $p0 = LDA_TM_pstm_nrm_imm $p0, 4
+    $r4, $p3 = LDA_TM_pstm_nrm_imm $p3, 0
+    $r28, $p4 = LDA_TM_pstm_nrm_imm $p4, -32
+    $r22, $p2 = LDA_TM_pstm_nrm_imm $p2, 28
+    $r15, $p7 = LDA_TM_pstm_nrm_imm $p7, 4
+    $r18, $p1 = LDA_TM_pstm_nrm_imm $p1, 0
+    $r7, $p6 = LDA_TM_pstm_nrm_imm $p6, -32
+    $r20, $p5 = LDA_TM_pstm_nrm_imm $p5, 28
+    $r26, $p0 = LDA_TM_pstm_nrm_imm $p0, 4
+    $r14, $p3 = LDA_TM_pstm_nrm_imm $p3, 0
+    $r30, $p4 = LDA_TM_pstm_nrm_imm $p4, -32
+    $r6, $p2 = LDA_TM_pstm_nrm_imm $p2, 28
+    $r27, $p7 = LDA_TM_pstm_nrm_imm $p7, 4
+    $r17, $p1 = LDA_TM_pstm_nrm_imm $p1, 0
+    $r1, $p6 = LDA_TM_pstm_nrm_imm $p6, -32
+    $r25, $p5 = LDA_TM_pstm_nrm_imm $p5, 28
+    $r31, $p0 = LDA_TM_pstm_nrm_imm $p0, 4
+    $r9, $p3 = LDA_TM_pstm_nrm_imm $p3, 0
+    $r16, $p4 = LDA_TM_pstm_nrm_imm $p4, -32
+    $r2, $p2 = LDA_TM_pstm_nrm_imm $p2, 28
+    $r24, $p7 = LDA_TM_pstm_nrm_imm $p7, 4
+    $r8, $p1 = LDA_TM_pstm_nrm_imm $p1, 0
+    $r29, $p6 = LDA_TM_pstm_nrm_imm $p6, -32
+    $r0, $p5 = LDA_TM_pstm_nrm_imm $p5, 28
+    $r13, $p0 = LDA_TM_pstm_nrm_imm $p0, 4
+    $r23, $p3 = LDA_TM_pstm_nrm_imm $p3, 0
+    $r10, $p4 = LDA_TM_pstm_nrm_imm $p4, -32
+    $r21, $p2 = LDA_TM_pstm_nrm_imm $p2, 28
+    $r3, $p7 = LDA_TM_pstm_nrm_imm $p7, 4
+
+    ; LDA_dml_lda_scalar_L_ld_idx
+    $l10 = LDA_dml_lda_scalar_L_ld_idx $p2, $dj1
+    $l4 = LDA_dml_lda_scalar_L_ld_idx $p6, $dj4
+    $l0 = LDA_dml_lda_scalar_L_ld_idx $p0, $dj6
+    $l15 = LDA_dml_lda_scalar_L_ld_idx $p3, $dj0
+    $l6 = LDA_dml_lda_scalar_L_ld_idx $p1, $dj3
+    $l2 = LDA_dml_lda_scalar_L_ld_idx $p5, $dj2
+    $l13 = LDA_dml_lda_scalar_L_ld_idx $p7, $dj7
+    $l9 = LDA_dml_lda_scalar_L_ld_idx $p4, $dj5
+    $l7 = LDA_dml_lda_scalar_L_ld_idx $p2, $dj1
+    $l1 = LDA_dml_lda_scalar_L_ld_idx $p6, $dj4
+    $l11 = LDA_dml_lda_scalar_L_ld_idx $p0, $dj6
+    $l12 = LDA_dml_lda_scalar_L_ld_idx $p3, $dj0
+    $l14 = LDA_dml_lda_scalar_L_ld_idx $p1, $dj3
+    $l3 = LDA_dml_lda_scalar_L_ld_idx $p5, $dj2
+    $l5 = LDA_dml_lda_scalar_L_ld_idx $p7, $dj7
+    $l8 = LDA_dml_lda_scalar_L_ld_idx $p4, $dj5
+
+    ; LDA_dml_lda_scalar_L_ld_idx_imm
+    $l9 = LDA_dml_lda_scalar_L_ld_idx_imm $p0, 0
+    $l5 = LDA_dml_lda_scalar_L_ld_idx_imm $p7, 8
+    $l8 = LDA_dml_lda_scalar_L_ld_idx_imm $p2, -64
+    $l1 = LDA_dml_lda_scalar_L_ld_idx_imm $p1, 56
+    $l6 = LDA_dml_lda_scalar_L_ld_idx_imm $p4, 0
+    $l2 = LDA_dml_lda_scalar_L_ld_idx_imm $p3, 8
+    $l10 = LDA_dml_lda_scalar_L_ld_idx_imm $p6, -64
+    $l4 = LDA_dml_lda_scalar_L_ld_idx_imm $p5, 56
+    $l11 = LDA_dml_lda_scalar_L_ld_idx_imm $p0, 0
+    $l15 = LDA_dml_lda_scalar_L_ld_idx_imm $p7, 8
+    $l12 = LDA_dml_lda_scalar_L_ld_idx_imm $p2, -64
+    $l13 = LDA_dml_lda_scalar_L_ld_idx_imm $p1, 56
+    $l14 = LDA_dml_lda_scalar_L_ld_idx_imm $p4, 0
+    $l7 = LDA_dml_lda_scalar_L_ld_idx_imm $p3, 8
+    $l3 = LDA_dml_lda_scalar_L_ld_idx_imm $p6, -64
+    $l0 = LDA_dml_lda_scalar_L_ld_idx_imm $p5, 56
+
+    ; LDA_dml_lda_scalar_L_ld_pstm_nrm
+    $l7, $p6 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p6, $m3
+    $l10, $p5 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p5, $m0
+    $l6, $p7 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p7, $m6
+    $l2, $p3 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p3, $m7
+    $l12, $p0 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p0, $m5
+    $l13, $p1 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p1, $m1
+    $l15, $p4 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p4, $m2
+    $l0, $p2 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p2, $m4
+    $l5, $p6 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p6, $m3
+    $l1, $p5 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p5, $m0
+    $l14, $p7 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p7, $m6
+    $l9, $p3 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p3, $m7
+    $l4, $p0 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p0, $m5
+    $l3, $p1 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p1, $m1
+    $l11, $p4 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p4, $m2
+    $l8, $p2 = LDA_dml_lda_scalar_L_ld_pstm_nrm $p2, $m4
+
+    ; LDA_dml_lda_scalar_L_ld_pstm_nrm_imm
+    $l11, $p5 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p5, 56
+    $l10, $p3 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p3, -64
+    $l1, $p2 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p2, 8
+    $l4, $p1 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p1, 0
+    $l8, $p4 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p4, 56
+    $l3, $p6 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p6, -64
+    $l7, $p7 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p7, 8
+    $l5, $p0 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p0, 0
+    $l2, $p5 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p5, 56
+    $l0, $p3 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p3, -64
+    $l12, $p2 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p2, 8
+    $l9, $p1 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p1, 0
+    $l6, $p4 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p4, 56
+    $l13, $p6 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p6, -64
+    $l15, $p7 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p7, 8
+    $l14, $p0 = LDA_dml_lda_scalar_L_ld_pstm_nrm_imm $p0, 0
+
+    ; LDA_dml_lda_scalar_L_spill
+    $l4 = LDA_dml_lda_scalar_L_spill -4096, implicit $sp
+    $l13 = LDA_dml_lda_scalar_L_spill -8, implicit $sp
+    $l15 = LDA_dml_lda_scalar_L_spill -16, implicit $sp
+    $l12 = LDA_dml_lda_scalar_L_spill -4088, implicit $sp
+    $l3 = LDA_dml_lda_scalar_L_spill -4096, implicit $sp
+    $l6 = LDA_dml_lda_scalar_L_spill -8, implicit $sp
+    $l14 = LDA_dml_lda_scalar_L_spill -16, implicit $sp
+    $l0 = LDA_dml_lda_scalar_L_spill -4088, implicit $sp
+    $l11 = LDA_dml_lda_scalar_L_spill -4096, implicit $sp
+    $l2 = LDA_dml_lda_scalar_L_spill -8, implicit $sp
+    $l9 = LDA_dml_lda_scalar_L_spill -16, implicit $sp
+    $l5 = LDA_dml_lda_scalar_L_spill -4088, implicit $sp
+    $l10 = LDA_dml_lda_scalar_L_spill -4096, implicit $sp
+    $l7 = LDA_dml_lda_scalar_L_spill -8, implicit $sp
+    $l1 = LDA_dml_lda_scalar_L_spill -16, implicit $sp
+    $l8 = LDA_dml_lda_scalar_L_spill -4088, implicit $sp
+
+    ; LDA_dms_lda_scalar_ld_idx
+    $dc4 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $r31 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $dc1 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $xe3 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $dj6 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $r19 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $dn7 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $r6 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $ye0 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $r28 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $dn6 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r16 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $m4 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $dn3 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $r25 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $p7 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $r9 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $dc7 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $dj2 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r12 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $p4 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $dn4 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $r27 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $xe1 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $dj3 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $r13 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $r21 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r1 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $r29 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $dj4 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $r30 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $dn1 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $p0 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $p5 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $m0 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r20 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $r22 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $r7 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $r15 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $dj0 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $dc6 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $m6 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $m1 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r18 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $r4 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $dc3 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $dn2 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $dj1 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $dc0 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $r11 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $r14 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $dj7 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $dn5 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $r8 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $dn0 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $xe2 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $m2 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $lr = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $m5 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r24 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $r23 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $r3 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $r17 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $p3 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $xe0 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $p6 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $r2 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $r10 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $m3 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $r0 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $p2 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+    $m7 = LDA_dms_lda_scalar_ld_idx $p0, $dj3
+    $r26 = LDA_dms_lda_scalar_ld_idx $p2, $dj6
+    $r5 = LDA_dms_lda_scalar_ld_idx $p1, $dj1
+    $dj5 = LDA_dms_lda_scalar_ld_idx $p4, $dj0
+    $dc2 = LDA_dms_lda_scalar_ld_idx $p7, $dj5
+    $ye1 = LDA_dms_lda_scalar_ld_idx $p3, $dj4
+    $p1 = LDA_dms_lda_scalar_ld_idx $p6, $dj7
+    $dc5 = LDA_dms_lda_scalar_ld_idx $p5, $dj2
+
+    ; LDA_dms_lda_scalar_ld_idx_imm
+    $dc5 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r13 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $r17 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $m1 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $r3 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $dj7 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $xe1 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $p5 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $dc3 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $m3 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $xe2 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $dj6 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $p3 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $dc4 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $dn7 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $p2 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $r26 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $dj4 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $r25 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $dn4 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $xe3 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $p4 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $r31 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $r0 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $dj3 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r14 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $r20 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $r12 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $dc1 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $r11 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $dn5 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $dj2 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $dc2 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r1 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $dn3 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $r7 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $r5 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $lr = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $ye1 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $xe0 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $r22 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $dj1 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $r2 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $dj0 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $p6 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $r10 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $r30 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $dc0 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $r18 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r8 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $dn1 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $m2 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $dn6 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $dn2 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $r21 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $r19 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $dn0 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $p0 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $r29 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $dc6 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $r24 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $ye0 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $p1 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $r15 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $m6 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r16 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $dc7 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $m4 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $p7 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $r9 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $m7 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+    $r27 = LDA_dms_lda_scalar_ld_idx_imm $p4, -32
+    $dj5 = LDA_dms_lda_scalar_ld_idx_imm $p5, 0
+    $r28 = LDA_dms_lda_scalar_ld_idx_imm $p6, 28
+    $m0 = LDA_dms_lda_scalar_ld_idx_imm $p1, 4
+    $m5 = LDA_dms_lda_scalar_ld_idx_imm $p3, -32
+    $r4 = LDA_dms_lda_scalar_ld_idx_imm $p2, 0
+    $r23 = LDA_dms_lda_scalar_ld_idx_imm $p0, 28
+    $r6 = LDA_dms_lda_scalar_ld_idx_imm $p7, 4
+
+    ; LDA_dms_lda_scalar_ld_pstm_nrm
+    $r22, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $r31, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $dj4, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $dj6, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $m2, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dn5, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r9, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r16, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $dc5, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $r1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $r6, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $dn2, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $p3, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dc1, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $xe2, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r19, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $dj5, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $xe1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $r21, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $r14, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $dj2, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dj7, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $dn4, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $lr, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $m5, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $dn3, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $m1, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $r24, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $dc0, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dn7, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r29, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r27, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $p0, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $ye1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $p4, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $r5, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $m7, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $r10, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r18, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r17, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $r15, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $p1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $ye0, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $dn0, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $r26, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dc4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r12, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $m0, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $p2, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $dj0, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $r28, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $r11, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $m6, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $r3, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r0, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $dc2, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $p6, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $r20, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $dn6, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $m4, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $dc3, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $r13, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $r8, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r4, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $dc6, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $dj1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $r30, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $r2, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $xe3, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $dj3, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $dn1, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+    $r25, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm $p0, $m5
+    $p5, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm $p7, $m6
+    $r23, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm $p5, $m3
+    $p7, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm $p4, $m4
+    $dc7, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm $p3, $m0
+    $r7, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm $p2, $m2
+    $xe0, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm $p6, $m7
+    $m3, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm $p1, $m1
+
+    ; LDA_dms_lda_scalar_ld_pstm_nrm_imm
+    $p6, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $r10, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r9, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $m3, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $r17, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $r2, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $r15, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $r12, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $dc1, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $m2, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r22, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $r25, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $p1, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $dj6, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $dc5, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $r19, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $m6, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $r30, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r3, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $m0, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $r18, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $p5, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $m5, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $dj3, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $r29, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $dc7, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $dc2, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $dc4, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $dn7, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $r26, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $p3, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $dj0, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $dj1, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $r14, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $m4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $r27, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $r1, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $r0, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $r20, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $r24, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $dn2, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $r4, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $dj5, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $dj4, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $dn6, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $m7, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $dn4, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $r13, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $xe0, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $r11, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $dn1, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $r6, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $r31, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $r28, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $dn0, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $dj2, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $ye0, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $ye1, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r5, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $p0, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $dj7, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $r7, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $xe2, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $lr, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $dn5, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $dc3, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r8, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $r21, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $dc0, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $p7, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $p4, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+    $dn3, $p2 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p2, 0
+    $xe1, $p0 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p0, -32
+    $p2, $p5 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p5, 4
+    $r16, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p6, 28
+    $m1, $p3 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p3, 0
+    $dc6, $p1 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p1, -32
+    $xe3, $p7 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p7, 4
+    $r23, $p4 = LDA_dms_lda_scalar_ld_pstm_nrm_imm $p4, 28
+
+    ; LDA_dms_lda_scalar_spill
+    $xe3 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r0 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dj7 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r11 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $xe0 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r30 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $r12 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r23 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $dc4 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dc6 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $p6 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r25 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $dj6 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r10 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $ye0 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $dn5 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $dn3 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r21 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $r6 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r13 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r9 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $p5 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $p1 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $p4 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $dj5 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dc3 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dn1 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r8 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r19 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r15 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $lr = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $m7 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r7 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dn0 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dn4 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r17 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $p2 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r24 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $m6 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r16 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $dc2 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r22 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $r14 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r18 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $m2 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dn6 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dj2 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $ye1 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r20 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dc7 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $m5 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $m0 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r28 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $xe1 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $r1 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $xe2 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r5 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r3 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dn7 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r31 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $m4 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dj4 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dc5 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $p3 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r4 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dn2 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $m1 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $dj3 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $r29 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dc1 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $dc0 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $dj1 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $p7 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $dj0 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $r2 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+    $r27 = LDA_dms_lda_scalar_spill -8, implicit $sp
+    $p0 = LDA_dms_lda_scalar_spill -2044, implicit $sp
+    $r26 = LDA_dms_lda_scalar_spill -4, implicit $sp
+    $m3 = LDA_dms_lda_scalar_spill -2048, implicit $sp
+
+    ; LDA_s16_idx
+    $r1 = LDA_s16_idx $p6, $dj6
+    $r25 = LDA_s16_idx $p2, $dj1
+    $r13 = LDA_s16_idx $p4, $dj4
+    $r10 = LDA_s16_idx $p3, $dj5
+    $r3 = LDA_s16_idx $p0, $dj2
+    $r21 = LDA_s16_idx $p5, $dj0
+    $r12 = LDA_s16_idx $p1, $dj7
+    $r15 = LDA_s16_idx $p7, $dj3
+    $r9 = LDA_s16_idx $p6, $dj6
+    $r4 = LDA_s16_idx $p2, $dj1
+    $r31 = LDA_s16_idx $p4, $dj4
+    $r20 = LDA_s16_idx $p3, $dj5
+    $r8 = LDA_s16_idx $p0, $dj2
+    $r5 = LDA_s16_idx $p5, $dj0
+    $r23 = LDA_s16_idx $p1, $dj7
+    $r14 = LDA_s16_idx $p7, $dj3
+    $r24 = LDA_s16_idx $p6, $dj6
+    $r19 = LDA_s16_idx $p2, $dj1
+    $r18 = LDA_s16_idx $p4, $dj4
+    $r16 = LDA_s16_idx $p3, $dj5
+    $r26 = LDA_s16_idx $p0, $dj2
+    $r0 = LDA_s16_idx $p5, $dj0
+    $r2 = LDA_s16_idx $p1, $dj7
+    $r17 = LDA_s16_idx $p7, $dj3
+    $r6 = LDA_s16_idx $p6, $dj6
+    $r30 = LDA_s16_idx $p2, $dj1
+    $r11 = LDA_s16_idx $p4, $dj4
+    $r28 = LDA_s16_idx $p3, $dj5
+    $r27 = LDA_s16_idx $p0, $dj2
+    $r22 = LDA_s16_idx $p5, $dj0
+    $r29 = LDA_s16_idx $p1, $dj7
+    $r7 = LDA_s16_idx $p7, $dj3
+
+    ; LDA_s16_idx_imm
+    $r3 = LDA_s16_idx_imm $p4, 0
+    $r29 = LDA_s16_idx_imm $p0, 14
+    $r9 = LDA_s16_idx_imm $p6, 2
+    $r11 = LDA_s16_idx_imm $p1, -16
+    $r8 = LDA_s16_idx_imm $p3, 0
+    $r30 = LDA_s16_idx_imm $p2, 14
+    $r6 = LDA_s16_idx_imm $p7, 2
+    $r31 = LDA_s16_idx_imm $p5, -16
+    $r21 = LDA_s16_idx_imm $p4, 0
+    $r28 = LDA_s16_idx_imm $p0, 14
+    $r19 = LDA_s16_idx_imm $p6, 2
+    $r12 = LDA_s16_idx_imm $p1, -16
+    $r14 = LDA_s16_idx_imm $p3, 0
+    $r10 = LDA_s16_idx_imm $p2, 14
+    $r25 = LDA_s16_idx_imm $p7, 2
+    $r26 = LDA_s16_idx_imm $p5, -16
+    $r2 = LDA_s16_idx_imm $p4, 0
+    $r15 = LDA_s16_idx_imm $p0, 14
+    $r4 = LDA_s16_idx_imm $p6, 2
+    $r1 = LDA_s16_idx_imm $p1, -16
+    $r23 = LDA_s16_idx_imm $p3, 0
+    $r7 = LDA_s16_idx_imm $p2, 14
+    $r13 = LDA_s16_idx_imm $p7, 2
+    $r22 = LDA_s16_idx_imm $p5, -16
+    $r27 = LDA_s16_idx_imm $p4, 0
+    $r16 = LDA_s16_idx_imm $p0, 14
+    $r0 = LDA_s16_idx_imm $p6, 2
+    $r24 = LDA_s16_idx_imm $p1, -16
+    $r20 = LDA_s16_idx_imm $p3, 0
+    $r17 = LDA_s16_idx_imm $p2, 14
+    $r5 = LDA_s16_idx_imm $p7, 2
+    $r18 = LDA_s16_idx_imm $p5, -16
+
+    ; LDA_s16_pstm_nrm
+    $r3, $p7 = LDA_s16_pstm_nrm $p7, $m1
+    $r1, $p1 = LDA_s16_pstm_nrm $p1, $m5
+    $r24, $p3 = LDA_s16_pstm_nrm $p3, $m2
+    $r8, $p2 = LDA_s16_pstm_nrm $p2, $m7
+    $r19, $p6 = LDA_s16_pstm_nrm $p6, $m0
+    $r13, $p0 = LDA_s16_pstm_nrm $p0, $m3
+    $r16, $p4 = LDA_s16_pstm_nrm $p4, $m4
+    $r12, $p5 = LDA_s16_pstm_nrm $p5, $m6
+    $r28, $p7 = LDA_s16_pstm_nrm $p7, $m1
+    $r31, $p1 = LDA_s16_pstm_nrm $p1, $m5
+    $r6, $p3 = LDA_s16_pstm_nrm $p3, $m2
+    $r7, $p2 = LDA_s16_pstm_nrm $p2, $m7
+    $r26, $p6 = LDA_s16_pstm_nrm $p6, $m0
+    $r10, $p0 = LDA_s16_pstm_nrm $p0, $m3
+    $r0, $p4 = LDA_s16_pstm_nrm $p4, $m4
+    $r5, $p5 = LDA_s16_pstm_nrm $p5, $m6
+    $r14, $p7 = LDA_s16_pstm_nrm $p7, $m1
+    $r11, $p1 = LDA_s16_pstm_nrm $p1, $m5
+    $r30, $p3 = LDA_s16_pstm_nrm $p3, $m2
+    $r27, $p2 = LDA_s16_pstm_nrm $p2, $m7
+    $r29, $p6 = LDA_s16_pstm_nrm $p6, $m0
+    $r22, $p0 = LDA_s16_pstm_nrm $p0, $m3
+    $r9, $p4 = LDA_s16_pstm_nrm $p4, $m4
+    $r17, $p5 = LDA_s16_pstm_nrm $p5, $m6
+    $r18, $p7 = LDA_s16_pstm_nrm $p7, $m1
+    $r20, $p1 = LDA_s16_pstm_nrm $p1, $m5
+    $r25, $p3 = LDA_s16_pstm_nrm $p3, $m2
+    $r15, $p2 = LDA_s16_pstm_nrm $p2, $m7
+    $r2, $p6 = LDA_s16_pstm_nrm $p6, $m0
+    $r23, $p0 = LDA_s16_pstm_nrm $p0, $m3
+    $r21, $p4 = LDA_s16_pstm_nrm $p4, $m4
+    $r4, $p5 = LDA_s16_pstm_nrm $p5, $m6
+
+    ; LDA_s16_pstm_nrm_imm
+    $r22, $p2 = LDA_s16_pstm_nrm_imm $p2, 0
+    $r18, $p0 = LDA_s16_pstm_nrm_imm $p0, 14
+    $r2, $p6 = LDA_s16_pstm_nrm_imm $p6, 2
+    $r1, $p4 = LDA_s16_pstm_nrm_imm $p4, -16
+    $r30, $p1 = LDA_s16_pstm_nrm_imm $p1, 0
+    $r15, $p3 = LDA_s16_pstm_nrm_imm $p3, 14
+    $r14, $p7 = LDA_s16_pstm_nrm_imm $p7, 2
+    $r0, $p5 = LDA_s16_pstm_nrm_imm $p5, -16
+    $r19, $p2 = LDA_s16_pstm_nrm_imm $p2, 0
+    $r13, $p0 = LDA_s16_pstm_nrm_imm $p0, 14
+    $r6, $p6 = LDA_s16_pstm_nrm_imm $p6, 2
+    $r4, $p4 = LDA_s16_pstm_nrm_imm $p4, -16
+    $r9, $p1 = LDA_s16_pstm_nrm_imm $p1, 0
+    $r29, $p3 = LDA_s16_pstm_nrm_imm $p3, 14
+    $r7, $p7 = LDA_s16_pstm_nrm_imm $p7, 2
+    $r25, $p5 = LDA_s16_pstm_nrm_imm $p5, -16
+    $r10, $p2 = LDA_s16_pstm_nrm_imm $p2, 0
+    $r27, $p0 = LDA_s16_pstm_nrm_imm $p0, 14
+    $r8, $p6 = LDA_s16_pstm_nrm_imm $p6, 2
+    $r24, $p4 = LDA_s16_pstm_nrm_imm $p4, -16
+    $r12, $p1 = LDA_s16_pstm_nrm_imm $p1, 0
+    $r16, $p3 = LDA_s16_pstm_nrm_imm $p3, 14
+    $r3, $p7 = LDA_s16_pstm_nrm_imm $p7, 2
+    $r17, $p5 = LDA_s16_pstm_nrm_imm $p5, -16
+    $r26, $p2 = LDA_s16_pstm_nrm_imm $p2, 0
+    $r31, $p0 = LDA_s16_pstm_nrm_imm $p0, 14
+    $r28, $p6 = LDA_s16_pstm_nrm_imm $p6, 2
+    $r5, $p4 = LDA_s16_pstm_nrm_imm $p4, -16
+    $r11, $p1 = LDA_s16_pstm_nrm_imm $p1, 0
+    $r20, $p3 = LDA_s16_pstm_nrm_imm $p3, 14
+    $r21, $p7 = LDA_s16_pstm_nrm_imm $p7, 2
+    $r23, $p5 = LDA_s16_pstm_nrm_imm $p5, -16
+
+    ; LDA_s8_idx
+    $r29 = LDA_s8_idx $p5, $dj4
+    $r10 = LDA_s8_idx $p7, $dj5
+    $r15 = LDA_s8_idx $p4, $dj0
+    $r0 = LDA_s8_idx $p0, $dj7
+    $r18 = LDA_s8_idx $p6, $dj6
+    $r2 = LDA_s8_idx $p2, $dj2
+    $r6 = LDA_s8_idx $p3, $dj1
+    $r8 = LDA_s8_idx $p1, $dj3
+    $r23 = LDA_s8_idx $p5, $dj4
+    $r13 = LDA_s8_idx $p7, $dj5
+    $r3 = LDA_s8_idx $p4, $dj0
+    $r19 = LDA_s8_idx $p0, $dj7
+    $r31 = LDA_s8_idx $p6, $dj6
+    $r17 = LDA_s8_idx $p2, $dj2
+    $r9 = LDA_s8_idx $p3, $dj1
+    $r24 = LDA_s8_idx $p1, $dj3
+    $r14 = LDA_s8_idx $p5, $dj4
+    $r16 = LDA_s8_idx $p7, $dj5
+    $r20 = LDA_s8_idx $p4, $dj0
+    $r4 = LDA_s8_idx $p0, $dj7
+    $r27 = LDA_s8_idx $p6, $dj6
+    $r11 = LDA_s8_idx $p2, $dj2
+    $r1 = LDA_s8_idx $p3, $dj1
+    $r7 = LDA_s8_idx $p1, $dj3
+    $r26 = LDA_s8_idx $p5, $dj4
+    $r28 = LDA_s8_idx $p7, $dj5
+    $r22 = LDA_s8_idx $p4, $dj0
+    $r12 = LDA_s8_idx $p0, $dj7
+    $r30 = LDA_s8_idx $p6, $dj6
+    $r25 = LDA_s8_idx $p2, $dj2
+    $r21 = LDA_s8_idx $p3, $dj1
+    $r5 = LDA_s8_idx $p1, $dj3
+
+    ; LDA_s8_idx_imm
+    $r4 = LDA_s8_idx_imm $p7, 1
+    $r25 = LDA_s8_idx_imm $p2, -8
+    $r3 = LDA_s8_idx_imm $p3, 7
+    $r15 = LDA_s8_idx_imm $p6, 0
+    $r26 = LDA_s8_idx_imm $p0, 1
+    $r11 = LDA_s8_idx_imm $p5, -8
+    $r13 = LDA_s8_idx_imm $p1, 7
+    $r27 = LDA_s8_idx_imm $p4, 0
+    $r23 = LDA_s8_idx_imm $p7, 1
+    $r0 = LDA_s8_idx_imm $p2, -8
+    $r8 = LDA_s8_idx_imm $p3, 7
+    $r18 = LDA_s8_idx_imm $p6, 0
+    $r1 = LDA_s8_idx_imm $p0, 1
+    $r28 = LDA_s8_idx_imm $p5, -8
+    $r21 = LDA_s8_idx_imm $p1, 7
+    $r19 = LDA_s8_idx_imm $p4, 0
+    $r16 = LDA_s8_idx_imm $p7, 1
+    $r7 = LDA_s8_idx_imm $p2, -8
+    $r31 = LDA_s8_idx_imm $p3, 7
+    $r12 = LDA_s8_idx_imm $p6, 0
+    $r24 = LDA_s8_idx_imm $p0, 1
+    $r6 = LDA_s8_idx_imm $p5, -8
+    $r2 = LDA_s8_idx_imm $p1, 7
+    $r20 = LDA_s8_idx_imm $p4, 0
+    $r5 = LDA_s8_idx_imm $p7, 1
+    $r9 = LDA_s8_idx_imm $p2, -8
+    $r29 = LDA_s8_idx_imm $p3, 7
+    $r10 = LDA_s8_idx_imm $p6, 0
+    $r14 = LDA_s8_idx_imm $p0, 1
+    $r17 = LDA_s8_idx_imm $p5, -8
+    $r22 = LDA_s8_idx_imm $p1, 7
+    $r30 = LDA_s8_idx_imm $p4, 0
+
+    ; LDA_s8_pstm_nrm
+    $r11, $p6 = LDA_s8_pstm_nrm $p6, $m4
+    $r9, $p7 = LDA_s8_pstm_nrm $p7, $m5
+    $r25, $p4 = LDA_s8_pstm_nrm $p4, $m0
+    $r17, $p1 = LDA_s8_pstm_nrm $p1, $m3
+    $r29, $p3 = LDA_s8_pstm_nrm $p3, $m2
+    $r19, $p2 = LDA_s8_pstm_nrm $p2, $m7
+    $r0, $p0 = LDA_s8_pstm_nrm $p0, $m1
+    $r27, $p5 = LDA_s8_pstm_nrm $p5, $m6
+    $r5, $p6 = LDA_s8_pstm_nrm $p6, $m4
+    $r14, $p7 = LDA_s8_pstm_nrm $p7, $m5
+    $r12, $p4 = LDA_s8_pstm_nrm $p4, $m0
+    $r10, $p1 = LDA_s8_pstm_nrm $p1, $m3
+    $r8, $p3 = LDA_s8_pstm_nrm $p3, $m2
+    $r31, $p2 = LDA_s8_pstm_nrm $p2, $m7
+    $r15, $p0 = LDA_s8_pstm_nrm $p0, $m1
+    $r26, $p5 = LDA_s8_pstm_nrm $p5, $m6
+    $r3, $p6 = LDA_s8_pstm_nrm $p6, $m4
+    $r20, $p7 = LDA_s8_pstm_nrm $p7, $m5
+    $r18, $p4 = LDA_s8_pstm_nrm $p4, $m0
+    $r23, $p1 = LDA_s8_pstm_nrm $p1, $m3
+    $r22, $p3 = LDA_s8_pstm_nrm $p3, $m2
+    $r6, $p2 = LDA_s8_pstm_nrm $p2, $m7
+    $r28, $p0 = LDA_s8_pstm_nrm $p0, $m1
+    $r24, $p5 = LDA_s8_pstm_nrm $p5, $m6
+    $r7, $p6 = LDA_s8_pstm_nrm $p6, $m4
+    $r4, $p7 = LDA_s8_pstm_nrm $p7, $m5
+    $r1, $p4 = LDA_s8_pstm_nrm $p4, $m0
+    $r30, $p1 = LDA_s8_pstm_nrm $p1, $m3
+    $r13, $p3 = LDA_s8_pstm_nrm $p3, $m2
+    $r21, $p2 = LDA_s8_pstm_nrm $p2, $m7
+    $r2, $p0 = LDA_s8_pstm_nrm $p0, $m1
+    $r16, $p5 = LDA_s8_pstm_nrm $p5, $m6
+
+    ; LDA_s8_pstm_nrm_imm
+    $r1, $p2 = LDA_s8_pstm_nrm_imm $p2, 7
+    $r9, $p6 = LDA_s8_pstm_nrm_imm $p6, 0
+    $r12, $p4 = LDA_s8_pstm_nrm_imm $p4, 1
+    $r21, $p0 = LDA_s8_pstm_nrm_imm $p0, -8
+    $r16, $p5 = LDA_s8_pstm_nrm_imm $p5, 7
+    $r6, $p1 = LDA_s8_pstm_nrm_imm $p1, 0
+    $r24, $p7 = LDA_s8_pstm_nrm_imm $p7, 1
+    $r29, $p3 = LDA_s8_pstm_nrm_imm $p3, -8
+    $r17, $p2 = LDA_s8_pstm_nrm_imm $p2, 7
+    $r0, $p6 = LDA_s8_pstm_nrm_imm $p6, 0
+    $r22, $p4 = LDA_s8_pstm_nrm_imm $p4, 1
+    $r15, $p0 = LDA_s8_pstm_nrm_imm $p0, -8
+    $r19, $p5 = LDA_s8_pstm_nrm_imm $p5, 7
+    $r4, $p1 = LDA_s8_pstm_nrm_imm $p1, 0
+    $r8, $p7 = LDA_s8_pstm_nrm_imm $p7, 1
+    $r11, $p3 = LDA_s8_pstm_nrm_imm $p3, -8
+    $r27, $p2 = LDA_s8_pstm_nrm_imm $p2, 7
+    $r2, $p6 = LDA_s8_pstm_nrm_imm $p6, 0
+    $r31, $p4 = LDA_s8_pstm_nrm_imm $p4, 1
+    $r23, $p0 = LDA_s8_pstm_nrm_imm $p0, -8
+    $r5, $p5 = LDA_s8_pstm_nrm_imm $p5, 7
+    $r26, $p1 = LDA_s8_pstm_nrm_imm $p1, 0
+    $r28, $p7 = LDA_s8_pstm_nrm_imm $p7, 1
+    $r18, $p3 = LDA_s8_pstm_nrm_imm $p3, -8
+    $r25, $p2 = LDA_s8_pstm_nrm_imm $p2, 7
+    $r3, $p6 = LDA_s8_pstm_nrm_imm $p6, 0
+    $r20, $p4 = LDA_s8_pstm_nrm_imm $p4, 1
+    $r7, $p0 = LDA_s8_pstm_nrm_imm $p0, -8
+    $r10, $p5 = LDA_s8_pstm_nrm_imm $p5, 7
+    $r14, $p1 = LDA_s8_pstm_nrm_imm $p1, 0
+    $r30, $p7 = LDA_s8_pstm_nrm_imm $p7, 1
+    $r13, $p3 = LDA_s8_pstm_nrm_imm $p3, -8
+
+    ; LDA_u16_idx
+    $r19 = LDA_u16_idx $p0, $dj3
+    $r17 = LDA_u16_idx $p4, $dj5
+    $r28 = LDA_u16_idx $p3, $dj0
+    $r6 = LDA_u16_idx $p1, $dj2
+    $r25 = LDA_u16_idx $p7, $dj6
+    $r7 = LDA_u16_idx $p5, $dj1
+    $r4 = LDA_u16_idx $p6, $dj7
+    $r5 = LDA_u16_idx $p2, $dj4
+    $r14 = LDA_u16_idx $p0, $dj3
+    $r3 = LDA_u16_idx $p4, $dj5
+    $r23 = LDA_u16_idx $p3, $dj0
+    $r24 = LDA_u16_idx $p1, $dj2
+    $r12 = LDA_u16_idx $p7, $dj6
+    $r20 = LDA_u16_idx $p5, $dj1
+    $r21 = LDA_u16_idx $p6, $dj7
+    $r1 = LDA_u16_idx $p2, $dj4
+    $r9 = LDA_u16_idx $p0, $dj3
+    $r18 = LDA_u16_idx $p4, $dj5
+    $r10 = LDA_u16_idx $p3, $dj0
+    $r8 = LDA_u16_idx $p1, $dj2
+    $r29 = LDA_u16_idx $p7, $dj6
+    $r22 = LDA_u16_idx $p5, $dj1
+    $r11 = LDA_u16_idx $p6, $dj7
+    $r16 = LDA_u16_idx $p2, $dj4
+    $r30 = LDA_u16_idx $p0, $dj3
+    $r15 = LDA_u16_idx $p4, $dj5
+    $r2 = LDA_u16_idx $p3, $dj0
+    $r26 = LDA_u16_idx $p1, $dj2
+    $r27 = LDA_u16_idx $p7, $dj6
+    $r13 = LDA_u16_idx $p5, $dj1
+    $r31 = LDA_u16_idx $p6, $dj7
+    $r0 = LDA_u16_idx $p2, $dj4
+
+    ; LDA_u16_idx_imm
+    $r13 = LDA_u16_idx_imm $p1, -16
+    $r24 = LDA_u16_idx_imm $p0, 0
+    $r30 = LDA_u16_idx_imm $p6, 14
+    $r1 = LDA_u16_idx_imm $p2, 2
+    $r10 = LDA_u16_idx_imm $p4, -16
+    $r18 = LDA_u16_idx_imm $p7, 0
+    $r22 = LDA_u16_idx_imm $p5, 14
+    $r20 = LDA_u16_idx_imm $p3, 2
+    $r28 = LDA_u16_idx_imm $p1, -16
+    $r11 = LDA_u16_idx_imm $p0, 0
+    $r14 = LDA_u16_idx_imm $p6, 14
+    $r15 = LDA_u16_idx_imm $p2, 2
+    $r26 = LDA_u16_idx_imm $p4, -16
+    $r8 = LDA_u16_idx_imm $p7, 0
+    $r6 = LDA_u16_idx_imm $p5, 14
+    $r31 = LDA_u16_idx_imm $p3, 2
+    $r19 = LDA_u16_idx_imm $p1, -16
+    $r12 = LDA_u16_idx_imm $p0, 0
+    $r27 = LDA_u16_idx_imm $p6, 14
+    $r9 = LDA_u16_idx_imm $p2, 2
+    $r3 = LDA_u16_idx_imm $p4, -16
+    $r29 = LDA_u16_idx_imm $p7, 0
+    $r0 = LDA_u16_idx_imm $p5, 14
+    $r16 = LDA_u16_idx_imm $p3, 2
+    $r21 = LDA_u16_idx_imm $p1, -16
+    $r25 = LDA_u16_idx_imm $p0, 0
+    $r4 = LDA_u16_idx_imm $p6, 14
+    $r5 = LDA_u16_idx_imm $p2, 2
+    $r23 = LDA_u16_idx_imm $p4, -16
+    $r7 = LDA_u16_idx_imm $p7, 0
+    $r2 = LDA_u16_idx_imm $p5, 14
+    $r17 = LDA_u16_idx_imm $p3, 2
+
+    ; LDA_u16_pstm_nrm
+    $r9, $p0 = LDA_u16_pstm_nrm $p0, $m5
+    $r17, $p7 = LDA_u16_pstm_nrm $p7, $m1
+    $r28, $p1 = LDA_u16_pstm_nrm $p1, $m4
+    $r25, $p3 = LDA_u16_pstm_nrm $p3, $m3
+    $r26, $p6 = LDA_u16_pstm_nrm $p6, $m6
+    $r6, $p2 = LDA_u16_pstm_nrm $p2, $m7
+    $r29, $p4 = LDA_u16_pstm_nrm $p4, $m0
+    $r30, $p5 = LDA_u16_pstm_nrm $p5, $m2
+    $r24, $p0 = LDA_u16_pstm_nrm $p0, $m5
+    $r3, $p7 = LDA_u16_pstm_nrm $p7, $m1
+    $r13, $p1 = LDA_u16_pstm_nrm $p1, $m4
+    $r15, $p3 = LDA_u16_pstm_nrm $p3, $m3
+    $r14, $p6 = LDA_u16_pstm_nrm $p6, $m6
+    $r23, $p2 = LDA_u16_pstm_nrm $p2, $m7
+    $r5, $p4 = LDA_u16_pstm_nrm $p4, $m0
+    $r12, $p5 = LDA_u16_pstm_nrm $p5, $m2
+    $r1, $p0 = LDA_u16_pstm_nrm $p0, $m5
+    $r20, $p7 = LDA_u16_pstm_nrm $p7, $m1
+    $r8, $p1 = LDA_u16_pstm_nrm $p1, $m4
+    $r16, $p3 = LDA_u16_pstm_nrm $p3, $m3
+    $r19, $p6 = LDA_u16_pstm_nrm $p6, $m6
+    $r4, $p2 = LDA_u16_pstm_nrm $p2, $m7
+    $r31, $p4 = LDA_u16_pstm_nrm $p4, $m0
+    $r0, $p5 = LDA_u16_pstm_nrm $p5, $m2
+    $r27, $p0 = LDA_u16_pstm_nrm $p0, $m5
+    $r7, $p7 = LDA_u16_pstm_nrm $p7, $m1
+    $r11, $p1 = LDA_u16_pstm_nrm $p1, $m4
+    $r2, $p3 = LDA_u16_pstm_nrm $p3, $m3
+    $r18, $p6 = LDA_u16_pstm_nrm $p6, $m6
+    $r10, $p2 = LDA_u16_pstm_nrm $p2, $m7
+    $r22, $p4 = LDA_u16_pstm_nrm $p4, $m0
+    $r21, $p5 = LDA_u16_pstm_nrm $p5, $m2
+
+    ; LDA_u16_pstm_nrm_imm
+    $r15, $p6 = LDA_u16_pstm_nrm_imm $p6, -16
+    $r8, $p7 = LDA_u16_pstm_nrm_imm $p7, 14
+    $r28, $p1 = LDA_u16_pstm_nrm_imm $p1, 0
+    $r1, $p5 = LDA_u16_pstm_nrm_imm $p5, 2
+    $r11, $p4 = LDA_u16_pstm_nrm_imm $p4, -16
+    $r22, $p2 = LDA_u16_pstm_nrm_imm $p2, 14
+    $r13, $p0 = LDA_u16_pstm_nrm_imm $p0, 0
+    $r3, $p3 = LDA_u16_pstm_nrm_imm $p3, 2
+    $r24, $p6 = LDA_u16_pstm_nrm_imm $p6, -16
+    $r30, $p7 = LDA_u16_pstm_nrm_imm $p7, 14
+    $r27, $p1 = LDA_u16_pstm_nrm_imm $p1, 0
+    $r6, $p5 = LDA_u16_pstm_nrm_imm $p5, 2
+    $r25, $p4 = LDA_u16_pstm_nrm_imm $p4, -16
+    $r4, $p2 = LDA_u16_pstm_nrm_imm $p2, 14
+    $r29, $p0 = LDA_u16_pstm_nrm_imm $p0, 0
+    $r31, $p3 = LDA_u16_pstm_nrm_imm $p3, 2
+    $r10, $p6 = LDA_u16_pstm_nrm_imm $p6, -16
+    $r5, $p7 = LDA_u16_pstm_nrm_imm $p7, 14
+    $r18, $p1 = LDA_u16_pstm_nrm_imm $p1, 0
+    $r2, $p5 = LDA_u16_pstm_nrm_imm $p5, 2
+    $r19, $p4 = LDA_u16_pstm_nrm_imm $p4, -16
+    $r14, $p2 = LDA_u16_pstm_nrm_imm $p2, 14
+    $r9, $p0 = LDA_u16_pstm_nrm_imm $p0, 0
+    $r16, $p3 = LDA_u16_pstm_nrm_imm $p3, 2
+    $r7, $p6 = LDA_u16_pstm_nrm_imm $p6, -16
+    $r21, $p7 = LDA_u16_pstm_nrm_imm $p7, 14
+    $r20, $p1 = LDA_u16_pstm_nrm_imm $p1, 0
+    $r26, $p5 = LDA_u16_pstm_nrm_imm $p5, 2
+    $r23, $p4 = LDA_u16_pstm_nrm_imm $p4, -16
+    $r17, $p2 = LDA_u16_pstm_nrm_imm $p2, 14
+    $r12, $p0 = LDA_u16_pstm_nrm_imm $p0, 0
+    $r0, $p3 = LDA_u16_pstm_nrm_imm $p3, 2
+
+    ; LDA_u8_idx
+    $r28 = LDA_u8_idx $p1, $dj4
+    $r31 = LDA_u8_idx $p3, $dj1
+    $r30 = LDA_u8_idx $p7, $dj3
+    $r2 = LDA_u8_idx $p6, $dj5
+    $r11 = LDA_u8_idx $p2, $dj6
+    $r15 = LDA_u8_idx $p4, $dj7
+    $r13 = LDA_u8_idx $p0, $dj2
+    $r25 = LDA_u8_idx $p5, $dj0
+    $r1 = LDA_u8_idx $p1, $dj4
+    $r14 = LDA_u8_idx $p3, $dj1
+    $r18 = LDA_u8_idx $p7, $dj3
+    $r4 = LDA_u8_idx $p6, $dj5
+    $r3 = LDA_u8_idx $p2, $dj6
+    $r22 = LDA_u8_idx $p4, $dj7
+    $r17 = LDA_u8_idx $p0, $dj2
+    $r29 = LDA_u8_idx $p5, $dj0
+    $r10 = LDA_u8_idx $p1, $dj4
+    $r24 = LDA_u8_idx $p3, $dj1
+    $r12 = LDA_u8_idx $p7, $dj3
+    $r5 = LDA_u8_idx $p6, $dj5
+    $r16 = LDA_u8_idx $p2, $dj6
+    $r6 = LDA_u8_idx $p4, $dj7
+    $r23 = LDA_u8_idx $p0, $dj2
+    $r26 = LDA_u8_idx $p5, $dj0
+    $r7 = LDA_u8_idx $p1, $dj4
+    $r0 = LDA_u8_idx $p3, $dj1
+    $r19 = LDA_u8_idx $p7, $dj3
+    $r20 = LDA_u8_idx $p6, $dj5
+    $r8 = LDA_u8_idx $p2, $dj6
+    $r27 = LDA_u8_idx $p4, $dj7
+    $r9 = LDA_u8_idx $p0, $dj2
+    $r21 = LDA_u8_idx $p5, $dj0
+
+    ; LDA_u8_idx_imm
+    $r31 = LDA_u8_idx_imm $p6, 1
+    $r8 = LDA_u8_idx_imm $p4, 0
+    $r0 = LDA_u8_idx_imm $p1, 7
+    $r2 = LDA_u8_idx_imm $p5, -8
+    $r4 = LDA_u8_idx_imm $p2, 1
+    $r16 = LDA_u8_idx_imm $p7, 0
+    $r30 = LDA_u8_idx_imm $p3, 7
+    $r24 = LDA_u8_idx_imm $p0, -8
+    $r25 = LDA_u8_idx_imm $p6, 1
+    $r3 = LDA_u8_idx_imm $p4, 0
+    $r15 = LDA_u8_idx_imm $p1, 7
+    $r6 = LDA_u8_idx_imm $p5, -8
+    $r18 = LDA_u8_idx_imm $p2, 1
+    $r19 = LDA_u8_idx_imm $p7, 0
+    $r12 = LDA_u8_idx_imm $p3, 7
+    $r21 = LDA_u8_idx_imm $p0, -8
+    $r13 = LDA_u8_idx_imm $p6, 1
+    $r5 = LDA_u8_idx_imm $p4, 0
+    $r17 = LDA_u8_idx_imm $p1, 7
+    $r23 = LDA_u8_idx_imm $p5, -8
+    $r28 = LDA_u8_idx_imm $p2, 1
+    $r29 = LDA_u8_idx_imm $p7, 0
+    $r9 = LDA_u8_idx_imm $p3, 7
+    $r7 = LDA_u8_idx_imm $p0, -8
+    $r14 = LDA_u8_idx_imm $p6, 1
+    $r27 = LDA_u8_idx_imm $p4, 0
+    $r1 = LDA_u8_idx_imm $p1, 7
+    $r10 = LDA_u8_idx_imm $p5, -8
+    $r11 = LDA_u8_idx_imm $p2, 1
+    $r22 = LDA_u8_idx_imm $p7, 0
+    $r20 = LDA_u8_idx_imm $p3, 7
+    $r26 = LDA_u8_idx_imm $p0, -8
+
+    ; LDA_u8_pstm_nrm
+    $r17, $p6 = LDA_u8_pstm_nrm $p6, $m5
+    $r22, $p1 = LDA_u8_pstm_nrm $p1, $m2
+    $r21, $p0 = LDA_u8_pstm_nrm $p0, $m3
+    $r27, $p4 = LDA_u8_pstm_nrm $p4, $m6
+    $r4, $p7 = LDA_u8_pstm_nrm $p7, $m1
+    $r12, $p3 = LDA_u8_pstm_nrm $p3, $m7
+    $r1, $p5 = LDA_u8_pstm_nrm $p5, $m4
+    $r16, $p2 = LDA_u8_pstm_nrm $p2, $m0
+    $r28, $p6 = LDA_u8_pstm_nrm $p6, $m5
+    $r20, $p1 = LDA_u8_pstm_nrm $p1, $m2
+    $r8, $p0 = LDA_u8_pstm_nrm $p0, $m3
+    $r0, $p4 = LDA_u8_pstm_nrm $p4, $m6
+    $r19, $p7 = LDA_u8_pstm_nrm $p7, $m1
+    $r13, $p3 = LDA_u8_pstm_nrm $p3, $m7
+    $r23, $p5 = LDA_u8_pstm_nrm $p5, $m4
+    $r6, $p2 = LDA_u8_pstm_nrm $p2, $m0
+    $r29, $p6 = LDA_u8_pstm_nrm $p6, $m5
+    $r11, $p1 = LDA_u8_pstm_nrm $p1, $m2
+    $r24, $p0 = LDA_u8_pstm_nrm $p0, $m3
+    $r10, $p4 = LDA_u8_pstm_nrm $p4, $m6
+    $r18, $p7 = LDA_u8_pstm_nrm $p7, $m1
+    $r25, $p3 = LDA_u8_pstm_nrm $p3, $m7
+    $r3, $p5 = LDA_u8_pstm_nrm $p5, $m4
+    $r9, $p2 = LDA_u8_pstm_nrm $p2, $m0
+    $r2, $p6 = LDA_u8_pstm_nrm $p6, $m5
+    $r31, $p1 = LDA_u8_pstm_nrm $p1, $m2
+    $r7, $p0 = LDA_u8_pstm_nrm $p0, $m3
+    $r5, $p4 = LDA_u8_pstm_nrm $p4, $m6
+    $r26, $p7 = LDA_u8_pstm_nrm $p7, $m1
+    $r30, $p3 = LDA_u8_pstm_nrm $p3, $m7
+    $r14, $p5 = LDA_u8_pstm_nrm $p5, $m4
+    $r15, $p2 = LDA_u8_pstm_nrm $p2, $m0
+
+    ; LDA_u8_pstm_nrm_imm
+    $r1, $p2 = LDA_u8_pstm_nrm_imm $p2, 1
+    $r7, $p6 = LDA_u8_pstm_nrm_imm $p6, 7
+    $r3, $p0 = LDA_u8_pstm_nrm_imm $p0, 0
+    $r12, $p4 = LDA_u8_pstm_nrm_imm $p4, -8
+    $r14, $p3 = LDA_u8_pstm_nrm_imm $p3, 1
+    $r20, $p7 = LDA_u8_pstm_nrm_imm $p7, 7
+    $r9, $p1 = LDA_u8_pstm_nrm_imm $p1, 0
+    $r13, $p5 = LDA_u8_pstm_nrm_imm $p5, -8
+    $r28, $p2 = LDA_u8_pstm_nrm_imm $p2, 1
+    $r22, $p6 = LDA_u8_pstm_nrm_imm $p6, 7
+    $r16, $p0 = LDA_u8_pstm_nrm_imm $p0, 0
+    $r25, $p4 = LDA_u8_pstm_nrm_imm $p4, -8
+    $r5, $p3 = LDA_u8_pstm_nrm_imm $p3, 1
+    $r29, $p7 = LDA_u8_pstm_nrm_imm $p7, 7
+    $r24, $p1 = LDA_u8_pstm_nrm_imm $p1, 0
+    $r11, $p5 = LDA_u8_pstm_nrm_imm $p5, -8
+    $r8, $p2 = LDA_u8_pstm_nrm_imm $p2, 1
+    $r17, $p6 = LDA_u8_pstm_nrm_imm $p6, 7
+    $r27, $p0 = LDA_u8_pstm_nrm_imm $p0, 0
+    $r15, $p4 = LDA_u8_pstm_nrm_imm $p4, -8
+    $r18, $p3 = LDA_u8_pstm_nrm_imm $p3, 1
+    $r31, $p7 = LDA_u8_pstm_nrm_imm $p7, 7
+    $r26, $p1 = LDA_u8_pstm_nrm_imm $p1, 0
+    $r21, $p5 = LDA_u8_pstm_nrm_imm $p5, -8
+    $r10, $p2 = LDA_u8_pstm_nrm_imm $p2, 1
+    $r23, $p6 = LDA_u8_pstm_nrm_imm $p6, 7
+    $r2, $p0 = LDA_u8_pstm_nrm_imm $p0, 0
+    $r30, $p4 = LDA_u8_pstm_nrm_imm $p4, -8
+    $r0, $p3 = LDA_u8_pstm_nrm_imm $p3, 1
+    $r19, $p7 = LDA_u8_pstm_nrm_imm $p7, 7
+    $r4, $p1 = LDA_u8_pstm_nrm_imm $p1, 0
+    $r6, $p5 = LDA_u8_pstm_nrm_imm $p5, -8
+...
+
+# CHECK: 0: 3c be b8 2b lda.2d r15:r14, [p7], d2
+# CHECK: 4: 3c be 40 22 lda.2d r17:r16, [p4], d0
+# CHECK: 8: 3c be 28 27 lda.2d r11:r10, [p6], d1
+# CHECK: c: 3c be 88 3e lda.2d r3:r2, [p5], d7
+# CHECK: 10: 3c be 58 39 lda.2d r23:r22, [p2], d6
+# CHECK: 14: 3c be 00 2c lda.2d r1:r0, [p0], d3
+# CHECK: 18: 3c be e8 35 lda.2d r27:r26, [p3], d5
+# CHECK: 1c: 3c be d0 30 lda.2d r21:r20, [p1], d4
+# CHECK: 20: 3c be f0 2b lda.2d r29:r28, [p7], d2
+# CHECK: 24: 3c be 18 22 lda.2d r7:r6, [p4], d0
+# CHECK: 28: 3c be 78 27 lda.2d r31:r30, [p6], d1
+# CHECK: 2c: 3c be e0 3e lda.2d r25:r24, [p5], d7
+# CHECK: 30: 3c be 30 39 lda.2d r13:r12, [p2], d6
+# CHECK: 34: 3c be 48 2c lda.2d r19:r18, [p0], d3
+# CHECK: 38: 3c be 90 35 lda.2d r5:r4, [p3], d5
+# CHECK: 3c: 3c be a0 30 lda.2d r9:r8, [p1], d4
+# CHECK: 40: 3c fa 01 39 lda.2d r0, [p2], d6
+# CHECK: 44: 3c fa a1 35 lda.2d r8, [p3], d5
+# CHECK: 48: 3c fa 74 23 lda.2d dn7, [p6], d0
+# CHECK: 4c: 3c fa e2 2f lda.2d p6, [p7], d3
+# CHECK: 50: 3c fa e1 26 lda.2d r24, [p5], d1
+# CHECK: 54: 3c fa d2 28 lda.2d p5, [p1], d2
+# CHECK: 58: 3c fa 75 3c lda.2d r29, [p0], d7
+# CHECK: 5c: 3c fa 3d 32 lda.2d r15, [p4], d4
+# CHECK: 60: 3c fa 18 39 lda.2d dj1, [p2], d6
+# CHECK: 64: 3c fa f1 35 lda.2d r28, [p3], d5
+# CHECK: 68: 3c fa 2c 23 lda.2d dc2, [p6], d0
+# CHECK: 6c: 3c fa b0 2f lda.2d m3, [p7], d3
+# CHECK: 70: 3c fa 91 26 lda.2d r4, [p5], d1
+# CHECK: 74: 3c fa f8 28 lda.2d dj7, [p1], d2
+# CHECK: 78: 3c fa 32 3c lda.2d p3, [p0], d7
+# CHECK: 7c: 3c fa 35 32 lda.2d r13, [p4], d4
+# CHECK: 80: 3c fa 34 39 lda.2d dn3, [p2], d6
+# CHECK: 84: 3c fa b6 35 lda.2d lr, [p3], d5
+# CHECK: 88: 3c fa 50 23 lda.2d m5, [p6], d0
+# CHECK: 8c: 3c fa 84 2f lda.2d dn0, [p7], d3
+# CHECK: 90: 3c fa 88 26 lda.2d dj0, [p5], d1
+# CHECK: 94: 3c fa f2 28 lda.2d p7, [p1], d2
+# CHECK: 98: 3c fa 00 3c lda.2d m0, [p0], d7
+# CHECK: 9c: 3c fa 0d 32 lda.2d r3, [p4], d4
+# CHECK: a0: 3c fa 19 39 lda.2d r6, [p2], d6
+# CHECK: a4: 3c fa a5 35 lda.2d r9, [p3], d5
+# CHECK: a8: 3c fa 64 23 lda.2d dn6, [p6], d0
+# CHECK: ac: 3c fa 86 2f lda.2d xe0, [p7], d3
+# CHECK: b0: 3c fa c0 26 lda.2d m4, [p5], d1
+# CHECK: b4: 3c fa ad 28 lda.2d r11, [p1], d2
+# CHECK: b8: 3c fa 45 3c lda.2d r17, [p0], d7
+# CHECK: bc: 3c fa 48 32 lda.2d dj4, [p4], d4
+# CHECK: c0: 3c fa 66 39 lda.2d xe3, [p2], d6
+# CHECK: c4: 3c fa d9 35 lda.2d r22, [p3], d5
+# CHECK: c8: 3c fa 12 23 lda.2d p1, [p6], d0
+# CHECK: cc: 3c fa cc 2f lda.2d dc4, [p7], d3
+# CHECK: d0: 3c fa d4 26 lda.2d dn5, [p5], d1
+# CHECK: d4: 3c fa d5 28 lda.2d r21, [p1], d2
+# CHECK: d8: 3c fa 09 3c lda.2d r2, [p0], d7
+# CHECK: dc: 3c fa 41 32 lda.2d r16, [p4], d4
+# CHECK: e0: 3c fa 20 39 lda.2d m2, [p2], d6
+# CHECK: e4: 3c fa dd 35 lda.2d r23, [p3], d5
+# CHECK: e8: 3c fa 46 23 lda.2d xe2, [p6], d0
+# CHECK: ec: 3c fa a8 2f lda.2d dj2, [p7], d3
+# CHECK: f0: 3c fa 82 26 lda.2d p0, [p5], d1
+# CHECK: f4: 3c fa fc 28 lda.2d dc7, [p1], d2
+# CHECK: f8: 3c fa 26 3c lda.2d xe1, [p0], d7
+# CHECK: fc: 3c fa 79 32 lda.2d r30, [p4], d4
+# CHECK: 100: 3c fa 15 39 lda.2d r5, [p2], d6
+# CHECK: 104: 3c fa 9d 35 lda.2d r7, [p3], d5
+# CHECK: 108: 3c fa 7d 23 lda.2d r31, [p6], d0
+# CHECK: 10c: 3c fa cd 2f lda.2d r19, [p7], d3
+# CHECK: 110: 3c fa ec 26 lda.2d dc6, [p5], d1
+# CHECK: 114: 3c fa dc 28 lda.2d dc5, [p1], d2
+# CHECK: 118: 3c fa 68 3c lda.2d dj6, [p0], d7
+# CHECK: 11c: 3c fa 56 32 lda.2d ye1, [p4], d4
+# CHECK: 120: 3c fa 6d 39 lda.2d r27, [p2], d6
+# CHECK: 124: 3c fa b9 35 lda.2d r14, [p3], d5
+# CHECK: 128: 3c fa 05 23 lda.2d r1, [p6], d0
+# CHECK: 12c: 3c fa f0 2f lda.2d m7, [p7], d3
+# CHECK: 130: 3c fa 96 26 lda.2d ye0, [p5], d1
+# CHECK: 134: 3c fa c2 28 lda.2d p4, [p1], d2
+# CHECK: 138: 3c fa 14 3c lda.2d dn1, [p0], d7
+# CHECK: 13c: 3c fa 65 32 lda.2d r25, [p4], d4
+# CHECK: 140: 3c fa 69 39 lda.2d r26, [p2], d6
+# CHECK: 144: 3c fa a4 35 lda.2d dn2, [p3], d5
+# CHECK: 148: 3c fa 22 23 lda.2d p2, [p6], d0
+# CHECK: 14c: 3c fa b8 2f lda.2d dj3, [p7], d3
+# CHECK: 150: 3c fa 90 26 lda.2d m1, [p5], d1
+# CHECK: 154: 3c fa 8c 28 lda.2d dc0, [p1], d2
+# CHECK: 158: 3c fa 1c 3c lda.2d dc1, [p0], d7
+# CHECK: 15c: 3c fa 44 32 lda.2d dn4, [p4], d4
+# CHECK: 160: 3c fa 60 39 lda.2d m6, [p2], d6
+# CHECK: 164: 3c fa d8 35 lda.2d dj5, [p3], d5
+# CHECK: 168: 3c fa 3c 23 lda.2d dc3, [p6], d0
+# CHECK: 16c: 3c fa a9 2f lda.2d r10, [p7], d3
+# CHECK: 170: 3c fa c9 26 lda.2d r18, [p5], d1
+# CHECK: 174: 3c fa d1 28 lda.2d r20, [p1], d2
+# CHECK: 178: 3c fa 31 3c lda.2d r12, [p0], d7
+# CHECK: 17c: 3c 7a a2 35 lda.2d.s16 r8, [p3], d5
+# CHECK: 180: 3c 7a a6 2b lda.2d.s16 r9, [p7], d2
+# CHECK: 184: 3c 7a b6 38 lda.2d.s16 r13, [p1], d6
+# CHECK: 188: 3c 7a 0e 27 lda.2d.s16 r3, [p6], d1
+# CHECK: 18c: 3c 7a 5a 3d lda.2d.s16 r22, [p2], d7
+# CHECK: 190: 3c 7a 76 2e lda.2d.s16 r29, [p4], d3
+# CHECK: 194: 3c 7a 32 20 lda.2d.s16 r12, [p0], d0
+# CHECK: 198: 3c 7a c6 32 lda.2d.s16 r17, [p5], d4
+# CHECK: 19c: 3c 7a f2 35 lda.2d.s16 r28, [p3], d5
+# CHECK: 1a0: 3c 7a de 2b lda.2d.s16 r23, [p7], d2
+# CHECK: 1a4: 3c 7a e6 38 lda.2d.s16 r25, [p1], d6
+# CHECK: 1a8: 3c 7a 0a 27 lda.2d.s16 r2, [p6], d1
+# CHECK: 1ac: 3c 7a 6e 3d lda.2d.s16 r27, [p2], d7
+# CHECK: 1b0: 3c 7a 2a 2e lda.2d.s16 r10, [p4], d3
+# CHECK: 1b4: 3c 7a 52 20 lda.2d.s16 r20, [p0], d0
+# CHECK: 1b8: 3c 7a ca 32 lda.2d.s16 r18, [p5], d4
+# CHECK: 1bc: 3c 7a 82 35 lda.2d.s16 r0, [p3], d5
+# CHECK: 1c0: 3c 7a ae 2b lda.2d.s16 r11, [p7], d2
+# CHECK: 1c4: 3c 7a fe 38 lda.2d.s16 r31, [p1], d6
+# CHECK: 1c8: 3c 7a 56 27 lda.2d.s16 r21, [p6], d1
+# CHECK: 1cc: 3c 7a 12 3d lda.2d.s16 r4, [p2], d7
+# CHECK: 1d0: 3c 7a 06 2e lda.2d.s16 r1, [p4], d3
+# CHECK: 1d4: 3c 7a 4e 20 lda.2d.s16 r19, [p0], d0
+# CHECK: 1d8: 3c 7a fa 32 lda.2d.s16 r30, [p5], d4
+# CHECK: 1dc: 3c 7a 9e 35 lda.2d.s16 r7, [p3], d5
+# CHECK: 1e0: 3c 7a be 2b lda.2d.s16 r15, [p7], d2
+# CHECK: 1e4: 3c 7a 96 38 lda.2d.s16 r5, [p1], d6
+# CHECK: 1e8: 3c 7a 3a 27 lda.2d.s16 r14, [p6], d1
+# CHECK: 1ec: 3c 7a 1a 3d lda.2d.s16 r6, [p2], d7
+# CHECK: 1f0: 3c 7a 42 2e lda.2d.s16 r16, [p4], d3
+# CHECK: 1f4: 3c 7a 6a 20 lda.2d.s16 r26, [p0], d0
+# CHECK: 1f8: 3c 7a e2 32 lda.2d.s16 r24, [p5], d4
+# CHECK: 1fc: 3c 7a 30 3e lda.2d.s8 r12, [p4], d7
+# CHECK: 200: 3c 7a c0 36 lda.2d.s8 r16, [p5], d5
+# CHECK: 204: 3c 7a b8 31 lda.2d.s8 r14, [p3], d4
+# CHECK: 208: 3c 7a 58 28 lda.2d.s8 r22, [p0], d2
+# CHECK: 20c: 3c 7a ac 24 lda.2d.s8 r11, [p1], d1
+# CHECK: 210: 3c 7a c4 2f lda.2d.s8 r17, [p7], d3
+# CHECK: 214: 3c 7a 1c 3b lda.2d.s8 r7, [p6], d6
+# CHECK: 218: 3c 7a 28 21 lda.2d.s8 r10, [p2], d0
+# CHECK: 21c: 3c 7a 7c 3e lda.2d.s8 r31, [p4], d7
+# CHECK: 220: 3c 7a a4 36 lda.2d.s8 r9, [p5], d5
+# CHECK: 224: 3c 7a 90 31 lda.2d.s8 r4, [p3], d4
+# CHECK: 228: 3c 7a 6c 28 lda.2d.s8 r27, [p0], d2
+# CHECK: 22c: 3c 7a d0 24 lda.2d.s8 r20, [p1], d1
+# CHECK: 230: 3c 7a e0 2f lda.2d.s8 r24, [p7], d3
+# CHECK: 234: 3c 7a 4c 3b lda.2d.s8 r19, [p6], d6
+# CHECK: 238: 3c 7a 04 21 lda.2d.s8 r1, [p2], d0
+# CHECK: 23c: 3c 7a 64 3e lda.2d.s8 r25, [p4], d7
+# CHECK: 240: 3c 7a 88 36 lda.2d.s8 r2, [p5], d5
+# CHECK: 244: 3c 7a 94 31 lda.2d.s8 r5, [p3], d4
+# CHECK: 248: 3c 7a 70 28 lda.2d.s8 r28, [p0], d2
+# CHECK: 24c: 3c 7a 8c 24 lda.2d.s8 r3, [p1], d1
+# CHECK: 250: 3c 7a bc 2f lda.2d.s8 r15, [p7], d3
+# CHECK: 254: 3c 7a 74 3b lda.2d.s8 r29, [p6], d6
+# CHECK: 258: 3c 7a 78 21 lda.2d.s8 r30, [p2], d0
+# CHECK: 25c: 3c 7a 54 3e lda.2d.s8 r21, [p4], d7
+# CHECK: 260: 3c 7a 98 36 lda.2d.s8 r6, [p5], d5
+# CHECK: 264: 3c 7a 80 31 lda.2d.s8 r0, [p3], d4
+# CHECK: 268: 3c 7a 68 28 lda.2d.s8 r26, [p0], d2
+# CHECK: 26c: 3c 7a b4 24 lda.2d.s8 r13, [p1], d1
+# CHECK: 270: 3c 7a dc 2f lda.2d.s8 r23, [p7], d3
+# CHECK: 274: 3c 7a 48 3b lda.2d.s8 r18, [p6], d6
+# CHECK: 278: 3c 7a 20 21 lda.2d.s8 r8, [p2], d0
+# CHECK: 27c: 3c 7a 27 24 lda.2d.u16 r9, [p0], d1
+# CHECK: 280: 3c 7a d3 31 lda.2d.u16 r20, [p3], d4
+# CHECK: 284: 3c 7a cb 37 lda.2d.u16 r18, [p7], d5
+# CHECK: 288: 3c 7a 7f 29 lda.2d.u16 r31, [p2], d2
+# CHECK: 28c: 3c 7a 77 23 lda.2d.u16 r29, [p6], d0
+# CHECK: 290: 3c 7a af 2c lda.2d.u16 r11, [p1], d3
+# CHECK: 294: 3c 7a eb 3e lda.2d.u16 r26, [p5], d7
+# CHECK: 298: 3c 7a 13 3a lda.2d.u16 r4, [p4], d6
+# CHECK: 29c: 3c 7a 4f 24 lda.2d.u16 r19, [p0], d1
+# CHECK: 2a0: 3c 7a 87 31 lda.2d.u16 r1, [p3], d4
+# CHECK: 2a4: 3c 7a d7 37 lda.2d.u16 r21, [p7], d5
+# CHECK: 2a8: 3c 7a 43 29 lda.2d.u16 r16, [p2], d2
+# CHECK: 2ac: 3c 7a 0f 23 lda.2d.u16 r3, [p6], d0
+# CHECK: 2b0: 3c 7a e7 2c lda.2d.u16 r25, [p1], d3
+# CHECK: 2b4: 3c 7a a3 3e lda.2d.u16 r8, [p5], d7
+# CHECK: 2b8: 3c 7a 63 3a lda.2d.u16 r24, [p4], d6
+# CHECK: 2bc: 3c 7a 1f 24 lda.2d.u16 r7, [p0], d1
+# CHECK: 2c0: 3c 7a b3 31 lda.2d.u16 r12, [p3], d4
+# CHECK: 2c4: 3c 7a b7 37 lda.2d.u16 r13, [p7], d5
+# CHECK: 2c8: 3c 7a 5b 29 lda.2d.u16 r22, [p2], d2
+# CHECK: 2cc: 3c 7a 3f 23 lda.2d.u16 r15, [p6], d0
+# CHECK: 2d0: 3c 7a fb 2c lda.2d.u16 r30, [p1], d3
+# CHECK: 2d4: 3c 7a ab 3e lda.2d.u16 r10, [p5], d7
+# CHECK: 2d8: 3c 7a 0b 3a lda.2d.u16 r2, [p4], d6
+# CHECK: 2dc: 3c 7a 47 24 lda.2d.u16 r17, [p0], d1
+# CHECK: 2e0: 3c 7a 9b 31 lda.2d.u16 r6, [p3], d4
+# CHECK: 2e4: 3c 7a ef 37 lda.2d.u16 r27, [p7], d5
+# CHECK: 2e8: 3c 7a 5f 29 lda.2d.u16 r23, [p2], d2
+# CHECK: 2ec: 3c 7a 17 23 lda.2d.u16 r5, [p6], d0
+# CHECK: 2f0: 3c 7a 83 2c lda.2d.u16 r0, [p1], d3
+# CHECK: 2f4: 3c 7a f3 3e lda.2d.u16 r28, [p5], d7
+# CHECK: 2f8: 3c 7a 3b 3a lda.2d.u16 r14, [p4], d6
+# CHECK: 2fc: 3c 7a 89 20 lda.2d.u8 r2, [p1], d0
+# CHECK: 300: 3c 7a 49 3e lda.2d.u8 r18, [p4], d7
+# CHECK: 304: 3c 7a f9 2f lda.2d.u8 r30, [p7], d3
+# CHECK: 308: 3c 7a ad 2a lda.2d.u8 r11, [p5], d2
+# CHECK: 30c: 3c 7a 4d 25 lda.2d.u8 r19, [p2], d1
+# CHECK: 310: 3c 7a a9 31 lda.2d.u8 r10, [p3], d4
+# CHECK: 314: 3c 7a 5d 3b lda.2d.u8 r23, [p6], d6
+# CHECK: 318: 3c 7a 69 34 lda.2d.u8 r26, [p0], d5
+# CHECK: 31c: 3c 7a b1 20 lda.2d.u8 r12, [p1], d0
+# CHECK: 320: 3c 7a 75 3e lda.2d.u8 r29, [p4], d7
+# CHECK: 324: 3c 7a a5 2f lda.2d.u8 r9, [p7], d3
+# CHECK: 328: 3c 7a d9 2a lda.2d.u8 r22, [p5], d2
+# CHECK: 32c: 3c 7a 3d 25 lda.2d.u8 r15, [p2], d1
+# CHECK: 330: 3c 7a 81 31 lda.2d.u8 r0, [p3], d4
+# CHECK: 334: 3c 7a 65 3b lda.2d.u8 r25, [p6], d6
+# CHECK: 338: 3c 7a 45 34 lda.2d.u8 r17, [p0], d5
+# CHECK: 33c: 3c 7a b5 20 lda.2d.u8 r13, [p1], d0
+# CHECK: 340: 3c 7a 51 3e lda.2d.u8 r20, [p4], d7
+# CHECK: 344: 3c 7a c1 2f lda.2d.u8 r16, [p7], d3
+# CHECK: 348: 3c 7a 8d 2a lda.2d.u8 r3, [p5], d2
+# CHECK: 34c: 3c 7a 05 25 lda.2d.u8 r1, [p2], d1
+# CHECK: 350: 3c 7a 95 31 lda.2d.u8 r5, [p3], d4
+# CHECK: 354: 3c 7a 1d 3b lda.2d.u8 r7, [p6], d6
+# CHECK: 358: 3c 7a 55 34 lda.2d.u8 r21, [p0], d5
+# CHECK: 35c: 3c 7a b9 20 lda.2d.u8 r14, [p1], d0
+# CHECK: 360: 3c 7a 7d 3e lda.2d.u8 r31, [p4], d7
+# CHECK: 364: 3c 7a 91 2f lda.2d.u8 r4, [p7], d3
+# CHECK: 368: 3c 7a ed 2a lda.2d.u8 r27, [p5], d2
+# CHECK: 36c: 3c 7a 61 25 lda.2d.u8 r24, [p2], d1
+# CHECK: 370: 3c 7a f1 31 lda.2d.u8 r28, [p3], d4
+# CHECK: 374: 3c 7a 19 3b lda.2d.u8 r6, [p6], d6
+# CHECK: 378: 3c 7a 21 34 lda.2d.u8 r8, [p0], d5
+# CHECK: 37c: 3c be 08 18 lda.3d r3:r2, [p0], d2
+# CHECK: 380: 3c be a8 1c lda.3d r11:r10, [p1], d3
+# CHECK: 384: 3c be f8 17 lda.3d r31:r30, [p7], d1
+# CHECK: 388: 3c be 90 12 lda.3d r5:r4, [p5], d0
+# CHECK: 38c: 3c be 70 19 lda.3d r29:r28, [p2], d2
+# CHECK: 390: 3c be 20 1f lda.3d r9:r8, [p6], d3
+# CHECK: 394: 3c be 68 16 lda.3d r27:r26, [p4], d1
+# CHECK: 398: 3c be d0 11 lda.3d r21:r20, [p3], d0
+# CHECK: 39c: 3c be 30 18 lda.3d r13:r12, [p0], d2
+# CHECK: 3a0: 3c be 80 1c lda.3d r1:r0, [p1], d3
+# CHECK: 3a4: 3c be c8 17 lda.3d r19:r18, [p7], d1
+# CHECK: 3a8: 3c be d8 12 lda.3d r23:r22, [p5], d0
+# CHECK: 3ac: 3c be 18 19 lda.3d r7:r6, [p2], d2
+# CHECK: 3b0: 3c be 40 1f lda.3d r17:r16, [p6], d3
+# CHECK: 3b4: 3c be 60 16 lda.3d r25:r24, [p4], d1
+# CHECK: 3b8: 3c be b8 11 lda.3d r15:r14, [p3], d0
+# CHECK: 3bc: 3c fa a6 1e lda.3d xe1, [p5], d3
+# CHECK: 3c0: 3c fa 15 12 lda.3d r5, [p4], d0
+# CHECK: 3c4: 3c fa b6 19 lda.3d lr, [p3], d2
+# CHECK: 3c8: 3c fa 60 15 lda.3d m6, [p2], d1
+# CHECK: 3cc: 3c fa 64 1c lda.3d dn6, [p0], d3
+# CHECK: 3d0: 3c fa 24 13 lda.3d dn2, [p6], d0
+# CHECK: 3d4: 3c fa c8 1b lda.3d dj4, [p7], d2
+# CHECK: 3d8: 3c fa f2 14 lda.3d p7, [p1], d1
+# CHECK: 3dc: 3c fa b2 1e lda.3d p3, [p5], d3
+# CHECK: 3e0: 3c fa 22 12 lda.3d p2, [p4], d0
+# CHECK: 3e4: 3c fa 89 19 lda.3d r2, [p3], d2
+# CHECK: 3e8: 3c fa 49 15 lda.3d r18, [p2], d1
+# CHECK: 3ec: 3c fa 12 1c lda.3d p1, [p0], d3
+# CHECK: 3f0: 3c fa 05 13 lda.3d r1, [p6], d0
+# CHECK: 3f4: 3c fa f9 1b lda.3d r30, [p7], d2
+# CHECK: 3f8: 3c fa f4 14 lda.3d dn7, [p1], d1
+# CHECK: 3fc: 3c fa e1 1e lda.3d r24, [p5], d3
+# CHECK: 400: 3c fa 55 12 lda.3d r21, [p4], d0
+# CHECK: 404: 3c fa fd 19 lda.3d r31, [p3], d2
+# CHECK: 408: 3c fa 6d 15 lda.3d r27, [p2], d1
+# CHECK: 40c: 3c fa 6c 1c lda.3d dc6, [p0], d3
+# CHECK: 410: 3c fa 50 13 lda.3d m5, [p6], d0
+# CHECK: 414: 3c fa bd 1b lda.3d r15, [p7], d2
+# CHECK: 418: 3c fa e5 14 lda.3d r25, [p1], d1
+# CHECK: 41c: 3c fa f8 1e lda.3d dj7, [p5], d3
+# CHECK: 420: 3c fa 51 12 lda.3d r20, [p4], d0
+# CHECK: 424: 3c fa dd 19 lda.3d r23, [p3], d2
+# CHECK: 428: 3c fa 62 15 lda.3d p6, [p2], d1
+# CHECK: 42c: 3c fa 11 1c lda.3d r4, [p0], d3
+# CHECK: 430: 3c fa 21 13 lda.3d r8, [p6], d0
+# CHECK: 434: 3c fa 9d 1b lda.3d r7, [p7], d2
+# CHECK: 438: 3c fa c0 14 lda.3d m4, [p1], d1
+# CHECK: 43c: 3c fa e6 1e lda.3d xe3, [p5], d3
+# CHECK: 440: 3c fa 56 12 lda.3d ye1, [p4], d0
+# CHECK: 444: 3c fa d8 19 lda.3d dj5, [p3], d2
+# CHECK: 448: 3c fa 59 15 lda.3d r22, [p2], d1
+# CHECK: 44c: 3c fa 04 1c lda.3d dn0, [p0], d3
+# CHECK: 450: 3c fa 35 13 lda.3d r13, [p6], d0
+# CHECK: 454: 3c fa e9 1b lda.3d r26, [p7], d2
+# CHECK: 458: 3c fa b9 14 lda.3d r14, [p1], d1
+# CHECK: 45c: 3c fa b0 1e lda.3d m3, [p5], d3
+# CHECK: 460: 3c fa 3c 12 lda.3d dc3, [p4], d0
+# CHECK: 464: 3c fa c4 19 lda.3d dn4, [p3], d2
+# CHECK: 468: 3c fa 5c 15 lda.3d dc5, [p2], d1
+# CHECK: 46c: 3c fa 70 1c lda.3d m7, [p0], d3
+# CHECK: 470: 3c fa 31 13 lda.3d r12, [p6], d0
+# CHECK: 474: 3c fa fc 1b lda.3d dc7, [p7], d2
+# CHECK: 478: 3c fa c2 14 lda.3d p4, [p1], d1
+# CHECK: 47c: 3c fa e8 1e lda.3d dj6, [p5], d3
+# CHECK: 480: 3c fa 34 12 lda.3d dn3, [p4], d0
+# CHECK: 484: 3c fa 86 19 lda.3d xe0, [p3], d2
+# CHECK: 488: 3c fa 4d 15 lda.3d r19, [p2], d1
+# CHECK: 48c: 3c fa 71 1c lda.3d r28, [p0], d3
+# CHECK: 490: 3c fa 0d 13 lda.3d r3, [p6], d0
+# CHECK: 494: 3c fa 96 1b lda.3d ye0, [p7], d2
+# CHECK: 498: 3c fa 98 14 lda.3d dj1, [p1], d1
+# CHECK: 49c: 3c fa d4 1e lda.3d dn5, [p5], d3
+# CHECK: 4a0: 3c fa 01 12 lda.3d r0, [p4], d0
+# CHECK: 4a4: 3c fa 94 19 lda.3d dn1, [p3], d2
+# CHECK: 4a8: 3c fa 52 15 lda.3d p5, [p2], d1
+# CHECK: 4ac: 3c fa 2d 1c lda.3d r11, [p0], d3
+# CHECK: 4b0: 3c fa 28 13 lda.3d dj2, [p6], d0
+# CHECK: 4b4: 3c fa f5 1b lda.3d r29, [p7], d2
+# CHECK: 4b8: 3c fa c1 14 lda.3d r16, [p1], d1
+# CHECK: 4bc: 3c fa c5 1e lda.3d r17, [p5], d3
+# CHECK: 4c0: 3c fa 02 12 lda.3d p0, [p4], d0
+# CHECK: 4c4: 3c fa a0 19 lda.3d m2, [p3], d2
+# CHECK: 4c8: 3c fa 00 15 lda.3d m0, [p2], d1
+# CHECK: 4cc: 3c fa 4c 1c lda.3d dc4, [p0], d3
+# CHECK: 4d0: 3c fa 46 13 lda.3d xe2, [p6], d0
+# CHECK: 4d4: 3c fa a9 1b lda.3d r10, [p7], d2
+# CHECK: 4d8: 3c fa 9c 14 lda.3d dc1, [p1], d1
+# CHECK: 4dc: 3c fa b8 1e lda.3d dj3, [p5], d3
+# CHECK: 4e0: 3c fa 10 12 lda.3d m1, [p4], d0
+# CHECK: 4e4: 3c fa 88 19 lda.3d dj0, [p3], d2
+# CHECK: 4e8: 3c fa 0c 15 lda.3d dc0, [p2], d1
+# CHECK: 4ec: 3c fa 25 1c lda.3d r9, [p0], d3
+# CHECK: 4f0: 3c fa 19 13 lda.3d r6, [p6], d0
+# CHECK: 4f4: 3c fa ac 1b lda.3d dc2, [p7], d2
+# CHECK: 4f8: 3c 7a 5a 14 lda.3d.s16 r22, [p0], d1
+# CHECK: 4fc: 3c 7a d6 1f lda.3d.s16 r21, [p7], d3
+# CHECK: 500: 3c 7a 16 19 lda.3d.s16 r5, [p2], d2
+# CHECK: 504: 3c 7a de 12 lda.3d.s16 r23, [p5], d0
+# CHECK: 508: 3c 7a 26 16 lda.3d.s16 r9, [p4], d1
+# CHECK: 50c: 3c 7a 86 1d lda.3d.s16 r1, [p3], d3
+# CHECK: 510: 3c 7a 46 1b lda.3d.s16 r17, [p6], d2
+# CHECK: 514: 3c 7a ca 10 lda.3d.s16 r18, [p1], d0
+# CHECK: 518: 3c 7a 22 14 lda.3d.s16 r8, [p0], d1
+# CHECK: 51c: 3c 7a 8a 1f lda.3d.s16 r2, [p7], d3
+# CHECK: 520: 3c 7a 12 19 lda.3d.s16 r4, [p2], d2
+# CHECK: 524: 3c 7a f6 12 lda.3d.s16 r29, [p5], d0
+# CHECK: 528: 3c 7a 0e 16 lda.3d.s16 r3, [p4], d1
+# CHECK: 52c: 3c 7a d2 1d lda.3d.s16 r20, [p3], d3
+# CHECK: 530: 3c 7a 2e 1b lda.3d.s16 r11, [p6], d2
+# CHECK: 534: 3c 7a f2 10 lda.3d.s16 r28, [p1], d0
+# CHECK: 538: 3c 7a 6e 14 lda.3d.s16 r27, [p0], d1
+# CHECK: 53c: 3c 7a fa 1f lda.3d.s16 r30, [p7], d3
+# CHECK: 540: 3c 7a 2a 19 lda.3d.s16 r10, [p2], d2
+# CHECK: 544: 3c 7a fe 12 lda.3d.s16 r31, [p5], d0
+# CHECK: 548: 3c 7a 1a 16 lda.3d.s16 r6, [p4], d1
+# CHECK: 54c: 3c 7a ba 1d lda.3d.s16 r14, [p3], d3
+# CHECK: 550: 3c 7a 6a 1b lda.3d.s16 r26, [p6], d2
+# CHECK: 554: 3c 7a ce 10 lda.3d.s16 r19, [p1], d0
+# CHECK: 558: 3c 7a 62 14 lda.3d.s16 r24, [p0], d1
+# CHECK: 55c: 3c 7a b6 1f lda.3d.s16 r13, [p7], d3
+# CHECK: 560: 3c 7a 42 19 lda.3d.s16 r16, [p2], d2
+# CHECK: 564: 3c 7a 82 12 lda.3d.s16 r0, [p5], d0
+# CHECK: 568: 3c 7a 3e 16 lda.3d.s16 r15, [p4], d1
+# CHECK: 56c: 3c 7a b2 1d lda.3d.s16 r12, [p3], d3
+# CHECK: 570: 3c 7a 66 1b lda.3d.s16 r25, [p6], d2
+# CHECK: 574: 3c 7a 9e 10 lda.3d.s16 r7, [p1], d0
+# CHECK: 578: 3c 7a 7c 19 lda.3d.s8 r31, [p2], d2
+# CHECK: 57c: 3c 7a 38 10 lda.3d.s8 r14, [p0], d0
+# CHECK: 580: 3c 7a b4 1c lda.3d.s8 r13, [p1], d3
+# CHECK: 584: 3c 7a cc 16 lda.3d.s8 r19, [p5], d1
+# CHECK: 588: 3c 7a 88 1b lda.3d.s8 r2, [p7], d2
+# CHECK: 58c: 3c 7a 78 12 lda.3d.s8 r30, [p4], d0
+# CHECK: 590: 3c 7a 0c 1f lda.3d.s8 r3, [p6], d3
+# CHECK: 594: 3c 7a d0 15 lda.3d.s8 r20, [p3], d1
+# CHECK: 598: 3c 7a 14 19 lda.3d.s8 r5, [p2], d2
+# CHECK: 59c: 3c 7a 1c 10 lda.3d.s8 r7, [p0], d0
+# CHECK: 5a0: 3c 7a a4 1c lda.3d.s8 r9, [p1], d3
+# CHECK: 5a4: 3c 7a d8 16 lda.3d.s8 r22, [p5], d1
+# CHECK: 5a8: 3c 7a bc 1b lda.3d.s8 r15, [p7], d2
+# CHECK: 5ac: 3c 7a 5c 12 lda.3d.s8 r23, [p4], d0
+# CHECK: 5b0: 3c 7a 60 1f lda.3d.s8 r24, [p6], d3
+# CHECK: 5b4: 3c 7a f4 15 lda.3d.s8 r29, [p3], d1
+# CHECK: 5b8: 3c 7a 20 19 lda.3d.s8 r8, [p2], d2
+# CHECK: 5bc: 3c 7a 68 10 lda.3d.s8 r26, [p0], d0
+# CHECK: 5c0: 3c 7a f0 1c lda.3d.s8 r28, [p1], d3
+# CHECK: 5c4: 3c 7a c0 16 lda.3d.s8 r16, [p5], d1
+# CHECK: 5c8: 3c 7a 98 1b lda.3d.s8 r6, [p7], d2
+# CHECK: 5cc: 3c 7a 30 12 lda.3d.s8 r12, [p4], d0
+# CHECK: 5d0: 3c 7a 44 1f lda.3d.s8 r17, [p6], d3
+# CHECK: 5d4: 3c 7a e4 15 lda.3d.s8 r25, [p3], d1
+# CHECK: 5d8: 3c 7a 48 19 lda.3d.s8 r18, [p2], d2
+# CHECK: 5dc: 3c 7a 2c 10 lda.3d.s8 r11, [p0], d0
+# CHECK: 5e0: 3c 7a 80 1c lda.3d.s8 r0, [p1], d3
+# CHECK: 5e4: 3c 7a 84 16 lda.3d.s8 r1, [p5], d1
+# CHECK: 5e8: 3c 7a ec 1b lda.3d.s8 r27, [p7], d2
+# CHECK: 5ec: 3c 7a 54 12 lda.3d.s8 r21, [p4], d0
+# CHECK: 5f0: 3c 7a 28 1f lda.3d.s8 r10, [p6], d3
+# CHECK: 5f4: 3c 7a 90 15 lda.3d.s8 r4, [p3], d1
+# CHECK: 5f8: 3c 7a e7 1e lda.3d.u16 r25, [p5], d3
+# CHECK: 5fc: 3c 7a 03 12 lda.3d.u16 r0, [p4], d0
+# CHECK: 600: 3c 7a 07 15 lda.3d.u16 r1, [p2], d1
+# CHECK: 604: 3c 7a f7 1b lda.3d.u16 r29, [p7], d2
+# CHECK: 608: 3c 7a 1b 1f lda.3d.u16 r6, [p6], d3
+# CHECK: 60c: 3c 7a cb 11 lda.3d.u16 r18, [p3], d0
+# CHECK: 610: 3c 7a b7 14 lda.3d.u16 r13, [p1], d1
+# CHECK: 614: 3c 7a 23 18 lda.3d.u16 r8, [p0], d2
+# CHECK: 618: 3c 7a df 1e lda.3d.u16 r23, [p5], d3
+# CHECK: 61c: 3c 7a 73 12 lda.3d.u16 r28, [p4], d0
+# CHECK: 620: 3c 7a 7b 15 lda.3d.u16 r30, [p2], d1
+# CHECK: 624: 3c 7a d7 1b lda.3d.u16 r21, [p7], d2
+# CHECK: 628: 3c 7a 13 1f lda.3d.u16 r4, [p6], d3
+# CHECK: 62c: 3c 7a bb 11 lda.3d.u16 r14, [p3], d0
+# CHECK: 630: 3c 7a cf 14 lda.3d.u16 r19, [p1], d1
+# CHECK: 634: 3c 7a 1f 18 lda.3d.u16 r7, [p0], d2
+# CHECK: 638: 3c 7a af 1e lda.3d.u16 r11, [p5], d3
+# CHECK: 63c: 3c 7a 6b 12 lda.3d.u16 r26, [p4], d0
+# CHECK: 640: 3c 7a 0f 15 lda.3d.u16 r3, [p2], d1
+# CHECK: 644: 3c 7a ff 1b lda.3d.u16 r31, [p7], d2
+# CHECK: 648: 3c 7a 6f 1f lda.3d.u16 r27, [p6], d3
+# CHECK: 64c: 3c 7a c7 11 lda.3d.u16 r17, [p3], d0
+# CHECK: 650: 3c 7a 8b 14 lda.3d.u16 r2, [p1], d1
+# CHECK: 654: 3c 7a 63 18 lda.3d.u16 r24, [p0], d2
+# CHECK: 658: 3c 7a b3 1e lda.3d.u16 r12, [p5], d3
+# CHECK: 65c: 3c 7a 2b 12 lda.3d.u16 r10, [p4], d0
+# CHECK: 660: 3c 7a 3f 15 lda.3d.u16 r15, [p2], d1
+# CHECK: 664: 3c 7a d3 1b lda.3d.u16 r20, [p7], d2
+# CHECK: 668: 3c 7a 43 1f lda.3d.u16 r16, [p6], d3
+# CHECK: 66c: 3c 7a a7 11 lda.3d.u16 r9, [p3], d0
+# CHECK: 670: 3c 7a db 14 lda.3d.u16 r22, [p1], d1
+# CHECK: 674: 3c 7a 17 18 lda.3d.u16 r5, [p0], d2
+# CHECK: 678: 3c 7a 1d 1a lda.3d.u8 r7, [p4], d2
+# CHECK: 67c: 3c 7a a5 1f lda.3d.u8 r9, [p7], d3
+# CHECK: 680: 3c 7a 65 11 lda.3d.u8 r25, [p2], d0
+# CHECK: 684: 3c 7a f1 15 lda.3d.u8 r28, [p3], d1
+# CHECK: 688: 3c 7a 6d 18 lda.3d.u8 r27, [p0], d2
+# CHECK: 68c: 3c 7a c9 1c lda.3d.u8 r18, [p1], d3
+# CHECK: 690: 3c 7a 59 13 lda.3d.u8 r22, [p6], d0
+# CHECK: 694: 3c 7a bd 16 lda.3d.u8 r15, [p5], d1
+# CHECK: 698: 3c 7a 19 1a lda.3d.u8 r6, [p4], d2
+# CHECK: 69c: 3c 7a b9 1f lda.3d.u8 r14, [p7], d3
+# CHECK: 6a0: 3c 7a 01 11 lda.3d.u8 r0, [p2], d0
+# CHECK: 6a4: 3c 7a d5 15 lda.3d.u8 r21, [p3], d1
+# CHECK: 6a8: 3c 7a 2d 18 lda.3d.u8 r11, [p0], d2
+# CHECK: 6ac: 3c 7a a9 1c lda.3d.u8 r10, [p1], d3
+# CHECK: 6b0: 3c 7a 75 13 lda.3d.u8 r29, [p6], d0
+# CHECK: 6b4: 3c 7a b1 16 lda.3d.u8 r12, [p5], d1
+# CHECK: 6b8: 3c 7a 4d 1a lda.3d.u8 r19, [p4], d2
+# CHECK: 6bc: 3c 7a c1 1f lda.3d.u8 r16, [p7], d3
+# CHECK: 6c0: 3c 7a 79 11 lda.3d.u8 r30, [p2], d0
+# CHECK: 6c4: 3c 7a dd 15 lda.3d.u8 r23, [p3], d1
+# CHECK: 6c8: 3c 7a 35 18 lda.3d.u8 r13, [p0], d2
+# CHECK: 6cc: 3c 7a 8d 1c lda.3d.u8 r3, [p1], d3
+# CHECK: 6d0: 3c 7a 11 13 lda.3d.u8 r4, [p6], d0
+# CHECK: 6d4: 3c 7a fd 16 lda.3d.u8 r31, [p5], d1
+# CHECK: 6d8: 3c 7a 51 1a lda.3d.u8 r20, [p4], d2
+# CHECK: 6dc: 3c 7a 85 1f lda.3d.u8 r1, [p7], d3
+# CHECK: 6e0: 3c 7a 61 11 lda.3d.u8 r24, [p2], d0
+# CHECK: 6e4: 3c 7a 95 15 lda.3d.u8 r5, [p3], d1
+# CHECK: 6e8: 3c 7a 69 18 lda.3d.u8 r26, [p0], d2
+# CHECK: 6ec: 3c 7a a1 1c lda.3d.u8 r8, [p1], d3
+# CHECK: 6f0: 3c 7a 45 13 lda.3d.u8 r17, [p6], d0
+# CHECK: 6f4: 3c 7a 89 16 lda.3d.u8 r2, [p5], d1
+# CHECK: 6f8: 3c 3e 4b 29 lda.tm.2d r18, [p2], d2
+# CHECK: 6fc: 3c 3e 2b 38 lda.tm.2d r10, [p0], d6
+# CHECK: 700: 3c 3e 53 37 lda.tm.2d r20, [p6], d5
+# CHECK: 704: 3c 3e 9b 22 lda.tm.2d r6, [p5], d0
+# CHECK: 708: 3c 3e db 2c lda.tm.2d r22, [p1], d3
+# CHECK: 70c: 3c 3e ef 33 lda.tm.2d r27, [p7], d4
+# CHECK: 710: 3c 3e e3 3d lda.tm.2d r24, [p3], d7
+# CHECK: 714: 3c 3e 7b 26 lda.tm.2d r30, [p4], d1
+# CHECK: 718: 3c 3e 5f 29 lda.tm.2d r23, [p2], d2
+# CHECK: 71c: 3c 3e 43 38 lda.tm.2d r16, [p0], d6
+# CHECK: 720: 3c 3e 0f 37 lda.tm.2d r3, [p6], d5
+# CHECK: 724: 3c 3e 8b 22 lda.tm.2d r2, [p5], d0
+# CHECK: 728: 3c 3e b3 2c lda.tm.2d r12, [p1], d3
+# CHECK: 72c: 3c 3e cf 33 lda.tm.2d r19, [p7], d4
+# CHECK: 730: 3c 3e f7 3d lda.tm.2d r29, [p3], d7
+# CHECK: 734: 3c 3e 7f 26 lda.tm.2d r31, [p4], d1
+# CHECK: 738: 3c 3e 73 29 lda.tm.2d r28, [p2], d2
+# CHECK: 73c: 3c 3e 47 38 lda.tm.2d r17, [p0], d6
+# CHECK: 740: 3c 3e 6b 37 lda.tm.2d r26, [p6], d5
+# CHECK: 744: 3c 3e 9f 22 lda.tm.2d r7, [p5], d0
+# CHECK: 748: 3c 3e e7 2c lda.tm.2d r25, [p1], d3
+# CHECK: 74c: 3c 3e a7 33 lda.tm.2d r9, [p7], d4
+# CHECK: 750: 3c 3e af 3d lda.tm.2d r11, [p3], d7
+# CHECK: 754: 3c 3e 03 26 lda.tm.2d r0, [p4], d1
+# CHECK: 758: 3c 3e 23 29 lda.tm.2d r8, [p2], d2
+# CHECK: 75c: 3c 3e 3b 38 lda.tm.2d r14, [p0], d6
+# CHECK: 760: 3c 3e 13 37 lda.tm.2d r4, [p6], d5
+# CHECK: 764: 3c 3e 97 22 lda.tm.2d r5, [p5], d0
+# CHECK: 768: 3c 3e bf 2c lda.tm.2d r15, [p1], d3
+# CHECK: 76c: 3c 3e b7 33 lda.tm.2d r13, [p7], d4
+# CHECK: 770: 3c 3e d7 3d lda.tm.2d r21, [p3], d7
+# CHECK: 774: 3c 3e 07 26 lda.tm.2d r1, [p4], d1
+# CHECK: 778: 3c 3e 67 1e lda.tm.3d r25, [p4], d3
+# CHECK: 77c: 3c 3e db 11 lda.tm.3d r22, [p3], d0
+# CHECK: 780: 3c 3e 9b 1a lda.tm.3d r6, [p5], d2
+# CHECK: 784: 3c 3e c3 14 lda.tm.3d r16, [p1], d1
+# CHECK: 788: 3c 3e 07 1f lda.tm.3d r1, [p6], d3
+# CHECK: 78c: 3c 3e 7f 11 lda.tm.3d r31, [p2], d0
+# CHECK: 790: 3c 3e 5f 18 lda.tm.3d r23, [p0], d2
+# CHECK: 794: 3c 3e d7 17 lda.tm.3d r21, [p7], d1
+# CHECK: 798: 3c 3e 33 1e lda.tm.3d r12, [p4], d3
+# CHECK: 79c: 3c 3e d3 11 lda.tm.3d r20, [p3], d0
+# CHECK: 7a0: 3c 3e e3 1a lda.tm.3d r24, [p5], d2
+# CHECK: 7a4: 3c 3e c7 14 lda.tm.3d r17, [p1], d1
+# CHECK: 7a8: 3c 3e 77 1f lda.tm.3d r29, [p6], d3
+# CHECK: 7ac: 3c 3e 6b 11 lda.tm.3d r26, [p2], d0
+# CHECK: 7b0: 3c 3e 03 18 lda.tm.3d r0, [p0], d2
+# CHECK: 7b4: 3c 3e fb 17 lda.tm.3d r30, [p7], d1
+# CHECK: 7b8: 3c 3e 4f 1e lda.tm.3d r19, [p4], d3
+# CHECK: 7bc: 3c 3e 8b 11 lda.tm.3d r2, [p3], d0
+# CHECK: 7c0: 3c 3e 8f 1a lda.tm.3d r3, [p5], d2
+# CHECK: 7c4: 3c 3e bb 14 lda.tm.3d r14, [p1], d1
+# CHECK: 7c8: 3c 3e 6f 1f lda.tm.3d r27, [p6], d3
+# CHECK: 7cc: 3c 3e 23 11 lda.tm.3d r8, [p2], d0
+# CHECK: 7d0: 3c 3e 27 18 lda.tm.3d r9, [p0], d2
+# CHECK: 7d4: 3c 3e f3 17 lda.tm.3d r28, [p7], d1
+# CHECK: 7d8: 3c 3e 4b 1e lda.tm.3d r18, [p4], d3
+# CHECK: 7dc: 3c 3e af 11 lda.tm.3d r11, [p3], d0
+# CHECK: 7e0: 3c 3e bf 1a lda.tm.3d r15, [p5], d2
+# CHECK: 7e4: 3c 3e ab 14 lda.tm.3d r10, [p1], d1
+# CHECK: 7e8: 3c 3e 13 1f lda.tm.3d r4, [p6], d3
+# CHECK: 7ec: 3c 3e 17 11 lda.tm.3d r5, [p2], d0
+# CHECK: 7f0: 3c 3e 37 18 lda.tm.3d r13, [p0], d2
+# CHECK: 7f4: 3c 3e 9f 17 lda.tm.3d r7, [p7], d1
+# CHECK: 7f8: 3c 3e 23 45 lda.tm r8, [p2, dj1]
+# CHECK: 7fc: 3c 3e c3 4b lda.tm r16, [p7, dj2]
+# CHECK: 800: 3c 3e 4f 5b lda.tm r19, [p6, dj6]
+# CHECK: 804: 3c 3e 63 54 lda.tm r24, [p0, dj5]
+# CHECK: 808: 3c 3e f7 40 lda.tm r29, [p1, dj0]
+# CHECK: 80c: 3c 3e 93 4d lda.tm r4, [p3, dj3]
+# CHECK: 810: 3c 3e c7 52 lda.tm r17, [p5, dj4]
+# CHECK: 814: 3c 3e 53 5e lda.tm r20, [p4, dj7]
+# CHECK: 818: 3c 3e 17 45 lda.tm r5, [p2, dj1]
+# CHECK: 81c: 3c 3e 9b 4b lda.tm r6, [p7, dj2]
+# CHECK: 820: 3c 3e 2b 5b lda.tm r10, [p6, dj6]
+# CHECK: 824: 3c 3e 2f 54 lda.tm r11, [p0, dj5]
+# CHECK: 828: 3c 3e 8b 40 lda.tm r2, [p1, dj0]
+# CHECK: 82c: 3c 3e bb 4d lda.tm r14, [p3, dj3]
+# CHECK: 830: 3c 3e db 52 lda.tm r22, [p5, dj4]
+# CHECK: 834: 3c 3e 33 5e lda.tm r12, [p4, dj7]
+# CHECK: 838: 3c 3e 67 45 lda.tm r25, [p2, dj1]
+# CHECK: 83c: 3c 3e b7 4b lda.tm r13, [p7, dj2]
+# CHECK: 840: 3c 3e 7f 5b lda.tm r31, [p6, dj6]
+# CHECK: 844: 3c 3e 3f 54 lda.tm r15, [p0, dj5]
+# CHECK: 848: 3c 3e ef 40 lda.tm r27, [p1, dj0]
+# CHECK: 84c: 3c 3e d7 4d lda.tm r21, [p3, dj3]
+# CHECK: 850: 3c 3e fb 52 lda.tm r30, [p5, dj4]
+# CHECK: 854: 3c 3e 5f 5e lda.tm r23, [p4, dj7]
+# CHECK: 858: 3c 3e 6b 45 lda.tm r26, [p2, dj1]
+# CHECK: 85c: 3c 3e 87 4b lda.tm r1, [p7, dj2]
+# CHECK: 860: 3c 3e 03 5b lda.tm r0, [p6, dj6]
+# CHECK: 864: 3c 3e 4b 54 lda.tm r18, [p0, dj5]
+# CHECK: 868: 3c 3e f3 40 lda.tm r28, [p1, dj0]
+# CHECK: 86c: 3c 3e 9f 4d lda.tm r7, [p3, dj3]
+# CHECK: 870: 3c 3e 8f 52 lda.tm r3, [p5, dj4]
+# CHECK: 874: 3c 3e 27 5e lda.tm r9, [p4, dj7]
+# CHECK: 878: 3c 3e a7 9f lda.tm r9, [p7, #28]
+# CHECK: 87c: 3c 3e df 84 lda.tm r23, [p1, #4]
+# CHECK: 880: 3c 3e 23 a2 lda.tm r8, [p4, #-32]
+# CHECK: 884: 3c 3e cf 82 lda.tm r19, [p5, #0]
+# CHECK: 888: 3c 3e 2f 9c lda.tm r11, [p0, #28]
+# CHECK: 88c: 3c 3e d7 85 lda.tm r21, [p3, #4]
+# CHECK: 890: 3c 3e 53 a3 lda.tm r20, [p6, #-32]
+# CHECK: 894: 3c 3e 77 81 lda.tm r29, [p2, #0]
+# CHECK: 898: 3c 3e c3 9f lda.tm r16, [p7, #28]
+# CHECK: 89c: 3c 3e c7 84 lda.tm r17, [p1, #4]
+# CHECK: 8a0: 3c 3e 3b a2 lda.tm r14, [p4, #-32]
+# CHECK: 8a4: 3c 3e ef 82 lda.tm r27, [p5, #0]
+# CHECK: 8a8: 3c 3e 37 9c lda.tm r13, [p0, #28]
+# CHECK: 8ac: 3c 3e 87 85 lda.tm r1, [p3, #4]
+# CHECK: 8b0: 3c 3e 1b a3 lda.tm r6, [p6, #-32]
+# CHECK: 8b4: 3c 3e 0b 81 lda.tm r2, [p2, #0]
+# CHECK: 8b8: 3c 3e b3 9f lda.tm r12, [p7, #28]
+# CHECK: 8bc: 3c 3e e7 84 lda.tm r25, [p1, #4]
+# CHECK: 8c0: 3c 3e 63 a2 lda.tm r24, [p4, #-32]
+# CHECK: 8c4: 3c 3e 8f 82 lda.tm r3, [p5, #0]
+# CHECK: 8c8: 3c 3e 4b 9c lda.tm r18, [p0, #28]
+# CHECK: 8cc: 3c 3e 97 85 lda.tm r5, [p3, #4]
+# CHECK: 8d0: 3c 3e 6b a3 lda.tm r26, [p6, #-32]
+# CHECK: 8d4: 3c 3e 1f 81 lda.tm r7, [p2, #0]
+# CHECK: 8d8: 3c 3e 93 9f lda.tm r4, [p7, #28]
+# CHECK: 8dc: 3c 3e db 84 lda.tm r22, [p1, #4]
+# CHECK: 8e0: 3c 3e 2b a2 lda.tm r10, [p4, #-32]
+# CHECK: 8e4: 3c 3e fb 82 lda.tm r30, [p5, #0]
+# CHECK: 8e8: 3c 3e 7f 9c lda.tm r31, [p0, #28]
+# CHECK: 8ec: 3c 3e bf 85 lda.tm r15, [p3, #4]
+# CHECK: 8f0: 3c 3e 03 a3 lda.tm r0, [p6, #-32]
+# CHECK: 8f4: 3c 3e 73 81 lda.tm r28, [p2, #0]
+# CHECK: 8f8: 3c 3e 73 78 lda.tm r28, [p0], m6
+# CHECK: 8fc: 3c 3e db 6c lda.tm r22, [p1], m3
+# CHECK: 900: 3c 3e 2f 65 lda.tm r11, [p2], m1
+# CHECK: 904: 3c 3e 2b 62 lda.tm r10, [p4], m0
+# CHECK: 908: 3c 3e a7 69 lda.tm r9, [p3], m2
+# CHECK: 90c: 3c 3e 8f 73 lda.tm r3, [p7], m4
+# CHECK: 910: 3c 3e 4f 77 lda.tm r19, [p6], m5
+# CHECK: 914: 3c 3e d7 7e lda.tm r21, [p5], m7
+# CHECK: 918: 3c 3e 5f 78 lda.tm r23, [p0], m6
+# CHECK: 91c: 3c 3e c7 6c lda.tm r17, [p1], m3
+# CHECK: 920: 3c 3e 37 65 lda.tm r13, [p2], m1
+# CHECK: 924: 3c 3e 13 62 lda.tm r4, [p4], m0
+# CHECK: 928: 3c 3e 97 69 lda.tm r5, [p3], m2
+# CHECK: 92c: 3c 3e 83 73 lda.tm r0, [p7], m4
+# CHECK: 930: 3c 3e 33 77 lda.tm r12, [p6], m5
+# CHECK: 934: 3c 3e d3 7e lda.tm r20, [p5], m7
+# CHECK: 938: 3c 3e 1f 78 lda.tm r7, [p0], m6
+# CHECK: 93c: 3c 3e bf 6c lda.tm r15, [p1], m3
+# CHECK: 940: 3c 3e 7b 65 lda.tm r30, [p2], m1
+# CHECK: 944: 3c 3e 4b 62 lda.tm r18, [p4], m0
+# CHECK: 948: 3c 3e c3 69 lda.tm r16, [p3], m2
+# CHECK: 94c: 3c 3e ef 73 lda.tm r27, [p7], m4
+# CHECK: 950: 3c 3e 67 77 lda.tm r25, [p6], m5
+# CHECK: 954: 3c 3e eb 7e lda.tm r26, [p5], m7
+# CHECK: 958: 3c 3e 7f 78 lda.tm r31, [p0], m6
+# CHECK: 95c: 3c 3e a3 6c lda.tm r8, [p1], m3
+# CHECK: 960: 3c 3e 07 65 lda.tm r1, [p2], m1
+# CHECK: 964: 3c 3e 63 62 lda.tm r24, [p4], m0
+# CHECK: 968: 3c 3e f7 69 lda.tm r29, [p3], m2
+# CHECK: 96c: 3c 3e 9b 73 lda.tm r6, [p7], m4
+# CHECK: 970: 3c 3e 0b 77 lda.tm r2, [p6], m5
+# CHECK: 974: 3c 3e bb 7e lda.tm r14, [p5], m7
+# CHECK: 978: 3c 3e b3 c0 lda.tm r12, [p1], #0
+# CHECK: 97c: 3c 3e 2f e3 lda.tm r11, [p6], #-32
+# CHECK: 980: 3c 3e 97 de lda.tm r5, [p5], #28
+# CHECK: 984: 3c 3e 4f c4 lda.tm r19, [p0], #4
+# CHECK: 988: 3c 3e 93 c1 lda.tm r4, [p3], #0
+# CHECK: 98c: 3c 3e 73 e2 lda.tm r28, [p4], #-32
+# CHECK: 990: 3c 3e 5b dd lda.tm r22, [p2], #28
+# CHECK: 994: 3c 3e bf c7 lda.tm r15, [p7], #4
+# CHECK: 998: 3c 3e cb c0 lda.tm r18, [p1], #0
+# CHECK: 99c: 3c 3e 1f e3 lda.tm r7, [p6], #-32
+# CHECK: 9a0: 3c 3e d3 de lda.tm r20, [p5], #28
+# CHECK: 9a4: 3c 3e 6b c4 lda.tm r26, [p0], #4
+# CHECK: 9a8: 3c 3e bb c1 lda.tm r14, [p3], #0
+# CHECK: 9ac: 3c 3e 7b e2 lda.tm r30, [p4], #-32
+# CHECK: 9b0: 3c 3e 1b dd lda.tm r6, [p2], #28
+# CHECK: 9b4: 3c 3e ef c7 lda.tm r27, [p7], #4
+# CHECK: 9b8: 3c 3e c7 c0 lda.tm r17, [p1], #0
+# CHECK: 9bc: 3c 3e 07 e3 lda.tm r1, [p6], #-32
+# CHECK: 9c0: 3c 3e e7 de lda.tm r25, [p5], #28
+# CHECK: 9c4: 3c 3e 7f c4 lda.tm r31, [p0], #4
+# CHECK: 9c8: 3c 3e a7 c1 lda.tm r9, [p3], #0
+# CHECK: 9cc: 3c 3e 43 e2 lda.tm r16, [p4], #-32
+# CHECK: 9d0: 3c 3e 0b dd lda.tm r2, [p2], #28
+# CHECK: 9d4: 3c 3e e3 c7 lda.tm r24, [p7], #4
+# CHECK: 9d8: 3c 3e a3 c0 lda.tm r8, [p1], #0
+# CHECK: 9dc: 3c 3e 77 e3 lda.tm r29, [p6], #-32
+# CHECK: 9e0: 3c 3e 83 de lda.tm r0, [p5], #28
+# CHECK: 9e4: 3c 3e 37 c4 lda.tm r13, [p0], #4
+# CHECK: 9e8: 3c 3e df c1 lda.tm r23, [p3], #0
+# CHECK: 9ec: 3c 3e 2b e2 lda.tm r10, [p4], #-32
+# CHECK: 9f0: 3c 3e 57 dd lda.tm r21, [p2], #28
+# CHECK: 9f4: 3c 3e 8f c7 lda.tm r3, [p7], #4
+# CHECK: 9f8: 3c be 50 45 lda r21:r20, [p2, dj1]
+# CHECK: 9fc: 3c be 20 53 lda r9:r8, [p6, dj4]
+# CHECK: a00: 3c be 00 58 lda r1:r0, [p0, dj6]
+# CHECK: a04: 3c be f8 41 lda r31:r30, [p3, dj0]
+# CHECK: a08: 3c be b0 4c lda r13:r12, [p1, dj3]
+# CHECK: a0c: 3c be 90 4a lda r5:r4, [p5, dj2]
+# CHECK: a10: 3c be e8 5f lda r27:r26, [p7, dj7]
+# CHECK: a14: 3c be 48 56 lda r19:r18, [p4, dj5]
+# CHECK: a18: 3c be 38 45 lda r15:r14, [p2, dj1]
+# CHECK: a1c: 3c be 08 53 lda r3:r2, [p6, dj4]
+# CHECK: a20: 3c be 58 58 lda r23:r22, [p0, dj6]
+# CHECK: a24: 3c be e0 41 lda r25:r24, [p3, dj0]
+# CHECK: a28: 3c be f0 4c lda r29:r28, [p1, dj3]
+# CHECK: a2c: 3c be 98 4a lda r7:r6, [p5, dj2]
+# CHECK: a30: 3c be a8 5f lda r11:r10, [p7, dj7]
+# CHECK: a34: 3c be 40 56 lda r17:r16, [p4, dj5]
+# CHECK: a38: 3c be 48 80 lda r19:r18, [p0, #0]
+# CHECK: a3c: 3c be a8 87 lda r11:r10, [p7, #8]
+# CHECK: a40: 3c be 40 a1 lda r17:r16, [p2, #-64]
+# CHECK: a44: 3c be 88 9c lda r3:r2, [p1, #56]
+# CHECK: a48: 3c be 30 82 lda r13:r12, [p4, #0]
+# CHECK: a4c: 3c be 90 85 lda r5:r4, [p3, #8]
+# CHECK: a50: 3c be 50 a3 lda r21:r20, [p6, #-64]
+# CHECK: a54: 3c be a0 9e lda r9:r8, [p5, #56]
+# CHECK: a58: 3c be 58 80 lda r23:r22, [p0, #0]
+# CHECK: a5c: 3c be f8 87 lda r31:r30, [p7, #8]
+# CHECK: a60: 3c be 60 a1 lda r25:r24, [p2, #-64]
+# CHECK: a64: 3c be e8 9c lda r27:r26, [p1, #56]
+# CHECK: a68: 3c be 70 82 lda r29:r28, [p4, #0]
+# CHECK: a6c: 3c be b8 85 lda r15:r14, [p3, #8]
+# CHECK: a70: 3c be 18 a3 lda r7:r6, [p6, #-64]
+# CHECK: a74: 3c be 80 9e lda r1:r0, [p5, #56]
+# CHECK: a78: 3c be 38 6f lda r15:r14, [p6], m3
+# CHECK: a7c: 3c be d0 62 lda r21:r20, [p5], m0
+# CHECK: a80: 3c be b0 7b lda r13:r12, [p7], m6
+# CHECK: a84: 3c be 90 7d lda r5:r4, [p3], m7
+# CHECK: a88: 3c be 60 74 lda r25:r24, [p0], m5
+# CHECK: a8c: 3c be e8 64 lda r27:r26, [p1], m1
+# CHECK: a90: 3c be 78 6a lda r31:r30, [p4], m2
+# CHECK: a94: 3c be 00 71 lda r1:r0, [p2], m4
+# CHECK: a98: 3c be 28 6f lda r11:r10, [p6], m3
+# CHECK: a9c: 3c be 88 62 lda r3:r2, [p5], m0
+# CHECK: aa0: 3c be f0 7b lda r29:r28, [p7], m6
+# CHECK: aa4: 3c be c8 7d lda r19:r18, [p3], m7
+# CHECK: aa8: 3c be 20 74 lda r9:r8, [p0], m5
+# CHECK: aac: 3c be 98 64 lda r7:r6, [p1], m1
+# CHECK: ab0: 3c be 58 6a lda r23:r22, [p4], m2
+# CHECK: ab4: 3c be 40 71 lda r17:r16, [p2], m4
+# CHECK: ab8: 3c be d8 de lda r23:r22, [p5], #56
+# CHECK: abc: 3c be d0 e1 lda r21:r20, [p3], #-64
+# CHECK: ac0: 3c be 08 c5 lda r3:r2, [p2], #8
+# CHECK: ac4: 3c be a0 c0 lda r9:r8, [p1], #0
+# CHECK: ac8: 3c be 40 de lda r17:r16, [p4], #56
+# CHECK: acc: 3c be 18 e3 lda r7:r6, [p6], #-64
+# CHECK: ad0: 3c be b8 c7 lda r15:r14, [p7], #8
+# CHECK: ad4: 3c be 28 c0 lda r11:r10, [p0], #0
+# CHECK: ad8: 3c be 90 de lda r5:r4, [p5], #56
+# CHECK: adc: 3c be 80 e1 lda r1:r0, [p3], #-64
+# CHECK: ae0: 3c be 60 c5 lda r25:r24, [p2], #8
+# CHECK: ae4: 3c be c8 c0 lda r19:r18, [p1], #0
+# CHECK: ae8: 3c be 30 de lda r13:r12, [p4], #56
+# CHECK: aec: 3c be 68 e3 lda r27:r26, [p6], #-64
+# CHECK: af0: 3c be f8 c7 lda r31:r30, [p7], #8
+# CHECK: af4: 3c be 70 c0 lda r29:r28, [p0], #0
+# CHECK: af8: 3c be 24 00 lda r9:r8, [sp, #-4096]
+# CHECK: afc: 3c be ec ff lda r27:r26, [sp, #-8]
+# CHECK: b00: 3c be 7c ff lda r31:r30, [sp, #-16]
+# CHECK: b04: 3c be e4 00 lda r25:r24, [sp, #-4088]
+# CHECK: b08: 3c be 1c 00 lda r7:r6, [sp, #-4096]
+# CHECK: b0c: 3c be b4 ff lda r13:r12, [sp, #-8]
+# CHECK: b10: 3c be 74 ff lda r29:r28, [sp, #-16]
+# CHECK: b14: 3c be 84 00 lda r1:r0, [sp, #-4088]
+# CHECK: b18: 3c be 5c 00 lda r23:r22, [sp, #-4096]
+# CHECK: b1c: 3c be 94 ff lda r5:r4, [sp, #-8]
+# CHECK: b20: 3c be 4c ff lda r19:r18, [sp, #-16]
+# CHECK: b24: 3c be ac 00 lda r11:r10, [sp, #-4088]
+# CHECK: b28: 3c be 54 00 lda r21:r20, [sp, #-4096]
+# CHECK: b2c: 3c be bc ff lda r15:r14, [sp, #-8]
+# CHECK: b30: 3c be 0c ff lda r3:r2, [sp, #-16]
+# CHECK: b34: 3c be c4 00 lda r17:r16, [sp, #-4088]
+# CHECK: b38: 3c fa 4c 59 lda dc4, [p2, dj6]
+# CHECK: b3c: 3c fa fd 44 lda r31, [p1, dj1]
+# CHECK: b40: 3c fa 1c 42 lda dc1, [p4, dj0]
+# CHECK: b44: 3c fa e6 57 lda xe3, [p7, dj5]
+# CHECK: b48: 3c fa e8 51 lda dj6, [p3, dj4]
+# CHECK: b4c: 3c fa 4d 5f lda r19, [p6, dj7]
+# CHECK: b50: 3c fa f4 4a lda dn7, [p5, dj2]
+# CHECK: b54: 3c fa 19 4c lda r6, [p0, dj3]
+# CHECK: b58: 3c fa 16 59 lda ye0, [p2, dj6]
+# CHECK: b5c: 3c fa f1 44 lda r28, [p1, dj1]
+# CHECK: b60: 3c fa 64 42 lda dn6, [p4, dj0]
+# CHECK: b64: 3c fa c1 57 lda r16, [p7, dj5]
+# CHECK: b68: 3c fa c0 51 lda m4, [p3, dj4]
+# CHECK: b6c: 3c fa 34 5f lda dn3, [p6, dj7]
+# CHECK: b70: 3c fa e5 4a lda r25, [p5, dj2]
+# CHECK: b74: 3c fa 72 4c lda p7, [p0, dj3]
+# CHECK: b78: 3c fa 25 59 lda r9, [p2, dj6]
+# CHECK: b7c: 3c fa fc 44 lda dc7, [p1, dj1]
+# CHECK: b80: 3c fa 28 42 lda dj2, [p4, dj0]
+# CHECK: b84: 3c fa b1 57 lda r12, [p7, dj5]
+# CHECK: b88: 3c fa c2 51 lda p4, [p3, dj4]
+# CHECK: b8c: 3c fa 44 5f lda dn4, [p6, dj7]
+# CHECK: b90: 3c fa ed 4a lda r27, [p5, dj2]
+# CHECK: b94: 3c fa 26 4c lda xe1, [p0, dj3]
+# CHECK: b98: 3c fa 38 59 lda dj3, [p2, dj6]
+# CHECK: b9c: 3c fa b5 44 lda r13, [p1, dj1]
+# CHECK: ba0: 3c fa 55 42 lda r21, [p4, dj0]
+# CHECK: ba4: 3c fa 85 57 lda r1, [p7, dj5]
+# CHECK: ba8: 3c fa f5 51 lda r29, [p3, dj4]
+# CHECK: bac: 3c fa 48 5f lda dj4, [p6, dj7]
+# CHECK: bb0: 3c fa f9 4a lda r30, [p5, dj2]
+# CHECK: bb4: 3c fa 14 4c lda dn1, [p0, dj3]
+# CHECK: bb8: 3c fa 02 59 lda p0, [p2, dj6]
+# CHECK: bbc: 3c fa d2 44 lda p5, [p1, dj1]
+# CHECK: bc0: 3c fa 00 42 lda m0, [p4, dj0]
+# CHECK: bc4: 3c fa d1 57 lda r20, [p7, dj5]
+# CHECK: bc8: 3c fa d9 51 lda r22, [p3, dj4]
+# CHECK: bcc: 3c fa 1d 5f lda r7, [p6, dj7]
+# CHECK: bd0: 3c fa bd 4a lda r15, [p5, dj2]
+# CHECK: bd4: 3c fa 08 4c lda dj0, [p0, dj3]
+# CHECK: bd8: 3c fa 6c 59 lda dc6, [p2, dj6]
+# CHECK: bdc: 3c fa e0 44 lda m6, [p1, dj1]
+# CHECK: be0: 3c fa 10 42 lda m1, [p4, dj0]
+# CHECK: be4: 3c fa c9 57 lda r18, [p7, dj5]
+# CHECK: be8: 3c fa 91 51 lda r4, [p3, dj4]
+# CHECK: bec: 3c fa 3c 5f lda dc3, [p6, dj7]
+# CHECK: bf0: 3c fa a4 4a lda dn2, [p5, dj2]
+# CHECK: bf4: 3c fa 18 4c lda dj1, [p0, dj3]
+# CHECK: bf8: 3c fa 0c 59 lda dc0, [p2, dj6]
+# CHECK: bfc: 3c fa ad 44 lda r11, [p1, dj1]
+# CHECK: c00: 3c fa 39 42 lda r14, [p4, dj0]
+# CHECK: c04: 3c fa f8 57 lda dj7, [p7, dj5]
+# CHECK: c08: 3c fa d4 51 lda dn5, [p3, dj4]
+# CHECK: c0c: 3c fa 21 5f lda r8, [p6, dj7]
+# CHECK: c10: 3c fa 84 4a lda dn0, [p5, dj2]
+# CHECK: c14: 3c fa 46 4c lda xe2, [p0, dj3]
+# CHECK: c18: 3c fa 20 59 lda m2, [p2, dj6]
+# CHECK: c1c: 3c fa b6 44 lda lr, [p1, dj1]
+# CHECK: c20: 3c fa 50 42 lda m5, [p4, dj0]
+# CHECK: c24: 3c fa e1 57 lda r24, [p7, dj5]
+# CHECK: c28: 3c fa dd 51 lda r23, [p3, dj4]
+# CHECK: c2c: 3c fa 0d 5f lda r3, [p6, dj7]
+# CHECK: c30: 3c fa c5 4a lda r17, [p5, dj2]
+# CHECK: c34: 3c fa 32 4c lda p3, [p0, dj3]
+# CHECK: c38: 3c fa 06 59 lda xe0, [p2, dj6]
+# CHECK: c3c: 3c fa e2 44 lda p6, [p1, dj1]
+# CHECK: c40: 3c fa 09 42 lda r2, [p4, dj0]
+# CHECK: c44: 3c fa a9 57 lda r10, [p7, dj5]
+# CHECK: c48: 3c fa b0 51 lda m3, [p3, dj4]
+# CHECK: c4c: 3c fa 01 5f lda r0, [p6, dj7]
+# CHECK: c50: 3c fa a2 4a lda p2, [p5, dj2]
+# CHECK: c54: 3c fa 70 4c lda m7, [p0, dj3]
+# CHECK: c58: 3c fa 69 59 lda r26, [p2, dj6]
+# CHECK: c5c: 3c fa 95 44 lda r5, [p1, dj1]
+# CHECK: c60: 3c fa 58 42 lda dj5, [p4, dj0]
+# CHECK: c64: 3c fa ac 57 lda dc2, [p7, dj5]
+# CHECK: c68: 3c fa d6 51 lda ye1, [p3, dj4]
+# CHECK: c6c: 3c fa 12 5f lda p1, [p6, dj7]
+# CHECK: c70: 3c fa dc 4a lda dc5, [p5, dj2]
+# CHECK: c74: 3c fa dc 82 lda dc5, [p5, #0]
+# CHECK: c78: 3c fa 35 9f lda r13, [p6, #28]
+# CHECK: c7c: 3c fa c5 84 lda r17, [p1, #4]
+# CHECK: c80: 3c fa 90 a1 lda m1, [p3, #-32]
+# CHECK: c84: 3c fa 0d 81 lda r3, [p2, #0]
+# CHECK: c88: 3c fa 78 9c lda dj7, [p0, #28]
+# CHECK: c8c: 3c fa a6 87 lda xe1, [p7, #4]
+# CHECK: c90: 3c fa 52 a2 lda p5, [p4, #-32]
+# CHECK: c94: 3c fa bc 82 lda dc3, [p5, #0]
+# CHECK: c98: 3c fa 30 9f lda m3, [p6, #28]
+# CHECK: c9c: 3c fa c6 84 lda xe2, [p1, #4]
+# CHECK: ca0: 3c fa e8 a1 lda dj6, [p3, #-32]
+# CHECK: ca4: 3c fa 32 81 lda p3, [p2, #0]
+# CHECK: ca8: 3c fa 4c 9c lda dc4, [p0, #28]
+# CHECK: cac: 3c fa f4 87 lda dn7, [p7, #4]
+# CHECK: cb0: 3c fa 22 a2 lda p2, [p4, #-32]
+# CHECK: cb4: 3c fa e9 82 lda r26, [p5, #0]
+# CHECK: cb8: 3c fa 48 9f lda dj4, [p6, #28]
+# CHECK: cbc: 3c fa e5 84 lda r25, [p1, #4]
+# CHECK: cc0: 3c fa c4 a1 lda dn4, [p3, #-32]
+# CHECK: cc4: 3c fa 66 81 lda xe3, [p2, #0]
+# CHECK: cc8: 3c fa 42 9c lda p4, [p0, #28]
+# CHECK: ccc: 3c fa fd 87 lda r31, [p7, #4]
+# CHECK: cd0: 3c fa 01 a2 lda r0, [p4, #-32]
+# CHECK: cd4: 3c fa b8 82 lda dj3, [p5, #0]
+# CHECK: cd8: 3c fa 39 9f lda r14, [p6, #28]
+# CHECK: cdc: 3c fa d1 84 lda r20, [p1, #4]
+# CHECK: ce0: 3c fa b1 a1 lda r12, [p3, #-32]
+# CHECK: ce4: 3c fa 1c 81 lda dc1, [p2, #0]
+# CHECK: ce8: 3c fa 2d 9c lda r11, [p0, #28]
+# CHECK: cec: 3c fa d4 87 lda dn5, [p7, #4]
+# CHECK: cf0: 3c fa 28 a2 lda dj2, [p4, #-32]
+# CHECK: cf4: 3c fa ac 82 lda dc2, [p5, #0]
+# CHECK: cf8: 3c fa 05 9f lda r1, [p6, #28]
+# CHECK: cfc: 3c fa b4 84 lda dn3, [p1, #4]
+# CHECK: d00: 3c fa 9d a1 lda r7, [p3, #-32]
+# CHECK: d04: 3c fa 15 81 lda r5, [p2, #0]
+# CHECK: d08: 3c fa 36 9c lda lr, [p0, #28]
+# CHECK: d0c: 3c fa d6 87 lda ye1, [p7, #4]
+# CHECK: d10: 3c fa 06 a2 lda xe0, [p4, #-32]
+# CHECK: d14: 3c fa d9 82 lda r22, [p5, #0]
+# CHECK: d18: 3c fa 18 9f lda dj1, [p6, #28]
+# CHECK: d1c: 3c fa 89 84 lda r2, [p1, #4]
+# CHECK: d20: 3c fa 88 a1 lda dj0, [p3, #-32]
+# CHECK: d24: 3c fa 62 81 lda p6, [p2, #0]
+# CHECK: d28: 3c fa 29 9c lda r10, [p0, #28]
+# CHECK: d2c: 3c fa f9 87 lda r30, [p7, #4]
+# CHECK: d30: 3c fa 0c a2 lda dc0, [p4, #-32]
+# CHECK: d34: 3c fa c9 82 lda r18, [p5, #0]
+# CHECK: d38: 3c fa 21 9f lda r8, [p6, #28]
+# CHECK: d3c: 3c fa 94 84 lda dn1, [p1, #4]
+# CHECK: d40: 3c fa a0 a1 lda m2, [p3, #-32]
+# CHECK: d44: 3c fa 64 81 lda dn6, [p2, #0]
+# CHECK: d48: 3c fa 24 9c lda dn2, [p0, #28]
+# CHECK: d4c: 3c fa d5 87 lda r21, [p7, #4]
+# CHECK: d50: 3c fa 4d a2 lda r19, [p4, #-32]
+# CHECK: d54: 3c fa 84 82 lda dn0, [p5, #0]
+# CHECK: d58: 3c fa 02 9f lda p0, [p6, #28]
+# CHECK: d5c: 3c fa f5 84 lda r29, [p1, #4]
+# CHECK: d60: 3c fa ec a1 lda dc6, [p3, #-32]
+# CHECK: d64: 3c fa 61 81 lda r24, [p2, #0]
+# CHECK: d68: 3c fa 16 9c lda ye0, [p0, #28]
+# CHECK: d6c: 3c fa 92 87 lda p1, [p7, #4]
+# CHECK: d70: 3c fa 3d a2 lda r15, [p4, #-32]
+# CHECK: d74: 3c fa e0 82 lda m6, [p5, #0]
+# CHECK: d78: 3c fa 41 9f lda r16, [p6, #28]
+# CHECK: d7c: 3c fa fc 84 lda dc7, [p1, #4]
+# CHECK: d80: 3c fa c0 a1 lda m4, [p3, #-32]
+# CHECK: d84: 3c fa 72 81 lda p7, [p2, #0]
+# CHECK: d88: 3c fa 25 9c lda r9, [p0, #28]
+# CHECK: d8c: 3c fa f0 87 lda m7, [p7, #4]
+# CHECK: d90: 3c fa 6d a2 lda r27, [p4, #-32]
+# CHECK: d94: 3c fa d8 82 lda dj5, [p5, #0]
+# CHECK: d98: 3c fa 71 9f lda r28, [p6, #28]
+# CHECK: d9c: 3c fa 80 84 lda m0, [p1, #4]
+# CHECK: da0: 3c fa d0 a1 lda m5, [p3, #-32]
+# CHECK: da4: 3c fa 11 81 lda r4, [p2, #0]
+# CHECK: da8: 3c fa 5d 9c lda r23, [p0, #28]
+# CHECK: dac: 3c fa 99 87 lda r6, [p7, #4]
+# CHECK: db0: 3c fa d9 7b lda r22, [p7], m6
+# CHECK: db4: 3c fa fd 6e lda r31, [p5], m3
+# CHECK: db8: 3c fa 48 72 lda dj4, [p4], m4
+# CHECK: dbc: 3c fa e8 61 lda dj6, [p3], m0
+# CHECK: dc0: 3c fa 20 69 lda m2, [p2], m2
+# CHECK: dc4: 3c fa 54 7f lda dn5, [p6], m7
+# CHECK: dc8: 3c fa a5 64 lda r9, [p1], m1
+# CHECK: dcc: 3c fa 41 74 lda r16, [p0], m5
+# CHECK: dd0: 3c fa dc 7b lda dc5, [p7], m6
+# CHECK: dd4: 3c fa 85 6e lda r1, [p5], m3
+# CHECK: dd8: 3c fa 19 72 lda r6, [p4], m4
+# CHECK: ddc: 3c fa a4 61 lda dn2, [p3], m0
+# CHECK: de0: 3c fa 32 69 lda p3, [p2], m2
+# CHECK: de4: 3c fa 1c 7f lda dc1, [p6], m7
+# CHECK: de8: 3c fa c6 64 lda xe2, [p1], m1
+# CHECK: dec: 3c fa 4d 74 lda r19, [p0], m5
+# CHECK: df0: 3c fa d8 7b lda dj5, [p7], m6
+# CHECK: df4: 3c fa a6 6e lda xe1, [p5], m3
+# CHECK: df8: 3c fa 55 72 lda r21, [p4], m4
+# CHECK: dfc: 3c fa b9 61 lda r14, [p3], m0
+# CHECK: e00: 3c fa 28 69 lda dj2, [p2], m2
+# CHECK: e04: 3c fa 78 7f lda dj7, [p6], m7
+# CHECK: e08: 3c fa c4 64 lda dn4, [p1], m1
+# CHECK: e0c: 3c fa 36 74 lda lr, [p0], m5
+# CHECK: e10: 3c fa d0 7b lda m5, [p7], m6
+# CHECK: e14: 3c fa b4 6e lda dn3, [p5], m3
+# CHECK: e18: 3c fa 10 72 lda m1, [p4], m4
+# CHECK: e1c: 3c fa e1 61 lda r24, [p3], m0
+# CHECK: e20: 3c fa 0c 69 lda dc0, [p2], m2
+# CHECK: e24: 3c fa 74 7f lda dn7, [p6], m7
+# CHECK: e28: 3c fa f5 64 lda r29, [p1], m1
+# CHECK: e2c: 3c fa 6d 74 lda r27, [p0], m5
+# CHECK: e30: 3c fa 82 7b lda p0, [p7], m6
+# CHECK: e34: 3c fa d6 6e lda ye1, [p5], m3
+# CHECK: e38: 3c fa 42 72 lda p4, [p4], m4
+# CHECK: e3c: 3c fa 95 61 lda r5, [p3], m0
+# CHECK: e40: 3c fa 70 69 lda m7, [p2], m2
+# CHECK: e44: 3c fa 29 7f lda r10, [p6], m7
+# CHECK: e48: 3c fa c9 64 lda r18, [p1], m1
+# CHECK: e4c: 3c fa 45 74 lda r17, [p0], m5
+# CHECK: e50: 3c fa bd 7b lda r15, [p7], m6
+# CHECK: e54: 3c fa 92 6e lda p1, [p5], m3
+# CHECK: e58: 3c fa 16 72 lda ye0, [p4], m4
+# CHECK: e5c: 3c fa 84 61 lda dn0, [p3], m0
+# CHECK: e60: 3c fa 69 69 lda r26, [p2], m2
+# CHECK: e64: 3c fa 4c 7f lda dc4, [p6], m7
+# CHECK: e68: 3c fa b1 64 lda r12, [p1], m1
+# CHECK: e6c: 3c fa 00 74 lda m0, [p0], m5
+# CHECK: e70: 3c fa a2 7b lda p2, [p7], m6
+# CHECK: e74: 3c fa 88 6e lda dj0, [p5], m3
+# CHECK: e78: 3c fa 71 72 lda r28, [p4], m4
+# CHECK: e7c: 3c fa ad 61 lda r11, [p3], m0
+# CHECK: e80: 3c fa 60 69 lda m6, [p2], m2
+# CHECK: e84: 3c fa 0d 7f lda r3, [p6], m7
+# CHECK: e88: 3c fa 81 64 lda r0, [p1], m1
+# CHECK: e8c: 3c fa 2c 74 lda dc2, [p0], m5
+# CHECK: e90: 3c fa e2 7b lda p6, [p7], m6
+# CHECK: e94: 3c fa d1 6e lda r20, [p5], m3
+# CHECK: e98: 3c fa 64 72 lda dn6, [p4], m4
+# CHECK: e9c: 3c fa c0 61 lda m4, [p3], m0
+# CHECK: ea0: 3c fa 3c 69 lda dc3, [p2], m2
+# CHECK: ea4: 3c fa 35 7f lda r13, [p6], m7
+# CHECK: ea8: 3c fa a1 64 lda r8, [p1], m1
+# CHECK: eac: 3c fa 11 74 lda r4, [p0], m5
+# CHECK: eb0: 3c fa ec 7b lda dc6, [p7], m6
+# CHECK: eb4: 3c fa 98 6e lda dj1, [p5], m3
+# CHECK: eb8: 3c fa 79 72 lda r30, [p4], m4
+# CHECK: ebc: 3c fa 89 61 lda r2, [p3], m0
+# CHECK: ec0: 3c fa 66 69 lda xe3, [p2], m2
+# CHECK: ec4: 3c fa 38 7f lda dj3, [p6], m7
+# CHECK: ec8: 3c fa 94 64 lda dn1, [p1], m1
+# CHECK: ecc: 3c fa 65 74 lda r25, [p0], m5
+# CHECK: ed0: 3c fa d2 7b lda p5, [p7], m6
+# CHECK: ed4: 3c fa dd 6e lda r23, [p5], m3
+# CHECK: ed8: 3c fa 72 72 lda p7, [p4], m4
+# CHECK: edc: 3c fa fc 61 lda dc7, [p3], m0
+# CHECK: ee0: 3c fa 1d 69 lda r7, [p2], m2
+# CHECK: ee4: 3c fa 06 7f lda xe0, [p6], m7
+# CHECK: ee8: 3c fa b0 64 lda m3, [p1], m1
+# CHECK: eec: 3c fa 62 e0 lda p6, [p0], #-32
+# CHECK: ef0: 3c fa a9 c6 lda r10, [p5], #4
+# CHECK: ef4: 3c fa 25 df lda r9, [p6], #28
+# CHECK: ef8: 3c fa b0 c1 lda m3, [p3], #0
+# CHECK: efc: 3c fa c5 e0 lda r17, [p1], #-32
+# CHECK: f00: 3c fa 89 c7 lda r2, [p7], #4
+# CHECK: f04: 3c fa 3d de lda r15, [p4], #28
+# CHECK: f08: 3c fa 31 c1 lda r12, [p2], #0
+# CHECK: f0c: 3c fa 1c e0 lda dc1, [p0], #-32
+# CHECK: f10: 3c fa a0 c6 lda m2, [p5], #4
+# CHECK: f14: 3c fa 59 df lda r22, [p6], #28
+# CHECK: f18: 3c fa e5 c1 lda r25, [p3], #0
+# CHECK: f1c: 3c fa 92 e0 lda p1, [p1], #-32
+# CHECK: f20: 3c fa e8 c7 lda dj6, [p7], #4
+# CHECK: f24: 3c fa 5c de lda dc5, [p4], #28
+# CHECK: f28: 3c fa 4d c1 lda r19, [p2], #0
+# CHECK: f2c: 3c fa 60 e0 lda m6, [p0], #-32
+# CHECK: f30: 3c fa f9 c6 lda r30, [p5], #4
+# CHECK: f34: 3c fa 0d df lda r3, [p6], #28
+# CHECK: f38: 3c fa 80 c1 lda m0, [p3], #0
+# CHECK: f3c: 3c fa c9 e0 lda r18, [p1], #-32
+# CHECK: f40: 3c fa d2 c7 lda p5, [p7], #4
+# CHECK: f44: 3c fa 50 de lda m5, [p4], #28
+# CHECK: f48: 3c fa 38 c1 lda dj3, [p2], #0
+# CHECK: f4c: 3c fa 75 e0 lda r29, [p0], #-32
+# CHECK: f50: 3c fa fc c6 lda dc7, [p5], #4
+# CHECK: f54: 3c fa 2c df lda dc2, [p6], #28
+# CHECK: f58: 3c fa cc c1 lda dc4, [p3], #0
+# CHECK: f5c: 3c fa f4 e0 lda dn7, [p1], #-32
+# CHECK: f60: 3c fa e9 c7 lda r26, [p7], #4
+# CHECK: f64: 3c fa 32 de lda p3, [p4], #28
+# CHECK: f68: 3c fa 08 c1 lda dj0, [p2], #0
+# CHECK: f6c: 3c fa 18 e0 lda dj1, [p0], #-32
+# CHECK: f70: 3c fa b9 c6 lda r14, [p5], #4
+# CHECK: f74: 3c fa 40 df lda m4, [p6], #28
+# CHECK: f78: 3c fa ed c1 lda r27, [p3], #0
+# CHECK: f7c: 3c fa 85 e0 lda r1, [p1], #-32
+# CHECK: f80: 3c fa 81 c7 lda r0, [p7], #4
+# CHECK: f84: 3c fa 51 de lda r20, [p4], #28
+# CHECK: f88: 3c fa 61 c1 lda r24, [p2], #0
+# CHECK: f8c: 3c fa 24 e0 lda dn2, [p0], #-32
+# CHECK: f90: 3c fa 91 c6 lda r4, [p5], #4
+# CHECK: f94: 3c fa 58 df lda dj5, [p6], #28
+# CHECK: f98: 3c fa c8 c1 lda dj4, [p3], #0
+# CHECK: f9c: 3c fa e4 e0 lda dn6, [p1], #-32
+# CHECK: fa0: 3c fa f0 c7 lda m7, [p7], #4
+# CHECK: fa4: 3c fa 44 de lda dn4, [p4], #28
+# CHECK: fa8: 3c fa 35 c1 lda r13, [p2], #0
+# CHECK: fac: 3c fa 06 e0 lda xe0, [p0], #-32
+# CHECK: fb0: 3c fa ad c6 lda r11, [p5], #4
+# CHECK: fb4: 3c fa 14 df lda dn1, [p6], #28
+# CHECK: fb8: 3c fa 99 c1 lda r6, [p3], #0
+# CHECK: fbc: 3c fa fd e0 lda r31, [p1], #-32
+# CHECK: fc0: 3c fa f1 c7 lda r28, [p7], #4
+# CHECK: fc4: 3c fa 04 de lda dn0, [p4], #28
+# CHECK: fc8: 3c fa 28 c1 lda dj2, [p2], #0
+# CHECK: fcc: 3c fa 16 e0 lda ye0, [p0], #-32
+# CHECK: fd0: 3c fa d6 c6 lda ye1, [p5], #4
+# CHECK: fd4: 3c fa 15 df lda r5, [p6], #28
+# CHECK: fd8: 3c fa 82 c1 lda p0, [p3], #0
+# CHECK: fdc: 3c fa f8 e0 lda dj7, [p1], #-32
+# CHECK: fe0: 3c fa 9d c7 lda r7, [p7], #4
+# CHECK: fe4: 3c fa 46 de lda xe2, [p4], #28
+# CHECK: fe8: 3c fa 36 c1 lda lr, [p2], #0
+# CHECK: fec: 3c fa 54 e0 lda dn5, [p0], #-32
+# CHECK: ff0: 3c fa bc c6 lda dc3, [p5], #4
+# CHECK: ff4: 3c fa 21 df lda r8, [p6], #28
+# CHECK: ff8: 3c fa d5 c1 lda r21, [p3], #0
+# CHECK: ffc: 3c fa 8c e0 lda dc0, [p1], #-32
+# CHECK: 1000: 3c fa f2 c7 lda p7, [p7], #4
+# CHECK: 1004: 3c fa 42 de lda p4, [p4], #28
+# CHECK: 1008: 3c fa 34 c1 lda dn3, [p2], #0
+# CHECK: 100c: 3c fa 26 e0 lda xe1, [p0], #-32
+# CHECK: 1010: 3c fa a2 c6 lda p2, [p5], #4
+# CHECK: 1014: 3c fa 41 df lda r16, [p6], #28
+# CHECK: 1018: 3c fa 90 c1 lda m1, [p3], #0
+# CHECK: 101c: 3c fa ec e0 lda dc6, [p1], #-32
+# CHECK: 1020: 3c fa e6 c7 lda xe3, [p7], #4
+# CHECK: 1024: 3c fa 5d de lda r23, [p4], #28
+# CHECK: 1028: 3c 0e e6 00 lda xe3, [sp, #-2044]
+# CHECK: 102c: 3c 0e 81 ff lda r0, [sp, #-4]
+# CHECK: 1030: 3c 0e 78 00 lda dj7, [sp, #-2048]
+# CHECK: 1034: 3c 0e 2d ff lda r11, [sp, #-8]
+# CHECK: 1038: 3c 0e 86 00 lda xe0, [sp, #-2044]
+# CHECK: 103c: 3c 0e f9 ff lda r30, [sp, #-4]
+# CHECK: 1040: 3c 0e 31 00 lda r12, [sp, #-2048]
+# CHECK: 1044: 3c 0e 5d ff lda r23, [sp, #-8]
+# CHECK: 1048: 3c 0e cc 00 lda dc4, [sp, #-2044]
+# CHECK: 104c: 3c 0e ec ff lda dc6, [sp, #-4]
+# CHECK: 1050: 3c 0e 62 00 lda p6, [sp, #-2048]
+# CHECK: 1054: 3c 0e 65 ff lda r25, [sp, #-8]
+# CHECK: 1058: 3c 0e e8 00 lda dj6, [sp, #-2044]
+# CHECK: 105c: 3c 0e a9 ff lda r10, [sp, #-4]
+# CHECK: 1060: 3c 0e 16 00 lda ye0, [sp, #-2048]
+# CHECK: 1064: 3c 0e 54 ff lda dn5, [sp, #-8]
+# CHECK: 1068: 3c 0e b4 00 lda dn3, [sp, #-2044]
+# CHECK: 106c: 3c 0e d5 ff lda r21, [sp, #-4]
+# CHECK: 1070: 3c 0e 19 00 lda r6, [sp, #-2048]
+# CHECK: 1074: 3c 0e 35 ff lda r13, [sp, #-8]
+# CHECK: 1078: 3c 0e a5 00 lda r9, [sp, #-2044]
+# CHECK: 107c: 3c 0e d2 ff lda p5, [sp, #-4]
+# CHECK: 1080: 3c 0e 12 00 lda p1, [sp, #-2048]
+# CHECK: 1084: 3c 0e 42 ff lda p4, [sp, #-8]
+# CHECK: 1088: 3c 0e d8 00 lda dj5, [sp, #-2044]
+# CHECK: 108c: 3c 0e bc ff lda dc3, [sp, #-4]
+# CHECK: 1090: 3c 0e 14 00 lda dn1, [sp, #-2048]
+# CHECK: 1094: 3c 0e 21 ff lda r8, [sp, #-8]
+# CHECK: 1098: 3c 0e cd 00 lda r19, [sp, #-2044]
+# CHECK: 109c: 3c 0e bd ff lda r15, [sp, #-4]
+# CHECK: 10a0: 3c 0e 36 00 lda lr, [sp, #-2048]
+# CHECK: 10a4: 3c 0e 70 ff lda m7, [sp, #-8]
+# CHECK: 10a8: 3c 0e 9d 00 lda r7, [sp, #-2044]
+# CHECK: 10ac: 3c 0e 84 ff lda dn0, [sp, #-4]
+# CHECK: 10b0: 3c 0e 44 00 lda dn4, [sp, #-2048]
+# CHECK: 10b4: 3c 0e 45 ff lda r17, [sp, #-8]
+# CHECK: 10b8: 3c 0e a2 00 lda p2, [sp, #-2044]
+# CHECK: 10bc: 3c 0e e1 ff lda r24, [sp, #-4]
+# CHECK: 10c0: 3c 0e 60 00 lda m6, [sp, #-2048]
+# CHECK: 10c4: 3c 0e 41 ff lda r16, [sp, #-8]
+# CHECK: 10c8: 3c 0e ac 00 lda dc2, [sp, #-2044]
+# CHECK: 10cc: 3c 0e d9 ff lda r22, [sp, #-4]
+# CHECK: 10d0: 3c 0e 39 00 lda r14, [sp, #-2048]
+# CHECK: 10d4: 3c 0e 49 ff lda r18, [sp, #-8]
+# CHECK: 10d8: 3c 0e a0 00 lda m2, [sp, #-2044]
+# CHECK: 10dc: 3c 0e e4 ff lda dn6, [sp, #-4]
+# CHECK: 10e0: 3c 0e 28 00 lda dj2, [sp, #-2048]
+# CHECK: 10e4: 3c 0e 56 ff lda ye1, [sp, #-8]
+# CHECK: 10e8: 3c 0e d1 00 lda r20, [sp, #-2044]
+# CHECK: 10ec: 3c 0e fc ff lda dc7, [sp, #-4]
+# CHECK: 10f0: 3c 0e 50 00 lda m5, [sp, #-2048]
+# CHECK: 10f4: 3c 0e 00 ff lda m0, [sp, #-8]
+# CHECK: 10f8: 3c 0e f1 00 lda r28, [sp, #-2044]
+# CHECK: 10fc: 3c 0e a6 ff lda xe1, [sp, #-4]
+# CHECK: 1100: 3c 0e 05 00 lda r1, [sp, #-2048]
+# CHECK: 1104: 3c 0e 46 ff lda xe2, [sp, #-8]
+# CHECK: 1108: 3c 0e 95 00 lda r5, [sp, #-2044]
+# CHECK: 110c: 3c 0e 8d ff lda r3, [sp, #-4]
+# CHECK: 1110: 3c 0e 74 00 lda dn7, [sp, #-2048]
+# CHECK: 1114: 3c 0e 7d ff lda r31, [sp, #-8]
+# CHECK: 1118: 3c 0e c0 00 lda m4, [sp, #-2044]
+# CHECK: 111c: 3c 0e c8 ff lda dj4, [sp, #-4]
+# CHECK: 1120: 3c 0e 5c 00 lda dc5, [sp, #-2048]
+# CHECK: 1124: 3c 0e 32 ff lda p3, [sp, #-8]
+# CHECK: 1128: 3c 0e 91 00 lda r4, [sp, #-2044]
+# CHECK: 112c: 3c 0e a4 ff lda dn2, [sp, #-4]
+# CHECK: 1130: 3c 0e 10 00 lda m1, [sp, #-2048]
+# CHECK: 1134: 3c 0e 38 ff lda dj3, [sp, #-8]
+# CHECK: 1138: 3c 0e f5 00 lda r29, [sp, #-2044]
+# CHECK: 113c: 3c 0e 9c ff lda dc1, [sp, #-4]
+# CHECK: 1140: 3c 0e 0c 00 lda dc0, [sp, #-2048]
+# CHECK: 1144: 3c 0e 18 ff lda dj1, [sp, #-8]
+# CHECK: 1148: 3c 0e f2 00 lda p7, [sp, #-2044]
+# CHECK: 114c: 3c 0e 88 ff lda dj0, [sp, #-4]
+# CHECK: 1150: 3c 0e 09 00 lda r2, [sp, #-2048]
+# CHECK: 1154: 3c 0e 6d ff lda r27, [sp, #-8]
+# CHECK: 1158: 3c 0e 82 00 lda p0, [sp, #-2044]
+# CHECK: 115c: 3c 0e e9 ff lda r26, [sp, #-4]
+# CHECK: 1160: 3c 0e 30 00 lda m3, [sp, #-2048]
+# CHECK: 1164: 3c 7a 06 5b lda.s16 r1, [p6, dj6]
+# CHECK: 1168: 3c 7a 66 45 lda.s16 r25, [p2, dj1]
+# CHECK: 116c: 3c 7a 36 52 lda.s16 r13, [p4, dj4]
+# CHECK: 1170: 3c 7a aa 55 lda.s16 r10, [p3, dj5]
+# CHECK: 1174: 3c 7a 0e 48 lda.s16 r3, [p0, dj2]
+# CHECK: 1178: 3c 7a d6 42 lda.s16 r21, [p5, dj0]
+# CHECK: 117c: 3c 7a b2 5c lda.s16 r12, [p1, dj7]
+# CHECK: 1180: 3c 7a be 4f lda.s16 r15, [p7, dj3]
+# CHECK: 1184: 3c 7a 26 5b lda.s16 r9, [p6, dj6]
+# CHECK: 1188: 3c 7a 12 45 lda.s16 r4, [p2, dj1]
+# CHECK: 118c: 3c 7a 7e 52 lda.s16 r31, [p4, dj4]
+# CHECK: 1190: 3c 7a d2 55 lda.s16 r20, [p3, dj5]
+# CHECK: 1194: 3c 7a 22 48 lda.s16 r8, [p0, dj2]
+# CHECK: 1198: 3c 7a 96 42 lda.s16 r5, [p5, dj0]
+# CHECK: 119c: 3c 7a de 5c lda.s16 r23, [p1, dj7]
+# CHECK: 11a0: 3c 7a ba 4f lda.s16 r14, [p7, dj3]
+# CHECK: 11a4: 3c 7a 62 5b lda.s16 r24, [p6, dj6]
+# CHECK: 11a8: 3c 7a 4e 45 lda.s16 r19, [p2, dj1]
+# CHECK: 11ac: 3c 7a 4a 52 lda.s16 r18, [p4, dj4]
+# CHECK: 11b0: 3c 7a c2 55 lda.s16 r16, [p3, dj5]
+# CHECK: 11b4: 3c 7a 6a 48 lda.s16 r26, [p0, dj2]
+# CHECK: 11b8: 3c 7a 82 42 lda.s16 r0, [p5, dj0]
+# CHECK: 11bc: 3c 7a 8a 5c lda.s16 r2, [p1, dj7]
+# CHECK: 11c0: 3c 7a c6 4f lda.s16 r17, [p7, dj3]
+# CHECK: 11c4: 3c 7a 1a 5b lda.s16 r6, [p6, dj6]
+# CHECK: 11c8: 3c 7a 7a 45 lda.s16 r30, [p2, dj1]
+# CHECK: 11cc: 3c 7a 2e 52 lda.s16 r11, [p4, dj4]
+# CHECK: 11d0: 3c 7a f2 55 lda.s16 r28, [p3, dj5]
+# CHECK: 11d4: 3c 7a 6e 48 lda.s16 r27, [p0, dj2]
+# CHECK: 11d8: 3c 7a da 42 lda.s16 r22, [p5, dj0]
+# CHECK: 11dc: 3c 7a f6 5c lda.s16 r29, [p1, dj7]
+# CHECK: 11e0: 3c 7a 9e 4f lda.s16 r7, [p7, dj3]
+# CHECK: 11e4: 3c 7a 0e 82 lda.s16 r3, [p4, #0]
+# CHECK: 11e8: 3c 7a 76 9c lda.s16 r29, [p0, #14]
+# CHECK: 11ec: 3c 7a 26 87 lda.s16 r9, [p6, #2]
+# CHECK: 11f0: 3c 7a ae a0 lda.s16 r11, [p1, #-16]
+# CHECK: 11f4: 3c 7a a2 81 lda.s16 r8, [p3, #0]
+# CHECK: 11f8: 3c 7a 7a 9d lda.s16 r30, [p2, #14]
+# CHECK: 11fc: 3c 7a 9a 87 lda.s16 r6, [p7, #2]
+# CHECK: 1200: 3c 7a fe a2 lda.s16 r31, [p5, #-16]
+# CHECK: 1204: 3c 7a 56 82 lda.s16 r21, [p4, #0]
+# CHECK: 1208: 3c 7a 72 9c lda.s16 r28, [p0, #14]
+# CHECK: 120c: 3c 7a 4e 87 lda.s16 r19, [p6, #2]
+# CHECK: 1210: 3c 7a b2 a0 lda.s16 r12, [p1, #-16]
+# CHECK: 1214: 3c 7a ba 81 lda.s16 r14, [p3, #0]
+# CHECK: 1218: 3c 7a 2a 9d lda.s16 r10, [p2, #14]
+# CHECK: 121c: 3c 7a e6 87 lda.s16 r25, [p7, #2]
+# CHECK: 1220: 3c 7a ea a2 lda.s16 r26, [p5, #-16]
+# CHECK: 1224: 3c 7a 0a 82 lda.s16 r2, [p4, #0]
+# CHECK: 1228: 3c 7a 3e 9c lda.s16 r15, [p0, #14]
+# CHECK: 122c: 3c 7a 12 87 lda.s16 r4, [p6, #2]
+# CHECK: 1230: 3c 7a 86 a0 lda.s16 r1, [p1, #-16]
+# CHECK: 1234: 3c 7a de 81 lda.s16 r23, [p3, #0]
+# CHECK: 1238: 3c 7a 1e 9d lda.s16 r7, [p2, #14]
+# CHECK: 123c: 3c 7a b6 87 lda.s16 r13, [p7, #2]
+# CHECK: 1240: 3c 7a da a2 lda.s16 r22, [p5, #-16]
+# CHECK: 1244: 3c 7a 6e 82 lda.s16 r27, [p4, #0]
+# CHECK: 1248: 3c 7a 42 9c lda.s16 r16, [p0, #14]
+# CHECK: 124c: 3c 7a 02 87 lda.s16 r0, [p6, #2]
+# CHECK: 1250: 3c 7a e2 a0 lda.s16 r24, [p1, #-16]
+# CHECK: 1254: 3c 7a d2 81 lda.s16 r20, [p3, #0]
+# CHECK: 1258: 3c 7a 46 9d lda.s16 r17, [p2, #14]
+# CHECK: 125c: 3c 7a 96 87 lda.s16 r5, [p7, #2]
+# CHECK: 1260: 3c 7a ca a2 lda.s16 r18, [p5, #-16]
+# CHECK: 1264: 3c 7a 8e 67 lda.s16 r3, [p7], m1
+# CHECK: 1268: 3c 7a 86 74 lda.s16 r1, [p1], m5
+# CHECK: 126c: 3c 7a e2 69 lda.s16 r24, [p3], m2
+# CHECK: 1270: 3c 7a 22 7d lda.s16 r8, [p2], m7
+# CHECK: 1274: 3c 7a 4e 63 lda.s16 r19, [p6], m0
+# CHECK: 1278: 3c 7a 36 6c lda.s16 r13, [p0], m3
+# CHECK: 127c: 3c 7a 42 72 lda.s16 r16, [p4], m4
+# CHECK: 1280: 3c 7a b2 7a lda.s16 r12, [p5], m6
+# CHECK: 1284: 3c 7a f2 67 lda.s16 r28, [p7], m1
+# CHECK: 1288: 3c 7a fe 74 lda.s16 r31, [p1], m5
+# CHECK: 128c: 3c 7a 9a 69 lda.s16 r6, [p3], m2
+# CHECK: 1290: 3c 7a 1e 7d lda.s16 r7, [p2], m7
+# CHECK: 1294: 3c 7a 6a 63 lda.s16 r26, [p6], m0
+# CHECK: 1298: 3c 7a 2a 6c lda.s16 r10, [p0], m3
+# CHECK: 129c: 3c 7a 02 72 lda.s16 r0, [p4], m4
+# CHECK: 12a0: 3c 7a 96 7a lda.s16 r5, [p5], m6
+# CHECK: 12a4: 3c 7a ba 67 lda.s16 r14, [p7], m1
+# CHECK: 12a8: 3c 7a ae 74 lda.s16 r11, [p1], m5
+# CHECK: 12ac: 3c 7a fa 69 lda.s16 r30, [p3], m2
+# CHECK: 12b0: 3c 7a 6e 7d lda.s16 r27, [p2], m7
+# CHECK: 12b4: 3c 7a 76 63 lda.s16 r29, [p6], m0
+# CHECK: 12b8: 3c 7a 5a 6c lda.s16 r22, [p0], m3
+# CHECK: 12bc: 3c 7a 26 72 lda.s16 r9, [p4], m4
+# CHECK: 12c0: 3c 7a c6 7a lda.s16 r17, [p5], m6
+# CHECK: 12c4: 3c 7a ca 67 lda.s16 r18, [p7], m1
+# CHECK: 12c8: 3c 7a d2 74 lda.s16 r20, [p1], m5
+# CHECK: 12cc: 3c 7a e6 69 lda.s16 r25, [p3], m2
+# CHECK: 12d0: 3c 7a 3e 7d lda.s16 r15, [p2], m7
+# CHECK: 12d4: 3c 7a 0a 63 lda.s16 r2, [p6], m0
+# CHECK: 12d8: 3c 7a 5e 6c lda.s16 r23, [p0], m3
+# CHECK: 12dc: 3c 7a 56 72 lda.s16 r21, [p4], m4
+# CHECK: 12e0: 3c 7a 92 7a lda.s16 r4, [p5], m6
+# CHECK: 12e4: 3c 7a 5a c1 lda.s16 r22, [p2], #0
+# CHECK: 12e8: 3c 7a 4a dc lda.s16 r18, [p0], #14
+# CHECK: 12ec: 3c 7a 0a c7 lda.s16 r2, [p6], #2
+# CHECK: 12f0: 3c 7a 06 e2 lda.s16 r1, [p4], #-16
+# CHECK: 12f4: 3c 7a fa c0 lda.s16 r30, [p1], #0
+# CHECK: 12f8: 3c 7a be dd lda.s16 r15, [p3], #14
+# CHECK: 12fc: 3c 7a ba c7 lda.s16 r14, [p7], #2
+# CHECK: 1300: 3c 7a 82 e2 lda.s16 r0, [p5], #-16
+# CHECK: 1304: 3c 7a 4e c1 lda.s16 r19, [p2], #0
+# CHECK: 1308: 3c 7a 36 dc lda.s16 r13, [p0], #14
+# CHECK: 130c: 3c 7a 1a c7 lda.s16 r6, [p6], #2
+# CHECK: 1310: 3c 7a 12 e2 lda.s16 r4, [p4], #-16
+# CHECK: 1314: 3c 7a a6 c0 lda.s16 r9, [p1], #0
+# CHECK: 1318: 3c 7a f6 dd lda.s16 r29, [p3], #14
+# CHECK: 131c: 3c 7a 9e c7 lda.s16 r7, [p7], #2
+# CHECK: 1320: 3c 7a e6 e2 lda.s16 r25, [p5], #-16
+# CHECK: 1324: 3c 7a 2a c1 lda.s16 r10, [p2], #0
+# CHECK: 1328: 3c 7a 6e dc lda.s16 r27, [p0], #14
+# CHECK: 132c: 3c 7a 22 c7 lda.s16 r8, [p6], #2
+# CHECK: 1330: 3c 7a 62 e2 lda.s16 r24, [p4], #-16
+# CHECK: 1334: 3c 7a b2 c0 lda.s16 r12, [p1], #0
+# CHECK: 1338: 3c 7a c2 dd lda.s16 r16, [p3], #14
+# CHECK: 133c: 3c 7a 8e c7 lda.s16 r3, [p7], #2
+# CHECK: 1340: 3c 7a c6 e2 lda.s16 r17, [p5], #-16
+# CHECK: 1344: 3c 7a 6a c1 lda.s16 r26, [p2], #0
+# CHECK: 1348: 3c 7a 7e dc lda.s16 r31, [p0], #14
+# CHECK: 134c: 3c 7a 72 c7 lda.s16 r28, [p6], #2
+# CHECK: 1350: 3c 7a 16 e2 lda.s16 r5, [p4], #-16
+# CHECK: 1354: 3c 7a ae c0 lda.s16 r11, [p1], #0
+# CHECK: 1358: 3c 7a d2 dd lda.s16 r20, [p3], #14
+# CHECK: 135c: 3c 7a d6 c7 lda.s16 r21, [p7], #2
+# CHECK: 1360: 3c 7a de e2 lda.s16 r23, [p5], #-16
+# CHECK: 1364: 3c 7a f4 52 lda.s8 r29, [p5, dj4]
+# CHECK: 1368: 3c 7a a8 57 lda.s8 r10, [p7, dj5]
+# CHECK: 136c: 3c 7a 3c 42 lda.s8 r15, [p4, dj0]
+# CHECK: 1370: 3c 7a 00 5c lda.s8 r0, [p0, dj7]
+# CHECK: 1374: 3c 7a 48 5b lda.s8 r18, [p6, dj6]
+# CHECK: 1378: 3c 7a 08 49 lda.s8 r2, [p2, dj2]
+# CHECK: 137c: 3c 7a 98 45 lda.s8 r6, [p3, dj1]
+# CHECK: 1380: 3c 7a a0 4c lda.s8 r8, [p1, dj3]
+# CHECK: 1384: 3c 7a dc 52 lda.s8 r23, [p5, dj4]
+# CHECK: 1388: 3c 7a b4 57 lda.s8 r13, [p7, dj5]
+# CHECK: 138c: 3c 7a 0c 42 lda.s8 r3, [p4, dj0]
+# CHECK: 1390: 3c 7a 4c 5c lda.s8 r19, [p0, dj7]
+# CHECK: 1394: 3c 7a 7c 5b lda.s8 r31, [p6, dj6]
+# CHECK: 1398: 3c 7a 44 49 lda.s8 r17, [p2, dj2]
+# CHECK: 139c: 3c 7a a4 45 lda.s8 r9, [p3, dj1]
+# CHECK: 13a0: 3c 7a e0 4c lda.s8 r24, [p1, dj3]
+# CHECK: 13a4: 3c 7a b8 52 lda.s8 r14, [p5, dj4]
+# CHECK: 13a8: 3c 7a c0 57 lda.s8 r16, [p7, dj5]
+# CHECK: 13ac: 3c 7a 50 42 lda.s8 r20, [p4, dj0]
+# CHECK: 13b0: 3c 7a 10 5c lda.s8 r4, [p0, dj7]
+# CHECK: 13b4: 3c 7a 6c 5b lda.s8 r27, [p6, dj6]
+# CHECK: 13b8: 3c 7a 2c 49 lda.s8 r11, [p2, dj2]
+# CHECK: 13bc: 3c 7a 84 45 lda.s8 r1, [p3, dj1]
+# CHECK: 13c0: 3c 7a 9c 4c lda.s8 r7, [p1, dj3]
+# CHECK: 13c4: 3c 7a e8 52 lda.s8 r26, [p5, dj4]
+# CHECK: 13c8: 3c 7a f0 57 lda.s8 r28, [p7, dj5]
+# CHECK: 13cc: 3c 7a 58 42 lda.s8 r22, [p4, dj0]
+# CHECK: 13d0: 3c 7a 30 5c lda.s8 r12, [p0, dj7]
+# CHECK: 13d4: 3c 7a 78 5b lda.s8 r30, [p6, dj6]
+# CHECK: 13d8: 3c 7a 64 49 lda.s8 r25, [p2, dj2]
+# CHECK: 13dc: 3c 7a d4 45 lda.s8 r21, [p3, dj1]
+# CHECK: 13e0: 3c 7a 94 4c lda.s8 r5, [p1, dj3]
+# CHECK: 13e4: 3c 7a 90 87 lda.s8 r4, [p7, #1]
+# CHECK: 13e8: 3c 7a 64 a1 lda.s8 r25, [p2, #-8]
+# CHECK: 13ec: 3c 7a 8c 9d lda.s8 r3, [p3, #7]
+# CHECK: 13f0: 3c 7a 3c 83 lda.s8 r15, [p6, #0]
+# CHECK: 13f4: 3c 7a 68 84 lda.s8 r26, [p0, #1]
+# CHECK: 13f8: 3c 7a ac a2 lda.s8 r11, [p5, #-8]
+# CHECK: 13fc: 3c 7a b4 9c lda.s8 r13, [p1, #7]
+# CHECK: 1400: 3c 7a 6c 82 lda.s8 r27, [p4, #0]
+# CHECK: 1404: 3c 7a dc 87 lda.s8 r23, [p7, #1]
+# CHECK: 1408: 3c 7a 00 a1 lda.s8 r0, [p2, #-8]
+# CHECK: 140c: 3c 7a a0 9d lda.s8 r8, [p3, #7]
+# CHECK: 1410: 3c 7a 48 83 lda.s8 r18, [p6, #0]
+# CHECK: 1414: 3c 7a 04 84 lda.s8 r1, [p0, #1]
+# CHECK: 1418: 3c 7a f0 a2 lda.s8 r28, [p5, #-8]
+# CHECK: 141c: 3c 7a d4 9c lda.s8 r21, [p1, #7]
+# CHECK: 1420: 3c 7a 4c 82 lda.s8 r19, [p4, #0]
+# CHECK: 1424: 3c 7a c0 87 lda.s8 r16, [p7, #1]
+# CHECK: 1428: 3c 7a 1c a1 lda.s8 r7, [p2, #-8]
+# CHECK: 142c: 3c 7a fc 9d lda.s8 r31, [p3, #7]
+# CHECK: 1430: 3c 7a 30 83 lda.s8 r12, [p6, #0]
+# CHECK: 1434: 3c 7a 60 84 lda.s8 r24, [p0, #1]
+# CHECK: 1438: 3c 7a 98 a2 lda.s8 r6, [p5, #-8]
+# CHECK: 143c: 3c 7a 88 9c lda.s8 r2, [p1, #7]
+# CHECK: 1440: 3c 7a 50 82 lda.s8 r20, [p4, #0]
+# CHECK: 1444: 3c 7a 94 87 lda.s8 r5, [p7, #1]
+# CHECK: 1448: 3c 7a 24 a1 lda.s8 r9, [p2, #-8]
+# CHECK: 144c: 3c 7a f4 9d lda.s8 r29, [p3, #7]
+# CHECK: 1450: 3c 7a 28 83 lda.s8 r10, [p6, #0]
+# CHECK: 1454: 3c 7a 38 84 lda.s8 r14, [p0, #1]
+# CHECK: 1458: 3c 7a c4 a2 lda.s8 r17, [p5, #-8]
+# CHECK: 145c: 3c 7a d8 9c lda.s8 r22, [p1, #7]
+# CHECK: 1460: 3c 7a 78 82 lda.s8 r30, [p4, #0]
+# CHECK: 1464: 3c 7a 2c 73 lda.s8 r11, [p6], m4
+# CHECK: 1468: 3c 7a a4 77 lda.s8 r9, [p7], m5
+# CHECK: 146c: 3c 7a 64 62 lda.s8 r25, [p4], m0
+# CHECK: 1470: 3c 7a c4 6c lda.s8 r17, [p1], m3
+# CHECK: 1474: 3c 7a f4 69 lda.s8 r29, [p3], m2
+# CHECK: 1478: 3c 7a 4c 7d lda.s8 r19, [p2], m7
+# CHECK: 147c: 3c 7a 00 64 lda.s8 r0, [p0], m1
+# CHECK: 1480: 3c 7a ec 7a lda.s8 r27, [p5], m6
+# CHECK: 1484: 3c 7a 14 73 lda.s8 r5, [p6], m4
+# CHECK: 1488: 3c 7a b8 77 lda.s8 r14, [p7], m5
+# CHECK: 148c: 3c 7a 30 62 lda.s8 r12, [p4], m0
+# CHECK: 1490: 3c 7a a8 6c lda.s8 r10, [p1], m3
+# CHECK: 1494: 3c 7a a0 69 lda.s8 r8, [p3], m2
+# CHECK: 1498: 3c 7a 7c 7d lda.s8 r31, [p2], m7
+# CHECK: 149c: 3c 7a 3c 64 lda.s8 r15, [p0], m1
+# CHECK: 14a0: 3c 7a e8 7a lda.s8 r26, [p5], m6
+# CHECK: 14a4: 3c 7a 0c 73 lda.s8 r3, [p6], m4
+# CHECK: 14a8: 3c 7a d0 77 lda.s8 r20, [p7], m5
+# CHECK: 14ac: 3c 7a 48 62 lda.s8 r18, [p4], m0
+# CHECK: 14b0: 3c 7a dc 6c lda.s8 r23, [p1], m3
+# CHECK: 14b4: 3c 7a d8 69 lda.s8 r22, [p3], m2
+# CHECK: 14b8: 3c 7a 18 7d lda.s8 r6, [p2], m7
+# CHECK: 14bc: 3c 7a 70 64 lda.s8 r28, [p0], m1
+# CHECK: 14c0: 3c 7a e0 7a lda.s8 r24, [p5], m6
+# CHECK: 14c4: 3c 7a 1c 73 lda.s8 r7, [p6], m4
+# CHECK: 14c8: 3c 7a 90 77 lda.s8 r4, [p7], m5
+# CHECK: 14cc: 3c 7a 04 62 lda.s8 r1, [p4], m0
+# CHECK: 14d0: 3c 7a f8 6c lda.s8 r30, [p1], m3
+# CHECK: 14d4: 3c 7a b4 69 lda.s8 r13, [p3], m2
+# CHECK: 14d8: 3c 7a 54 7d lda.s8 r21, [p2], m7
+# CHECK: 14dc: 3c 7a 08 64 lda.s8 r2, [p0], m1
+# CHECK: 14e0: 3c 7a c0 7a lda.s8 r16, [p5], m6
+# CHECK: 14e4: 3c 7a 04 dd lda.s8 r1, [p2], #7
+# CHECK: 14e8: 3c 7a 24 c3 lda.s8 r9, [p6], #0
+# CHECK: 14ec: 3c 7a 30 c6 lda.s8 r12, [p4], #1
+# CHECK: 14f0: 3c 7a 54 e0 lda.s8 r21, [p0], #-8
+# CHECK: 14f4: 3c 7a c0 de lda.s8 r16, [p5], #7
+# CHECK: 14f8: 3c 7a 98 c0 lda.s8 r6, [p1], #0
+# CHECK: 14fc: 3c 7a e0 c7 lda.s8 r24, [p7], #1
+# CHECK: 1500: 3c 7a f4 e1 lda.s8 r29, [p3], #-8
+# CHECK: 1504: 3c 7a 44 dd lda.s8 r17, [p2], #7
+# CHECK: 1508: 3c 7a 00 c3 lda.s8 r0, [p6], #0
+# CHECK: 150c: 3c 7a 58 c6 lda.s8 r22, [p4], #1
+# CHECK: 1510: 3c 7a 3c e0 lda.s8 r15, [p0], #-8
+# CHECK: 1514: 3c 7a cc de lda.s8 r19, [p5], #7
+# CHECK: 1518: 3c 7a 90 c0 lda.s8 r4, [p1], #0
+# CHECK: 151c: 3c 7a a0 c7 lda.s8 r8, [p7], #1
+# CHECK: 1520: 3c 7a ac e1 lda.s8 r11, [p3], #-8
+# CHECK: 1524: 3c 7a 6c dd lda.s8 r27, [p2], #7
+# CHECK: 1528: 3c 7a 08 c3 lda.s8 r2, [p6], #0
+# CHECK: 152c: 3c 7a 7c c6 lda.s8 r31, [p4], #1
+# CHECK: 1530: 3c 7a 5c e0 lda.s8 r23, [p0], #-8
+# CHECK: 1534: 3c 7a 94 de lda.s8 r5, [p5], #7
+# CHECK: 1538: 3c 7a e8 c0 lda.s8 r26, [p1], #0
+# CHECK: 153c: 3c 7a f0 c7 lda.s8 r28, [p7], #1
+# CHECK: 1540: 3c 7a c8 e1 lda.s8 r18, [p3], #-8
+# CHECK: 1544: 3c 7a 64 dd lda.s8 r25, [p2], #7
+# CHECK: 1548: 3c 7a 0c c3 lda.s8 r3, [p6], #0
+# CHECK: 154c: 3c 7a 50 c6 lda.s8 r20, [p4], #1
+# CHECK: 1550: 3c 7a 1c e0 lda.s8 r7, [p0], #-8
+# CHECK: 1554: 3c 7a a8 de lda.s8 r10, [p5], #7
+# CHECK: 1558: 3c 7a b8 c0 lda.s8 r14, [p1], #0
+# CHECK: 155c: 3c 7a f8 c7 lda.s8 r30, [p7], #1
+# CHECK: 1560: 3c 7a b4 e1 lda.s8 r13, [p3], #-8
+# CHECK: 1564: 3c 7a 4f 4c lda.u16 r19, [p0, dj3]
+# CHECK: 1568: 3c 7a 47 56 lda.u16 r17, [p4, dj5]
+# CHECK: 156c: 3c 7a f3 41 lda.u16 r28, [p3, dj0]
+# CHECK: 1570: 3c 7a 9b 48 lda.u16 r6, [p1, dj2]
+# CHECK: 1574: 3c 7a e7 5b lda.u16 r25, [p7, dj6]
+# CHECK: 1578: 3c 7a 9f 46 lda.u16 r7, [p5, dj1]
+# CHECK: 157c: 3c 7a 13 5f lda.u16 r4, [p6, dj7]
+# CHECK: 1580: 3c 7a 17 51 lda.u16 r5, [p2, dj4]
+# CHECK: 1584: 3c 7a 3b 4c lda.u16 r14, [p0, dj3]
+# CHECK: 1588: 3c 7a 0f 56 lda.u16 r3, [p4, dj5]
+# CHECK: 158c: 3c 7a df 41 lda.u16 r23, [p3, dj0]
+# CHECK: 1590: 3c 7a e3 48 lda.u16 r24, [p1, dj2]
+# CHECK: 1594: 3c 7a b3 5b lda.u16 r12, [p7, dj6]
+# CHECK: 1598: 3c 7a d3 46 lda.u16 r20, [p5, dj1]
+# CHECK: 159c: 3c 7a 57 5f lda.u16 r21, [p6, dj7]
+# CHECK: 15a0: 3c 7a 07 51 lda.u16 r1, [p2, dj4]
+# CHECK: 15a4: 3c 7a 27 4c lda.u16 r9, [p0, dj3]
+# CHECK: 15a8: 3c 7a 4b 56 lda.u16 r18, [p4, dj5]
+# CHECK: 15ac: 3c 7a ab 41 lda.u16 r10, [p3, dj0]
+# CHECK: 15b0: 3c 7a a3 48 lda.u16 r8, [p1, dj2]
+# CHECK: 15b4: 3c 7a f7 5b lda.u16 r29, [p7, dj6]
+# CHECK: 15b8: 3c 7a db 46 lda.u16 r22, [p5, dj1]
+# CHECK: 15bc: 3c 7a 2f 5f lda.u16 r11, [p6, dj7]
+# CHECK: 15c0: 3c 7a 43 51 lda.u16 r16, [p2, dj4]
+# CHECK: 15c4: 3c 7a 7b 4c lda.u16 r30, [p0, dj3]
+# CHECK: 15c8: 3c 7a 3f 56 lda.u16 r15, [p4, dj5]
+# CHECK: 15cc: 3c 7a 8b 41 lda.u16 r2, [p3, dj0]
+# CHECK: 15d0: 3c 7a eb 48 lda.u16 r26, [p1, dj2]
+# CHECK: 15d4: 3c 7a ef 5b lda.u16 r27, [p7, dj6]
+# CHECK: 15d8: 3c 7a b7 46 lda.u16 r13, [p5, dj1]
+# CHECK: 15dc: 3c 7a 7f 5f lda.u16 r31, [p6, dj7]
+# CHECK: 15e0: 3c 7a 03 51 lda.u16 r0, [p2, dj4]
+# CHECK: 15e4: 3c 7a b7 a0 lda.u16 r13, [p1, #-16]
+# CHECK: 15e8: 3c 7a 63 80 lda.u16 r24, [p0, #0]
+# CHECK: 15ec: 3c 7a 7b 9f lda.u16 r30, [p6, #14]
+# CHECK: 15f0: 3c 7a 07 85 lda.u16 r1, [p2, #2]
+# CHECK: 15f4: 3c 7a 2b a2 lda.u16 r10, [p4, #-16]
+# CHECK: 15f8: 3c 7a cb 83 lda.u16 r18, [p7, #0]
+# CHECK: 15fc: 3c 7a db 9e lda.u16 r22, [p5, #14]
+# CHECK: 1600: 3c 7a d3 85 lda.u16 r20, [p3, #2]
+# CHECK: 1604: 3c 7a f3 a0 lda.u16 r28, [p1, #-16]
+# CHECK: 1608: 3c 7a 2f 80 lda.u16 r11, [p0, #0]
+# CHECK: 160c: 3c 7a 3b 9f lda.u16 r14, [p6, #14]
+# CHECK: 1610: 3c 7a 3f 85 lda.u16 r15, [p2, #2]
+# CHECK: 1614: 3c 7a 6b a2 lda.u16 r26, [p4, #-16]
+# CHECK: 1618: 3c 7a a3 83 lda.u16 r8, [p7, #0]
+# CHECK: 161c: 3c 7a 9b 9e lda.u16 r6, [p5, #14]
+# CHECK: 1620: 3c 7a ff 85 lda.u16 r31, [p3, #2]
+# CHECK: 1624: 3c 7a cf a0 lda.u16 r19, [p1, #-16]
+# CHECK: 1628: 3c 7a 33 80 lda.u16 r12, [p0, #0]
+# CHECK: 162c: 3c 7a 6f 9f lda.u16 r27, [p6, #14]
+# CHECK: 1630: 3c 7a 27 85 lda.u16 r9, [p2, #2]
+# CHECK: 1634: 3c 7a 0f a2 lda.u16 r3, [p4, #-16]
+# CHECK: 1638: 3c 7a f7 83 lda.u16 r29, [p7, #0]
+# CHECK: 163c: 3c 7a 83 9e lda.u16 r0, [p5, #14]
+# CHECK: 1640: 3c 7a c3 85 lda.u16 r16, [p3, #2]
+# CHECK: 1644: 3c 7a d7 a0 lda.u16 r21, [p1, #-16]
+# CHECK: 1648: 3c 7a 67 80 lda.u16 r25, [p0, #0]
+# CHECK: 164c: 3c 7a 13 9f lda.u16 r4, [p6, #14]
+# CHECK: 1650: 3c 7a 17 85 lda.u16 r5, [p2, #2]
+# CHECK: 1654: 3c 7a 5f a2 lda.u16 r23, [p4, #-16]
+# CHECK: 1658: 3c 7a 9f 83 lda.u16 r7, [p7, #0]
+# CHECK: 165c: 3c 7a 8b 9e lda.u16 r2, [p5, #14]
+# CHECK: 1660: 3c 7a c7 85 lda.u16 r17, [p3, #2]
+# CHECK: 1664: 3c 7a 27 74 lda.u16 r9, [p0], m5
+# CHECK: 1668: 3c 7a c7 67 lda.u16 r17, [p7], m1
+# CHECK: 166c: 3c 7a f3 70 lda.u16 r28, [p1], m4
+# CHECK: 1670: 3c 7a e7 6d lda.u16 r25, [p3], m3
+# CHECK: 1674: 3c 7a 6b 7b lda.u16 r26, [p6], m6
+# CHECK: 1678: 3c 7a 1b 7d lda.u16 r6, [p2], m7
+# CHECK: 167c: 3c 7a 77 62 lda.u16 r29, [p4], m0
+# CHECK: 1680: 3c 7a fb 6a lda.u16 r30, [p5], m2
+# CHECK: 1684: 3c 7a 63 74 lda.u16 r24, [p0], m5
+# CHECK: 1688: 3c 7a 8f 67 lda.u16 r3, [p7], m1
+# CHECK: 168c: 3c 7a b7 70 lda.u16 r13, [p1], m4
+# CHECK: 1690: 3c 7a bf 6d lda.u16 r15, [p3], m3
+# CHECK: 1694: 3c 7a 3b 7b lda.u16 r14, [p6], m6
+# CHECK: 1698: 3c 7a 5f 7d lda.u16 r23, [p2], m7
+# CHECK: 169c: 3c 7a 17 62 lda.u16 r5, [p4], m0
+# CHECK: 16a0: 3c 7a b3 6a lda.u16 r12, [p5], m2
+# CHECK: 16a4: 3c 7a 07 74 lda.u16 r1, [p0], m5
+# CHECK: 16a8: 3c 7a d3 67 lda.u16 r20, [p7], m1
+# CHECK: 16ac: 3c 7a a3 70 lda.u16 r8, [p1], m4
+# CHECK: 16b0: 3c 7a c3 6d lda.u16 r16, [p3], m3
+# CHECK: 16b4: 3c 7a 4f 7b lda.u16 r19, [p6], m6
+# CHECK: 16b8: 3c 7a 13 7d lda.u16 r4, [p2], m7
+# CHECK: 16bc: 3c 7a 7f 62 lda.u16 r31, [p4], m0
+# CHECK: 16c0: 3c 7a 83 6a lda.u16 r0, [p5], m2
+# CHECK: 16c4: 3c 7a 6f 74 lda.u16 r27, [p0], m5
+# CHECK: 16c8: 3c 7a 9f 67 lda.u16 r7, [p7], m1
+# CHECK: 16cc: 3c 7a af 70 lda.u16 r11, [p1], m4
+# CHECK: 16d0: 3c 7a 8b 6d lda.u16 r2, [p3], m3
+# CHECK: 16d4: 3c 7a 4b 7b lda.u16 r18, [p6], m6
+# CHECK: 16d8: 3c 7a 2b 7d lda.u16 r10, [p2], m7
+# CHECK: 16dc: 3c 7a 5b 62 lda.u16 r22, [p4], m0
+# CHECK: 16e0: 3c 7a d7 6a lda.u16 r21, [p5], m2
+# CHECK: 16e4: 3c 7a 3f e3 lda.u16 r15, [p6], #-16
+# CHECK: 16e8: 3c 7a a3 df lda.u16 r8, [p7], #14
+# CHECK: 16ec: 3c 7a f3 c0 lda.u16 r28, [p1], #0
+# CHECK: 16f0: 3c 7a 87 c6 lda.u16 r1, [p5], #2
+# CHECK: 16f4: 3c 7a 2f e2 lda.u16 r11, [p4], #-16
+# CHECK: 16f8: 3c 7a 5b dd lda.u16 r22, [p2], #14
+# CHECK: 16fc: 3c 7a 37 c0 lda.u16 r13, [p0], #0
+# CHECK: 1700: 3c 7a 8f c5 lda.u16 r3, [p3], #2
+# CHECK: 1704: 3c 7a 63 e3 lda.u16 r24, [p6], #-16
+# CHECK: 1708: 3c 7a fb df lda.u16 r30, [p7], #14
+# CHECK: 170c: 3c 7a ef c0 lda.u16 r27, [p1], #0
+# CHECK: 1710: 3c 7a 9b c6 lda.u16 r6, [p5], #2
+# CHECK: 1714: 3c 7a 67 e2 lda.u16 r25, [p4], #-16
+# CHECK: 1718: 3c 7a 13 dd lda.u16 r4, [p2], #14
+# CHECK: 171c: 3c 7a 77 c0 lda.u16 r29, [p0], #0
+# CHECK: 1720: 3c 7a ff c5 lda.u16 r31, [p3], #2
+# CHECK: 1724: 3c 7a 2b e3 lda.u16 r10, [p6], #-16
+# CHECK: 1728: 3c 7a 97 df lda.u16 r5, [p7], #14
+# CHECK: 172c: 3c 7a cb c0 lda.u16 r18, [p1], #0
+# CHECK: 1730: 3c 7a 8b c6 lda.u16 r2, [p5], #2
+# CHECK: 1734: 3c 7a 4f e2 lda.u16 r19, [p4], #-16
+# CHECK: 1738: 3c 7a 3b dd lda.u16 r14, [p2], #14
+# CHECK: 173c: 3c 7a 27 c0 lda.u16 r9, [p0], #0
+# CHECK: 1740: 3c 7a c3 c5 lda.u16 r16, [p3], #2
+# CHECK: 1744: 3c 7a 1f e3 lda.u16 r7, [p6], #-16
+# CHECK: 1748: 3c 7a d7 df lda.u16 r21, [p7], #14
+# CHECK: 174c: 3c 7a d3 c0 lda.u16 r20, [p1], #0
+# CHECK: 1750: 3c 7a eb c6 lda.u16 r26, [p5], #2
+# CHECK: 1754: 3c 7a 5f e2 lda.u16 r23, [p4], #-16
+# CHECK: 1758: 3c 7a 47 dd lda.u16 r17, [p2], #14
+# CHECK: 175c: 3c 7a 33 c0 lda.u16 r12, [p0], #0
+# CHECK: 1760: 3c 7a 83 c5 lda.u16 r0, [p3], #2
+# CHECK: 1764: 3c 7a f1 50 lda.u8 r28, [p1, dj4]
+# CHECK: 1768: 3c 7a fd 45 lda.u8 r31, [p3, dj1]
+# CHECK: 176c: 3c 7a f9 4f lda.u8 r30, [p7, dj3]
+# CHECK: 1770: 3c 7a 09 57 lda.u8 r2, [p6, dj5]
+# CHECK: 1774: 3c 7a 2d 59 lda.u8 r11, [p2, dj6]
+# CHECK: 1778: 3c 7a 3d 5e lda.u8 r15, [p4, dj7]
+# CHECK: 177c: 3c 7a 35 48 lda.u8 r13, [p0, dj2]
+# CHECK: 1780: 3c 7a e5 42 lda.u8 r25, [p5, dj0]
+# CHECK: 1784: 3c 7a 85 50 lda.u8 r1, [p1, dj4]
+# CHECK: 1788: 3c 7a b9 45 lda.u8 r14, [p3, dj1]
+# CHECK: 178c: 3c 7a c9 4f lda.u8 r18, [p7, dj3]
+# CHECK: 1790: 3c 7a 11 57 lda.u8 r4, [p6, dj5]
+# CHECK: 1794: 3c 7a 0d 59 lda.u8 r3, [p2, dj6]
+# CHECK: 1798: 3c 7a 59 5e lda.u8 r22, [p4, dj7]
+# CHECK: 179c: 3c 7a 45 48 lda.u8 r17, [p0, dj2]
+# CHECK: 17a0: 3c 7a f5 42 lda.u8 r29, [p5, dj0]
+# CHECK: 17a4: 3c 7a a9 50 lda.u8 r10, [p1, dj4]
+# CHECK: 17a8: 3c 7a e1 45 lda.u8 r24, [p3, dj1]
+# CHECK: 17ac: 3c 7a b1 4f lda.u8 r12, [p7, dj3]
+# CHECK: 17b0: 3c 7a 15 57 lda.u8 r5, [p6, dj5]
+# CHECK: 17b4: 3c 7a 41 59 lda.u8 r16, [p2, dj6]
+# CHECK: 17b8: 3c 7a 19 5e lda.u8 r6, [p4, dj7]
+# CHECK: 17bc: 3c 7a 5d 48 lda.u8 r23, [p0, dj2]
+# CHECK: 17c0: 3c 7a e9 42 lda.u8 r26, [p5, dj0]
+# CHECK: 17c4: 3c 7a 9d 50 lda.u8 r7, [p1, dj4]
+# CHECK: 17c8: 3c 7a 81 45 lda.u8 r0, [p3, dj1]
+# CHECK: 17cc: 3c 7a cd 4f lda.u8 r19, [p7, dj3]
+# CHECK: 17d0: 3c 7a 51 57 lda.u8 r20, [p6, dj5]
+# CHECK: 17d4: 3c 7a 21 59 lda.u8 r8, [p2, dj6]
+# CHECK: 17d8: 3c 7a 6d 5e lda.u8 r27, [p4, dj7]
+# CHECK: 17dc: 3c 7a 25 48 lda.u8 r9, [p0, dj2]
+# CHECK: 17e0: 3c 7a d5 42 lda.u8 r21, [p5, dj0]
+# CHECK: 17e4: 3c 7a 7d 87 lda.u8 r31, [p6, #1]
+# CHECK: 17e8: 3c 7a 21 82 lda.u8 r8, [p4, #0]
+# CHECK: 17ec: 3c 7a 81 9c lda.u8 r0, [p1, #7]
+# CHECK: 17f0: 3c 7a 89 a2 lda.u8 r2, [p5, #-8]
+# CHECK: 17f4: 3c 7a 11 85 lda.u8 r4, [p2, #1]
+# CHECK: 17f8: 3c 7a c1 83 lda.u8 r16, [p7, #0]
+# CHECK: 17fc: 3c 7a f9 9d lda.u8 r30, [p3, #7]
+# CHECK: 1800: 3c 7a 61 a0 lda.u8 r24, [p0, #-8]
+# CHECK: 1804: 3c 7a 65 87 lda.u8 r25, [p6, #1]
+# CHECK: 1808: 3c 7a 0d 82 lda.u8 r3, [p4, #0]
+# CHECK: 180c: 3c 7a bd 9c lda.u8 r15, [p1, #7]
+# CHECK: 1810: 3c 7a 99 a2 lda.u8 r6, [p5, #-8]
+# CHECK: 1814: 3c 7a 49 85 lda.u8 r18, [p2, #1]
+# CHECK: 1818: 3c 7a cd 83 lda.u8 r19, [p7, #0]
+# CHECK: 181c: 3c 7a b1 9d lda.u8 r12, [p3, #7]
+# CHECK: 1820: 3c 7a 55 a0 lda.u8 r21, [p0, #-8]
+# CHECK: 1824: 3c 7a 35 87 lda.u8 r13, [p6, #1]
+# CHECK: 1828: 3c 7a 15 82 lda.u8 r5, [p4, #0]
+# CHECK: 182c: 3c 7a c5 9c lda.u8 r17, [p1, #7]
+# CHECK: 1830: 3c 7a dd a2 lda.u8 r23, [p5, #-8]
+# CHECK: 1834: 3c 7a 71 85 lda.u8 r28, [p2, #1]
+# CHECK: 1838: 3c 7a f5 83 lda.u8 r29, [p7, #0]
+# CHECK: 183c: 3c 7a a5 9d lda.u8 r9, [p3, #7]
+# CHECK: 1840: 3c 7a 1d a0 lda.u8 r7, [p0, #-8]
+# CHECK: 1844: 3c 7a 39 87 lda.u8 r14, [p6, #1]
+# CHECK: 1848: 3c 7a 6d 82 lda.u8 r27, [p4, #0]
+# CHECK: 184c: 3c 7a 85 9c lda.u8 r1, [p1, #7]
+# CHECK: 1850: 3c 7a a9 a2 lda.u8 r10, [p5, #-8]
+# CHECK: 1854: 3c 7a 2d 85 lda.u8 r11, [p2, #1]
+# CHECK: 1858: 3c 7a d9 83 lda.u8 r22, [p7, #0]
+# CHECK: 185c: 3c 7a d1 9d lda.u8 r20, [p3, #7]
+# CHECK: 1860: 3c 7a 69 a0 lda.u8 r26, [p0, #-8]
+# CHECK: 1864: 3c 7a 45 77 lda.u8 r17, [p6], m5
+# CHECK: 1868: 3c 7a d9 68 lda.u8 r22, [p1], m2
+# CHECK: 186c: 3c 7a 55 6c lda.u8 r21, [p0], m3
+# CHECK: 1870: 3c 7a 6d 7a lda.u8 r27, [p4], m6
+# CHECK: 1874: 3c 7a 91 67 lda.u8 r4, [p7], m1
+# CHECK: 1878: 3c 7a b1 7d lda.u8 r12, [p3], m7
+# CHECK: 187c: 3c 7a 85 72 lda.u8 r1, [p5], m4
+# CHECK: 1880: 3c 7a 41 61 lda.u8 r16, [p2], m0
+# CHECK: 1884: 3c 7a 71 77 lda.u8 r28, [p6], m5
+# CHECK: 1888: 3c 7a d1 68 lda.u8 r20, [p1], m2
+# CHECK: 188c: 3c 7a 21 6c lda.u8 r8, [p0], m3
+# CHECK: 1890: 3c 7a 01 7a lda.u8 r0, [p4], m6
+# CHECK: 1894: 3c 7a cd 67 lda.u8 r19, [p7], m1
+# CHECK: 1898: 3c 7a b5 7d lda.u8 r13, [p3], m7
+# CHECK: 189c: 3c 7a dd 72 lda.u8 r23, [p5], m4
+# CHECK: 18a0: 3c 7a 19 61 lda.u8 r6, [p2], m0
+# CHECK: 18a4: 3c 7a 75 77 lda.u8 r29, [p6], m5
+# CHECK: 18a8: 3c 7a ad 68 lda.u8 r11, [p1], m2
+# CHECK: 18ac: 3c 7a 61 6c lda.u8 r24, [p0], m3
+# CHECK: 18b0: 3c 7a 29 7a lda.u8 r10, [p4], m6
+# CHECK: 18b4: 3c 7a c9 67 lda.u8 r18, [p7], m1
+# CHECK: 18b8: 3c 7a e5 7d lda.u8 r25, [p3], m7
+# CHECK: 18bc: 3c 7a 8d 72 lda.u8 r3, [p5], m4
+# CHECK: 18c0: 3c 7a 25 61 lda.u8 r9, [p2], m0
+# CHECK: 18c4: 3c 7a 09 77 lda.u8 r2, [p6], m5
+# CHECK: 18c8: 3c 7a fd 68 lda.u8 r31, [p1], m2
+# CHECK: 18cc: 3c 7a 1d 6c lda.u8 r7, [p0], m3
+# CHECK: 18d0: 3c 7a 15 7a lda.u8 r5, [p4], m6
+# CHECK: 18d4: 3c 7a e9 67 lda.u8 r26, [p7], m1
+# CHECK: 18d8: 3c 7a f9 7d lda.u8 r30, [p3], m7
+# CHECK: 18dc: 3c 7a b9 72 lda.u8 r14, [p5], m4
+# CHECK: 18e0: 3c 7a 3d 61 lda.u8 r15, [p2], m0
+# CHECK: 18e4: 3c 7a 05 c5 lda.u8 r1, [p2], #1
+# CHECK: 18e8: 3c 7a 1d df lda.u8 r7, [p6], #7
+# CHECK: 18ec: 3c 7a 0d c0 lda.u8 r3, [p0], #0
+# CHECK: 18f0: 3c 7a 31 e2 lda.u8 r12, [p4], #-8
+# CHECK: 18f4: 3c 7a b9 c5 lda.u8 r14, [p3], #1
+# CHECK: 18f8: 3c 7a d1 df lda.u8 r20, [p7], #7
+# CHECK: 18fc: 3c 7a a5 c0 lda.u8 r9, [p1], #0
+# CHECK: 1900: 3c 7a b5 e2 lda.u8 r13, [p5], #-8
+# CHECK: 1904: 3c 7a 71 c5 lda.u8 r28, [p2], #1
+# CHECK: 1908: 3c 7a 59 df lda.u8 r22, [p6], #7
+# CHECK: 190c: 3c 7a 41 c0 lda.u8 r16, [p0], #0
+# CHECK: 1910: 3c 7a 65 e2 lda.u8 r25, [p4], #-8
+# CHECK: 1914: 3c 7a 95 c5 lda.u8 r5, [p3], #1
+# CHECK: 1918: 3c 7a f5 df lda.u8 r29, [p7], #7
+# CHECK: 191c: 3c 7a e1 c0 lda.u8 r24, [p1], #0
+# CHECK: 1920: 3c 7a ad e2 lda.u8 r11, [p5], #-8
+# CHECK: 1924: 3c 7a 21 c5 lda.u8 r8, [p2], #1
+# CHECK: 1928: 3c 7a 45 df lda.u8 r17, [p6], #7
+# CHECK: 192c: 3c 7a 6d c0 lda.u8 r27, [p0], #0
+# CHECK: 1930: 3c 7a 3d e2 lda.u8 r15, [p4], #-8
+# CHECK: 1934: 3c 7a c9 c5 lda.u8 r18, [p3], #1
+# CHECK: 1938: 3c 7a fd df lda.u8 r31, [p7], #7
+# CHECK: 193c: 3c 7a e9 c0 lda.u8 r26, [p1], #0
+# CHECK: 1940: 3c 7a d5 e2 lda.u8 r21, [p5], #-8
+# CHECK: 1944: 3c 7a 29 c5 lda.u8 r10, [p2], #1
+# CHECK: 1948: 3c 7a 5d df lda.u8 r23, [p6], #7
+# CHECK: 194c: 3c 7a 09 c0 lda.u8 r2, [p0], #0
+# CHECK: 1950: 3c 7a 79 e2 lda.u8 r30, [p4], #-8
+# CHECK: 1954: 3c 7a 81 c5 lda.u8 r0, [p3], #1
+# CHECK: 1958: 3c 7a cd df lda.u8 r19, [p7], #7
+# CHECK: 195c: 3c 7a 91 c0 lda.u8 r4, [p1], #0
+# CHECK: 1960: 3c 7a 99 e2 lda.u8 r6, [p5], #-8

@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2 -DER=er %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=er %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
 
 ---
 name: zext_load_s32_s8

@@ -3,7 +3,7 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# Modifications (c) Copyright 2025 Advanced Micro Devices, Inc. or its
+# Modifications (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its
 # affiliates
 
 set(LLVM_LINK_COMPONENTS
@@ -51,6 +51,7 @@ add_llvm_unittest(CodeGenTests
   PassManagerTest.cpp
   ResourceScoreboardTest.cpp
   ScalableVectorMVTsTest.cpp
+  MXStructToValueTypeTest.cpp
   SchedBoundary.cpp
   ScheduleDAGMITest.cpp
   ScheduleDAGMITestUtils.cpp

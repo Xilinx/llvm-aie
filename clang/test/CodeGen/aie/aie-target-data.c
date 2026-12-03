@@ -14,5 +14,9 @@
 // RUN: %clang_cc1 -triple aie2 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -triple aie2p -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -triple aie2ps -emit-llvm -o - %s | FileCheck %s
+// AIE4 adds the MX integer alignments. aie4a shares that layout.
+// RUN: %clang_cc1 -triple aie4 -emit-llvm -o - %s | FileCheck %s --check-prefix=AIE4
+// RUN: %clang_cc1 -triple aie4a -emit-llvm -o - %s | FileCheck %s --check-prefix=AIE4
 
 // CHECK: target datalayout = "e-m:e-p:20:32-i1:8:32-i8:8:32-i16:16:32-i32:32:32-f32:32:32-i64:32-f64:32-a:0:32-n32"
+// AIE4: target datalayout = "e-m:e-p:20:32-i1:8:32-i8:8:32-i16:16:32-i32:32:32-f32:32:32-i64:32-f64:32-i248:8:32-i264:8:32-a:0:32-n32"

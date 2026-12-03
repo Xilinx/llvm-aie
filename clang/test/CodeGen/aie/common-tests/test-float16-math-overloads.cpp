@@ -12,6 +12,7 @@
 // Verify that std::sqrt resolves without ambiguity when called with _Float16 arguments, and lower to the expected float builtins.
 
 // RUN: %clang -O2 --target=aie2ps -nostdlibinc -S -emit-llvm %s -o - | FileCheck --check-prefix=AIE2PS %s
+// RUN: %clang -O2 --target=aie4 -nostdlibinc -S -emit-llvm %s -o - | FileCheck --check-prefix=AIE4 %s
 
 // AIE2PS-LABEL: define dso_local noundef float @_Z13test_sqrt_f167float16(
 // AIE2PS-SAME: half noundef [[X:%.*]]) local_unnamed_addr #[[ATTR0:[0-9]+]] {
@@ -19,6 +20,13 @@
 // AIE2PS-NEXT:    [[CONV_I:%.*]] = fpext half [[X]] to float
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef float @llvm.aie2ps.sqrtf(float [[CONV_I]])
 // AIE2PS-NEXT:    ret float [[TMP0]]
+//
+// AIE4-LABEL: define dso_local noundef float @_Z13test_sqrt_f167float16(
+// AIE4-SAME: half noundef [[X:%.*]]) local_unnamed_addr #[[ATTR0:[0-9]+]] {
+// AIE4-NEXT:  [[ENTRY:.*:]]
+// AIE4-NEXT:    [[CONV_I:%.*]] = fpext half [[X]] to float
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef float @llvm.aie4.sqrtf(float [[CONV_I]])
+// AIE4-NEXT:    ret float [[TMP0]]
 //
 float test_sqrt_f16(_Float16 x) {
   return std::sqrt(x);
@@ -32,6 +40,13 @@ float test_sqrt_f16(_Float16 x) {
 // AIE2PS-NEXT:    [[CONV_I:%.*]] = fpext half [[X]] to float
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef float @llvm.aie2ps.sqrtf(float [[CONV_I]])
 // AIE2PS-NEXT:    ret float [[TMP0]]
+//
+// AIE4-LABEL: define dso_local noundef float @_Z19test_sqrt_float16_t7float16(
+// AIE4-SAME: half noundef [[X:%.*]]) local_unnamed_addr #[[ATTR0]] {
+// AIE4-NEXT:  [[ENTRY:.*:]]
+// AIE4-NEXT:    [[CONV_I:%.*]] = fpext half [[X]] to float
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef float @llvm.aie4.sqrtf(float [[CONV_I]])
+// AIE4-NEXT:    ret float [[TMP0]]
 //
 float test_sqrt_float16_t(float16 x) {
   return std::sqrt(x);

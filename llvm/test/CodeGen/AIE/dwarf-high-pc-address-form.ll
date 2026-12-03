@@ -12,6 +12,8 @@
 ; RUN: llvm-dwarfdump --debug-info -v %t.aie2p.o | FileCheck %s
 ; RUN: llc -mtriple=aie2ps -filetype=obj %s -o %t.aie2ps.o
 ; RUN: llvm-dwarfdump --debug-info -v %t.aie2ps.o | FileCheck %s
+; RUN: llc -mtriple=aie4 -filetype=obj %s -o %t.aie4.o
+; RUN: llvm-dwarfdump --debug-info -v %t.aie4.o | FileCheck %s
 
 ; CHECK:      DW_TAG_compile_unit
 ; CHECK:        DW_AT_low_pc [DW_FORM_addr]

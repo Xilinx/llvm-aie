@@ -1,0 +1,106 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MAC
+    $r7 = MAC $r7, $r31, $r31
+    $r18 = MAC $r18, $r24, $r28
+    $r28 = MAC $r28, $r22, $r19
+    $r10 = MAC $r10, $r2, $r12
+    $r14 = MAC $r14, $r25, $r1
+    $r25 = MAC $r25, $r3, $r30
+    $r15 = MAC $r15, $r7, $r13
+    $r1 = MAC $r1, $r20, $r2
+    $r29 = MAC $r29, $r12, $r21
+    $r21 = MAC $r21, $r10, $r4
+    $r23 = MAC $r23, $r23, $r15
+    $r26 = MAC $r26, $r8, $r25
+    $r12 = MAC $r12, $r9, $r11
+    $r13 = MAC $r13, $r16, $r18
+    $r31 = MAC $r31, $r13, $r8
+    $r22 = MAC $r22, $r11, $r27
+    $r24 = MAC $r24, $r19, $r22
+    $r16 = MAC $r16, $r5, $r5
+    $r27 = MAC $r27, $r15, $r17
+    $r19 = MAC $r19, $r26, $r6
+    $r30 = MAC $r30, $r30, $r3
+    $r9 = MAC $r9, $r4, $r7
+    $r8 = MAC $r8, $r6, $r16
+    $r5 = MAC $r5, $r17, $r29
+    $r3 = MAC $r3, $r18, $r10
+    $r11 = MAC $r11, $r27, $r9
+    $r0 = MAC $r0, $r0, $r20
+    $r4 = MAC $r4, $r21, $r24
+    $r17 = MAC $r17, $r28, $r14
+    $r6 = MAC $r6, $r1, $r26
+    $r20 = MAC $r20, $r14, $r23
+    $r2 = MAC $r2, $r29, $r0
+
+    ; MAC_f
+    $r2 = MAC_f $r4, $r1, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MAC_f $r2, $r3, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r4 = MAC_f $r1, $r4, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = MAC_f $r2, $r3, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MAC_f $r0, $r2, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = MAC_f $r3, $r2, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = MAC_f $r3, $r0, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = MAC_f $r1, $r1, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: bc 5a fe f9 mac r7, r7, r31, r31
+# CHECK: 4: bc 5a b8 c4 mac r18, r18, r24, r28
+# CHECK: 8: bc 5a 26 b7 mac r28, r28, r22, r19
+# CHECK: c: bc 5a 98 12 mac r10, r10, r2, r12
+# CHECK: 10: bc 5a 82 cb mac r14, r14, r25, r1
+# CHECK: 14: bc 5a 7c 1e mac r25, r25, r3, r30
+# CHECK: 18: bc 5a da 3b mac r15, r15, r7, r13
+# CHECK: 1c: bc 5a 44 a0 mac r1, r1, r20, r2
+# CHECK: 20: bc 5a 6a 67 mac r29, r29, r12, r21
+# CHECK: 24: bc 5a 48 55 mac r21, r21, r10, r4
+# CHECK: 28: bc 5a de bd mac r23, r23, r23, r15
+# CHECK: 2c: bc 5a b2 46 mac r26, r26, r8, r25
+# CHECK: 30: bc 5a 16 4b mac r12, r12, r9, r11
+# CHECK: 34: bc 5a 64 83 mac r13, r13, r16, r18
+# CHECK: 38: bc 5a d0 6f mac r31, r31, r13, r8
+# CHECK: 3c: bc 5a b6 5d mac r22, r22, r11, r27
+# CHECK: 40: bc 5a 2c 9e mac r24, r24, r19, r22
+# CHECK: 44: bc 5a 0a 2c mac r16, r16, r5, r5
+# CHECK: 48: bc 5a e2 7e mac r27, r27, r15, r17
+# CHECK: 4c: bc 5a cc d4 mac r19, r19, r26, r6
+# CHECK: 50: bc 5a 86 f7 mac r30, r30, r30, r3
+# CHECK: 54: bc 5a 4e 22 mac r9, r9, r4, r7
+# CHECK: 58: bc 5a 20 32 mac r8, r8, r6, r16
+# CHECK: 5c: bc 5a 7a 89 mac r5, r5, r17, r29
+# CHECK: 60: bc 5a d4 90 mac r3, r3, r18, r10
+# CHECK: 64: bc 5a d2 da mac r11, r11, r27, r9
+# CHECK: 68: bc 5a 28 00 mac r0, r0, r0, r20
+# CHECK: 6c: bc 5a 30 a9 mac r4, r4, r21, r24
+# CHECK: 70: bc 5a 5c e4 mac r17, r17, r28, r14
+# CHECK: 74: bc 5a b4 09 mac r6, r6, r1, r26
+# CHECK: 78: bc 5a 2e 75 mac r20, r20, r14, r23
+# CHECK: 7c: bc 5a 80 e8 mac r2, r2, r29, r0
+# CHECK: 80: 9c e3 00 44 mac.f r2, r4, r1, r3
+# CHECK: 84: 9c 93 00 2c mac.f r1, r2, r3, r2
+# CHECK: 88: 9c cb 00 90 mac.f r4, r1, r4, r3
+# CHECK: 8c: 9c 53 00 6c mac.f r3, r2, r3, r1
+# CHECK: 90: 9c 43 00 28 mac.f r1, r0, r2, r1
+# CHECK: 94: 9c 1b 00 08 mac.f r0, r3, r2, r0
+# CHECK: 98: 9c 9b 00 40 mac.f r2, r3, r0, r2
+# CHECK: 9c: 9c 0b 01 64 mac.f r3, r1, r1, r4

@@ -3,7 +3,7 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2025 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc %s -mtriple=aie --start-after=postmisched --filetype=obj -o %t.aie1.o
 # RUN: llvm-objdump -r --triple=aie %t.aie1.o | FileCheck --check-prefix=AIE1 %s
 # RUN: llc %s -mtriple=aie2 --start-after=postmisched --filetype=obj -o %t.aie2.o
@@ -12,6 +12,8 @@
 # RUN: llvm-objdump -r --triple=aie2p %t.aie2p.o | FileCheck --check-prefix=AIE2P %s
 # RUN: llc %s -mtriple=aie2ps --start-after=postmisched --filetype=obj -o %t.aie2ps.o
 # RUN: llvm-objdump -r --triple=aie2ps %t.aie2ps.o | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc %s -mtriple=aie4 --start-after=postmisched --filetype=obj -o %t.aie4.o
+# RUN: llvm-objdump -r --triple=aie4 %t.aie4.o | FileCheck --check-prefix=AIE4 %s
 
 # AIE1: RELOCATION RECORDS FOR [.data.align.4]:
 # AIE1: 00000000 R_AIE_72                 X
@@ -21,6 +23,8 @@
 # AIE2P: 00000000 R_AIE_62                 X
 # AIE2PS: RELOCATION RECORDS FOR [.data.align.4]:
 # AIE2PS: 00000000 R_AIE_135               X
+# AIE4: RELOCATION RECORDS FOR [.data.align.4]:
+# AIE4: 00000000 R_AIE_57                 X
 
 # Check that we insert the correct relocation type for
 # data relocations in data

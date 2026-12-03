@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -291,6 +291,11 @@ makeFollowupLoopID(MDNode *OrigLoopID, ArrayRef<StringRef> FollowupAttrs,
 MDNode *updateIterCounts(LLVMContext &Context, MDNode *LoopID,
                          std::function<int64_t(int64_t)> FixMin,
                          std::function<int64_t(int64_t)> FixMax);
+
+/// Loop-hint key carrying the iteration count range, as
+/// {key, min} or {key, min, max}. Shared so producers and consumers of the
+/// range cannot drift apart on the spelling.
+inline constexpr const char *LLVMLoopIterCount = "llvm.loop.itercount.range";
 
 /// Get Minimum Trip Count of the LoopID
 std::optional<int64_t> getMinTripCount(const MDNode *LoopID);

@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; GEU
+    $r25 = GEU $r18, $r28, implicit $crfporder
+    $r1 = GEU $r5, $r14, implicit $crfporder
+    $r15 = GEU $r11, $r26, implicit $crfporder
+    $r31 = GEU $r24, $r21, implicit $crfporder
+    $r5 = GEU $r6, $r5, implicit $crfporder
+    $r0 = GEU $r10, $r31, implicit $crfporder
+    $r28 = GEU $r15, $r30, implicit $crfporder
+    $r16 = GEU $r17, $r17, implicit $crfporder
+    $r23 = GEU $r25, $r18, implicit $crfporder
+    $r24 = GEU $r7, $r19, implicit $crfporder
+    $r13 = GEU $r31, $r10, implicit $crfporder
+    $r7 = GEU $r27, $r13, implicit $crfporder
+    $r18 = GEU $r28, $r1, implicit $crfporder
+    $r27 = GEU $r20, $r20, implicit $crfporder
+    $r19 = GEU $r29, $r29, implicit $crfporder
+    $r22 = GEU $r21, $r11, implicit $crfporder
+    $r17 = GEU $r9, $r9, implicit $crfporder
+    $r26 = GEU $r23, $r15, implicit $crfporder
+    $r10 = GEU $r2, $r2, implicit $crfporder
+    $r21 = GEU $r22, $r3, implicit $crfporder
+    $r2 = GEU $r16, $r25, implicit $crfporder
+    $r20 = GEU $r8, $r23, implicit $crfporder
+    $r29 = GEU $r0, $r8, implicit $crfporder
+    $r8 = GEU $r19, $r16, implicit $crfporder
+    $r12 = GEU $r12, $r0, implicit $crfporder
+    $r6 = GEU $r3, $r6, implicit $crfporder
+    $r9 = GEU $r1, $r24, implicit $crfporder
+    $r4 = GEU $r4, $r27, implicit $crfporder
+    $r30 = GEU $r14, $r12, implicit $crfporder
+    $r11 = GEU $r30, $r7, implicit $crfporder
+    $r14 = GEU $r13, $r4, implicit $crfporder
+    $r3 = GEU $r26, $r22, implicit $crfporder
+...
+
+# CHECK: 0: bc 62 79 96 geu r25, r18, r28
+# CHECK: 4: bc 62 5d 28 geu r1, r5, r14
+# CHECK: 8: bc 62 f5 5b geu r15, r11, r26
+# CHECK: c: bc 62 eb c7 geu r31, r24, r21
+# CHECK: 10: bc 62 4b 31 geu r5, r6, r5
+# CHECK: 14: bc 62 3f 50 geu r0, r10, r31
+# CHECK: 18: bc 62 3d 7f geu r28, r15, r30
+# CHECK: 1c: bc 62 23 8c geu r16, r17, r17
+# CHECK: 20: bc 62 e5 cd geu r23, r25, r18
+# CHECK: 24: bc 62 27 3e geu r24, r7, r19
+# CHECK: 28: bc 62 55 fb geu r13, r31, r10
+# CHECK: 2c: bc 62 db d9 geu r7, r27, r13
+# CHECK: 30: bc 62 83 e4 geu r18, r28, r1
+# CHECK: 34: bc 62 e9 a6 geu r27, r20, r20
+# CHECK: 38: bc 62 fb ec geu r19, r29, r29
+# CHECK: 3c: bc 62 97 ad geu r22, r21, r11
+# CHECK: 40: bc 62 53 4c geu r17, r9, r9
+# CHECK: 44: bc 62 9f be geu r26, r23, r15
+# CHECK: 48: bc 62 85 12 geu r10, r2, r2
+# CHECK: 4c: bc 62 47 b5 geu r21, r22, r3
+# CHECK: 50: bc 62 b3 80 geu r2, r16, r25
+# CHECK: 54: bc 62 2f 45 geu r20, r8, r23
+# CHECK: 58: bc 62 51 07 geu r29, r0, r8
+# CHECK: 5c: bc 62 21 9a geu r8, r19, r16
+# CHECK: 60: bc 62 01 63 geu r12, r12, r0
+# CHECK: 64: bc 62 8d 19 geu r6, r3, r6
+# CHECK: 68: bc 62 71 0a geu r9, r1, r24
+# CHECK: 6c: bc 62 37 21 geu r4, r4, r27
+# CHECK: 70: bc 62 99 77 geu r30, r14, r12
+# CHECK: 74: bc 62 cf f2 geu r11, r30, r7
+# CHECK: 78: bc 62 89 6b geu r14, r13, r4
+# CHECK: 7c: bc 62 ed d0 geu r3, r26, r22

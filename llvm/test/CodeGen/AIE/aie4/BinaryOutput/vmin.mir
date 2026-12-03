@@ -1,0 +1,542 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMIN_GE_16_vec_sub_min_max_vaddSign0
+    $x11, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x15, $x7, implicit $vaddsign0
+    $x0, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x4, $x1, implicit $vaddsign0
+    $x7, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x14, $x4, implicit $vaddsign0
+    $x2, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x0, $x0, implicit $vaddsign0
+    $x5, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x3, $x3, implicit $vaddsign0
+    $x10, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x8, $x13, implicit $vaddsign0
+    $x13, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x10, $x8, implicit $vaddsign0
+    $x9, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x2, $x6, implicit $vaddsign0
+    $x1, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x9, $x2, implicit $vaddsign0
+    $x3, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x6, $x5, implicit $vaddsign0
+    $x4, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x7, $x14, implicit $vaddsign0
+    $x14, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x1, $x11, implicit $vaddsign0
+    $x8, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x5, $x15, implicit $vaddsign0
+    $x6, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x11, $x9, implicit $vaddsign0
+    $x15, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x13, $x12, implicit $vaddsign0
+    $x12, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign0 $x12, $x10, implicit $vaddsign0
+
+    ; VMIN_GE_16_vec_sub_min_max_vaddSign1
+    $x5, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x15, $x6, implicit $vaddsign1
+    $x10, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x12, $x1, implicit $vaddsign1
+    $x14, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x5, $x0, implicit $vaddsign1
+    $x8, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x6, $x3, implicit $vaddsign1
+    $x6, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x8, $x4, implicit $vaddsign1
+    $x2, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x3, $x8, implicit $vaddsign1
+    $x0, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x11, $x14, implicit $vaddsign1
+    $x13, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x13, $x9, implicit $vaddsign1
+    $x7, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x2, $x2, implicit $vaddsign1
+    $x3, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x7, $x10, implicit $vaddsign1
+    $x12, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x0, $x7, implicit $vaddsign1
+    $x1, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x10, $x15, implicit $vaddsign1
+    $x9, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x14, $x12, implicit $vaddsign1
+    $x15, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x1, $x11, implicit $vaddsign1
+    $x11, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x4, $x5, implicit $vaddsign1
+    $x4, $r16 = VMIN_GE_16_vec_sub_min_max_vaddSign1 $x9, $x13, implicit $vaddsign1
+
+    ; VMIN_GE_16_vec_sub_min_max_y_vaddSign0
+    $y1, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y0, $y4, implicit $vaddsign0
+    $y7, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y1, $y2, implicit $vaddsign0
+    $y3, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y7, $y5, implicit $vaddsign0
+    $y2, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y2, $y6, implicit $vaddsign0
+    $y4, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y5, $y3, implicit $vaddsign0
+    $y5, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y4, $y0, implicit $vaddsign0
+    $y6, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y6, $y7, implicit $vaddsign0
+    $y0, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 $y3, $y1, implicit $vaddsign0
+
+    ; VMIN_GE_16_vec_sub_min_max_y_vaddSign1
+    $y1, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y6, $y4, implicit $vaddsign1
+    $y6, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y5, $y6, implicit $vaddsign1
+    $y7, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y7, $y0, implicit $vaddsign1
+    $y3, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y2, $y5, implicit $vaddsign1
+    $y4, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y3, $y2, implicit $vaddsign1
+    $y5, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y0, $y7, implicit $vaddsign1
+    $y0, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y1, $y3, implicit $vaddsign1
+    $y2, $l8 = VMIN_GE_16_vec_sub_min_max_y_vaddSign1 $y4, $y1, implicit $vaddsign1
+
+    ; VMIN_GE_32_vec_sub_min_max_vaddSign0
+    $x11, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x13, $x3, implicit $vaddsign0
+    $x4, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x6, $x9, implicit $vaddsign0
+    $x7, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x12, $x1, implicit $vaddsign0
+    $x8, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x14, $x14, implicit $vaddsign0
+    $x5, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x9, $x8, implicit $vaddsign0
+    $x13, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x8, $x4, implicit $vaddsign0
+    $x15, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x15, $x13, implicit $vaddsign0
+    $x2, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x11, $x7, implicit $vaddsign0
+    $x10, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x2, $x2, implicit $vaddsign0
+    $x3, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x3, $x0, implicit $vaddsign0
+    $x14, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x5, $x6, implicit $vaddsign0
+    $x9, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x7, $x15, implicit $vaddsign0
+    $x0, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x10, $x11, implicit $vaddsign0
+    $x1, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x0, $x12, implicit $vaddsign0
+    $x6, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x1, $x5, implicit $vaddsign0
+    $x12, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign0 $x4, $x10, implicit $vaddsign0
+
+    ; VMIN_GE_32_vec_sub_min_max_vaddSign1
+    $x15, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x11, $x8, implicit $vaddsign1
+    $x9, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x2, $x7, implicit $vaddsign1
+    $x10, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x9, $x2, implicit $vaddsign1
+    $x12, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x13, $x9, implicit $vaddsign1
+    $x5, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x3, $x13, implicit $vaddsign1
+    $x8, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x5, $x11, implicit $vaddsign1
+    $x7, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x12, $x4, implicit $vaddsign1
+    $x3, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x8, $x15, implicit $vaddsign1
+    $x1, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x7, $x0, implicit $vaddsign1
+    $x6, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x4, $x6, implicit $vaddsign1
+    $x11, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x10, $x14, implicit $vaddsign1
+    $x13, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x6, $x12, implicit $vaddsign1
+    $x0, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x15, $x1, implicit $vaddsign1
+    $x14, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x14, $x3, implicit $vaddsign1
+    $x4, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x1, $x10, implicit $vaddsign1
+    $x2, $r16 = VMIN_GE_32_vec_sub_min_max_vaddSign1 $x0, $x5, implicit $vaddsign1
+
+    ; VMIN_GE_32_vec_sub_min_max_y_vaddSign0
+    $y4, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y5, $y2, implicit $vaddsign0
+    $y6, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y1, $y6, implicit $vaddsign0
+    $y1, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y4, $y7, implicit $vaddsign0
+    $y3, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y2, $y5, implicit $vaddsign0
+    $y0, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y3, $y4, implicit $vaddsign0
+    $y7, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y0, $y3, implicit $vaddsign0
+    $y2, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y7, $y1, implicit $vaddsign0
+    $y5, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 $y6, $y0, implicit $vaddsign0
+
+    ; VMIN_GE_32_vec_sub_min_max_y_vaddSign1
+    $y6, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y0, $y6, implicit $vaddsign1
+    $y4, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y7, $y3, implicit $vaddsign1
+    $y0, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y1, $y1, implicit $vaddsign1
+    $y3, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y3, $y7, implicit $vaddsign1
+    $y7, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y6, $y0, implicit $vaddsign1
+    $y5, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y5, $y4, implicit $vaddsign1
+    $y2, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y4, $y2, implicit $vaddsign1
+    $y1, $r16 = VMIN_GE_32_vec_sub_min_max_y_vaddSign1 $y2, $y5, implicit $vaddsign1
+
+    ; VMIN_GE_8_vec_sub_min_max_vaddSign0
+    $x2, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x12, $x2, implicit $vaddsign0
+    $x13, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x14, $x11, implicit $vaddsign0
+    $x12, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x5, $x13, implicit $vaddsign0
+    $x8, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x4, $x8, implicit $vaddsign0
+    $x3, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x2, $x0, implicit $vaddsign0
+    $x15, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x6, $x14, implicit $vaddsign0
+    $x4, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x10, $x4, implicit $vaddsign0
+    $x5, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x8, $x5, implicit $vaddsign0
+    $x11, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x9, $x3, implicit $vaddsign0
+    $x14, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x15, $x9, implicit $vaddsign0
+    $x0, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x0, $x1, implicit $vaddsign0
+    $x7, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x11, $x10, implicit $vaddsign0
+    $x9, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x7, $x12, implicit $vaddsign0
+    $x10, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x3, $x6, implicit $vaddsign0
+    $x1, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x13, $x7, implicit $vaddsign0
+    $x6, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign0 $x1, $x15, implicit $vaddsign0
+
+    ; VMIN_GE_8_vec_sub_min_max_vaddSign1
+    $x0, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x2, $x9, implicit $vaddsign1
+    $x10, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x5, $x14, implicit $vaddsign1
+    $x12, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x4, $x0, implicit $vaddsign1
+    $x11, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x13, $x13, implicit $vaddsign1
+    $x13, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x14, $x15, implicit $vaddsign1
+    $x9, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x12, $x10, implicit $vaddsign1
+    $x15, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x11, $x7, implicit $vaddsign1
+    $x1, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x6, $x4, implicit $vaddsign1
+    $x4, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x8, $x2, implicit $vaddsign1
+    $x8, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x15, $x12, implicit $vaddsign1
+    $x14, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x0, $x6, implicit $vaddsign1
+    $x5, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x7, $x3, implicit $vaddsign1
+    $x2, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x10, $x1, implicit $vaddsign1
+    $x3, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x3, $x8, implicit $vaddsign1
+    $x7, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x9, $x5, implicit $vaddsign1
+    $x6, $l8 = VMIN_GE_8_vec_sub_min_max_vaddSign1 $x1, $x11, implicit $vaddsign1
+
+    ; VMIN_GE_8_vec_sub_min_max_y_vaddSign0
+    $y1, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y6, $y0, implicit $vaddsign0
+    $y3, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y2, $y2, implicit $vaddsign0
+    $y6, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y7, $y1, implicit $vaddsign0
+    $y2, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y0, $y5, implicit $vaddsign0
+    $y5, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y5, $y6, implicit $vaddsign0
+    $y7, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y3, $y3, implicit $vaddsign0
+    $y4, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y1, $y7, implicit $vaddsign0
+    $y0, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 $y4, $y4, implicit $vaddsign0
+
+    ; VMIN_GE_8_vec_sub_min_max_y_vaddSign1
+    $y7, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y6, $y4, implicit $vaddsign1
+    $y6, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y4, $y1, implicit $vaddsign1
+    $y0, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y7, $y7, implicit $vaddsign1
+    $y2, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y2, $y3, implicit $vaddsign1
+    $y5, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y1, $y0, implicit $vaddsign1
+    $y3, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y5, $y5, implicit $vaddsign1
+    $y1, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y0, $y2, implicit $vaddsign1
+    $y4, $x0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign1 $y3, $y6, implicit $vaddsign1
+
+    ; VMIN_GE_bf16_vec_f16_min_max
+    $x11, $r16 = VMIN_GE_bf16_vec_f16_min_max $x7, $x15, implicit $crfporder
+    $x7, $r16 = VMIN_GE_bf16_vec_f16_min_max $x13, $x2, implicit $crfporder
+    $x13, $r16 = VMIN_GE_bf16_vec_f16_min_max $x8, $x1, implicit $crfporder
+    $x12, $r16 = VMIN_GE_bf16_vec_f16_min_max $x1, $x8, implicit $crfporder
+    $x1, $r16 = VMIN_GE_bf16_vec_f16_min_max $x15, $x13, implicit $crfporder
+    $x15, $r16 = VMIN_GE_bf16_vec_f16_min_max $x12, $x7, implicit $crfporder
+    $x6, $r16 = VMIN_GE_bf16_vec_f16_min_max $x4, $x9, implicit $crfporder
+    $x2, $r16 = VMIN_GE_bf16_vec_f16_min_max $x2, $x12, implicit $crfporder
+    $x5, $r16 = VMIN_GE_bf16_vec_f16_min_max $x11, $x5, implicit $crfporder
+    $x8, $r16 = VMIN_GE_bf16_vec_f16_min_max $x14, $x3, implicit $crfporder
+    $x14, $r16 = VMIN_GE_bf16_vec_f16_min_max $x9, $x0, implicit $crfporder
+    $x4, $r16 = VMIN_GE_bf16_vec_f16_min_max $x6, $x10, implicit $crfporder
+    $x0, $r16 = VMIN_GE_bf16_vec_f16_min_max $x10, $x6, implicit $crfporder
+    $x3, $r16 = VMIN_GE_bf16_vec_f16_min_max $x5, $x14, implicit $crfporder
+    $x9, $r16 = VMIN_GE_bf16_vec_f16_min_max $x3, $x4, implicit $crfporder
+    $x10, $r16 = VMIN_GE_bf16_vec_f16_min_max $x0, $x11, implicit $crfporder
+
+    ; VMIN_GE_bf16_vec_f16_min_max_y
+    $y1, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y4, $y3, implicit $crfporder
+    $y4, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y1, $y7, implicit $crfporder
+    $y5, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y7, $y2, implicit $crfporder
+    $y6, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y0, $y4, implicit $crfporder
+    $y7, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y6, $y1, implicit $crfporder
+    $y2, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y5, $y6, implicit $crfporder
+    $y3, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y3, $y0, implicit $crfporder
+    $y0, $l8 = VMIN_GE_bf16_vec_f16_min_max_y $y2, $y5, implicit $crfporder
+
+    ; VMIN_GE_fp16_vec_f16_min_max
+    $x10, $r16 = VMIN_GE_fp16_vec_f16_min_max $x13, $x3, implicit $crfporder
+    $x7, $r16 = VMIN_GE_fp16_vec_f16_min_max $x1, $x1, implicit $crfporder
+    $x3, $r16 = VMIN_GE_fp16_vec_f16_min_max $x8, $x13, implicit $crfporder
+    $x14, $r16 = VMIN_GE_fp16_vec_f16_min_max $x9, $x14, implicit $crfporder
+    $x11, $r16 = VMIN_GE_fp16_vec_f16_min_max $x12, $x10, implicit $crfporder
+    $x6, $r16 = VMIN_GE_fp16_vec_f16_min_max $x6, $x0, implicit $crfporder
+    $x1, $r16 = VMIN_GE_fp16_vec_f16_min_max $x15, $x4, implicit $crfporder
+    $x4, $r16 = VMIN_GE_fp16_vec_f16_min_max $x0, $x15, implicit $crfporder
+    $x12, $r16 = VMIN_GE_fp16_vec_f16_min_max $x4, $x5, implicit $crfporder
+    $x13, $r16 = VMIN_GE_fp16_vec_f16_min_max $x14, $x6, implicit $crfporder
+    $x5, $r16 = VMIN_GE_fp16_vec_f16_min_max $x3, $x11, implicit $crfporder
+    $x0, $r16 = VMIN_GE_fp16_vec_f16_min_max $x10, $x8, implicit $crfporder
+    $x2, $r16 = VMIN_GE_fp16_vec_f16_min_max $x7, $x7, implicit $crfporder
+    $x15, $r16 = VMIN_GE_fp16_vec_f16_min_max $x11, $x12, implicit $crfporder
+    $x8, $r16 = VMIN_GE_fp16_vec_f16_min_max $x5, $x2, implicit $crfporder
+    $x9, $r16 = VMIN_GE_fp16_vec_f16_min_max $x2, $x9, implicit $crfporder
+
+    ; VMIN_GE_fp16_vec_f16_min_max_y
+    $y1, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y4, $y3, implicit $crfporder
+    $y6, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y5, $y7, implicit $crfporder
+    $y4, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y6, $y5, implicit $crfporder
+    $y3, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y1, $y1, implicit $crfporder
+    $y0, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y2, $y4, implicit $crfporder
+    $y7, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y7, $y2, implicit $crfporder
+    $y5, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y3, $y0, implicit $crfporder
+    $y2, $l8 = VMIN_GE_fp16_vec_f16_min_max_y $y0, $y6, implicit $crfporder
+
+    ; VMIN_GE_fp32_vec_f32_min_max
+    $x12, $r16 = VMIN_GE_fp32_vec_f32_min_max $x11, $x11, implicit $crfporder
+    $x7, $r16 = VMIN_GE_fp32_vec_f32_min_max $x14, $x3, implicit $crfporder
+    $x15, $r16 = VMIN_GE_fp32_vec_f32_min_max $x6, $x2, implicit $crfporder
+    $x1, $r16 = VMIN_GE_fp32_vec_f32_min_max $x0, $x4, implicit $crfporder
+    $x6, $r16 = VMIN_GE_fp32_vec_f32_min_max $x2, $x1, implicit $crfporder
+    $x5, $r16 = VMIN_GE_fp32_vec_f32_min_max $x7, $x14, implicit $crfporder
+    $x4, $r16 = VMIN_GE_fp32_vec_f32_min_max $x12, $x12, implicit $crfporder
+    $x3, $r16 = VMIN_GE_fp32_vec_f32_min_max $x10, $x0, implicit $crfporder
+    $x0, $r16 = VMIN_GE_fp32_vec_f32_min_max $x8, $x8, implicit $crfporder
+    $x2, $r16 = VMIN_GE_fp32_vec_f32_min_max $x1, $x5, implicit $crfporder
+    $x11, $r16 = VMIN_GE_fp32_vec_f32_min_max $x13, $x9, implicit $crfporder
+    $x10, $r16 = VMIN_GE_fp32_vec_f32_min_max $x9, $x15, implicit $crfporder
+    $x9, $r16 = VMIN_GE_fp32_vec_f32_min_max $x15, $x13, implicit $crfporder
+    $x14, $r16 = VMIN_GE_fp32_vec_f32_min_max $x3, $x6, implicit $crfporder
+    $x13, $r16 = VMIN_GE_fp32_vec_f32_min_max $x4, $x7, implicit $crfporder
+    $x8, $r16 = VMIN_GE_fp32_vec_f32_min_max $x5, $x10, implicit $crfporder
+
+    ; VMIN_GE_fp32_vec_f32_min_max_y
+    $y2, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y1, $y4, implicit $crfporder
+    $y0, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y6, $y0, implicit $crfporder
+    $y1, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y5, $y6, implicit $crfporder
+    $y6, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y3, $y3, implicit $crfporder
+    $y4, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y7, $y1, implicit $crfporder
+    $y5, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y0, $y2, implicit $crfporder
+    $y7, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y2, $y7, implicit $crfporder
+    $y3, $r16 = VMIN_GE_fp32_vec_f32_min_max_y $y4, $y5, implicit $crfporder
+
+    ; VMIN_GE_fp8_vec_f8_min_max
+    $x10, $l8 = VMIN_GE_fp8_vec_f8_min_max $x12, $x14, implicit $crfporder
+    $x9, $l8 = VMIN_GE_fp8_vec_f8_min_max $x3, $x11, implicit $crfporder
+    $x13, $l8 = VMIN_GE_fp8_vec_f8_min_max $x11, $x6, implicit $crfporder
+    $x2, $l8 = VMIN_GE_fp8_vec_f8_min_max $x13, $x10, implicit $crfporder
+    $x7, $l8 = VMIN_GE_fp8_vec_f8_min_max $x9, $x8, implicit $crfporder
+    $x14, $l8 = VMIN_GE_fp8_vec_f8_min_max $x6, $x1, implicit $crfporder
+    $x11, $l8 = VMIN_GE_fp8_vec_f8_min_max $x5, $x13, implicit $crfporder
+    $x8, $l8 = VMIN_GE_fp8_vec_f8_min_max $x2, $x12, implicit $crfporder
+    $x6, $l8 = VMIN_GE_fp8_vec_f8_min_max $x10, $x0, implicit $crfporder
+    $x0, $l8 = VMIN_GE_fp8_vec_f8_min_max $x7, $x4, implicit $crfporder
+    $x15, $l8 = VMIN_GE_fp8_vec_f8_min_max $x15, $x5, implicit $crfporder
+    $x5, $l8 = VMIN_GE_fp8_vec_f8_min_max $x14, $x2, implicit $crfporder
+    $x3, $l8 = VMIN_GE_fp8_vec_f8_min_max $x4, $x9, implicit $crfporder
+    $x1, $l8 = VMIN_GE_fp8_vec_f8_min_max $x0, $x7, implicit $crfporder
+    $x12, $l8 = VMIN_GE_fp8_vec_f8_min_max $x8, $x3, implicit $crfporder
+    $x4, $l8 = VMIN_GE_fp8_vec_f8_min_max $x1, $x15, implicit $crfporder
+
+    ; VMIN_GE_fp8_vec_f8_min_max_y
+    $y0, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y1, $y7, implicit $crfporder
+    $y2, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y7, $y5, implicit $crfporder
+    $y4, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y6, $y0, implicit $crfporder
+    $y3, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y3, $y1, implicit $crfporder
+    $y7, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y0, $y3, implicit $crfporder
+    $y5, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y4, $y2, implicit $crfporder
+    $y1, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y2, $y6, implicit $crfporder
+    $y6, $x0 = VMIN_GE_fp8_vec_f8_min_max_y $y5, $y4, implicit $crfporder
+...
+
+# CHECK: 0: 7c 96 71 bf vmin_ge.16 x11, r16, x15, x7, vaddsign0
+# CHECK: 4: 7c 96 11 04 vmin_ge.16 x0, r16, x4, x1, vaddsign0
+# CHECK: 8: 7c 96 41 7e vmin_ge.16 x7, r16, x14, x4, vaddsign0
+# CHECK: c: 7c 96 01 20 vmin_ge.16 x2, r16, x0, x0, vaddsign0
+# CHECK: 10: 7c 96 31 53 vmin_ge.16 x5, r16, x3, x3, vaddsign0
+# CHECK: 14: 7c 96 d1 a8 vmin_ge.16 x10, r16, x8, x13, vaddsign0
+# CHECK: 18: 7c 96 81 da vmin_ge.16 x13, r16, x10, x8, vaddsign0
+# CHECK: 1c: 7c 96 61 92 vmin_ge.16 x9, r16, x2, x6, vaddsign0
+# CHECK: 20: 7c 96 21 19 vmin_ge.16 x1, r16, x9, x2, vaddsign0
+# CHECK: 24: 7c 96 51 36 vmin_ge.16 x3, r16, x6, x5, vaddsign0
+# CHECK: 28: 7c 96 e1 47 vmin_ge.16 x4, r16, x7, x14, vaddsign0
+# CHECK: 2c: 7c 96 b1 e1 vmin_ge.16 x14, r16, x1, x11, vaddsign0
+# CHECK: 30: 7c 96 f1 85 vmin_ge.16 x8, r16, x5, x15, vaddsign0
+# CHECK: 34: 7c 96 91 6b vmin_ge.16 x6, r16, x11, x9, vaddsign0
+# CHECK: 38: 7c 96 c1 fd vmin_ge.16 x15, r16, x13, x12, vaddsign0
+# CHECK: 3c: 7c 96 a1 cc vmin_ge.16 x12, r16, x12, x10, vaddsign0
+# CHECK: 40: 7c d6 61 5f vmin_ge.16 x5, r16, x15, x6, vaddsign1
+# CHECK: 44: 7c d6 11 ac vmin_ge.16 x10, r16, x12, x1, vaddsign1
+# CHECK: 48: 7c d6 01 e5 vmin_ge.16 x14, r16, x5, x0, vaddsign1
+# CHECK: 4c: 7c d6 31 86 vmin_ge.16 x8, r16, x6, x3, vaddsign1
+# CHECK: 50: 7c d6 41 68 vmin_ge.16 x6, r16, x8, x4, vaddsign1
+# CHECK: 54: 7c d6 81 23 vmin_ge.16 x2, r16, x3, x8, vaddsign1
+# CHECK: 58: 7c d6 e1 0b vmin_ge.16 x0, r16, x11, x14, vaddsign1
+# CHECK: 5c: 7c d6 91 dd vmin_ge.16 x13, r16, x13, x9, vaddsign1
+# CHECK: 60: 7c d6 21 72 vmin_ge.16 x7, r16, x2, x2, vaddsign1
+# CHECK: 64: 7c d6 a1 37 vmin_ge.16 x3, r16, x7, x10, vaddsign1
+# CHECK: 68: 7c d6 71 c0 vmin_ge.16 x12, r16, x0, x7, vaddsign1
+# CHECK: 6c: 7c d6 f1 1a vmin_ge.16 x1, r16, x10, x15, vaddsign1
+# CHECK: 70: 7c d6 c1 9e vmin_ge.16 x9, r16, x14, x12, vaddsign1
+# CHECK: 74: 7c d6 b1 f1 vmin_ge.16 x15, r16, x1, x11, vaddsign1
+# CHECK: 78: 7c d6 51 b4 vmin_ge.16 x11, r16, x4, x5, vaddsign1
+# CHECK: 7c: 7c d6 d1 49 vmin_ge.16 x4, r16, x9, x13, vaddsign1
+# CHECK: 80: 7c ca 0c 22 vmin_ge.16 y1, r17:r16, y0, y4, vaddsign0
+# CHECK: 84: 7c ca 0c e5 vmin_ge.16 y7, r17:r16, y1, y2, vaddsign0
+# CHECK: 88: 7c ca 8c 7e vmin_ge.16 y3, r17:r16, y7, y5, vaddsign0
+# CHECK: 8c: 7c ca 0c 4b vmin_ge.16 y2, r17:r16, y2, y6, vaddsign0
+# CHECK: 90: 7c ca 8c 95 vmin_ge.16 y4, r17:r16, y5, y3, vaddsign0
+# CHECK: 94: 7c ca 0c b0 vmin_ge.16 y5, r17:r16, y4, y0, vaddsign0
+# CHECK: 98: 7c ca 8c db vmin_ge.16 y6, r17:r16, y6, y7, vaddsign0
+# CHECK: 9c: 7c ca 8c 0c vmin_ge.16 y0, r17:r16, y3, y1, vaddsign0
+# CHECK: a0: 7c ca 0e 3a vmin_ge.16 y1, r17:r16, y6, y4, vaddsign1
+# CHECK: a4: 7c ca 0e d7 vmin_ge.16 y6, r17:r16, y5, y6, vaddsign1
+# CHECK: a8: 7c ca 0e fc vmin_ge.16 y7, r17:r16, y7, y0, vaddsign1
+# CHECK: ac: 7c ca 8e 6a vmin_ge.16 y3, r17:r16, y2, y5, vaddsign1
+# CHECK: b0: 7c ca 0e 8d vmin_ge.16 y4, r17:r16, y3, y2, vaddsign1
+# CHECK: b4: 7c ca 8e a3 vmin_ge.16 y5, r17:r16, y0, y7, vaddsign1
+# CHECK: b8: 7c ca 8e 05 vmin_ge.16 y0, r17:r16, y1, y3, vaddsign1
+# CHECK: bc: 7c ca 8e 50 vmin_ge.16 y2, r17:r16, y4, y1, vaddsign1
+# CHECK: c0: 7c 96 35 bd vmin_ge.32 x11, r16, x13, x3, vaddsign0
+# CHECK: c4: 7c 96 95 46 vmin_ge.32 x4, r16, x6, x9, vaddsign0
+# CHECK: c8: 7c 96 15 7c vmin_ge.32 x7, r16, x12, x1, vaddsign0
+# CHECK: cc: 7c 96 e5 8e vmin_ge.32 x8, r16, x14, x14, vaddsign0
+# CHECK: d0: 7c 96 85 59 vmin_ge.32 x5, r16, x9, x8, vaddsign0
+# CHECK: d4: 7c 96 45 d8 vmin_ge.32 x13, r16, x8, x4, vaddsign0
+# CHECK: d8: 7c 96 d5 ff vmin_ge.32 x15, r16, x15, x13, vaddsign0
+# CHECK: dc: 7c 96 75 2b vmin_ge.32 x2, r16, x11, x7, vaddsign0
+# CHECK: e0: 7c 96 25 a2 vmin_ge.32 x10, r16, x2, x2, vaddsign0
+# CHECK: e4: 7c 96 05 33 vmin_ge.32 x3, r16, x3, x0, vaddsign0
+# CHECK: e8: 7c 96 65 e5 vmin_ge.32 x14, r16, x5, x6, vaddsign0
+# CHECK: ec: 7c 96 f5 97 vmin_ge.32 x9, r16, x7, x15, vaddsign0
+# CHECK: f0: 7c 96 b5 0a vmin_ge.32 x0, r16, x10, x11, vaddsign0
+# CHECK: f4: 7c 96 c5 10 vmin_ge.32 x1, r16, x0, x12, vaddsign0
+# CHECK: f8: 7c 96 55 61 vmin_ge.32 x6, r16, x1, x5, vaddsign0
+# CHECK: fc: 7c 96 a5 c4 vmin_ge.32 x12, r16, x4, x10, vaddsign0
+# CHECK: 100: 7c d6 85 fb vmin_ge.32 x15, r16, x11, x8, vaddsign1
+# CHECK: 104: 7c d6 75 92 vmin_ge.32 x9, r16, x2, x7, vaddsign1
+# CHECK: 108: 7c d6 25 a9 vmin_ge.32 x10, r16, x9, x2, vaddsign1
+# CHECK: 10c: 7c d6 95 cd vmin_ge.32 x12, r16, x13, x9, vaddsign1
+# CHECK: 110: 7c d6 d5 53 vmin_ge.32 x5, r16, x3, x13, vaddsign1
+# CHECK: 114: 7c d6 b5 85 vmin_ge.32 x8, r16, x5, x11, vaddsign1
+# CHECK: 118: 7c d6 45 7c vmin_ge.32 x7, r16, x12, x4, vaddsign1
+# CHECK: 11c: 7c d6 f5 38 vmin_ge.32 x3, r16, x8, x15, vaddsign1
+# CHECK: 120: 7c d6 05 17 vmin_ge.32 x1, r16, x7, x0, vaddsign1
+# CHECK: 124: 7c d6 65 64 vmin_ge.32 x6, r16, x4, x6, vaddsign1
+# CHECK: 128: 7c d6 e5 ba vmin_ge.32 x11, r16, x10, x14, vaddsign1
+# CHECK: 12c: 7c d6 c5 d6 vmin_ge.32 x13, r16, x6, x12, vaddsign1
+# CHECK: 130: 7c d6 15 0f vmin_ge.32 x0, r16, x15, x1, vaddsign1
+# CHECK: 134: 7c d6 35 ee vmin_ge.32 x14, r16, x14, x3, vaddsign1
+# CHECK: 138: 7c d6 a5 41 vmin_ge.32 x4, r16, x1, x10, vaddsign1
+# CHECK: 13c: 7c d6 55 20 vmin_ge.32 x2, r16, x0, x5, vaddsign1
+# CHECK: 140: 7c ca 2c 95 vmin_ge.32 y4, r16, y5, y2, vaddsign0
+# CHECK: 144: 7c ca 2c c7 vmin_ge.32 y6, r16, y1, y6, vaddsign0
+# CHECK: 148: 7c ca ac 33 vmin_ge.32 y1, r16, y4, y7, vaddsign0
+# CHECK: 14c: 7c ca ac 6a vmin_ge.32 y3, r16, y2, y5, vaddsign0
+# CHECK: 150: 7c ca 2c 0e vmin_ge.32 y0, r16, y3, y4, vaddsign0
+# CHECK: 154: 7c ca ac e1 vmin_ge.32 y7, r16, y0, y3, vaddsign0
+# CHECK: 158: 7c ca ac 5c vmin_ge.32 y2, r16, y7, y1, vaddsign0
+# CHECK: 15c: 7c ca 2c b8 vmin_ge.32 y5, r16, y6, y0, vaddsign0
+# CHECK: 160: 7c ca 2e c3 vmin_ge.32 y6, r16, y0, y6, vaddsign1
+# CHECK: 164: 7c ca ae 9d vmin_ge.32 y4, r16, y7, y3, vaddsign1
+# CHECK: 168: 7c ca ae 04 vmin_ge.32 y0, r16, y1, y1, vaddsign1
+# CHECK: 16c: 7c ca ae 6f vmin_ge.32 y3, r16, y3, y7, vaddsign1
+# CHECK: 170: 7c ca 2e f8 vmin_ge.32 y7, r16, y6, y0, vaddsign1
+# CHECK: 174: 7c ca 2e b6 vmin_ge.32 y5, r16, y5, y4, vaddsign1
+# CHECK: 178: 7c ca 2e 51 vmin_ge.32 y2, r16, y4, y2, vaddsign1
+# CHECK: 17c: 7c ca ae 2a vmin_ge.32 y1, r16, y2, y5, vaddsign1
+# CHECK: 180: 7c 96 29 2c vmin_ge.8 x2, r17:r16, x12, x2, vaddsign0
+# CHECK: 184: 7c 96 b9 de vmin_ge.8 x13, r17:r16, x14, x11, vaddsign0
+# CHECK: 188: 7c 96 d9 c5 vmin_ge.8 x12, r17:r16, x5, x13, vaddsign0
+# CHECK: 18c: 7c 96 89 84 vmin_ge.8 x8, r17:r16, x4, x8, vaddsign0
+# CHECK: 190: 7c 96 09 32 vmin_ge.8 x3, r17:r16, x2, x0, vaddsign0
+# CHECK: 194: 7c 96 e9 f6 vmin_ge.8 x15, r17:r16, x6, x14, vaddsign0
+# CHECK: 198: 7c 96 49 4a vmin_ge.8 x4, r17:r16, x10, x4, vaddsign0
+# CHECK: 19c: 7c 96 59 58 vmin_ge.8 x5, r17:r16, x8, x5, vaddsign0
+# CHECK: 1a0: 7c 96 39 b9 vmin_ge.8 x11, r17:r16, x9, x3, vaddsign0
+# CHECK: 1a4: 7c 96 99 ef vmin_ge.8 x14, r17:r16, x15, x9, vaddsign0
+# CHECK: 1a8: 7c 96 19 00 vmin_ge.8 x0, r17:r16, x0, x1, vaddsign0
+# CHECK: 1ac: 7c 96 a9 7b vmin_ge.8 x7, r17:r16, x11, x10, vaddsign0
+# CHECK: 1b0: 7c 96 c9 97 vmin_ge.8 x9, r17:r16, x7, x12, vaddsign0
+# CHECK: 1b4: 7c 96 69 a3 vmin_ge.8 x10, r17:r16, x3, x6, vaddsign0
+# CHECK: 1b8: 7c 96 79 1d vmin_ge.8 x1, r17:r16, x13, x7, vaddsign0
+# CHECK: 1bc: 7c 96 f9 61 vmin_ge.8 x6, r17:r16, x1, x15, vaddsign0
+# CHECK: 1c0: 7c d6 99 02 vmin_ge.8 x0, r17:r16, x2, x9, vaddsign1
+# CHECK: 1c4: 7c d6 e9 a5 vmin_ge.8 x10, r17:r16, x5, x14, vaddsign1
+# CHECK: 1c8: 7c d6 09 c4 vmin_ge.8 x12, r17:r16, x4, x0, vaddsign1
+# CHECK: 1cc: 7c d6 d9 bd vmin_ge.8 x11, r17:r16, x13, x13, vaddsign1
+# CHECK: 1d0: 7c d6 f9 de vmin_ge.8 x13, r17:r16, x14, x15, vaddsign1
+# CHECK: 1d4: 7c d6 a9 9c vmin_ge.8 x9, r17:r16, x12, x10, vaddsign1
+# CHECK: 1d8: 7c d6 79 fb vmin_ge.8 x15, r17:r16, x11, x7, vaddsign1
+# CHECK: 1dc: 7c d6 49 16 vmin_ge.8 x1, r17:r16, x6, x4, vaddsign1
+# CHECK: 1e0: 7c d6 29 48 vmin_ge.8 x4, r17:r16, x8, x2, vaddsign1
+# CHECK: 1e4: 7c d6 c9 8f vmin_ge.8 x8, r17:r16, x15, x12, vaddsign1
+# CHECK: 1e8: 7c d6 69 e0 vmin_ge.8 x14, r17:r16, x0, x6, vaddsign1
+# CHECK: 1ec: 7c d6 39 57 vmin_ge.8 x5, r17:r16, x7, x3, vaddsign1
+# CHECK: 1f0: 7c d6 19 2a vmin_ge.8 x2, r17:r16, x10, x1, vaddsign1
+# CHECK: 1f4: 7c d6 89 33 vmin_ge.8 x3, r17:r16, x3, x8, vaddsign1
+# CHECK: 1f8: 7c d6 59 79 vmin_ge.8 x7, r17:r16, x9, x5, vaddsign1
+# CHECK: 1fc: 7c d6 b9 61 vmin_ge.8 x6, r17:r16, x1, x11, vaddsign1
+# CHECK: 200: 7c ca 4c 38 vmin_ge.8 y1, x0, y6, y0, vaddsign0
+# CHECK: 204: 7c ca 4c 69 vmin_ge.8 y3, x0, y2, y2, vaddsign0
+# CHECK: 208: 7c ca cc dc vmin_ge.8 y6, x0, y7, y1, vaddsign0
+# CHECK: 20c: 7c ca cc 42 vmin_ge.8 y2, x0, y0, y5, vaddsign0
+# CHECK: 210: 7c ca 4c b7 vmin_ge.8 y5, x0, y5, y6, vaddsign0
+# CHECK: 214: 7c ca cc ed vmin_ge.8 y7, x0, y3, y3, vaddsign0
+# CHECK: 218: 7c ca cc 87 vmin_ge.8 y4, x0, y1, y7, vaddsign0
+# CHECK: 21c: 7c ca 4c 12 vmin_ge.8 y0, x0, y4, y4, vaddsign0
+# CHECK: 220: 7c ca 4e fa vmin_ge.8 y7, x0, y6, y4, vaddsign1
+# CHECK: 224: 7c ca ce d0 vmin_ge.8 y6, x0, y4, y1, vaddsign1
+# CHECK: 228: 7c ca ce 1f vmin_ge.8 y0, x0, y7, y7, vaddsign1
+# CHECK: 22c: 7c ca ce 49 vmin_ge.8 y2, x0, y2, y3, vaddsign1
+# CHECK: 230: 7c ca 4e a4 vmin_ge.8 y5, x0, y1, y0, vaddsign1
+# CHECK: 234: 7c ca ce 76 vmin_ge.8 y3, x0, y5, y5, vaddsign1
+# CHECK: 238: 7c ca 4e 21 vmin_ge.8 y1, x0, y0, y2, vaddsign1
+# CHECK: 23c: 7c ca 4e 8f vmin_ge.8 y4, x0, y3, y6, vaddsign1
+# CHECK: 240: 7c 2a f1 b7 vmin_ge.bf16 x11, r16, x7, x15
+# CHECK: 244: 7c 2a 21 7d vmin_ge.bf16 x7, r16, x13, x2
+# CHECK: 248: 7c 2a 11 d8 vmin_ge.bf16 x13, r16, x8, x1
+# CHECK: 24c: 7c 2a 81 c1 vmin_ge.bf16 x12, r16, x1, x8
+# CHECK: 250: 7c 2a d1 1f vmin_ge.bf16 x1, r16, x15, x13
+# CHECK: 254: 7c 2a 71 fc vmin_ge.bf16 x15, r16, x12, x7
+# CHECK: 258: 7c 2a 91 64 vmin_ge.bf16 x6, r16, x4, x9
+# CHECK: 25c: 7c 2a c1 22 vmin_ge.bf16 x2, r16, x2, x12
+# CHECK: 260: 7c 2a 51 5b vmin_ge.bf16 x5, r16, x11, x5
+# CHECK: 264: 7c 2a 31 8e vmin_ge.bf16 x8, r16, x14, x3
+# CHECK: 268: 7c 2a 01 e9 vmin_ge.bf16 x14, r16, x9, x0
+# CHECK: 26c: 7c 2a a1 46 vmin_ge.bf16 x4, r16, x6, x10
+# CHECK: 270: 7c 2a 61 0a vmin_ge.bf16 x0, r16, x10, x6
+# CHECK: 274: 7c 2a e1 35 vmin_ge.bf16 x3, r16, x5, x14
+# CHECK: 278: 7c 2a 41 93 vmin_ge.bf16 x9, r16, x3, x4
+# CHECK: 27c: 7c 2a b1 a0 vmin_ge.bf16 x10, r16, x0, x11
+# CHECK: 280: 7c 6a 83 31 vmin_ge.bf16 y1, r17:r16, y4, y3
+# CHECK: 284: 7c 6a 83 87 vmin_ge.bf16 y4, r17:r16, y1, y7
+# CHECK: 288: 7c 6a 03 bd vmin_ge.bf16 y5, r17:r16, y7, y2
+# CHECK: 28c: 7c 6a 03 c2 vmin_ge.bf16 y6, r17:r16, y0, y4
+# CHECK: 290: 7c 6a 83 f8 vmin_ge.bf16 y7, r17:r16, y6, y1
+# CHECK: 294: 7c 6a 03 57 vmin_ge.bf16 y2, r17:r16, y5, y6
+# CHECK: 298: 7c 6a 03 6c vmin_ge.bf16 y3, r17:r16, y3, y0
+# CHECK: 29c: 7c 6a 83 0a vmin_ge.bf16 y0, r17:r16, y2, y5
+# CHECK: 2a0: 7c 2a 39 ad vmin_ge.fp16 x10, r16, x13, x3
+# CHECK: 2a4: 7c 2a 19 71 vmin_ge.fp16 x7, r16, x1, x1
+# CHECK: 2a8: 7c 2a d9 38 vmin_ge.fp16 x3, r16, x8, x13
+# CHECK: 2ac: 7c 2a e9 e9 vmin_ge.fp16 x14, r16, x9, x14
+# CHECK: 2b0: 7c 2a a9 bc vmin_ge.fp16 x11, r16, x12, x10
+# CHECK: 2b4: 7c 2a 09 66 vmin_ge.fp16 x6, r16, x6, x0
+# CHECK: 2b8: 7c 2a 49 1f vmin_ge.fp16 x1, r16, x15, x4
+# CHECK: 2bc: 7c 2a f9 40 vmin_ge.fp16 x4, r16, x0, x15
+# CHECK: 2c0: 7c 2a 59 c4 vmin_ge.fp16 x12, r16, x4, x5
+# CHECK: 2c4: 7c 2a 69 de vmin_ge.fp16 x13, r16, x14, x6
+# CHECK: 2c8: 7c 2a b9 53 vmin_ge.fp16 x5, r16, x3, x11
+# CHECK: 2cc: 7c 2a 89 0a vmin_ge.fp16 x0, r16, x10, x8
+# CHECK: 2d0: 7c 2a 79 27 vmin_ge.fp16 x2, r16, x7, x7
+# CHECK: 2d4: 7c 2a c9 fb vmin_ge.fp16 x15, r16, x11, x12
+# CHECK: 2d8: 7c 2a 29 85 vmin_ge.fp16 x8, r16, x5, x2
+# CHECK: 2dc: 7c 2a 99 92 vmin_ge.fp16 x9, r16, x2, x9
+# CHECK: 2e0: 7c 6a c3 31 vmin_ge.fp16 y1, r17:r16, y4, y3
+# CHECK: 2e4: 7c 6a c3 d7 vmin_ge.fp16 y6, r17:r16, y5, y7
+# CHECK: 2e8: 7c 6a c3 9a vmin_ge.fp16 y4, r17:r16, y6, y5
+# CHECK: 2ec: 7c 6a c3 64 vmin_ge.fp16 y3, r17:r16, y1, y1
+# CHECK: 2f0: 7c 6a 43 0a vmin_ge.fp16 y0, r17:r16, y2, y4
+# CHECK: 2f4: 7c 6a 43 fd vmin_ge.fp16 y7, r17:r16, y7, y2
+# CHECK: 2f8: 7c 6a 43 ac vmin_ge.fp16 y5, r17:r16, y3, y0
+# CHECK: 2fc: 7c 6a 43 43 vmin_ge.fp16 y2, r17:r16, y0, y6
+# CHECK: 300: 7c aa b1 cb vmin_ge.fp32 x12, r16, x11, x11
+# CHECK: 304: 7c aa 31 7e vmin_ge.fp32 x7, r16, x14, x3
+# CHECK: 308: 7c aa 21 f6 vmin_ge.fp32 x15, r16, x6, x2
+# CHECK: 30c: 7c aa 41 10 vmin_ge.fp32 x1, r16, x0, x4
+# CHECK: 310: 7c aa 11 62 vmin_ge.fp32 x6, r16, x2, x1
+# CHECK: 314: 7c aa e1 57 vmin_ge.fp32 x5, r16, x7, x14
+# CHECK: 318: 7c aa c1 4c vmin_ge.fp32 x4, r16, x12, x12
+# CHECK: 31c: 7c aa 01 3a vmin_ge.fp32 x3, r16, x10, x0
+# CHECK: 320: 7c aa 81 08 vmin_ge.fp32 x0, r16, x8, x8
+# CHECK: 324: 7c aa 51 21 vmin_ge.fp32 x2, r16, x1, x5
+# CHECK: 328: 7c aa 91 bd vmin_ge.fp32 x11, r16, x13, x9
+# CHECK: 32c: 7c aa f1 a9 vmin_ge.fp32 x10, r16, x9, x15
+# CHECK: 330: 7c aa d1 9f vmin_ge.fp32 x9, r16, x15, x13
+# CHECK: 334: 7c aa 61 e3 vmin_ge.fp32 x14, r16, x3, x6
+# CHECK: 338: 7c aa 71 d4 vmin_ge.fp32 x13, r16, x4, x7
+# CHECK: 33c: 7c aa a1 85 vmin_ge.fp32 x8, r16, x5, x10
+# CHECK: 340: 7c ea 14 46 vmin_ge.fp32 y2, r16, y1, y4
+# CHECK: 344: 7c ea 14 18 vmin_ge.fp32 y0, r16, y6, y0
+# CHECK: 348: 7c ea 14 37 vmin_ge.fp32 y1, r16, y5, y6
+# CHECK: 34c: 7c ea 94 cd vmin_ge.fp32 y6, r16, y3, y3
+# CHECK: 350: 7c ea 94 9c vmin_ge.fp32 y4, r16, y7, y1
+# CHECK: 354: 7c ea 14 a1 vmin_ge.fp32 y5, r16, y0, y2
+# CHECK: 358: 7c ea 94 eb vmin_ge.fp32 y7, r16, y2, y7
+# CHECK: 35c: 7c ea 94 72 vmin_ge.fp32 y3, r16, y4, y5
+# CHECK: 360: 7c aa e3 ac vmin_ge.fp8 x10, r17:r16, x12, x14
+# CHECK: 364: 7c aa b3 93 vmin_ge.fp8 x9, r17:r16, x3, x11
+# CHECK: 368: 7c aa 63 db vmin_ge.fp8 x13, r17:r16, x11, x6
+# CHECK: 36c: 7c aa a3 2d vmin_ge.fp8 x2, r17:r16, x13, x10
+# CHECK: 370: 7c aa 83 79 vmin_ge.fp8 x7, r17:r16, x9, x8
+# CHECK: 374: 7c aa 13 e6 vmin_ge.fp8 x14, r17:r16, x6, x1
+# CHECK: 378: 7c aa d3 b5 vmin_ge.fp8 x11, r17:r16, x5, x13
+# CHECK: 37c: 7c aa c3 82 vmin_ge.fp8 x8, r17:r16, x2, x12
+# CHECK: 380: 7c aa 03 6a vmin_ge.fp8 x6, r17:r16, x10, x0
+# CHECK: 384: 7c aa 43 07 vmin_ge.fp8 x0, r17:r16, x7, x4
+# CHECK: 388: 7c aa 53 ff vmin_ge.fp8 x15, r17:r16, x15, x5
+# CHECK: 38c: 7c aa 23 5e vmin_ge.fp8 x5, r17:r16, x14, x2
+# CHECK: 390: 7c aa 93 34 vmin_ge.fp8 x3, r17:r16, x4, x9
+# CHECK: 394: 7c aa 73 10 vmin_ge.fp8 x1, r17:r16, x0, x7
+# CHECK: 398: 7c aa 33 c8 vmin_ge.fp8 x12, r17:r16, x8, x3
+# CHECK: 39c: 7c aa f3 41 vmin_ge.fp8 x4, r17:r16, x1, x15
+# CHECK: 3a0: 7c ea b4 07 vmin_ge.fp8 y0, x0, y1, y7
+# CHECK: 3a4: 7c ea b4 5e vmin_ge.fp8 y2, x0, y7, y5
+# CHECK: 3a8: 7c ea 34 98 vmin_ge.fp8 y4, x0, y6, y0
+# CHECK: 3ac: 7c ea b4 6c vmin_ge.fp8 y3, x0, y3, y1
+# CHECK: 3b0: 7c ea b4 e1 vmin_ge.fp8 y7, x0, y0, y3
+# CHECK: 3b4: 7c ea 34 b1 vmin_ge.fp8 y5, x0, y4, y2
+# CHECK: 3b8: 7c ea 34 2b vmin_ge.fp8 y1, x0, y2, y6
+# CHECK: 3bc: 7c ea 34 d6 vmin_ge.fp8 y6, x0, y5, y4

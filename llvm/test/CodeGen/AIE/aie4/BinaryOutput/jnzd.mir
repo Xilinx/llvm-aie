@@ -1,0 +1,220 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# TODO: llc %llcflags --filetype=asm -o %t2
+# TODO: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# TODO: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; JNZD_alumv_or_jumpc_decr_ind
+    $r28 = JNZD_alumv_or_jumpc_decr_ind $r31, $p5, implicit-def $srcarry
+    $r23 = JNZD_alumv_or_jumpc_decr_ind $r28, $p2, implicit-def $srcarry
+    $r19 = JNZD_alumv_or_jumpc_decr_ind $r21, $p7, implicit-def $srcarry
+    $r17 = JNZD_alumv_or_jumpc_decr_ind $r16, $p1, implicit-def $srcarry
+    $r22 = JNZD_alumv_or_jumpc_decr_ind $r13, $p4, implicit-def $srcarry
+    $r9 = JNZD_alumv_or_jumpc_decr_ind $r23, $p3, implicit-def $srcarry
+    $r20 = JNZD_alumv_or_jumpc_decr_ind $r27, $p0, implicit-def $srcarry
+    $r27 = JNZD_alumv_or_jumpc_decr_ind $r24, $p6, implicit-def $srcarry
+    $r10 = JNZD_alumv_or_jumpc_decr_ind $r18, $p5, implicit-def $srcarry
+    $r16 = JNZD_alumv_or_jumpc_decr_ind $r20, $p2, implicit-def $srcarry
+    $r29 = JNZD_alumv_or_jumpc_decr_ind $r30, $p7, implicit-def $srcarry
+    $r7 = JNZD_alumv_or_jumpc_decr_ind $r17, $p1, implicit-def $srcarry
+    $r0 = JNZD_alumv_or_jumpc_decr_ind $r9, $p4, implicit-def $srcarry
+    $r24 = JNZD_alumv_or_jumpc_decr_ind $r6, $p3, implicit-def $srcarry
+    $r18 = JNZD_alumv_or_jumpc_decr_ind $r8, $p0, implicit-def $srcarry
+    $r14 = JNZD_alumv_or_jumpc_decr_ind $r12, $p6, implicit-def $srcarry
+    $r15 = JNZD_alumv_or_jumpc_decr_ind $r29, $p5, implicit-def $srcarry
+    $r11 = JNZD_alumv_or_jumpc_decr_ind $r19, $p2, implicit-def $srcarry
+    $r30 = JNZD_alumv_or_jumpc_decr_ind $r3, $p7, implicit-def $srcarry
+    $r25 = JNZD_alumv_or_jumpc_decr_ind $r10, $p1, implicit-def $srcarry
+    $r3 = JNZD_alumv_or_jumpc_decr_ind $r4, $p4, implicit-def $srcarry
+    $r21 = JNZD_alumv_or_jumpc_decr_ind $r0, $p3, implicit-def $srcarry
+    $r1 = JNZD_alumv_or_jumpc_decr_ind $r1, $p0, implicit-def $srcarry
+    $r4 = JNZD_alumv_or_jumpc_decr_ind $r25, $p6, implicit-def $srcarry
+    $r6 = JNZD_alumv_or_jumpc_decr_ind $r7, $p5, implicit-def $srcarry
+    $r2 = JNZD_alumv_or_jumpc_decr_ind $r2, $p2, implicit-def $srcarry
+    $r13 = JNZD_alumv_or_jumpc_decr_ind $r26, $p7, implicit-def $srcarry
+    $r12 = JNZD_alumv_or_jumpc_decr_ind $r15, $p1, implicit-def $srcarry
+    $r5 = JNZD_alumv_or_jumpc_decr_ind $r5, $p4, implicit-def $srcarry
+    $r26 = JNZD_alumv_or_jumpc_decr_ind $r14, $p3, implicit-def $srcarry
+    $r8 = JNZD_alumv_or_jumpc_decr_ind $r22, $p0, implicit-def $srcarry
+    $r31 = JNZD_alumv_or_jumpc_decr_ind $r11, $p6, implicit-def $srcarry
+
+    ; JNZD_alumv_or_jumprc_decr_ind
+    $r30 = JNZD_alumv_or_jumprc_decr_ind $r31, $p2, implicit-def $srcarry
+    $r18 = JNZD_alumv_or_jumprc_decr_ind $r1, $p4, implicit-def $srcarry
+    $r20 = JNZD_alumv_or_jumprc_decr_ind $r0, $p0, implicit-def $srcarry
+    $r5 = JNZD_alumv_or_jumprc_decr_ind $r7, $p1, implicit-def $srcarry
+    $r29 = JNZD_alumv_or_jumprc_decr_ind $r21, $p6, implicit-def $srcarry
+    $r10 = JNZD_alumv_or_jumprc_decr_ind $r2, $p3, implicit-def $srcarry
+    $r25 = JNZD_alumv_or_jumprc_decr_ind $r30, $p5, implicit-def $srcarry
+    $r14 = JNZD_alumv_or_jumprc_decr_ind $r16, $p7, implicit-def $srcarry
+    $r8 = JNZD_alumv_or_jumprc_decr_ind $r11, $p2, implicit-def $srcarry
+    $r21 = JNZD_alumv_or_jumprc_decr_ind $r5, $p4, implicit-def $srcarry
+    $r7 = JNZD_alumv_or_jumprc_decr_ind $r14, $p0, implicit-def $srcarry
+    $r22 = JNZD_alumv_or_jumprc_decr_ind $r29, $p1, implicit-def $srcarry
+    $r27 = JNZD_alumv_or_jumprc_decr_ind $r19, $p6, implicit-def $srcarry
+    $r26 = JNZD_alumv_or_jumprc_decr_ind $r6, $p3, implicit-def $srcarry
+    $r23 = JNZD_alumv_or_jumprc_decr_ind $r26, $p5, implicit-def $srcarry
+    $r13 = JNZD_alumv_or_jumprc_decr_ind $r25, $p7, implicit-def $srcarry
+    $r31 = JNZD_alumv_or_jumprc_decr_ind $r4, $p2, implicit-def $srcarry
+    $r15 = JNZD_alumv_or_jumprc_decr_ind $r15, $p4, implicit-def $srcarry
+    $r3 = JNZD_alumv_or_jumprc_decr_ind $r17, $p0, implicit-def $srcarry
+    $r17 = JNZD_alumv_or_jumprc_decr_ind $r9, $p1, implicit-def $srcarry
+    $r4 = JNZD_alumv_or_jumprc_decr_ind $r20, $p6, implicit-def $srcarry
+    $r19 = JNZD_alumv_or_jumprc_decr_ind $r28, $p3, implicit-def $srcarry
+    $r0 = JNZD_alumv_or_jumprc_decr_ind $r12, $p5, implicit-def $srcarry
+    $r16 = JNZD_alumv_or_jumprc_decr_ind $r13, $p7, implicit-def $srcarry
+    $r24 = JNZD_alumv_or_jumprc_decr_ind $r24, $p2, implicit-def $srcarry
+    $r28 = JNZD_alumv_or_jumprc_decr_ind $r10, $p4, implicit-def $srcarry
+    $r9 = JNZD_alumv_or_jumprc_decr_ind $r18, $p0, implicit-def $srcarry
+    $r1 = JNZD_alumv_or_jumprc_decr_ind $r23, $p1, implicit-def $srcarry
+    $r2 = JNZD_alumv_or_jumprc_decr_ind $r3, $p6, implicit-def $srcarry
+    $r11 = JNZD_alumv_or_jumprc_decr_ind $r27, $p3, implicit-def $srcarry
+    $r6 = JNZD_alumv_or_jumprc_decr_ind $r22, $p5, implicit-def $srcarry
+    $r12 = JNZD_alumv_or_jumprc_decr_ind $r8, $p7, implicit-def $srcarry
+
+    ; JNZD_lng
+    $r12 = JNZD_lng $r5, 1048574, implicit-def $srcarry
+    $r19 = JNZD_lng $r17, 0, implicit-def $srcarry
+    $r9 = JNZD_lng $r2, 1048575, implicit-def $srcarry
+    $r4 = JNZD_lng $r11, 1, implicit-def $srcarry
+    $r20 = JNZD_lng $r26, 1048574, implicit-def $srcarry
+    $r26 = JNZD_lng $r24, 0, implicit-def $srcarry
+    $r10 = JNZD_lng $r22, 1048575, implicit-def $srcarry
+    $r14 = JNZD_lng $r10, 1, implicit-def $srcarry
+    $r6 = JNZD_lng $r18, 1048574, implicit-def $srcarry
+    $r7 = JNZD_lng $r28, 0, implicit-def $srcarry
+    $r11 = JNZD_lng $r7, 1048575, implicit-def $srcarry
+    $r28 = JNZD_lng $r19, 1, implicit-def $srcarry
+    $r18 = JNZD_lng $r9, 1048574, implicit-def $srcarry
+    $r30 = JNZD_lng $r30, 0, implicit-def $srcarry
+    $r3 = JNZD_lng $r16, 1048575, implicit-def $srcarry
+    $r17 = JNZD_lng $r12, 1, implicit-def $srcarry
+    $r2 = JNZD_lng $r20, 1048574, implicit-def $srcarry
+    $r16 = JNZD_lng $r27, 0, implicit-def $srcarry
+    $r8 = JNZD_lng $r13, 1048575, implicit-def $srcarry
+    $r0 = JNZD_lng $r21, 1, implicit-def $srcarry
+    $r5 = JNZD_lng $r25, 1048574, implicit-def $srcarry
+    $r13 = JNZD_lng $r4, 0, implicit-def $srcarry
+    $r21 = JNZD_lng $r15, 1048575, implicit-def $srcarry
+    $r1 = JNZD_lng $r14, 1, implicit-def $srcarry
+    $r15 = JNZD_lng $r0, 1048574, implicit-def $srcarry
+    $r29 = JNZD_lng $r29, 0, implicit-def $srcarry
+    $r27 = JNZD_lng $r6, 1048575, implicit-def $srcarry
+    $r25 = JNZD_lng $r31, 1, implicit-def $srcarry
+    $r24 = JNZD_lng $r1, 1048574, implicit-def $srcarry
+    $r23 = JNZD_lng $r23, 0, implicit-def $srcarry
+    $r22 = JNZD_lng $r3, 1048575, implicit-def $srcarry
+    $r31 = JNZD_lng $r8, 1, implicit-def $srcarry
+...
+
+# CHECK: 0: bc fa 2d ff jnzd r28, r31, p5
+# CHECK: 4: bc fa d5 e5 jnzd r23, r28, p2
+# CHECK: 8: bc fa fd ac jnzd r19, r21, p7
+# CHECK: c: bc fa 4d 84 jnzd r17, r16, p1
+# CHECK: 10: bc fa a5 6d jnzd r22, r13, p4
+# CHECK: 14: bc fa 5d ba jnzd r9, r23, p3
+# CHECK: 18: bc fa 05 dd jnzd r20, r27, p0
+# CHECK: 1c: bc fa f5 c6 jnzd r27, r24, p6
+# CHECK: 20: bc fa ad 92 jnzd r10, r18, p5
+# CHECK: 24: bc fa 15 a4 jnzd r16, r20, p2
+# CHECK: 28: bc fa 7d f7 jnzd r29, r30, p7
+# CHECK: 2c: bc fa cd 89 jnzd r7, r17, p1
+# CHECK: 30: bc fa 25 48 jnzd r0, r9, p4
+# CHECK: 34: bc fa 1d 36 jnzd r24, r6, p3
+# CHECK: 38: bc fa 85 44 jnzd r18, r8, p0
+# CHECK: 3c: bc fa b5 63 jnzd r14, r12, p6
+# CHECK: 40: bc fa ed eb jnzd r15, r29, p5
+# CHECK: 44: bc fa d5 9a jnzd r11, r19, p2
+# CHECK: 48: bc fa bd 1f jnzd r30, r3, p7
+# CHECK: 4c: bc fa 4d 56 jnzd r25, r10, p1
+# CHECK: 50: bc fa e5 20 jnzd r3, r4, p4
+# CHECK: 54: bc fa 5d 05 jnzd r21, r0, p3
+# CHECK: 58: bc fa 45 08 jnzd r1, r1, p0
+# CHECK: 5c: bc fa 35 c9 jnzd r4, r25, p6
+# CHECK: 60: bc fa ad 39 jnzd r6, r7, p5
+# CHECK: 64: bc fa 95 10 jnzd r2, r2, p2
+# CHECK: 68: bc fa 7d d3 jnzd r13, r26, p7
+# CHECK: 6c: bc fa 0d 7b jnzd r12, r15, p1
+# CHECK: 70: bc fa 65 29 jnzd r5, r5, p4
+# CHECK: 74: bc fa 9d 76 jnzd r26, r14, p3
+# CHECK: 78: bc fa 05 b2 jnzd r8, r22, p0
+# CHECK: 7c: bc fa f5 5f jnzd r31, r11, p6
+# CHECK: 80: bc fa 91 ff jnzd r30, r31, pc[p2]
+# CHECK: 84: bc fa a1 0c jnzd r18, r1, pc[p4]
+# CHECK: 88: bc fa 01 05 jnzd r20, r0, pc[p0]
+# CHECK: 8c: bc fa 49 39 jnzd r5, r7, pc[p1]
+# CHECK: 90: bc fa 71 af jnzd r29, r21, pc[p6]
+# CHECK: 94: bc fa 99 12 jnzd r10, r2, pc[p3]
+# CHECK: 98: bc fa 69 f6 jnzd r25, r30, pc[p5]
+# CHECK: 9c: bc fa b9 83 jnzd r14, r16, pc[p7]
+# CHECK: a0: bc fa 11 5a jnzd r8, r11, pc[p2]
+# CHECK: a4: bc fa 61 2d jnzd r21, r5, pc[p4]
+# CHECK: a8: bc fa c1 71 jnzd r7, r14, pc[p0]
+# CHECK: ac: bc fa 89 ed jnzd r22, r29, pc[p1]
+# CHECK: b0: bc fa f1 9e jnzd r27, r19, pc[p6]
+# CHECK: b4: bc fa 99 36 jnzd r26, r6, pc[p3]
+# CHECK: b8: bc fa e9 d5 jnzd r23, r26, pc[p5]
+# CHECK: bc: bc fa 79 cb jnzd r13, r25, pc[p7]
+# CHECK: c0: bc fa d1 27 jnzd r31, r4, pc[p2]
+# CHECK: c4: bc fa e1 7b jnzd r15, r15, pc[p4]
+# CHECK: c8: bc fa c1 88 jnzd r3, r17, pc[p0]
+# CHECK: cc: bc fa 49 4c jnzd r17, r9, pc[p1]
+# CHECK: d0: bc fa 31 a1 jnzd r4, r20, pc[p6]
+# CHECK: d4: bc fa d9 e4 jnzd r19, r28, pc[p3]
+# CHECK: d8: bc fa 29 60 jnzd r0, r12, pc[p5]
+# CHECK: dc: bc fa 39 6c jnzd r16, r13, pc[p7]
+# CHECK: e0: bc fa 11 c6 jnzd r24, r24, pc[p2]
+# CHECK: e4: bc fa 21 57 jnzd r28, r10, pc[p4]
+# CHECK: e8: bc fa 41 92 jnzd r9, r18, pc[p0]
+# CHECK: ec: bc fa 49 b8 jnzd r1, r23, pc[p1]
+# CHECK: f0: bc fa b1 18 jnzd r2, r3, pc[p6]
+# CHECK: f4: bc fa d9 da jnzd r11, r27, pc[p3]
+# CHECK: f8: bc fa a9 b1 jnzd r6, r22, pc[p5]
+# CHECK: fc: bc fa 39 43 jnzd r12, r8, pc[p7]
+# CHECK: 100: f4 00 00 01 f8 ff 3f 2b jnzd r12, r5, pc[#-2]
+# CHECK: 108: f4 00 00 01 00 00 c0 8c jnzd r19, r17, pc[#0]
+# CHECK: 110: f4 00 00 01 fc ff 7f 12 jnzd r9, r2, pc[#-1]
+# CHECK: 118: f4 00 00 01 04 00 00 59 jnzd r4, r11, pc[#1]
+# CHECK: 120: f4 00 00 01 f8 ff 3f d5 jnzd r20, r26, pc[#-2]
+# CHECK: 128: f4 00 00 01 00 00 80 c6 jnzd r26, r24, pc[#0]
+# CHECK: 130: f4 00 00 01 fc ff bf b2 jnzd r10, r22, pc[#-1]
+# CHECK: 138: f4 00 00 01 04 00 80 53 jnzd r14, r10, pc[#1]
+# CHECK: 140: f4 00 00 01 f8 ff bf 91 jnzd r6, r18, pc[#-2]
+# CHECK: 148: f4 00 00 01 00 00 c0 e1 jnzd r7, r28, pc[#0]
+# CHECK: 150: f4 00 00 01 fc ff ff 3a jnzd r11, r7, pc[#-1]
+# CHECK: 158: f4 00 00 01 04 00 00 9f jnzd r28, r19, pc[#1]
+# CHECK: 160: f4 00 00 01 f8 ff bf 4c jnzd r18, r9, pc[#-2]
+# CHECK: 168: f4 00 00 01 00 00 80 f7 jnzd r30, r30, pc[#0]
+# CHECK: 170: f4 00 00 01 fc ff ff 80 jnzd r3, r16, pc[#-1]
+# CHECK: 178: f4 00 00 01 04 00 40 64 jnzd r17, r12, pc[#1]
+# CHECK: 180: f4 00 00 01 f8 ff bf a0 jnzd r2, r20, pc[#-2]
+# CHECK: 188: f4 00 00 01 00 00 00 dc jnzd r16, r27, pc[#0]
+# CHECK: 190: f4 00 00 01 fc ff 3f 6a jnzd r8, r13, pc[#-1]
+# CHECK: 198: f4 00 00 01 04 00 00 a8 jnzd r0, r21, pc[#1]
+# CHECK: 1a0: f4 00 00 01 f8 ff 7f c9 jnzd r5, r25, pc[#-2]
+# CHECK: 1a8: f4 00 00 01 00 00 40 23 jnzd r13, r4, pc[#0]
+# CHECK: 1b0: f4 00 00 01 fc ff 7f 7d jnzd r21, r15, pc[#-1]
+# CHECK: 1b8: f4 00 00 01 04 00 40 70 jnzd r1, r14, pc[#1]
+# CHECK: 1c0: f4 00 00 01 f8 ff ff 03 jnzd r15, r0, pc[#-2]
+# CHECK: 1c8: f4 00 00 01 00 00 40 ef jnzd r29, r29, pc[#0]
+# CHECK: 1d0: f4 00 00 01 fc ff ff 36 jnzd r27, r6, pc[#-1]
+# CHECK: 1d8: f4 00 00 01 04 00 40 fe jnzd r25, r31, pc[#1]
+# CHECK: 1e0: f4 00 00 01 f8 ff 3f 0e jnzd r24, r1, pc[#-2]
+# CHECK: 1e8: f4 00 00 01 00 00 c0 bd jnzd r23, r23, pc[#0]
+# CHECK: 1f0: f4 00 00 01 fc ff bf 1d jnzd r22, r3, pc[#-1]
+# CHECK: 1f8: f4 00 00 01 04 00 c0 47 jnzd r31, r8, pc[#1]

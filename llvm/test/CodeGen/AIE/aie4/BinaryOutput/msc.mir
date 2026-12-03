@@ -1,0 +1,106 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MSC
+    $r0 = MSC $r0, $r10, $r0
+    $r3 = MSC $r3, $r1, $r12
+    $r25 = MSC $r25, $r8, $r22
+    $r27 = MSC $r27, $r24, $r4
+    $r17 = MSC $r17, $r9, $r17
+    $r1 = MSC $r1, $r7, $r1
+    $r22 = MSC $r22, $r20, $r28
+    $r5 = MSC $r5, $r15, $r9
+    $r8 = MSC $r8, $r14, $r2
+    $r16 = MSC $r16, $r3, $r20
+    $r26 = MSC $r26, $r19, $r25
+    $r31 = MSC $r31, $r31, $r19
+    $r24 = MSC $r24, $r29, $r29
+    $r29 = MSC $r29, $r18, $r23
+    $r9 = MSC $r9, $r17, $r7
+    $r14 = MSC $r14, $r0, $r13
+    $r30 = MSC $r30, $r21, $r27
+    $r7 = MSC $r7, $r26, $r16
+    $r23 = MSC $r23, $r16, $r6
+    $r4 = MSC $r4, $r27, $r10
+    $r12 = MSC $r12, $r5, $r14
+    $r2 = MSC $r2, $r28, $r3
+    $r13 = MSC $r13, $r11, $r5
+    $r6 = MSC $r6, $r25, $r24
+    $r21 = MSC $r21, $r4, $r31
+    $r11 = MSC $r11, $r13, $r18
+    $r18 = MSC $r18, $r12, $r21
+    $r19 = MSC $r19, $r30, $r8
+    $r10 = MSC $r10, $r2, $r30
+    $r15 = MSC $r15, $r23, $r15
+    $r20 = MSC $r20, $r22, $r11
+    $r28 = MSC $r28, $r6, $r26
+
+    ; MSC_f
+    $r3 = MSC_f $r4, $r2, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MSC_f $r0, $r3, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MSC_f $r2, $r4, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = MSC_f $r1, $r0, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = MSC_f $r3, $r1, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = MSC_f $r1, $r2, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r4 = MSC_f $r2, $r1, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = MSC_f $r3, $r3, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: bc 5a 01 50 msc r0, r0, r10, r0
+# CHECK: 4: bc 5a d9 08 msc r3, r3, r1, r12
+# CHECK: 8: bc 5a 6d 46 msc r25, r25, r8, r22
+# CHECK: c: bc 5a c9 c6 msc r27, r27, r24, r4
+# CHECK: 10: bc 5a 63 4c msc r17, r17, r9, r17
+# CHECK: 14: bc 5a 43 38 msc r1, r1, r7, r1
+# CHECK: 18: bc 5a b9 a5 msc r22, r22, r20, r28
+# CHECK: 1c: bc 5a 53 79 msc r5, r5, r15, r9
+# CHECK: 20: bc 5a 05 72 msc r8, r8, r14, r2
+# CHECK: 24: bc 5a 29 1c msc r16, r16, r3, r20
+# CHECK: 28: bc 5a b3 9e msc r26, r26, r19, r25
+# CHECK: 2c: bc 5a e7 ff msc r31, r31, r31, r19
+# CHECK: 30: bc 5a 3b ee msc r24, r24, r29, r29
+# CHECK: 34: bc 5a 6f 97 msc r29, r29, r18, r23
+# CHECK: 38: bc 5a 4f 8a msc r9, r9, r17, r7
+# CHECK: 3c: bc 5a 9b 03 msc r14, r14, r0, r13
+# CHECK: 40: bc 5a b7 af msc r30, r30, r21, r27
+# CHECK: 44: bc 5a e1 d1 msc r7, r7, r26, r16
+# CHECK: 48: bc 5a cd 85 msc r23, r23, r16, r6
+# CHECK: 4c: bc 5a 15 d9 msc r4, r4, r27, r10
+# CHECK: 50: bc 5a 1d 2b msc r12, r12, r5, r14
+# CHECK: 54: bc 5a 87 e0 msc r2, r2, r28, r3
+# CHECK: 58: bc 5a 4b 5b msc r13, r13, r11, r5
+# CHECK: 5c: bc 5a b1 c9 msc r6, r6, r25, r24
+# CHECK: 60: bc 5a 7f 25 msc r21, r21, r4, r31
+# CHECK: 64: bc 5a e5 6a msc r11, r11, r13, r18
+# CHECK: 68: bc 5a ab 64 msc r18, r18, r12, r21
+# CHECK: 6c: bc 5a d1 f4 msc r19, r19, r30, r8
+# CHECK: 70: bc 5a bd 12 msc r10, r10, r2, r30
+# CHECK: 74: bc 5a df bb msc r15, r15, r23, r15
+# CHECK: 78: bc 5a 17 b5 msc r20, r20, r22, r11
+# CHECK: 7c: bc 5a 35 37 msc r28, r28, r6, r26
+# CHECK: 80: 9c a3 02 68 msc.f r3, r4, r2, r2
+# CHECK: 84: 9c 03 02 2c msc.f r1, r0, r3, r0
+# CHECK: 88: 9c 53 02 30 msc.f r1, r2, r4, r1
+# CHECK: 8c: 9c 4b 02 60 msc.f r3, r1, r0, r1
+# CHECK: 90: 9c 9b 02 44 msc.f r2, r3, r1, r2
+# CHECK: 94: 9c cb 02 48 msc.f r2, r1, r2, r3
+# CHECK: 98: 9c d3 02 84 msc.f r4, r2, r1, r3
+# CHECK: 9c: 9c 1b 03 0c msc.f r0, r3, r3, r4

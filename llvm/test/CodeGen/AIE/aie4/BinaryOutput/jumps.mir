@@ -1,0 +1,175 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test the asm round-trip for jump instructions. Each jump is followed by
+# 5 NOP delay slots so that llc --filetype=asm does not trip the
+# DelaySlotCounter assertion.
+
+# CHECK: j p3
+# CHECK: j pc[p4]
+# CHECK: j #1048574
+# CHECK: j pc[#1]
+# CHECK: jl p7
+# CHECK: jl pc[p2]
+# CHECK: jl #1048575
+# CHECK: jl pc[#0]
+# CHECK: jnz r13, pc[p1]
+# CHECK: jnz r5, #1048574
+# CHECK: jnz r2, pc[#1]
+# CHECK: jz r7, pc[p6]
+# CHECK: jz r10, #0
+# CHECK: jz r3, pc[#-1]
+# CHECK: jnzd r28, r31, p5
+# CHECK: jnzd r30, r31, pc[p2]
+# CHECK: jnzd r12, r5, pc[#-2]
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; J - absolute indirect
+    J_alumv_or_jump_ind $p3
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; J - pc-relative indirect
+    J_alumv_or_jumpr_ind $p4
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; J - absolute immediate
+    J_lng_jump_imm 1048574
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; J - pc-relative immediate
+    J_lng_jumpr_imm 1
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JL - absolute indirect
+    JL_alumv_or_jump_link_ind $p7, implicit-def $lr
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JL - pc-relative indirect
+    JL_alumv_or_jumpr_link_ind $p2, implicit-def $lr
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JL - absolute immediate
+    JL_lng_jump_link_imm 1048575, implicit-def $lr
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JL - pc-relative immediate
+    JL_lng_jumpr_link_imm 0, implicit-def $lr
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZ - pc-relative indirect
+    JNZ_alumv_or $r13, $p1
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZ - absolute immediate
+    JNZ_lng_jumpc_imm $r5, 1048574
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZ - pc-relative immediate
+    JNZ_lng_jumprc_imm $r2, 1
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JZ - pc-relative indirect
+    JZ_alumv_or $r7, $p6
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JZ - absolute immediate
+    JZ_lng_jumpc_imm $r10, 0
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JZ - pc-relative immediate
+    JZ_lng_jumprc_imm $r3, 1048575
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZD - absolute indirect
+    $r28 = JNZD_alumv_or_jumpc_decr_ind $r31, $p5, implicit-def $srcarry
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZD - pc-relative indirect
+    $r30 = JNZD_alumv_or_jumprc_decr_ind $r31, $p2, implicit-def $srcarry
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+
+    ; JNZD - pc-relative immediate
+    $r12 = JNZD_lng $r5, 1048574, implicit-def $srcarry
+    NOP
+    NOP
+    NOP
+    NOP
+    NOP
+...

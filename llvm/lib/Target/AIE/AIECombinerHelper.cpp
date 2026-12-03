@@ -12,6 +12,7 @@
 #include "AIE.h"
 #include "AIEBaseInstrInfo.h"
 #include "AIEBaseSubtarget.h"
+#include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/SetVector.h"
 #include "llvm/Analysis/ConstantFolding.h"
@@ -25,10 +26,12 @@
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/CodeGen/MachineRegionInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
+#include "llvm/CodeGen/Register.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/Support/Alignment.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <optional>
@@ -119,7 +122,14 @@ bool mayMIShiftElements(const MachineInstr *MI) {
     case Intrinsic::aie2p_v16accfloat_to_v16bf16:
     case Intrinsic::aie2p_v32accfloat_to_v32bf16:
     case Intrinsic::aie2p_I512_I512_ACC1024_bf_mul_conf:
+    case Intrinsic::aie4_v16accfloat_to_v16bfloat16:
+    case Intrinsic::aie4_v32accfloat_to_v32bfloat16:
+    case Intrinsic::aie4_v64accfloat_to_v64bfloat16:
+    case Intrinsic::aie4_bf16_I512_bf16_I512_ACC1024_fp_mul_ewise_conf:
+    case Intrinsic::aie4_bf16_I512_bf16_I512_ACC1024_fp_negmul_ewise_conf:
       return false;
+    default:
+      return true;
     }
   }
   default:
@@ -215,8 +225,14 @@ Register buildScalarAsVector(MachineIRBuilder &B, Register Src, LLT VecTy) {
 Register buildWidenMulScalarAsVector(MachineIRBuilder &B, Register Lft,
                                      Register Rgt, bool Negate) {
   // Mode and intrinsic are target dependent.
+  const bool IsAIE4 = B.getMF().getTarget().getTargetTriple().isAIE4();
+  const bool IsAIE2P = B.getMF().getTarget().getTargetTriple().isAIE2P();
+  assert((IsAIE4 || IsAIE2P) && "Only AIE4 and AIE2P are supported for now");
   auto *MRI = B.getMRI();
-  const int MulMode1x1 = 60;
+  // See class VecConf in AIE4InstrPatterns.td or aie4_compute_ewise_control in
+  // clang/lib/Headers/aie4/aie4_vmac.h to see how the config mode is computed.
+  // The same can be found in the corresponding files for AIE2P.
+  const int MulMode1x1 = IsAIE4 ? 874 : 60;
   LLT InTy = MRI->getType(Lft);
   LLT OutTy = InTy.changeElementSize(InTy.getScalarSizeInBits() * 2);
   const Register Acc = B.getMRI()->createGenericVirtualRegister(OutTy);
@@ -227,9 +243,16 @@ Register buildWidenMulScalarAsVector(MachineIRBuilder &B, Register Lft,
   // controls data types and multiplication configuration (see VecConf in
   // AIE2PInstrPatterns.td). The intrinsic opcode controls the negation
   // behavior via the dynMulNeg bit in the underlying instruction.
-  const Intrinsic::ID IntrID =
-      Negate ? Intrinsic::aie2p_I512_I512_ACC1024_bf_negmul_conf
-             : Intrinsic::aie2p_I512_I512_ACC1024_bf_mul_conf;
+  Intrinsic::ID IntrID;
+  if (IsAIE4) {
+    IntrID =
+        Negate
+            ? Intrinsic::aie4_bf16_I512_bf16_I512_ACC1024_fp_negmul_ewise_conf
+            : Intrinsic::aie4_bf16_I512_bf16_I512_ACC1024_fp_mul_ewise_conf;
+  } else {
+    IntrID = Negate ? Intrinsic::aie2p_I512_I512_ACC1024_bf_negmul_conf
+                    : Intrinsic::aie2p_I512_I512_ACC1024_bf_mul_conf;
+  }
 
   B.buildIntrinsic(IntrID, Acc, true, false)
       .addUse(Lft)
@@ -1201,6 +1224,2045 @@ void llvm::applyLdStInc(MachineInstr &MemI, MachineRegisterInfo &MRI,
   Combiners.append(MatchInfo);
   applyLdStInc(MemI, MRI, Helper, B, Observer, &Combiners);
   Combiners.finalizeDeferredDeletes(MF);
+}
+
+static bool hasVRegUseBetween(Register Reg, MachineInstr &Start,
+                              MachineInstr &End) {
+  assert(Start.getParent() == End.getParent() &&
+         "hasVRegUseBetween requires Start and End in the same basic block");
+  for (auto BetweenIt =
+                MachineBasicBlock::iterator(std::next(Start.getIterator())),
+            BeforeEndIt = MachineBasicBlock::iterator(End);
+       BetweenIt != BeforeEndIt; ++BetweenIt) {
+    // Debug instructions must not change the code that is generated.
+    if (BetweenIt->isDebugInstr())
+      continue;
+    for (const MachineOperand &MO : BetweenIt->operands()) {
+      if (MO.isReg() && MO.isUse() && MO.getReg() == Reg)
+        return true;
+    }
+  }
+  return false;
+}
+
+/// Type of the values living in index registers.
+static const LLT IdxTy = LLT::scalar(5);
+
+/// Return a new s5 register holding \p Src + \p Imm on the index registers
+/// (modulo 32). \p Imm is in [0, 31]. The add of a constant is folded.
+static Register buildIndexAdd(MachineIRBuilder &B, Register Src, unsigned Imm) {
+  assert(Imm < 32 && "index add immediate out of range");
+  if (auto Cst = getIConstantVRegVal(Src, *B.getMRI()))
+    return B.buildConstant(IdxTy, APInt(5, (Cst->getZExtValue() + Imm) & 31))
+        .getReg(0);
+  const auto &TII = static_cast<const AIEBaseInstrInfo &>(B.getTII());
+  return B.buildInstr(TII.getGenericIndexAddOpcode(), {IdxTy}, {Src})
+      .addImm(Imm)
+      .getReg(0);
+}
+
+/// Whether an instruction in (\p Begin, \p End) reads \p IndexReg other than
+/// as a G_AIE_ADD_IDX. A post-increment of \p IndexReg at \p Begin does not
+/// keep the pre-increment value alive for an index add:
+/// combine_pre_idx_add_to_post_idx rewrites %idx + C to %post + (C - 1) later,
+/// in the custom combiner.
+static bool hasNonAddIndexUseBetween(Register IndexReg,
+                                     MachineBasicBlock::iterator Begin,
+                                     MachineBasicBlock::iterator End,
+                                     const AIEBaseInstrInfo &TII) {
+  for (auto It = std::next(Begin); It != End; ++It) {
+    if (!It->isDebugInstr() && It->readsVirtualRegister(IndexReg) &&
+        It->getOpcode() != TII.getGenericIndexAddOpcode())
+      return true;
+  }
+  return false;
+}
+
+static MachineInstr *findPostIncAdd(Register IndexReg, MachineRegisterInfo &MRI,
+                                    MachineInstr &MI,
+                                    const AIEBaseInstrInfo &TII) {
+
+  if (MRI.hasOneNonDBGUse(IndexReg))
+    return nullptr;
+
+  // Scan for the last G_AIE_ADD_IDX %idx, 1 among all uses. %idx may have more
+  // than one add (e.g. a dead or unrelated one), so we must filter by +1 inside
+  // the loop: picking the last add and checking its immediate afterward would
+  // reject a valid post-inc when a later add is not +1, e.g.
+  //   %a = G_AIE_ADD_IDX %idx, 1   ; post-inc candidate
+  //   %b = G_AIE_ADD_IDX %idx, 2   ; unrelated — must not hide %a
+  // The immediate is taken modulo 32 like the index registers do.
+  MachineInstr *AddMI = nullptr;
+  for (auto &User : MRI.use_instructions(IndexReg)) {
+    if (User.getOpcode() != TII.getGenericIndexAddOpcode() ||
+        User.getOperand(1).getReg() != IndexReg)
+      continue;
+    if ((User.getOperand(2).getImm() & 31) == 1)
+      AddMI = &User;
+  }
+
+  if (!AddMI)
+    return nullptr;
+
+  // Only index-typed (s5) arithmetic can be absorbed into the post-increment:
+  // its result lives in an index register, so it may only feed index operands.
+  if (MRI.getType(IndexReg) != IdxTy ||
+      MRI.getType(AddMI->getOperand(0).getReg()) != IdxTy)
+    return nullptr;
+
+  // The add must live in the same BB as the indexed op. use_instructions is
+  // block-agnostic, so a G_AIE_ADD_IDX %idx, 1 in another block can still
+  // match; but applyIndexedToAutoInc builds the autoinc at MI and erases
+  // AddMI, so a cross-block fold would define AddMI's result in the wrong
+  // block, e.g.
+  //   bb.0:
+  //     %m = G_AIE_EXTRACT_MATRIX_INDEXED ..., %idx
+  //     br bb.1
+  //   bb.1:
+  //     %idx2 = G_AIE_ADD_IDX %idx, 1
+  MachineBasicBlock *MBB = MI.getParent();
+  if (AddMI->getParent() != MBB)
+    return nullptr;
+
+  // The add may appear before or after MI. applyIndexedToAutoInc always
+  // materializes the autoinc (and AddMI's result def) at MI's position.
+  bool AddIsAfterMI = false;
+  for (auto AfterIndexedIt =
+                MachineBasicBlock::iterator(std::next(MI.getIterator())),
+            BBEnd = MBB->end();
+       AfterIndexedIt != BBEnd; ++AfterIndexedIt) {
+    if (&*AfterIndexedIt == AddMI) {
+      AddIsAfterMI = true;
+      break;
+    }
+  }
+
+  if (AddIsAfterMI) {
+    // Add after MI: reject if IndexReg is used between MI and the trailing +1.
+    // applyIndexedToAutoInc moves idx++ onto MI, so MI must be the last
+    // IndexReg consumer before that add; otherwise isel may need extra
+    // index-reg moves to keep later users on the pre-inc value. Any use other
+    // than an index add blocks the fold, not just other autoinc candidates,
+    // e.g. reject on %a:
+    //   %a = G_AIE_..._INDEXED ..., %idx
+    //   %b = G_AIE_..._INDEXED ..., %idx
+    //   %idx2 = G_AIE_ADD_IDX %idx, 1
+    if (hasNonAddIndexUseBetween(IndexReg, MI, *AddMI, TII))
+      return nullptr;
+  } else {
+    // Add before MI: nothing between the add and MI may use the add's result,
+    // since its production moves to MI's position, e.g. reject:
+    //   %idx2 = G_AIE_ADD_IDX %idx, 1
+    //   %other = G_SOMETHING %idx2
+    //   %mat = G_AIE_..._INDEXED ..., %idx
+    Register AddResult = AddMI->getOperand(0).getReg();
+    if (hasVRegUseBetween(AddResult, *AddMI, MI))
+      return nullptr;
+    // The post-increment is performed by MI: another later use of the index
+    // would still need its old value, which costs an extra index copy. Only
+    // fold into the last use of the index.
+    if (hasNonAddIndexUseBetween(IndexReg, MI, MBB->end(), TII))
+      return nullptr;
+  }
+
+  return AddMI;
+}
+
+bool llvm::matchUpdExt(MachineInstr &MI, MachineRegisterInfo &MRI,
+                       const TargetInstrInfo &TII, unsigned &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_INTRINSIC &&
+         "Expected a G_INTRINSIC for UPD_EXT_INC");
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  if (!(IntrinsicID == Intrinsic::aie4_m32x64acc32_v64acc32_ext ||
+        IntrinsicID == Intrinsic::aie4_m32x64acc32_v64acc32_upd)) {
+    return false;
+  }
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  MatchInfo = IntrinsicID == Intrinsic::aie4_m32x64acc32_v64acc32_ext
+                  ? AIETII.getGenericIndexedMatrixExtractOpcode()
+                  : AIETII.getGenericIndexedMatrixInsertOpcode();
+  return true;
+}
+
+void llvm::applyUpdExt(MachineInstr &MI, MachineRegisterInfo &MRI,
+                       CombinerHelper &Helper, MachineIRBuilder &B,
+                       GISelChangeObserver &Observer, unsigned &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying UpdExt Combiner "; MI.dump());
+  unsigned Opcode = MatchInfo;
+  B.setDebugLoc(MI.getDebugLoc());
+  auto NewMI = B.buildInstr(Opcode, {MI.getOperand(0).getReg()}, {});
+  for (unsigned idx = 2; idx < MI.getNumOperands(); ++idx)
+    NewMI.addUse(MI.getOperand(idx).getReg());
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+}
+
+static bool isStagingInsertIntrinsic(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_insert_staging_bf16_I1024:
+  case Intrinsic::aie4_insert_staging_int_I1024:
+  case Intrinsic::aie4_insert_staging_fp8_I1024:
+    return true;
+  default:
+    return false;
+  }
+}
+
+static bool stagingInsertNeedsMode(Intrinsic::ID IntrinsicID) {
+  return IntrinsicID != Intrinsic::aie4_insert_staging_fp8_I1024;
+}
+
+bool llvm::matchStagingInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              const TargetInstrInfo &TII, unsigned &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS &&
+         "Expected a G_INTRINSIC_W_SIDE_EFFECTS for staging insert");
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  if (!isStagingInsertIntrinsic(IntrinsicID))
+    return false;
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  MatchInfo = AIETII.getGenericIndexedStagingInsertOpcode();
+  return true;
+}
+
+void llvm::applyStagingInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              CombinerHelper &Helper, MachineIRBuilder &B,
+                              GISelChangeObserver &Observer,
+                              unsigned &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying Staging Insert Combiner "; MI.dump());
+  unsigned Opcode = MatchInfo;
+  B.setDebugLoc(MI.getDebugLoc());
+
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  Register ValReg = MI.getOperand(1).getReg();
+  Register IdxReg = MI.getOperand(2).getReg();
+
+  auto NewMI = B.buildInstr(Opcode, {}, {});
+  NewMI.addIntrinsicID(IntrinsicID);
+  NewMI.addUse(ValReg);
+  NewMI.addUse(IdxReg);
+  if (stagingInsertNeedsMode(IntrinsicID))
+    NewMI.addUse(MI.getOperand(3).getReg());
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+}
+
+/// Match a G_AIE_..._INDEXED whose index register has a G_AIE_ADD_IDX %x, 1
+/// that can be absorbed as a post-increment, upgrading the instruction to the
+/// corresponding G_AIE_..._AUTOINC.
+bool llvm::matchIndexedToAutoInc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 const TargetInstrInfo &TII,
+                                 IndexedToAutoIncMatch &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+
+  // Take the first channel with a foldable +1. When both channels of a
+  // dual-index instruction qualify, the combiner revisits the rewritten
+  // instruction and picks up the other one on a later iteration.
+  for (const IndexedAutoIncChannel &Channel :
+       AIETII.getIndexedAutoIncChannels(MI)) {
+    assert(Channel.IdxUseIdx < MI.getNumOperands() &&
+           MI.getOperand(Channel.IdxUseIdx).isReg() &&
+           !MI.getOperand(Channel.IdxUseIdx).isDef() &&
+           "channel table returned wrong operand slot — layout drift?");
+    Register IndexReg = MI.getOperand(Channel.IdxUseIdx).getReg();
+    if (MachineInstr *AddMI = findPostIncAdd(IndexReg, MRI, MI, AIETII)) {
+      MatchInfo = {AddMI, Channel.AutoIncOpcode, Channel.PostIncDefIdx};
+      return true;
+    }
+  }
+  return false;
+}
+
+void llvm::applyIndexedToAutoInc(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 MachineIRBuilder &B,
+                                 GISelChangeObserver &Observer,
+                                 const TargetInstrInfo &TII,
+                                 IndexedToAutoIncMatch &MatchInfo) {
+  MachineInstr *AddMI = MatchInfo.AddMI;
+  LLVM_DEBUG(dbgs() << "Applying IndexedToAutoInc "; MI.dump());
+  LLVM_DEBUG(dbgs() << "And "; AddMI->dump());
+  B.setDebugLoc(MI.getDebugLoc());
+
+  auto NewMI = B.buildInstr(MatchInfo.AutoIncOpcode, {}, {});
+  // The autoinc form has exactly one def more than the indexed form: the
+  // post-incremented index, which slots in at the position the target
+  // reported. Everything else keeps its relative order.
+  const unsigned NumDefs = MI.getNumExplicitDefs();
+  assert(MatchInfo.PostIncDefIdx <= NumDefs && "post-inc def index too large");
+  for (unsigned I = 0; I <= NumDefs; ++I) {
+    if (I == MatchInfo.PostIncDefIdx)
+      NewMI.addDef(AddMI->getOperand(0).getReg());
+    if (I < NumDefs)
+      NewMI.addDef(MI.getOperand(I).getReg());
+  }
+  // Copy all existing uses, preserving non-register operands (e.g. intrinsic
+  // IDs in staging insert instructions).
+  for (unsigned I = MI.getNumExplicitDefs(); I < MI.getNumExplicitOperands();
+       ++I)
+    NewMI.add(MI.getOperand(I));
+  // Carry over any memory operands (e.g. the load MMO on the staging
+  // POSTINC LOAD form).
+  for (auto *Mem : MI.memoperands())
+    NewMI.addMemOperand(Mem);
+
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+  // The result of the add is now defined by the autoinc instruction, at the
+  // position of MI. A debug value of that result between the add and MI would
+  // refer to the register before its definition: move it after the definition.
+  // If a later debug value of the same variable sits between the add and MI,
+  // moving the earlier one past it would make the variable show an older
+  // value: the earlier one becomes undef instead.
+  const Register AddReg = AddMI->getOperand(0).getReg();
+  SmallVector<MachineInstr *, 4> DbgBetween;
+  bool AddIsBeforeMI = false;
+  const auto BBEnd = AddMI->getParent()->end();
+  for (auto It = std::next(AddMI->getIterator()); It != BBEnd; ++It) {
+    if (&*It == &MI) {
+      AddIsBeforeMI = true;
+      break;
+    }
+    if (It->isDebugValue())
+      DbgBetween.push_back(&*It);
+  }
+  if (AddIsBeforeMI) {
+    for (auto [I, Dbg] : enumerate(DbgBetween)) {
+      if (!Dbg->readsVirtualRegister(AddReg))
+        continue;
+      const bool Superseded =
+          any_of(drop_begin(DbgBetween, I + 1), [&](MachineInstr *Later) {
+            return Later->getDebugVariable() == Dbg->getDebugVariable();
+          });
+      if (!Superseded) {
+        Dbg->moveBefore(&MI);
+        continue;
+      }
+      for (MachineOperand &MO : Dbg->debug_operands())
+        if (MO.isReg() && MO.getReg() == AddReg)
+          MO.setReg(Register());
+    }
+  }
+  Observer.erasingInstr(*AddMI);
+  Observer.erasingInstr(MI);
+  AddMI->eraseFromParent();
+  MI.eraseFromParent();
+}
+
+static bool canSinkDefInstr(const MachineInstr *DefInstr) {
+  auto *Intrinsic = dyn_cast<GIntrinsic>(DefInstr);
+  if (!Intrinsic)
+    return false;
+
+  switch (Intrinsic->getIntrinsicID()) {
+  case Intrinsic::aie4_v64bf16_to_v64accfloat:
+    return true;
+  default:
+    return false;
+  }
+}
+
+//   bb.1:
+//     %6 = G_INTRINSIC intrinsic(@llvm.aie4.v64bf16.to.v64accfloat), %1
+//   bb.2:
+//     %11 = G_AIE_INSERT_MATRIX_INDEXED %9, %6, %8
+// =>
+//   bb.2:
+//     %31 = G_INTRINSIC intrinsic(@llvm.aie4.v64bf16.to.v64accfloat), %1
+//     %11 = G_AIE_INSERT_MATRIX_INDEXED %9, %31, %8
+bool llvm::matchSinkInsertMatrixOperand(
+    MachineInstr &MI, MachineRegisterInfo &MRI, GISelChangeObserver &Observer,
+    CombinerHelper &Helper,
+    std::function<void(MachineIRBuilder &)> &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = static_cast<const AIEBaseInstrInfo &>(
+      *MI.getMF()->getSubtarget().getInstrInfo());
+  bool IsAutoInc =
+      MI.getOpcode() == AIETII.getGenericPostIncMatrixInsertOpcode();
+  const unsigned InsertValueOpIdx = IsAutoInc ? 3 : 2;
+
+  auto InsertValueReg = MI.getOperand(InsertValueOpIdx).getReg();
+
+  // Find the defining instruction
+  MachineInstr *DefInstr = MRI.getUniqueVRegDef(InsertValueReg);
+  if (!DefInstr)
+    return false;
+
+  // Check if this is a sinkable instruction
+  if (!canSinkDefInstr(DefInstr))
+    return false;
+
+  if (DefInstr->getParent() == MI.getParent())
+    return false;
+
+  // Ensure the defining instruction has exactly one def. This could be
+  // improved.
+  assert(DefInstr->getNumExplicitDefs() == 1 &&
+         "Sinked instruction must have one def");
+
+  MatchInfo = [DefInstr, &MI, &MRI, InsertValueOpIdx,
+               &Observer](MachineIRBuilder &B) {
+    LLVM_DEBUG(dbgs() << "Applying Sink Insert Matrix Operand Combiner on ";
+               MI.dump());
+    LLVM_DEBUG(dbgs() << "Cloning "; DefInstr->dump());
+
+    B.setInsertPt(*MI.getParent(), MI);
+
+    // Create new register for the cloned instruction's result
+    const Register OldReg = DefInstr->getOperand(0).getReg();
+    const Register NewReg = MRI.cloneVirtualRegister(OldReg);
+
+    // Clone the defining instruction with new output register
+    auto NewMI = B.buildInstr(DefInstr->getOpcode());
+    NewMI.addDef(NewReg);
+    for (unsigned OpIdx = 1; OpIdx < DefInstr->getNumOperands(); ++OpIdx)
+      NewMI.add(DefInstr->getOperand(OpIdx));
+
+    // Update the insert value operand to use the new register
+    Observer.changingInstr(MI);
+    MI.getOperand(InsertValueOpIdx).setReg(NewReg);
+    Observer.changedInstr(MI);
+
+    LLVM_DEBUG(dbgs() << "Created copy "; NewMI->dump());
+    LLVM_DEBUG(dbgs() << "Updated "; MI.dump());
+  };
+
+  return true;
+}
+
+static bool canCombineWithMatrixOrStagingInserts(
+    Register DefReg, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    const TargetInstrInfo &TII, MachineInstr &MI,
+    SmallVectorImpl<MachineInstr *> &UseInstrs,
+    ArrayRef<unsigned> ValidUpdateOpcodes) {
+  // We are trying to combine an instruction (MI) that defined DefReg with one
+  // or more update instructions that use DefReg.
+  // - The update instructions could be post-incrementing or
+  //   non-post-incrementing.
+  // - The update instructions could be matrix inserts or staging inserts.
+
+  // val(,...) = INSTRUCTION ...   <-- MI
+  // ...
+  // (idx_new =) UPDATE val, ...
+  // ((idx_new =) UPDATE val, ...)
+
+  // 1. Check if all uses of DefReg are update instructions that can be
+  // combined with MI. We need to ensure that:
+  // - MI is dominated by all definitions of the uses of all update
+  //   instructions.
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  for (MachineOperand &UseMO : MRI.use_nodbg_operands(DefReg)) {
+    MachineInstr &Use = *UseMO.getParent();
+    if (!llvm::is_contained(ValidUpdateOpcodes, Use.getOpcode()))
+      return false;
+
+    // The combine only replaces the inserted value. DefReg used as the index,
+    // mode or matrix would be left without a def.
+    std::optional<unsigned> ValIdx =
+        AIETII.getUpdateValueOperandIdx(Use.getOpcode());
+    if (!ValIdx || UseMO.getOperandNo() != *ValIdx)
+      return false;
+
+    for (unsigned Idx = Use.getNumExplicitDefs(); Idx < Use.getNumOperands();
+         ++Idx) {
+      // Skip non-register operands, e.g. intrinsic ID.
+      if (!Use.getOperand(Idx).isReg())
+        continue;
+      auto UseReg = Use.getOperand(Idx).getReg();
+      MachineInstr *DefInstr = MRI.getUniqueVRegDef(UseReg);
+      if (!Helper.dominates(*DefInstr, MI))
+        return false;
+    }
+
+    UseInstrs.push_back(&Use);
+  }
+
+  // 2. If there are multiple update instructions, we need to ensure that:
+  // - MI doesn't have side effects, because we are going to execute it multiple
+  //   times after having combined MI with all the update instructions.
+  // - MI shouldn't have mutliple defs. It is possible to combine in such cases,
+  //   but special care is needed to create new virtual registers to avoid
+  //   multiple defs of the same register. It is also not clear that this
+  //   combine is always beneficial, especially when this additional def is tied
+  //   to one of the uses. That would lead to copies of that use before the
+  //   combined instructions.
+
+  // NOTE: In AIE4, all itineraries that can be combined with a matrix update
+  // instruction and that have side effects, do so because they write to
+  // status register. Doing so mutliple times is not a problem, therefore we
+  // allow combining instructions with side effects.
+  if (UseInstrs.size() > 1) {
+    if (MI.getNumExplicitDefs() > 1)
+      return false;
+  }
+
+  return true;
+}
+
+bool llvm::matchMatrixUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              CombinerHelper &Helper,
+                              const TargetInstrInfo &TII,
+                              std::pair<bool, MachineInstr *> &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  const auto PostIncUpdOpcode = AIETII.getGenericPostIncMatrixInsertOpcode();
+  const auto LoadReg = MI.getOperand(0).getReg();
+
+  SmallVector<MachineInstr *, 4> UseInstrs;
+  const unsigned MatrixOpcodes[] = {
+      PostIncUpdOpcode, AIETII.getGenericIndexedMatrixInsertOpcode()};
+
+  // This is conservative and could be relaxed later. Since we also don't
+  // support combining when MI has multiple defs, this is only disabling the
+  // combine for indexed loads.
+  if (!MRI.hasOneNonDBGUse(LoadReg))
+    return false;
+
+  if (!canCombineWithMatrixOrStagingInserts(LoadReg, MRI, Helper, TII, MI,
+                                            UseInstrs, MatrixOpcodes))
+    return false;
+
+  assert(UseInstrs.size() == 1 && "Expected exactly one use");
+
+  MachineInstr *UpdInstr = UseInstrs[0];
+  MatchInfo = {UpdInstr->getOpcode() == PostIncUpdOpcode, UpdInstr};
+  return true;
+}
+
+void llvm::applyMatrixUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              CombinerHelper &Helper, MachineIRBuilder &B,
+                              GISelChangeObserver &Observer,
+                              std::pair<bool, MachineInstr *> &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying Combiner "; MI.dump());
+  auto [IsPostInc, UpdMI] = MatchInfo;
+  LLVM_DEBUG(dbgs() << "and "; UpdMI->dump());
+  B.setDebugLoc(MI.getDebugLoc());
+  auto MatrixDstReg = UpdMI->getOperand(0).getReg();
+  auto MatrixSrcReg = UpdMI->getOperand(IsPostInc ? 2 : 1).getReg();
+  auto IndexSrcReg = UpdMI->getOperand(IsPostInc ? 4 : 3).getReg();
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)B.getTII();
+  auto IndexedLoadOpcode =
+      AIETII.getGenericIndexedMatrixLoadStoreOpcode(MI.getOpcode(), IsPostInc);
+
+  auto NewMI = B.buildInstr(IndexedLoadOpcode, {}, {});
+  NewMI.addDef(MatrixDstReg);
+  for (unsigned Idx = 1; Idx < MI.getNumExplicitDefs(); ++Idx)
+    NewMI.addDef(MI.getOperand(Idx).getReg());
+  if (IsPostInc)
+    NewMI.addDef(UpdMI->getOperand(1).getReg());
+  for (unsigned Idx = MI.getNumExplicitDefs();
+       Idx < MI.getNumExplicitOperands(); ++Idx)
+    NewMI.addUse(MI.getOperand(Idx).getReg());
+  NewMI.addUse(IndexSrcReg);
+  NewMI.addUse(MatrixSrcReg);
+  for (auto *Mem : MI.memoperands())
+    NewMI.addMemOperand(Mem);
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+
+  Observer.erasingInstr(MI);
+  Observer.erasingInstr(*UpdMI);
+  UpdMI->eraseFromParent();
+  MI.eraseFromParent();
+}
+
+bool llvm::matchStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                               CombinerHelper &Helper,
+                               const TargetInstrInfo &TII,
+                               std::pair<bool, MachineInstr *> &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  const auto PostIncUpdOpcode = AIETII.getGenericPostIncStagingInsertOpcode();
+  const auto IndexedUpdOpcode = AIETII.getGenericIndexedStagingInsertOpcode();
+  const auto LoadReg = MI.getOperand(0).getReg();
+  const unsigned StagingOpcodes[] = {PostIncUpdOpcode, IndexedUpdOpcode};
+
+  if (!MRI.hasOneNonDBGUse(LoadReg))
+    return false;
+
+  SmallVector<MachineInstr *, 4> UseInstrs;
+  if (!canCombineWithMatrixOrStagingInserts(LoadReg, MRI, Helper, TII, MI,
+                                            UseInstrs, StagingOpcodes))
+    return false;
+
+  assert(UseInstrs.size() == 1 && "Expected exactly one use");
+
+  MachineInstr *UpdInstr = UseInstrs[0];
+  MatchInfo = {UpdInstr->getOpcode() == PostIncUpdOpcode, UpdInstr};
+  return true;
+}
+
+void llvm::applyStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                               CombinerHelper &Helper, MachineIRBuilder &B,
+                               GISelChangeObserver &Observer,
+                               std::pair<bool, MachineInstr *> &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying Staging Load Combiner "; MI.dump());
+  auto [IsPostInc, UpdMI] = MatchInfo;
+  LLVM_DEBUG(dbgs() << "and "; UpdMI->dump());
+  B.setDebugLoc(MI.getDebugLoc());
+
+  // G_AIE_INSERT_STAGING_INDEXED: (intrin, InsertVal, IdxSrc [, Mode]) -> ()
+  // G_AIE_INSERT_STAGING_AUTOINC: (intrin, InsertVal, IdxSrc [, Mode]) ->
+  // (IdxDst)
+  unsigned UpdNumDefs = UpdMI->getNumExplicitDefs();
+  // +0 is the intrinsic ID (not a register), +1 is val, +2 is idx
+  auto IntrinsicID = UpdMI->getOperand(UpdNumDefs).getIntrinsicID();
+  auto IndexSrcReg = UpdMI->getOperand(UpdNumDefs + 2).getReg();
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)B.getTII();
+  auto IndexedLoadOpcode =
+      AIETII.getGenericIndexedStagingLoadOpcode(MI.getOpcode(), IsPostInc);
+
+  auto NewMI = B.buildInstr(IndexedLoadOpcode, {}, {});
+  // Add idx dst for autoinc first, matching the VLDB instruction layout
+  // where eI:$dst_out precedes eP:$ptr_out.
+  if (IsPostInc)
+    NewMI.addDef(UpdMI->getOperand(0).getReg());
+  // Add defs from the load (ptr updates for postinc/2D/3D)
+  for (unsigned Idx = 1; Idx < MI.getNumExplicitDefs(); ++Idx)
+    NewMI.addDef(MI.getOperand(Idx).getReg());
+  // Add intrinsic ID to identify the staging format
+  NewMI.addIntrinsicID(IntrinsicID);
+  // Add all load uses (base, offset, modifier, etc.)
+  for (unsigned Idx = MI.getNumExplicitDefs();
+       Idx < MI.getNumExplicitOperands(); ++Idx)
+    NewMI.addUse(MI.getOperand(Idx).getReg());
+  // Add idx src and mode from the staging insert
+  NewMI.addUse(IndexSrcReg);
+  // Add mode operand if present (bf16/int have it, fp8 does not)
+  if (stagingInsertNeedsMode(IntrinsicID)) {
+    assert(UpdMI->getNumOperands() == UpdNumDefs + 4 &&
+           "Expected one additional operand (mode)");
+    auto ModeReg = UpdMI->getOperand(UpdNumDefs + 3).getReg();
+    NewMI.addUse(ModeReg);
+  }
+  // Carry over memory operands from the load
+  for (auto *Mem : MI.memoperands())
+    NewMI.addMemOperand(Mem);
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+
+  Observer.erasingInstr(MI);
+  Observer.erasingInstr(*UpdMI);
+  UpdMI->eraseFromParent();
+  MI.eraseFromParent();
+}
+
+// The staging insert an MX fifo pop must feed to be fusable. The pairing is
+// per-family, not per-format: every MXFP pop hands out i264 words and feeds
+// insert_staging_MXFP_1056, regardless of the bit count in its name.
+static std::optional<Intrinsic::ID>
+getMXStagingInsertForFifoLoad(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_fifo_ld_pop_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_insert_staging_MXINT_1152;
+  case Intrinsic::aie4_fifo_ld_pop_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP4_544:
+    return Intrinsic::aie4_insert_staging_MXFP_1056;
+  default:
+    return std::nullopt;
+  }
+}
+
+/// Whether an MX fifo pop reads from a stream rather than memory. Stream pops
+/// replace the pointer output with a fifo-word-count status output and take no
+/// addressing operands.
+static bool isMXFifoLoadStreaming(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP4_544:
+    return true;
+  default:
+    return false;
+  }
+}
+
+/// Number of extra addressing dimensions of an MX fifo pop: 0 for a plain pop,
+/// 1/2/3 for the 1D/2D/3D addressed variants.
+static unsigned getMXFifoLoadNumDims(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP4_544:
+    return 1;
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP4_544:
+    return 2;
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP4_544:
+    return 3;
+  default:
+    return 0;
+  }
+}
+
+/// Whether the staging write of \p InsertMI can be moved up to the fifo pop
+/// \p MI. The fused load writes the staging slot where the pop is rather than
+/// where the insert was, so the write travels up over everything in between.
+static bool isMXStagingWriteMovableToFifoLoad(MachineInstr &MI,
+                                              MachineInstr &InsertMI) {
+  if (InsertMI.getParent() != MI.getParent())
+    return false;
+
+  // Crossing a staging read would make it observe the newly popped words
+  // instead of the previous contents of the slot.
+  MachineBasicBlock::iterator End(InsertMI);
+  for (MachineBasicBlock::iterator It =
+           std::next(MachineBasicBlock::iterator(MI));
+       It != End; ++It)
+    if (It->mayLoadOrStore() || It->hasUnmodeledSideEffects())
+      return false;
+
+  return true;
+}
+
+/// The staging index that the fused load reads comes from the staging insert,
+/// which sits further down the block than the fifo pop the load is built at, so
+/// neither the index nor the values feeding it are necessarily defined there
+/// yet. Return the instructions that have to be hoisted above \p MI, in program
+/// order, or std::nullopt when hoisting them would not be safe and the two
+/// therefore cannot be fused.
+static std::optional<SmallVector<MachineInstr *, 4>>
+getMXStagingIdxDefsToHoist(MachineInstr &MI, MachineInstr &InsertMI,
+                           Register IdxReg, MachineRegisterInfo &MRI,
+                           CombinerHelper &Helper) {
+  assert(InsertMI.getParent() == MI.getParent() &&
+         "Fusion across blocks is rejected before getting here");
+
+  // Number the instructions between the pop and the staging insert. Anything
+  // outside that window either already dominates the pop or cannot be hoisted
+  // at all, and in SSA the index chain cannot reach past the insert that uses
+  // it.
+  SmallDenseMap<const MachineInstr *, unsigned, 8> Window;
+  unsigned Pos = 0;
+  MachineBasicBlock::iterator End(InsertMI);
+  for (MachineBasicBlock::iterator It =
+           std::next(MachineBasicBlock::iterator(MI));
+       It != End; ++It)
+    Window[&*It] = Pos++;
+
+  SmallVector<MachineInstr *, 4> ToHoist;
+  SmallPtrSet<MachineInstr *, 4> Hoisted;
+  SmallVector<Register, 4> Worklist = {IdxReg};
+  SmallSet<Register, 8> Visited;
+  while (!Worklist.empty()) {
+    const Register Reg = Worklist.pop_back_val();
+    if (!Reg.isVirtual() || !Visited.insert(Reg).second)
+      continue;
+    MachineInstr *Def = MRI.getVRegDef(Reg);
+    // The pop's own results only become available below the fused load.
+    if (!Def || Def == &MI)
+      return std::nullopt;
+    if (!Window.count(Def)) {
+      if (!Helper.dominates(*Def, MI))
+        return std::nullopt;
+      continue;
+    }
+    // Defined below the pop, so it has to move up together with everything it
+    // reads.
+    if (Def->hasUnmodeledSideEffects() || Def->mayLoadOrStore())
+      return std::nullopt;
+    if (Hoisted.insert(Def).second)
+      ToHoist.push_back(Def);
+    for (const MachineOperand &MO : Def->uses())
+      if (MO.isReg())
+        Worklist.push_back(MO.getReg());
+  }
+
+  // Moving the chain up in its original order keeps it internally consistent.
+  sort(ToHoist, [&Window](const MachineInstr *A, const MachineInstr *B) {
+    return Window.lookup(A) < Window.lookup(B);
+  });
+  return ToHoist;
+}
+
+bool llvm::matchMXStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 CombinerHelper &Helper,
+                                 const TargetInstrInfo &TII,
+                                 MachineInstr *&MatchInfo) {
+  // Match a pattern like:
+  //   %ptr, %fifo, %pos, %w0, %w1, %w2, %w3 = G_INTRINSIC_W_SIDE_EFFECTS
+  //       intrinsic(@llvm.aie4.fifo.ld.pop.MXINT8.1152), ...
+  //   G_INTRINSIC_W_SIDE_EFFECTS
+  //   intrinsic(@llvm.aie4.insert.staging.MXINT.1152),
+  //       %w0, %w1, %w2, %w3, %idx
+  //
+  // The MI parameter is the fifo_ld_pop intrinsic.
+  if (MI.getOpcode() != TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
+    return false;
+
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  std::optional<Intrinsic::ID> ExpectedInsertID =
+      getMXStagingInsertForFifoLoad(IntrinsicID);
+  if (!ExpectedInsertID)
+    return false;
+
+  // MXINT: outputs are (ptr:0, fifo:1, pos:2, [loop counters,] w0, w1, w2, w3),
+  // with one loop counter output per addressing dimension beyond the first.
+  // Check that all 4 word outputs have exactly one use, all in the same
+  // insert_staging intrinsic.
+  const unsigned NumDims = getMXFifoLoadNumDims(IntrinsicID);
+  const unsigned NumDefs = MI.getNumExplicitDefs();
+  if (NumDefs != 7 + (NumDims < 2 ? 0 : NumDims - 1))
+    return false;
+
+  Register W0Reg = MI.getOperand(NumDefs - 4).getReg();
+  Register W1Reg = MI.getOperand(NumDefs - 3).getReg();
+  Register W2Reg = MI.getOperand(NumDefs - 2).getReg();
+  Register W3Reg = MI.getOperand(NumDefs - 1).getReg();
+
+  if (!MRI.hasOneNonDBGUse(W0Reg) || !MRI.hasOneNonDBGUse(W1Reg) ||
+      !MRI.hasOneNonDBGUse(W2Reg) || !MRI.hasOneNonDBGUse(W3Reg))
+    return false;
+
+  // Find the single use of W0Reg and verify it's an insert_staging intrinsic
+  MachineInstr *InsertMI = nullptr;
+  for (auto &Use : MRI.use_nodbg_instructions(W0Reg)) {
+    InsertMI = &Use;
+    break;
+  }
+
+  if (!InsertMI ||
+      InsertMI->getOpcode() != TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
+    return false;
+
+  // The insert must belong to the same MX family as the pop. Well-typed input
+  // cannot mix them, since the word types differ (i288 for MXINT, i264 for
+  // MXFP), but that is enforced by the IR verifier rather than here, and the
+  // MIR verifier does not recheck intrinsic operand types.
+  if (cast<GIntrinsic>(*InsertMI).getIntrinsicID() != *ExpectedInsertID)
+    return false;
+
+  // Verify all 4 registers are used by the same insert_staging instruction
+  // insert_staging_MXINT_1152 operands: (intrinsic_id, w0, w1, w2, w3, idx)
+  // Operand indices: 0=intrinsic, 1=w0, 2=w1, 3=w2, 4=w3, 5=idx
+  if (InsertMI->getNumOperands() != 6)
+    return false;
+
+  if (InsertMI->getOperand(1).getReg() != W0Reg ||
+      InsertMI->getOperand(2).getReg() != W1Reg ||
+      InsertMI->getOperand(3).getReg() != W2Reg ||
+      InsertMI->getOperand(4).getReg() != W3Reg)
+    return false;
+
+  // The fused load sits where the pop was, so both the staging write and the
+  // staging index have to be legal to move up to that point.
+  if (!isMXStagingWriteMovableToFifoLoad(MI, *InsertMI))
+    return false;
+
+  if (!getMXStagingIdxDefsToHoist(
+          MI, *InsertMI, InsertMI->getOperand(5).getReg(), MRI, Helper))
+    return false;
+
+  // Always fuse into the non-autoinc opcode. Folding an idx + 1 into the
+  // instruction is left to combine_indexed_to_autoinc, which runs on the fused
+  // instruction: that is the first point at which the index register's only
+  // remaining consumer is the instruction being upgraded. Deciding it here
+  // would have to reason about the staging insert, which still uses the index
+  // but is about to be erased.
+  MatchInfo = InsertMI;
+  return true;
+}
+
+void llvm::applyMXStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                 CombinerHelper &Helper, MachineIRBuilder &B,
+                                 GISelChangeObserver &Observer,
+                                 const TargetInstrInfo &TII,
+                                 MachineInstr *&MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying MX Staging Load Combiner "; MI.dump());
+  MachineInstr *InsertMI = MatchInfo;
+  LLVM_DEBUG(dbgs() << "and "; InsertMI->dump());
+  B.setDebugLoc(MI.getDebugLoc());
+
+  auto FifoIntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  const unsigned NumDims = getMXFifoLoadNumDims(FifoIntrinsicID);
+  std::optional<unsigned> NewOpcode = AIETII.getGenericMXStagingFifoLoadOpcode(
+      NumDims, isMXFifoLoadStreaming(FifoIntrinsicID), /*IsAutoInc=*/false);
+  assert(NewOpcode && "Target has no MX staging FIFO load opcode");
+  Register IdxReg = InsertMI->getOperand(5).getReg();
+
+  assert(isMXStagingWriteMovableToFifoLoad(MI, *InsertMI) &&
+         "matcher accepted an unmovable staging write");
+  auto DefsToHoist =
+      getMXStagingIdxDefsToHoist(MI, *InsertMI, IdxReg, MRI, Helper);
+  assert(DefsToHoist && "matcher accepted an unavailable staging index");
+  for (MachineInstr *Def : *DefsToHoist) {
+    Observer.changingInstr(*Def);
+    Def->moveBefore(&MI);
+    Observer.changedInstr(*Def);
+  }
+
+  auto NewMI = B.buildInstr(*NewOpcode, {}, {});
+
+  // Add memory-related output defs: ptr, fifo, pos (operands 0, 1, 2 of MI),
+  // followed by the loop counter defs of the 2D and 3D forms.
+  unsigned NumDefs = MI.getNumExplicitDefs();
+  for (unsigned Idx = 0, E = NumDefs - 4; Idx < E; ++Idx)
+    NewMI.addDef(MI.getOperand(Idx).getReg());
+
+  // Keep the fifo load intrinsic ID: unlike the staging insert intrinsic, it
+  // identifies the exact MX data format (EBS8, FP8, FP6, FP4) that the
+  // instruction selector needs to pick the VLDB_POP variant.
+  NewMI.addIntrinsicID(FifoIntrinsicID);
+
+  // Add memory input uses from fifo_ld_pop: ptr, fifo, pos, followed by the
+  // addressing operands (one modifier for 1D, four for 2D, seven for 3D). The
+  // intrinsic ID sits between the defs and the uses.
+  const unsigned NumAddrOps = NumDims == 0 ? 0 : 3 * NumDims - 2;
+  for (unsigned Idx = 1, E = 4 + NumAddrOps; Idx < E; ++Idx)
+    NewMI.addUse(MI.getOperand(NumDefs + Idx).getReg());
+
+  // Add staging index
+  NewMI.addUse(IdxReg);
+
+  // Carry over memory operands
+  for (auto *Mem : MI.memoperands())
+    NewMI.addMemOperand(Mem);
+
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+
+  // Erase the original instructions
+  Observer.erasingInstr(MI);
+  Observer.erasingInstr(*InsertMI);
+  InsertMI->eraseFromParent();
+  MI.eraseFromParent();
+}
+
+static bool canCombineWithMatrixExtract(Register UseReg,
+                                        MachineRegisterInfo &MRI,
+                                        CombinerHelper &Helper,
+                                        const TargetInstrInfo &TII,
+                                        MachineInstr &MI) {
+  // We are trying to combine an instruction (MI) that uses UseReg with an
+  // extracted value from an accumulator matrix.
+  // - The extracted value could be used by other instructions, before and after
+  //   MI.
+  // - The extract instruction could be post-incrementing or
+  //   non-post-incrementing.
+
+  // val(, idx_new) = EXTRACT ...
+  // ...
+  // ((... =) INSTRUCTION val ...)
+  // (... =) INSTRUCTION val ...   <-- MI
+  // ((... =) INSTRUCTION val ...)
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  const auto PostIncExtOpcode = AIETII.getGenericPostIncMatrixExtractOpcode();
+  const auto IndexedExtOpcode = AIETII.getGenericIndexedMatrixExtractOpcode();
+
+  // 1. Check if the used register is combing from an extract instruction
+  MachineInstr *ExtractInstr = MRI.getUniqueVRegDef(UseReg);
+  if (!ExtractInstr)
+    return false;
+
+  auto ExtractInstrOpcode = ExtractInstr->getOpcode();
+  if (!(ExtractInstrOpcode == PostIncExtOpcode ||
+        ExtractInstrOpcode == IndexedExtOpcode)) {
+    return false;
+  }
+
+  // A post-incrementing extract also defines the incremented index, which is
+  // not an extracted value.
+  if (ExtractInstr->getOperand(0).getReg() != UseReg)
+    return false;
+
+  // 2. If the extract instruction does not post-increment the index register,
+  // we can always combine with the extract instruction:
+  // - MI is dominated by all the definitions of the uses of the extract
+  //   instruction.
+  // - We don't need to remove the extract instruction when applying the
+  //   combine, so all other uses of the extracted value are still correct.
+  if (ExtractInstrOpcode == IndexedExtOpcode)
+    return true;
+
+  // 3. If the extract instruction post-increments the index register, we will
+  // replace the post-incrementing extract with a non-post-incrementing extract.
+  // We need to ensure that:
+  // - MI dominates all uses of the incremented index register.
+  // - MI is dominated by all the uses of the extracted value. This ensures that
+  //   we don't combine a later use with the non-post-incremented extract, which
+  //   would use the non-post-incremented index register after we incremented it
+  //   inplace, thus leading to an extra COPY.
+  assert(ExtractInstrOpcode == PostIncExtOpcode &&
+         "Expected post-incrementing extract");
+  Register IncrementedIndexReg = ExtractInstr->getOperand(1).getReg();
+  for (auto &Use : MRI.use_nodbg_instructions(IncrementedIndexReg)) {
+    // For PHI uses, dominance must be checked against the end of the
+    // predecessor block, not the PHI itself. A PHI reads its operand at
+    // the end of the incoming block, not at the PHI's position.
+    if (Use.isPHI()) {
+      // G_PHI operands: [def, (reg, mbb)+]; iterate over the (reg, mbb) pairs.
+      for (unsigned I = 1; I < Use.getNumOperands(); I += 2) {
+        if (Use.getOperand(I).getReg() != IncrementedIndexReg)
+          continue;
+        MachineBasicBlock *PredBB = Use.getOperand(I + 1).getMBB();
+        if (PredBB->empty())
+          return false;
+        // If the block has no terminator (falls through), check against
+        // the last instruction instead.
+        auto TermIt = PredBB->getFirstTerminator();
+        MachineInstr &CheckPoint =
+            TermIt != PredBB->end() ? *TermIt : PredBB->back();
+        if (!Helper.dominates(MI, CheckPoint))
+          return false;
+      }
+      continue;
+    }
+    if (!Helper.dominates(MI, Use))
+      return false;
+  }
+  for (auto &Use : MRI.use_nodbg_instructions(UseReg)) {
+    if (!Helper.dominates(Use, MI))
+      return false;
+  }
+
+  return true;
+}
+
+static void replacePostIncExtWithNonPostIncExt(MachineInstr &ExtMI,
+                                               MachineIRBuilder &B,
+                                               GISelChangeObserver &Observer) {
+  B.setInsertPt(*ExtMI.getParent(), ExtMI.getIterator());
+  B.setDebugLoc(ExtMI.getDebugLoc());
+  auto NewExtMI = B.buildInstr(AIE4::G_AIE_EXTRACT_MATRIX_INDEXED);
+  NewExtMI.addDef(ExtMI.getOperand(0).getReg());
+  // Note: Skipping the post-incremented index register which is operand 1.
+  NewExtMI.addUse(ExtMI.getOperand(2).getReg());
+  NewExtMI.addUse(ExtMI.getOperand(3).getReg());
+  Observer.erasingInstr(ExtMI);
+  ExtMI.eraseFromParent();
+}
+
+bool llvm::matchMatrixExtStore(MachineInstr &MI, MachineRegisterInfo &MRI,
+                               CombinerHelper &Helper,
+                               const TargetInstrInfo &TII,
+                               std::pair<bool, MachineInstr *> &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  auto PostIncExtOpcode = AIETII.getGenericPostIncMatrixExtractOpcode();
+  auto StoreReg = MI.getOperand(MI.getNumExplicitDefs()).getReg();
+
+  if (canCombineWithMatrixExtract(StoreReg, MRI, Helper, TII, MI)) {
+    MachineInstr *DefInstr = MRI.getUniqueVRegDef(StoreReg);
+    auto DefInstrOpcode = DefInstr->getOpcode();
+    MatchInfo = {DefInstrOpcode == PostIncExtOpcode, DefInstr};
+    return true;
+  }
+  return false;
+}
+
+void llvm::applyMatrixExtStore(MachineInstr &MI, MachineRegisterInfo &MRI,
+                               CombinerHelper &Helper, MachineIRBuilder &B,
+                               GISelChangeObserver &Observer,
+                               std::pair<bool, MachineInstr *> &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying Combiner "; MI.dump());
+  auto [IsPostInc, ExtMI] = MatchInfo;
+  LLVM_DEBUG(dbgs() << "and "; ExtMI->dump());
+  B.setDebugLoc(MI.getDebugLoc());
+  auto MatrixSrcReg = ExtMI->getOperand(IsPostInc ? 2 : 1).getReg();
+  auto IndexSrcReg = ExtMI->getOperand(IsPostInc ? 3 : 2).getReg();
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)B.getTII();
+  auto IndexedStoreOpcode =
+      AIETII.getGenericIndexedMatrixLoadStoreOpcode(MI.getOpcode(), IsPostInc);
+  auto NewMI = B.buildInstr(IndexedStoreOpcode, {}, {});
+  for (unsigned idx = 0; idx < MI.getNumExplicitDefs(); ++idx)
+    NewMI.addDef(MI.getOperand(idx).getReg());
+  if (IsPostInc)
+    NewMI.addDef(ExtMI->getOperand(1).getReg());
+  NewMI.addUse(MatrixSrcReg);
+  for (unsigned idx = MI.getNumExplicitDefs() + 1;
+       idx < MI.getNumExplicitOperands(); ++idx)
+    NewMI.addUse(MI.getOperand(idx).getReg());
+  NewMI.addUse(IndexSrcReg);
+  for (auto *Mem : MI.memoperands())
+    NewMI.addMemOperand(Mem);
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+
+  if (IsPostInc)
+    replacePostIncExtWithNonPostIncExt(*ExtMI, B, Observer);
+}
+
+static std::pair<std::optional<unsigned>, std::optional<unsigned>>
+getDstSrcOperandIndicesForMatrixIndexingIntrinsic(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_I1024_ACC2048_mmac:
+  case Intrinsic::aie4_I512_ACC2048_mmac:
+  case Intrinsic::aie4_bf16_I512_ACC2048_mmac:
+  case Intrinsic::aie4_fp8_I512_ACC2048_mmac:
+  case Intrinsic::aie4_MXINT8_576_ACC2048_mmac:
+    return {0, 2};
+  case Intrinsic::aie4_v64accfloat_to_v64bfloat16:
+    return {std::nullopt, 2};
+  case Intrinsic::aie4_I512_v64_acc32_srs:
+  case Intrinsic::aie4_I1024_v64_acc32_srs:
+  case Intrinsic::aie4_I512_v32_acc64_srs:
+  case Intrinsic::aie4_I1024_v32_acc64_srs:
+    return {std::nullopt, 2};
+  case Intrinsic::aie4_acc32_v64_I1024_ups:
+  case Intrinsic::aie4_acc32_v64_I512_ups:
+  case Intrinsic::aie4_acc64_v32_I1024_ups:
+  case Intrinsic::aie4_acc64_v32_I512_ups:
+  case Intrinsic::aie4_v64bf16_to_v64accfloat:
+    return {0, std::nullopt};
+  default:
+    return {std::nullopt, std::nullopt};
+  }
+}
+
+bool llvm::matchMatrixIntrinsicIndexed(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    const TargetInstrInfo &TII,
+    std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>
+        &MatchInfo) {
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  auto [DstIdxOpt, SrcIdxOpt] =
+      getDstSrcOperandIndicesForMatrixIndexingIntrinsic(IntrinsicID);
+  if (!DstIdxOpt && !SrcIdxOpt)
+    return false;
+
+  std::optional<SmallVector<MachineInstr *, 4>> DstInstrs;
+  MachineInstr *SrcInstr = nullptr;
+  Register DstReg;
+
+  if (DstIdxOpt) {
+    SmallVector<MachineInstr *, 4> UseInstrs;
+    DstReg = MI.getOperand(*DstIdxOpt).getReg();
+    const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+    const unsigned MatrixOpcodes[] = {
+        AIETII.getGenericPostIncMatrixInsertOpcode(),
+        AIETII.getGenericIndexedMatrixInsertOpcode()};
+    if (canCombineWithMatrixOrStagingInserts(DstReg, MRI, Helper, TII, MI,
+                                             UseInstrs, MatrixOpcodes)) {
+      DstInstrs = std::move(UseInstrs);
+    }
+  }
+
+  if (SrcIdxOpt &&
+      canCombineWithMatrixExtract(MI.getOperand(*SrcIdxOpt).getReg(), MRI,
+                                  Helper, TII, MI)) {
+    SrcInstr = MRI.getUniqueVRegDef(MI.getOperand(*SrcIdxOpt).getReg());
+  }
+
+  if (DstInstrs || SrcInstr) {
+    MatchInfo = {DstInstrs, SrcInstr};
+    return true;
+  }
+  return false;
+}
+static unsigned getDstSrcIndexedIntrinsicOpcode(unsigned Opcode,
+                                                bool IsPostIncDst,
+                                                bool IsPostIncSrc) {
+  switch (Opcode) {
+  case TargetOpcode::G_INTRINSIC: {
+    if (IsPostIncDst && IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_DST_SRC_AUTOINC;
+    } else if (!IsPostIncDst && !IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_DST_SRC_INDEXED;
+    } else if (IsPostIncDst && !IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_DST_AUTOINC_SRC_INDEXED;
+    } else {
+      return AIE4::G_AIE_INTRINSIC_DST_INDEXED_SRC_AUTOINC;
+    }
+  }
+  case TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS: {
+    if (IsPostIncDst && IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_SRC_AUTOINC;
+    } else if (!IsPostIncDst && !IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_SRC_INDEXED;
+    } else if (IsPostIncDst && !IsPostIncSrc) {
+      return AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_AUTOINC_SRC_INDEXED;
+    } else {
+      return AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_INDEXED_SRC_AUTOINC;
+    }
+  }
+  default:
+    llvm_unreachable("Unhandled case");
+  }
+}
+
+static unsigned getDstIndexedIntrinsicOpcode(unsigned Opcode,
+                                             bool IsPostIncDst) {
+  switch (Opcode) {
+  case TargetOpcode::G_INTRINSIC:
+    return IsPostIncDst ? AIE4::G_AIE_INTRINSIC_DST_AUTOINC
+                        : AIE4::G_AIE_INTRINSIC_DST_INDEXED;
+
+  case TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS:
+    return IsPostIncDst ? AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_AUTOINC
+                        : AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_INDEXED;
+  default:
+    llvm_unreachable("Unhandled case");
+  }
+}
+
+static unsigned getSrcIndexedIntrinsicOpcode(unsigned Opcode,
+                                             bool IsPostIncSrc) {
+  switch (Opcode) {
+  case TargetOpcode::G_INTRINSIC:
+    return IsPostIncSrc ? AIE4::G_AIE_INTRINSIC_SRC_AUTOINC
+                        : AIE4::G_AIE_INTRINSIC_SRC_INDEXED;
+
+  case TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS:
+    return IsPostIncSrc ? AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_AUTOINC
+                        : AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_INDEXED;
+  default:
+    llvm_unreachable("Unhandled case");
+  }
+}
+
+static bool isMatrixPostIncOpcode(unsigned OpCode) {
+  switch (OpCode) {
+  case AIE4::G_AIE_EXTRACT_MATRIX_AUTOINC:
+  case AIE4::G_AIE_INSERT_MATRIX_AUTOINC:
+    return true;
+  default:
+    return false;
+  }
+}
+
+void llvm::applyMatrixIntrinsicIndexed(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    MachineIRBuilder &B, GISelChangeObserver &Observer,
+    std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>
+        &MatchInfo) {
+  auto [UpdMIsOpt, ExtMI] = MatchInfo;
+  auto IntrinsicID = cast<GIntrinsic>(MI).getIntrinsicID();
+  auto [DstIndexOp, SrcIndexOp] =
+      getDstSrcOperandIndicesForMatrixIndexingIntrinsic(IntrinsicID);
+  MachineInstrBuilder NewMI;
+
+  if (ExtMI && UpdMIsOpt) {
+    // Process all update instructions with ExtMI
+    for (MachineInstr *UpdMI : *UpdMIsOpt) {
+      bool IsPostIncExt = isMatrixPostIncOpcode(ExtMI->getOpcode());
+      bool IsPostIncUpd = isMatrixPostIncOpcode(UpdMI->getOpcode());
+      auto Opcode = getDstSrcIndexedIntrinsicOpcode(MI.getOpcode(),
+                                                    IsPostIncUpd, IsPostIncExt);
+      int PostIncExtOffset = IsPostIncExt ? 1 : 0;
+      int PostIncUpdOffset = IsPostIncUpd ? 1 : 0;
+      auto UpdIndex = UpdMI->getOperand(3 + PostIncUpdOffset).getReg();
+      auto UpdMatrixIn = UpdMI->getOperand(1 + PostIncUpdOffset).getReg();
+      auto ExtIndex = ExtMI->getOperand(2 + PostIncExtOffset).getReg();
+      auto ExtMatrixIn = ExtMI->getOperand(1 + PostIncExtOffset).getReg();
+
+      NewMI = B.buildInstr(Opcode, {}, {});
+
+      NewMI.addDef(UpdMI->getOperand(0).getReg());
+      if (IsPostIncUpd)
+        NewMI.addDef(UpdMI->getOperand(1).getReg());
+      if (IsPostIncExt)
+        NewMI.addDef(ExtMI->getOperand(1).getReg());
+      for (unsigned idx = 0; idx < MI.getNumExplicitDefs(); ++idx) {
+        if (idx != *DstIndexOp) {
+          NewMI.addDef(MI.getOperand(idx).getReg());
+        }
+      }
+      NewMI.addIntrinsicID(IntrinsicID);
+      NewMI.addUse(UpdMatrixIn);
+      NewMI.addUse(UpdIndex);
+      NewMI.addUse(ExtMatrixIn);
+      NewMI.addUse(ExtIndex);
+      for (unsigned idx = MI.getNumExplicitDefs() + 1;
+           idx < MI.getNumOperands(); ++idx) {
+        if (idx != *SrcIndexOp)
+          NewMI.addUse(MI.getOperand(idx).getReg());
+      }
+
+      Observer.erasingInstr(*UpdMI);
+      UpdMI->eraseFromParent();
+    }
+
+  } else if (UpdMIsOpt) {
+    // Process all update instructions without ExtMI
+    for (MachineInstr *UpdMI : *UpdMIsOpt) {
+      bool IsPostIncUpd = isMatrixPostIncOpcode(UpdMI->getOpcode());
+      auto Opcode = getDstIndexedIntrinsicOpcode(MI.getOpcode(), IsPostIncUpd);
+      int PostIncUpdOffset = IsPostIncUpd ? 1 : 0;
+      auto UpdIndex = UpdMI->getOperand(3 + PostIncUpdOffset).getReg();
+      auto UpdMatrixIn = UpdMI->getOperand(1 + PostIncUpdOffset).getReg();
+      NewMI = B.buildInstr(Opcode, {}, {});
+
+      NewMI.addDef(UpdMI->getOperand(0).getReg());
+      if (IsPostIncUpd)
+        NewMI.addDef(UpdMI->getOperand(1).getReg());
+      for (unsigned idx = 0; idx < MI.getNumExplicitDefs(); ++idx) {
+        if (idx != *DstIndexOp) {
+          NewMI.addDef(MI.getOperand(idx).getReg());
+        }
+      }
+
+      NewMI.addIntrinsicID(IntrinsicID);
+      NewMI.addUse(UpdMatrixIn);
+      NewMI.addUse(UpdIndex);
+      for (unsigned idx = MI.getNumExplicitDefs() + 1;
+           idx < MI.getNumOperands(); ++idx) {
+        NewMI.addUse(MI.getOperand(idx).getReg());
+      }
+
+      Observer.erasingInstr(*UpdMI);
+      UpdMI->eraseFromParent();
+    }
+
+  } else if (ExtMI) {
+    bool IsPostIncExt = isMatrixPostIncOpcode(ExtMI->getOpcode());
+    auto Opcode = getSrcIndexedIntrinsicOpcode(MI.getOpcode(), IsPostIncExt);
+    int PostIncExtOffset = IsPostIncExt ? 1 : 0;
+    auto ExtIndex = ExtMI->getOperand(2 + PostIncExtOffset).getReg();
+    auto ExtMatrixIn = ExtMI->getOperand(1 + PostIncExtOffset).getReg();
+    NewMI = B.buildInstr(Opcode, {}, {});
+
+    if (IsPostIncExt)
+      NewMI.addDef(ExtMI->getOperand(1).getReg());
+    for (unsigned idx = 0; idx < MI.getNumExplicitDefs(); ++idx) {
+      NewMI.addDef(MI.getOperand(idx).getReg());
+    }
+    NewMI.addIntrinsicID(IntrinsicID);
+    NewMI.addUse(ExtMatrixIn);
+    NewMI.addUse(ExtIndex);
+    for (unsigned idx = MI.getNumExplicitDefs() + 1; idx < MI.getNumOperands();
+         ++idx) {
+      if (idx != *SrcIndexOp)
+        NewMI.addUse(MI.getOperand(idx).getReg());
+    }
+
+  } else {
+    llvm_unreachable("Invalid upd/ext indexing pattern!");
+  }
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+
+  // If we have a post-incrementing extract instruction, we need to replace it
+  // by a non-post-incrementing extract instruction.
+  if (ExtMI && isMatrixPostIncOpcode(ExtMI->getOpcode()))
+    replacePostIncExtWithNonPostIncExt(*ExtMI, B, Observer);
+}
+
+static bool matrixInsertExtractIndicesMatch(Register InsertIdxReg,
+                                            Register ExtractIdxReg,
+                                            MachineRegisterInfo &MRI) {
+  if (InsertIdxReg == ExtractIdxReg)
+    return true;
+  auto InsertIdxCst = getIConstantVRegValWithLookThrough(InsertIdxReg, MRI);
+  auto ExtractIdxCst = getIConstantVRegValWithLookThrough(ExtractIdxReg, MRI);
+  // Only the low 5 bits of an index are meaningful.
+  return InsertIdxCst && ExtractIdxCst &&
+         (InsertIdxCst->Value.getZExtValue() & 31) ==
+             (ExtractIdxCst->Value.getZExtValue() & 31);
+}
+
+// ext(upd(matrix, val, idx_ins), idx_ext) where idx_ins == idx_ext → val.
+// Looks through COPY and G_BITCAST to find the defining insert.
+// Handles both indexed and post-increment extract/insert variants.
+bool llvm::matchExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                   CombinerHelper &Helper,
+                                   const TargetInstrInfo &TII,
+                                   Register &MatchInfo) {
+  const AIEBaseInstrInfo &AIETII = static_cast<const AIEBaseInstrInfo &>(TII);
+  const unsigned Opc = MI.getOpcode();
+  Register MatReg;
+  Register ExtIdxReg;
+  if (Opc == AIETII.getGenericIndexedMatrixExtractOpcode()) {
+    MatReg = MI.getOperand(1).getReg();
+    ExtIdxReg = MI.getOperand(2).getReg();
+  } else if (Opc == AIETII.getGenericPostIncMatrixExtractOpcode()) {
+    MatReg = MI.getOperand(2).getReg();
+    ExtIdxReg = MI.getOperand(3).getReg();
+  } else {
+    llvm_unreachable("expected indexed or post-inc matrix extract");
+  }
+
+  MachineInstr *InsertMI = getDefIgnoringCopiesAndBitcasts(MatReg, MRI);
+  if (!InsertMI)
+    return false;
+
+  Register InsertValReg;
+  Register InsertIdxReg;
+  if (InsertMI->getOpcode() == AIETII.getGenericIndexedMatrixInsertOpcode()) {
+    InsertValReg = InsertMI->getOperand(2).getReg();
+    InsertIdxReg = InsertMI->getOperand(3).getReg();
+  } else if (InsertMI->getOpcode() ==
+             AIETII.getGenericPostIncMatrixInsertOpcode()) {
+    InsertValReg = InsertMI->getOperand(3).getReg();
+    InsertIdxReg = InsertMI->getOperand(4).getReg();
+  } else {
+    return false;
+  }
+
+  if (!matrixInsertExtractIndicesMatch(InsertIdxReg, ExtIdxReg, MRI))
+    return false;
+
+  Register ExtractValReg = MI.getOperand(0).getReg();
+  assert(ExtractValReg.isVirtual() && InsertValReg.isVirtual() &&
+         "expected virtual registers in GISel");
+  assert(ExtractValReg != InsertValReg &&
+         "extract and insert value registers should differ");
+  // G_AIE_INSERT_MATRIX uses type2 for the value; G_AIE_EXTRACT_MATRIX uses
+  // type0 for the result — they are not tied in TableGen, so keep the guard
+  // before replaceRegWith (see test_extract_after_insert_type_mismatch).
+  if (MRI.getType(ExtractValReg) != MRI.getType(InsertValReg))
+    return false;
+
+  MatchInfo = InsertValReg;
+  return true;
+}
+
+void llvm::applyExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                   CombinerHelper &Helper, MachineIRBuilder &B,
+                                   GISelChangeObserver &Observer,
+                                   Register &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying extract-after-insert combine on "; MI.dump());
+  const AIEBaseInstrInfo &AIETII =
+      static_cast<const AIEBaseInstrInfo &>(B.getTII());
+  Register ExtractValReg = MI.getOperand(0).getReg();
+
+  // For autoinc extract with a live index output, synthesize the incremented
+  // index as idx_in + 1 before removing the autoinc instruction.
+  if (MI.getOpcode() == AIETII.getGenericPostIncMatrixExtractOpcode()) {
+    Register IdxOut = MI.getOperand(1).getReg();
+    if (!MRI.use_nodbg_empty(IdxOut)) {
+      Register IdxIn = MI.getOperand(3).getReg();
+      B.setInsertPt(*MI.getParent(), MI.getIterator());
+      const Register IncIdx = buildIndexAdd(B, IdxIn, 1);
+      Observer.changingAllUsesOfReg(MRI, IdxOut);
+      MRI.replaceRegWith(IdxOut, IncIdx);
+      Observer.finishedChangingAllUsesOfReg();
+    }
+  }
+
+  Observer.changingAllUsesOfReg(MRI, ExtractValReg);
+  MRI.replaceRegWith(ExtractValReg, MatchInfo);
+  Observer.finishedChangingAllUsesOfReg();
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+}
+
+/// Peel single-def G_BITCAST chains to reach the underlying instruction.
+static MachineInstr *getDefThroughBitcasts(Register Reg,
+                                           const MachineRegisterInfo &MRI) {
+  MachineInstr *Def = MRI.getVRegDef(Reg);
+  while (Def && Def->getOpcode() == TargetOpcode::G_BITCAST)
+    Def = MRI.getVRegDef(Def->getOperand(1).getReg());
+  return Def;
+}
+
+/// Return true if \p Reg is \p Expected or a G_BITCAST of \p Expected.
+static bool regIsOrBitcastsFrom(Register Reg, Register Expected,
+                                const MachineRegisterInfo &MRI) {
+  if (Reg == Expected)
+    return true;
+  MachineInstr *Def = MRI.getVRegDef(Reg);
+  return Def && Def->getOpcode() == TargetOpcode::G_BITCAST &&
+         Def->getOperand(1).getReg() == Expected;
+}
+
+/// Return the def of a 2-source G_CONCAT_VECTORS, peeling G_BITCAST chains.
+static MachineInstr *getBinaryConcatDef(Register Reg,
+                                        const MachineRegisterInfo &MRI) {
+  MachineInstr *Concat = getDefThroughBitcasts(Reg, MRI);
+  if (!Concat || Concat->getOpcode() != TargetOpcode::G_CONCAT_VECTORS ||
+      Concat->getNumOperands() != 3)
+    return nullptr;
+  return Concat;
+}
+
+/// Return the def of a 2-output G_UNMERGE_VALUES, peeling copies/bitcasts.
+static MachineInstr *getBinaryUnmergeDef(Register Reg,
+                                         const MachineRegisterInfo &MRI) {
+  MachineInstr *Unmerge = getDefIgnoringCopiesAndBitcasts(Reg, MRI);
+  if (!Unmerge || Unmerge->getOpcode() != TargetOpcode::G_UNMERGE_VALUES ||
+      Unmerge->getNumOperands() != 3)
+    return nullptr;
+  return Unmerge;
+}
+
+/// Match extract(unmerge_hi(OrigMat), Idx) used only to preserve the hi half.
+static MachineInstr *matchPreservedHiExtract(Register ExtractedReg,
+                                             Register OrigMatReg,
+                                             Register IdxIn,
+                                             MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &AIETII) {
+  MachineInstr *ExtractMI = getDefIgnoringCopiesAndBitcasts(ExtractedReg, MRI);
+  if (!ExtractMI ||
+      ExtractMI->getOpcode() != AIETII.getGenericIndexedMatrixExtractOpcode())
+    return nullptr;
+
+  MachineInstr *UnmergeMat =
+      getBinaryUnmergeDef(ExtractMI->getOperand(1).getReg(), MRI);
+  if (!UnmergeMat || UnmergeMat->getOperand(2).getReg() != OrigMatReg)
+    return nullptr;
+  if (ExtractMI->getOperand(1).getReg() != UnmergeMat->getOperand(1).getReg())
+    return nullptr;
+  if (!matrixInsertExtractIndicesMatch(ExtractMI->getOperand(2).getReg(), IdxIn,
+                                       MRI))
+    return nullptr;
+  if (!MRI.hasOneNonDBGUse(ExtractMI->getOperand(0).getReg()))
+    return nullptr;
+  return ExtractMI;
+}
+
+/// Match unmerge_lo(bitcast(LoVal)) used to preserve the lo half in hi glue.
+static bool matchPreservedLoUnmerge(Register PreservedLoReg, Register LoValReg,
+                                    const MachineRegisterInfo &MRI) {
+  MachineInstr *PreservedLoUnmerge = getBinaryUnmergeDef(PreservedLoReg, MRI);
+  if (!PreservedLoUnmerge)
+    return false;
+  if (PreservedLoUnmerge->getOperand(0).getReg() != PreservedLoReg)
+    return false;
+  return regIsOrBitcastsFrom(PreservedLoUnmerge->getOperand(2).getReg(),
+                             LoValReg, MRI);
+}
+
+// Fold paired lo/hi matrix inserts that preserve the opposite half via
+// extract→concat when the hi insert follows at the same index:
+//
+//   LoInsert(OrigMat, bitcast(concat(ValLo, extract(unmerge_hi(OrigMat),
+//    Idx))), Idx)
+//   HiInsert(LoInsert, bitcast(concat(unmerge_lo(bitcast(LoVal)),
+//    ValHi)), Idx)
+//
+// → HiInsert(OrigMat, bitcast(concat(ValLo, ValHi)), Idx)
+//
+// HiInsert may be indexed or post-increment; LoInsert is always indexed.
+//
+// FIXME: Only the root (hi) insert may be autoinc. The lo insert and the
+// preserved-half extract must be indexed (non-autoinc) variants.
+bool llvm::matchPairedConcatMatrixInsert(
+    MachineInstr &MI, MachineRegisterInfo &MRI, const TargetInstrInfo &TII,
+    PairedConcatMatrixInsertMatchData &MatchData) {
+  const AIEBaseInstrInfo &AIETII = static_cast<const AIEBaseInstrInfo &>(TII);
+  const unsigned Opc = MI.getOpcode();
+  const bool IsPostInc = Opc == AIETII.getGenericPostIncMatrixInsertOpcode();
+  if (!IsPostInc && Opc != AIETII.getGenericIndexedMatrixInsertOpcode())
+    return false;
+
+  const Register LoMatReg = MI.getOperand(IsPostInc ? 2 : 1).getReg();
+  const Register HiValReg = MI.getOperand(IsPostInc ? 3 : 2).getReg();
+  const Register IdxIn = MI.getOperand(IsPostInc ? 4 : 3).getReg();
+
+  MachineInstr *LoInsert = getDefIgnoringCopiesAndBitcasts(LoMatReg, MRI);
+  if (!LoInsert ||
+      LoInsert->getOpcode() != AIETII.getGenericIndexedMatrixInsertOpcode())
+    return false;
+  if (!MRI.hasOneNonDBGUse(LoInsert->getOperand(0).getReg()))
+    return false;
+
+  const Register OrigMatReg = LoInsert->getOperand(1).getReg();
+  const Register LoValReg = LoInsert->getOperand(2).getReg();
+  if (!matrixInsertExtractIndicesMatch(LoInsert->getOperand(3).getReg(), IdxIn,
+                                       MRI))
+    return false;
+
+  MachineInstr *LoConcat = getBinaryConcatDef(LoValReg, MRI);
+  if (!LoConcat)
+    return false;
+
+  MachineInstr *ExtractMI = matchPreservedHiExtract(
+      LoConcat->getOperand(2).getReg(), OrigMatReg, IdxIn, MRI, AIETII);
+  if (!ExtractMI)
+    return false;
+
+  MachineInstr *HiConcat = getBinaryConcatDef(HiValReg, MRI);
+  if (!HiConcat)
+    return false;
+  if (!matchPreservedLoUnmerge(HiConcat->getOperand(1).getReg(), LoValReg, MRI))
+    return false;
+
+  MatchData.LoInsert = LoInsert;
+  MatchData.ExtractMI = ExtractMI;
+  MatchData.OrigMatReg = OrigMatReg;
+  MatchData.ValLo = LoConcat->getOperand(1).getReg();
+  MatchData.ValHi = HiConcat->getOperand(2).getReg();
+  MatchData.LoValReg = LoValReg;
+  MatchData.IdxIn = IdxIn;
+  MatchData.IsPostInc = IsPostInc;
+  return true;
+}
+
+void llvm::applyPairedConcatMatrixInsert(
+    MachineInstr &MI, MachineRegisterInfo &MRI, CombinerHelper &Helper,
+    MachineIRBuilder &B, GISelChangeObserver &Observer,
+    PairedConcatMatrixInsertMatchData &MatchData) {
+  LLVM_DEBUG(dbgs() << "Applying paired-concat-matrix-insert combine on ";
+             MI.dump());
+  const AIEBaseInstrInfo &AIETII =
+      static_cast<const AIEBaseInstrInfo &>(B.getTII());
+
+  B.setInsertPt(*MI.getParent(), MI.getIterator());
+  B.setDebugLoc(MI.getDebugLoc());
+
+  LLT InsertTy = MRI.getType(MatchData.LoValReg);
+  LLT ValLoTy = MRI.getType(MatchData.ValLo);
+  LLT ConcatInnerTy =
+      LLT::fixed_vector(ValLoTy.getNumElements() * 2, ValLoTy.getElementType());
+  auto ConcatInner =
+      B.buildConcatVectors(ConcatInnerTy, {MatchData.ValLo, MatchData.ValHi});
+  auto NewLoVal = B.buildBitcast(InsertTy, ConcatInner);
+
+  if (MatchData.IsPostInc) {
+    B.buildInstr(AIETII.getGenericPostIncMatrixInsertOpcode())
+        .addDef(MI.getOperand(0).getReg())
+        .addDef(MI.getOperand(1).getReg())
+        .addUse(MatchData.OrigMatReg)
+        .addUse(NewLoVal.getReg(0))
+        .addUse(MatchData.IdxIn);
+  } else {
+    B.buildInstr(AIETII.getGenericIndexedMatrixInsertOpcode())
+        .addDef(MI.getOperand(0).getReg())
+        .addUse(MatchData.OrigMatReg)
+        .addUse(NewLoVal.getReg(0))
+        .addUse(MatchData.IdxIn);
+  }
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+
+  Observer.erasingInstr(*MatchData.LoInsert);
+  MatchData.LoInsert->eraseFromParent();
+
+  Observer.erasingInstr(*MatchData.ExtractMI);
+  MatchData.ExtractMI->eraseFromParent();
+}
+
+// Narrow-matrix-extract combine: rewrite unmerge(extract(acc65536, idx)) so the
+// ACC65536 matrix is split once and each ACC32768 half is extracted directly.
+//
+//   %wide = G_AIE_EXTRACT_MATRIX_INDEXED %acc65536, %idx
+//   %lo, %hi = G_UNMERGE_VALUES %wide
+//
+// becomes:
+//
+//   %mat_lo, %mat_hi = G_UNMERGE_VALUES %acc65536
+//   %lo = G_AIE_EXTRACT_MATRIX_INDEXED %mat_lo, %idx
+//   %hi = G_AIE_EXTRACT_MATRIX_INDEXED %mat_hi, %idx
+//
+// Duplicate matrix splits are folded by combine_reuse_dominating_unmerge
+bool llvm::matchNarrowMatrixExtract(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                    CombinerHelper &Helper,
+                                    const TargetInstrInfo &TII,
+                                    MachineInstr *&MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_UNMERGE_VALUES);
+  assert(MI.getNumOperands() == 3);
+
+  Register SrcReg = MI.getOperand(2).getReg();
+  LLT UnmergeTy = MRI.getType(MI.getOperand(0).getReg());
+  LLT SrcRegTy = MRI.getType(SrcReg);
+  // unmerge(extract(acc65536)): 2048-bit extract result → 1024-bit half
+  // vectors.
+  if (UnmergeTy.getSizeInBits() != 1024 || SrcRegTy.getSizeInBits() != 2048)
+    return false;
+
+  MachineInstr *SrcDef = getDefIgnoringCopiesAndBitcasts(SrcReg, MRI);
+  if (!SrcDef)
+    return false;
+
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  unsigned ExtIndexedOp = AIETII.getGenericIndexedMatrixExtractOpcode();
+  unsigned ExtAutoIncOp = AIETII.getGenericPostIncMatrixExtractOpcode();
+
+  unsigned SrcOpc = SrcDef->getOpcode();
+  if (SrcOpc != ExtIndexedOp && SrcOpc != ExtAutoIncOp)
+    return false;
+
+  unsigned MatrixOpIdx = (SrcOpc == ExtAutoIncOp) ? 2 : 1;
+  Register ExtSrc = SrcDef->getOperand(MatrixOpIdx).getReg();
+  if (MRI.getType(ExtSrc).getSizeInBits() != 65536)
+    return false;
+
+  MatchInfo = SrcDef;
+  return true;
+}
+
+void llvm::applyNarrowMatrixExtract(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                    CombinerHelper &Helper, MachineIRBuilder &B,
+                                    GISelChangeObserver &Observer,
+                                    MachineInstr *&MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying narrow matrix extract combine on "; MI.dump());
+  MachineInstr *ExtMI = MatchInfo;
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)B.getTII();
+  unsigned ExtAutoIncOp = AIETII.getGenericPostIncMatrixExtractOpcode();
+  bool IsAutoInc = (ExtMI->getOpcode() == ExtAutoIncOp);
+  unsigned MatrixOpIdx = IsAutoInc ? 2 : 1;
+  unsigned IdxOpIdx = IsAutoInc ? 3 : 2;
+  Register MatrixReg = ExtMI->getOperand(MatrixOpIdx).getReg();
+  Register IdxReg = ExtMI->getOperand(IdxOpIdx).getReg();
+  unsigned ExtIndexedOp = AIETII.getGenericIndexedMatrixExtractOpcode();
+
+  Register LoDst = MI.getOperand(0).getReg();
+  Register HiDst = MI.getOperand(1).getReg();
+  LLT UnmergeTy = MRI.getType(LoDst);
+  LLT ExtractTy = MRI.getType(ExtMI->getOperand(0).getReg());
+  LLT MatrixTy = MRI.getType(MatrixReg);
+
+  unsigned HalfElts = ExtractTy.getNumElements() / 2;
+  LLT NativeHalfTy = LLT::fixed_vector(HalfElts, ExtractTy.getElementType());
+  bool NeedBitcast = (NativeHalfTy != UnmergeTy);
+
+  LLT HalfMatrixTy = LLT::fixed_vector(MatrixTy.getNumElements() / 2,
+                                       MatrixTy.getElementType());
+
+  // Build at the wide extract, not at the unmerge: the uses of its
+  // post-incremented index are rewritten to the index of a half extract, and
+  // some of them may come before the unmerge.
+  B.setInstrAndDebugLoc(*ExtMI);
+
+  // MI is G_UNMERGE_VALUES of the extract *result*. Split the ACC65536 matrix
+  // into ACC32768 halves (duplicate splits are folded by
+  // combine_reuse_dominating_unmerge).
+  auto MatrixSplit = B.buildUnmerge(HalfMatrixTy, MatrixReg);
+  Register MatrixLo = MatrixSplit.getReg(0);
+  Register MatrixHi = MatrixSplit.getReg(1);
+
+  bool IdxResultUsed =
+      IsAutoInc && !MRI.use_nodbg_empty(ExtMI->getOperand(1).getReg());
+
+  auto buildHalfExtract = [&](Register Dst, Register HalfMatrix,
+                              bool UseAutoInc) {
+    DstOp ValDst = NeedBitcast ? DstOp(NativeHalfTy) : DstOp(Dst);
+    MachineInstrBuilder HalfExt;
+    if (UseAutoInc) {
+      const LLT IdxResTy = MRI.getType(ExtMI->getOperand(1).getReg());
+      HalfExt =
+          B.buildInstr(ExtAutoIncOp, {ValDst, IdxResTy}, {HalfMatrix, IdxReg});
+      Register OrigIdxResult = ExtMI->getOperand(1).getReg();
+      Register NewIdxResult = HalfExt.getReg(1);
+      Observer.changingAllUsesOfReg(MRI, OrigIdxResult);
+      for (auto &Use :
+           make_early_inc_range(MRI.use_nodbg_operands(OrigIdxResult)))
+        Use.setReg(NewIdxResult);
+      Observer.finishedChangingAllUsesOfReg();
+    } else {
+      HalfExt = B.buildInstr(ExtIndexedOp, {ValDst}, {HalfMatrix, IdxReg});
+    }
+    if (NeedBitcast)
+      B.buildBitcast(Dst, HalfExt.getReg(0));
+  };
+
+  // Carry the post-increment on the hi half unless its value is unused, so
+  // that a dead half extract is not kept alive only to update the index.
+  bool AutoIncOnHi = IdxResultUsed && !MRI.use_nodbg_empty(HiDst);
+  buildHalfExtract(LoDst, MatrixLo,
+                   /*UseAutoInc=*/IdxResultUsed && !AutoIncOnHi);
+  buildHalfExtract(HiDst, MatrixHi, /*UseAutoInc=*/AutoIncOnHi);
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+
+  Register ExtResult = ExtMI->getOperand(0).getReg();
+  for (auto &Use :
+       make_early_inc_range(MRI.use_nodbg_instructions(ExtResult))) {
+    if (Use.getOpcode() == TargetOpcode::G_BITCAST &&
+        MRI.use_nodbg_empty(Use.getOperand(0).getReg())) {
+      Observer.erasingInstr(Use);
+      Use.eraseFromParent();
+    }
+  }
+  if (MRI.use_nodbg_empty(ExtResult)) {
+    Observer.erasingInstr(*ExtMI);
+    ExtMI->eraseFromParent();
+  }
+}
+
+// Extract-rooted narrow-matrix-extract combine.
+//
+//   %wide:_(<64 x s32>)[, %idxout] =
+//       G_AIE_EXTRACT_MATRIX_(INDEXED|AUTOINC) %acc65536, %idx
+//   %bc:_(<32 x s64>) = G_BITCAST %wide          ; optional
+//   %loA, %hiA = G_UNMERGE_VALUES %bc            ; one or more unmerges
+//   %loB, %hiB = G_UNMERGE_VALUES %bc            ; (e.g. the same row reused)
+//
+// becomes (matrix split + each ACC32768 half extracted directly):
+//
+//   %mat_lo, %mat_hi = G_UNMERGE_VALUES %acc65536
+//   %lo = G_AIE_EXTRACT_MATRIX_INDEXED %mat_lo, %idx
+//   %hi = G_AIE_EXTRACT_MATRIX_INDEXED %mat_hi, %idx
+//   ; for AUTOINC with a live index output: %idxout = %idx + 1
+//
+// Rooting on the extract (rather than the unmerge) lets this handle a wide
+// extract feeding *multiple* unmerges, which the G_UNMERGE-rooted variant
+// cannot: for a post-inc extract it can only thread the incremented index to a
+// single consumer, so cloning it per unmerge would be wrong. This combine only
+// fires when there are two or more unmerge consumers; the single-consumer case
+// (which the unmerge-rooted variant narrows while preserving the autoinc) is
+// deliberately left to that variant. Duplicate matrix splits/half extracts are
+// folded by combine_reuse_dominating_unmerge.
+bool llvm::matchNarrowMatrixExtractSrc(MachineInstr &MI,
+                                       MachineRegisterInfo &MRI,
+                                       const TargetInstrInfo &TII) {
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)TII;
+  unsigned ExtIndexedOp = AIETII.getGenericIndexedMatrixExtractOpcode();
+  unsigned ExtAutoIncOp = AIETII.getGenericPostIncMatrixExtractOpcode();
+  unsigned Opc = MI.getOpcode();
+  if (Opc != ExtIndexedOp && Opc != ExtAutoIncOp)
+    return false;
+
+  Register ValReg = MI.getOperand(0).getReg();
+  if (MRI.getType(ValReg).getSizeInBits() != 2048)
+    return false;
+
+  unsigned MatrixOpIdx = (Opc == ExtAutoIncOp) ? 2 : 1;
+  Register MatrixReg = MI.getOperand(MatrixOpIdx).getReg();
+  if (MRI.getType(MatrixReg).getSizeInBits() != 65536)
+    return false;
+
+  auto IsHalfUnmerge = [&](const MachineInstr &U) {
+    return U.getOpcode() == TargetOpcode::G_UNMERGE_VALUES &&
+           U.getNumOperands() == 3 &&
+           MRI.getType(U.getOperand(0).getReg()).getSizeInBits() == 1024;
+  };
+
+  // Every use of the wide 2048-bit result must reduce to a 1024-bit-half
+  // G_UNMERGE_VALUES, directly or through a single size-preserving bitcast.
+  // Otherwise narrowing would not eliminate the wide extract. Count the
+  // qualifying unmerge consumers while validating.
+  unsigned NumUnmerges = 0;
+  for (const MachineInstr &Use : MRI.use_nodbg_instructions(ValReg)) {
+    if (IsHalfUnmerge(Use)) {
+      ++NumUnmerges;
+      continue;
+    }
+    if (Use.getOpcode() == TargetOpcode::G_BITCAST) {
+      Register BC = Use.getOperand(0).getReg();
+      if (MRI.getType(BC).getSizeInBits() != 2048)
+        return false;
+      if (MRI.use_nodbg_empty(BC))
+        return false;
+      for (const MachineInstr &U2 : MRI.use_nodbg_instructions(BC)) {
+        if (!IsHalfUnmerge(U2))
+          return false;
+        ++NumUnmerges;
+      }
+      continue;
+    }
+    return false;
+  }
+
+  // The G_UNMERGE-rooted matchNarrowMatrixExtract already narrows a wide
+  // extract feeding a single unmerge, and crucially preserves the post-inc
+  // autoinc for that lone consumer (no extra index add). Only step in when the
+  // extract feeds two or more unmerges: that is the case the unmerge-rooted
+  // variant cannot narrow correctly, because it would clone the post-inc
+  // extract (and its index output) once per consumer.
+  if (NumUnmerges < 2)
+    return false;
+
+  return true;
+}
+
+void llvm::applyNarrowMatrixExtractSrc(MachineInstr &MI,
+                                       MachineRegisterInfo &MRI,
+                                       MachineIRBuilder &B,
+                                       GISelChangeObserver &Observer) {
+  LLVM_DEBUG(dbgs() << "Applying extract-rooted narrow matrix extract on ";
+             MI.dump());
+  const AIEBaseInstrInfo &AIETII = (const AIEBaseInstrInfo &)B.getTII();
+  unsigned ExtIndexedOp = AIETII.getGenericIndexedMatrixExtractOpcode();
+  unsigned ExtAutoIncOp = AIETII.getGenericPostIncMatrixExtractOpcode();
+  bool IsAutoInc = (MI.getOpcode() == ExtAutoIncOp);
+  unsigned MatrixOpIdx = IsAutoInc ? 2 : 1;
+  unsigned IdxOpIdx = IsAutoInc ? 3 : 2;
+
+  Register ValReg = MI.getOperand(0).getReg();
+  Register MatrixReg = MI.getOperand(MatrixOpIdx).getReg();
+  Register IdxReg = MI.getOperand(IdxOpIdx).getReg();
+
+  LLT ExtractTy = MRI.getType(ValReg);
+  LLT MatrixTy = MRI.getType(MatrixReg);
+  LLT NativeHalfTy = LLT::fixed_vector(ExtractTy.getNumElements() / 2,
+                                       ExtractTy.getElementType());
+  LLT HalfMatrixTy = LLT::fixed_vector(MatrixTy.getNumElements() / 2,
+                                       MatrixTy.getElementType());
+
+  B.setInsertPt(*MI.getParent(), MI.getIterator());
+  B.setDebugLoc(MI.getDebugLoc());
+
+  // Split the ACC65536 matrix once and extract each ACC32768 half directly.
+  auto MatrixSplit = B.buildUnmerge(HalfMatrixTy, MatrixReg);
+  Register LoHalf = B.buildInstr(ExtIndexedOp, {NativeHalfTy},
+                                 {MatrixSplit.getReg(0), IdxReg})
+                        .getReg(0);
+  Register HiHalf = B.buildInstr(ExtIndexedOp, {NativeHalfTy},
+                                 {MatrixSplit.getReg(1), IdxReg})
+                        .getReg(0);
+
+  // For a post-inc extract, materialize the incremented index once.
+  if (IsAutoInc) {
+    Register IdxOut = MI.getOperand(1).getReg();
+    if (!MRI.use_nodbg_empty(IdxOut)) {
+      const Register IncIdx = buildIndexAdd(B, IdxReg, 1);
+      Observer.changingAllUsesOfReg(MRI, IdxOut);
+      for (auto &Use : make_early_inc_range(MRI.use_nodbg_operands(IdxOut)))
+        Use.setReg(IncIdx);
+      Observer.finishedChangingAllUsesOfReg();
+    }
+  }
+
+  // When consumers unmerge a bitcasted half type, materialize the half
+  // bitcasts once per type and reuse them across every such unmerge.
+  DenseMap<LLT, std::pair<Register, Register>> HalfBitcastCache;
+  auto getHalfReplacements = [&](LLT HalfTy) -> std::pair<Register, Register> {
+    if (HalfTy == NativeHalfTy)
+      return {LoHalf, HiHalf};
+    auto It = HalfBitcastCache.find(HalfTy);
+    if (It != HalfBitcastCache.end())
+      return It->second;
+    std::pair<Register, Register> Repl{
+        B.buildBitcast(HalfTy, LoHalf).getReg(0),
+        B.buildBitcast(HalfTy, HiHalf).getReg(0)};
+    HalfBitcastCache[HalfTy] = Repl;
+    return Repl;
+  };
+
+  auto RewriteUnmerge = [&](MachineInstr &U) {
+    Register LoDst = U.getOperand(0).getReg();
+    Register HiDst = U.getOperand(1).getReg();
+    LLT HalfTy = MRI.getType(LoDst);
+    auto [LoRepl, HiRepl] = getHalfReplacements(HalfTy);
+    Observer.changingAllUsesOfReg(MRI, LoDst);
+    MRI.replaceRegWith(LoDst, LoRepl);
+    Observer.finishedChangingAllUsesOfReg();
+    Observer.changingAllUsesOfReg(MRI, HiDst);
+    MRI.replaceRegWith(HiDst, HiRepl);
+    Observer.finishedChangingAllUsesOfReg();
+    Observer.erasingInstr(U);
+    U.eraseFromParent();
+  };
+
+  // Rewrite every consumer unmerge (directly, or through a bitcast). Collect
+  // bitcasts to erase once their unmerge users are gone.
+  SmallVector<MachineInstr *, 4> DeadBitcasts;
+  for (MachineInstr &Use :
+       make_early_inc_range(MRI.use_nodbg_instructions(ValReg))) {
+    if (Use.getOpcode() == TargetOpcode::G_UNMERGE_VALUES) {
+      RewriteUnmerge(Use);
+    } else if (Use.getOpcode() == TargetOpcode::G_BITCAST) {
+      Register BC = Use.getOperand(0).getReg();
+      for (MachineInstr &U2 :
+           make_early_inc_range(MRI.use_nodbg_instructions(BC)))
+        RewriteUnmerge(U2);
+      DeadBitcasts.push_back(&Use);
+    }
+  }
+  for (MachineInstr *BC : DeadBitcasts) {
+    if (MRI.use_nodbg_empty(BC->getOperand(0).getReg())) {
+      Observer.erasingInstr(*BC);
+      BC->eraseFromParent();
+    }
+  }
+
+  // The matcher only fires when every use of the wide result is a consumer we
+  // just rewrote/erased above, so the extract must now be dead.
+  assert(MRI.use_nodbg_empty(ValReg) &&
+         "extract-rooted narrow: wide extract should have no remaining uses");
+  if (MRI.use_nodbg_empty(ValReg)) {
+    Observer.erasingInstr(MI);
+    MI.eraseFromParent();
+  }
+}
+
+// AUTOINC index-register variants of AIE intrinsics take a "pre"
+// (pre-increment) index register as input and produce a "post"
+// (post-increment) index register that holds pre + 1 (the hardware
+// step is always 1). So with the dataflow:
+//
+//   %post_idx = G_AIE_AUTOINC_INDEXED_... %pre_idx, ...   ; %post = %pre + 1
+//   ...                                                   ; (dominates the
+//   add) %add = G_AIE_ADD_IDX %pre_idx, C
+//
+// the add is "lagging": it recomputes %pre + C even though %post = %pre + 1 is
+// already available. Substituting (modulo 32):
+//
+//   %pre + C = (%post - 1) + C = %post + (C - 1)
+//
+// lets the add reuse %post and free %pre:
+//
+//   %post_idx = G_AIE_AUTOINC_INDEXED_... %pre_idx, ...
+//   ...
+//   %add = G_AIE_ADD_IDX %post_idx, C - 1   ; or just %post_idx when C == 1
+bool llvm::matchPreIdxAddToPostIdx(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                   CombinerHelper &Helper,
+                                   const AIEBaseInstrInfo &TII,
+                                   Register &MatchInfo) {
+  assert(MI.getOpcode() == TII.getGenericIndexAddOpcode() &&
+         "Expected G_AIE_ADD_IDX");
+
+  Register PreReg = MI.getOperand(1).getReg();
+
+  for (MachineInstr &UseMI : MRI.use_nodbg_instructions(PreReg)) {
+    // UseMI (the AUTOINC) must come before MI (the G_ADD root) in program
+    // order.
+    if (!Helper.dominates(UseMI, MI))
+      continue;
+    // TII returns operand-index pairs only; filter by this add's source
+    // (PreReg).
+    for (const AutoIncIdxOperandIndices &Idx :
+         TII.getAutoIncIdxPrePostPairs(UseMI)) {
+      const MachineOperand &PreMO = UseMI.getOperand(Idx.PreUseIdx);
+      if (!PreMO.isReg() || PreMO.getReg() != PreReg)
+        continue;
+      MatchInfo = UseMI.getOperand(Idx.PostDefIdx).getReg();
+      return true;
+    }
+  }
+  return false;
+}
+
+void llvm::applyPreIdxAddToPostIdx(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                   CombinerHelper &Helper, MachineIRBuilder &B,
+                                   GISelChangeObserver &Observer,
+                                   Register &MatchInfo) {
+  Register DstReg = MI.getOperand(0).getReg();
+  // AUTOINC's step is always 1, so the replacement immediate is C - 1, modulo
+  // the range of the index registers.
+  const unsigned NewC = (MI.getOperand(2).getImm() - 1) & 31;
+
+  // With C == 1 the post-index def is the result itself.
+  Register NewReg = MatchInfo;
+  if (NewC != 0) {
+    B.setInsertPt(*MI.getParent(), MI.getIterator());
+    B.setDebugLoc(MI.getDebugLoc());
+    NewReg = buildIndexAdd(B, MatchInfo, NewC);
+  }
+  Helper.replaceRegWith(MRI, DstReg, NewReg);
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
 }
 
 // Match all equivalents of these:
@@ -4237,10 +6299,11 @@ bool llvm::matchShuffleToExtractInsertEltToBroadcast(MachineInstr &MI,
 
   unsigned MinFrequency;
   const Triple &T = MI.getMF()->getTarget().getTargetTriple();
-  if (T.isAIE2P() || T.isAIE2PS())
+  if (T.isAIE2P() || T.isAIE2PS() || T.isAIE4())
     // The scalarization of G_SHUFFLE_VECTOR in the legalizer is more beneficial
-    // if there are more exceptions than NumSrcElems / 2 as AIE2P's VINSERT
-    // instrutions require a move to a register used for the index unlike VPUSH.
+    // if there are more exceptions than NumSrcElems / 2 as AIE2P's and AIE4's
+    // VINSERT instrutions require a move to a register used for the index
+    // unlike VPUSH.
     MinFrequency = (ShuffleMaxNumInsertions != 0) ? ShuffleMaxNumInsertions
                                                   : NumSrcElems / 2;
   else
@@ -4312,7 +6375,7 @@ static unsigned getShuffleMaxNumInsertions(const MachineFunction &MF,
   // VINSERT instructions require a move to a register used for the index unlike
   // VPUSH.
   const Triple &T = MF.getTarget().getTargetTriple();
-  if (T.isAIE2P() || T.isAIE2PS())
+  if (T.isAIE2P() || T.isAIE2PS() || T.isAIE4())
     return (ShuffleMaxNumInsertions != 0) ? ShuffleMaxNumInsertions
                                           : NumSrcElems / 2;
   llvm_unreachable(
@@ -5339,7 +7402,8 @@ ExtendOperand matchExtend(Register SrcReg, MachineRegisterInfo &MRI) {
 
 bool llvm::matchWidenFMul(MachineInstr &FMul, MachineRegisterInfo &MRI,
                           GISelChangeObserver &Observer, BuildFnTy &MatchInfo) {
-  if (!FMul.getMF()->getTarget().getTargetTriple().isAIE2P()) {
+  const llvm::Triple &TT = FMul.getMF()->getTarget().getTargetTriple();
+  if (!TT.isAIE2P() && !TT.isAIE4()) {
     return false;
   }
 
@@ -5658,6 +7722,108 @@ bool llvm::matchPhiOfUndef(MachineInstr &Phi, MachineRegisterInfo &MRI,
     Observer.changingInstr(Phi);
     UndefMO->setReg(NewReg);
     Observer.changedInstr(Phi);
+  };
+
+  return true;
+}
+
+/// Transform PHI of <4 x s32> into pad-PHI-unpad pattern:
+///
+/// Before:
+///   %src1:_(<4 x s32>) = ... (any instruction)
+///   %src2:_(<4 x s32>) = ... (any instruction)
+///   %phi:_(<4 x s32>) = G_PHI %src1(<4 x s32>), %bb.1, %src2(<4 x s32>), %bb.2
+///
+/// After:
+///   %src1:_(<4 x s32>) = ... (any instruction)
+///   %src1_pad:_(<8 x s32>) = G_AIE_PAD_VECTOR_UNDEF %src1(<4 x s32>)
+///   %src2:_(<4 x s32>) = ... (any instruction)
+///   %src2_pad:_(<8 x s32>) = G_AIE_PAD_VECTOR_UNDEF %src2(<4 x s32>)
+///   %phi_wide:_(<8 x s32>) = G_PHI %src1_pad(<8 x s32>), %bb.1, %src2_pad(<8 x
+///   s32>), %bb.2 %phi:_(<4 x s32>) = G_AIE_UNPAD_VECTOR %phi_wide(<8 x s32>)
+bool llvm::matchPhiOfUnpads(GPhi &Phi, MachineRegisterInfo &MRI,
+                            const AIEBaseInstrInfo &TII,
+                            GISelChangeObserver &Observer,
+                            BuildFnTy &MatchInfo) {
+
+  const Register PhiDefReg = Phi.getOperand(0).getReg();
+  const LLT PhiType = MRI.getType(PhiDefReg);
+
+  // Only handle 128-bit vector PHI nodes: <4 x s32>, <8 x s16>, <16 x s8>
+  if (!PhiType.isVector() || PhiType.getSizeInBits() != 128)
+    return false;
+
+  // Verify that the type can be padded (e.g., <4 x s32> -> <8 x s32>)
+  if (!TII.isLegalTypeToPad(PhiType))
+    return false;
+
+  struct IncomingInfo {
+    Register IncomingReg;   // The incoming 128-bit register
+    MachineInstr *DefMI;    // The defining instruction
+    MachineBasicBlock *MBB; // Incoming basic block
+  };
+  SmallVector<IncomingInfo, 4> IncomingValues;
+
+  for (unsigned IncomingIdx = 0; IncomingIdx < Phi.getNumIncomingValues();
+       ++IncomingIdx) {
+    const Register IncomingReg = Phi.getIncomingValue(IncomingIdx);
+    MachineBasicBlock *IncomingMBB = Phi.getIncomingBlock(IncomingIdx);
+
+    // Verify the incoming value matches the PHI type
+    const LLT IncomingTy = MRI.getType(IncomingReg);
+    assert(IncomingTy == PhiType &&
+           "Incoming value type does not match PHI type");
+
+    MachineInstr *DefMI = MRI.getVRegDef(IncomingReg);
+    IncomingValues.push_back({IncomingReg, DefMI, IncomingMBB});
+  }
+
+  assert(!IncomingValues.empty() &&
+         "Expected at least one incoming value for PHI node");
+
+  // Build the transformation
+  MatchInfo = [&Phi, &MRI, &Observer, &TII, IncomingValues,
+               PhiType](MachineIRBuilder &B) {
+    const LLT WideTy = PhiType.multiplyElements(2);
+
+    const Register WidePhiReg = MRI.createGenericVirtualRegister(WideTy);
+    const Register OldPhiDstReg = Phi.getOperand(0).getReg();
+    const unsigned PadOpc = TII.getGenericPadVectorOpcode();
+
+    // For each incoming value, insert a PAD in its incoming basic block
+    SmallVector<Register, 4> PaddedRegs;
+    for (const auto &Info : IncomingValues) {
+      MachineInstr *DefMI = Info.DefMI;
+      MachineBasicBlock *DefMBB = Info.MBB;
+
+      // Insert PAD at the end of the incoming basic block (before terminators)
+      MachineBasicBlock::iterator InsertPt = DefMBB->getFirstTerminator();
+      B.setInsertPt(*DefMBB, InsertPt);
+      if (DefMI)
+        B.setDebugLoc(DefMI->getDebugLoc());
+
+      const Register PaddedReg = MRI.createGenericVirtualRegister(WideTy);
+      B.buildInstr(PadOpc, {PaddedReg}, {Info.IncomingReg});
+      PaddedRegs.push_back(PaddedReg);
+    }
+
+    // Change PHI to operate on wide type with padded inputs
+    B.setInstrAndDebugLoc(Phi);
+    Observer.changingInstr(Phi);
+    Phi.getOperand(0).setReg(WidePhiReg);
+
+    for (unsigned OpNum = 0; OpNum < IncomingValues.size(); ++OpNum) {
+      Phi.getOperand(1 + OpNum * 2).setReg(PaddedRegs[OpNum]);
+    }
+    Observer.changedInstr(Phi);
+
+    // Insert unpad after the PHI
+    MachineBasicBlock *PhiBB = Phi.getParent();
+    MachineBasicBlock::iterator InsertPt = PhiBB->getFirstNonPHI();
+    B.setInsertPt(*PhiBB, InsertPt);
+
+    const unsigned UnpadOpc = TII.getGenericUnpadVectorOpcode();
+    B.buildInstr(UnpadOpc, {OldPhiDstReg}, {WidePhiReg});
   };
 
   return true;
@@ -6537,6 +8703,12 @@ bool llvm::matchAlternatingBuildVector(
   const unsigned ElemBits = DstVecTy.getElementType().getSizeInBits();
   const unsigned NumElts = DstVecTy.getNumElements();
 
+  // The packed scalar is materialized in GPRs and then broadcast. Targets with
+  // native 1024-bit (64-bit-granule) broadcast support can pack an alternating
+  // pair of 32-bit elements into a 64-bit scalar and emit a single vbcst.64;
+  // other targets are limited to a 32-bit packed scalar.
+  const unsigned MaxMergedBits = TII.supportsNative1024Broadcast() ? 64 : 32;
+
   // Detect the minimum repeating period using a single forward pass.
   // This mirrors the sawtooth pattern used for vshuffle masks (MaskMatch):
   // the i-th operand's "index" within the period equals i % Period.
@@ -6551,10 +8723,9 @@ bool llvm::matchAlternatingBuildVector(
     // is not a sawtooth-style repetition; bail out.
     if (I != Period)
       return false;
-    // Double the period and check that the merged scalar stays within 32 bits.
+    // Double the period and check that the merged scalar stays within range.
     Period *= 2;
-    // For now, only handle packed scalars of at most 32 bits.
-    if (Period * ElemBits > 32)
+    if (Period * ElemBits > MaxMergedBits)
       return false;
   }
 
@@ -6650,4 +8821,371 @@ void llvm::applyAlternatingBuildVector(
 
   Observer.erasingInstr(MI);
   MI.eraseFromParent();
+}
+
+static constexpr unsigned AIE4Vadd32MaskVselMode = 2;
+
+static MachineInstr *getVadd32MaskVselDef(Register VecReg,
+                                          MachineRegisterInfo &MRI) {
+  MachineInstr *VselMI = getDefIgnoringCopies(VecReg, MRI);
+  if (!VselMI || VselMI->getOpcode() != TargetOpcode::G_INTRINSIC)
+    return nullptr;
+
+  if (cast<GIntrinsic>(*VselMI).getIntrinsicID() !=
+      Intrinsic::aie4_vadd32_mask_1024)
+    return nullptr;
+
+  Register ModeReg = VselMI->getOperand(5).getReg();
+  auto ModeVal = getIConstantVRegSExtVal(ModeReg, MRI);
+  if (!ModeVal || *ModeVal != AIE4Vadd32MaskVselMode)
+    return nullptr;
+
+  return VselMI;
+}
+
+bool llvm::matchVselMaxMin(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           CombinerHelper &Helper, const AIEBaseInstrInfo &TII,
+                           VselMaxMinMatchData &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_INTRINSIC &&
+         "matchVselMaxMin expected to run on G_INTRINSIC");
+
+  bool IsMax = false;
+  bool IsInt = false;
+  switch (cast<GIntrinsic>(MI).getIntrinsicID()) {
+  case Intrinsic::aie4_max_reduce_I1024:
+    IsMax = true;
+    IsInt = true;
+    break;
+  case Intrinsic::aie4_max_reduce_FP1024_scl:
+    IsMax = true;
+    break;
+  case Intrinsic::aie4_min_reduce_I1024:
+    IsInt = true;
+    break;
+  case Intrinsic::aie4_min_reduce_FP1024_scl:
+    break;
+  default:
+    return false;
+  }
+
+  Register VecReg = MI.getOperand(2).getReg();
+  MachineInstr *VselMI = getVadd32MaskVselDef(VecReg, MRI);
+  if (!VselMI)
+    return false;
+
+  Register ScalarIn = MI.getOperand(3).getReg();
+  MachineInstr *ScalarDefMI = MRI.getVRegDef(ScalarIn);
+  if (!ScalarDefMI || !Helper.dominates(*ScalarDefMI, *VselMI))
+    return false;
+
+  MatchInfo.VselMI = VselMI;
+  MatchInfo.CombinedOpcode = TII.getGenericVSelMinMaxReduceOpcode(IsMax, IsInt);
+  return true;
+}
+
+void llvm::applyVselMaxMin(MachineInstr &MI, MachineRegisterInfo &MRI,
+                           CombinerHelper &Helper, MachineIRBuilder &B,
+                           GISelChangeObserver &Observer,
+                           VselMaxMinMatchData &MatchInfo) {
+  MachineInstr *VselMI = MatchInfo.VselMI;
+  assert(VselMI && "Expected a vadd32.mask VSEL intrinsic");
+
+  Register SignReg = VselMI->getOperand(4).getReg();
+  auto SignVal = getIConstantVRegSExtVal(SignReg, MRI);
+  assert(SignVal && *SignVal == 0 && "vadd32.mask sign operand must be 0");
+
+  Register Src0 = VselMI->getOperand(2).getReg();
+  Register Src1 = VselMI->getOperand(3).getReg();
+  Register Sel = VselMI->getOperand(6).getReg();
+  Register VecDef = VselMI->getOperand(0).getReg();
+  Register ScalarOut = MI.getOperand(0).getReg();
+  Register ScalarIn = MI.getOperand(3).getReg();
+
+  Register VecDst = MRI.createGenericVirtualRegister(MRI.getType(VecDef));
+  Register ScalarDst = MRI.createGenericVirtualRegister(MRI.getType(ScalarIn));
+
+  B.setInsertPt(*VselMI->getParent(), VselMI->getIterator());
+  B.buildInstr(MatchInfo.CombinedOpcode, {VecDst, ScalarDst},
+               {Src0, Src1, ScalarIn, Sel});
+
+  Helper.replaceRegWith(MRI, VecDef, VecDst);
+  Helper.replaceRegWith(MRI, ScalarOut, ScalarDst);
+
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+  Observer.erasingInstr(*VselMI);
+  VselMI->eraseFromParent();
+}
+
+//===----------------------------------------------------------------------===//
+// Index register narrowing (wide scalar -> s5)
+//===----------------------------------------------------------------------===//
+
+namespace {
+/// Rebuilds the computation of a scalar of at least 5 bits (s8, s16, s32, ...)
+/// in s5. Only the operations that can execute on the index registers are
+/// cloned (constants, undef, add/sub of a constant, masks preserving the low
+/// 5 bits, copies, extensions, truncations and PHIs of such values); any other
+/// value is truncated at the point where it is needed.
+class IndexNarrowing {
+  MachineIRBuilder &B;
+  MachineRegisterInfo &MRI;
+  DenseMap<Register, Register> &Cache;
+
+public:
+  IndexNarrowing(MachineIRBuilder &B, MachineRegisterInfo &MRI,
+                 DenseMap<Register, Register> &Cache)
+      : B(B), MRI(MRI), Cache(Cache) {}
+
+  /// The operand of a G_ADD or G_SUB \p Def that is a constant: operand 2, or
+  /// operand 1 of a G_ADD (constants are not necessarily canonicalized to the
+  /// right-hand side yet).
+  static std::optional<unsigned>
+  getConstantAddOperand(const MachineInstr &Def,
+                        const MachineRegisterInfo &MRI) {
+    if (getIConstantVRegVal(Def.getOperand(2).getReg(), MRI))
+      return 2;
+    if (Def.getOpcode() == TargetOpcode::G_ADD &&
+        getIConstantVRegVal(Def.getOperand(1).getReg(), MRI))
+      return 1;
+    return std::nullopt;
+  }
+
+  static bool isNarrowable(const MachineInstr &Def, MachineRegisterInfo &MRI) {
+    switch (Def.getOpcode()) {
+    case TargetOpcode::G_CONSTANT:
+    case TargetOpcode::G_IMPLICIT_DEF:
+    case TargetOpcode::G_PHI:
+      return true;
+    case TargetOpcode::COPY:
+      return Def.getOperand(1).getReg().isVirtual() &&
+             isWideScalar(MRI.getType(Def.getOperand(1).getReg()));
+    case TargetOpcode::G_ADD:
+    case TargetOpcode::G_SUB:
+      return getConstantAddOperand(Def, MRI).has_value();
+    case TargetOpcode::G_AND: {
+      auto Mask = getIConstantVRegVal(Def.getOperand(2).getReg(), MRI);
+      return Mask && Mask->isMask() && Mask->uge(31);
+    }
+    // The low 5 bits of an extension or truncation are those of its source,
+    // as long as the source has that many bits.
+    case TargetOpcode::G_ZEXT:
+    case TargetOpcode::G_ANYEXT:
+    case TargetOpcode::G_SEXT:
+    case TargetOpcode::G_TRUNC:
+      return isWideScalar(MRI.getType(Def.getOperand(1).getReg())) &&
+             isWideScalar(MRI.getType(Def.getOperand(0).getReg()));
+    default:
+      return false;
+    }
+  }
+
+  /// A scalar with at least the 5 bits of an index.
+  static bool isWideScalar(LLT Ty) {
+    return Ty.isScalar() && Ty.getSizeInBits() >= IdxTy.getSizeInBits();
+  }
+
+  /// Whether the s5 value \p Reg is computed with an add of a constant (from
+  /// i5 code), possibly through PHIs and copies. Those adds have to become
+  /// index adds, an s5 G_ADD is widened to s32 by the legalizer.
+  bool hasConstantAdd(Register Reg,
+                      SmallPtrSetImpl<const MachineInstr *> &Seen) const {
+    const MachineInstr *Def = MRI.getVRegDef(Reg);
+    if (!Def || !Seen.insert(Def).second)
+      return false;
+    switch (Def->getOpcode()) {
+    case TargetOpcode::G_ADD:
+    case TargetOpcode::G_SUB:
+      return isNarrowable(*Def, MRI);
+    case TargetOpcode::G_PHI:
+      for (unsigned I = 1, E = Def->getNumOperands(); I < E; I += 2)
+        if (hasConstantAdd(Def->getOperand(I).getReg(), Seen))
+          return true;
+      return false;
+    case TargetOpcode::COPY:
+      return Def->getOperand(1).getReg().isVirtual() &&
+             MRI.getType(Def->getOperand(1).getReg()) == IdxTy &&
+             hasConstantAdd(Def->getOperand(1).getReg(), Seen);
+    default:
+      return false;
+    }
+  }
+
+  /// Return an s5 register holding the low 5 bits of \p Reg. Leaves are
+  /// truncated before \p LeafPt.
+  Register narrow(Register Reg, MachineBasicBlock &LeafMBB,
+                  MachineBasicBlock::iterator LeafPt) {
+    SmallPtrSet<const MachineInstr *, 8> Seen;
+    if (MRI.getType(Reg) == IdxTy && !hasConstantAdd(Reg, Seen))
+      return Reg;
+    auto CacheIt = Cache.find(Reg);
+    if (CacheIt != Cache.end() && MRI.getVRegDef(CacheIt->second))
+      return CacheIt->second;
+
+    MachineInstr *Def = MRI.getVRegDef(Reg);
+    if (!Def || !isNarrowable(*Def, MRI))
+      return buildLeaf(Reg, LeafMBB, LeafPt);
+
+    MachineBasicBlock &DefMBB = *Def->getParent();
+    Register New;
+    switch (Def->getOpcode()) {
+    case TargetOpcode::G_CONSTANT:
+      return getConstant(Def->getOperand(1).getCImm()->getValue().trunc(5));
+    case TargetOpcode::G_IMPLICIT_DEF: {
+      // In the entry block so that it dominates all uses; the CSE builder
+      // shares it between the narrowed values.
+      MachineBasicBlock &Entry = B.getMF().front();
+      B.setInsertPt(Entry, Entry.begin());
+      return B.buildUndef(IdxTy).getReg(0);
+    }
+    // isNarrowable checked that the mask of a G_AND keeps the low 5 bits.
+    case TargetOpcode::G_AND:
+    case TargetOpcode::G_ZEXT:
+    case TargetOpcode::G_ANYEXT:
+    case TargetOpcode::G_SEXT:
+    case TargetOpcode::G_TRUNC:
+    case TargetOpcode::COPY:
+      New = narrow(Def->getOperand(1).getReg(), DefMBB,
+                   MachineBasicBlock::iterator(Def));
+      break;
+    case TargetOpcode::G_ADD:
+    case TargetOpcode::G_SUB: {
+      const std::optional<unsigned> CstOp = getConstantAddOperand(*Def, MRI);
+      assert(CstOp && "isNarrowable checked the constant operand");
+      const unsigned SrcOp = *CstOp == 2 ? 1 : 2;
+      Register Src = narrow(Def->getOperand(SrcOp).getReg(), DefMBB,
+                            MachineBasicBlock::iterator(Def));
+      // The immediate of the index add is the constant modulo 32.
+      APInt C =
+          getIConstantVRegVal(Def->getOperand(*CstOp).getReg(), MRI)->trunc(5);
+      if (Def->getOpcode() == TargetOpcode::G_SUB)
+        C = -C;
+      if (C.isZero()) {
+        New = Src;
+        break;
+      }
+      B.setInsertPt(DefMBB, MachineBasicBlock::iterator(Def));
+      B.setDebugLoc(Def->getDebugLoc());
+      New = buildIndexAdd(B, Src, C.getZExtValue());
+      break;
+    }
+    case TargetOpcode::G_PHI: {
+      // Create the PHI first so that loop-carried uses find it.
+      B.setInsertPt(DefMBB, MachineBasicBlock::iterator(Def));
+      B.setDebugLoc(Def->getDebugLoc());
+      auto Phi = B.buildInstr(TargetOpcode::G_PHI, {IdxTy}, {});
+      New = Phi.getReg(0);
+      Cache[Reg] = New;
+      for (unsigned I = 1, E = Def->getNumOperands(); I + 1 < E; I += 2) {
+        MachineBasicBlock *Pred = Def->getOperand(I + 1).getMBB();
+        Register In = narrow(Def->getOperand(I).getReg(), *Pred,
+                             Pred->getFirstTerminator());
+        Phi.addUse(In).addMBB(Pred);
+      }
+      return New;
+    }
+    default:
+      llvm_unreachable("unexpected narrowable opcode");
+    }
+    Cache[Reg] = New;
+    return New;
+  }
+
+private:
+  /// Constants are created in the entry block so that they dominate all uses.
+  /// The CSE builder gives equal constants the same register, which lets later
+  /// combines compare indices by register, as they do for the wide constants.
+  Register getConstant(const APInt &Val) {
+    MachineBasicBlock &Entry = B.getMF().front();
+    B.setInsertPt(Entry, Entry.begin());
+    return B.buildConstant(IdxTy, Val).getReg(0);
+  }
+
+  Register buildLeaf(Register Reg, MachineBasicBlock &MBB,
+                     MachineBasicBlock::iterator Pt) {
+    B.setInsertPt(MBB, Pt);
+    return B.buildTrunc(IdxTy, Reg).getReg(0);
+  }
+};
+} // namespace
+
+/// The wide computation that was cloned in s5 may be left without users, e.g. a
+/// loop counter that only fed the index. Dead code elimination does not remove
+/// cycles (PHI -> add -> PHI), so remove the dead set of narrowable
+/// instructions reachable from \p Root explicitly.
+static void eraseDeadNarrowedComputation(Register Root,
+                                         MachineRegisterInfo &MRI,
+                                         GISelChangeObserver &Observer) {
+  SmallPtrSet<MachineInstr *, 8> Dead;
+  SmallVector<MachineInstr *, 8> Worklist;
+  auto Visit = [&](Register R) {
+    MachineInstr *Def = MRI.getVRegDef(R);
+    if (Def && IndexNarrowing::isNarrowable(*Def, MRI) &&
+        Def->getOpcode() != TargetOpcode::G_CONSTANT && Dead.insert(Def).second)
+      Worklist.push_back(Def);
+  };
+  Visit(Root);
+  while (!Worklist.empty()) {
+    MachineInstr *MI = Worklist.pop_back_val();
+    if (MI->isPHI()) {
+      for (unsigned I = 1; I < MI->getNumOperands(); I += 2)
+        Visit(MI->getOperand(I).getReg());
+    } else {
+      // Constant operands (of an add, a mask) are skipped by Visit.
+      for (const MachineOperand &Use : MI->explicit_uses())
+        if (Use.isReg())
+          Visit(Use.getReg());
+    }
+  }
+  // Keep only the instructions whose users are all in the set.
+  bool Changed = true;
+  while (Changed) {
+    Changed = false;
+    for (MachineInstr *MI :
+         SmallVector<MachineInstr *, 8>(Dead.begin(), Dead.end())) {
+      if (all_of(MRI.use_nodbg_instructions(MI->getOperand(0).getReg()),
+                 [&](MachineInstr &U) { return Dead.count(&U); }))
+        continue;
+      Dead.erase(MI);
+      Changed = true;
+    }
+  }
+  for (MachineInstr *MI : Dead) {
+    // Debug uses of the erased values become undef.
+    for (MachineOperand &Def : MI->defs())
+      for (MachineOperand &Use :
+           make_early_inc_range(MRI.use_operands(Def.getReg())))
+        if (Use.getParent()->isDebugInstr())
+          Use.setReg(Register());
+    Observer.erasingInstr(*MI);
+    MI->eraseFromParent();
+  }
+}
+
+bool AIEIndexNarrower::narrowTruncToIndex(MachineInstr &MI,
+                                          MachineRegisterInfo &MRI,
+                                          CombinerHelper &Helper,
+                                          MachineIRBuilder &B,
+                                          GISelChangeObserver &Observer) {
+  if (MI.getOpcode() != TargetOpcode::G_TRUNC)
+    return false;
+  const Register Dst = MI.getOperand(0).getReg();
+  const Register Src = MI.getOperand(1).getReg();
+  if (MRI.getType(Dst) != IdxTy ||
+      !IndexNarrowing::isWideScalar(MRI.getType(Src)) ||
+      MRI.getType(Src) == IdxTy)
+    return false;
+  const MachineInstr *Def = MRI.getVRegDef(Src);
+  if (!Def || !IndexNarrowing::isNarrowable(*Def, MRI))
+    return false;
+
+  IndexNarrowing Narrowing(B, MRI, Cache);
+  B.setDebugLoc(MI.getDebugLoc());
+  const Register New =
+      Narrowing.narrow(Src, *MI.getParent(), MachineBasicBlock::iterator(MI));
+  Helper.replaceRegWith(MRI, Dst, New);
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+  eraseDeadNarrowedComputation(Src, MRI, Observer);
+  return true;
 }

@@ -49,7 +49,9 @@ void AIEBaseMCCodeEmitter::encodeInstruction(const MCInst &MI, SmallVectorImpl<c
 
   // Get byte count of instruction.
   unsigned Size = Desc.getSize();
-  assert(Size <= 16);
+  // On AIE4, MaxFormatSize is 32 bytes.
+  // TODO: Should we make this target-aware and update the assert accordingly?
+  assert(Size <= 32);
   assert(Size % 2 == 0);
 
   // Get all encoding bits

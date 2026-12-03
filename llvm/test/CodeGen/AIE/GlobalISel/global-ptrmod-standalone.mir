@@ -7,6 +7,7 @@
 # RUN: llc -mtriple aie2 -run-pass=aie-ptr-mod-opt,aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2p -run-pass=aie-ptr-mod-opt,aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=aie-ptr-mod-opt,aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=aie-ptr-mod-opt,aie-postlegalizer-custom-combiner %s -verify-machineinstrs -o - | FileCheck %s
 
 # aie-ptr-mod-opt combines the load of %0 with %2 and the load of %2 with %4
 # into post-increments, and applies them itself. ptr_add_immed_chain in the

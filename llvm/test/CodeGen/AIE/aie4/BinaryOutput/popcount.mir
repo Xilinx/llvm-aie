@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; POPCOUNT
+    $r28 = POPCOUNT $r9
+    $r18 = POPCOUNT $r18
+    $r16 = POPCOUNT $r20
+    $r1 = POPCOUNT $r30
+    $r21 = POPCOUNT $r2
+    $r15 = POPCOUNT $r8
+    $r12 = POPCOUNT $r16
+    $r4 = POPCOUNT $r23
+    $r17 = POPCOUNT $r17
+    $r14 = POPCOUNT $r3
+    $r5 = POPCOUNT $r26
+    $r8 = POPCOUNT $r31
+    $r22 = POPCOUNT $r4
+    $r3 = POPCOUNT $r5
+    $r29 = POPCOUNT $r21
+    $r26 = POPCOUNT $r11
+    $r25 = POPCOUNT $r29
+    $r31 = POPCOUNT $r28
+    $r9 = POPCOUNT $r14
+    $r20 = POPCOUNT $r1
+    $r13 = POPCOUNT $r10
+    $r24 = POPCOUNT $r24
+    $r0 = POPCOUNT $r0
+    $r10 = POPCOUNT $r15
+    $r11 = POPCOUNT $r6
+    $r6 = POPCOUNT $r19
+    $r19 = POPCOUNT $r27
+    $r23 = POPCOUNT $r13
+    $r7 = POPCOUNT $r12
+    $r30 = POPCOUNT $r25
+    $r2 = POPCOUNT $r7
+    $r27 = POPCOUNT $r22
+...
+
+# CHECK: 0: bc ba 25 4f popcount r28, r9
+# CHECK: 4: bc ba a5 94 popcount r18, r18
+# CHECK: 8: bc ba 25 a4 popcount r16, r20
+# CHECK: c: bc ba 65 f0 popcount r1, r30
+# CHECK: 10: bc ba 65 15 popcount r21, r2
+# CHECK: 14: bc ba e5 43 popcount r15, r8
+# CHECK: 18: bc ba 25 83 popcount r12, r16
+# CHECK: 1c: bc ba 25 b9 popcount r4, r23
+# CHECK: 20: bc ba 65 8c popcount r17, r17
+# CHECK: 24: bc ba a5 1b popcount r14, r3
+# CHECK: 28: bc ba 65 d1 popcount r5, r26
+# CHECK: 2c: bc ba 25 fa popcount r8, r31
+# CHECK: 30: bc ba a5 25 popcount r22, r4
+# CHECK: 34: bc ba e5 28 popcount r3, r5
+# CHECK: 38: bc ba 65 af popcount r29, r21
+# CHECK: 3c: bc ba a5 5e popcount r26, r11
+# CHECK: 40: bc ba 65 ee popcount r25, r29
+# CHECK: 44: bc ba e5 e7 popcount r31, r28
+# CHECK: 48: bc ba 65 72 popcount r9, r14
+# CHECK: 4c: bc ba 25 0d popcount r20, r1
+# CHECK: 50: bc ba 65 53 popcount r13, r10
+# CHECK: 54: bc ba 25 c6 popcount r24, r24
+# CHECK: 58: bc ba 25 00 popcount r0, r0
+# CHECK: 5c: bc ba a5 7a popcount r10, r15
+# CHECK: 60: bc ba e5 32 popcount r11, r6
+# CHECK: 64: bc ba a5 99 popcount r6, r19
+# CHECK: 68: bc ba e5 dc popcount r19, r27
+# CHECK: 6c: bc ba e5 6d popcount r23, r13
+# CHECK: 70: bc ba e5 61 popcount r7, r12
+# CHECK: 74: bc ba a5 cf popcount r30, r25
+# CHECK: 78: bc ba a5 38 popcount r2, r7
+# CHECK: 7c: bc ba e5 b6 popcount r27, r22

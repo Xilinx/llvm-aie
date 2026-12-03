@@ -1,0 +1,418 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; REL_COND_release_cond_mLockId_imm
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r24
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r16
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r5
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r8
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r27
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r13
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r21
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r25
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r12
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r3
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r4
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r10
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r18
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r14
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r30
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r19
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r15
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r1
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r29
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r11
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r2
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r28
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r31
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r17
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r6
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r26
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r20
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r0
+    REL_COND_release_cond_mLockId_imm 62, $r23, $r7
+    REL_COND_release_cond_mLockId_imm 1, $r22, $r9
+    REL_COND_release_cond_mLockId_imm 0, $r23, $r23
+    REL_COND_release_cond_mLockId_imm 63, $r22, $r22
+
+    ; REL_COND_release_cond_mLockId_reg
+    REL_COND_release_cond_mLockId_reg $r11, $r23, $r2
+    REL_COND_release_cond_mLockId_reg $r28, $r22, $r22
+    REL_COND_release_cond_mLockId_reg $r24, $r23, $r6
+    REL_COND_release_cond_mLockId_reg $r9, $r22, $r17
+    REL_COND_release_cond_mLockId_reg $r6, $r23, $r27
+    REL_COND_release_cond_mLockId_reg $r16, $r22, $r13
+    REL_COND_release_cond_mLockId_reg $r5, $r23, $r31
+    REL_COND_release_cond_mLockId_reg $r7, $r22, $r15
+    REL_COND_release_cond_mLockId_reg $r15, $r23, $r14
+    REL_COND_release_cond_mLockId_reg $r14, $r22, $r24
+    REL_COND_release_cond_mLockId_reg $r26, $r23, $r3
+    REL_COND_release_cond_mLockId_reg $r23, $r22, $r12
+    REL_COND_release_cond_mLockId_reg $r1, $r23, $r1
+    REL_COND_release_cond_mLockId_reg $r27, $r22, $r11
+    REL_COND_release_cond_mLockId_reg $r3, $r23, $r16
+    REL_COND_release_cond_mLockId_reg $r13, $r22, $r9
+    REL_COND_release_cond_mLockId_reg $r22, $r23, $r26
+    REL_COND_release_cond_mLockId_reg $r29, $r22, $r5
+    REL_COND_release_cond_mLockId_reg $r8, $r23, $r19
+    REL_COND_release_cond_mLockId_reg $r0, $r22, $r30
+    REL_COND_release_cond_mLockId_reg $r2, $r23, $r21
+    REL_COND_release_cond_mLockId_reg $r31, $r22, $r18
+    REL_COND_release_cond_mLockId_reg $r19, $r23, $r7
+    REL_COND_release_cond_mLockId_reg $r25, $r22, $r8
+    REL_COND_release_cond_mLockId_reg $r17, $r23, $r23
+    REL_COND_release_cond_mLockId_reg $r20, $r22, $r28
+    REL_COND_release_cond_mLockId_reg $r21, $r23, $r10
+    REL_COND_release_cond_mLockId_reg $r18, $r22, $r29
+    REL_COND_release_cond_mLockId_reg $r12, $r23, $r4
+    REL_COND_release_cond_mLockId_reg $r4, $r22, $r20
+    REL_COND_release_cond_mLockId_reg $r30, $r23, $r25
+    REL_COND_release_cond_mLockId_reg $r10, $r22, $r0
+
+    ; REL_COND_release_cond_imm_mLockId_imm
+    REL_COND_release_cond_imm_mLockId_imm 62, $r30
+    REL_COND_release_cond_imm_mLockId_imm 0, $r1
+    REL_COND_release_cond_imm_mLockId_imm 1, $r25
+    REL_COND_release_cond_imm_mLockId_imm 63, $r26
+    REL_COND_release_cond_imm_mLockId_imm 62, $r18
+    REL_COND_release_cond_imm_mLockId_imm 0, $r3
+    REL_COND_release_cond_imm_mLockId_imm 1, $r19
+    REL_COND_release_cond_imm_mLockId_imm 63, $r28
+    REL_COND_release_cond_imm_mLockId_imm 62, $r4
+    REL_COND_release_cond_imm_mLockId_imm 0, $r0
+    REL_COND_release_cond_imm_mLockId_imm 1, $r9
+    REL_COND_release_cond_imm_mLockId_imm 63, $r21
+    REL_COND_release_cond_imm_mLockId_imm 62, $r6
+    REL_COND_release_cond_imm_mLockId_imm 0, $r11
+    REL_COND_release_cond_imm_mLockId_imm 1, $r15
+    REL_COND_release_cond_imm_mLockId_imm 63, $r12
+    REL_COND_release_cond_imm_mLockId_imm 62, $r13
+    REL_COND_release_cond_imm_mLockId_imm 0, $r8
+    REL_COND_release_cond_imm_mLockId_imm 1, $r23
+    REL_COND_release_cond_imm_mLockId_imm 63, $r10
+    REL_COND_release_cond_imm_mLockId_imm 62, $r5
+    REL_COND_release_cond_imm_mLockId_imm 0, $r14
+    REL_COND_release_cond_imm_mLockId_imm 1, $r16
+    REL_COND_release_cond_imm_mLockId_imm 63, $r7
+    REL_COND_release_cond_imm_mLockId_imm 62, $r17
+    REL_COND_release_cond_imm_mLockId_imm 0, $r22
+    REL_COND_release_cond_imm_mLockId_imm 1, $r31
+    REL_COND_release_cond_imm_mLockId_imm 63, $r27
+    REL_COND_release_cond_imm_mLockId_imm 62, $r24
+    REL_COND_release_cond_imm_mLockId_imm 0, $r2
+    REL_COND_release_cond_imm_mLockId_imm 1, $r29
+    REL_COND_release_cond_imm_mLockId_imm 63, $r20
+
+    ; REL_COND_release_cond_imm_mLockId_reg
+    REL_COND_release_cond_imm_mLockId_reg $r31, $r15
+    REL_COND_release_cond_imm_mLockId_reg $r2, $r7
+    REL_COND_release_cond_imm_mLockId_reg $r5, $r17
+    REL_COND_release_cond_imm_mLockId_reg $r10, $r13
+    REL_COND_release_cond_imm_mLockId_reg $r27, $r30
+    REL_COND_release_cond_imm_mLockId_reg $r18, $r31
+    REL_COND_release_cond_imm_mLockId_reg $r6, $r2
+    REL_COND_release_cond_imm_mLockId_reg $r0, $r19
+    REL_COND_release_cond_imm_mLockId_reg $r14, $r21
+    REL_COND_release_cond_imm_mLockId_reg $r19, $r23
+    REL_COND_release_cond_imm_mLockId_reg $r4, $r5
+    REL_COND_release_cond_imm_mLockId_reg $r20, $r20
+    REL_COND_release_cond_imm_mLockId_reg $r15, $r26
+    REL_COND_release_cond_imm_mLockId_reg $r12, $r8
+    REL_COND_release_cond_imm_mLockId_reg $r22, $r9
+    REL_COND_release_cond_imm_mLockId_reg $r1, $r3
+    REL_COND_release_cond_imm_mLockId_reg $r8, $r18
+    REL_COND_release_cond_imm_mLockId_reg $r30, $r22
+    REL_COND_release_cond_imm_mLockId_reg $r9, $r11
+    REL_COND_release_cond_imm_mLockId_reg $r7, $r1
+    REL_COND_release_cond_imm_mLockId_reg $r17, $r29
+    REL_COND_release_cond_imm_mLockId_reg $r26, $r4
+    REL_COND_release_cond_imm_mLockId_reg $r28, $r16
+    REL_COND_release_cond_imm_mLockId_reg $r29, $r6
+    REL_COND_release_cond_imm_mLockId_reg $r16, $r24
+    REL_COND_release_cond_imm_mLockId_reg $r25, $r12
+    REL_COND_release_cond_imm_mLockId_reg $r23, $r10
+    REL_COND_release_cond_imm_mLockId_reg $r13, $r25
+    REL_COND_release_cond_imm_mLockId_reg $r11, $r0
+    REL_COND_release_cond_imm_mLockId_reg $r24, $r28
+    REL_COND_release_cond_imm_mLockId_reg $r3, $r14
+    REL_COND_release_cond_imm_mLockId_reg $r21, $r27
+
+    ; REL_mLockId_imm
+    REL_mLockId_imm 0, $r14
+    REL_mLockId_imm 1, $r27
+    REL_mLockId_imm 62, $r9
+    REL_mLockId_imm 63, $r30
+    REL_mLockId_imm 0, $r5
+    REL_mLockId_imm 1, $r10
+    REL_mLockId_imm 62, $r4
+    REL_mLockId_imm 63, $r26
+    REL_mLockId_imm 0, $r3
+    REL_mLockId_imm 1, $r24
+    REL_mLockId_imm 62, $r31
+    REL_mLockId_imm 63, $r20
+    REL_mLockId_imm 0, $r23
+    REL_mLockId_imm 1, $r25
+    REL_mLockId_imm 62, $r0
+    REL_mLockId_imm 63, $r2
+    REL_mLockId_imm 0, $r16
+    REL_mLockId_imm 1, $r8
+    REL_mLockId_imm 62, $r22
+    REL_mLockId_imm 63, $r18
+    REL_mLockId_imm 0, $r13
+    REL_mLockId_imm 1, $r21
+    REL_mLockId_imm 62, $r17
+    REL_mLockId_imm 63, $r29
+    REL_mLockId_imm 0, $r15
+    REL_mLockId_imm 1, $r28
+    REL_mLockId_imm 62, $r7
+    REL_mLockId_imm 63, $r11
+    REL_mLockId_imm 0, $r1
+    REL_mLockId_imm 1, $r19
+    REL_mLockId_imm 62, $r6
+    REL_mLockId_imm 63, $r12
+
+    ; REL_mLockId_reg
+    REL_mLockId_reg $r13, $r0
+    REL_mLockId_reg $r10, $r21
+    REL_mLockId_reg $r20, $r15
+    REL_mLockId_reg $r31, $r22
+    REL_mLockId_reg $r9, $r23
+    REL_mLockId_reg $r6, $r2
+    REL_mLockId_reg $r3, $r16
+    REL_mLockId_reg $r21, $r27
+    REL_mLockId_reg $r28, $r8
+    REL_mLockId_reg $r7, $r1
+    REL_mLockId_reg $r17, $r17
+    REL_mLockId_reg $r27, $r7
+    REL_mLockId_reg $r18, $r12
+    REL_mLockId_reg $r2, $r5
+    REL_mLockId_reg $r4, $r18
+    REL_mLockId_reg $r24, $r31
+    REL_mLockId_reg $r5, $r20
+    REL_mLockId_reg $r0, $r24
+    REL_mLockId_reg $r11, $r19
+    REL_mLockId_reg $r23, $r30
+    REL_mLockId_reg $r22, $r10
+    REL_mLockId_reg $r12, $r28
+    REL_mLockId_reg $r8, $r6
+    REL_mLockId_reg $r26, $r26
+    REL_mLockId_reg $r1, $r3
+    REL_mLockId_reg $r25, $r25
+    REL_mLockId_reg $r29, $r11
+    REL_mLockId_reg $r16, $r9
+    REL_mLockId_reg $r19, $r14
+    REL_mLockId_reg $r14, $r29
+    REL_mLockId_reg $r30, $r4
+    REL_mLockId_reg $r15, $r13
+...
+
+# CHECK: 0: bc 7a 71 f9 rel.cond #62, r23, r24
+# CHECK: 4: bc 7a 21 05 rel.cond #1, r22, r16
+# CHECK: 8: bc 7a 4b 01 rel.cond #0, r23, r5
+# CHECK: c: bc 7a 11 fd rel.cond #63, r22, r8
+# CHECK: 10: bc 7a 77 f9 rel.cond #62, r23, r27
+# CHECK: 14: bc 7a 1b 05 rel.cond #1, r22, r13
+# CHECK: 18: bc 7a 6b 01 rel.cond #0, r23, r21
+# CHECK: 1c: bc 7a 33 fd rel.cond #63, r22, r25
+# CHECK: 20: bc 7a 59 f9 rel.cond #62, r23, r12
+# CHECK: 24: bc 7a 07 05 rel.cond #1, r22, r3
+# CHECK: 28: bc 7a 49 01 rel.cond #0, r23, r4
+# CHECK: 2c: bc 7a 15 fd rel.cond #63, r22, r10
+# CHECK: 30: bc 7a 65 f9 rel.cond #62, r23, r18
+# CHECK: 34: bc 7a 1d 05 rel.cond #1, r22, r14
+# CHECK: 38: bc 7a 7d 01 rel.cond #0, r23, r30
+# CHECK: 3c: bc 7a 27 fd rel.cond #63, r22, r19
+# CHECK: 40: bc 7a 5f f9 rel.cond #62, r23, r15
+# CHECK: 44: bc 7a 03 05 rel.cond #1, r22, r1
+# CHECK: 48: bc 7a 7b 01 rel.cond #0, r23, r29
+# CHECK: 4c: bc 7a 17 fd rel.cond #63, r22, r11
+# CHECK: 50: bc 7a 45 f9 rel.cond #62, r23, r2
+# CHECK: 54: bc 7a 39 05 rel.cond #1, r22, r28
+# CHECK: 58: bc 7a 7f 01 rel.cond #0, r23, r31
+# CHECK: 5c: bc 7a 23 fd rel.cond #63, r22, r17
+# CHECK: 60: bc 7a 4d f9 rel.cond #62, r23, r6
+# CHECK: 64: bc 7a 35 05 rel.cond #1, r22, r26
+# CHECK: 68: bc 7a 69 01 rel.cond #0, r23, r20
+# CHECK: 6c: bc 7a 01 fd rel.cond #63, r22, r0
+# CHECK: 70: bc 7a 4f f9 rel.cond #62, r23, r7
+# CHECK: 74: bc 7a 13 05 rel.cond #1, r22, r9
+# CHECK: 78: bc 7a 6f 01 rel.cond #0, r23, r23
+# CHECK: 7c: bc 7a 2d fd rel.cond #63, r22, r22
+# CHECK: 80: bc 7a 45 5b rel.cond r11, r23, r2
+# CHECK: 84: bc 7a 2d e3 rel.cond r28, r22, r22
+# CHECK: 88: bc 7a 4d c3 rel.cond r24, r23, r6
+# CHECK: 8c: bc 7a 23 4b rel.cond r9, r22, r17
+# CHECK: 90: bc 7a 77 33 rel.cond r6, r23, r27
+# CHECK: 94: bc 7a 1b 83 rel.cond r16, r22, r13
+# CHECK: 98: bc 7a 7f 2b rel.cond r5, r23, r31
+# CHECK: 9c: bc 7a 1f 3b rel.cond r7, r22, r15
+# CHECK: a0: bc 7a 5d 7b rel.cond r15, r23, r14
+# CHECK: a4: bc 7a 31 73 rel.cond r14, r22, r24
+# CHECK: a8: bc 7a 47 d3 rel.cond r26, r23, r3
+# CHECK: ac: bc 7a 19 bb rel.cond r23, r22, r12
+# CHECK: b0: bc 7a 43 0b rel.cond r1, r23, r1
+# CHECK: b4: bc 7a 17 db rel.cond r27, r22, r11
+# CHECK: b8: bc 7a 61 1b rel.cond r3, r23, r16
+# CHECK: bc: bc 7a 13 6b rel.cond r13, r22, r9
+# CHECK: c0: bc 7a 75 b3 rel.cond r22, r23, r26
+# CHECK: c4: bc 7a 0b eb rel.cond r29, r22, r5
+# CHECK: c8: bc 7a 67 43 rel.cond r8, r23, r19
+# CHECK: cc: bc 7a 3d 03 rel.cond r0, r22, r30
+# CHECK: d0: bc 7a 6b 13 rel.cond r2, r23, r21
+# CHECK: d4: bc 7a 25 fb rel.cond r31, r22, r18
+# CHECK: d8: bc 7a 4f 9b rel.cond r19, r23, r7
+# CHECK: dc: bc 7a 11 cb rel.cond r25, r22, r8
+# CHECK: e0: bc 7a 6f 8b rel.cond r17, r23, r23
+# CHECK: e4: bc 7a 39 a3 rel.cond r20, r22, r28
+# CHECK: e8: bc 7a 55 ab rel.cond r21, r23, r10
+# CHECK: ec: bc 7a 3b 93 rel.cond r18, r22, r29
+# CHECK: f0: bc 7a 49 63 rel.cond r12, r23, r4
+# CHECK: f4: bc 7a 29 23 rel.cond r4, r22, r20
+# CHECK: f8: bc 7a 73 f3 rel.cond r30, r23, r25
+# CHECK: fc: bc 7a 01 53 rel.cond r10, r22, r0
+# CHECK: 100: bc 7a fd f8 rel.cond #62, #1, r30
+# CHECK: 104: bc 7a c3 00 rel.cond #0, #1, r1
+# CHECK: 108: bc 7a f3 04 rel.cond #1, #1, r25
+# CHECK: 10c: bc 7a f5 fc rel.cond #63, #1, r26
+# CHECK: 110: bc 7a e5 f8 rel.cond #62, #1, r18
+# CHECK: 114: bc 7a c7 00 rel.cond #0, #1, r3
+# CHECK: 118: bc 7a e7 04 rel.cond #1, #1, r19
+# CHECK: 11c: bc 7a f9 fc rel.cond #63, #1, r28
+# CHECK: 120: bc 7a c9 f8 rel.cond #62, #1, r4
+# CHECK: 124: bc 7a c1 00 rel.cond #0, #1, r0
+# CHECK: 128: bc 7a d3 04 rel.cond #1, #1, r9
+# CHECK: 12c: bc 7a eb fc rel.cond #63, #1, r21
+# CHECK: 130: bc 7a cd f8 rel.cond #62, #1, r6
+# CHECK: 134: bc 7a d7 00 rel.cond #0, #1, r11
+# CHECK: 138: bc 7a df 04 rel.cond #1, #1, r15
+# CHECK: 13c: bc 7a d9 fc rel.cond #63, #1, r12
+# CHECK: 140: bc 7a db f8 rel.cond #62, #1, r13
+# CHECK: 144: bc 7a d1 00 rel.cond #0, #1, r8
+# CHECK: 148: bc 7a ef 04 rel.cond #1, #1, r23
+# CHECK: 14c: bc 7a d5 fc rel.cond #63, #1, r10
+# CHECK: 150: bc 7a cb f8 rel.cond #62, #1, r5
+# CHECK: 154: bc 7a dd 00 rel.cond #0, #1, r14
+# CHECK: 158: bc 7a e1 04 rel.cond #1, #1, r16
+# CHECK: 15c: bc 7a cf fc rel.cond #63, #1, r7
+# CHECK: 160: bc 7a e3 f8 rel.cond #62, #1, r17
+# CHECK: 164: bc 7a ed 00 rel.cond #0, #1, r22
+# CHECK: 168: bc 7a ff 04 rel.cond #1, #1, r31
+# CHECK: 16c: bc 7a f7 fc rel.cond #63, #1, r27
+# CHECK: 170: bc 7a f1 f8 rel.cond #62, #1, r24
+# CHECK: 174: bc 7a c5 00 rel.cond #0, #1, r2
+# CHECK: 178: bc 7a fb 04 rel.cond #1, #1, r29
+# CHECK: 17c: bc 7a e9 fc rel.cond #63, #1, r20
+# CHECK: 180: bc 7a df fa rel.cond r31, #1, r15
+# CHECK: 184: bc 7a cf 12 rel.cond r2, #1, r7
+# CHECK: 188: bc 7a e3 2a rel.cond r5, #1, r17
+# CHECK: 18c: bc 7a db 52 rel.cond r10, #1, r13
+# CHECK: 190: bc 7a fd da rel.cond r27, #1, r30
+# CHECK: 194: bc 7a ff 92 rel.cond r18, #1, r31
+# CHECK: 198: bc 7a c5 32 rel.cond r6, #1, r2
+# CHECK: 19c: bc 7a e7 02 rel.cond r0, #1, r19
+# CHECK: 1a0: bc 7a eb 72 rel.cond r14, #1, r21
+# CHECK: 1a4: bc 7a ef 9a rel.cond r19, #1, r23
+# CHECK: 1a8: bc 7a cb 22 rel.cond r4, #1, r5
+# CHECK: 1ac: bc 7a e9 a2 rel.cond r20, #1, r20
+# CHECK: 1b0: bc 7a f5 7a rel.cond r15, #1, r26
+# CHECK: 1b4: bc 7a d1 62 rel.cond r12, #1, r8
+# CHECK: 1b8: bc 7a d3 b2 rel.cond r22, #1, r9
+# CHECK: 1bc: bc 7a c7 0a rel.cond r1, #1, r3
+# CHECK: 1c0: bc 7a e5 42 rel.cond r8, #1, r18
+# CHECK: 1c4: bc 7a ed f2 rel.cond r30, #1, r22
+# CHECK: 1c8: bc 7a d7 4a rel.cond r9, #1, r11
+# CHECK: 1cc: bc 7a c3 3a rel.cond r7, #1, r1
+# CHECK: 1d0: bc 7a fb 8a rel.cond r17, #1, r29
+# CHECK: 1d4: bc 7a c9 d2 rel.cond r26, #1, r4
+# CHECK: 1d8: bc 7a e1 e2 rel.cond r28, #1, r16
+# CHECK: 1dc: bc 7a cd ea rel.cond r29, #1, r6
+# CHECK: 1e0: bc 7a f1 82 rel.cond r16, #1, r24
+# CHECK: 1e4: bc 7a d9 ca rel.cond r25, #1, r12
+# CHECK: 1e8: bc 7a d5 ba rel.cond r23, #1, r10
+# CHECK: 1ec: bc 7a f3 6a rel.cond r13, #1, r25
+# CHECK: 1f0: bc 7a c1 5a rel.cond r11, #1, r0
+# CHECK: 1f4: bc 7a f9 c2 rel.cond r24, #1, r28
+# CHECK: 1f8: bc 7a dd 1a rel.cond r3, #1, r14
+# CHECK: 1fc: bc 7a f7 aa rel.cond r21, #1, r27
+# CHECK: 200: bc 7a 1d 00 rel #0, r14
+# CHECK: 204: bc 7a 37 04 rel #1, r27
+# CHECK: 208: bc 7a 13 f8 rel #62, r9
+# CHECK: 20c: bc 7a 3d fc rel #63, r30
+# CHECK: 210: bc 7a 0b 00 rel #0, r5
+# CHECK: 214: bc 7a 15 04 rel #1, r10
+# CHECK: 218: bc 7a 09 f8 rel #62, r4
+# CHECK: 21c: bc 7a 35 fc rel #63, r26
+# CHECK: 220: bc 7a 07 00 rel #0, r3
+# CHECK: 224: bc 7a 31 04 rel #1, r24
+# CHECK: 228: bc 7a 3f f8 rel #62, r31
+# CHECK: 22c: bc 7a 29 fc rel #63, r20
+# CHECK: 230: bc 7a 2f 00 rel #0, r23
+# CHECK: 234: bc 7a 33 04 rel #1, r25
+# CHECK: 238: bc 7a 01 f8 rel #62, r0
+# CHECK: 23c: bc 7a 05 fc rel #63, r2
+# CHECK: 240: bc 7a 21 00 rel #0, r16
+# CHECK: 244: bc 7a 11 04 rel #1, r8
+# CHECK: 248: bc 7a 2d f8 rel #62, r22
+# CHECK: 24c: bc 7a 25 fc rel #63, r18
+# CHECK: 250: bc 7a 1b 00 rel #0, r13
+# CHECK: 254: bc 7a 2b 04 rel #1, r21
+# CHECK: 258: bc 7a 23 f8 rel #62, r17
+# CHECK: 25c: bc 7a 3b fc rel #63, r29
+# CHECK: 260: bc 7a 1f 00 rel #0, r15
+# CHECK: 264: bc 7a 39 04 rel #1, r28
+# CHECK: 268: bc 7a 0f f8 rel #62, r7
+# CHECK: 26c: bc 7a 17 fc rel #63, r11
+# CHECK: 270: bc 7a 03 00 rel #0, r1
+# CHECK: 274: bc 7a 27 04 rel #1, r19
+# CHECK: 278: bc 7a 0d f8 rel #62, r6
+# CHECK: 27c: bc 7a 19 fc rel #63, r12
+# CHECK: 280: bc 7a 01 6a rel r13, r0
+# CHECK: 284: bc 7a 2b 52 rel r10, r21
+# CHECK: 288: bc 7a 1f a2 rel r20, r15
+# CHECK: 28c: bc 7a 2d fa rel r31, r22
+# CHECK: 290: bc 7a 2f 4a rel r9, r23
+# CHECK: 294: bc 7a 05 32 rel r6, r2
+# CHECK: 298: bc 7a 21 1a rel r3, r16
+# CHECK: 29c: bc 7a 37 aa rel r21, r27
+# CHECK: 2a0: bc 7a 11 e2 rel r28, r8
+# CHECK: 2a4: bc 7a 03 3a rel r7, r1
+# CHECK: 2a8: bc 7a 23 8a rel r17, r17
+# CHECK: 2ac: bc 7a 0f da rel r27, r7
+# CHECK: 2b0: bc 7a 19 92 rel r18, r12
+# CHECK: 2b4: bc 7a 0b 12 rel r2, r5
+# CHECK: 2b8: bc 7a 25 22 rel r4, r18
+# CHECK: 2bc: bc 7a 3f c2 rel r24, r31
+# CHECK: 2c0: bc 7a 29 2a rel r5, r20
+# CHECK: 2c4: bc 7a 31 02 rel r0, r24
+# CHECK: 2c8: bc 7a 27 5a rel r11, r19
+# CHECK: 2cc: bc 7a 3d ba rel r23, r30
+# CHECK: 2d0: bc 7a 15 b2 rel r22, r10
+# CHECK: 2d4: bc 7a 39 62 rel r12, r28
+# CHECK: 2d8: bc 7a 0d 42 rel r8, r6
+# CHECK: 2dc: bc 7a 35 d2 rel r26, r26
+# CHECK: 2e0: bc 7a 07 0a rel r1, r3
+# CHECK: 2e4: bc 7a 33 ca rel r25, r25
+# CHECK: 2e8: bc 7a 17 ea rel r29, r11
+# CHECK: 2ec: bc 7a 13 82 rel r16, r9
+# CHECK: 2f0: bc 7a 1d 9a rel r19, r14
+# CHECK: 2f4: bc 7a 3b 72 rel r14, r29
+# CHECK: 2f8: bc 7a 09 f2 rel r30, r4
+# CHECK: 2fc: bc 7a 1b 7a rel r15, r13

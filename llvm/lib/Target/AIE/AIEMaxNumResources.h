@@ -25,8 +25,12 @@
 #define GET_NUM_RESOURCES
 #include "AIE2PSGenSubtargetInfo.inc"
 
+#define GET_NUM_RESOURCES
+#include "AIE4GenSubtargetInfo.inc"
+
 constexpr const int TotalNumResources =
-    std::max({AIE2PSItineraries::NumResources, AIE2PItineraries::NumResources,
-              AIE2Itineraries::NumResources, AIEItineraries::NumResources});
+    std::max({AIE4Itineraries::NumResources, AIE2PSItineraries::NumResources,
+              AIE2PItineraries::NumResources, AIE2Itineraries::NumResources,
+              AIEItineraries::NumResources});
 
 #endif // LLVM_LIB_TARGET_AIE_AIEMAXNUMRESOURCES_H

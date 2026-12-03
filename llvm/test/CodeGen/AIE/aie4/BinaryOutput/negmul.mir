@@ -1,0 +1,40 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; NEGMUL_f
+    $r4 = NEGMUL_f $r2, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = NEGMUL_f $r3, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = NEGMUL_f $r2, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = NEGMUL_f $r1, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = NEGMUL_f $r0, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = NEGMUL_f $r4, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = NEGMUL_f $r3, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = NEGMUL_f $r1, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: 9c d8 00 88 negmul.f r4, r2, r3
+# CHECK: 4: 9c 58 00 2c negmul.f r1, r3, r1
+# CHECK: 8: 9c 98 00 68 negmul.f r3, r2, r2
+# CHECK: c: 9c 18 01 24 negmul.f r1, r1, r4
+# CHECK: 10: 9c 18 00 00 negmul.f r0, r0, r0
+# CHECK: 14: 9c 58 00 50 negmul.f r2, r4, r1
+# CHECK: 18: 9c 98 00 6c negmul.f r3, r3, r2
+# CHECK: 1c: 9c d8 00 44 negmul.f r2, r1, r3

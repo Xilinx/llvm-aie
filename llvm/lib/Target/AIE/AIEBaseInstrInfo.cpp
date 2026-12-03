@@ -22,6 +22,7 @@
 #include "MCTargetDesc/AIEMCFormats.h"
 #include "Utils/AIELoopUtils.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/ADT/SmallSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Statistic.h"
@@ -48,6 +49,56 @@
 #define DEBUG_TYPE "aie-codegen"
 
 using namespace llvm;
+
+namespace {
+
+/// Bytes of \p LoopBody from block start up to (but not including) the LoopEnd
+/// bundle. Shared by jump-to-LEND layout, loop-setup padding, and
+/// verifyDistanceToLoopEnd.
+unsigned loopBodyBytesBeforeLEND(const AIEBaseInstrInfo &TII,
+                                 MachineBasicBlock &LoopBody) {
+  if (LoopBody.empty())
+    return 0;
+  auto It = LoopBody.getLastNonDebugInstr();
+  if (It == LoopBody.begin())
+    return 0;
+  // Step before the PseudoLoopEnd.
+  --It;
+  while (It != LoopBody.begin()) {
+    if (It->isBundle())
+      return TII.getRegionSizeInBytes(llvm::make_range(LoopBody.begin(), It));
+    --It;
+  }
+  return 0;
+}
+
+/// Linear layout bytes from the start of bundle \p MI to the LoopEnd bundle of
+/// \p LoopBody
+unsigned layoutBytesFromBundleToLEND(const AIEBaseInstrInfo &TII,
+                                     MachineBasicBlock::iterator MI,
+                                     MachineBasicBlock &JumpMBB,
+                                     MachineBasicBlock &LoopBody) {
+  assert(MI->getParent() == &JumpMBB &&
+         "MI must belong to JumpMBB for jump-to-LEND layout distance");
+  assert(&JumpMBB != &LoopBody && "JumpMBB and LoopBody must be different");
+
+  unsigned AccumulatedSize =
+      TII.getRegionSizeInBytes(llvm::make_range(MI, JumpMBB.end()));
+  const MachineFunction *MF = JumpMBB.getParent();
+  for (auto It = std::next(JumpMBB.getIterator()); It != MF->end(); ++It) {
+    if (&*It == &LoopBody) {
+      unsigned LoopSize = loopBodyBytesBeforeLEND(TII, LoopBody);
+      if (LoopSize > 0 && LoopSize < TII.getMachineBlockAlignmentBytes())
+        LoopSize = TII.getMachineBlockAlignmentBytes();
+
+      return AccumulatedSize + LoopSize;
+    }
+    AccumulatedSize += TII.getMBBSizeInBytes(*It);
+  }
+  // return max if LEND is not reachable in layout order
+  return std::numeric_limits<unsigned>::max();
+}
+} // namespace
 
 STATISTIC(NumFoldImmAttempts, "Number of foldImmediate attempts (AIE)");
 STATISTIC(NumFoldImmBlockedMultiUse,
@@ -1155,23 +1206,29 @@ AIEBaseInstrInfo::getLockResumeDelay(const MachineInstr &Lock,
 }
 
 std::optional<int>
-AIEBaseInstrInfo::getLockStallDelay(const MachineInstr &MemMI) const {
+AIEBaseInstrInfo::getLockStallDelay(const MachineInstr &Lock,
+                                    const MachineInstr &MemMI) const {
   // The stall window only constrains memory operations.
   if (!MemMI.mayLoadOrStore())
     return std::nullopt;
 
-  // Ensure the memory operation retires before the core stalls. For load-only
-  // instructions, use the lock-ordering cycle (write-back stage) rather than
-  // the bare memory-access cycle, since the load data must be fully committed
-  // before the lock can observe it. nullopt means no backward lock-ordering
-  // constraint for this class (e.g. vmovx ss has mayLoadOrStore but does not
-  // access memory).
   const bool IsLoadOnly = MemMI.mayLoad() && !MemMI.mayStore();
-  std::optional<int> OptLastMemCycle = getLastMemoryCycleForLockOrdering(
-      getSchedClass(MemMI.getDesc(),
-                    make_range(MemMI.operands_begin(), MemMI.operands_end()),
-                    MemMI.getMF()->getRegInfo()),
-      IsLoadOnly);
+  const unsigned SchedClass = getSchedClass(MemMI.getDesc(), MemMI.operands(),
+                                            MemMI.getMF()->getRegInfo());
+
+  // Release locks have weaker backward ordering than acquires for some
+  // load-only predecessors; see getLoadReleaseLockOrderingDelay.
+  if (isRelease(Lock.getOpcode()) && IsLoadOnly) {
+    if (std::optional<int> OptDelay =
+            getLoadReleaseLockOrderingDelay(SchedClass))
+      return OptDelay;
+  }
+
+  // For load-only instructions, use the lock-ordering cycle (write-back stage)
+  // rather than the bare memory-access cycle, since the load data must be fully
+  // committed before the lock can observe it.
+  std::optional<int> OptLastMemCycle =
+      getLastMemoryCycleForLockOrdering(SchedClass, IsLoadOnly);
   if (!OptLastMemCycle)
     return std::nullopt;
 
@@ -1490,6 +1547,31 @@ bool AIEBaseInstrInfo::verifyGenericInstruction(const MachineInstr &MI,
   return true;
 }
 
+bool AIEBaseInstrInfo::verifyIndexOperands(const MachineInstr &MI,
+                                           StringRef &ErrInfo) const {
+  if (!MI.isPreISelOpcode())
+    return true;
+  // Register bank selection assigns the index bank by type; from then on the
+  // operands are described by their bank.
+  const MachineFunction &MF = *MI.getMF();
+  if (MF.getProperties().hasProperty(
+          MachineFunctionProperties::Property::RegBankSelected))
+    return true;
+  const MachineRegisterInfo &MRI = MF.getRegInfo();
+  for (unsigned OpIdx : getIndexOperandIndices(MI)) {
+    const MachineOperand &MO = MI.getOperand(OpIdx);
+    if (!MO.isReg()) {
+      ErrInfo = "index operand of a G_AIE instruction must be a register";
+      return false;
+    }
+    if (MRI.getType(MO.getReg()) != LLT::scalar(5)) {
+      ErrInfo = "index operand of a G_AIE instruction must be s5";
+      return false;
+    }
+  }
+  return true;
+}
+
 bool AIEBaseInstrInfo::verifyMemOperand(const MachineInstr &MI,
                                         StringRef &ErrInfo) const {
   return true;
@@ -1667,6 +1749,9 @@ bool AIEBaseInstrInfo::verifyInstruction(const MachineInstr &MI,
     return false;
   }
   if (!verifyTiedRegisters(MI, ErrInfo)) {
+    return false;
+  }
+  if (!verifyIndexOperands(MI, ErrInfo)) {
     return false;
   }
   if (!verifyMemOperand(MI, ErrInfo)) {
@@ -1872,35 +1957,16 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
   // (MBBAlignment - BundleSize) bytes until the deficit is covered.
   int JumpPaddingInBytes = 0;
 
-  // Check if this MBB can have a branch that reaches a ZOL body within
-  // JumpToLoopEndDistanceInBytes. Scan forward in layout order; any block
-  // whose single successor is a ZOL body is a candidate preheader. This
-  // handles jumps not only in the immediate predecessor of the preheader
-  // but in any block within range of LEND.
-  bool IsGuardOfZOL = false;
-  MachineBasicBlock *GuardPreheader = nullptr;
-  MachineBasicBlock *GuardZOLBody = nullptr;
-  unsigned GuardIntermediateBlocksSize = 0;
+  SmallPtrSet<MachineBasicBlock *, 4> ZOLSuccBodies;
   if (JumpToLENDBytes > 0) {
-    unsigned AccumulatedSize = 0;
-    for (auto NextIt = std::next(MBB.getIterator()),
-              EndIt = MBB.getParent()->end();
-         NextIt != EndIt; ++NextIt) {
-      MachineBasicBlock &NextMBB = *NextIt;
-      if (NextMBB.succ_size() == 1 &&
-          NextMBB.getFirstTerminator() == NextMBB.end()) {
-        MachineBasicBlock *PossibleBody = *NextMBB.successors().begin();
-        if (isZOLBody(*PossibleBody)) {
-          IsGuardOfZOL = true;
-          GuardPreheader = &NextMBB;
-          GuardZOLBody = PossibleBody;
-          GuardIntermediateBlocksSize = AccumulatedSize;
-          break;
-        }
+    for (MachineBasicBlock *Succ : MBB.successors()) {
+      if (isZOLBody(*Succ))
+        ZOLSuccBodies.insert(Succ);
+      else if (Succ->succ_size() == 1) {
+        MachineBasicBlock *Inner = *Succ->succ_begin();
+        if (isZOLBody(*Inner))
+          ZOLSuccBodies.insert(Inner);
       }
-      AccumulatedSize += getMBBSizeInBytes(NextMBB);
-      if (AccumulatedSize >= JumpToLENDBytes)
-        break;
     }
   }
 
@@ -1912,23 +1978,6 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
     return getPostZOLRegionSizeInfo(*Pred);
   };
 
-  auto LoopSizeExcludingLastBundle = [&](MachineBasicBlock &MBB) -> unsigned {
-    if (MBB.empty())
-      return 0;
-
-    auto It = MBB.getLastNonDebugInstr();
-    if (It == MBB.begin())
-      return 0;
-    // Step before the PseudoLoopEnd.
-    --It;
-    while (It != MBB.begin()) {
-      if (It->isBundle())
-        return getRegionSizeInBytes(llvm::make_range(MBB.begin(), It));
-      --It;
-    }
-    return 0;
-  };
-
   const bool IsZOLBody = isZOLBody(MBB);
   if (IsZOLBody) {
     assert(ZOLSupport);
@@ -1937,7 +1986,7 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
     // region to guarantee alignment. Additionally, there must be a gap
     // (in PM address space) between writing to the ls, le, and lc registers and
     // the LoopEnd instruction.
-    const unsigned LoopSize = LoopSizeExcludingLastBundle(MBB);
+    const unsigned LoopSize = loopBodyBytesBeforeLEND(*this, MBB);
 
     if (LoopSize < LoopSetupSizeInBytes) {
       const unsigned PostZOLRegionSize = GetPostZOLSetupRegionSize(MBB).second;
@@ -1953,13 +2002,6 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
       IsCall = isCallBundle(MI);
       if (IsCall && DelaySlot > 0)
         llvm_unreachable("Cannot have branch in branch delay slot!\n");
-
-      if (DelaySlot > 0) {
-        DelaySlot--;
-        if (DelaySlot == 0)
-          /* Region + 1 => RegionEnd */
-          AlignmentBoundaries.emplace_back(std::next(MI));
-      }
 
       // Create regions of singleton bundle for schedule margin bundles,
       // alignment algorithm will force fill each bundle to the correct number
@@ -1978,25 +2020,42 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
         JumpPaddingInBytes -= (MBBAlignment - BundleSize);
       }
 
-      if (IsCall)
-        DelaySlot = getNumDelaySlots(*MI);
+      // Jump / JL: linear layout distance to LEND (matches
+      // verifyDistanceToLoopEnd).
+      if (JumpToLENDBytes > 0 && isJumpBundle(MI) && !ZOLSuccBodies.empty()) {
+        unsigned MinBytesToLEND = std::numeric_limits<unsigned>::max();
+        MachineBasicBlock *TightestZBody = nullptr;
+        for (MachineBasicBlock *ZBody : ZOLSuccBodies) {
+          unsigned B = layoutBytesFromBundleToLEND(*this, MI, MBB, *ZBody);
+          if (B != std::numeric_limits<unsigned>::max() && B < MinBytesToLEND) {
+            MinBytesToLEND = B;
+            TightestZBody = ZBody;
+          }
+        }
 
-      // When a branch is found and there is a ZOL body within
-      // JumpToLENDBytes (possibly with intermediate blocks), compute
-      // the distance from this branch to LEND and pad delay slots to
-      // cover the deficit.
-      if (IsGuardOfZOL && isJumpBundle(MI)) {
-        unsigned DistToEnd =
-            getRegionSizeInBytes(llvm::make_range(MI, MBB.end()));
-        unsigned PreheaderSize = getMBBSizeInBytes(*GuardPreheader);
-        unsigned LoopBodySize = LoopSizeExcludingLastBundle(*GuardZOLBody);
-        int Deficit = static_cast<int>(JumpToLENDBytes) -
-                      static_cast<int>(DistToEnd + GuardIntermediateBlocksSize +
-                                       PreheaderSize + LoopBodySize);
-        if (Deficit > 0) {
-          JumpPaddingInBytes = Deficit;
+        if (MinBytesToLEND != std::numeric_limits<unsigned>::max() &&
+            MinBytesToLEND < JumpToLENDBytes) {
+          int Deficit = static_cast<int>(JumpToLENDBytes) -
+                        static_cast<int>(MinBytesToLEND);
+          if (Deficit > 0) {
+            JumpPaddingInBytes = Deficit;
+            // Only pad at the jump when the tightest targeted ZOL has no body
+            // bundles before LoopEnd (single-bundle / LEND-only loop body).
+            // Otherwise given the alignment requirements, there will be at
+            // least 1 full bundle before last instruction in the loop so 6
+            // padded regions (4 padded delay slot regions + preheader region +
+            // loop body region). As a result, we don't need to also padd the
+            // jump to ensure distance.
+            if (TightestZBody &&
+                loopBodyBytesBeforeLEND(*this, *TightestZBody) == 0) {
+              AlignmentBoundaries.emplace_back(MI);
+              const int BundleSize = getAIEMachineBundleSize(MI);
+              JumpPaddingInBytes -= (MBBAlignment - BundleSize);
+            }
+          }
         }
       }
+
       // Distance in terms of fully-expanded bundles that loop setup should
       // maintain. We force each of these bundles to an alignment boundary.
       if (ZOLSupport && isZOLSetupBundle(MI) && isLastZOLSetupBundleInMBB(MI)) {
@@ -2004,7 +2063,7 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
         // If we have only one MBB, it must be the loop.
         if (MBB.succ_size() == 1) {
           MachineBasicBlock *LoopSucc = *MBB.successors().begin();
-          LoopSize = LoopSizeExcludingLastBundle(*LoopSucc);
+          LoopSize = loopBodyBytesBeforeLEND(*this, *LoopSucc);
           // If we have a loop size, we can consider that it will
           // have, at least, the number of bytes required by alignment.
           if (LoopSize > 0 && LoopSize < getMachineBlockAlignmentBytes())
@@ -2029,6 +2088,17 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
           }
         }
       }
+
+      if (IsCall) {
+        assert(DelaySlot == 0);
+        DelaySlot = getNumDelaySlots(*MI) + 1;
+      }
+      if (DelaySlot > 0) {
+        DelaySlot--;
+        if (DelaySlot == 0)
+          AlignmentBoundaries.emplace_back(std::next(MI));
+      }
+
     } else if (isHardwareLoopEnd(MI->getOpcode())) {
       if (DelaySlot > 0)
         llvm_unreachable("Cannot have HWLoopEnd in branch delay slot!\n");
@@ -2048,6 +2118,10 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
 
   if (LoopPaddingInBytes > 0)
     llvm_unreachable("LoopStart/LoopBody: insufficient padding!\n");
+
+  if (JumpPaddingInBytes > 0)
+    llvm_unreachable(
+        "Jump-to-LEND: insufficient padding capacity in this MBB!\n");
 
   AlignmentBoundaries.emplace_back(MBB.end());
   return AlignmentBoundaries;

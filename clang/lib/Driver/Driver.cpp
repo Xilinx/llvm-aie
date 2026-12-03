@@ -7015,6 +7015,7 @@ const ToolChain &Driver::getToolChain(const ArgList &Args,
       case llvm::Triple::aie2:
       case llvm::Triple::aie2p:
       case llvm::Triple::aie2ps:
+      case llvm::Triple::aie4:
         TC = std::make_unique<toolchains::AIEToolChain>(*this, Target, Args);
         break;
       case llvm::Triple::tce:

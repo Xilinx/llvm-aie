@@ -152,6 +152,50 @@ set(aie2ps_files
   aie2ps/aie2ps_aie_api_compat.h
   )
 
+# aie4
+set(aie4_intrin_h
+  aie4intrin.h
+  )
+set(aie4_files
+  aie4/aie4_config.h
+  aie4/aie4_undef.h
+  aie4/aie4_enums.h
+  aie4/aie4_pp.h
+  aie4/aie4_config.h
+  aie4/aie4_defines.h
+  aie4/aie4_version.h
+  aie4/aie4a_version.h
+  aie4/aie4_set_mode.h
+  aie4/aie4_ups.h
+  aie4/aie4_upd_ext.h
+  aie4/aie4_scl2vec.h
+  aie4/aie4_vadd.h
+  aie4/aie4_addlog.h
+  aie4/aie4_scalar.h
+  aie4/aie4_locks.h
+  aie4/aie4_cnvf2f.h
+  aie4/aie4_nlf.h
+  aie4/aie4_streams_mem.h
+  aie4/aie4_streams.h
+  aie4/aie4_pckt_header.h
+  aie4/aie4_addr.h
+  aie4/aie4_addr_floor.h
+  aie4/aie4_mmac_copy.h
+  aie4/aie4_mmac_upd_ext.h
+  aie4/aie4_vmac.h
+  aie4/aie4_mmac.h
+  aie4/aie4_srs.h
+  aie4/aie4_float_to_int.h
+  aie4/aie4_cnvt.h
+  aie4/aie4_reduce.h
+  aie4/aie4_ldst.h
+  aie4/aie4_float8.h
+  aie4/aie4_aie_api_compat.h
+  aie4/aie4a_aie_api_compat.h
+  aie4/aie4b_aie_api_compat.h
+  aie4/aie4_templates.h
+)
+
 set(arm_common_files
   # Headers shared by Arm and AArch64
   arm_acle.h
@@ -426,6 +470,7 @@ set(files
   ${aiev2_intrin_h}
   ${aie2p_intrin_h}
   ${aie2ps_intrin_h}
+  ${aie4_intrin_h}
   ${arm_common_files}
   ${arm_only_files}
   ${aarch64_only_files}
@@ -564,7 +609,7 @@ endfunction(clang_generate_header)
 foreach( f ${files} ${cuda_wrapper_files} ${cuda_wrapper_bits_files}
            ${cuda_wrapper_utility_files} ${ppc_wrapper_files} ${openmp_wrapper_files}
            ${zos_wrapper_files} ${hlsl_files} ${llvm_libc_wrapper_files}
-           ${llvm_offload_wrapper_files} ${aiev1_files} ${aiev2_files} ${aie2p_files} ${aie2ps_files})
+           ${llvm_offload_wrapper_files} ${aiev1_files} ${aiev2_files} ${aie2p_files} ${aie2ps_files} ${aie4_files})
   copy_header_to_output_dir(${CMAKE_CURRENT_SOURCE_DIR} ${f})
 endforeach( f )
 
@@ -652,6 +697,7 @@ add_dependencies("clang-resource-headers"
                  "aiev2-resource-headers"
                  "aie2p-resource-headers"
                  "aie2ps-resource-headers"
+                 "aie4-resource-headers"
                  "hexagon-resource-headers"
                  "hip-resource-headers"
                  "hlsl-resource-headers"
@@ -685,6 +731,7 @@ add_header_target("aiev1-resource-headers" "${aiev1_intrin_h};${aiev1_files}")
 add_header_target("aiev2-resource-headers" "${aiev2_intrin_h};${aiev2_files}")
 add_header_target("aie2p-resource-headers" "${aie2p_intrin_h};${aie2p_files}")
 add_header_target("aie2ps-resource-headers" "${aie2ps_intrin_h};${aie2ps_files}")
+add_header_target("aie4-resource-headers" "${aie4_intrin_h};${aie4_files}")
 add_header_target("hip-resource-headers" "${hip_files}")
 add_header_target("loongarch-resource-headers" "${loongarch_files}")
 add_header_target("mips-resource-headers" "${mips_msa_files}")
@@ -778,6 +825,11 @@ install(
 install(
   FILES ${aie2ps_files}
   DESTINATION ${header_install_dir}/aie2ps
+  COMPONENT clang-resource-headers)
+
+install(
+  FILES ${aie4_files}
+  DESTINATION ${header_install_dir}/aie4
   COMPONENT clang-resource-headers)
 
 #############################################################
@@ -889,6 +941,18 @@ install(
   DESTINATION ${header_install_dir}/aie2ps
   EXCLUDE_FROM_ALL
   COMPONENT aie2ps-resource-headers)
+
+install(
+  FILES ${aie4_intrin_h}
+  DESTINATION ${header_install_dir}
+  EXCLUDE_FROM_ALL
+  COMPONENT aie4-resource-headers)
+
+install(
+  FILES ${aie4_files}
+  DESTINATION ${header_install_dir}/aie4
+  EXCLUDE_FROM_ALL
+  COMPONENT aie4-resource-headers)
 
 install(
   FILES ${hip_files}
@@ -1066,11 +1130,15 @@ if (NOT LLVM_ENABLE_IDE)
   add_llvm_install_targets(install-aie2ps-resource-headers
                            DEPENDS aie2ps-resource-headers
                            COMPONENT aie2ps-resource-headers)
+  add_llvm_install_targets(install-aie4-resource-headers
+                           DEPENDS aie4-resource-headers
+                           COMPONENT aie4-resource-headers)
   # Ensure base aie headers are always installed alongside any aie sub-target
   add_dependencies(install-aiev1-resource-headers install-aie-resource-headers)
   add_dependencies(install-aiev2-resource-headers install-aie-resource-headers)
   add_dependencies(install-aie2p-resource-headers install-aie-resource-headers)
   add_dependencies(install-aie2ps-resource-headers install-aie-resource-headers)
+  add_dependencies(install-aie4-resource-headers install-aie-resource-headers)
   add_llvm_install_targets(install-hip-resource-headers
                            DEPENDS hip-resource-headers
                            COMPONENT hip-resource-headers)

@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE4 %s
 
 ---
 name: post-inc-3d-load
@@ -17,7 +19,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load
     ; AIE2: liveins: $p0
@@ -69,6 +70,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (s32))
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_dms_lda_scalar]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (s32))
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_dms_lda_scalar]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -89,7 +107,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load-ext-s8
     ; AIE2: liveins: $p0
@@ -141,6 +158,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_s8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s8_1:%[0-9]+]]:ep, [[LDA_3D_s8_2:%[0-9]+]]:edcl, [[LDA_3D_s8_3:%[0-9]+]]:edch = LDA_3D_s8 [[COPY]], [[REG_SEQUENCE]] :: (load (s8))
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s8_]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-ext-s8
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_s8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s8_1:%[0-9]+]]:ep, [[LDA_3D_s8_2:%[0-9]+]]:edcl, [[LDA_3D_s8_3:%[0-9]+]]:edch = LDA_3D_s8 [[COPY]], [[REG_SEQUENCE]] :: (load (s8))
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s8_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -161,7 +195,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load-ext-s16
     ; AIE2: liveins: $p0
@@ -213,6 +246,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_s16_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s16_1:%[0-9]+]]:ep, [[LDA_3D_s16_2:%[0-9]+]]:edcl, [[LDA_3D_s16_3:%[0-9]+]]:edch = LDA_3D_s16 [[COPY]], [[REG_SEQUENCE]] :: (load (s16), align 1)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s16_]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-ext-s16
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_s16_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s16_1:%[0-9]+]]:ep, [[LDA_3D_s16_2:%[0-9]+]]:edcl, [[LDA_3D_s16_3:%[0-9]+]]:edch = LDA_3D_s16 [[COPY]], [[REG_SEQUENCE]] :: (load (s16), align 1)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s16_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -233,7 +283,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-hbsext-load
     ; AIE2: liveins: $p0
@@ -309,6 +358,31 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY5]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_s8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s8_1:%[0-9]+]]:ep, [[LDA_3D_s8_2:%[0-9]+]]:edcl, [[LDA_3D_s8_3:%[0-9]+]]:edch = LDA_3D_s8 [[COPY]], [[REG_SEQUENCE1]] :: (load (s8))
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s16_]], implicit [[LDA_3D_s8_]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-hbsext-load
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edj = COPY [[MOV_PD_imm11_pseudo2]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo3]]
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY2]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY3]], %subreg.sub_dim_count, [[COPY4]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_s16_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s16_1:%[0-9]+]]:ep, [[LDA_3D_s16_2:%[0-9]+]]:edcl, [[LDA_3D_s16_3:%[0-9]+]]:edch = LDA_3D_s16 [[COPY]], [[REG_SEQUENCE]] :: (load (s16))
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:edj = COPY [[MOV_PD_imm11_pseudo2]]
+    ; AIE4-NEXT: [[COPY6:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo3]]
+    ; AIE4-NEXT: [[COPY7:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY8:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY5]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_s8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_s8_1:%[0-9]+]]:ep, [[LDA_3D_s8_2:%[0-9]+]]:edcl, [[LDA_3D_s8_3:%[0-9]+]]:edch = LDA_3D_s8 [[COPY]], [[REG_SEQUENCE1]] :: (load (s8))
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_s16_]], implicit [[LDA_3D_s8_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -330,7 +404,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-hbzext-load
     ; AIE2: liveins: $p0
@@ -406,6 +479,31 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY5]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_u8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_u8_1:%[0-9]+]]:ep, [[LDA_3D_u8_2:%[0-9]+]]:edcl, [[LDA_3D_u8_3:%[0-9]+]]:edch = LDA_3D_u8 [[COPY]], [[REG_SEQUENCE1]] :: (load (s8))
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_u16_]], implicit [[LDA_3D_u8_]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-hbzext-load
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edj = COPY [[MOV_PD_imm11_pseudo2]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo3]]
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY2]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY3]], %subreg.sub_dim_count, [[COPY4]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_u16_:%[0-9]+]]:mlockid_reg, [[LDA_3D_u16_1:%[0-9]+]]:ep, [[LDA_3D_u16_2:%[0-9]+]]:edcl, [[LDA_3D_u16_3:%[0-9]+]]:edch = LDA_3D_u16 [[COPY]], [[REG_SEQUENCE]] :: (load (s16))
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:edj = COPY [[MOV_PD_imm11_pseudo2]]
+    ; AIE4-NEXT: [[COPY6:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo3]]
+    ; AIE4-NEXT: [[COPY7:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY8:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY5]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_u8_:%[0-9]+]]:mlockid_reg, [[LDA_3D_u8_1:%[0-9]+]]:ep, [[LDA_3D_u8_2:%[0-9]+]]:edcl, [[LDA_3D_u8_3:%[0-9]+]]:edch = LDA_3D_u8 [[COPY]], [[REG_SEQUENCE1]] :: (load (s8))
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_3D_u16_]], implicit [[LDA_3D_u8_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -427,7 +525,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load-p0-ptr
     ; AIE2: liveins: $p0
@@ -479,6 +576,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:ep_as_32bit, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-p0-ptr
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:ep_as_32bit, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -550,6 +664,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:ep_as_32bit, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-p0-as-32bits
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:ep_as_32bit, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -569,7 +700,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load-p0-gpr
     ; AIE2: liveins: $p0
@@ -621,6 +751,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-p0-gpr
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_3D_dms_lda_scalar]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -640,7 +787,6 @@ tracksRegLiveness: true
 body: |
   bb.0:
     liveins: $p0
-
 
     ; AIE2-LABEL: name: post-inc-3d-load-s20-gpr
     ; AIE2: liveins: $p0
@@ -692,6 +838,23 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (s20), align 4)
     ; AIE2PS-NEXT: $m0 = COPY [[LDA_3D_dms_lda_scalar]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-s20-gpr
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:er, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $m0 = COPY [[LDA_3D_dms_lda_scalar]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2
@@ -823,6 +986,43 @@ body: |
     ; AIE2PS-NEXT: [[REG_SEQUENCE4:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY9]], %subreg.sub_dim_count, [[COPY10]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
     ; AIE2PS-NEXT: [[LDA_3D_dms_lda_scalar16:%[0-9]+]]:em_as_32bit, [[LDA_3D_dms_lda_scalar17:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar18:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar19:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE4]] :: (load (s20), align 4)
     ; AIE2PS-NEXT: $m0 = COPY [[LDA_3D_dms_lda_scalar16]]
+    ;
+    ; AIE4-LABEL: name: post-inc-3d-load-s20
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 2
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo2:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo3:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 4
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo4:%[0-9]+]]:edn = MOV_PD_imm11_pseudo 5
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo5:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 6
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo6:%[0-9]+]]:edc = MOV_PD_imm11_pseudo 7
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY1]], %subreg.sub_dim_count, [[COPY2]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar:%[0-9]+]]:magusrc_and_mdm, [[LDA_3D_dms_lda_scalar1:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar2:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar3:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $m0 = COPY [[LDA_3D_dms_lda_scalar]]
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE1:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY3]], %subreg.sub_dim_count, [[COPY4]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar4:%[0-9]+]]:edc_as_32bit, [[LDA_3D_dms_lda_scalar5:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar6:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar7:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE1]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $dc0 = COPY [[LDA_3D_dms_lda_scalar4]]
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY6:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE2:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY5]], %subreg.sub_dim_count, [[COPY6]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar8:%[0-9]+]]:edj_as_32bit, [[LDA_3D_dms_lda_scalar9:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar10:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar11:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE2]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $dj0 = COPY [[LDA_3D_dms_lda_scalar8]]
+    ; AIE4-NEXT: [[COPY7:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY8:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE3:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar12:%[0-9]+]]:edn_as_32bit, [[LDA_3D_dms_lda_scalar13:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar14:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar15:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE3]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $dn0 = COPY [[LDA_3D_dms_lda_scalar12]]
+    ; AIE4-NEXT: [[COPY9:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo4]]
+    ; AIE4-NEXT: [[COPY10:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo5]]
+    ; AIE4-NEXT: [[REG_SEQUENCE4:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[MOV_PD_imm11_pseudo3]], %subreg.sub_dim_size, [[MOV_PD_imm11_pseudo1]], %subreg.sub_dim_stride, [[COPY9]], %subreg.sub_dim_count, [[COPY10]], %subreg.sub_hi_dim_then_sub_dim_size, [[MOV_PD_imm11_pseudo2]], %subreg.sub_hi_dim_then_sub_dim_stride, [[MOV_PD_imm11_pseudo6]], %subreg.sub_hi_dim_then_sub_dim_count
+    ; AIE4-NEXT: [[LDA_3D_dms_lda_scalar16:%[0-9]+]]:em_as_32bit, [[LDA_3D_dms_lda_scalar17:%[0-9]+]]:ep, [[LDA_3D_dms_lda_scalar18:%[0-9]+]]:edcl, [[LDA_3D_dms_lda_scalar19:%[0-9]+]]:edch = LDA_3D_dms_lda_scalar [[COPY]], [[REG_SEQUENCE4]] :: (load (s20), align 4)
+    ; AIE4-NEXT: $m0 = COPY [[LDA_3D_dms_lda_scalar16]]
     %0:ptrregbank(p0) = COPY $p0
     %1:em(s20) = G_CONSTANT i20 1
     %2:edj(s20) = G_CONSTANT i20 2

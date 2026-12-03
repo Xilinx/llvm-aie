@@ -33,7 +33,8 @@ public:
     const BuiltinType *BT = VT->getElementType()->getAs<BuiltinType>();
     llvm::Triple Triple = getTarget().getTriple();
     if ((Triple.getArch() == llvm::Triple::aie2p ||
-         Triple.getArch() == llvm::Triple::aie2ps) &&
+         Triple.getArch() == llvm::Triple::aie2ps ||
+         Triple.getArch() == llvm::Triple::aie4) &&
         BT &&
         (BT->getKind() == BuiltinType::ACC32 ||
          BT->getKind() == BuiltinType::ACCFLOAT ||
