@@ -6,8 +6,7 @@
 
 ; The zero-overhead loop below falls in a loop class that is left to the
 ; PostPipeliner by default. An explicit II pragma requests software pipelining
-; here, but the loop-class heuristic currently rejects the loop before SMS
-; runs, so the pragma is ignored.
+; here and must override that loop-class heuristic.
 
 ; Without the pragma, the loop is refused by the pre-pipeliner and handled by
 ; the PostPipeliner instead.
@@ -16,7 +15,7 @@
 ; RUN:     -pass-remarks-filter=pipeliner \
 ; RUN:   | FileCheck %s --check-prefix=NOPRAGMA
 
-; With the pragma, the loop is still refused by the pre-pipeliner.
+; With the pragma, the loop is accepted and pipelined by the pre-pipeliner.
 ; RUN: sed -e 's/PRAGMA_II/16/' %s \
 ; RUN:   | llc -mtriple=aie2ps -O2 -o /dev/null -pass-remarks-output=- \
 ; RUN:     -pass-remarks-filter=pipeliner \
@@ -30,13 +29,11 @@
 ; NOPRAGMA-NOT:  Pipeliner: prepipeliner
 ; NOPRAGMA:      Pipeliner: postpipeliner
 
-; PRAGMA:        Name: canPipelineLoop
-; PRAGMA-NEXT:   Function: post_process
-; PRAGMA-NEXT:   Args:
-; PRAGMA-NEXT:   - String: The loop structure is not supported
-; PRAGMA-NOT:    Pipelined succesfully!
-; PRAGMA-NOT:    Pipeliner: prepipeliner
-; PRAGMA:        Pipeliner: postpipeliner
+; PRAGMA-NOT:    The loop structure is not supported
+; PRAGMA:        - String: 'Schedule found with Initiation Interval: '
+; PRAGMA-NEXT:   - II: '15'
+; PRAGMA:        - String: 'Pipelined succesfully!'
+; PRAGMA:        - Pipeliner: prepipeliner
 
 define void @post_process(ptr noalias readonly %in, ptr noalias %out, i32 %shuf, i32 %n, i20 %stride, i20 %wrap) {
 entry:
