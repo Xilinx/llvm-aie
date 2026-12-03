@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2023-2025 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 //
@@ -47,6 +47,9 @@ AIETargetELFStreamer::AIETargetELFStreamer(MCStreamer &S,
   case Triple::aie2ps:
     EFlags = ELF::EF_AIE_AIE2PS;
     break;
+  case Triple::aie4:
+    EFlags = ELF::EF_AIE_AIE4;
+    break;
   default:
     llvm_unreachable("unknown aie triple");
   }
@@ -70,6 +73,21 @@ void AIETargetELFStreamer::emitDirectiveOptionNoRVC() {}
 void AIETargetELFStreamer::emitDirectiveOptionRelax() {}
 void AIETargetELFStreamer::emitDirectiveOptionNoRelax() {}
 
+unsigned AIETargetELFStreamer::getTargetCodeAlignment() {
+  const Triple &TT = STI.getTargetTriple();
+  switch (TT.getArch()) {
+  case Triple::aie:
+  case Triple::aie2:
+  case Triple::aie2p:
+  case Triple::aie2ps:
+    return 16;
+  case Triple::aie4:
+    return 32;
+  default:
+    llvm_unreachable("Un-Supported Target for CodeAlignment");
+  }
+}
+
 void AIETargetELFStreamer::finish() {
   // This is the last thing we do when producing an ELF file. We prevent
   // the linker from padding the code section with zero bytes by adding a code
@@ -78,5 +96,7 @@ void AIETargetELFStreamer::finish() {
   auto &Context = Streamer.getContext();
   auto *Text = Context.getELFSection(".text", ELF::SHT_PROGBITS, 0);
   Streamer.switchSection(Text);
-  Streamer.emitCodeAlignment(Align(16), &STI);
+  // Alignment in Bytes.
+  uint64_t Algn = getTargetCodeAlignment();
+  Streamer.emitCodeAlignment(Align(Algn), &STI);
 }

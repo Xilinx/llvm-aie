@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MAXU
+    $r28 = MAXU $r31, $r9, implicit $crfporder
+    $r21 = MAXU $r29, $r19, implicit $crfporder
+    $r14 = MAXU $r27, $r28, implicit $crfporder
+    $r23 = MAXU $r15, $r31, implicit $crfporder
+    $r19 = MAXU $r24, $r4, implicit $crfporder
+    $r7 = MAXU $r2, $r22, implicit $crfporder
+    $r29 = MAXU $r8, $r15, implicit $crfporder
+    $r6 = MAXU $r26, $r0, implicit $crfporder
+    $r11 = MAXU $r17, $r27, implicit $crfporder
+    $r2 = MAXU $r4, $r26, implicit $crfporder
+    $r15 = MAXU $r23, $r12, implicit $crfporder
+    $r1 = MAXU $r3, $r6, implicit $crfporder
+    $r31 = MAXU $r28, $r3, implicit $crfporder
+    $r25 = MAXU $r16, $r2, implicit $crfporder
+    $r20 = MAXU $r6, $r24, implicit $crfporder
+    $r12 = MAXU $r5, $r16, implicit $crfporder
+    $r24 = MAXU $r19, $r17, implicit $crfporder
+    $r8 = MAXU $r11, $r13, implicit $crfporder
+    $r13 = MAXU $r18, $r1, implicit $crfporder
+    $r26 = MAXU $r9, $r5, implicit $crfporder
+    $r3 = MAXU $r22, $r20, implicit $crfporder
+    $r10 = MAXU $r30, $r7, implicit $crfporder
+    $r22 = MAXU $r12, $r23, implicit $crfporder
+    $r17 = MAXU $r25, $r30, implicit $crfporder
+    $r0 = MAXU $r13, $r25, implicit $crfporder
+    $r16 = MAXU $r10, $r18, implicit $crfporder
+    $r30 = MAXU $r1, $r29, implicit $crfporder
+    $r18 = MAXU $r7, $r10, implicit $crfporder
+    $r4 = MAXU $r14, $r14, implicit $crfporder
+    $r27 = MAXU $r20, $r11, implicit $crfporder
+    $r9 = MAXU $r21, $r8, implicit $crfporder
+    $r5 = MAXU $r0, $r21, implicit $crfporder
+...
+
+# CHECK: 0: bc 2a 12 ff maxu r28, r31, r9
+# CHECK: 4: bc 2a 66 ed maxu r21, r29, r19
+# CHECK: 8: bc 2a b8 db maxu r14, r27, r28
+# CHECK: c: bc 2a fe 7d maxu r23, r15, r31
+# CHECK: 10: bc 2a c8 c4 maxu r19, r24, r4
+# CHECK: 14: bc 2a ec 11 maxu r7, r2, r22
+# CHECK: 18: bc 2a 5e 47 maxu r29, r8, r15
+# CHECK: 1c: bc 2a 80 d1 maxu r6, r26, r0
+# CHECK: 20: bc 2a f6 8a maxu r11, r17, r27
+# CHECK: 24: bc 2a b4 20 maxu r2, r4, r26
+# CHECK: 28: bc 2a d8 bb maxu r15, r23, r12
+# CHECK: 2c: bc 2a 4c 18 maxu r1, r3, r6
+# CHECK: 30: bc 2a c6 e7 maxu r31, r28, r3
+# CHECK: 34: bc 2a 44 86 maxu r25, r16, r2
+# CHECK: 38: bc 2a 30 35 maxu r20, r6, r24
+# CHECK: 3c: bc 2a 20 2b maxu r12, r5, r16
+# CHECK: 40: bc 2a 22 9e maxu r24, r19, r17
+# CHECK: 44: bc 2a 1a 5a maxu r8, r11, r13
+# CHECK: 48: bc 2a 42 93 maxu r13, r18, r1
+# CHECK: 4c: bc 2a 8a 4e maxu r26, r9, r5
+# CHECK: 50: bc 2a e8 b0 maxu r3, r22, r20
+# CHECK: 54: bc 2a 8e f2 maxu r10, r30, r7
+# CHECK: 58: bc 2a ae 65 maxu r22, r12, r23
+# CHECK: 5c: bc 2a 7c cc maxu r17, r25, r30
+# CHECK: 60: bc 2a 32 68 maxu r0, r13, r25
+# CHECK: 64: bc 2a 24 54 maxu r16, r10, r18
+# CHECK: 68: bc 2a ba 0f maxu r30, r1, r29
+# CHECK: 6c: bc 2a 94 3c maxu r18, r7, r10
+# CHECK: 70: bc 2a 1c 71 maxu r4, r14, r14
+# CHECK: 74: bc 2a d6 a6 maxu r27, r20, r11
+# CHECK: 78: bc 2a 50 aa maxu r9, r21, r8
+# CHECK: 7c: bc 2a 6a 01 maxu r5, r0, r21

@@ -607,6 +607,9 @@ std::string Triple::computeDataLayout(StringRef ABIName) const {
   case Triple::aie2ps:
     return "e-m:e-p:20:32-i1:8:32-i8:8:32-i16:16:32-i32:32:32-f32:32:32-i64:32-"
            "f64:32-a:0:32-n32";
+  case Triple::aie4:
+    return "e-m:e-p:20:32-i1:8:32-i8:8:32-i16:16:32-i32:32:32-f32:32:32-i64:32-"
+           "f64:32-i248:8:32-i264:8:32-a:0:32-n32";
   case Triple::xcore:
     return "e-m:e-p:32:32-i1:8:32-i8:8:32-i16:16:32-i64:32-f64:32-a:0:32-n32";
   case Triple::xtensa:

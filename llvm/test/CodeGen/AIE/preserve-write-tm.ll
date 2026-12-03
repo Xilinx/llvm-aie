@@ -8,6 +8,8 @@
 ; RUN: sed 's/TARGET/aie2/g' %s | llc -O2 -mtriple=aie2 -o - | FileCheck %s --check-prefix=AIE2
 ; RUN: sed 's/TARGET/aie2p/g' %s | llc -O2 -mtriple=aie2p -o - | FileCheck %s --check-prefix=AIE2P
 ; RUN: sed 's/TARGET/aie2ps/g' %s | llc -O2 -mtriple=aie2ps -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: sed 's/TARGET/aie4/g' %s | llc -O2 -mtriple=aie4 -o - | FileCheck %s --check-prefix=AIE4
+; RUN: sed 's/TARGET/aie4/g' %s | llc -O2 -mtriple=aie4a -o - | FileCheck %s --check-prefix=AIE4
 
 ; Identical TM writes are not redundant and must reach final code.
 
@@ -38,6 +40,15 @@ define void @preserve_write_tm(i32 %task, ptr %q) {
 ; AIE2PS-NEXT:    st.tm r0, [p0, #0] // Delay Slot 3
 ; AIE2PS-NEXT:    st.tm r0, [p0, #0] // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: preserve_write_tm:
+; AIE4:       // %bb.0:
+; AIE4-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; AIE4-NEXT:    st.tm r0, [p0, #0] // Delay Slot 5
+; AIE4-NEXT:    st.tm r0, [p0, #0] // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
   call void @llvm.TARGET.write.tm(i32 %task, ptr %q)
   call void @llvm.TARGET.write.tm(i32 %task, ptr %q)
   ret void

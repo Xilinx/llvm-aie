@@ -692,7 +692,8 @@ llvm::Type *CodeGenTypes::ConvertType(QualType T) {
       uint64_t Size = getContext().getTypeSize(Ty);
       const llvm::Triple &TT = getTarget().getTriple();
       if (TT.getArch() == llvm::Triple::aie2p ||
-          TT.getArch() == llvm::Triple::aie2ps) {
+          TT.getArch() == llvm::Triple::aie2ps ||
+          TT.getArch() == llvm::Triple::aie4) {
         if (EltTy->isSpecificBuiltinType(BuiltinType::ACCFLOAT)) {
           ResultType = llvm::FixedVectorType::get(
               llvm::Type::getFloatTy(getLLVMContext()), Size / 32);

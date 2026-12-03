@@ -83,6 +83,9 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
   virtual unsigned getPTRRegBankID() const {
     llvm_unreachable("Target didn't implement getPTRRegBankID!");
   }
+  virtual unsigned getIDXRegBankID() const {
+    llvm_unreachable("Target didn't implement getIDXRegBankID!");
+  }
   /// Returns the SubReg indices that can be used to split a vreg in
   /// \p RegClassId into multiple smaller registers.
   /// Returns {NoSubRegister} if splitting is not possible.

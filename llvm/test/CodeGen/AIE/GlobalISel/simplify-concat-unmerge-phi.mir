@@ -10,6 +10,7 @@
 # RUN: llc -mtriple aie2 -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck --check-prefix=COMMON %s
 # RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck --check-prefix=COMMON %s
 # RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner  %s -verify-machineinstrs -o - | FileCheck --check-prefix=COMMON %s
+# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck --check-prefix=COMMON %s
 
 
 # Positive Test:

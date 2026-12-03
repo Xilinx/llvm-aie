@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -17407,6 +17407,24 @@ bool IntExprEvaluator::VisitBuiltinCallExpr(const CallExpr *E,
       }
     }
     return Success(APValue(RetMask), E);
+  }
+
+  case clang::AIE::BI__builtin_aie4_float_to_fp8: {
+    APFloat Val(0.0);
+    if (!EvaluateFloat(E->getArg(0), Val, Info))
+      return false;
+
+    // Convert float to Float8E4M3FN format
+    bool LosesInfo;
+    APFloat::opStatus St = Val.convert(
+        APFloat::Float8E4M3FN(), APFloat::rmNearestTiesToEven, &LosesInfo);
+
+    if (!checkFloatingPointResult(Info, E, St))
+      return false;
+
+    APInt BitPattern = Val.bitcastToAPInt();
+    APSInt Result(BitPattern.zextOrTrunc(32), /*isUnsigned=*/false);
+    return Success(Result, E);
   }
   }
 }

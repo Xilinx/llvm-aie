@@ -24,12 +24,59 @@ class MachineBasicBlock;
 
 namespace llvm::AIELoopUtils {
 
+class IterationCountRange {
+public:
+  IterationCountRange() = default;
+  IterationCountRange(std::optional<int64_t> Min, std::optional<int64_t> Max)
+      : Min(Min), Max(Max) {}
+
+  std::optional<int64_t> getMin() const { return Min; }
+  std::optional<int64_t> getMax() const { return Max; }
+
+  std::optional<int64_t> getExact() const {
+    if (Min == Max)
+      return Min;
+    return std::nullopt;
+  }
+
+  std::optional<int64_t> getPositiveMax() const {
+    return Max && *Max > 0 && (!Min || *Min <= *Max) ? Max : std::nullopt;
+  }
+
+private:
+  std::optional<int64_t> Min;
+  std::optional<int64_t> Max;
+};
+
+/// Parse an llvm.loop.itercount.range metadata entry. A node that is not one,
+/// or that carries non-constant bounds, yields a range with neither bound set.
+IterationCountRange parseIterationCountRange(const MDNode &Metadata);
+
 /// Get the LoopID from a single block loop or nullptr
 const MDNode *getLoopID(const MachineBasicBlock &LoopBlock);
 
-/// LoopBlock should hold the backedge. Since we generally call it for
-/// single block loops, that's automatically true.
+/// Single source for the iteration counts of \p LoopBlock: the declared range
+/// with -aie-loop-min-tripcount applied to its minimum.
+///
+/// Restricted to single-block loops. Prologue and epilogue blocks cloned by
+/// the modulo scheduler share the kernel's underlying IR block, so they would
+/// otherwise inherit counts that say nothing about the block at hand.
+IterationCountRange getIterationCountRange(const MachineBasicBlock &LoopBlock);
+
+/// Return the declared minimum iteration count of \p LoopBlock, raised to at
+/// least -aie-loop-min-tripcount when the flag is larger but never reduced
+/// below the declared value. Yields nothing for a block that is not a
+/// single-block loop, which is where the backedge and the metadata meet.
 std::optional<int64_t> getMinTripCount(const MachineBasicBlock &LoopBlock);
+
+/// Return a positive finite upper bound on the iterations of \p LoopBlock.
+std::optional<int64_t>
+getIterationUpperBound(const MachineBasicBlock &LoopBlock);
+
+/// Return how many times \p LoopBlock itself executes, when that is exactly
+/// known.
+std::optional<int64_t> getExactTripCount(const MachineBasicBlock &LoopBlock,
+                                         const AIEBaseInstrInfo &TII);
 
 bool hasIIPragma(const MachineBasicBlock &LoopBlock);
 

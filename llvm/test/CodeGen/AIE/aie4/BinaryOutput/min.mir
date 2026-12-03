@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MIN
+    $r5 = MIN $r31, $r0, implicit $crfporder
+    $r27 = MIN $r28, $r16, implicit $crfporder
+    $r25 = MIN $r13, $r26, implicit $crfporder
+    $r13 = MIN $r27, $r24, implicit $crfporder
+    $r6 = MIN $r7, $r27, implicit $crfporder
+    $r15 = MIN $r11, $r23, implicit $crfporder
+    $r17 = MIN $r22, $r1, implicit $crfporder
+    $r29 = MIN $r8, $r7, implicit $crfporder
+    $r21 = MIN $r0, $r22, implicit $crfporder
+    $r28 = MIN $r2, $r28, implicit $crfporder
+    $r2 = MIN $r12, $r20, implicit $crfporder
+    $r16 = MIN $r5, $r9, implicit $crfporder
+    $r24 = MIN $r15, $r8, implicit $crfporder
+    $r12 = MIN $r4, $r13, implicit $crfporder
+    $r8 = MIN $r18, $r29, implicit $crfporder
+    $r31 = MIN $r24, $r12, implicit $crfporder
+    $r1 = MIN $r26, $r21, implicit $crfporder
+    $r14 = MIN $r14, $r6, implicit $crfporder
+    $r30 = MIN $r9, $r4, implicit $crfporder
+    $r19 = MIN $r1, $r31, implicit $crfporder
+    $r3 = MIN $r19, $r11, implicit $crfporder
+    $r9 = MIN $r3, $r14, implicit $crfporder
+    $r20 = MIN $r16, $r5, implicit $crfporder
+    $r11 = MIN $r6, $r15, implicit $crfporder
+    $r7 = MIN $r29, $r19, implicit $crfporder
+    $r22 = MIN $r23, $r30, implicit $crfporder
+    $r0 = MIN $r30, $r10, implicit $crfporder
+    $r10 = MIN $r20, $r25, implicit $crfporder
+    $r23 = MIN $r17, $r17, implicit $crfporder
+    $r4 = MIN $r10, $r18, implicit $crfporder
+    $r18 = MIN $r21, $r3, implicit $crfporder
+    $r26 = MIN $r25, $r2, implicit $crfporder
+
+    ; MIN_f
+    $r26 = MIN_f $r4, $r16, implicit $crfporder
+    $r5 = MIN_f $r27, $r4, implicit $crfporder
+    $r3 = MIN_f $r26, $r3, implicit $crfporder
+    $r28 = MIN_f $r20, $r28, implicit $crfporder
+    $r6 = MIN_f $r5, $r0, implicit $crfporder
+    $r0 = MIN_f $r21, $r9, implicit $crfporder
+    $r13 = MIN_f $r1, $r21, implicit $crfporder
+    $r27 = MIN_f $r25, $r31, implicit $crfporder
+    $r8 = MIN_f $r22, $r1, implicit $crfporder
+    $r18 = MIN_f $r17, $r18, implicit $crfporder
+    $r31 = MIN_f $r31, $r20, implicit $crfporder
+    $r22 = MIN_f $r6, $r22, implicit $crfporder
+    $r7 = MIN_f $r24, $r12, implicit $crfporder
+    $r20 = MIN_f $r28, $r2, implicit $crfporder
+    $r4 = MIN_f $r19, $r26, implicit $crfporder
+    $r14 = MIN_f $r3, $r25, implicit $crfporder
+    $r30 = MIN_f $r18, $r10, implicit $crfporder
+    $r15 = MIN_f $r0, $r30, implicit $crfporder
+    $r10 = MIN_f $r30, $r29, implicit $crfporder
+    $r19 = MIN_f $r16, $r23, implicit $crfporder
+    $r2 = MIN_f $r2, $r6, implicit $crfporder
+    $r12 = MIN_f $r29, $r27, implicit $crfporder
+    $r29 = MIN_f $r12, $r17, implicit $crfporder
+    $r17 = MIN_f $r8, $r13, implicit $crfporder
+    $r25 = MIN_f $r11, $r24, implicit $crfporder
+    $r16 = MIN_f $r15, $r8, implicit $crfporder
+    $r21 = MIN_f $r7, $r7, implicit $crfporder
+    $r23 = MIN_f $r10, $r5, implicit $crfporder
+    $r9 = MIN_f $r13, $r14, implicit $crfporder
+    $r1 = MIN_f $r9, $r15, implicit $crfporder
+    $r11 = MIN_f $r23, $r11, implicit $crfporder
+    $r24 = MIN_f $r14, $r19, implicit $crfporder
+...
+
+# CHECK: 0: bc 4a 40 f9 min r5, r31, r0
+# CHECK: 4: bc 4a e0 e6 min r27, r28, r16
+# CHECK: 8: bc 4a 74 6e min r25, r13, r26
+# CHECK: c: bc 4a 70 db min r13, r27, r24
+# CHECK: 10: bc 4a b6 39 min r6, r7, r27
+# CHECK: 14: bc 4a ee 5b min r15, r11, r23
+# CHECK: 18: bc 4a 42 b4 min r17, r22, r1
+# CHECK: 1c: bc 4a 4e 47 min r29, r8, r7
+# CHECK: 20: bc 4a 6c 05 min r21, r0, r22
+# CHECK: 24: bc 4a 38 17 min r28, r2, r28
+# CHECK: 28: bc 4a a8 60 min r2, r12, r20
+# CHECK: 2c: bc 4a 12 2c min r16, r5, r9
+# CHECK: 30: bc 4a 10 7e min r24, r15, r8
+# CHECK: 34: bc 4a 1a 23 min r12, r4, r13
+# CHECK: 38: bc 4a 3a 92 min r8, r18, r29
+# CHECK: 3c: bc 4a d8 c7 min r31, r24, r12
+# CHECK: 40: bc 4a 6a d0 min r1, r26, r21
+# CHECK: 44: bc 4a 8c 73 min r14, r14, r6
+# CHECK: 48: bc 4a 88 4f min r30, r9, r4
+# CHECK: 4c: bc 4a fe 0c min r19, r1, r31
+# CHECK: 50: bc 4a d6 98 min r3, r19, r11
+# CHECK: 54: bc 4a 5c 1a min r9, r3, r14
+# CHECK: 58: bc 4a 0a 85 min r20, r16, r5
+# CHECK: 5c: bc 4a de 32 min r11, r6, r15
+# CHECK: 60: bc 4a e6 e9 min r7, r29, r19
+# CHECK: 64: bc 4a bc bd min r22, r23, r30
+# CHECK: 68: bc 4a 14 f0 min r0, r30, r10
+# CHECK: 6c: bc 4a b2 a2 min r10, r20, r25
+# CHECK: 70: bc 4a e2 8d min r23, r17, r17
+# CHECK: 74: bc 4a 24 51 min r4, r10, r18
+# CHECK: 78: bc 4a 86 ac min r18, r21, r3
+# CHECK: 7c: bc 4a 84 ce min r26, r25, r2
+# CHECK: 80: bc 2a a1 26 min.f r26, r4, r16
+# CHECK: 84: bc 2a 49 d9 min.f r5, r27, r4
+# CHECK: 88: bc 2a c7 d0 min.f r3, r26, r3
+# CHECK: 8c: bc 2a 39 a7 min.f r28, r20, r28
+# CHECK: 90: bc 2a 81 29 min.f r6, r5, r0
+# CHECK: 94: bc 2a 13 a8 min.f r0, r21, r9
+# CHECK: 98: bc 2a 6b 0b min.f r13, r1, r21
+# CHECK: 9c: bc 2a ff ce min.f r27, r25, r31
+# CHECK: a0: bc 2a 03 b2 min.f r8, r22, r1
+# CHECK: a4: bc 2a a5 8c min.f r18, r17, r18
+# CHECK: a8: bc 2a e9 ff min.f r31, r31, r20
+# CHECK: ac: bc 2a ad 35 min.f r22, r6, r22
+# CHECK: b0: bc 2a d9 c1 min.f r7, r24, r12
+# CHECK: b4: bc 2a 05 e5 min.f r20, r28, r2
+# CHECK: b8: bc 2a 35 99 min.f r4, r19, r26
+# CHECK: bc: bc 2a b3 1b min.f r14, r3, r25
+# CHECK: c0: bc 2a 95 97 min.f r30, r18, r10
+# CHECK: c4: bc 2a fd 03 min.f r15, r0, r30
+# CHECK: c8: bc 2a bb f2 min.f r10, r30, r29
+# CHECK: cc: bc 2a ef 84 min.f r19, r16, r23
+# CHECK: d0: bc 2a 8d 10 min.f r2, r2, r6
+# CHECK: d4: bc 2a 37 eb min.f r12, r29, r27
+# CHECK: d8: bc 2a 63 67 min.f r29, r12, r17
+# CHECK: dc: bc 2a 5b 44 min.f r17, r8, r13
+# CHECK: e0: bc 2a 71 5e min.f r25, r11, r24
+# CHECK: e4: bc 2a 11 7c min.f r16, r15, r8
+# CHECK: e8: bc 2a 4f 3d min.f r21, r7, r7
+# CHECK: ec: bc 2a cb 55 min.f r23, r10, r5
+# CHECK: f0: bc 2a 5d 6a min.f r9, r13, r14
+# CHECK: f4: bc 2a 5f 48 min.f r1, r9, r15
+# CHECK: f8: bc 2a d7 ba min.f r11, r23, r11
+# CHECK: fc: bc 2a 27 76 min.f r24, r14, r19

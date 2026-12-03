@@ -6,9 +6,10 @@
 #
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 
-# RUN: llc -mtriple aie2p -start-before=instruction-select -stop-after=machine-cse %s -o - | FileCheck %s
+# RUN: llc -mtriple aie2 -start-before=instruction-select -stop-after=machine-cse %s -o - | FileCheck %s -check-prefix=AIE2
+# RUN: llc -mtriple aie2p -start-before=instruction-select -stop-after=machine-cse %s -o - | FileCheck %s -check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -start-before=instruction-select -stop-after=machine-cse %s -o - | FileCheck %s -check-prefix=AIE2PS
-
+# RUN: llc -mtriple aie4 -start-before=instruction-select -stop-after=machine-cse %s -o - | FileCheck %s -check-prefix=AIE4
 
 ---
 name:            test_msc
@@ -19,14 +20,24 @@ body:             |
   bb.1.entry:
     liveins:  $r0, $r1, $r2
 
-    ; CHECK-LABEL: name: test_msc
-    ; CHECK: liveins: $r0, $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
-    ; CHECK-NEXT: %acc:er = COPY $r2
-    ; CHECK-NEXT: [[MSC:%[0-9]+]]:er = MSC %acc, [[COPY]], [[COPY1]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
+    ; AIE2-LABEL: name: test_msc
+    ; AIE2: liveins: $r0, $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2-NEXT: %acc:er = COPY $r2
+    ; AIE2-NEXT: [[MUL_mul_r_rr:%[0-9]+]]:er = MUL_mul_r_rr [[COPY]], [[COPY1]]
+    ; AIE2-NEXT: [[SUB:%[0-9]+]]:er = SUB %acc, [[MUL_mul_r_rr]], implicit-def dead $srcarry
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
+    ;
+    ; AIE2P-LABEL: name: test_msc
+    ; AIE2P: liveins: $r0, $r1, $r2
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2P-NEXT: %acc:er = COPY $r2
+    ; AIE2P-NEXT: [[MSC:%[0-9]+]]:er = MSC %acc, [[COPY]], [[COPY1]]
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
     ;
     ; AIE2PS-LABEL: name: test_msc
     ; AIE2PS: liveins: $r0, $r1, $r2
@@ -36,6 +47,15 @@ body:             |
     ; AIE2PS-NEXT: %acc:mlockid_reg = COPY $r2
     ; AIE2PS-NEXT: [[MSC:%[0-9]+]]:mlockid_reg = MSC %acc, [[COPY]], [[COPY1]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
+    ;
+    ; AIE4-LABEL: name: test_msc
+    ; AIE4: liveins: $r0, $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
+    ; AIE4-NEXT: %acc:mlockid_reg = COPY $r2
+    ; AIE4-NEXT: [[MSC:%[0-9]+]]:mlockid_reg = MSC %acc, [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
     %acc:gprregbank(s32) = COPY $r2
@@ -54,14 +74,24 @@ body:             |
   bb.1.entry:
     liveins:  $r0, $r1, $r2
 
-    ; CHECK-LABEL: name: test_msc_commutative_mul
-    ; CHECK: liveins: $r0, $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
-    ; CHECK-NEXT: %acc:er = COPY $r2
-    ; CHECK-NEXT: [[MSC:%[0-9]+]]:er = MSC %acc, [[COPY1]], [[COPY]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
+    ; AIE2-LABEL: name: test_msc_commutative_mul
+    ; AIE2: liveins: $r0, $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2-NEXT: %acc:er = COPY $r2
+    ; AIE2-NEXT: [[MUL_mul_r_rr:%[0-9]+]]:er = MUL_mul_r_rr [[COPY1]], [[COPY]]
+    ; AIE2-NEXT: [[SUB:%[0-9]+]]:er = SUB %acc, [[MUL_mul_r_rr]], implicit-def dead $srcarry
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
+    ;
+    ; AIE2P-LABEL: name: test_msc_commutative_mul
+    ; AIE2P: liveins: $r0, $r1, $r2
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2P-NEXT: %acc:er = COPY $r2
+    ; AIE2P-NEXT: [[MSC:%[0-9]+]]:er = MSC %acc, [[COPY1]], [[COPY]]
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
     ;
     ; AIE2PS-LABEL: name: test_msc_commutative_mul
     ; AIE2PS: liveins: $r0, $r1, $r2
@@ -71,6 +101,15 @@ body:             |
     ; AIE2PS-NEXT: %acc:mlockid_reg = COPY $r2
     ; AIE2PS-NEXT: [[MSC:%[0-9]+]]:mlockid_reg = MSC %acc, [[COPY1]], [[COPY]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
+    ;
+    ; AIE4-LABEL: name: test_msc_commutative_mul
+    ; AIE4: liveins: $r0, $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
+    ; AIE4-NEXT: %acc:mlockid_reg = COPY $r2
+    ; AIE4-NEXT: [[MSC:%[0-9]+]]:mlockid_reg = MSC %acc, [[COPY1]], [[COPY]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[MSC]]
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
     %acc:gprregbank(s32) = COPY $r2
@@ -90,15 +129,25 @@ body:             |
   bb.1.entry:
     liveins:  $r0, $r1, $r2
 
-    ; CHECK-LABEL: name: test_msc_wrong_sub_order
-    ; CHECK: liveins: $r0, $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
-    ; CHECK-NEXT: %acc:er = COPY $r2
-    ; CHECK-NEXT: [[MUL:%[0-9]+]]:er = MUL [[COPY]], [[COPY1]]
-    ; CHECK-NEXT: [[SUB:%[0-9]+]]:er = SUB [[MUL]], %acc, implicit-def dead $srcarry
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
+    ; AIE2-LABEL: name: test_msc_wrong_sub_order
+    ; AIE2: liveins: $r0, $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2-NEXT: %acc:er = COPY $r2
+    ; AIE2-NEXT: [[MUL_mul_r_rr:%[0-9]+]]:er = MUL_mul_r_rr [[COPY]], [[COPY1]]
+    ; AIE2-NEXT: [[SUB:%[0-9]+]]:er = SUB [[MUL_mul_r_rr]], %acc, implicit-def dead $srcarry
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
+    ;
+    ; AIE2P-LABEL: name: test_msc_wrong_sub_order
+    ; AIE2P: liveins: $r0, $r1, $r2
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r1
+    ; AIE2P-NEXT: %acc:er = COPY $r2
+    ; AIE2P-NEXT: [[MUL:%[0-9]+]]:er = MUL [[COPY]], [[COPY1]]
+    ; AIE2P-NEXT: [[SUB:%[0-9]+]]:er = SUB [[MUL]], %acc, implicit-def dead $srcarry
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
     ;
     ; AIE2PS-LABEL: name: test_msc_wrong_sub_order
     ; AIE2PS: liveins: $r0, $r1, $r2
@@ -109,6 +158,16 @@ body:             |
     ; AIE2PS-NEXT: [[MUL:%[0-9]+]]:mlockid_reg = MUL [[COPY]], [[COPY1]]
     ; AIE2PS-NEXT: [[SUB:%[0-9]+]]:mlockid_reg = SUB [[MUL]], %acc, implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
+    ;
+    ; AIE4-LABEL: name: test_msc_wrong_sub_order
+    ; AIE4: liveins: $r0, $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
+    ; AIE4-NEXT: %acc:mlockid_reg = COPY $r2
+    ; AIE4-NEXT: [[MUL:%[0-9]+]]:mlockid_reg = MUL [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[SUB:%[0-9]+]]:mlockid_reg = SUB [[MUL]], %acc, implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[SUB]]
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
     %acc:gprregbank(s32) = COPY $r2

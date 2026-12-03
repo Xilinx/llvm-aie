@@ -1,0 +1,106 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; SUB
+    $r29 = SUB $r19, $r13, implicit-def $srcarry
+    $r1 = SUB $r5, $r3, implicit-def $srcarry
+    $r10 = SUB $r4, $r8, implicit-def $srcarry
+    $r14 = SUB $r12, $r6, implicit-def $srcarry
+    $r7 = SUB $r30, $r12, implicit-def $srcarry
+    $r3 = SUB $r1, $r15, implicit-def $srcarry
+    $r2 = SUB $r15, $r24, implicit-def $srcarry
+    $r20 = SUB $r2, $r19, implicit-def $srcarry
+    $r9 = SUB $r10, $r0, implicit-def $srcarry
+    $r18 = SUB $r8, $r14, implicit-def $srcarry
+    $r30 = SUB $r22, $r5, implicit-def $srcarry
+    $r31 = SUB $r13, $r16, implicit-def $srcarry
+    $r6 = SUB $r24, $r31, implicit-def $srcarry
+    $r17 = SUB $r29, $r23, implicit-def $srcarry
+    $r27 = SUB $r16, $r26, implicit-def $srcarry
+    $r21 = SUB $r25, $r21, implicit-def $srcarry
+    $r16 = SUB $r23, $r9, implicit-def $srcarry
+    $r11 = SUB $r26, $r17, implicit-def $srcarry
+    $r13 = SUB $r11, $r20, implicit-def $srcarry
+    $r4 = SUB $r14, $r10, implicit-def $srcarry
+    $r25 = SUB $r17, $r7, implicit-def $srcarry
+    $r22 = SUB $r27, $r28, implicit-def $srcarry
+    $r26 = SUB $r21, $r22, implicit-def $srcarry
+    $r23 = SUB $r18, $r29, implicit-def $srcarry
+    $r12 = SUB $r28, $r30, implicit-def $srcarry
+    $r24 = SUB $r7, $r25, implicit-def $srcarry
+    $r28 = SUB $r9, $r4, implicit-def $srcarry
+    $r0 = SUB $r31, $r2, implicit-def $srcarry
+    $r19 = SUB $r3, $r27, implicit-def $srcarry
+    $r8 = SUB $r6, $r1, implicit-def $srcarry
+    $r15 = SUB $r20, $r18, implicit-def $srcarry
+    $r5 = SUB $r0, $r11, implicit-def $srcarry
+
+    ; SUB_f
+    $r4 = SUB_f $r2, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = SUB_f $r3, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = SUB_f $r3, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = SUB_f $r4, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = SUB_f $r1, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = SUB_f $r0, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = SUB_f $r2, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = SUB_f $r1, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: bc 22 5a 9f sub r29, r19, r13
+# CHECK: 4: bc 22 46 28 sub r1, r5, r3
+# CHECK: 8: bc 22 90 22 sub r10, r4, r8
+# CHECK: c: bc 22 8c 63 sub r14, r12, r6
+# CHECK: 10: bc 22 d8 f1 sub r7, r30, r12
+# CHECK: 14: bc 22 de 08 sub r3, r1, r15
+# CHECK: 18: bc 22 b0 78 sub r2, r15, r24
+# CHECK: 1c: bc 22 26 15 sub r20, r2, r19
+# CHECK: 20: bc 22 40 52 sub r9, r10, r0
+# CHECK: 24: bc 22 9c 44 sub r18, r8, r14
+# CHECK: 28: bc 22 8a b7 sub r30, r22, r5
+# CHECK: 2c: bc 22 e0 6f sub r31, r13, r16
+# CHECK: 30: bc 22 be c1 sub r6, r24, r31
+# CHECK: 34: bc 22 6e ec sub r17, r29, r23
+# CHECK: 38: bc 22 f4 86 sub r27, r16, r26
+# CHECK: 3c: bc 22 6a cd sub r21, r25, r21
+# CHECK: 40: bc 22 12 bc sub r16, r23, r9
+# CHECK: 44: bc 22 e2 d2 sub r11, r26, r17
+# CHECK: 48: bc 22 68 5b sub r13, r11, r20
+# CHECK: 4c: bc 22 14 71 sub r4, r14, r10
+# CHECK: 50: bc 22 4e 8e sub r25, r17, r7
+# CHECK: 54: bc 22 b8 dd sub r22, r27, r28
+# CHECK: 58: bc 22 ac ae sub r26, r21, r22
+# CHECK: 5c: bc 22 fa 95 sub r23, r18, r29
+# CHECK: 60: bc 22 3c e3 sub r12, r28, r30
+# CHECK: 64: bc 22 32 3e sub r24, r7, r25
+# CHECK: 68: bc 22 08 4f sub r28, r9, r4
+# CHECK: 6c: bc 22 04 f8 sub r0, r31, r2
+# CHECK: 70: bc 22 f6 1c sub r19, r3, r27
+# CHECK: 74: bc 22 02 32 sub r8, r6, r1
+# CHECK: 78: bc 22 e4 a3 sub r15, r20, r18
+# CHECK: 7c: bc 22 56 01 sub r5, r0, r11
+# CHECK: 80: 5c 19 01 88 sub.f r4, r2, r4
+# CHECK: 84: 5c 99 00 4c sub.f r2, r3, r2
+# CHECK: 88: 5c 59 00 6c sub.f r3, r3, r1
+# CHECK: 8c: 5c d9 00 30 sub.f r1, r4, r3
+# CHECK: 90: 5c 59 00 44 sub.f r2, r1, r1
+# CHECK: 94: 5c 99 00 00 sub.f r0, r0, r2
+# CHECK: 98: 5c 19 00 28 sub.f r1, r2, r0
+# CHECK: 9c: 5c d9 00 64 sub.f r3, r1, r3

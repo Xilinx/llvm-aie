@@ -9,6 +9,7 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefixes=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefixes=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefixes=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck -check-prefix=AIE4 %s
 
 ---
 name: or_s32
@@ -49,6 +50,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
     ; AIE2PS-NEXT: [[OR:%[0-9]+]]:mlockid_reg = OR [[COPY]], [[COPY1]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[OR]]
+    ;
+    ; AIE4-LABEL: name: or_s32
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:mlockid_reg = OR [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[OR]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = COPY $r7
     %2:gprregbank(s32) = G_OR %0, %1

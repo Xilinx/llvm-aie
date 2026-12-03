@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; ADC
+    $r2 = ADC $r18, $r20, implicit-def $srcarry, implicit $srcarry
+    $r16 = ADC $r7, $r0, implicit-def $srcarry, implicit $srcarry
+    $r6 = ADC $r5, $r5, implicit-def $srcarry, implicit $srcarry
+    $r25 = ADC $r22, $r24, implicit-def $srcarry, implicit $srcarry
+    $r9 = ADC $r26, $r18, implicit-def $srcarry, implicit $srcarry
+    $r13 = ADC $r9, $r13, implicit-def $srcarry, implicit $srcarry
+    $r5 = ADC $r3, $r11, implicit-def $srcarry, implicit $srcarry
+    $r15 = ADC $r4, $r25, implicit-def $srcarry, implicit $srcarry
+    $r20 = ADC $r16, $r7, implicit-def $srcarry, implicit $srcarry
+    $r19 = ADC $r28, $r19, implicit-def $srcarry, implicit $srcarry
+    $r22 = ADC $r24, $r21, implicit-def $srcarry, implicit $srcarry
+    $r10 = ADC $r0, $r26, implicit-def $srcarry, implicit $srcarry
+    $r31 = ADC $r21, $r6, implicit-def $srcarry, implicit $srcarry
+    $r1 = ADC $r30, $r10, implicit-def $srcarry, implicit $srcarry
+    $r11 = ADC $r31, $r29, implicit-def $srcarry, implicit $srcarry
+    $r24 = ADC $r15, $r23, implicit-def $srcarry, implicit $srcarry
+    $r18 = ADC $r6, $r8, implicit-def $srcarry, implicit $srcarry
+    $r8 = ADC $r19, $r16, implicit-def $srcarry, implicit $srcarry
+    $r26 = ADC $r13, $r1, implicit-def $srcarry, implicit $srcarry
+    $r23 = ADC $r27, $r14, implicit-def $srcarry, implicit $srcarry
+    $r30 = ADC $r12, $r15, implicit-def $srcarry, implicit $srcarry
+    $r21 = ADC $r25, $r3, implicit-def $srcarry, implicit $srcarry
+    $r27 = ADC $r11, $r17, implicit-def $srcarry, implicit $srcarry
+    $r12 = ADC $r8, $r4, implicit-def $srcarry, implicit $srcarry
+    $r28 = ADC $r10, $r28, implicit-def $srcarry, implicit $srcarry
+    $r17 = ADC $r29, $r31, implicit-def $srcarry, implicit $srcarry
+    $r14 = ADC $r17, $r2, implicit-def $srcarry, implicit $srcarry
+    $r29 = ADC $r14, $r27, implicit-def $srcarry, implicit $srcarry
+    $r7 = ADC $r2, $r12, implicit-def $srcarry, implicit $srcarry
+    $r4 = ADC $r20, $r30, implicit-def $srcarry, implicit $srcarry
+    $r3 = ADC $r1, $r9, implicit-def $srcarry, implicit $srcarry
+    $r0 = ADC $r23, $r22, implicit-def $srcarry, implicit $srcarry
+...
+
+# CHECK: 0: bc 42 a8 90 adc r2, r18, r20
+# CHECK: 4: bc 42 00 3c adc r16, r7, r0
+# CHECK: 8: bc 42 8a 29 adc r6, r5, r5
+# CHECK: c: bc 42 70 b6 adc r25, r22, r24
+# CHECK: 10: bc 42 64 d2 adc r9, r26, r18
+# CHECK: 14: bc 42 5a 4b adc r13, r9, r13
+# CHECK: 18: bc 42 56 19 adc r5, r3, r11
+# CHECK: 1c: bc 42 f2 23 adc r15, r4, r25
+# CHECK: 20: bc 42 0e 85 adc r20, r16, r7
+# CHECK: 24: bc 42 e6 e4 adc r19, r28, r19
+# CHECK: 28: bc 42 aa c5 adc r22, r24, r21
+# CHECK: 2c: bc 42 b4 02 adc r10, r0, r26
+# CHECK: 30: bc 42 cc af adc r31, r21, r6
+# CHECK: 34: bc 42 54 f0 adc r1, r30, r10
+# CHECK: 38: bc 42 fa fa adc r11, r31, r29
+# CHECK: 3c: bc 42 2e 7e adc r24, r15, r23
+# CHECK: 40: bc 42 90 34 adc r18, r6, r8
+# CHECK: 44: bc 42 20 9a adc r8, r19, r16
+# CHECK: 48: bc 42 82 6e adc r26, r13, r1
+# CHECK: 4c: bc 42 dc dd adc r23, r27, r14
+# CHECK: 50: bc 42 9e 67 adc r30, r12, r15
+# CHECK: 54: bc 42 46 cd adc r21, r25, r3
+# CHECK: 58: bc 42 e2 5e adc r27, r11, r17
+# CHECK: 5c: bc 42 08 43 adc r12, r8, r4
+# CHECK: 60: bc 42 38 57 adc r28, r10, r28
+# CHECK: 64: bc 42 7e ec adc r17, r29, r31
+# CHECK: 68: bc 42 84 8b adc r14, r17, r2
+# CHECK: 6c: bc 42 76 77 adc r29, r14, r27
+# CHECK: 70: bc 42 d8 11 adc r7, r2, r12
+# CHECK: 74: bc 42 3c a1 adc r4, r20, r30
+# CHECK: 78: bc 42 d2 08 adc r3, r1, r9
+# CHECK: 7c: bc 42 2c b8 adc r0, r23, r22

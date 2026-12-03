@@ -14,6 +14,7 @@
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/Support/Casting.h"
+#include "llvm/Support/ErrorHandling.h"
 #include "llvm/Transforms/Utils/LoopUtils.h"
 #include "llvm/Transforms/Utils/UnrollLoop.h"
 #include <optional>
@@ -44,6 +45,27 @@ static cl::opt<bool> PreSchedFollowsSkipPipeliner(
     "aie-presched-follows-skip-pipeliner", cl::init(true),
     cl::desc("Don't run the prescheduler if the pipeliner is skipped"));
 
+IterationCountRange parseIterationCountRange(const MDNode &Metadata) {
+  if (getMetadataKey(Metadata) != LLVMLoopIterCount ||
+      (Metadata.getNumOperands() != 2 && Metadata.getNumOperands() != 3))
+    return {};
+
+  const auto *MinValue =
+      mdconst::dyn_extract<ConstantInt>(Metadata.getOperand(1));
+  if (!MinValue)
+    return {};
+
+  std::optional<int64_t> Max;
+  if (Metadata.getNumOperands() == 3) {
+    const auto *MaxValue =
+        mdconst::dyn_extract<ConstantInt>(Metadata.getOperand(2));
+    if (!MaxValue)
+      return {};
+    Max = MaxValue->getSExtValue();
+  }
+  return IterationCountRange{MinValue->getSExtValue(), Max};
+}
+
 const MDNode *getLoopID(const MachineBasicBlock &LoopBlock) {
   const BasicBlock *BBLK = LoopBlock.getBasicBlock();
   if (!BBLK)
@@ -57,12 +79,59 @@ const MDNode *getLoopID(const MachineBasicBlock &LoopBlock) {
   return LoopID;
 }
 
+IterationCountRange getIterationCountRange(const MachineBasicBlock &LoopBlock) {
+  if (!isSingleMBBLoop(&LoopBlock))
+    return {};
+
+  auto Metadata = getLoopMetadata(getLoopID(LoopBlock), LLVMLoopIterCount);
+  const IterationCountRange Declared =
+      Metadata ? parseIterationCountRange(**Metadata) : IterationCountRange();
+
+  if (LoopMinTripCount <= Declared.getMin().value_or(0))
+    return Declared;
+
+  // Past the declared maximum the override stops raising a minimum and starts
+  // contradicting the bound that other queries derive from the same metadata.
+  // Nothing here can tell which of the two numbers is the false one, so refuse
+  // to pick: every answer built on either would be unsound.
+  if (Declared.getMax() && LoopMinTripCount > *Declared.getMax())
+    report_fatal_error("-aie-loop-min-tripcount=" + Twine(LoopMinTripCount) +
+                           " contradicts the iteration count metadata of " +
+                           Twine(LoopBlock.getFullName()) +
+                           ", which declares at most " +
+                           Twine(*Declared.getMax()) + " iterations",
+                       /*GenCrashDiag=*/false);
+
+  return IterationCountRange(LoopMinTripCount, Declared.getMax());
+}
+
+std::optional<int64_t>
+getIterationUpperBound(const MachineBasicBlock &LoopBlock) {
+  // TODO: a pipelined kernel runs NS-1 times fewer than the metadata declares,
+  // so subtracting the stage count would tighten this. The declared maximum is
+  // a correct upper bound either way.
+  return getIterationCountRange(LoopBlock).getPositiveMax();
+}
+
+std::optional<int64_t> getExactTripCount(const MachineBasicBlock &LoopBlock,
+                                         const AIEBaseInstrInfo &TII) {
+  const std::optional<int64_t> Declared =
+      getIterationCountRange(LoopBlock).getExact();
+  if (!Declared || *Declared <= 0)
+    return std::nullopt;
+
+  const std::optional<unsigned> StageCount = getSWPStageCount(LoopBlock, TII);
+  if (!StageCount)
+    return Declared;
+
+  const int64_t Peeled = static_cast<int64_t>(*StageCount) - 1;
+  if (*Declared <= Peeled)
+    return std::nullopt;
+  return *Declared - Peeled;
+}
+
 std::optional<int64_t> getMinTripCount(const MachineBasicBlock &LoopBlock) {
-  std::optional<int64_t> MinTripCount = getMinTripCount(getLoopID(LoopBlock));
-  if (LoopMinTripCount > MinTripCount.value_or(0)) {
-    MinTripCount = LoopMinTripCount;
-  }
-  return MinTripCount;
+  return getIterationCountRange(LoopBlock).getMin();
 }
 
 bool hasIIPragma(const MachineBasicBlock &LoopBlock) {

@@ -6,6 +6,8 @@
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple=aie2p -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
+# RUN: llc -mtriple=aie4 -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
+# RUN: llc -mtriple=aie4a -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
 
 # Make sure that we can copy pointer types from/to physical registers,
 # without the machine verifier complaining about mismatching copy

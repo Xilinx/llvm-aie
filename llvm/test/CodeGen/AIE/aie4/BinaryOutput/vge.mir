@@ -1,0 +1,702 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VGE_16_vec_compare_vaddSign0
+    $r28 = VGE_16_vec_compare_vaddSign0 $x0, $x4, implicit $vaddsign0
+    $r30 = VGE_16_vec_compare_vaddSign0 $x15, $x3, implicit $vaddsign0
+    $r19 = VGE_16_vec_compare_vaddSign0 $x3, $x2, implicit $vaddsign0
+    $r25 = VGE_16_vec_compare_vaddSign0 $x6, $x8, implicit $vaddsign0
+    $r20 = VGE_16_vec_compare_vaddSign0 $x1, $x11, implicit $vaddsign0
+    $r18 = VGE_16_vec_compare_vaddSign0 $x7, $x0, implicit $vaddsign0
+    $r16 = VGE_16_vec_compare_vaddSign0 $x12, $x9, implicit $vaddsign0
+    $r21 = VGE_16_vec_compare_vaddSign0 $x10, $x5, implicit $vaddsign0
+    $r17 = VGE_16_vec_compare_vaddSign0 $x2, $x6, implicit $vaddsign0
+    $r23 = VGE_16_vec_compare_vaddSign0 $x11, $x15, implicit $vaddsign0
+    $r27 = VGE_16_vec_compare_vaddSign0 $x9, $x7, implicit $vaddsign0
+    $r24 = VGE_16_vec_compare_vaddSign0 $x5, $x14, implicit $vaddsign0
+    $r22 = VGE_16_vec_compare_vaddSign0 $x13, $x13, implicit $vaddsign0
+    $r31 = VGE_16_vec_compare_vaddSign0 $x14, $x12, implicit $vaddsign0
+    $r29 = VGE_16_vec_compare_vaddSign0 $x4, $x1, implicit $vaddsign0
+    $r26 = VGE_16_vec_compare_vaddSign0 $x8, $x10, implicit $vaddsign0
+
+    ; VGE_16_vec_compare_vaddSign1
+    $r28 = VGE_16_vec_compare_vaddSign1 $x13, $x0, implicit $vaddsign1
+    $r25 = VGE_16_vec_compare_vaddSign1 $x9, $x15, implicit $vaddsign1
+    $r17 = VGE_16_vec_compare_vaddSign1 $x2, $x14, implicit $vaddsign1
+    $r19 = VGE_16_vec_compare_vaddSign1 $x3, $x11, implicit $vaddsign1
+    $r23 = VGE_16_vec_compare_vaddSign1 $x15, $x13, implicit $vaddsign1
+    $r22 = VGE_16_vec_compare_vaddSign1 $x10, $x8, implicit $vaddsign1
+    $r16 = VGE_16_vec_compare_vaddSign1 $x6, $x9, implicit $vaddsign1
+    $r21 = VGE_16_vec_compare_vaddSign1 $x4, $x3, implicit $vaddsign1
+    $r18 = VGE_16_vec_compare_vaddSign1 $x11, $x5, implicit $vaddsign1
+    $r24 = VGE_16_vec_compare_vaddSign1 $x5, $x6, implicit $vaddsign1
+    $r27 = VGE_16_vec_compare_vaddSign1 $x12, $x12, implicit $vaddsign1
+    $r30 = VGE_16_vec_compare_vaddSign1 $x7, $x2, implicit $vaddsign1
+    $r26 = VGE_16_vec_compare_vaddSign1 $x0, $x1, implicit $vaddsign1
+    $r31 = VGE_16_vec_compare_vaddSign1 $x1, $x10, implicit $vaddsign1
+    $r29 = VGE_16_vec_compare_vaddSign1 $x14, $x7, implicit $vaddsign1
+    $r20 = VGE_16_vec_compare_vaddSign1 $x8, $x4, implicit $vaddsign1
+
+    ; VGE_16_vec_compare_y_vaddSign0
+    $l13 = VGE_16_vec_compare_y_vaddSign0 $y0, $y2, implicit $vaddsign0
+    $l12 = VGE_16_vec_compare_y_vaddSign0 $y4, $y6, implicit $vaddsign0
+    $l4 = VGE_16_vec_compare_y_vaddSign0 $y6, $y1, implicit $vaddsign0
+    $l7 = VGE_16_vec_compare_y_vaddSign0 $y2, $y5, implicit $vaddsign0
+    $l6 = VGE_16_vec_compare_y_vaddSign0 $y7, $y4, implicit $vaddsign0
+    $l0 = VGE_16_vec_compare_y_vaddSign0 $y1, $y7, implicit $vaddsign0
+    $l10 = VGE_16_vec_compare_y_vaddSign0 $y5, $y0, implicit $vaddsign0
+    $l2 = VGE_16_vec_compare_y_vaddSign0 $y3, $y3, implicit $vaddsign0
+    $l9 = VGE_16_vec_compare_y_vaddSign0 $y0, $y2, implicit $vaddsign0
+    $l14 = VGE_16_vec_compare_y_vaddSign0 $y4, $y6, implicit $vaddsign0
+    $l5 = VGE_16_vec_compare_y_vaddSign0 $y6, $y1, implicit $vaddsign0
+    $l3 = VGE_16_vec_compare_y_vaddSign0 $y2, $y5, implicit $vaddsign0
+    $l15 = VGE_16_vec_compare_y_vaddSign0 $y7, $y4, implicit $vaddsign0
+    $l11 = VGE_16_vec_compare_y_vaddSign0 $y1, $y7, implicit $vaddsign0
+    $l1 = VGE_16_vec_compare_y_vaddSign0 $y5, $y0, implicit $vaddsign0
+    $l8 = VGE_16_vec_compare_y_vaddSign0 $y3, $y3, implicit $vaddsign0
+
+    ; VGE_16_vec_compare_y_vaddSign1
+    $l3 = VGE_16_vec_compare_y_vaddSign1 $y2, $y7, implicit $vaddsign1
+    $l8 = VGE_16_vec_compare_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+    $l10 = VGE_16_vec_compare_y_vaddSign1 $y3, $y2, implicit $vaddsign1
+    $l12 = VGE_16_vec_compare_y_vaddSign1 $y1, $y0, implicit $vaddsign1
+    $l7 = VGE_16_vec_compare_y_vaddSign1 $y0, $y5, implicit $vaddsign1
+    $l1 = VGE_16_vec_compare_y_vaddSign1 $y6, $y4, implicit $vaddsign1
+    $l4 = VGE_16_vec_compare_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $l13 = VGE_16_vec_compare_y_vaddSign1 $y5, $y6, implicit $vaddsign1
+    $l15 = VGE_16_vec_compare_y_vaddSign1 $y2, $y7, implicit $vaddsign1
+    $l2 = VGE_16_vec_compare_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+    $l14 = VGE_16_vec_compare_y_vaddSign1 $y3, $y2, implicit $vaddsign1
+    $l11 = VGE_16_vec_compare_y_vaddSign1 $y1, $y0, implicit $vaddsign1
+    $l0 = VGE_16_vec_compare_y_vaddSign1 $y0, $y5, implicit $vaddsign1
+    $l5 = VGE_16_vec_compare_y_vaddSign1 $y6, $y4, implicit $vaddsign1
+    $l9 = VGE_16_vec_compare_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $l6 = VGE_16_vec_compare_y_vaddSign1 $y5, $y6, implicit $vaddsign1
+
+    ; VGE_32_vec_compare_vaddSign0
+    $r22 = VGE_32_vec_compare_vaddSign0 $x0, $x6, implicit $vaddsign0
+    $r20 = VGE_32_vec_compare_vaddSign0 $x8, $x8, implicit $vaddsign0
+    $r31 = VGE_32_vec_compare_vaddSign0 $x1, $x9, implicit $vaddsign0
+    $r17 = VGE_32_vec_compare_vaddSign0 $x11, $x3, implicit $vaddsign0
+    $r24 = VGE_32_vec_compare_vaddSign0 $x13, $x15, implicit $vaddsign0
+    $r29 = VGE_32_vec_compare_vaddSign0 $x7, $x4, implicit $vaddsign0
+    $r19 = VGE_32_vec_compare_vaddSign0 $x9, $x14, implicit $vaddsign0
+    $r21 = VGE_32_vec_compare_vaddSign0 $x2, $x12, implicit $vaddsign0
+    $r27 = VGE_32_vec_compare_vaddSign0 $x10, $x13, implicit $vaddsign0
+    $r30 = VGE_32_vec_compare_vaddSign0 $x6, $x1, implicit $vaddsign0
+    $r28 = VGE_32_vec_compare_vaddSign0 $x15, $x7, implicit $vaddsign0
+    $r23 = VGE_32_vec_compare_vaddSign0 $x5, $x10, implicit $vaddsign0
+    $r16 = VGE_32_vec_compare_vaddSign0 $x4, $x11, implicit $vaddsign0
+    $r25 = VGE_32_vec_compare_vaddSign0 $x14, $x5, implicit $vaddsign0
+    $r26 = VGE_32_vec_compare_vaddSign0 $x12, $x2, implicit $vaddsign0
+    $r18 = VGE_32_vec_compare_vaddSign0 $x3, $x0, implicit $vaddsign0
+
+    ; VGE_32_vec_compare_vaddSign1
+    $r20 = VGE_32_vec_compare_vaddSign1 $x11, $x0, implicit $vaddsign1
+    $r16 = VGE_32_vec_compare_vaddSign1 $x7, $x1, implicit $vaddsign1
+    $r19 = VGE_32_vec_compare_vaddSign1 $x0, $x2, implicit $vaddsign1
+    $r24 = VGE_32_vec_compare_vaddSign1 $x5, $x15, implicit $vaddsign1
+    $r23 = VGE_32_vec_compare_vaddSign1 $x8, $x12, implicit $vaddsign1
+    $r25 = VGE_32_vec_compare_vaddSign1 $x3, $x14, implicit $vaddsign1
+    $r31 = VGE_32_vec_compare_vaddSign1 $x4, $x3, implicit $vaddsign1
+    $r26 = VGE_32_vec_compare_vaddSign1 $x12, $x7, implicit $vaddsign1
+    $r27 = VGE_32_vec_compare_vaddSign1 $x15, $x8, implicit $vaddsign1
+    $r21 = VGE_32_vec_compare_vaddSign1 $x1, $x13, implicit $vaddsign1
+    $r22 = VGE_32_vec_compare_vaddSign1 $x9, $x4, implicit $vaddsign1
+    $r17 = VGE_32_vec_compare_vaddSign1 $x10, $x9, implicit $vaddsign1
+    $r29 = VGE_32_vec_compare_vaddSign1 $x13, $x11, implicit $vaddsign1
+    $r28 = VGE_32_vec_compare_vaddSign1 $x14, $x5, implicit $vaddsign1
+    $r30 = VGE_32_vec_compare_vaddSign1 $x6, $x6, implicit $vaddsign1
+    $r18 = VGE_32_vec_compare_vaddSign1 $x2, $x10, implicit $vaddsign1
+
+    ; VGE_32_vec_compare_y_vaddSign0
+    $r18 = VGE_32_vec_compare_y_vaddSign0 $y7, $y3, implicit $vaddsign0
+    $r25 = VGE_32_vec_compare_y_vaddSign0 $y0, $y7, implicit $vaddsign0
+    $r24 = VGE_32_vec_compare_y_vaddSign0 $y5, $y2, implicit $vaddsign0
+    $r26 = VGE_32_vec_compare_y_vaddSign0 $y1, $y5, implicit $vaddsign0
+    $r27 = VGE_32_vec_compare_y_vaddSign0 $y4, $y6, implicit $vaddsign0
+    $r29 = VGE_32_vec_compare_y_vaddSign0 $y6, $y1, implicit $vaddsign0
+    $r23 = VGE_32_vec_compare_y_vaddSign0 $y2, $y0, implicit $vaddsign0
+    $r30 = VGE_32_vec_compare_y_vaddSign0 $y3, $y4, implicit $vaddsign0
+    $r21 = VGE_32_vec_compare_y_vaddSign0 $y7, $y3, implicit $vaddsign0
+    $r16 = VGE_32_vec_compare_y_vaddSign0 $y0, $y7, implicit $vaddsign0
+    $r28 = VGE_32_vec_compare_y_vaddSign0 $y5, $y2, implicit $vaddsign0
+    $r19 = VGE_32_vec_compare_y_vaddSign0 $y1, $y5, implicit $vaddsign0
+    $r31 = VGE_32_vec_compare_y_vaddSign0 $y4, $y6, implicit $vaddsign0
+    $r22 = VGE_32_vec_compare_y_vaddSign0 $y6, $y1, implicit $vaddsign0
+    $r17 = VGE_32_vec_compare_y_vaddSign0 $y2, $y0, implicit $vaddsign0
+    $r20 = VGE_32_vec_compare_y_vaddSign0 $y3, $y4, implicit $vaddsign0
+
+    ; VGE_32_vec_compare_y_vaddSign1
+    $r22 = VGE_32_vec_compare_y_vaddSign1 $y0, $y4, implicit $vaddsign1
+    $r30 = VGE_32_vec_compare_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+    $r31 = VGE_32_vec_compare_y_vaddSign1 $y5, $y7, implicit $vaddsign1
+    $r24 = VGE_32_vec_compare_y_vaddSign1 $y3, $y6, implicit $vaddsign1
+    $r19 = VGE_32_vec_compare_y_vaddSign1 $y2, $y0, implicit $vaddsign1
+    $r25 = VGE_32_vec_compare_y_vaddSign1 $y6, $y5, implicit $vaddsign1
+    $r17 = VGE_32_vec_compare_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $r27 = VGE_32_vec_compare_y_vaddSign1 $y1, $y2, implicit $vaddsign1
+    $r29 = VGE_32_vec_compare_y_vaddSign1 $y0, $y4, implicit $vaddsign1
+    $r28 = VGE_32_vec_compare_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+    $r16 = VGE_32_vec_compare_y_vaddSign1 $y5, $y7, implicit $vaddsign1
+    $r21 = VGE_32_vec_compare_y_vaddSign1 $y3, $y6, implicit $vaddsign1
+    $r26 = VGE_32_vec_compare_y_vaddSign1 $y2, $y0, implicit $vaddsign1
+    $r18 = VGE_32_vec_compare_y_vaddSign1 $y6, $y5, implicit $vaddsign1
+    $r23 = VGE_32_vec_compare_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $r20 = VGE_32_vec_compare_y_vaddSign1 $y1, $y2, implicit $vaddsign1
+
+    ; VGE_8_vec_compare_vaddSign0
+    $l11 = VGE_8_vec_compare_vaddSign0 $x8, $x7, implicit $vaddsign0
+    $l14 = VGE_8_vec_compare_vaddSign0 $x14, $x6, implicit $vaddsign0
+    $l9 = VGE_8_vec_compare_vaddSign0 $x1, $x4, implicit $vaddsign0
+    $l3 = VGE_8_vec_compare_vaddSign0 $x3, $x14, implicit $vaddsign0
+    $l15 = VGE_8_vec_compare_vaddSign0 $x12, $x12, implicit $vaddsign0
+    $l10 = VGE_8_vec_compare_vaddSign0 $x9, $x5, implicit $vaddsign0
+    $l7 = VGE_8_vec_compare_vaddSign0 $x15, $x15, implicit $vaddsign0
+    $l13 = VGE_8_vec_compare_vaddSign0 $x5, $x8, implicit $vaddsign0
+    $l5 = VGE_8_vec_compare_vaddSign0 $x0, $x13, implicit $vaddsign0
+    $l8 = VGE_8_vec_compare_vaddSign0 $x10, $x9, implicit $vaddsign0
+    $l2 = VGE_8_vec_compare_vaddSign0 $x2, $x1, implicit $vaddsign0
+    $l6 = VGE_8_vec_compare_vaddSign0 $x13, $x0, implicit $vaddsign0
+    $l12 = VGE_8_vec_compare_vaddSign0 $x4, $x11, implicit $vaddsign0
+    $l4 = VGE_8_vec_compare_vaddSign0 $x7, $x10, implicit $vaddsign0
+    $l0 = VGE_8_vec_compare_vaddSign0 $x11, $x2, implicit $vaddsign0
+    $l1 = VGE_8_vec_compare_vaddSign0 $x6, $x3, implicit $vaddsign0
+
+    ; VGE_8_vec_compare_vaddSign1
+    $l13 = VGE_8_vec_compare_vaddSign1 $x10, $x14, implicit $vaddsign1
+    $l5 = VGE_8_vec_compare_vaddSign1 $x9, $x1, implicit $vaddsign1
+    $l9 = VGE_8_vec_compare_vaddSign1 $x8, $x4, implicit $vaddsign1
+    $l7 = VGE_8_vec_compare_vaddSign1 $x12, $x8, implicit $vaddsign1
+    $l1 = VGE_8_vec_compare_vaddSign1 $x3, $x13, implicit $vaddsign1
+    $l10 = VGE_8_vec_compare_vaddSign1 $x13, $x9, implicit $vaddsign1
+    $l8 = VGE_8_vec_compare_vaddSign1 $x15, $x7, implicit $vaddsign1
+    $l4 = VGE_8_vec_compare_vaddSign1 $x4, $x0, implicit $vaddsign1
+    $l14 = VGE_8_vec_compare_vaddSign1 $x1, $x3, implicit $vaddsign1
+    $l2 = VGE_8_vec_compare_vaddSign1 $x7, $x11, implicit $vaddsign1
+    $l12 = VGE_8_vec_compare_vaddSign1 $x14, $x5, implicit $vaddsign1
+    $l6 = VGE_8_vec_compare_vaddSign1 $x5, $x2, implicit $vaddsign1
+    $l11 = VGE_8_vec_compare_vaddSign1 $x0, $x10, implicit $vaddsign1
+    $l15 = VGE_8_vec_compare_vaddSign1 $x2, $x15, implicit $vaddsign1
+    $l0 = VGE_8_vec_compare_vaddSign1 $x11, $x6, implicit $vaddsign1
+    $l3 = VGE_8_vec_compare_vaddSign1 $x6, $x12, implicit $vaddsign1
+
+    ; VGE_8_vec_compare_y_vaddSign0
+    $x15 = VGE_8_vec_compare_y_vaddSign0 $y1, $y0, implicit $vaddsign0
+    $x14 = VGE_8_vec_compare_y_vaddSign0 $y4, $y3, implicit $vaddsign0
+    $x9 = VGE_8_vec_compare_y_vaddSign0 $y6, $y4, implicit $vaddsign0
+    $x11 = VGE_8_vec_compare_y_vaddSign0 $y5, $y1, implicit $vaddsign0
+    $x10 = VGE_8_vec_compare_y_vaddSign0 $y7, $y5, implicit $vaddsign0
+    $x7 = VGE_8_vec_compare_y_vaddSign0 $y0, $y7, implicit $vaddsign0
+    $x8 = VGE_8_vec_compare_y_vaddSign0 $y2, $y2, implicit $vaddsign0
+    $x1 = VGE_8_vec_compare_y_vaddSign0 $y3, $y6, implicit $vaddsign0
+    $x3 = VGE_8_vec_compare_y_vaddSign0 $y1, $y0, implicit $vaddsign0
+    $x6 = VGE_8_vec_compare_y_vaddSign0 $y4, $y3, implicit $vaddsign0
+    $x13 = VGE_8_vec_compare_y_vaddSign0 $y6, $y4, implicit $vaddsign0
+    $x5 = VGE_8_vec_compare_y_vaddSign0 $y5, $y1, implicit $vaddsign0
+    $x2 = VGE_8_vec_compare_y_vaddSign0 $y7, $y5, implicit $vaddsign0
+    $x0 = VGE_8_vec_compare_y_vaddSign0 $y0, $y7, implicit $vaddsign0
+    $x12 = VGE_8_vec_compare_y_vaddSign0 $y2, $y2, implicit $vaddsign0
+    $x4 = VGE_8_vec_compare_y_vaddSign0 $y3, $y6, implicit $vaddsign0
+
+    ; VGE_8_vec_compare_y_vaddSign1
+    $x11 = VGE_8_vec_compare_y_vaddSign1 $y1, $y3, implicit $vaddsign1
+    $x8 = VGE_8_vec_compare_y_vaddSign1 $y0, $y5, implicit $vaddsign1
+    $x5 = VGE_8_vec_compare_y_vaddSign1 $y6, $y0, implicit $vaddsign1
+    $x2 = VGE_8_vec_compare_y_vaddSign1 $y4, $y6, implicit $vaddsign1
+    $x4 = VGE_8_vec_compare_y_vaddSign1 $y2, $y1, implicit $vaddsign1
+    $x12 = VGE_8_vec_compare_y_vaddSign1 $y5, $y2, implicit $vaddsign1
+    $x7 = VGE_8_vec_compare_y_vaddSign1 $y3, $y7, implicit $vaddsign1
+    $x14 = VGE_8_vec_compare_y_vaddSign1 $y7, $y4, implicit $vaddsign1
+    $x10 = VGE_8_vec_compare_y_vaddSign1 $y1, $y3, implicit $vaddsign1
+    $x9 = VGE_8_vec_compare_y_vaddSign1 $y0, $y5, implicit $vaddsign1
+    $x3 = VGE_8_vec_compare_y_vaddSign1 $y6, $y0, implicit $vaddsign1
+    $x13 = VGE_8_vec_compare_y_vaddSign1 $y4, $y6, implicit $vaddsign1
+    $x1 = VGE_8_vec_compare_y_vaddSign1 $y2, $y1, implicit $vaddsign1
+    $x15 = VGE_8_vec_compare_y_vaddSign1 $y5, $y2, implicit $vaddsign1
+    $x0 = VGE_8_vec_compare_y_vaddSign1 $y3, $y7, implicit $vaddsign1
+    $x6 = VGE_8_vec_compare_y_vaddSign1 $y7, $y4, implicit $vaddsign1
+
+    ; VGE_bf16_vec_f16_compare
+    $r31 = VGE_bf16_vec_f16_compare $x9, $x11, implicit $crfporder
+    $r27 = VGE_bf16_vec_f16_compare $x1, $x12, implicit $crfporder
+    $r30 = VGE_bf16_vec_f16_compare $x7, $x3, implicit $crfporder
+    $r17 = VGE_bf16_vec_f16_compare $x5, $x5, implicit $crfporder
+    $r29 = VGE_bf16_vec_f16_compare $x8, $x13, implicit $crfporder
+    $r28 = VGE_bf16_vec_f16_compare $x14, $x0, implicit $crfporder
+    $r24 = VGE_bf16_vec_f16_compare $x6, $x6, implicit $crfporder
+    $r26 = VGE_bf16_vec_f16_compare $x15, $x7, implicit $crfporder
+    $r22 = VGE_bf16_vec_f16_compare $x13, $x2, implicit $crfporder
+    $r16 = VGE_bf16_vec_f16_compare $x12, $x4, implicit $crfporder
+    $r25 = VGE_bf16_vec_f16_compare $x11, $x9, implicit $crfporder
+    $r20 = VGE_bf16_vec_f16_compare $x4, $x1, implicit $crfporder
+    $r18 = VGE_bf16_vec_f16_compare $x0, $x8, implicit $crfporder
+    $r21 = VGE_bf16_vec_f16_compare $x10, $x15, implicit $crfporder
+    $r23 = VGE_bf16_vec_f16_compare $x2, $x10, implicit $crfporder
+    $r19 = VGE_bf16_vec_f16_compare $x3, $x14, implicit $crfporder
+
+    ; VGE_bf16_vec_f16_compare_y
+    $l12 = VGE_bf16_vec_f16_compare_y $y1, $y2, implicit $crfporder
+    $l10 = VGE_bf16_vec_f16_compare_y $y6, $y5, implicit $crfporder
+    $l11 = VGE_bf16_vec_f16_compare_y $y4, $y1, implicit $crfporder
+    $l3 = VGE_bf16_vec_f16_compare_y $y2, $y0, implicit $crfporder
+    $l15 = VGE_bf16_vec_f16_compare_y $y5, $y7, implicit $crfporder
+    $l13 = VGE_bf16_vec_f16_compare_y $y0, $y6, implicit $crfporder
+    $l4 = VGE_bf16_vec_f16_compare_y $y3, $y3, implicit $crfporder
+    $l6 = VGE_bf16_vec_f16_compare_y $y7, $y4, implicit $crfporder
+    $l14 = VGE_bf16_vec_f16_compare_y $y1, $y2, implicit $crfporder
+    $l2 = VGE_bf16_vec_f16_compare_y $y6, $y5, implicit $crfporder
+    $l0 = VGE_bf16_vec_f16_compare_y $y4, $y1, implicit $crfporder
+    $l5 = VGE_bf16_vec_f16_compare_y $y2, $y0, implicit $crfporder
+    $l8 = VGE_bf16_vec_f16_compare_y $y5, $y7, implicit $crfporder
+    $l7 = VGE_bf16_vec_f16_compare_y $y0, $y6, implicit $crfporder
+    $l9 = VGE_bf16_vec_f16_compare_y $y3, $y3, implicit $crfporder
+    $l1 = VGE_bf16_vec_f16_compare_y $y7, $y4, implicit $crfporder
+
+    ; VGE_fp16_vec_f16_compare
+    $r23 = VGE_fp16_vec_f16_compare $x12, $x5, implicit $crfporder
+    $r26 = VGE_fp16_vec_f16_compare $x11, $x2, implicit $crfporder
+    $r19 = VGE_fp16_vec_f16_compare $x9, $x7, implicit $crfporder
+    $r17 = VGE_fp16_vec_f16_compare $x10, $x10, implicit $crfporder
+    $r16 = VGE_fp16_vec_f16_compare $x13, $x0, implicit $crfporder
+    $r27 = VGE_fp16_vec_f16_compare $x6, $x15, implicit $crfporder
+    $r20 = VGE_fp16_vec_f16_compare $x2, $x13, implicit $crfporder
+    $r18 = VGE_fp16_vec_f16_compare $x0, $x9, implicit $crfporder
+    $r30 = VGE_fp16_vec_f16_compare $x1, $x3, implicit $crfporder
+    $r21 = VGE_fp16_vec_f16_compare $x4, $x1, implicit $crfporder
+    $r25 = VGE_fp16_vec_f16_compare $x7, $x4, implicit $crfporder
+    $r24 = VGE_fp16_vec_f16_compare $x15, $x14, implicit $crfporder
+    $r31 = VGE_fp16_vec_f16_compare $x14, $x12, implicit $crfporder
+    $r22 = VGE_fp16_vec_f16_compare $x3, $x11, implicit $crfporder
+    $r28 = VGE_fp16_vec_f16_compare $x8, $x8, implicit $crfporder
+    $r29 = VGE_fp16_vec_f16_compare $x5, $x6, implicit $crfporder
+
+    ; VGE_fp16_vec_f16_compare_y
+    $l11 = VGE_fp16_vec_f16_compare_y $y3, $y1, implicit $crfporder
+    $l13 = VGE_fp16_vec_f16_compare_y $y6, $y7, implicit $crfporder
+    $l14 = VGE_fp16_vec_f16_compare_y $y7, $y3, implicit $crfporder
+    $l6 = VGE_fp16_vec_f16_compare_y $y2, $y0, implicit $crfporder
+    $l7 = VGE_fp16_vec_f16_compare_y $y0, $y4, implicit $crfporder
+    $l1 = VGE_fp16_vec_f16_compare_y $y4, $y2, implicit $crfporder
+    $l5 = VGE_fp16_vec_f16_compare_y $y5, $y5, implicit $crfporder
+    $l12 = VGE_fp16_vec_f16_compare_y $y1, $y6, implicit $crfporder
+    $l0 = VGE_fp16_vec_f16_compare_y $y3, $y1, implicit $crfporder
+    $l15 = VGE_fp16_vec_f16_compare_y $y6, $y7, implicit $crfporder
+    $l2 = VGE_fp16_vec_f16_compare_y $y7, $y3, implicit $crfporder
+    $l4 = VGE_fp16_vec_f16_compare_y $y2, $y0, implicit $crfporder
+    $l3 = VGE_fp16_vec_f16_compare_y $y0, $y4, implicit $crfporder
+    $l10 = VGE_fp16_vec_f16_compare_y $y4, $y2, implicit $crfporder
+    $l8 = VGE_fp16_vec_f16_compare_y $y5, $y5, implicit $crfporder
+    $l9 = VGE_fp16_vec_f16_compare_y $y1, $y6, implicit $crfporder
+
+    ; VGE_fp32_vec_f32_compare
+    $r23 = VGE_fp32_vec_f32_compare $x0, $x2, implicit $crfporder
+    $r24 = VGE_fp32_vec_f32_compare $x14, $x14, implicit $crfporder
+    $r18 = VGE_fp32_vec_f32_compare $x7, $x11, implicit $crfporder
+    $r31 = VGE_fp32_vec_f32_compare $x9, $x12, implicit $crfporder
+    $r19 = VGE_fp32_vec_f32_compare $x2, $x15, implicit $crfporder
+    $r28 = VGE_fp32_vec_f32_compare $x5, $x5, implicit $crfporder
+    $r21 = VGE_fp32_vec_f32_compare $x4, $x4, implicit $crfporder
+    $r16 = VGE_fp32_vec_f32_compare $x10, $x6, implicit $crfporder
+    $r25 = VGE_fp32_vec_f32_compare $x3, $x7, implicit $crfporder
+    $r20 = VGE_fp32_vec_f32_compare $x13, $x3, implicit $crfporder
+    $r29 = VGE_fp32_vec_f32_compare $x8, $x13, implicit $crfporder
+    $r27 = VGE_fp32_vec_f32_compare $x1, $x9, implicit $crfporder
+    $r26 = VGE_fp32_vec_f32_compare $x6, $x8, implicit $crfporder
+    $r22 = VGE_fp32_vec_f32_compare $x12, $x10, implicit $crfporder
+    $r30 = VGE_fp32_vec_f32_compare $x11, $x0, implicit $crfporder
+    $r17 = VGE_fp32_vec_f32_compare $x15, $x1, implicit $crfporder
+
+    ; VGE_fp32_vec_f32_compare_y
+    $r23 = VGE_fp32_vec_f32_compare_y $y5, $y4, implicit $crfporder
+    $r16 = VGE_fp32_vec_f32_compare_y $y0, $y6, implicit $crfporder
+    $r28 = VGE_fp32_vec_f32_compare_y $y1, $y5, implicit $crfporder
+    $r25 = VGE_fp32_vec_f32_compare_y $y7, $y3, implicit $crfporder
+    $r29 = VGE_fp32_vec_f32_compare_y $y4, $y2, implicit $crfporder
+    $r19 = VGE_fp32_vec_f32_compare_y $y2, $y1, implicit $crfporder
+    $r24 = VGE_fp32_vec_f32_compare_y $y6, $y7, implicit $crfporder
+    $r20 = VGE_fp32_vec_f32_compare_y $y3, $y0, implicit $crfporder
+    $r26 = VGE_fp32_vec_f32_compare_y $y5, $y4, implicit $crfporder
+    $r18 = VGE_fp32_vec_f32_compare_y $y0, $y6, implicit $crfporder
+    $r17 = VGE_fp32_vec_f32_compare_y $y1, $y5, implicit $crfporder
+    $r30 = VGE_fp32_vec_f32_compare_y $y7, $y3, implicit $crfporder
+    $r27 = VGE_fp32_vec_f32_compare_y $y4, $y2, implicit $crfporder
+    $r31 = VGE_fp32_vec_f32_compare_y $y2, $y1, implicit $crfporder
+    $r22 = VGE_fp32_vec_f32_compare_y $y6, $y7, implicit $crfporder
+    $r21 = VGE_fp32_vec_f32_compare_y $y3, $y0, implicit $crfporder
+
+    ; VGE_fp8_vec_f8_compare
+    $l10 = VGE_fp8_vec_f8_compare $x1, $x12, implicit $crfporder
+    $l13 = VGE_fp8_vec_f8_compare $x2, $x10, implicit $crfporder
+    $l14 = VGE_fp8_vec_f8_compare $x5, $x4, implicit $crfporder
+    $l1 = VGE_fp8_vec_f8_compare $x11, $x3, implicit $crfporder
+    $l7 = VGE_fp8_vec_f8_compare $x12, $x8, implicit $crfporder
+    $l11 = VGE_fp8_vec_f8_compare $x10, $x11, implicit $crfporder
+    $l4 = VGE_fp8_vec_f8_compare $x9, $x13, implicit $crfporder
+    $l9 = VGE_fp8_vec_f8_compare $x13, $x2, implicit $crfporder
+    $l2 = VGE_fp8_vec_f8_compare $x4, $x9, implicit $crfporder
+    $l3 = VGE_fp8_vec_f8_compare $x8, $x14, implicit $crfporder
+    $l6 = VGE_fp8_vec_f8_compare $x14, $x6, implicit $crfporder
+    $l8 = VGE_fp8_vec_f8_compare $x6, $x15, implicit $crfporder
+    $l15 = VGE_fp8_vec_f8_compare $x7, $x1, implicit $crfporder
+    $l0 = VGE_fp8_vec_f8_compare $x3, $x0, implicit $crfporder
+    $l12 = VGE_fp8_vec_f8_compare $x15, $x5, implicit $crfporder
+    $l5 = VGE_fp8_vec_f8_compare $x0, $x7, implicit $crfporder
+
+    ; VGE_fp8_vec_f8_compare_y
+    $x1 = VGE_fp8_vec_f8_compare_y $y1, $y1, implicit $crfporder
+    $x15 = VGE_fp8_vec_f8_compare_y $y6, $y2, implicit $crfporder
+    $x0 = VGE_fp8_vec_f8_compare_y $y0, $y5, implicit $crfporder
+    $x3 = VGE_fp8_vec_f8_compare_y $y2, $y4, implicit $crfporder
+    $x8 = VGE_fp8_vec_f8_compare_y $y3, $y7, implicit $crfporder
+    $x2 = VGE_fp8_vec_f8_compare_y $y4, $y6, implicit $crfporder
+    $x5 = VGE_fp8_vec_f8_compare_y $y5, $y3, implicit $crfporder
+    $x6 = VGE_fp8_vec_f8_compare_y $y7, $y0, implicit $crfporder
+    $x13 = VGE_fp8_vec_f8_compare_y $y1, $y1, implicit $crfporder
+    $x14 = VGE_fp8_vec_f8_compare_y $y6, $y2, implicit $crfporder
+    $x4 = VGE_fp8_vec_f8_compare_y $y0, $y5, implicit $crfporder
+    $x11 = VGE_fp8_vec_f8_compare_y $y2, $y4, implicit $crfporder
+    $x12 = VGE_fp8_vec_f8_compare_y $y3, $y7, implicit $crfporder
+    $x7 = VGE_fp8_vec_f8_compare_y $y4, $y6, implicit $crfporder
+    $x9 = VGE_fp8_vec_f8_compare_y $y5, $y3, implicit $crfporder
+    $x10 = VGE_fp8_vec_f8_compare_y $y7, $y0, implicit $crfporder
+...
+
+# CHECK: 0: 7c 38 49 c0 vge.16 r28, x0, x4, vaddsign0
+# CHECK: 4: 7c 38 39 ef vge.16 r30, x15, x3, vaddsign0
+# CHECK: 8: 7c 38 29 33 vge.16 r19, x3, x2, vaddsign0
+# CHECK: c: 7c 38 89 96 vge.16 r25, x6, x8, vaddsign0
+# CHECK: 10: 7c 38 b9 41 vge.16 r20, x1, x11, vaddsign0
+# CHECK: 14: 7c 38 09 27 vge.16 r18, x7, x0, vaddsign0
+# CHECK: 18: 7c 38 99 0c vge.16 r16, x12, x9, vaddsign0
+# CHECK: 1c: 7c 38 59 5a vge.16 r21, x10, x5, vaddsign0
+# CHECK: 20: 7c 38 69 12 vge.16 r17, x2, x6, vaddsign0
+# CHECK: 24: 7c 38 f9 7b vge.16 r23, x11, x15, vaddsign0
+# CHECK: 28: 7c 38 79 b9 vge.16 r27, x9, x7, vaddsign0
+# CHECK: 2c: 7c 38 e9 85 vge.16 r24, x5, x14, vaddsign0
+# CHECK: 30: 7c 38 d9 6d vge.16 r22, x13, x13, vaddsign0
+# CHECK: 34: 7c 38 c9 fe vge.16 r31, x14, x12, vaddsign0
+# CHECK: 38: 7c 38 19 d4 vge.16 r29, x4, x1, vaddsign0
+# CHECK: 3c: 7c 38 a9 a8 vge.16 r26, x8, x10, vaddsign0
+# CHECK: 40: 7c 38 0d cd vge.16 r28, x13, x0, vaddsign1
+# CHECK: 44: 7c 38 fd 99 vge.16 r25, x9, x15, vaddsign1
+# CHECK: 48: 7c 38 ed 12 vge.16 r17, x2, x14, vaddsign1
+# CHECK: 4c: 7c 38 bd 33 vge.16 r19, x3, x11, vaddsign1
+# CHECK: 50: 7c 38 dd 7f vge.16 r23, x15, x13, vaddsign1
+# CHECK: 54: 7c 38 8d 6a vge.16 r22, x10, x8, vaddsign1
+# CHECK: 58: 7c 38 9d 06 vge.16 r16, x6, x9, vaddsign1
+# CHECK: 5c: 7c 38 3d 54 vge.16 r21, x4, x3, vaddsign1
+# CHECK: 60: 7c 38 5d 2b vge.16 r18, x11, x5, vaddsign1
+# CHECK: 64: 7c 38 6d 85 vge.16 r24, x5, x6, vaddsign1
+# CHECK: 68: 7c 38 cd bc vge.16 r27, x12, x12, vaddsign1
+# CHECK: 6c: 7c 38 2d e7 vge.16 r30, x7, x2, vaddsign1
+# CHECK: 70: 7c 38 1d a0 vge.16 r26, x0, x1, vaddsign1
+# CHECK: 74: 7c 38 ad f1 vge.16 r31, x1, x10, vaddsign1
+# CHECK: 78: 7c 38 7d de vge.16 r29, x14, x7, vaddsign1
+# CHECK: 7c: 7c 38 4d 48 vge.16 r20, x8, x4, vaddsign1
+# CHECK: 80: 7c 2a a4 d0 vge.16 r27:r26, y0, y2, vaddsign0
+# CHECK: 84: 7c 2a a4 c9 vge.16 r25:r24, y4, y6, vaddsign0
+# CHECK: 88: 7c 2a 64 4c vge.16 r9:r8, y6, y1, vaddsign0
+# CHECK: 8c: 7c 2a 64 75 vge.16 r15:r14, y2, y5, vaddsign0
+# CHECK: 90: 7c 2a 24 6f vge.16 r13:r12, y7, y4, vaddsign0
+# CHECK: 94: 7c 2a e4 03 vge.16 r1:r0, y1, y7, vaddsign0
+# CHECK: 98: 7c 2a 24 aa vge.16 r21:r20, y5, y0, vaddsign0
+# CHECK: 9c: 7c 2a e4 26 vge.16 r5:r4, y3, y3, vaddsign0
+# CHECK: a0: 7c 2a a4 90 vge.16 r19:r18, y0, y2, vaddsign0
+# CHECK: a4: 7c 2a a4 e9 vge.16 r29:r28, y4, y6, vaddsign0
+# CHECK: a8: 7c 2a 64 5c vge.16 r11:r10, y6, y1, vaddsign0
+# CHECK: ac: 7c 2a 64 35 vge.16 r7:r6, y2, y5, vaddsign0
+# CHECK: b0: 7c 2a 24 ff vge.16 r31:r30, y7, y4, vaddsign0
+# CHECK: b4: 7c 2a e4 b3 vge.16 r23:r22, y1, y7, vaddsign0
+# CHECK: b8: 7c 2a 24 1a vge.16 r3:r2, y5, y0, vaddsign0
+# CHECK: bc: 7c 2a e4 86 vge.16 r17:r16, y3, y3, vaddsign0
+# CHECK: c0: 7c 2a f4 35 vge.16 r7:r6, y2, y7, vaddsign1
+# CHECK: c4: 7c 2a 74 8e vge.16 r17:r16, y7, y1, vaddsign1
+# CHECK: c8: 7c 2a b4 a6 vge.16 r21:r20, y3, y2, vaddsign1
+# CHECK: cc: 7c 2a 34 c2 vge.16 r25:r24, y1, y0, vaddsign1
+# CHECK: d0: 7c 2a 74 71 vge.16 r15:r14, y0, y5, vaddsign1
+# CHECK: d4: 7c 2a 34 1d vge.16 r3:r2, y6, y4, vaddsign1
+# CHECK: d8: 7c 2a f4 48 vge.16 r9:r8, y4, y3, vaddsign1
+# CHECK: dc: 7c 2a b4 db vge.16 r27:r26, y5, y6, vaddsign1
+# CHECK: e0: 7c 2a f4 f5 vge.16 r31:r30, y2, y7, vaddsign1
+# CHECK: e4: 7c 2a 74 2e vge.16 r5:r4, y7, y1, vaddsign1
+# CHECK: e8: 7c 2a b4 e6 vge.16 r29:r28, y3, y2, vaddsign1
+# CHECK: ec: 7c 2a 34 b2 vge.16 r23:r22, y1, y0, vaddsign1
+# CHECK: f0: 7c 2a 74 01 vge.16 r1:r0, y0, y5, vaddsign1
+# CHECK: f4: 7c 2a 34 5d vge.16 r11:r10, y6, y4, vaddsign1
+# CHECK: f8: 7c 2a f4 98 vge.16 r19:r18, y4, y3, vaddsign1
+# CHECK: fc: 7c 2a b4 6b vge.16 r13:r12, y5, y6, vaddsign1
+# CHECK: 100: 7c 38 6a 60 vge.32 r22, x0, x6, vaddsign0
+# CHECK: 104: 7c 38 8a 48 vge.32 r20, x8, x8, vaddsign0
+# CHECK: 108: 7c 38 9a f1 vge.32 r31, x1, x9, vaddsign0
+# CHECK: 10c: 7c 38 3a 1b vge.32 r17, x11, x3, vaddsign0
+# CHECK: 110: 7c 38 fa 8d vge.32 r24, x13, x15, vaddsign0
+# CHECK: 114: 7c 38 4a d7 vge.32 r29, x7, x4, vaddsign0
+# CHECK: 118: 7c 38 ea 39 vge.32 r19, x9, x14, vaddsign0
+# CHECK: 11c: 7c 38 ca 52 vge.32 r21, x2, x12, vaddsign0
+# CHECK: 120: 7c 38 da ba vge.32 r27, x10, x13, vaddsign0
+# CHECK: 124: 7c 38 1a e6 vge.32 r30, x6, x1, vaddsign0
+# CHECK: 128: 7c 38 7a cf vge.32 r28, x15, x7, vaddsign0
+# CHECK: 12c: 7c 38 aa 75 vge.32 r23, x5, x10, vaddsign0
+# CHECK: 130: 7c 38 ba 04 vge.32 r16, x4, x11, vaddsign0
+# CHECK: 134: 7c 38 5a 9e vge.32 r25, x14, x5, vaddsign0
+# CHECK: 138: 7c 38 2a ac vge.32 r26, x12, x2, vaddsign0
+# CHECK: 13c: 7c 38 0a 23 vge.32 r18, x3, x0, vaddsign0
+# CHECK: 140: 7c 38 0e 4b vge.32 r20, x11, x0, vaddsign1
+# CHECK: 144: 7c 38 1e 07 vge.32 r16, x7, x1, vaddsign1
+# CHECK: 148: 7c 38 2e 30 vge.32 r19, x0, x2, vaddsign1
+# CHECK: 14c: 7c 38 fe 85 vge.32 r24, x5, x15, vaddsign1
+# CHECK: 150: 7c 38 ce 78 vge.32 r23, x8, x12, vaddsign1
+# CHECK: 154: 7c 38 ee 93 vge.32 r25, x3, x14, vaddsign1
+# CHECK: 158: 7c 38 3e f4 vge.32 r31, x4, x3, vaddsign1
+# CHECK: 15c: 7c 38 7e ac vge.32 r26, x12, x7, vaddsign1
+# CHECK: 160: 7c 38 8e bf vge.32 r27, x15, x8, vaddsign1
+# CHECK: 164: 7c 38 de 51 vge.32 r21, x1, x13, vaddsign1
+# CHECK: 168: 7c 38 4e 69 vge.32 r22, x9, x4, vaddsign1
+# CHECK: 16c: 7c 38 9e 1a vge.32 r17, x10, x9, vaddsign1
+# CHECK: 170: 7c 38 be dd vge.32 r29, x13, x11, vaddsign1
+# CHECK: 174: 7c 38 5e ce vge.32 r28, x14, x5, vaddsign1
+# CHECK: 178: 7c 38 6e e6 vge.32 r30, x6, x6, vaddsign1
+# CHECK: 17c: 7c 38 ae 22 vge.32 r18, x2, x10, vaddsign1
+# CHECK: 180: 7c 2a e8 2e vge.32 r18, y7, y3, vaddsign0
+# CHECK: 184: 7c 2a e8 91 vge.32 r25, y0, y7, vaddsign0
+# CHECK: 188: 7c 2a a8 8a vge.32 r24, y5, y2, vaddsign0
+# CHECK: 18c: 7c 2a 68 a3 vge.32 r26, y1, y5, vaddsign0
+# CHECK: 190: 7c 2a a8 b9 vge.32 r27, y4, y6, vaddsign0
+# CHECK: 194: 7c 2a 68 dc vge.32 r29, y6, y1, vaddsign0
+# CHECK: 198: 7c 2a 28 74 vge.32 r23, y2, y0, vaddsign0
+# CHECK: 19c: 7c 2a 28 e7 vge.32 r30, y3, y4, vaddsign0
+# CHECK: 1a0: 7c 2a e8 5e vge.32 r21, y7, y3, vaddsign0
+# CHECK: 1a4: 7c 2a e8 01 vge.32 r16, y0, y7, vaddsign0
+# CHECK: 1a8: 7c 2a a8 ca vge.32 r28, y5, y2, vaddsign0
+# CHECK: 1ac: 7c 2a 68 33 vge.32 r19, y1, y5, vaddsign0
+# CHECK: 1b0: 7c 2a a8 f9 vge.32 r31, y4, y6, vaddsign0
+# CHECK: 1b4: 7c 2a 68 6c vge.32 r22, y6, y1, vaddsign0
+# CHECK: 1b8: 7c 2a 28 14 vge.32 r17, y2, y0, vaddsign0
+# CHECK: 1bc: 7c 2a 28 47 vge.32 r20, y3, y4, vaddsign0
+# CHECK: 1c0: 7c 2a 38 61 vge.32 r22, y0, y4, vaddsign1
+# CHECK: 1c4: 7c 2a 78 ee vge.32 r30, y7, y1, vaddsign1
+# CHECK: 1c8: 7c 2a f8 fb vge.32 r31, y5, y7, vaddsign1
+# CHECK: 1cc: 7c 2a b8 87 vge.32 r24, y3, y6, vaddsign1
+# CHECK: 1d0: 7c 2a 38 34 vge.32 r19, y2, y0, vaddsign1
+# CHECK: 1d4: 7c 2a 78 9d vge.32 r25, y6, y5, vaddsign1
+# CHECK: 1d8: 7c 2a f8 18 vge.32 r17, y4, y3, vaddsign1
+# CHECK: 1dc: 7c 2a b8 b2 vge.32 r27, y1, y2, vaddsign1
+# CHECK: 1e0: 7c 2a 38 d1 vge.32 r29, y0, y4, vaddsign1
+# CHECK: 1e4: 7c 2a 78 ce vge.32 r28, y7, y1, vaddsign1
+# CHECK: 1e8: 7c 2a f8 0b vge.32 r16, y5, y7, vaddsign1
+# CHECK: 1ec: 7c 2a b8 57 vge.32 r21, y3, y6, vaddsign1
+# CHECK: 1f0: 7c 2a 38 a4 vge.32 r26, y2, y0, vaddsign1
+# CHECK: 1f4: 7c 2a 78 2d vge.32 r18, y6, y5, vaddsign1
+# CHECK: 1f8: 7c 2a f8 78 vge.32 r23, y4, y3, vaddsign1
+# CHECK: 1fc: 7c 2a b8 42 vge.32 r20, y1, y2, vaddsign1
+# CHECK: 200: 7c 38 78 b8 vge.8 r23:r22, x8, x7, vaddsign0
+# CHECK: 204: 7c 38 68 ee vge.8 r29:r28, x14, x6, vaddsign0
+# CHECK: 208: 7c 38 48 91 vge.8 r19:r18, x1, x4, vaddsign0
+# CHECK: 20c: 7c 38 e8 33 vge.8 r7:r6, x3, x14, vaddsign0
+# CHECK: 210: 7c 38 c8 fc vge.8 r31:r30, x12, x12, vaddsign0
+# CHECK: 214: 7c 38 58 a9 vge.8 r21:r20, x9, x5, vaddsign0
+# CHECK: 218: 7c 38 f8 7f vge.8 r15:r14, x15, x15, vaddsign0
+# CHECK: 21c: 7c 38 88 d5 vge.8 r27:r26, x5, x8, vaddsign0
+# CHECK: 220: 7c 38 d8 50 vge.8 r11:r10, x0, x13, vaddsign0
+# CHECK: 224: 7c 38 98 8a vge.8 r17:r16, x10, x9, vaddsign0
+# CHECK: 228: 7c 38 18 22 vge.8 r5:r4, x2, x1, vaddsign0
+# CHECK: 22c: 7c 38 08 6d vge.8 r13:r12, x13, x0, vaddsign0
+# CHECK: 230: 7c 38 b8 c4 vge.8 r25:r24, x4, x11, vaddsign0
+# CHECK: 234: 7c 38 a8 47 vge.8 r9:r8, x7, x10, vaddsign0
+# CHECK: 238: 7c 38 28 0b vge.8 r1:r0, x11, x2, vaddsign0
+# CHECK: 23c: 7c 38 38 16 vge.8 r3:r2, x6, x3, vaddsign0
+# CHECK: 240: 7c 38 ec da vge.8 r27:r26, x10, x14, vaddsign1
+# CHECK: 244: 7c 38 1c 59 vge.8 r11:r10, x9, x1, vaddsign1
+# CHECK: 248: 7c 38 4c 98 vge.8 r19:r18, x8, x4, vaddsign1
+# CHECK: 24c: 7c 38 8c 7c vge.8 r15:r14, x12, x8, vaddsign1
+# CHECK: 250: 7c 38 dc 13 vge.8 r3:r2, x3, x13, vaddsign1
+# CHECK: 254: 7c 38 9c ad vge.8 r21:r20, x13, x9, vaddsign1
+# CHECK: 258: 7c 38 7c 8f vge.8 r17:r16, x15, x7, vaddsign1
+# CHECK: 25c: 7c 38 0c 44 vge.8 r9:r8, x4, x0, vaddsign1
+# CHECK: 260: 7c 38 3c e1 vge.8 r29:r28, x1, x3, vaddsign1
+# CHECK: 264: 7c 38 bc 27 vge.8 r5:r4, x7, x11, vaddsign1
+# CHECK: 268: 7c 38 5c ce vge.8 r25:r24, x14, x5, vaddsign1
+# CHECK: 26c: 7c 38 2c 65 vge.8 r13:r12, x5, x2, vaddsign1
+# CHECK: 270: 7c 38 ac b0 vge.8 r23:r22, x0, x10, vaddsign1
+# CHECK: 274: 7c 38 fc f2 vge.8 r31:r30, x2, x15, vaddsign1
+# CHECK: 278: 7c 38 6c 0b vge.8 r1:r0, x11, x6, vaddsign1
+# CHECK: 27c: 7c 38 cc 36 vge.8 r7:r6, x6, x12, vaddsign1
+# CHECK: 280: 7c 2a 20 f2 vge.8 x15, y1, y0, vaddsign0
+# CHECK: 284: 7c 2a e0 e8 vge.8 x14, y4, y3, vaddsign0
+# CHECK: 288: 7c 2a 20 9d vge.8 x9, y6, y4, vaddsign0
+# CHECK: 28c: 7c 2a 60 ba vge.8 x11, y5, y1, vaddsign0
+# CHECK: 290: 7c 2a 60 af vge.8 x10, y7, y5, vaddsign0
+# CHECK: 294: 7c 2a e0 71 vge.8 x7, y0, y7, vaddsign0
+# CHECK: 298: 7c 2a a0 84 vge.8 x8, y2, y2, vaddsign0
+# CHECK: 29c: 7c 2a a0 17 vge.8 x1, y3, y6, vaddsign0
+# CHECK: 2a0: 7c 2a 20 32 vge.8 x3, y1, y0, vaddsign0
+# CHECK: 2a4: 7c 2a e0 68 vge.8 x6, y4, y3, vaddsign0
+# CHECK: 2a8: 7c 2a 20 dd vge.8 x13, y6, y4, vaddsign0
+# CHECK: 2ac: 7c 2a 60 5a vge.8 x5, y5, y1, vaddsign0
+# CHECK: 2b0: 7c 2a 60 2f vge.8 x2, y7, y5, vaddsign0
+# CHECK: 2b4: 7c 2a e0 01 vge.8 x0, y0, y7, vaddsign0
+# CHECK: 2b8: 7c 2a a0 c4 vge.8 x12, y2, y2, vaddsign0
+# CHECK: 2bc: 7c 2a a0 47 vge.8 x4, y3, y6, vaddsign0
+# CHECK: 2c0: 7c 2a f0 b2 vge.8 x11, y1, y3, vaddsign1
+# CHECK: 2c4: 7c 2a 70 81 vge.8 x8, y0, y5, vaddsign1
+# CHECK: 2c8: 7c 2a 30 5c vge.8 x5, y6, y0, vaddsign1
+# CHECK: 2cc: 7c 2a b0 29 vge.8 x2, y4, y6, vaddsign1
+# CHECK: 2d0: 7c 2a 70 44 vge.8 x4, y2, y1, vaddsign1
+# CHECK: 2d4: 7c 2a b0 ca vge.8 x12, y5, y2, vaddsign1
+# CHECK: 2d8: 7c 2a f0 77 vge.8 x7, y3, y7, vaddsign1
+# CHECK: 2dc: 7c 2a 30 ef vge.8 x14, y7, y4, vaddsign1
+# CHECK: 2e0: 7c 2a f0 a2 vge.8 x10, y1, y3, vaddsign1
+# CHECK: 2e4: 7c 2a 70 91 vge.8 x9, y0, y5, vaddsign1
+# CHECK: 2e8: 7c 2a 30 3c vge.8 x3, y6, y0, vaddsign1
+# CHECK: 2ec: 7c 2a b0 d9 vge.8 x13, y4, y6, vaddsign1
+# CHECK: 2f0: 7c 2a 70 14 vge.8 x1, y2, y1, vaddsign1
+# CHECK: 2f4: 7c 2a b0 fa vge.8 x15, y5, y2, vaddsign1
+# CHECK: 2f8: 7c 2a f0 07 vge.8 x0, y3, y7, vaddsign1
+# CHECK: 2fc: 7c 2a 30 6f vge.8 x6, y7, y4, vaddsign1
+# CHECK: 300: 7c 2a b6 f9 vge.bf16 r31, x9, x11
+# CHECK: 304: 7c 2a c6 b1 vge.bf16 r27, x1, x12
+# CHECK: 308: 7c 2a 36 e7 vge.bf16 r30, x7, x3
+# CHECK: 30c: 7c 2a 56 15 vge.bf16 r17, x5, x5
+# CHECK: 310: 7c 2a d6 d8 vge.bf16 r29, x8, x13
+# CHECK: 314: 7c 2a 06 ce vge.bf16 r28, x14, x0
+# CHECK: 318: 7c 2a 66 86 vge.bf16 r24, x6, x6
+# CHECK: 31c: 7c 2a 76 af vge.bf16 r26, x15, x7
+# CHECK: 320: 7c 2a 26 6d vge.bf16 r22, x13, x2
+# CHECK: 324: 7c 2a 46 0c vge.bf16 r16, x12, x4
+# CHECK: 328: 7c 2a 96 9b vge.bf16 r25, x11, x9
+# CHECK: 32c: 7c 2a 16 44 vge.bf16 r20, x4, x1
+# CHECK: 330: 7c 2a 86 20 vge.bf16 r18, x0, x8
+# CHECK: 334: 7c 2a f6 5a vge.bf16 r21, x10, x15
+# CHECK: 338: 7c 2a a6 72 vge.bf16 r23, x2, x10
+# CHECK: 33c: 7c 2a e6 33 vge.bf16 r19, x3, x14
+# CHECK: 340: 7c 6a 96 c2 vge.bf16 r25:r24, y1, y2
+# CHECK: 344: 7c 6a 56 ad vge.bf16 r21:r20, y6, y5
+# CHECK: 348: 7c 6a 56 b8 vge.bf16 r23:r22, y4, y1
+# CHECK: 34c: 7c 6a 16 34 vge.bf16 r7:r6, y2, y0
+# CHECK: 350: 7c 6a d6 fb vge.bf16 r31:r30, y5, y7
+# CHECK: 354: 7c 6a 96 d1 vge.bf16 r27:r26, y0, y6
+# CHECK: 358: 7c 6a d6 46 vge.bf16 r9:r8, y3, y3
+# CHECK: 35c: 7c 6a 16 6f vge.bf16 r13:r12, y7, y4
+# CHECK: 360: 7c 6a 96 e2 vge.bf16 r29:r28, y1, y2
+# CHECK: 364: 7c 6a 56 2d vge.bf16 r5:r4, y6, y5
+# CHECK: 368: 7c 6a 56 08 vge.bf16 r1:r0, y4, y1
+# CHECK: 36c: 7c 6a 16 54 vge.bf16 r11:r10, y2, y0
+# CHECK: 370: 7c 6a d6 8b vge.bf16 r17:r16, y5, y7
+# CHECK: 374: 7c 6a 96 71 vge.bf16 r15:r14, y0, y6
+# CHECK: 378: 7c 6a d6 96 vge.bf16 r19:r18, y3, y3
+# CHECK: 37c: 7c 6a 16 1f vge.bf16 r3:r2, y7, y4
+# CHECK: 380: 7c 2a 5e 7c vge.fp16 r23, x12, x5
+# CHECK: 384: 7c 2a 2e ab vge.fp16 r26, x11, x2
+# CHECK: 388: 7c 2a 7e 39 vge.fp16 r19, x9, x7
+# CHECK: 38c: 7c 2a ae 1a vge.fp16 r17, x10, x10
+# CHECK: 390: 7c 2a 0e 0d vge.fp16 r16, x13, x0
+# CHECK: 394: 7c 2a fe b6 vge.fp16 r27, x6, x15
+# CHECK: 398: 7c 2a de 42 vge.fp16 r20, x2, x13
+# CHECK: 39c: 7c 2a 9e 20 vge.fp16 r18, x0, x9
+# CHECK: 3a0: 7c 2a 3e e1 vge.fp16 r30, x1, x3
+# CHECK: 3a4: 7c 2a 1e 54 vge.fp16 r21, x4, x1
+# CHECK: 3a8: 7c 2a 4e 97 vge.fp16 r25, x7, x4
+# CHECK: 3ac: 7c 2a ee 8f vge.fp16 r24, x15, x14
+# CHECK: 3b0: 7c 2a ce fe vge.fp16 r31, x14, x12
+# CHECK: 3b4: 7c 2a be 63 vge.fp16 r22, x3, x11
+# CHECK: 3b8: 7c 2a 8e c8 vge.fp16 r28, x8, x8
+# CHECK: 3bc: 7c 2a 6e d5 vge.fp16 r29, x5, x6
+# CHECK: 3c0: 7c 6a 76 b6 vge.fp16 r23:r22, y3, y1
+# CHECK: 3c4: 7c 6a f6 dd vge.fp16 r27:r26, y6, y7
+# CHECK: 3c8: 7c 6a f6 ee vge.fp16 r29:r28, y7, y3
+# CHECK: 3cc: 7c 6a 36 64 vge.fp16 r13:r12, y2, y0
+# CHECK: 3d0: 7c 6a 36 71 vge.fp16 r15:r14, y0, y4
+# CHECK: 3d4: 7c 6a b6 18 vge.fp16 r3:r2, y4, y2
+# CHECK: 3d8: 7c 6a 76 5b vge.fp16 r11:r10, y5, y5
+# CHECK: 3dc: 7c 6a b6 c3 vge.fp16 r25:r24, y1, y6
+# CHECK: 3e0: 7c 6a 76 06 vge.fp16 r1:r0, y3, y1
+# CHECK: 3e4: 7c 6a f6 fd vge.fp16 r31:r30, y6, y7
+# CHECK: 3e8: 7c 6a f6 2e vge.fp16 r5:r4, y7, y3
+# CHECK: 3ec: 7c 6a 36 44 vge.fp16 r9:r8, y2, y0
+# CHECK: 3f0: 7c 6a 36 31 vge.fp16 r7:r6, y0, y4
+# CHECK: 3f4: 7c 6a b6 a8 vge.fp16 r21:r20, y4, y2
+# CHECK: 3f8: 7c 6a 76 8b vge.fp16 r17:r16, y5, y5
+# CHECK: 3fc: 7c 6a b6 93 vge.fp16 r19:r18, y1, y6
+# CHECK: 400: 7c aa 2e 70 vge.fp32 r23, x0, x2
+# CHECK: 404: 7c aa ee 8e vge.fp32 r24, x14, x14
+# CHECK: 408: 7c aa be 27 vge.fp32 r18, x7, x11
+# CHECK: 40c: 7c aa ce f9 vge.fp32 r31, x9, x12
+# CHECK: 410: 7c aa fe 32 vge.fp32 r19, x2, x15
+# CHECK: 414: 7c aa 5e c5 vge.fp32 r28, x5, x5
+# CHECK: 418: 7c aa 4e 54 vge.fp32 r21, x4, x4
+# CHECK: 41c: 7c aa 6e 0a vge.fp32 r16, x10, x6
+# CHECK: 420: 7c aa 7e 93 vge.fp32 r25, x3, x7
+# CHECK: 424: 7c aa 3e 4d vge.fp32 r20, x13, x3
+# CHECK: 428: 7c aa de d8 vge.fp32 r29, x8, x13
+# CHECK: 42c: 7c aa 9e b1 vge.fp32 r27, x1, x9
+# CHECK: 430: 7c aa 8e a6 vge.fp32 r26, x6, x8
+# CHECK: 434: 7c aa ae 6c vge.fp32 r22, x12, x10
+# CHECK: 438: 7c aa 0e eb vge.fp32 r30, x11, x0
+# CHECK: 43c: 7c aa 1e 1f vge.fp32 r17, x15, x1
+# CHECK: 440: 7c 6a 33 7b vge.fp32 r23, y5, y4
+# CHECK: 444: 7c 6a b3 01 vge.fp32 r16, y0, y6
+# CHECK: 448: 7c 6a 73 c3 vge.fp32 r28, y1, y5
+# CHECK: 44c: 7c 6a f3 9e vge.fp32 r25, y7, y3
+# CHECK: 450: 7c 6a b3 d8 vge.fp32 r29, y4, y2
+# CHECK: 454: 7c 6a 73 34 vge.fp32 r19, y2, y1
+# CHECK: 458: 7c 6a f3 8d vge.fp32 r24, y6, y7
+# CHECK: 45c: 7c 6a 33 46 vge.fp32 r20, y3, y0
+# CHECK: 460: 7c 6a 33 ab vge.fp32 r26, y5, y4
+# CHECK: 464: 7c 6a b3 21 vge.fp32 r18, y0, y6
+# CHECK: 468: 7c 6a 73 13 vge.fp32 r17, y1, y5
+# CHECK: 46c: 7c 6a f3 ee vge.fp32 r30, y7, y3
+# CHECK: 470: 7c 6a b3 b8 vge.fp32 r27, y4, y2
+# CHECK: 474: 7c 6a 73 f4 vge.fp32 r31, y2, y1
+# CHECK: 478: 7c 6a f3 6d vge.fp32 r22, y6, y7
+# CHECK: 47c: 7c 6a 33 56 vge.fp32 r21, y3, y0
+# CHECK: 480: 7c aa cd a1 vge.fp8 r21:r20, x1, x12
+# CHECK: 484: 7c aa ad d2 vge.fp8 r27:r26, x2, x10
+# CHECK: 488: 7c aa 4d e5 vge.fp8 r29:r28, x5, x4
+# CHECK: 48c: 7c aa 3d 1b vge.fp8 r3:r2, x11, x3
+# CHECK: 490: 7c aa 8d 7c vge.fp8 r15:r14, x12, x8
+# CHECK: 494: 7c aa bd ba vge.fp8 r23:r22, x10, x11
+# CHECK: 498: 7c aa dd 49 vge.fp8 r9:r8, x9, x13
+# CHECK: 49c: 7c aa 2d 9d vge.fp8 r19:r18, x13, x2
+# CHECK: 4a0: 7c aa 9d 24 vge.fp8 r5:r4, x4, x9
+# CHECK: 4a4: 7c aa ed 38 vge.fp8 r7:r6, x8, x14
+# CHECK: 4a8: 7c aa 6d 6e vge.fp8 r13:r12, x14, x6
+# CHECK: 4ac: 7c aa fd 86 vge.fp8 r17:r16, x6, x15
+# CHECK: 4b0: 7c aa 1d f7 vge.fp8 r31:r30, x7, x1
+# CHECK: 4b4: 7c aa 0d 03 vge.fp8 r1:r0, x3, x0
+# CHECK: 4b8: 7c aa 5d cf vge.fp8 r25:r24, x15, x5
+# CHECK: 4bc: 7c aa 7d 50 vge.fp8 r11:r10, x0, x7
+# CHECK: 4c0: 7c 6a 6b 12 vge.fp8 x1, y1, y1
+# CHECK: 4c4: 7c 6a ab fc vge.fp8 x15, y6, y2
+# CHECK: 4c8: 7c 6a 6b 01 vge.fp8 x0, y0, y5
+# CHECK: 4cc: 7c 6a 2b 35 vge.fp8 x3, y2, y4
+# CHECK: 4d0: 7c 6a eb 87 vge.fp8 x8, y3, y7
+# CHECK: 4d4: 7c 6a ab 29 vge.fp8 x2, y4, y6
+# CHECK: 4d8: 7c 6a eb 5a vge.fp8 x5, y5, y3
+# CHECK: 4dc: 7c 6a 2b 6e vge.fp8 x6, y7, y0
+# CHECK: 4e0: 7c 6a 6b d2 vge.fp8 x13, y1, y1
+# CHECK: 4e4: 7c 6a ab ec vge.fp8 x14, y6, y2
+# CHECK: 4e8: 7c 6a 6b 41 vge.fp8 x4, y0, y5
+# CHECK: 4ec: 7c 6a 2b b5 vge.fp8 x11, y2, y4
+# CHECK: 4f0: 7c 6a eb c7 vge.fp8 x12, y3, y7
+# CHECK: 4f4: 7c 6a ab 79 vge.fp8 x7, y4, y6
+# CHECK: 4f8: 7c 6a eb 9a vge.fp8 x9, y5, y3
+# CHECK: 4fc: 7c 6a 2b ae vge.fp8 x10, y7, y0

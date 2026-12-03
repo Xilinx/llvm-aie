@@ -1,0 +1,161 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+# RUN: not --crash llc -mtriple=aie4 -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
+
+---
+name:      tied_ok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-NOT: Bad machine code
+    $wh0, $p0, $dc0, $dc4 = VLDB_3D_128 $p0, $d0_3d
+    $wh0, $p1, $dc1, $dc5 = VLDB_3D_dmw_ldb $p1, $d1_3d
+    $x0, $p2, $dc2, $dc6 = VLDB_3D_dmx_ldb_x $p2, $d2_3d
+    $zqa_r0, $p3, $dc3, $dc7 = VLDB_3D_dmy_ldb_q $p3, $d3_3d
+    $y0, $p0, $dc0, $dc4 = VLDB_3D_dmy_ldb_y $p0, $d0_3d
+    $y0, $p1, $dc1, $dc5 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4 $p1, $d1_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0, $p2, $dc2, $dc6 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4z $p2, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p3, $dc3, $dc7 = VLDB_3D_dmy_ldb_zz0_fp8 $p3, $d3_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p0, $dc0, $dc4 = VLDB_3D_dmy_ldb_zz0_int $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $x0, $p1, $dc1, $dc5 = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign0 $p1, $d1_3d, implicit $crunpacksize, implicit $unpacksign0
+    $x0, $p2, $dc2, $dc6 = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign1 $p2, $d2_3d, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p3, $dc3, $dc7 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign0 $p3, $d3_3d, implicit $crunpacksize, implicit $unpacksign0
+    $y0, $p0, $dc0, $dc4 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign1 $p0, $d0_3d, implicit $crunpacksize, implicit $unpacksign1
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign0 0, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p2, $dc2, $dc6 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign1 0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p3, $dc3, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign0 $p3, $d3_3d, implicit $crunpacksize, implicit $unpacksign0
+    $y0, $p0, $dc0, $dc4 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign1 $p0, $d0_3d, implicit $crunpacksize, implicit $unpacksign1
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign0 0, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p2, $dc2, $dc6 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign1 0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p3, $dc3, $dc7 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign0 $p3, $d3_3d, implicit $unpacksign0
+    $y0, $p0, $dc0, $dc4 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign1 $p0, $d0_3d, implicit $unpacksign1
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign0 0, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $p2, $dc2, $dc6 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign1 0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+
+    ; IDX variants
+    $idx0, $p0, $dc0, $dc4 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_pm_E5 $idx0, $p0, $d0_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p1, $dc1, $dc5 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_raw_E5 $idx1, $p1, $d1_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx2, $p2, $dc2, $dc6 = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_pm_E5 $idx2, $p2, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p3, $dc3, $dc7 = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_raw_E5 $idx3, $p3, $d3_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx4, $p4, $dc0, $dc4 = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_pm_E5 $idx4, $p4, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $p5, $dc1, $dc5 = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_raw_E5 $idx5, $p5, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx6, $p6, $dc2, $dc6 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign0 $idx6, $p6, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7, $p7, $dc3, $dc7 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign1 $idx7, $p7, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $p0, $dc0, $dc4 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign0 $idx0, $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign1 $idx1, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2, $p2, $dc2, $dc6 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3, $p3, $dc3, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $p3, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $p4, $dc0, $dc4 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $p4, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p5, $dc1, $dc5 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $p5, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6, $p6, $dc2, $dc6 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $p6, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7, $p7, $dc3, $dc7 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $p7, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $p0, $dc0, $dc4 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+...
+
+---
+name:      virtual_ok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-NOT: Bad machine code
+    %0:ep = COPY $p0
+    %10:eds = COPY $d0_3d
+    $wh0, %20:ep, %21:edcl, %22:edch = VLDB_3D_128 %0, %10
+    $wh0, %25:ep, %26:edcl, %27:edch = VLDB_3D_dmw_ldb %0, %10
+    $x0, %30:ep, %31:edcl, %32:edch = VLDB_3D_dmx_ldb_x %0, %10
+    $zqa_r0, %35:ep, %36:edcl, %37:edch = VLDB_3D_dmy_ldb_q %0, %10
+    $y0, %40:ep, %41:edcl, %42:edch = VLDB_3D_dmy_ldb_y %0, %10
+    $y0, %50:ep, %51:edcl, %52:edch = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4 %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0, %55:ep, %56:edcl, %57:edch = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4z %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %60:ep, %61:edcl, %62:edch = VLDB_3D_dmy_ldb_zz0_fp8 %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %65:ep, %66:edcl, %67:edch = VLDB_3D_dmy_ldb_zz0_int %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $x0, %70:ep, %71:edcl, %72:edch = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign0 %0, %10, implicit $crunpacksize, implicit $unpacksign0
+    $y0, %75:ep, %76:edcl, %77:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign0 %0, %10, implicit $crunpacksize, implicit $unpacksign0
+    %78:ep, %79:edcl, %80:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign0 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $y0, %81:ep, %82:edcl, %83:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign0 %0, %10, implicit $crunpacksize, implicit $unpacksign0
+    %84:ep, %85:edcl, %86:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign0 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $y0, %87:ep, %88:edcl, %89:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign0 %0, %10, implicit $unpacksign0
+    %90:ep, %91:edcl, %92:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign0 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    ; Missing basic variants
+    $x0, %93:ep, %94:edcl, %95:edch = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign1 %0, %10, implicit $crunpacksize, implicit $unpacksign1
+    $y0, %96:ep, %97:edcl, %98:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign1 %0, %10, implicit $crunpacksize, implicit $unpacksign1
+    %99:ep, %100:edcl, %101:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign1 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, %102:ep, %103:edcl, %104:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign1 %0, %10, implicit $crunpacksize, implicit $unpacksign1
+    %105:ep, %106:edcl, %107:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign1 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, %108:ep, %109:edcl, %110:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign1 %0, %10, implicit $unpacksign1
+    %111:ep, %112:edcl, %113:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign1 0, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    %114:ei = COPY $idx0
+    %115:ei, %116:ep, %117:edcl, %118:edch = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_pm_E5 %114, %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %119:ep, %120:edcl, %121:edch = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_raw_E5 %114, %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %122:ei, %123:ep, %124:edcl, %125:edch = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_pm_E5 %114, %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %126:ep, %127:edcl, %128:edch = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_raw_E5 %114, %0, %10, implicit-def $na, implicit-def $za, implicit-def $zsa
+    %129:ei, %130:ep, %131:edcl, %132:edch = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_pm_E5 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    %133:ep, %134:edcl, %135:edch = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_raw_E5 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    %136:ei, %137:ep, %138:edcl, %139:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    %140:ei, %141:ep, %142:edcl, %143:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    %144:ep, %145:edcl, %146:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    %147:ep, %148:edcl, %149:edch = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    %150:ei, %151:ep, %152:edcl, %153:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    %154:ei, %155:ep, %156:edcl, %157:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    %158:ep, %159:edcl, %160:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    %161:ep, %162:edcl, %163:edch = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    %164:ei, %165:ep, %166:edcl, %167:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    %168:ei, %169:ep, %170:edcl, %171:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    %172:ep, %173:edcl, %174:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    %175:ep, %176:edcl, %177:edch = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 %114, %0, %10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+...
+
+---
+name:      tied_nok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-COUNT-41: Bad machine code: Tied physical registers must match
+    $wh0, $p0, $dc3, $dc5 = VLDB_3D_128 $p0, $d0_3d
+    $wh0, $p1, $dc0, $dc4 = VLDB_3D_dmw_ldb $p1, $d1_3d
+    $x0, $p2, $dc1, $dc5 = VLDB_3D_dmx_ldb_x $p2, $d2_3d
+    $zqa_r0, $p3, $dc2, $dc6 = VLDB_3D_dmy_ldb_q $p3, $d3_3d
+    $y0, $p0, $dc3, $dc7 = VLDB_3D_dmy_ldb_y $p0, $d0_3d
+    $y0, $p1, $dc0, $dc4 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4 $p1, $d1_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0, $p2, $dc1, $dc4 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4z $p2, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p3, $dc2, $dc6 = VLDB_3D_dmy_ldb_zz0_fp8 $p3, $d3_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p0, $dc3, $dc7 = VLDB_3D_dmy_ldb_zz0_int $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $x0, $p1, $dc0, $dc4 = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign0 $p1, $d1_3d, implicit $crunpacksize, implicit $unpacksign0
+    $y0, $p3, $dc1, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign0 $p3, $d3_3d, implicit $crunpacksize, implicit $unpacksign0
+    $p1, $dc2, $dc6 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign0 0, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $y0, $p3, $dc2, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign0 $p3, $d3_3d, implicit $crunpacksize, implicit $unpacksign0
+    $p1, $dc0, $dc5 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign0 0, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $y0, $p0, $dc2, $dc5 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign0 $p0, $d0_3d, implicit $unpacksign0
+    $p2, $dc2, $dc7 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign0 0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $x0, $p3, $dc1, $dc6 = VLDB_3D_UNPACK_2x_dmw_ldb_unpack_unpackSign1 $p3, $d3_3d, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p0, $dc0, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_unpackSign1 $p0, $d0_3d, implicit $crunpacksize, implicit $unpacksign1
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_z_unpackSign1 0, $p1, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p2, $dc2, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_unpackSign1 $p2, $d2_3d, implicit $crunpacksize, implicit $unpacksign1
+    $p3, $dc1, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_z_unpackSign1 0, $p3, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $y0, $p0, $dc0, $dc5 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_unpackSign1 $p0, $d0_3d, implicit $unpacksign1
+    $p1, $dc1, $dc5 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_z_unpackSign1 0, $p1, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+
+    ; IDX variants
+    $idx0, $p2, $dc2, $dc4 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_pm_E5 $idx0, $p2, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p3, $dc3, $dc6 = VLDB_3D_CONV_fp8_fp4_dmx_ldb_conv_fp4zi_mI_idx_raw_E5 $idx1, $p3, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx2, $p0, $dc0, $dc4 = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_pm_E5 $idx2, $p0, $d2_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $p1, $dc1, $dc5 = VLDB_3D_dmy_ldb_zz_idx_fp8_mI_idx_raw_E5 $idx3, $p1, $d3_3d, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx4, $p2, $dc1, $dc5 = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_pm_E5 $idx4, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $p3, $dc3, $dc5 = VLDB_3D_dmy_ldb_zz_idx_int_mI_idx_raw_E5 $idx5, $p3, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx6, $p0, $dc1, $dc6 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign0 $idx6, $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7, $p1, $dc0, $dc6 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_pm_E5_unpackSign1 $idx7, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $p2, $dc1, $dc7 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign0 $idx0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p3, $dc2, $dc5 = VLDB_3D_UNPACK_2x_dmx_ldb_unpack_zi_mI_idx_raw_E5_unpackSign1 $idx1, $p3, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2, $p0, $dc0, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3, $p1, $dc1, $dc6 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $p1, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $p2, $dc2, $dc5 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $p2, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $p3, $dc3, $dc7 = VLDB_3D_UNPACK_4x_dmw_ldb_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $p3, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6, $p0, $dc1, $dc4 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $p0, $d0_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7, $p1, $dc1, $dc7 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $p1, $d1_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $p2, $dc0, $dc6 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $p2, $d2_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $p3, $dc1, $dc7 = VLDB_3D_UNPACK_8x_dmv_ldb_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $p3, $d3_3d, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+...

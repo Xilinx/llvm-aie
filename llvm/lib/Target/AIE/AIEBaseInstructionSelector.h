@@ -202,6 +202,10 @@ public:
                                     MachineFunction &MF);
 
 protected:
+  /// Map a side-effects intrinsic opcode to its non-side-effects counterpart.
+  /// Used by makeDeadMI to allow DCE to remove orphaned intrinsics. Returns
+  /// std::nullopt when there is no non-side-effects counterpart.
+  virtual std::optional<unsigned> getNoSideEffectsOpcode(unsigned Opcode) const;
   void makeDeadMI(MachineInstr &MI, MachineRegisterInfo &MRI);
   virtual std::optional<AddressingModeInfo>
   getOrDefineAddressingRegister(MachineInstr &MemI, MachineRegisterInfo &MRI);
@@ -216,7 +220,24 @@ protected:
                             const std::optional<APInt> Immediate);
   bool canCombineCONVLoad(MachineInstr &MemOp, MachineInstr &CombOp);
   bool selectG_AIE_LOAD_CONV(MachineInstr &CONVI, MachineRegisterInfo &MRI);
+  bool selectG_AIE_STORE_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
   bool selectVCONV(MachineInstr &I, MachineRegisterInfo &MRI);
+
+  /// Returns the sign register for a CONV+store intrinsic when sign is a
+  /// runtime value (so SRS sign CR must be programmed). nullopt otherwise.
+  virtual std::optional<Register>
+  getConvStoreNonConstantSignReg(const MachineInstr &ConvOp) const;
+
+  /// Hook to add source operands for VST.CONV. Override in derived classes
+  /// to add additional operands like scale parameters.
+  /// Returns the source register from the CONV intrinsic.
+  virtual void addStoreConvSourceOperands(MachineInstrBuilder &NewInstr,
+                                          MachineInstr &ConvOp,
+                                          MachineRegisterInfo &MRI);
+
+  /// Returns true if source operands should be added before addressing mode
+  /// operands for VST.CONV instructions. Default is false (AIE2 style).
+  virtual bool storeConvSourceBeforeAddressingMode() const { return false; }
   bool selectStartLoop(MachineInstr &I, MachineRegisterInfo &MRI);
   /// JNZD counts backedges, while the intrinsic receives the trip count. When
   /// that trip count is an add of one, use the other operand as the counter.

@@ -5,6 +5,7 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 
 ; RUN: llc -O2 -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: llc -O2 -mtriple=aie4 %s -o - | FileCheck %s --check-prefix=AIE4
 
 declare i32 @llvm.start.loop.iterations.i32(i32)
 
@@ -22,6 +23,15 @@ define i32 @fold_dead_add(i32 %backedge) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    mov r0, r1 // Delay Slot 1
+;
+; AIE4-LABEL: fold_dead_add:
+; AIE4:       // %bb.0:
+; AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    mov r0, r1 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
   %trip = add i32 %backedge, 1
   %cnt = call i32 @llvm.start.loop.iterations.i32(i32 %trip)
   ret i32 %cnt
@@ -38,6 +48,15 @@ define i32 @fold_live_add(i32 %backedge) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    add r0, r1, #1 // Delay Slot 2
 ; AIE2PS-NEXT:    add r0, r1, r0 // Delay Slot 1
+;
+; AIE4-LABEL: fold_live_add:
+; AIE4:       // %bb.0:
+; AIE4-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r0, r1, #1 // Delay Slot 3
+; AIE4-NEXT:    add r0, r1, r0 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
   %trip = add i32 %backedge, 1
   %cnt = call i32 @llvm.start.loop.iterations.i32(i32 %trip)
   %sum = add i32 %cnt, %trip
@@ -54,6 +73,15 @@ define i32 @keep_adjust(i32 %backedge) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    add r0, r1, #2 // Delay Slot 2
 ; AIE2PS-NEXT:    addm.nc r0, r0, #-1 // Delay Slot 1
+;
+; AIE4-LABEL: keep_adjust:
+; AIE4:       // %bb.0:
+; AIE4-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r0, r1, #2 // Delay Slot 3
+; AIE4-NEXT:    addm.nc r0, r0, #-1 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
   %trip = add i32 %backedge, 2
   %cnt = call i32 @llvm.start.loop.iterations.i32(i32 %trip)
   ret i32 %cnt
@@ -106,6 +134,49 @@ define void @phi_backedge(i1 %c, i32 %x, i32 %y, ptr %p, i1 %d) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: phi_backedge:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    mova r6, #1; nopxm ; nopb ; nops
+; AIE4-NEXT:    and r27, r0, r6
+; AIE4-NEXT:    mova r2, #0; sel.nez r0, r1, r2, r27
+; AIE4-NEXT:    lt r4, r0, r2
+; AIE4-NEXT:    jnz r4, #.LBB3_5
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.1: // %header.preheader
+; AIE4-NEXT:    xor r16, r3, r6
+; AIE4-NEXT:    mova r16, #0; and r6, r16, r6; mov r4, #2
+; AIE4-NEXT:  .LBB3_2: // Block address taken
+; AIE4-NEXT:    // %header
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nopa ; nopb ; jnz r6, #.LBB3_4
+; AIE4-NEXT:    lshl r18, r16, r4 // Delay Slot 5
+; AIE4-NEXT:    mov dj0, r18 // Delay Slot 4
+; AIE4-NEXT:    st r16, [p0, dj0] // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.3: // %then
+; AIE4-NEXT:    // in Loop: Header=BB3_2 Depth=1
+; AIE4-NEXT:    st r2, [p0, #0]
+; AIE4-NEXT:  .LBB3_4: // %latch
+; AIE4-NEXT:    // in Loop: Header=BB3_2 Depth=1
+; AIE4-NEXT:    nopa ; nopb ; nops ; jnzd r0, r0, pc[#.LBB3_2]; nopv ; nopv2
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    add r16, r16, #1 // Delay Slot 1
+; AIE4-NEXT:  .LBB3_5: // %exit
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 entry:
   br i1 %c, label %a, label %b
 

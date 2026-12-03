@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -103,6 +103,14 @@ namespace llvm {
                SimpleTy <= MVT::LAST_AIE_VECTOR_VALUETYPE));
     }
 
+    /// AIE: true for the AIE MX scalar integer types (i192, i264, ...). These
+    /// share bit widths with ordinary large integers and must only be produced
+    /// via the explicit AIE MX struct translation in MVT::getVT(), never handed
+    /// out by the target-independent MVT::getIntegerVT() width lookup.
+    static bool isAIEMXVT(MVT::SimpleValueType SVT) {
+      return SVT >= MVT::FIRST_AIE_MX_INTEGER_VALUETYPE &&
+             SVT <= MVT::LAST_AIE_MX_INTEGER_VALUETYPE;
+    }
     /// Return true if this is an integer, not including vectors.
     bool isScalarInteger() const {
       return (SimpleTy >= MVT::FIRST_INTEGER_VALUETYPE &&
@@ -459,8 +467,11 @@ namespace llvm {
     }
 
     static MVT getIntegerVT(unsigned BitWidth) {
+      // AIE MX types must only be produced through the explicit AIE MX struct
+      // translation; handing them out here would make non-AIE targets treat
+      // these widths as legal types and crash in legalization.
 #define GET_VT_ATTR(Ty, sz, Any, Int, FP, Vec, Sc, Tup, NF, NElem, EltTy)    \
-    if (Int == 3 && sz == BitWidth)                                            \
+    if (Int == 3 && sz == BitWidth && !MVT::isAIEMXVT(Ty))                     \
       return Ty;
 #include "llvm/CodeGen/GenVT.inc"
 #undef GET_VT_ATTR

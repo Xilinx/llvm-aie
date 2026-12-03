@@ -1,0 +1,60 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -mtriple=aie4 --issue-limit=6 --aie-bottomup-cycles=0 --aie-postpipeliner-maxii=0 -run-pass=postmisched --aie-loop-min-tripcount=12 %s -o - | FileCheck %s --check-prefix=ACCEPT
+# RUN: not llc -mtriple=aie4 --issue-limit=6 --aie-bottomup-cycles=0 --aie-postpipeliner-maxii=0 -run-pass=postmisched --aie-loop-min-tripcount=32 %s -o - 2>&1 | FileCheck %s --check-prefix=CONFLICT
+
+# -aie-loop-min-tripcount raises the minimum of the declared range, which is
+# what the loop below declares as [8, 16]. A forced minimum of 12 stays inside
+# it, while 32 asserts a loop the metadata says cannot exist: the same metadata
+# also bounds the accumulator disjointness proof, so one of the two numbers is
+# false and nothing here can tell which.
+
+# ACCEPT: name: forced_min_against_declared_range
+# CONFLICT: LLVM ERROR: -aie-loop-min-tripcount=32 contradicts the iteration count metadata of {{.*}}, which declares at most 16 iterations
+
+--- |
+  define void @forced_min_against_declared_range() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !0
+  exit:
+    ret void
+  }
+
+  !0 = distinct !{!0, !1}
+  !1 = !{!"llvm.loop.itercount.range", i64 8, i64 16}
+...
+---
+name:            forced_min_against_declared_range
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $y2, $r8, $p0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 4
+
+    $r0 = MOVXM_lng_cg 99
+    $lc = ADD_NC_add_lc_ri $r0, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $y2, $r8, $p0
+    renamable $dma = MMAC_i_mmac_i_Y_QZ_idx_idx_mDM_idx_mI_idx_raw_E3 $idx0, $idx0, $y2, $r8, undef renamable $dma, undef renamable $dma, implicit $zb, implicit $zqb
+    VST_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_idx_imm_mDM_idx_mI_idx_raw_ID $idx1, $p0, 0, renamable $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx0 = ADD_add_idx $idx0, 3
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...

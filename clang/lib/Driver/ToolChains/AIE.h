@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 
@@ -69,6 +69,11 @@ public:
     return ToolChain::RLT_CompilerRT;
   }
   std::string getIntrinsicsHeaderPath(llvm::Triple::ArchType &Arch) const;
+
+private:
+  /// Returns the triple string used to locate per-target runtime files. Use a
+  /// normalized triple for "aie4".
+  std::string getRuntimeTripleString() const;
 };
 
 } // end namespace toolchains

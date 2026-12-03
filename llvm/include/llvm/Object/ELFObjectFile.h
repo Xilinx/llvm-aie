@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -1391,6 +1391,8 @@ template <class ELFT> Triple::ArchType ELFObjectFile<ELFT>::getArch() const {
       return Triple::aie2p;
     case ELF::EF_AIE_AIE2PS:
       return Triple::aie2ps;
+    case ELF::EF_AIE_AIE4:
+      return Triple::aie4;
     default:
       return Triple::UnknownArch;
     }

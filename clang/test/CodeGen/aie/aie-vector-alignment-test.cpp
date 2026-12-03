@@ -5,11 +5,12 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 // RUN: %clang %s --target=aie2 -nostdlibinc -S -emit-llvm -nostdlibinc -o - | FileCheck %s
 // RUN: %clang %s --target=aie2p -nostdlibinc -S -emit-llvm -nostdlibinc -o - | FileCheck %s -check-prefix=CHECK-AIE2P
+// RUN: %clang %s --target=aie4 -nostdlibinc -S -emit-llvm -nostdlibinc -o - | FileCheck %s -check-prefix=CHECK-AIE4
 
 template <aie_dm_resource Resource, typename T> struct add_memory_bank { using type = T; };
 template <aie_dm_resource Resource, typename T>
@@ -54,6 +55,24 @@ void store_v_aligned(bfloat16 *ptr, v32bfloat16 data) {
 // CHECK-AIE2P-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[PTR_ADDR_I]], align 4
 // CHECK-AIE2P-NEXT:    store <32 x bfloat> [[TMP2]], ptr [[TMP3]], align 64
 // CHECK-AIE2P-NEXT:    ret void
+//
+// CHECK-AIE4-LABEL: @_Z20call_aligned_store_vv(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[PTR_ADDR_I:%.*]] = alloca ptr, align 4
+// CHECK-AIE4-NEXT:    [[DATA_ADDR_I:%.*]] = alloca <32 x bfloat>, align 64
+// CHECK-AIE4-NEXT:    [[VAL_I:%.*]] = alloca <32 x bfloat>, align 64
+// CHECK-AIE4-NEXT:    [[BUFFER:%.*]] = alloca [32 x bfloat], align 2
+// CHECK-AIE4-NEXT:    [[DATA:%.*]] = alloca <32 x bfloat>, align 64
+// CHECK-AIE4-NEXT:    [[TMP0:%.*]] = load <32 x bfloat>, ptr [[VAL_I]], align 64
+// CHECK-AIE4-NEXT:    store <32 x bfloat> [[TMP0]], ptr [[DATA]], align 64
+// CHECK-AIE4-NEXT:    [[ARRAYDECAY:%.*]] = getelementptr inbounds nuw [32 x bfloat], ptr [[BUFFER]], i32 0, i32 0
+// CHECK-AIE4-NEXT:    [[TMP1:%.*]] = load <32 x bfloat>, ptr [[DATA]], align 64
+// CHECK-AIE4-NEXT:    store ptr [[ARRAYDECAY]], ptr [[PTR_ADDR_I]], align 4
+// CHECK-AIE4-NEXT:    store <32 x bfloat> [[TMP1]], ptr [[DATA_ADDR_I]], align 64
+// CHECK-AIE4-NEXT:    [[TMP2:%.*]] = load <32 x bfloat>, ptr [[DATA_ADDR_I]], align 64
+// CHECK-AIE4-NEXT:    [[TMP3:%.*]] = load ptr, ptr [[PTR_ADDR_I]], align 4
+// CHECK-AIE4-NEXT:    store <32 x bfloat> [[TMP2]], ptr [[TMP3]], align 64
+// CHECK-AIE4-NEXT:    ret void
 //
 void call_aligned_store_v() {
     bfloat16 buffer[32];

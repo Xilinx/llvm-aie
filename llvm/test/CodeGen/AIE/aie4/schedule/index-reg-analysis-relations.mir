@@ -1,0 +1,454 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -mtriple=aie4 -run-pass=postmisched \
+# RUN:   -debug-only=aie-index-reg-analysis %s -o /dev/null 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# Tests for the pairwise difference tracking in the symbolic index register
+# analysis. A relation can survive where the absolute values do not, so these
+# check the difference matrix rather than the values.
+
+--- |
+  define void @relation_transfers() {
+  entry:
+    ret void
+  }
+
+  define void @relation_set_unknown() {
+  entry:
+    ret void
+  }
+
+  define void @relation_call() {
+  entry:
+    ret void
+  }
+
+  define void @relation_postincrement() {
+  entry:
+    ret void
+  }
+
+  define void @relation_choice() {
+  entry:
+    br i1 undef, label %left, label %right
+  left:
+    br label %join
+  right:
+    br label %join
+  join:
+    ret void
+  }
+
+  define void @relation_loop() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit
+  exit:
+    ret void
+  }
+
+  define void @nonuniform_backedges() {
+  entry:
+    br label %loop
+  loop:
+    switch i32 undef, label %exit [
+      i32 0, label %loop
+      i32 1, label %alternate
+    ]
+  alternate:
+    br label %loop
+  exit:
+    ret void
+  }
+
+  define void @uniform_backedges() {
+  entry:
+    br label %loop
+  loop:
+    switch i32 undef, label %exit [
+      i32 0, label %loop
+      i32 1, label %alternate
+    ]
+  alternate:
+    br label %loop
+  exit:
+    ret void
+  }
+
+  define void @minimum_count_is_not_exact() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !0
+  exit:
+    ret void
+  }
+
+  define void @equal_bounds_are_exact() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !2
+  exit:
+    ret void
+  }
+
+  !0 = distinct !{!0, !1}
+  !1 = !{!"llvm.loop.itercount.range", i32 6}
+  !2 = distinct !{!2, !3}
+  !3 = !{!"llvm.loop.itercount.range", i32 6, i32 6}
+
+  define void @pipelined_kernel_runs_fewer_times() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !2
+  exit:
+    ret void
+  }
+
+...
+
+# Constants and immediate adds keep every pair related. The end-of-line anchor
+# on the MOV line checks that idx2 has no relation before it is written.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_transfers' ===
+# CHECK: BB#0 exit differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(28)
+# CHECK-SAME: $idx0-$idx2 = Constant(1)
+# CHECK-SAME: $idx1-$idx2 = Constant(5)
+# CHECK: BB#0 before MOV_alu_mv_mv_mv_idx differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(27)
+# CHECK-SAME: {{ *$}}
+# CHECK: BB#0 before ADD_add_idx differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(27)
+# CHECK-SAME: $idx0-$idx2 = Constant(0)
+# CHECK-SAME: $idx1-$idx2 = Constant(5)
+---
+name:            relation_transfers
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 5
+    $idx2 = MOV_alu_mv_mv_mv_idx $idx0
+    $idx0 = ADD_add_idx $idx0, 1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# An opaque write drops the pairs it takes part in without disturbing the
+# surviving absolute values.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_set_unknown' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx1 = Constant(5)
+# CHECK: BB#0 exit differences:{{ *$}}
+---
+name:            relation_set_unknown
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 5
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# A call clobbers every index register, so no relation survives it.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_call' ===
+# CHECK: BB#0 exit differences:{{ *$}}
+---
+name:            relation_call
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 5
+    PseudoJL 32, csr_aie4, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# A tied post-increment shifts the relations of the register it advances.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_postincrement' ===
+# CHECK: BB#0 exit differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(28)
+# CHECK: BB#0 before VMOVB_CONV_fp8_fp4_mv_ss2ups_z2f8_idx_b_mI_idx_pm_E5 differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(27)
+---
+name:            relation_postincrement
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $p0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 5
+    $idx0 = VMOVB_CONV_fp8_fp4_mv_ss2ups_z2f8_idx_b_mI_idx_pm_E5 $idx0, $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# A join records one relation per incoming edge rather than collapsing to
+# Unknown, so the pair stays usable on both paths.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_choice' ===
+# CHECK: BB#3 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Choice(BB#3, BB#1: Constant(26), BB#2: Constant(29))
+---
+name:            relation_choice
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 1
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 4
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1.left:
+    successors: %bb.3
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 2
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 8
+    J_lng_jump_imm %bb.3
+    DelayedSchedBarrier
+
+  bb.2.right:
+    successors: %bb.3
+
+  bb.3.join:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Two registers advancing at different strides have a relation that advances at
+# the difference of the strides. The two per-instruction lines show the second
+# add observing the relation the first one already shifted.
+# CHECK-LABEL: === Index Register Analysis Results for 'relation_loop' ===
+# CHECK: BB#1 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Linear(Constant(0), 1, BB#1)
+# CHECK: BB#1 exit differences:
+# CHECK-SAME: $idx0-$idx1 = Linear(Constant(1), 1, BB#1)
+# CHECK: BB#1 before ADD_add_idx differences:
+# CHECK-SAME: $idx0-$idx1 = Linear(Constant(0), 1, BB#1)
+# CHECK: BB#1 before ADD_add_idx differences:
+# CHECK-SAME: $idx0-$idx1 = Linear(Constant(2), 1, BB#1)
+---
+name:            relation_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 2
+    $idx1 = ADD_add_idx $idx1, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Backedges that advance a register by different amounts have no single stride,
+# so the header widens to Unknown instead of inventing one. The printed result
+# section is itself the assertion that the fixed point converged: a failure to
+# converge discards everything and prints nothing.
+# CHECK-LABEL: === Index Register Analysis Results for 'nonuniform_backedges' ===
+# CHECK: BB#1 entry differences:{{ *$}}
+# The per-MI line is empty too. A sweep that widens the header to Unknown has
+# to drop the relation an earlier sweep recorded here, not leave it behind.
+# CHECK: BB#1 before ADD_add_idx differences:{{ *$}}
+# CHECK: BB#3 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Addition(Unknown(@{{[^\)]*}}), 2)
+---
+name:            nonuniform_backedges
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0, $r1
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2, %bb.3
+    liveins: $idx0, $idx1, $r0, $r1
+    $idx0 = ADD_add_idx $idx0, 2
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+    JNZ_lng_jumpc_imm $r1, %bb.2
+    DelayedSchedBarrier
+
+  bb.2.alternate:
+    successors: %bb.1
+    liveins: $idx0, $idx1
+    $idx0 = ADD_add_idx $idx0, 2
+    J_lng_jump_imm %bb.1
+    DelayedSchedBarrier
+
+  bb.3.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# The motivating case. Backedges advance both registers equally but a
+# different number of times, so neither value keeps a stride to widen on while
+# the difference is untouched by either path. Both values go opaque and the
+# relation survives.
+# CHECK-LABEL: === Index Register Analysis Results for 'uniform_backedges' ===
+# CHECK: BB#1 entry: $idx0 = Unknown
+# CHECK-SAME: $idx1 = Unknown
+# CHECK: BB#1 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(24)
+---
+name:            uniform_backedges
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0, $r1
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 8
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2, %bb.3
+    liveins: $idx0, $idx1, $r0, $r1
+    $idx0 = ADD_add_idx $idx0, 2
+    $idx1 = ADD_add_idx $idx1, 2
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+    JNZ_lng_jumpc_imm $r1, %bb.2
+    DelayedSchedBarrier
+
+  bb.2.alternate:
+    successors: %bb.1
+    liveins: $idx0, $idx1
+    $idx0 = ADD_add_idx $idx0, 2
+    $idx1 = ADD_add_idx $idx1, 2
+    J_lng_jump_imm %bb.1
+    DelayedSchedBarrier
+
+  bb.3.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# A declared minimum says nothing about where the loop stopped, so the
+# recurrence survives into the exit block unresolved.
+# CHECK-LABEL: === Index Register Analysis Results for 'minimum_count_is_not_exact' ===
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(1), 1, BB#1)
+# CHECK: BB#2 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Linear(Constant(1), 1, BB#1)
+---
+name:            minimum_count_is_not_exact
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Equal bounds pin the last iteration, which collapses the recurrence to the
+# single value that leaves the loop. Values and relations are both resolved.
+# CHECK-LABEL: === Index Register Analysis Results for 'equal_bounds_are_exact' ===
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Constant(6)
+# CHECK: BB#2 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(6)
+---
+name:            equal_bounds_are_exact
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# The same metadata as above, on a kernel the pre-RA pipeliner already peeled
+# two iterations out of. The block runs four times rather than six, so the
+# value leaving it is 4 and not 6. Reading the metadata alone would overshoot.
+# CHECK-LABEL: === Index Register Analysis Results for 'pipelined_kernel_runs_fewer_times' ===
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Constant(4)
+# CHECK: BB#2 entry differences:
+# CHECK-SAME: $idx0-$idx1 = Constant(4)
+---
+name:            pipelined_kernel_runs_fewer_times
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+    $lc = ADD_NC_add_lc_ri $r0, -2
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2.exit:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...

@@ -4,10 +4,11 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
-
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name:            _512bit_extract_64bit
@@ -31,6 +32,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: _512bit_extract_64bit
+    ; AIE4: liveins: $x0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<8 x s64>) = COPY $x0
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(s64) = G_AIE_SEXT_EXTRACT_VECTOR_ELT %1(<8 x s64>), %2(s32)
@@ -60,6 +68,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: _512bit_extract_64bit_dyn
+    ; AIE4: liveins: $x0, $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
     %1:vregbank(<8 x s64>) = COPY $x0
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(s64) = G_AIE_SEXT_EXTRACT_VECTOR_ELT %1(<8 x s64>), %2(s32)
@@ -72,24 +88,26 @@ regBankSelected: true
 selected:        false
 body:             |
   bb.1.entry:
-    liveins: $bmll0
+    liveins:
 
     ; AIE2P-LABEL: name: _512bit_extract_64bit_accregbank
-    ; AIE2P: liveins: $bmll0
-    ; AIE2P-NEXT: {{  $}}
-    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bmll0
-    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:mxm = COPY [[COPY]]
-    ; AIE2P-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY1]], 1, implicit $vaddsign1
+    ; AIE2P: [[DEF:%[0-9]+]]:acc512 = IMPLICIT_DEF
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:mxm = COPY [[DEF]]
+    ; AIE2P-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     ;
     ; AIE2PS-LABEL: name: _512bit_extract_64bit_accregbank
-    ; AIE2PS: liveins: $bmll0
-    ; AIE2PS-NEXT: {{  $}}
-    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:acc512 = COPY $bmll0
-    ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mxm = COPY [[COPY]]
-    ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY1]], 1, implicit $vaddsign1
+    ; AIE2PS: [[DEF:%[0-9]+]]:acc512 = IMPLICIT_DEF
+    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:mxm = COPY [[DEF]]
+    ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
-    %1:accregbank(<8 x s64>) = COPY $bmll0
+    ;
+    ; AIE4-LABEL: name: _512bit_extract_64bit_accregbank
+    ; AIE4: [[DEF:%[0-9]+]]:acc512 = IMPLICIT_DEF
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mxm = COPY [[DEF]]
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    %1:accregbank(<8 x s64>) = G_IMPLICIT_DEF
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(s64) = G_AIE_SEXT_EXTRACT_VECTOR_ELT %1(<8 x s64>), %2(s32)
     PseudoRET implicit $lr, implicit %0
@@ -115,6 +133,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign0_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign0 [[COPY]], 1, implicit $vaddsign0
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: _512bit_extract_64bit_unsigned
+    ; AIE4: liveins: $x0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign0_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign0 [[COPY]], 1, implicit $vaddsign0
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign0_]]
     %1:vregbank(<8 x s64>) = COPY $x0
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(s64) = G_AIE_ZEXT_EXTRACT_VECTOR_ELT %1(<8 x s64>), %2(s32)

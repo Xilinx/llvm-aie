@@ -1,0 +1,738 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -mtriple=aie4 -run-pass=postmisched -debug-only=aie-index-reg-analysis %s -o /dev/null 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# Tests for loop-aware symbolic index register analysis.
+
+# Test 1: Single-block loop with ADD. idx0 starts at 0 in preheader,
+# adds 3 each iteration -> Linear(0, 3) at loop header entry.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_single_block_loop' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(0)
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 3, BB#1)
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Linear(Constant(3), 3, BB#1)
+---
+name:            test_single_block_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 3
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 2: Multi-block loop. idx0 starts at 0, incremented by 1 in each
+# of two blocks -> total delta 2 per iteration -> Linear(0, 2).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_multi_block_loop' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 2, BB#1)
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(1), 2, BB#1)
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Linear(Constant(2), 2, BB#1)
+---
+name:            test_multi_block_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+
+  bb.2:
+    successors: %bb.1, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 3: Loop where idx0 is re-initialized to a constant each iteration.
+# The entry and backedge agree on the same constant -> stays Constant.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_loop_reinit' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Constant(5)
+---
+name:            test_loop_reinit
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 4: Two index registers in the same loop with different strides.
+# idx0 adds 2 per iteration, idx1 adds 5 per iteration.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_two_idx_regs' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 2, BB#1)
+# CHECK-SAME: $idx1 = Linear(Constant(0), 5, BB#1)
+---
+name:            test_two_idx_regs
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 2
+    $idx1 = ADD_add_idx $idx1, 5
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 5: Loop where idx0 starts at non-zero base.
+# idx0 = 10 in preheader, loop adds 4 -> Linear(10, 4).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_nonzero_base' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(10), 4, BB#1)
+---
+name:            test_nonzero_base
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 10
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 4
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 6: Loop where idx0 wraps around (stride causes wrap past 32).
+# idx0 = 30, adds 5 per iteration -> Linear(30, 5).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_loop_wrap' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(30), 5, BB#1)
+---
+name:            test_loop_wrap
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 30
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 5
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 7: Loop with unknown base (GPR-to-idx in preheader).
+# idx0 set from GPR (unknown), loop adds 3 per iteration.
+# The preheader exit carries Unknown, and meetLoopHeader widens
+# to Linear(Unknown) at the loop header.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_unknown_base_loop' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Unknown(@{{.*}})
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Unknown(@{{[^\)]*}}), 3, BB#1)
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Linear(Addition(Unknown(@{{.*}}), 3), 3, BB#1)
+---
+name:            test_unknown_base_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r0
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 3
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.2:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 8: Header reached by two backedges that agree on the per-iteration
+# delta. Both body blocks add 1, so the backedge choice collapses to
+# the value, and the header widens once to Linear(Const(0), 1, BB#1).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_multi_backedge_same_delta' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 1, BB#1)
+# CHECK: BB#4 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(1), 1, BB#1)
+---
+name:            test_multi_backedge_same_delta
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.3, %bb.2
+    liveins: $idx0, $r0
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.1
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    J_lng_jump_imm %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.1, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 9: Same multi-backedge header, but the two body blocks add different
+# constants. The backedge meet collapses to nullptr (promoted to Unknown),
+# and meetLoopHeader cannot widen across incomparable leaves -> Unknown.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_multi_backedge_different_delta' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK: BB#4 entry:
+# CHECK-SAME: $idx0 = Addition(Unknown(@{{[^\)]*}}), 2)
+---
+name:            test_multi_backedge_different_delta
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.3, %bb.2
+    liveins: $idx0, $r0
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.1
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    J_lng_jump_imm %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.1, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 2
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 10: A diamond merging into a counted loop. The forward predecessors
+# disagree on 3 vs 5, so the entry meet is a choice rather than an Unknown,
+# and the header widens each alternative around its own base.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_diamond_into_counted_loop' ===
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Linear(Constant(3), 1, BB#3), BB#2: Linear(Constant(5), 1, BB#3))
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Linear(Constant(4), 1, BB#3), BB#2: Linear(Constant(6), 1, BB#3))
+---
+name:            test_diamond_into_counted_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    J_lng_jump_imm %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+
+  bb.3:
+    successors: %bb.3, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 11: Irreducible control flow. A -> B, A -> C, B -> C, C -> B.
+# Under RPO bb.1 has bb.2 as a backedge predecessor (header), while bb.2
+# has only forward predecessors. Both B and C re-initialize idx0 to the
+# same constant the preheader uses, so all meets agree and the header
+# stays Constant.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_irreducible_constant' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Constant(7)
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Constant(7)
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Constant(7)
+---
+name:            test_irreducible_constant
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 7
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 7
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.1, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 7
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 12: Same irreducible shape as test 11, but C re-initializes idx0
+# to a different constant (5 instead of 7). BB#1 is a loop header whose
+# backedge comes from BB#2 (exit Constant(5)), which disagrees with the
+# forward-edge value Constant(7) from BB#0 -- so BB#1 collapses to
+# Unknown. BB#2 entry remains Constant(7) (only forward pred is BB#0),
+# but its exit is Constant(5). BB#3 merges BB#1 exit (Constant(7), from the
+# re-init to 7 inside BB#1) with BB#2 exit (Constant(5)); these disagree,
+# so BB#3 records both values and their incoming blocks.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_irreducible_different_constants' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Constant(5)
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Constant(7), BB#2: Constant(5))
+---
+name:            test_irreducible_different_constants
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 7
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 7
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.1, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 13: Same irreducible shape, but B and C each modify idx0 with a
+# non-reinitializing increment. BB#1 is a loop header that cannot reconcile
+# its forward and backedge values, so it settles on Unknown. BB#2 is not a
+# header here, so its entry meets BB#0's Constant(0) with BB#1's incremented
+# Unknown, forming a choice. BB#3 retains that nested CFG structure.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_irreducible_modify' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Choice(BB#2, BB#0: Constant(0), BB#1: Addition(Unknown(@{{[^\)]*}}), 1))
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Addition(Unknown(@{{[^\)]*}}), 1), BB#2: Choice(BB#2, BB#0: Constant(1), BB#1: Addition(Unknown(@{{[^\)]*}}), 2)))
+---
+name:            test_irreducible_modify
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3, %bb.2
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.1, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 14: Nested loops with index-register modification only in the
+# outer-loop body (bb.3). The inner self-loop on bb.2 leaves idx0
+# untouched, so its stride-0 widening returns the outer Linear
+# unchanged, threading it cleanly through to bb.3. The outer loop
+# widens to Linear(Const(0), 1, BB#1).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_nested_outer_only' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 1, BB#1)
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 1, BB#1)
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Linear(Constant(1), 1, BB#1)
+---
+name:            test_nested_outer_only
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.2
+    liveins: $idx0, $r0
+    $r1 = ADD_add_r_ri $r0, 0, implicit-def $srcarry
+
+  bb.2:
+    successors: %bb.2, %bb.3
+    liveins: $idx0, $r0
+    $r2 = ADD_add_r_ri $r0, 0, implicit-def $srcarry
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.1, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 15: Nested loops, only the inner body modifies idx0. The outer
+# header bb.1 has no way to reconcile a per-iteration delta that
+# depends on the unknown inner trip count, so it settles on Unknown.
+# That Unknown becomes the base of the inner Linear, giving
+# Linear(Unknown, 1, BB#2) as the stable shape for bb.2 onward.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_nested_inner_only' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Linear(Unknown(@{{[^\)]*}}), 1, BB#2)
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Linear(Addition(Unknown(@{{[^\)]*}}), 1), 1, BB#2)
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Linear(Addition(Unknown(@{{[^\)]*}}), 1), 1, BB#2)
+---
+name:            test_nested_inner_only
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.2
+    liveins: $idx0, $r0
+    $r1 = ADD_add_r_ri $r0, 0, implicit-def $srcarry
+
+  bb.2:
+    successors: %bb.2, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.1, %bb.4
+    liveins: $idx0, $r0
+    $r2 = ADD_add_r_ri $r0, 0, implicit-def $srcarry
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 16: Nested loops with modifications in both the inner self-loop
+# and the outer latch. The outer header still has no reconcilable
+# per-iteration delta and settles on Unknown, becoming the base of the
+# inner Linear. The outer latch's +2 is canonicalized through the
+# Linear base, giving Linear(Addition(Unknown, 3), 1, BB#2) at bb.3 exit.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_nested_both' ===
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK: BB#2 entry:
+# CHECK-SAME: $idx0 = Linear(Unknown(@{{[^\)]*}}), 1, BB#2)
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Linear(Addition(Unknown(@{{[^\)]*}}), 1), 1, BB#2)
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Linear(Addition(Unknown(@{{[^\)]*}}), 3), 1, BB#2)
+---
+name:            test_nested_both
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.1:
+    successors: %bb.2
+    liveins: $idx0, $r0
+    $r1 = ADD_add_r_ri $r0, 0, implicit-def $srcarry
+
+  bb.2:
+    successors: %bb.2, %bb.3
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.1, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 2
+    JNZ_lng_jumpc_imm $r0, %bb.1
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 17: A choice entering a loop. The loop header adds 1 to both incoming
+# values, so edge-by-edge offset matching proves a uniform stride.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_choice_into_loop' ===
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Constant(1)
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Constant(2)
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Linear(Constant(1), 1, BB#3), BB#2: Linear(Constant(2), 1, BB#3))
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Linear(Constant(2), 1, BB#3), BB#2: Linear(Constant(3), 1, BB#3))
+---
+name:            test_choice_into_loop
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 1
+    J_lng_jump_imm %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 2
+
+  bb.3:
+    successors: %bb.3, %bb.4
+    liveins: $idx0, $r0
+    $idx0 = ADD_add_idx $idx0, 1
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 18: A choice combined with a different per-iteration stride than the
+# register it is compared against. idx0 advances by 2 and idx1 advances by 4.
+# The header entry keeps the choice provenance and both register strides.
+# This exercises
+# the GCD-of-strides disjointness path rather than a plain constant offset.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_choice_diff_stride' ===
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Linear(Constant(0), 2, BB#3)
+# CHECK-SAME: $idx1 = Choice(BB#2, BB#0: Linear(Constant(1), 4, BB#3), BB#1: Linear(Constant(3), 4, BB#3))
+# CHECK: BB#3 exit:
+# CHECK-SAME: $idx0 = Linear(Constant(2), 2, BB#3)
+# CHECK-SAME: $idx1 = Choice(BB#2, BB#0: Linear(Constant(5), 4, BB#3), BB#1: Linear(Constant(7), 4, BB#3))
+---
+name:            test_choice_diff_stride
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 1
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.2
+    liveins: $r0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 3
+    J_lng_jump_imm %bb.2
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3
+    liveins: $idx1, $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 0
+
+  bb.3:
+    successors: %bb.3, %bb.4
+    liveins: $idx0, $idx1, $r0
+    $idx0 = ADD_add_idx $idx0, 2
+    $idx1 = ADD_add_idx $idx1, 4
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.4:
+    liveins: $idx0, $idx1
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...

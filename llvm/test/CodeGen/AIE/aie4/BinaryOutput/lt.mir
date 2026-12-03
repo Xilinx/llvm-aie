@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; LT
+    $r28 = LT $r1, $r5, implicit $crfporder
+    $r19 = LT $r29, $r10, implicit $crfporder
+    $r5 = LT $r7, $r22, implicit $crfporder
+    $r21 = LT $r26, $r16, implicit $crfporder
+    $r31 = LT $r9, $r23, implicit $crfporder
+    $r16 = LT $r27, $r21, implicit $crfporder
+    $r8 = LT $r24, $r7, implicit $crfporder
+    $r13 = LT $r2, $r2, implicit $crfporder
+    $r20 = LT $r22, $r30, implicit $crfporder
+    $r17 = LT $r20, $r24, implicit $crfporder
+    $r24 = LT $r11, $r4, implicit $crfporder
+    $r27 = LT $r31, $r31, implicit $crfporder
+    $r9 = LT $r16, $r6, implicit $crfporder
+    $r11 = LT $r15, $r13, implicit $crfporder
+    $r3 = LT $r21, $r14, implicit $crfporder
+    $r6 = LT $r17, $r27, implicit $crfporder
+    $r30 = LT $r25, $r8, implicit $crfporder
+    $r22 = LT $r3, $r15, implicit $crfporder
+    $r29 = LT $r5, $r11, implicit $crfporder
+    $r12 = LT $r10, $r25, implicit $crfporder
+    $r26 = LT $r14, $r0, implicit $crfporder
+    $r7 = LT $r18, $r9, implicit $crfporder
+    $r23 = LT $r28, $r26, implicit $crfporder
+    $r4 = LT $r30, $r1, implicit $crfporder
+    $r2 = LT $r23, $r17, implicit $crfporder
+    $r14 = LT $r13, $r29, implicit $crfporder
+    $r18 = LT $r19, $r18, implicit $crfporder
+    $r15 = LT $r4, $r12, implicit $crfporder
+    $r25 = LT $r12, $r28, implicit $crfporder
+    $r10 = LT $r8, $r3, implicit $crfporder
+    $r0 = LT $r6, $r19, implicit $crfporder
+    $r1 = LT $r0, $r20, implicit $crfporder
+
+    ; LT_f
+    $r27 = LT_f $r30, $r7, implicit $crfporder
+    $r24 = LT_f $r18, $r9, implicit $crfporder
+    $r2 = LT_f $r20, $r15, implicit $crfporder
+    $r26 = LT_f $r6, $r13, implicit $crfporder
+    $r22 = LT_f $r7, $r18, implicit $crfporder
+    $r8 = LT_f $r21, $r6, implicit $crfporder
+    $r11 = LT_f $r10, $r8, implicit $crfporder
+    $r31 = LT_f $r9, $r21, implicit $crfporder
+    $r4 = LT_f $r24, $r31, implicit $crfporder
+    $r20 = LT_f $r23, $r20, implicit $crfporder
+    $r7 = LT_f $r28, $r26, implicit $crfporder
+    $r19 = LT_f $r27, $r22, implicit $crfporder
+    $r13 = LT_f $r2, $r27, implicit $crfporder
+    $r6 = LT_f $r26, $r24, implicit $crfporder
+    $r30 = LT_f $r0, $r10, implicit $crfporder
+    $r1 = LT_f $r16, $r30, implicit $crfporder
+    $r12 = LT_f $r5, $r28, implicit $crfporder
+    $r15 = LT_f $r31, $r11, implicit $crfporder
+    $r25 = LT_f $r15, $r29, implicit $crfporder
+    $r9 = LT_f $r17, $r5, implicit $crfporder
+    $r21 = LT_f $r25, $r14, implicit $crfporder
+    $r14 = LT_f $r19, $r23, implicit $crfporder
+    $r18 = LT_f $r13, $r19, implicit $crfporder
+    $r28 = LT_f $r4, $r16, implicit $crfporder
+    $r17 = LT_f $r8, $r0, implicit $crfporder
+    $r16 = LT_f $r3, $r1, implicit $crfporder
+    $r10 = LT_f $r22, $r17, implicit $crfporder
+    $r3 = LT_f $r14, $r3, implicit $crfporder
+    $r0 = LT_f $r12, $r25, implicit $crfporder
+    $r5 = LT_f $r29, $r2, implicit $crfporder
+    $r23 = LT_f $r11, $r12, implicit $crfporder
+    $r29 = LT_f $r1, $r4, implicit $crfporder
+...
+
+# CHECK: 0: bc 42 0b 0f lt r28, r1, r5
+# CHECK: 4: bc 42 d5 ec lt r19, r29, r10
+# CHECK: 8: bc 42 6d 39 lt r5, r7, r22
+# CHECK: c: bc 42 61 d5 lt r21, r26, r16
+# CHECK: 10: bc 42 ef 4f lt r31, r9, r23
+# CHECK: 14: bc 42 2b dc lt r16, r27, r21
+# CHECK: 18: bc 42 0f c2 lt r8, r24, r7
+# CHECK: 1c: bc 42 45 13 lt r13, r2, r2
+# CHECK: 20: bc 42 3d b5 lt r20, r22, r30
+# CHECK: 24: bc 42 71 a4 lt r17, r20, r24
+# CHECK: 28: bc 42 09 5e lt r24, r11, r4
+# CHECK: 2c: bc 42 ff fe lt r27, r31, r31
+# CHECK: 30: bc 42 4d 82 lt r9, r16, r6
+# CHECK: 34: bc 42 db 7a lt r11, r15, r13
+# CHECK: 38: bc 42 dd a8 lt r3, r21, r14
+# CHECK: 3c: bc 42 b7 89 lt r6, r17, r27
+# CHECK: 40: bc 42 91 cf lt r30, r25, r8
+# CHECK: 44: bc 42 9f 1d lt r22, r3, r15
+# CHECK: 48: bc 42 57 2f lt r29, r5, r11
+# CHECK: 4c: bc 42 33 53 lt r12, r10, r25
+# CHECK: 50: bc 42 81 76 lt r26, r14, r0
+# CHECK: 54: bc 42 d3 91 lt r7, r18, r9
+# CHECK: 58: bc 42 f5 e5 lt r23, r28, r26
+# CHECK: 5c: bc 42 03 f1 lt r4, r30, r1
+# CHECK: 60: bc 42 a3 b8 lt r2, r23, r17
+# CHECK: 64: bc 42 bb 6b lt r14, r13, r29
+# CHECK: 68: bc 42 a5 9c lt r18, r19, r18
+# CHECK: 6c: bc 42 d9 23 lt r15, r4, r12
+# CHECK: 70: bc 42 79 66 lt r25, r12, r28
+# CHECK: 74: bc 42 87 42 lt r10, r8, r3
+# CHECK: 78: bc 42 27 30 lt r0, r6, r19
+# CHECK: 7c: bc 42 69 00 lt r1, r0, r20
+# CHECK: 80: bc aa ce f6 lt.f r27, r30, r7
+# CHECK: 84: bc aa 12 96 lt.f r24, r18, r9
+# CHECK: 88: bc aa 9e a0 lt.f r2, r20, r15
+# CHECK: 8c: bc aa 9a 36 lt.f r26, r6, r13
+# CHECK: 90: bc aa a4 3d lt.f r22, r7, r18
+# CHECK: 94: bc aa 0c aa lt.f r8, r21, r6
+# CHECK: 98: bc aa d0 52 lt.f r11, r10, r8
+# CHECK: 9c: bc aa ea 4f lt.f r31, r9, r21
+# CHECK: a0: bc aa 3e c1 lt.f r4, r24, r31
+# CHECK: a4: bc aa 28 bd lt.f r20, r23, r20
+# CHECK: a8: bc aa f4 e1 lt.f r7, r28, r26
+# CHECK: ac: bc aa ec dc lt.f r19, r27, r22
+# CHECK: b0: bc aa 76 13 lt.f r13, r2, r27
+# CHECK: b4: bc aa b0 d1 lt.f r6, r26, r24
+# CHECK: b8: bc aa 94 07 lt.f r30, r0, r10
+# CHECK: bc: bc aa 7c 80 lt.f r1, r16, r30
+# CHECK: c0: bc aa 38 2b lt.f r12, r5, r28
+# CHECK: c4: bc aa d6 fb lt.f r15, r31, r11
+# CHECK: c8: bc aa 7a 7e lt.f r25, r15, r29
+# CHECK: cc: bc aa 4a 8a lt.f r9, r17, r5
+# CHECK: d0: bc aa 5c cd lt.f r21, r25, r14
+# CHECK: d4: bc aa ae 9b lt.f r14, r19, r23
+# CHECK: d8: bc aa a6 6c lt.f r18, r13, r19
+# CHECK: dc: bc aa 20 27 lt.f r28, r4, r16
+# CHECK: e0: bc aa 40 44 lt.f r17, r8, r0
+# CHECK: e4: bc aa 02 1c lt.f r16, r3, r1
+# CHECK: e8: bc aa a2 b2 lt.f r10, r22, r17
+# CHECK: ec: bc aa c6 70 lt.f r3, r14, r3
+# CHECK: f0: bc aa 32 60 lt.f r0, r12, r25
+# CHECK: f4: bc aa 44 e9 lt.f r5, r29, r2
+# CHECK: f8: bc aa d8 5d lt.f r23, r11, r12
+# CHECK: fc: bc aa 48 0f lt.f r29, r1, r4

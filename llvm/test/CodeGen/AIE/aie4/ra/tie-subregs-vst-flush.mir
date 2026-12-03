@@ -1,0 +1,111 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: llc -mtriple=aie4 -verify-machineinstrs --run-pass=aie-subregs %s -o - | FileCheck %s
+# RUN: llc -mtriple=aie4a -verify-machineinstrs --run-pass=aie-subregs %s -o - | FileCheck %s
+
+---
+name:            test_vst_flush_2d
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $d0, $p2, $sf, $r26
+    ; CHECK-LABEL: name: test_vst_flush_2d
+    ; CHECK: liveins: $d0, $p2, $sf, $r26
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ed = COPY $d0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mstfifo = COPY $sf
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mpfs = COPY $p2
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r26
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ed = COPY [[COPY]]
+    ; CHECK-NEXT: %{{[0-9]+}}:mstfifo, %{{[0-9]+}}:mpfs, %{{[0-9]+}}:mr26_fifo_st, [[COPY4]].sub_dim_count:ed = VST_FLUSH_2D [[COPY1]], [[COPY2]], [[COPY3]], [[COPY4]], implicit-def $srfifo_of
+    %0:ed = COPY $d0
+    %1:mstfifo = COPY $sf
+    %2:mpfs = COPY $p2
+    %3:mr26_fifo_st = COPY $r26
+    %100:mstfifo, %101:mpfs, %102:mr26_fifo_st, %103:edc = VST_FLUSH_2D %1, %2, %3, %0, implicit-def $srfifo_of
+...
+
+---
+name:            test_vst_flush_d_2d
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $d0, $p2, $sf, $r26
+    ; CHECK-LABEL: name: test_vst_flush_d_2d
+    ; CHECK: liveins: $d0, $p2, $sf, $r26
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ed = COPY $d0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mstfifo = COPY $sf
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mpfs = COPY $p2
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r26
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:ed = COPY [[COPY]]
+    ; CHECK-NEXT: %{{[0-9]+}}:mstfifo, %{{[0-9]+}}:mpfs, %{{[0-9]+}}:mr26_fifo_st, [[COPY4]].sub_dim_count:ed = VST_FLUSH_d_2D [[COPY1]], [[COPY2]], [[COPY3]], [[COPY4]], implicit-def $srfifo_of
+    %0:ed = COPY $d0
+    %1:mstfifo = COPY $sf
+    %2:mpfs = COPY $p2
+    %3:mr26_fifo_st = COPY $r26
+    %100:mstfifo, %101:mpfs, %102:mr26_fifo_st, %103:edc = VST_FLUSH_d_2D %1, %2, %3, %0, implicit-def $srfifo_of
+...
+
+---
+name:            test_vst_flush_3d
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $d0_3d, $p2, $sf, $r26
+    ; CHECK-LABEL: name: test_vst_flush_3d
+    ; CHECK: liveins: $d0_3d, $p2, $sf, $r26
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:eds = COPY $d0_3d
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mstfifo = COPY $sf
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mpfs = COPY $p2
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r26
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:eds = COPY [[COPY]]
+    ; CHECK-NEXT: %{{[0-9]+}}:mstfifo, %{{[0-9]+}}:mpfs, %{{[0-9]+}}:mr26_fifo_st, [[COPY4]].sub_dim_count:eds, [[COPY4]].sub_hi_dim_then_sub_dim_count:eds = VST_FLUSH_3D [[COPY1]], [[COPY2]], [[COPY3]], [[COPY4]], implicit-def $srfifo_of
+    %0:eds = COPY $d0_3d
+    %1:mstfifo = COPY $sf
+    %2:mpfs = COPY $p2
+    %3:mr26_fifo_st = COPY $r26
+    %100:mstfifo, %101:mpfs, %102:mr26_fifo_st, %103:edcl, %104:edch = VST_FLUSH_3D %1, %2, %3, %0, implicit-def $srfifo_of
+...
+
+---
+name:            test_vst_flush_d_3d
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $d0_3d, $p2, $sf, $r26
+    ; CHECK-LABEL: name: test_vst_flush_d_3d
+    ; CHECK: liveins: $d0_3d, $p2, $sf, $r26
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:eds = COPY $d0_3d
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mstfifo = COPY $sf
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mpfs = COPY $p2
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:mr26_fifo_st = COPY $r26
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:eds = COPY [[COPY]]
+    ; CHECK-NEXT: %{{[0-9]+}}:mstfifo, %{{[0-9]+}}:mpfs, %{{[0-9]+}}:mr26_fifo_st, [[COPY4]].sub_dim_count:eds, [[COPY4]].sub_hi_dim_then_sub_dim_count:eds = VST_FLUSH_d_3D [[COPY1]], [[COPY2]], [[COPY3]], [[COPY4]], implicit-def $srfifo_of
+    %0:eds = COPY $d0_3d
+    %1:mstfifo = COPY $sf
+    %2:mpfs = COPY $p2
+    %3:mr26_fifo_st = COPY $r26
+    %100:mstfifo, %101:mpfs, %102:mr26_fifo_st, %103:edcl, %104:edch = VST_FLUSH_d_3D %1, %2, %3, %0, implicit-def $srfifo_of
+...

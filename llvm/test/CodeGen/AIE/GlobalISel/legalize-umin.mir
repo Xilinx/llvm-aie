@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2S %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name: umin_s32
@@ -49,6 +51,14 @@ body: |
     ; AIE2S-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
     ; AIE2S-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[COPY]], [[COPY1]]
     ; AIE2S-NEXT: $r0 = COPY [[UMIN]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_s32
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: $r0 = COPY [[UMIN]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s32) = G_UMIN %0, %1
@@ -106,6 +116,17 @@ body: |
     ; AIE2S-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
     ; AIE2S-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
     ; AIE2S-NEXT: $r0 = COPY [[UMIN]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_8
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 255
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[COPY]], [[C]]
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
+    ; AIE4-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
+    ; AIE4-NEXT: $r0 = COPY [[UMIN]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s8) = G_TRUNC %0(s32)
@@ -166,6 +187,17 @@ body: |
     ; AIE2S-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
     ; AIE2S-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
     ; AIE2S-NEXT: $r0 = COPY [[UMIN]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_16
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 65535
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[COPY]], [[C]]
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
+    ; AIE4-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
+    ; AIE4-NEXT: $r0 = COPY [[UMIN]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s16) = G_TRUNC %0(s32)
@@ -226,6 +258,17 @@ body: |
     ; AIE2S-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
     ; AIE2S-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
     ; AIE2S-NEXT: $r0 = COPY [[UMIN]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_17
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 131071
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[COPY]], [[C]]
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C]]
+    ; AIE4-NEXT: [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[AND]], [[AND1]]
+    ; AIE4-NEXT: $r0 = COPY [[UMIN]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s17) = G_TRUNC %0(s32)
@@ -303,6 +346,22 @@ body: |
     ; AIE2S-NEXT: [[SELECT2:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[COPY1]], [[COPY3]]
     ; AIE2S-NEXT: $r0 = COPY [[SELECT1]](s32)
     ; AIE2S-NEXT: $r1 = COPY [[SELECT2]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_64
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ult), [[COPY]](s32), [[COPY2]]
+    ; AIE4-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(ult), [[COPY1]](s32), [[COPY3]]
+    ; AIE4-NEXT: [[ICMP2:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY1]](s32), [[COPY3]]
+    ; AIE4-NEXT: [[SELECT:%[0-9]+]]:_(s32) = G_SELECT [[ICMP2]](s32), [[ICMP]], [[ICMP1]]
+    ; AIE4-NEXT: [[SELECT1:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[COPY]], [[COPY2]]
+    ; AIE4-NEXT: [[SELECT2:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[COPY1]], [[COPY3]]
+    ; AIE4-NEXT: $r0 = COPY [[SELECT1]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[SELECT2]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s32) = COPY $r8
@@ -407,6 +466,28 @@ body: |
     ; AIE2S-NEXT: [[SELECT2:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[AND1]], [[AND3]]
     ; AIE2S-NEXT: $r0 = COPY [[SELECT1]](s32)
     ; AIE2S-NEXT: $r1 = COPY [[SELECT2]](s32)
+    ;
+    ; AIE4-LABEL: name: umin_48
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 65535
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[COPY]], [[C]]
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[COPY1]], [[C1]]
+    ; AIE4-NEXT: [[AND2:%[0-9]+]]:_(s32) = G_AND [[COPY2]], [[C]]
+    ; AIE4-NEXT: [[AND3:%[0-9]+]]:_(s32) = G_AND [[COPY3]], [[C1]]
+    ; AIE4-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ult), [[AND]](s32), [[AND2]]
+    ; AIE4-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(ult), [[AND1]](s32), [[AND3]]
+    ; AIE4-NEXT: [[ICMP2:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[AND1]](s32), [[AND3]]
+    ; AIE4-NEXT: [[SELECT:%[0-9]+]]:_(s32) = G_SELECT [[ICMP2]](s32), [[ICMP]], [[ICMP1]]
+    ; AIE4-NEXT: [[SELECT1:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[AND]], [[AND2]]
+    ; AIE4-NEXT: [[SELECT2:%[0-9]+]]:_(s32) = G_SELECT [[SELECT]](s32), [[AND1]], [[AND3]]
+    ; AIE4-NEXT: $r0 = COPY [[SELECT1]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[SELECT2]](s32)
     %0:_(s32) = COPY $r6
     %1:_(s32) = COPY $r7
     %2:_(s32) = COPY $r8

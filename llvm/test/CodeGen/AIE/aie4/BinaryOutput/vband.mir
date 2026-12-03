@@ -1,0 +1,74 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VBAND_vec_log
+    $x3 = VBAND_vec_log $x11, $x3, implicit $crfporder
+    $x7 = VBAND_vec_log $x0, $x13, implicit $crfporder
+    $x15 = VBAND_vec_log $x12, $x11, implicit $crfporder
+    $x2 = VBAND_vec_log $x4, $x7, implicit $crfporder
+    $x4 = VBAND_vec_log $x14, $x15, implicit $crfporder
+    $x13 = VBAND_vec_log $x9, $x5, implicit $crfporder
+    $x5 = VBAND_vec_log $x13, $x0, implicit $crfporder
+    $x11 = VBAND_vec_log $x15, $x8, implicit $crfporder
+    $x1 = VBAND_vec_log $x8, $x2, implicit $crfporder
+    $x14 = VBAND_vec_log $x6, $x10, implicit $crfporder
+    $x12 = VBAND_vec_log $x5, $x6, implicit $crfporder
+    $x9 = VBAND_vec_log $x2, $x14, implicit $crfporder
+    $x6 = VBAND_vec_log $x1, $x9, implicit $crfporder
+    $x8 = VBAND_vec_log $x7, $x12, implicit $crfporder
+    $x10 = VBAND_vec_log $x3, $x1, implicit $crfporder
+    $x0 = VBAND_vec_log $x10, $x4, implicit $crfporder
+
+    ; VBAND_vec_log_y
+    $y4 = VBAND_vec_log_y $y3, $y6, implicit $crfporder
+    $y5 = VBAND_vec_log_y $y4, $y3, implicit $crfporder
+    $y3 = VBAND_vec_log_y $y2, $y4, implicit $crfporder
+    $y7 = VBAND_vec_log_y $y5, $y7, implicit $crfporder
+    $y0 = VBAND_vec_log_y $y1, $y5, implicit $crfporder
+    $y6 = VBAND_vec_log_y $y6, $y2, implicit $crfporder
+    $y1 = VBAND_vec_log_y $y7, $y1, implicit $crfporder
+    $y2 = VBAND_vec_log_y $y0, $y0, implicit $crfporder
+...
+
+# CHECK: 0: 7c f8 32 3b vband x3, x11, x3
+# CHECK: 4: 7c f8 d2 70 vband x7, x0, x13
+# CHECK: 8: 7c f8 b2 fc vband x15, x12, x11
+# CHECK: c: 7c f8 72 24 vband x2, x4, x7
+# CHECK: 10: 7c f8 f2 4e vband x4, x14, x15
+# CHECK: 14: 7c f8 52 d9 vband x13, x9, x5
+# CHECK: 18: 7c f8 02 5d vband x5, x13, x0
+# CHECK: 1c: 7c f8 82 bf vband x11, x15, x8
+# CHECK: 20: 7c f8 22 18 vband x1, x8, x2
+# CHECK: 24: 7c f8 a2 e6 vband x14, x6, x10
+# CHECK: 28: 7c f8 62 c5 vband x12, x5, x6
+# CHECK: 2c: 7c f8 e2 92 vband x9, x2, x14
+# CHECK: 30: 7c f8 92 61 vband x6, x1, x9
+# CHECK: 34: 7c f8 c2 87 vband x8, x7, x12
+# CHECK: 38: 7c f8 12 a3 vband x10, x3, x1
+# CHECK: 3c: 7c f8 42 0a vband x0, x10, x4
+# CHECK: 40: 7c aa 17 8f vband y4, y3, y6
+# CHECK: 44: 7c aa 97 b1 vband y5, y4, y3
+# CHECK: 48: 7c aa 17 6a vband y3, y2, y4
+# CHECK: 4c: 7c aa 97 f7 vband y7, y5, y7
+# CHECK: 50: 7c aa 97 06 vband y0, y1, y5
+# CHECK: 54: 7c aa 17 d9 vband y6, y6, y2
+# CHECK: 58: 7c aa 97 3c vband y1, y7, y1
+# CHECK: 5c: 7c aa 17 40 vband y2, y0, y0

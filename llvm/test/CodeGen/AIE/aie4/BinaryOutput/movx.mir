@@ -1,0 +1,244 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOVX_alu_cg_or
+    $r12 = MOVX_alu_cg_or 0
+    $r16 = MOVX_alu_cg_or 1023
+    $r8 = MOVX_alu_cg_or 1
+    $r22 = MOVX_alu_cg_or -1024
+    $r26 = MOVX_alu_cg_or 0
+    $r17 = MOVX_alu_cg_or 1023
+    $r7 = MOVX_alu_cg_or 1
+    $r24 = MOVX_alu_cg_or -1024
+    $r31 = MOVX_alu_cg_or 0
+    $r20 = MOVX_alu_cg_or 1023
+    $r13 = MOVX_alu_cg_or 1
+    $r18 = MOVX_alu_cg_or -1024
+    $r27 = MOVX_alu_cg_or 0
+    $r25 = MOVX_alu_cg_or 1023
+    $r21 = MOVX_alu_cg_or 1
+    $r23 = MOVX_alu_cg_or -1024
+    $r9 = MOVX_alu_cg_or 0
+    $lc = MOVX_alu_cg_or 1023
+    $r1 = MOVX_alu_cg_or 1
+    $r11 = MOVX_alu_cg_or -1024
+    $r10 = MOVX_alu_cg_or 0
+    $r4 = MOVX_alu_cg_or 1023
+    $r29 = MOVX_alu_cg_or 1
+    $r19 = MOVX_alu_cg_or -1024
+    $r0 = MOVX_alu_cg_or 0
+    $r2 = MOVX_alu_cg_or 1023
+    $r5 = MOVX_alu_cg_or 1
+    $r30 = MOVX_alu_cg_or -1024
+    $r3 = MOVX_alu_cg_or 0
+    $r28 = MOVX_alu_cg_or 1023
+    $r15 = MOVX_alu_cg_or 1
+    $r14 = MOVX_alu_cg_or -1024
+    $r6 = MOVX_alu_cg_or 0
+
+    ; MOVX_mv_idx_cg_x
+    $idx7 = MOVX_mv_idx_cg_x 0
+    $idx4 = MOVX_mv_idx_cg_x 1
+    $idx0 = MOVX_mv_idx_cg_x 30
+    $idx3 = MOVX_mv_idx_cg_x 31
+    $idx6 = MOVX_mv_idx_cg_x 0
+    $idx2 = MOVX_mv_idx_cg_x 1
+    $idx1 = MOVX_mv_idx_cg_x 30
+    $idx5 = MOVX_mv_idx_cg_x 31
+
+    ; MOVX_mvx_cr_imm
+    $crsat = MOVX_mvx_cr_imm 0
+    $crfporder = MOVX_mvx_cr_imm 1
+    $crsrsmode = MOVX_mvx_cr_imm 31
+    $unpacksign0 = MOVX_mvx_cr_imm 30
+    $crfpconvsat = MOVX_mvx_cr_imm 0
+    $upssign1 = MOVX_mvx_cr_imm 1
+    $crfpvmask = MOVX_mvx_cr_imm 31
+    $srssign0 = MOVX_mvx_cr_imm 30
+    $crf2imask = MOVX_mvx_cr_imm 0
+    $crpacksize = MOVX_mvx_cr_imm 1
+    $crf2bconvsat = MOVX_mvx_cr_imm 31
+    $crf2bconvebs = MOVX_mvx_cr_imm 30
+    $vaddsign0 = MOVX_mvx_cr_imm 0
+    $packsign0 = MOVX_mvx_cr_imm 1
+    $crvecrnd = MOVX_mvx_cr_imm 31
+    $crfpmmask = MOVX_mvx_cr_imm 30
+    $srssign1 = MOVX_mvx_cr_imm 0
+    $unpacksign1 = MOVX_mvx_cr_imm 1
+    $crfpnlfmask = MOVX_mvx_cr_imm 31
+    $crunpacksize = MOVX_mvx_cr_imm 30
+    $upssign0 = MOVX_mvx_cr_imm 0
+    $crupsmode = MOVX_mvx_cr_imm 1
+    $crrnd = MOVX_mvx_cr_imm 31
+    $crf2bmask = MOVX_mvx_cr_imm 30
+    $crmcden = MOVX_mvx_cr_imm 0
+    $crscden = MOVX_mvx_cr_imm 1
+    $crf2fmask = MOVX_mvx_cr_imm 31
+    $crfpcnvfl2fxmask = MOVX_mvx_cr_imm 30
+    $vaddsign1 = MOVX_mvx_cr_imm 0
+    $packsign1 = MOVX_mvx_cr_imm 1
+    $crvecsat = MOVX_mvx_cr_imm 31
+    $crfpcnvfx2flmask = MOVX_mvx_cr_imm 30
+    $crintmmode = MOVX_mvx_cr_imm 0
+
+    ; MOVX_mvx_cr_r
+    $upssign1 = MOVX_mvx_cr_r $r0
+    $crmcden = MOVX_mvx_cr_r $r30
+    $srssign1 = MOVX_mvx_cr_r $r13
+    $crfpnlfmask = MOVX_mvx_cr_r $r7
+    $crf2bmask = MOVX_mvx_cr_r $r28
+    $crsat = MOVX_mvx_cr_r $r14
+    $crupsmode = MOVX_mvx_cr_r $r3
+    $crpacksize = MOVX_mvx_cr_r $r12
+    $packsign0 = MOVX_mvx_cr_r $r8
+    $crf2bconvsat = MOVX_mvx_cr_r $r17
+    $crfpcnvfx2flmask = MOVX_mvx_cr_r $r6
+    $crrnd = MOVX_mvx_cr_r $r22
+    $unpacksign1 = MOVX_mvx_cr_r $r31
+    $crscden = MOVX_mvx_cr_r $r26
+    $crunpacksize = MOVX_mvx_cr_r $r16
+    $crfpvmask = MOVX_mvx_cr_r $r10
+    $crf2bconvebs = MOVX_mvx_cr_r $r20
+    $crvecsat = MOVX_mvx_cr_r $r5
+    $upssign0 = MOVX_mvx_cr_r $r23
+    $crvecrnd = MOVX_mvx_cr_r $r2
+    $crsrsmode = MOVX_mvx_cr_r $r9
+    $vaddsign0 = MOVX_mvx_cr_r $r4
+    $packsign1 = MOVX_mvx_cr_r $r24
+    $crf2imask = MOVX_mvx_cr_r $r25
+    $crfpconvsat = MOVX_mvx_cr_r $r21
+    $crfpmmask = MOVX_mvx_cr_r $r1
+    $crfporder = MOVX_mvx_cr_r $r27
+    $crintmmode = MOVX_mvx_cr_r $r29
+    $crfpcnvfl2fxmask = MOVX_mvx_cr_r $r18
+    $crf2fmask = MOVX_mvx_cr_r $r15
+    $unpacksign0 = MOVX_mvx_cr_r $r19
+    $vaddsign1 = MOVX_mvx_cr_r $r11
+    $srssign0 = MOVX_mvx_cr_r $r0
+...
+
+# CHECK: 0: bc 32 00 03 movx r12, #0
+# CHECK: 4: bc b2 1f 7c movx r16, #1023
+# CHECK: 8: bc b2 00 02 movx r8, #1
+# CHECK: c: bc 32 80 85 movx r22, #-1024
+# CHECK: 10: bc 32 80 06 movx r26, #0
+# CHECK: 14: bc b2 5f 7c movx r17, #1023
+# CHECK: 18: bc b2 c0 01 movx r7, #1
+# CHECK: 1c: bc 32 00 86 movx r24, #-1024
+# CHECK: 20: bc 32 c0 07 movx r31, #0
+# CHECK: 24: bc b2 1f 7d movx r20, #1023
+# CHECK: 28: bc b2 40 03 movx r13, #1
+# CHECK: 2c: bc 32 80 84 movx r18, #-1024
+# CHECK: 30: bc 32 c0 06 movx r27, #0
+# CHECK: 34: bc b2 5f 7e movx r25, #1023
+# CHECK: 38: bc b2 40 05 movx r21, #1
+# CHECK: 3c: bc 32 c0 85 movx r23, #-1024
+# CHECK: 40: bc 32 40 02 movx r9, #0
+# CHECK: 44: bc b2 3f 78 movx lc, #1023
+# CHECK: 48: bc b2 40 00 movx r1, #1
+# CHECK: 4c: bc 32 c0 82 movx r11, #-1024
+# CHECK: 50: bc 32 80 02 movx r10, #0
+# CHECK: 54: bc b2 1f 79 movx r4, #1023
+# CHECK: 58: bc b2 40 07 movx r29, #1
+# CHECK: 5c: bc 32 c0 84 movx r19, #-1024
+# CHECK: 60: bc 32 00 00 movx r0, #0
+# CHECK: 64: bc b2 9f 78 movx r2, #1023
+# CHECK: 68: bc b2 40 01 movx r5, #1
+# CHECK: 6c: bc 32 80 87 movx r30, #-1024
+# CHECK: 70: bc 32 c0 00 movx r3, #0
+# CHECK: 74: bc b2 1f 7f movx r28, #1023
+# CHECK: 78: bc b2 c0 03 movx r15, #1
+# CHECK: 7c: bc 32 80 83 movx r14, #-1024
+# CHECK: 80: bc 32 80 01 movx r6, #0
+# CHECK: 84: bc fa ff e0 movx i7, #0
+# CHECK: 88: bc fa ff 81 movx i4, #1
+# CHECK: 8c: bc fa ff 1e movx i0, #30
+# CHECK: 90: bc fa ff 7f movx i3, #31
+# CHECK: 94: bc fa ff c0 movx i6, #0
+# CHECK: 98: bc fa ff 41 movx i2, #1
+# CHECK: 9c: bc fa ff 3e movx i1, #30
+# CHECK: a0: bc fa ff bf movx i5, #31
+# CHECK: a4: bc fa 23 05 movx crsat, #0
+# CHECK: a8: bc fa a3 0c movx crfporder, #1
+# CHECK: ac: bc fa 13 fd movx crsrsmode, #31
+# CHECK: b0: bc fa 6b f4 movx unpacksign0, #30
+# CHECK: b4: bc fa 73 04 movx crfpconvsat, #0
+# CHECK: b8: bc fa 4b 0d movx upssign1, #1
+# CHECK: bc: bc fa b3 fc movx crfpvmask, #31
+# CHECK: c0: bc fa 2b f4 movx srssign0, #30
+# CHECK: c4: bc fa 43 04 movx crf2imask, #0
+# CHECK: c8: bc fa e3 0c movx crpacksize, #1
+# CHECK: cc: bc fa 13 fc movx crf2bconvsat, #31
+# CHECK: d0: bc fa 03 f4 movx crf2bconvebs, #30
+# CHECK: d4: bc fa 8b 04 movx vaddsign0, #0
+# CHECK: d8: bc fa 0b 0c movx packsign0, #1
+# CHECK: dc: bc fa 53 fd movx crvecrnd, #31
+# CHECK: e0: bc fa 83 f4 movx crfpmmask, #30
+# CHECK: e4: bc fa 2b 05 movx srssign1, #0
+# CHECK: e8: bc fa 6b 0d movx unpacksign1, #1
+# CHECK: ec: bc fa 93 fc movx crfpnlfmask, #31
+# CHECK: f0: bc fa 43 f5 movx crunpacksize, #30
+# CHECK: f4: bc fa 4b 04 movx upssign0, #0
+# CHECK: f8: bc fa 33 0d movx crupsmode, #1
+# CHECK: fc: bc fa f3 fc movx crrnd, #31
+# CHECK: 100: bc fa 23 f4 movx crf2bmask, #30
+# CHECK: 104: bc fa d3 04 movx crmcden, #0
+# CHECK: 108: bc fa 03 0d movx crscden, #1
+# CHECK: 10c: bc fa 33 fc movx crf2fmask, #31
+# CHECK: 110: bc fa 53 f4 movx crfpcnvfl2fxmask, #30
+# CHECK: 114: bc fa 8b 05 movx vaddsign1, #0
+# CHECK: 118: bc fa 0b 0d movx packsign1, #1
+# CHECK: 11c: bc fa 63 fd movx crvecsat, #31
+# CHECK: 120: bc fa 63 f4 movx crfpcnvfx2flmask, #30
+# CHECK: 124: bc fa c3 04 movx crintmmode, #0
+# CHECK: 128: bc fa 4b 07 movx upssign1, r0
+# CHECK: 12c: bc fa d3 f6 movx crmcden, r30
+# CHECK: 130: bc fa 2b 6f movx srssign1, r13
+# CHECK: 134: bc fa 93 3e movx crfpnlfmask, r7
+# CHECK: 138: bc fa 23 e6 movx crf2bmask, r28
+# CHECK: 13c: bc fa 23 77 movx crsat, r14
+# CHECK: 140: bc fa 33 1f movx crupsmode, r3
+# CHECK: 144: bc fa e3 66 movx crpacksize, r12
+# CHECK: 148: bc fa 0b 46 movx packsign0, r8
+# CHECK: 14c: bc fa 13 8e movx crf2bconvsat, r17
+# CHECK: 150: bc fa 63 36 movx crfpcnvfx2flmask, r6
+# CHECK: 154: bc fa f3 b6 movx crrnd, r22
+# CHECK: 158: bc fa 6b ff movx unpacksign1, r31
+# CHECK: 15c: bc fa 03 d7 movx crscden, r26
+# CHECK: 160: bc fa 43 87 movx crunpacksize, r16
+# CHECK: 164: bc fa b3 56 movx crfpvmask, r10
+# CHECK: 168: bc fa 03 a6 movx crf2bconvebs, r20
+# CHECK: 16c: bc fa 63 2f movx crvecsat, r5
+# CHECK: 170: bc fa 4b be movx upssign0, r23
+# CHECK: 174: bc fa 53 17 movx crvecrnd, r2
+# CHECK: 178: bc fa 13 4f movx crsrsmode, r9
+# CHECK: 17c: bc fa 8b 26 movx vaddsign0, r4
+# CHECK: 180: bc fa 0b c7 movx packsign1, r24
+# CHECK: 184: bc fa 43 ce movx crf2imask, r25
+# CHECK: 188: bc fa 73 ae movx crfpconvsat, r21
+# CHECK: 18c: bc fa 83 0e movx crfpmmask, r1
+# CHECK: 190: bc fa a3 de movx crfporder, r27
+# CHECK: 194: bc fa c3 ee movx crintmmode, r29
+# CHECK: 198: bc fa 53 96 movx crfpcnvfl2fxmask, r18
+# CHECK: 19c: bc fa 33 7e movx crf2fmask, r15
+# CHECK: 1a0: bc fa 6b 9e movx unpacksign0, r19
+# CHECK: 1a4: bc fa 8b 5f movx vaddsign1, r11
+# CHECK: 1a8: bc fa 2b 06 movx srssign0, r0

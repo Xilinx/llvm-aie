@@ -53,6 +53,7 @@ set(_llvm_distribution_components
   aiev2-resource-headers
   aie2p-resource-headers
   aie2ps-resource-headers
+  aie4-resource-headers
   x86-resource-headers
   builtins-aie2-none-unknown-elf
   runtimes-aie2-none-unknown-elf
@@ -60,6 +61,8 @@ set(_llvm_distribution_components
   runtimes-aie2p-none-unknown-elf
   builtins-aie2ps-none-unknown-elf
   runtimes-aie2ps-none-unknown-elf
+  builtins-aie4-none-unknown-elf
+  runtimes-aie4-none-unknown-elf
   ${LLVM_TOOLCHAIN_TOOLS})
 
 option(LLVM_BUILD_LLVM_DYLIB "" OFF)

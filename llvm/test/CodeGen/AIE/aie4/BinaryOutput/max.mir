@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MAX
+    $r12 = MAX $r20, $r11, implicit $crfporder
+    $r3 = MAX $r2, $r9, implicit $crfporder
+    $r29 = MAX $r1, $r4, implicit $crfporder
+    $r31 = MAX $r17, $r25, implicit $crfporder
+    $r14 = MAX $r12, $r20, implicit $crfporder
+    $r28 = MAX $r15, $r16, implicit $crfporder
+    $r27 = MAX $r22, $r23, implicit $crfporder
+    $r18 = MAX $r28, $r24, implicit $crfporder
+    $r25 = MAX $r6, $r31, implicit $crfporder
+    $r19 = MAX $r16, $r17, implicit $crfporder
+    $r2 = MAX $r19, $r19, implicit $crfporder
+    $r4 = MAX $r0, $r5, implicit $crfporder
+    $r20 = MAX $r14, $r1, implicit $crfporder
+    $r11 = MAX $r8, $r3, implicit $crfporder
+    $r30 = MAX $r18, $r0, implicit $crfporder
+    $r13 = MAX $r11, $r12, implicit $crfporder
+    $r22 = MAX $r3, $r29, implicit $crfporder
+    $r23 = MAX $r5, $r27, implicit $crfporder
+    $r0 = MAX $r7, $r7, implicit $crfporder
+    $r26 = MAX $r27, $r8, implicit $crfporder
+    $r1 = MAX $r26, $r26, implicit $crfporder
+    $r6 = MAX $r13, $r15, implicit $crfporder
+    $r8 = MAX $r21, $r30, implicit $crfporder
+    $r7 = MAX $r4, $r10, implicit $crfporder
+    $r16 = MAX $r10, $r21, implicit $crfporder
+    $r15 = MAX $r9, $r2, implicit $crfporder
+    $r24 = MAX $r24, $r22, implicit $crfporder
+    $r21 = MAX $r23, $r14, implicit $crfporder
+    $r5 = MAX $r30, $r6, implicit $crfporder
+    $r17 = MAX $r31, $r28, implicit $crfporder
+    $r10 = MAX $r25, $r18, implicit $crfporder
+    $r9 = MAX $r29, $r13, implicit $crfporder
+
+    ; MAX_f
+    $r7 = MAX_f $r9, $r3, implicit $crfporder
+    $r4 = MAX_f $r27, $r2, implicit $crfporder
+    $r24 = MAX_f $r10, $r17, implicit $crfporder
+    $r14 = MAX_f $r4, $r31, implicit $crfporder
+    $r10 = MAX_f $r8, $r23, implicit $crfporder
+    $r21 = MAX_f $r11, $r20, implicit $crfporder
+    $r12 = MAX_f $r18, $r4, implicit $crfporder
+    $r15 = MAX_f $r21, $r18, implicit $crfporder
+    $r19 = MAX_f $r17, $r6, implicit $crfporder
+    $r1 = MAX_f $r15, $r26, implicit $crfporder
+    $r25 = MAX_f $r16, $r27, implicit $crfporder
+    $r11 = MAX_f $r5, $r14, implicit $crfporder
+    $r31 = MAX_f $r29, $r9, implicit $crfporder
+    $r27 = MAX_f $r2, $r30, implicit $crfporder
+    $r18 = MAX_f $r22, $r12, implicit $crfporder
+    $r20 = MAX_f $r1, $r11, implicit $crfporder
+    $r8 = MAX_f $r14, $r7, implicit $crfporder
+    $r13 = MAX_f $r20, $r29, implicit $crfporder
+    $r9 = MAX_f $r13, $r21, implicit $crfporder
+    $r28 = MAX_f $r31, $r1, implicit $crfporder
+    $r29 = MAX_f $r3, $r16, implicit $crfporder
+    $r23 = MAX_f $r0, $r8, implicit $crfporder
+    $r16 = MAX_f $r24, $r28, implicit $crfporder
+    $r22 = MAX_f $r26, $r13, implicit $crfporder
+    $r6 = MAX_f $r25, $r19, implicit $crfporder
+    $r30 = MAX_f $r28, $r24, implicit $crfporder
+    $r26 = MAX_f $r12, $r22, implicit $crfporder
+    $r3 = MAX_f $r6, $r25, implicit $crfporder
+    $r0 = MAX_f $r7, $r5, implicit $crfporder
+    $r17 = MAX_f $r30, $r15, implicit $crfporder
+    $r5 = MAX_f $r23, $r0, implicit $crfporder
+    $r2 = MAX_f $r19, $r10, implicit $crfporder
+...
+
+# CHECK: 0: bc 0a 16 a3 max r12, r20, r11
+# CHECK: 4: bc 0a d2 10 max r3, r2, r9
+# CHECK: 8: bc 0a 48 0f max r29, r1, r4
+# CHECK: c: bc 0a f2 8f max r31, r17, r25
+# CHECK: 10: bc 0a a8 63 max r14, r12, r20
+# CHECK: 14: bc 0a 20 7f max r28, r15, r16
+# CHECK: 18: bc 0a ee b6 max r27, r22, r23
+# CHECK: 1c: bc 0a b0 e4 max r18, r28, r24
+# CHECK: 20: bc 0a 7e 36 max r25, r6, r31
+# CHECK: 24: bc 0a e2 84 max r19, r16, r17
+# CHECK: 28: bc 0a a6 98 max r2, r19, r19
+# CHECK: 2c: bc 0a 0a 01 max r4, r0, r5
+# CHECK: 30: bc 0a 02 75 max r20, r14, r1
+# CHECK: 34: bc 0a c6 42 max r11, r8, r3
+# CHECK: 38: bc 0a 80 97 max r30, r18, r0
+# CHECK: 3c: bc 0a 58 5b max r13, r11, r12
+# CHECK: 40: bc 0a ba 1d max r22, r3, r29
+# CHECK: 44: bc 0a f6 2d max r23, r5, r27
+# CHECK: 48: bc 0a 0e 38 max r0, r7, r7
+# CHECK: 4c: bc 0a 90 de max r26, r27, r8
+# CHECK: 50: bc 0a 74 d0 max r1, r26, r26
+# CHECK: 54: bc 0a 9e 69 max r6, r13, r15
+# CHECK: 58: bc 0a 3c aa max r8, r21, r30
+# CHECK: 5c: bc 0a d4 21 max r7, r4, r10
+# CHECK: 60: bc 0a 2a 54 max r16, r10, r21
+# CHECK: 64: bc 0a c4 4b max r15, r9, r2
+# CHECK: 68: bc 0a 2c c6 max r24, r24, r22
+# CHECK: 6c: bc 0a 5c bd max r21, r23, r14
+# CHECK: 70: bc 0a 4c f1 max r5, r30, r6
+# CHECK: 74: bc 0a 78 fc max r17, r31, r28
+# CHECK: 78: bc 0a a4 ca max r10, r25, r18
+# CHECK: 7c: bc 0a 5a ea max r9, r29, r13
+# CHECK: 80: bc 0a c7 49 max.f r7, r9, r3
+# CHECK: 84: bc 0a 05 d9 max.f r4, r27, r2
+# CHECK: 88: bc 0a 23 56 max.f r24, r10, r17
+# CHECK: 8c: bc 0a bf 23 max.f r14, r4, r31
+# CHECK: 90: bc 0a af 42 max.f r10, r8, r23
+# CHECK: 94: bc 0a 69 5d max.f r21, r11, r20
+# CHECK: 98: bc 0a 09 93 max.f r12, r18, r4
+# CHECK: 9c: bc 0a e5 ab max.f r15, r21, r18
+# CHECK: a0: bc 0a cd 8c max.f r19, r17, r6
+# CHECK: a4: bc 0a 75 78 max.f r1, r15, r26
+# CHECK: a8: bc 0a 77 86 max.f r25, r16, r27
+# CHECK: ac: bc 0a dd 2a max.f r11, r5, r14
+# CHECK: b0: bc 0a d3 ef max.f r31, r29, r9
+# CHECK: b4: bc 0a fd 16 max.f r27, r2, r30
+# CHECK: b8: bc 0a 99 b4 max.f r18, r22, r12
+# CHECK: bc: bc 0a 17 0d max.f r20, r1, r11
+# CHECK: c0: bc 0a 0f 72 max.f r8, r14, r7
+# CHECK: c4: bc 0a 7b a3 max.f r13, r20, r29
+# CHECK: c8: bc 0a 6b 6a max.f r9, r13, r21
+# CHECK: cc: bc 0a 03 ff max.f r28, r31, r1
+# CHECK: d0: bc 0a 61 1f max.f r29, r3, r16
+# CHECK: d4: bc 0a d1 05 max.f r23, r0, r8
+# CHECK: d8: bc 0a 39 c4 max.f r16, r24, r28
+# CHECK: dc: bc 0a 9b d5 max.f r22, r26, r13
+# CHECK: e0: bc 0a a7 c9 max.f r6, r25, r19
+# CHECK: e4: bc 0a b1 e7 max.f r30, r28, r24
+# CHECK: e8: bc 0a ad 66 max.f r26, r12, r22
+# CHECK: ec: bc 0a f3 30 max.f r3, r6, r25
+# CHECK: f0: bc 0a 0b 38 max.f r0, r7, r5
+# CHECK: f4: bc 0a 5f f4 max.f r17, r30, r15
+# CHECK: f8: bc 0a 41 b9 max.f r5, r23, r0
+# CHECK: fc: bc 0a 95 98 max.f r2, r19, r10

@@ -64,6 +64,24 @@ define void @aie2ps_write_tm_twice(ptr %q) {
   ret void
 }
 
+define void @aie4_write_tm_twice(ptr %q) {
+; EARLYCSE-LABEL: define void @aie4_write_tm_twice(
+; EARLYCSE-SAME: ptr [[Q:%.*]]) {
+; EARLYCSE-NEXT:    call void @llvm.aie4.write.tm(i32 16711680, ptr [[Q]])
+; EARLYCSE-NEXT:    call void @llvm.aie4.write.tm(i32 16711680, ptr [[Q]])
+; EARLYCSE-NEXT:    ret void
+;
+; O2-LABEL: define void @aie4_write_tm_twice(
+; O2-SAME: ptr [[Q:%.*]]) local_unnamed_addr #[[ATTR0]] {
+; O2-NEXT:    tail call void @llvm.aie4.write.tm(i32 16711680, ptr [[Q]])
+; O2-NEXT:    tail call void @llvm.aie4.write.tm(i32 16711680, ptr [[Q]])
+; O2-NEXT:    ret void
+;
+  call void @llvm.aie4.write.tm(i32 16711680, ptr %q)
+  call void @llvm.aie4.write.tm(i32 16711680, ptr %q)
+  ret void
+}
+
 ; Different values were never merged; keep this as a control.
 define void @aie2p_write_tm_distinct(ptr %q) {
 ; EARLYCSE-LABEL: define void @aie2p_write_tm_distinct(
@@ -86,3 +104,4 @@ define void @aie2p_write_tm_distinct(ptr %q) {
 declare void @llvm.aie2.write.tm(i32, ptr)
 declare void @llvm.aie2p.write.tm(i32, ptr)
 declare void @llvm.aie2ps.write.tm(i32, ptr)
+declare void @llvm.aie4.write.tm(i32, ptr)

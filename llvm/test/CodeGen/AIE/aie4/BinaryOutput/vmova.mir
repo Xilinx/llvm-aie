@@ -1,0 +1,1160 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16
+    $y4 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p4
+    $y5 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p3
+    $y6 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p2
+    $y7 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p7
+    $y3 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p0
+    $y1 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p6
+    $y2 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p5
+    $y0 = VMOVA_CONV_fp32_bf16_mv_ss2ups_x2f16 $p1
+
+    ; VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm
+    $dmb9 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb31 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb21 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma19 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb13 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma0 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma25 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb22 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb7 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma6 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb12 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma10 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb26 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma13 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb3 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb20 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb2 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma27 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb17 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dmb24 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma30 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dmb23 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb0 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma8 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma20 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma15 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma17 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma9 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma4 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma3 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma11 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma18 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma23 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma5 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma14 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dmb30 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb19 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma22 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma28 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb29 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb5 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb11 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb27 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma26 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma1 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dmb10 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb16 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb28 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb4 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb14 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb8 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma12 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma16 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma29 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma7 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma21 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma2 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma31 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb1 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dmb25 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb15 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma24 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb6 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb18 = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_mDM_imm $p4
+
+    ; VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5
+    $idx5, $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx5, $p3, $dma
+    $idx0, $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx0, $p6, $dmb
+    $idx1, $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx1, $p4, $dma
+    $idx2, $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx2, $p2, $dmb
+    $idx6, $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx6, $p7, $dma
+    $idx7, $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx7, $p5, $dmb
+    $idx4, $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx4, $p1, $dma
+    $idx3, $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx3, $p0, $dmb
+
+    ; VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5
+    $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx4, $p5, $dma
+    $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx5, $p7, $dmb
+    $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx1, $p6, $dma
+    $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx0, $p1, $dmb
+    $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx7, $p4, $dma
+    $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx6, $p0, $dmb
+    $dma = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx3, $p2, $dma
+    $dmb = VMOVA_CONV_fp32_bf16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx2, $p3, $dmb
+
+    ; VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16
+    $y6 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p1
+    $y1 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p5
+    $y4 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p0
+    $y3 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p3
+    $y5 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p6
+    $y0 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p4
+    $y7 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p2
+    $y2 = VMOVA_CONV_fp32_fp16_mv_ss2ups_x2f16 $p7
+
+    ; VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm
+    $dma29 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma15 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma10 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma2 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma11 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb0 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb22 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma23 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma27 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma8 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma4 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb18 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma6 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb19 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb29 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma22 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma3 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb2 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma17 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb4 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb10 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma31 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma20 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dmb12 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb16 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma30 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma18 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb17 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma26 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dma12 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb13 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dmb26 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb8 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dma21 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma28 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb11 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma25 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb25 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb9 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dmb6 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb15 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb21 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma1 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb3 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dma0 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb20 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma14 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma7 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dma24 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb24 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dma13 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dma19 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb1 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb23 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dmb31 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma16 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+    $dmb28 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p3
+    $dmb27 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p2
+    $dmb5 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p0
+    $dmb7 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p6
+    $dmb14 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p5
+    $dmb30 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p4
+    $dma5 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p1
+    $dma9 = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_mDM_imm $p7
+
+    ; VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5
+    $idx7, $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx7, $p6, $dma
+    $idx1, $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx1, $p5, $dmb
+    $idx3, $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx3, $p1, $dma
+    $idx5, $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx5, $p3, $dmb
+    $idx0, $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx0, $p2, $dma
+    $idx4, $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx4, $p7, $dmb
+    $idx2, $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx2, $p0, $dma
+    $idx6, $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_pm_E5 $idx6, $p4, $dmb
+
+    ; VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5
+    $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx4, $p7, $dma
+    $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx0, $p0, $dmb
+    $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx7, $p4, $dma
+    $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx6, $p6, $dmb
+    $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx3, $p1, $dma
+    $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx2, $p3, $dmb
+    $dma = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx5, $p2, $dma
+    $dmb = VMOVA_CONV_fp32_fp16_mv_ss2ups_y2f16_idx_mDM_idx_mI_idx_raw_E5 $idx1, $p5, $dmb
+
+    ; VMOVA_CONV_fp8_fp4
+    $y2 = VMOVA_CONV_fp8_fp4 $p1
+    $y6 = VMOVA_CONV_fp8_fp4 $p6
+    $y7 = VMOVA_CONV_fp8_fp4 $p5
+    $y1 = VMOVA_CONV_fp8_fp4 $p7
+    $y3 = VMOVA_CONV_fp8_fp4 $p4
+    $y4 = VMOVA_CONV_fp8_fp4 $p2
+    $y0 = VMOVA_CONV_fp8_fp4 $p3
+    $y5 = VMOVA_CONV_fp8_fp4 $p0
+
+    ; VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0
+    $y2 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s1, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s0, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign0 $s0, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1
+    $y4 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s3, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s1, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s0, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VMOVA_UPS_2x_mv_ss2ups_x2c_core_upsSign1 $s1, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0
+    $dma6 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb28 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma31 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb1 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma15 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma30 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb14 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb3 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb17 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma0 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma2 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb0 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb21 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma4 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb29 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma29 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma23 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma28 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma22 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb27 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma8 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb10 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma21 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb12 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma9 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb11 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma27 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb31 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb23 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma7 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma19 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma18 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma17 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb15 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma26 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma5 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma13 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb19 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb18 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb2 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma16 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb22 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb9 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma11 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma14 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb13 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb20 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb16 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb8 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb6 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma10 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma24 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb7 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma1 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma25 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb30 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb5 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb24 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma3 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb26 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb25 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma12 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s2, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma20 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s3, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb4 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign0 $s1, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1
+    $dma21 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb21 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma12 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma19 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma0 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma30 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb28 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb29 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma31 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma13 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb0 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma25 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma23 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma3 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb2 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb23 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma24 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma7 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma20 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb31 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb27 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma5 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma26 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb1 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma16 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma6 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb19 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb7 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb8 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb10 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb3 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb17 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma8 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb15 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma18 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma17 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb5 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb24 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb25 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma11 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma2 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma1 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma28 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma15 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb30 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma9 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb6 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb22 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma29 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma14 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb12 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb16 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb11 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma10 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb20 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma22 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma4 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb26 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb14 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb13 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb18 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb4 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma27 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb9 = VMOVA_UPS_2x_mv_ss2ups_y2d_core_mDM_imm_upsSign1 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0
+    $idx2, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx2, $s0, $p5, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx0, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx0, $s2, $p2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx4, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx4, $s3, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx3, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx3, $s1, $p0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx6, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx6, $s0, $p6, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx1, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx1, $s2, $p3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx7, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx7, $s3, $p1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx5, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx5, $s1, $p7, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1
+    $idx3, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx3, $s2, $p6, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx5, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx5, $s3, $p3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx0, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx0, $s0, $p2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx1, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx1, $s1, $p7, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx4, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx4, $s2, $p5, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx7, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx7, $s3, $p1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx6, $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx6, $s0, $p0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx2, $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx2, $s1, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx7, $s3, $p6, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx3, $s2, $p5, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx0, $s1, $p0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx5, $s0, $p4, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx2, $s3, $p7, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx6, $s2, $p1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx1, $s1, $p3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx4, $s0, $p2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx4, $s0, $p3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx7, $s3, $p5, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx5, $s1, $p0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx3, $s2, $p6, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx6, $s0, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx0, $s3, $p2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx2, $s1, $p7, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_2x_mv_ss2ups_y2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx1, $s2, $p1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0
+    $dma11 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma7 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma1 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb27 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb30 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb8 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb15 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb7 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma14 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma31 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb22 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb21 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb11 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb6 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb17 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb3 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma2 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb2 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma5 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb1 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma6 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb19 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma0 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb12 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma17 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb25 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma25 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb14 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma15 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma22 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma13 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb4 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb26 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma26 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma18 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb28 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma4 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma8 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma28 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma27 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma19 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma21 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb5 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb31 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb13 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma3 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma24 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb9 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb23 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma9 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb24 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma12 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb0 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb20 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma20 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma30 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma16 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb29 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma23 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb10 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb18 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s1, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma29 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s0, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb16 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s2, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma10 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign0 $s3, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1
+    $dmb23 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb21 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma16 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma1 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma15 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb3 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma17 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma0 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb6 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb30 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb14 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb26 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma12 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma28 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma9 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma20 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb18 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb24 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb22 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb9 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma24 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb20 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma23 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb19 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma8 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma21 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma29 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb2 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb29 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma27 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb13 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma7 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb5 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb7 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb10 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb8 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb31 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma26 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma30 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma4 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb12 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma13 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb28 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma10 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma2 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma14 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma25 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma19 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb25 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb15 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma6 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma22 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb1 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb27 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb4 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma31 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma18 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma3 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb16 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p7, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma11 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb11 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s2, $p4, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb0 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s1, $p5, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma5 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s0, $p6, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb17 = VMOVA_UPS_4x_mv_ss2ups_x2d_core_mDM_imm_upsSign1 $s3, $p0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0
+    $idx1, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx1, $s2, $p2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx0, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx0, $s3, $p7, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx2, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx2, $s0, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx4, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx4, $s1, $p1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx5, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx5, $s2, $p5, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx6, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx6, $s3, $p3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx7, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx7, $s0, $p0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx3, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign0 $idx3, $s1, $p6, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1
+    $idx2, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx2, $s2, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx0, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx0, $s0, $p6, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx3, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx3, $s3, $p2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx6, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx6, $s1, $p3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx1, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx1, $s2, $p1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx7, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx7, $s0, $p7, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx4, $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx4, $s3, $p0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx5, $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_pm_E7_upsSign1 $idx5, $s1, $p5, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx5, $s0, $p0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx4, $s3, $p2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx6, $s2, $p6, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx3, $s1, $p1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx7, $s0, $p4, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx1, $s3, $p3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx2, $s2, $p7, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign0 $idx0, $s1, $p5, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx1, $s0, $p7, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx0, $s2, $p0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx5, $s3, $p6, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx6, $s1, $p1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx7, $s0, $p5, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx4, $s2, $p4, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx2, $s3, $p2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VMOVA_UPS_4x_mv_ss2ups_x2d_core_idx_mDM_idx_mI_idx_raw_E7_upsSign1 $idx3, $s1, $p3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VMOVA_mv_ssa2scl
+    $y5 = VMOVA_mv_ssa2scl $p6
+    $y3 = VMOVA_mv_ssa2scl $p2
+    $y6 = VMOVA_mv_ssa2scl $p7
+    $y2 = VMOVA_mv_ssa2scl $p1
+    $y4 = VMOVA_mv_ssa2scl $p5
+    $y7 = VMOVA_mv_ssa2scl $p4
+    $y0 = VMOVA_mv_ssa2scl $p3
+    $y1 = VMOVA_mv_ssa2scl $p0
+
+    ; VMOVA_mv_wssa2v
+    $x7 = VMOVA_mv_wssa2v $p3
+    $x13 = VMOVA_mv_wssa2v $p0
+    $x9 = VMOVA_mv_wssa2v $p7
+    $x6 = VMOVA_mv_wssa2v $p6
+    $x3 = VMOVA_mv_wssa2v $p5
+    $x8 = VMOVA_mv_wssa2v $p1
+    $x5 = VMOVA_mv_wssa2v $p2
+    $x2 = VMOVA_mv_wssa2v $p4
+    $x0 = VMOVA_mv_wssa2v $p3
+    $x12 = VMOVA_mv_wssa2v $p0
+    $x10 = VMOVA_mv_wssa2v $p7
+    $x1 = VMOVA_mv_wssa2v $p6
+    $x15 = VMOVA_mv_wssa2v $p5
+    $x11 = VMOVA_mv_wssa2v $p1
+    $x14 = VMOVA_mv_wssa2v $p2
+    $x4 = VMOVA_mv_wssa2v $p4
+...
+
+# CHECK: 0: 3c 7e ba 88 vmova.conv.fp32.bf16 y4, ss[p4]
+# CHECK: 4: 3c 7e ba a6 vmova.conv.fp32.bf16 y5, ss[p3]
+# CHECK: 8: 3c 7e ba c4 vmova.conv.fp32.bf16 y6, ss[p2]
+# CHECK: c: 3c 7e ba ee vmova.conv.fp32.bf16 y7, ss[p7]
+# CHECK: 10: 3c 7e ba 60 vmova.conv.fp32.bf16 y3, ss[p0]
+# CHECK: 14: 3c 7e ba 2c vmova.conv.fp32.bf16 y1, ss[p6]
+# CHECK: 18: 3c 7e ba 4a vmova.conv.fp32.bf16 y2, ss[p5]
+# CHECK: 1c: 3c 7e ba 02 vmova.conv.fp32.bf16 y0, ss[p1]
+# CHECK: 20: 3c 7e ca 4d vmova.conv.fp32.bf16 dmb9, ss[p7]
+# CHECK: 24: 3c 7e ca fc vmova.conv.fp32.bf16 dmb31, ss[p3]
+# CHECK: 28: 3c 7e 8a ac vmova.conv.fp32.bf16 dmb21, ss[p2]
+# CHECK: 2c: 3c 7e 0a 98 vmova.conv.fp32.bf16 dma19, ss[p0]
+# CHECK: 30: 3c 7e 4a 6c vmova.conv.fp32.bf16 dmb13, ss[p1]
+# CHECK: 34: 3c 7e 4a 01 vmova.conv.fp32.bf16 dma0, ss[p5]
+# CHECK: 38: 3c 7e 8a c9 vmova.conv.fp32.bf16 dma25, ss[p6]
+# CHECK: 3c: 3c 7e 0a b5 vmova.conv.fp32.bf16 dmb22, ss[p4]
+# CHECK: 40: 3c 7e ca 3d vmova.conv.fp32.bf16 dmb7, ss[p7]
+# CHECK: 44: 3c 7e ca 30 vmova.conv.fp32.bf16 dma6, ss[p3]
+# CHECK: 48: 3c 7e 8a 64 vmova.conv.fp32.bf16 dmb12, ss[p2]
+# CHECK: 4c: 3c 7e 0a 50 vmova.conv.fp32.bf16 dma10, ss[p0]
+# CHECK: 50: 3c 7e 4a d4 vmova.conv.fp32.bf16 dmb26, ss[p1]
+# CHECK: 54: 3c 7e 4a 69 vmova.conv.fp32.bf16 dma13, ss[p5]
+# CHECK: 58: 3c 7e 8a 1d vmova.conv.fp32.bf16 dmb3, ss[p6]
+# CHECK: 5c: 3c 7e 0a a5 vmova.conv.fp32.bf16 dmb20, ss[p4]
+# CHECK: 60: 3c 7e ca 15 vmova.conv.fp32.bf16 dmb2, ss[p7]
+# CHECK: 64: 3c 7e ca d8 vmova.conv.fp32.bf16 dma27, ss[p3]
+# CHECK: 68: 3c 7e 8a 8c vmova.conv.fp32.bf16 dmb17, ss[p2]
+# CHECK: 6c: 3c 7e 0a c4 vmova.conv.fp32.bf16 dmb24, ss[p0]
+# CHECK: 70: 3c 7e 4a f0 vmova.conv.fp32.bf16 dma30, ss[p1]
+# CHECK: 74: 3c 7e 4a bd vmova.conv.fp32.bf16 dmb23, ss[p5]
+# CHECK: 78: 3c 7e 8a 05 vmova.conv.fp32.bf16 dmb0, ss[p6]
+# CHECK: 7c: 3c 7e 0a 41 vmova.conv.fp32.bf16 dma8, ss[p4]
+# CHECK: 80: 3c 7e ca a1 vmova.conv.fp32.bf16 dma20, ss[p7]
+# CHECK: 84: 3c 7e ca 78 vmova.conv.fp32.bf16 dma15, ss[p3]
+# CHECK: 88: 3c 7e 8a 88 vmova.conv.fp32.bf16 dma17, ss[p2]
+# CHECK: 8c: 3c 7e 0a 48 vmova.conv.fp32.bf16 dma9, ss[p0]
+# CHECK: 90: 3c 7e 4a 20 vmova.conv.fp32.bf16 dma4, ss[p1]
+# CHECK: 94: 3c 7e 4a 19 vmova.conv.fp32.bf16 dma3, ss[p5]
+# CHECK: 98: 3c 7e 8a 59 vmova.conv.fp32.bf16 dma11, ss[p6]
+# CHECK: 9c: 3c 7e 0a 91 vmova.conv.fp32.bf16 dma18, ss[p4]
+# CHECK: a0: 3c 7e ca b9 vmova.conv.fp32.bf16 dma23, ss[p7]
+# CHECK: a4: 3c 7e ca 28 vmova.conv.fp32.bf16 dma5, ss[p3]
+# CHECK: a8: 3c 7e 8a 70 vmova.conv.fp32.bf16 dma14, ss[p2]
+# CHECK: ac: 3c 7e 0a f4 vmova.conv.fp32.bf16 dmb30, ss[p0]
+# CHECK: b0: 3c 7e 4a 9c vmova.conv.fp32.bf16 dmb19, ss[p1]
+# CHECK: b4: 3c 7e 4a b1 vmova.conv.fp32.bf16 dma22, ss[p5]
+# CHECK: b8: 3c 7e 8a e1 vmova.conv.fp32.bf16 dma28, ss[p6]
+# CHECK: bc: 3c 7e 0a ed vmova.conv.fp32.bf16 dmb29, ss[p4]
+# CHECK: c0: 3c 7e ca 2d vmova.conv.fp32.bf16 dmb5, ss[p7]
+# CHECK: c4: 3c 7e ca 5c vmova.conv.fp32.bf16 dmb11, ss[p3]
+# CHECK: c8: 3c 7e 8a dc vmova.conv.fp32.bf16 dmb27, ss[p2]
+# CHECK: cc: 3c 7e 0a d0 vmova.conv.fp32.bf16 dma26, ss[p0]
+# CHECK: d0: 3c 7e 4a 08 vmova.conv.fp32.bf16 dma1, ss[p1]
+# CHECK: d4: 3c 7e 4a 55 vmova.conv.fp32.bf16 dmb10, ss[p5]
+# CHECK: d8: 3c 7e 8a 85 vmova.conv.fp32.bf16 dmb16, ss[p6]
+# CHECK: dc: 3c 7e 0a e5 vmova.conv.fp32.bf16 dmb28, ss[p4]
+# CHECK: e0: 3c 7e ca 25 vmova.conv.fp32.bf16 dmb4, ss[p7]
+# CHECK: e4: 3c 7e ca 74 vmova.conv.fp32.bf16 dmb14, ss[p3]
+# CHECK: e8: 3c 7e 8a 44 vmova.conv.fp32.bf16 dmb8, ss[p2]
+# CHECK: ec: 3c 7e 0a 60 vmova.conv.fp32.bf16 dma12, ss[p0]
+# CHECK: f0: 3c 7e 4a 80 vmova.conv.fp32.bf16 dma16, ss[p1]
+# CHECK: f4: 3c 7e 4a e9 vmova.conv.fp32.bf16 dma29, ss[p5]
+# CHECK: f8: 3c 7e 8a 39 vmova.conv.fp32.bf16 dma7, ss[p6]
+# CHECK: fc: 3c 7e 0a a9 vmova.conv.fp32.bf16 dma21, ss[p4]
+# CHECK: 100: 3c 7e ca 11 vmova.conv.fp32.bf16 dma2, ss[p7]
+# CHECK: 104: 3c 7e ca f8 vmova.conv.fp32.bf16 dma31, ss[p3]
+# CHECK: 108: 3c 7e 8a 0c vmova.conv.fp32.bf16 dmb1, ss[p2]
+# CHECK: 10c: 3c 7e 0a cc vmova.conv.fp32.bf16 dmb25, ss[p0]
+# CHECK: 110: 3c 7e 4a 7c vmova.conv.fp32.bf16 dmb15, ss[p1]
+# CHECK: 114: 3c 7e 4a c1 vmova.conv.fp32.bf16 dma24, ss[p5]
+# CHECK: 118: 3c 7e 8a 35 vmova.conv.fp32.bf16 dmb6, ss[p6]
+# CHECK: 11c: 3c 7e 0a 95 vmova.conv.fp32.bf16 dmb18, ss[p4]
+# CHECK: 120: 3c 7e 9a a1 vmova.conv.fp32.bf16 dma[i5++], ss[p3]
+# CHECK: 124: 3c 7e 1a 0b vmova.conv.fp32.bf16 dmb[i0++], ss[p6]
+# CHECK: 128: 3c 7e 1a 22 vmova.conv.fp32.bf16 dma[i1++], ss[p4]
+# CHECK: 12c: 3c 7e 1a 49 vmova.conv.fp32.bf16 dmb[i2++], ss[p2]
+# CHECK: 130: 3c 7e 9a c3 vmova.conv.fp32.bf16 dma[i6++], ss[p7]
+# CHECK: 134: 3c 7e 9a ea vmova.conv.fp32.bf16 dmb[i7++], ss[p5]
+# CHECK: 138: 3c 7e 9a 80 vmova.conv.fp32.bf16 dma[i4++], ss[p1]
+# CHECK: 13c: 3c 7e 1a 68 vmova.conv.fp32.bf16 dmb[i3++], ss[p0]
+# CHECK: 140: 3c 7e 9a 92 vmova.conv.fp32.bf16 dma[i4], ss[p5]
+# CHECK: 144: 3c 7e 9a bb vmova.conv.fp32.bf16 dmb[i5], ss[p7]
+# CHECK: 148: 3c 7e 1a 33 vmova.conv.fp32.bf16 dma[i1], ss[p6]
+# CHECK: 14c: 3c 7e 9a 18 vmova.conv.fp32.bf16 dmb[i0], ss[p1]
+# CHECK: 150: 3c 7e 1a f2 vmova.conv.fp32.bf16 dma[i7], ss[p4]
+# CHECK: 154: 3c 7e 1a d8 vmova.conv.fp32.bf16 dmb[i6], ss[p0]
+# CHECK: 158: 3c 7e 1a 71 vmova.conv.fp32.bf16 dma[i3], ss[p2]
+# CHECK: 15c: 3c 7e 9a 59 vmova.conv.fp32.bf16 dmb[i2], ss[p3]
+# CHECK: 160: 3c 7e ba d2 vmova.conv.fp32.fp16 y6, ss[p1]
+# CHECK: 164: 3c 7e ba 3a vmova.conv.fp32.fp16 y1, ss[p5]
+# CHECK: 168: 3c 7e ba 90 vmova.conv.fp32.fp16 y4, ss[p0]
+# CHECK: 16c: 3c 7e ba 76 vmova.conv.fp32.fp16 y3, ss[p3]
+# CHECK: 170: 3c 7e ba bc vmova.conv.fp32.fp16 y5, ss[p6]
+# CHECK: 174: 3c 7e ba 18 vmova.conv.fp32.fp16 y0, ss[p4]
+# CHECK: 178: 3c 7e ba f4 vmova.conv.fp32.fp16 y7, ss[p2]
+# CHECK: 17c: 3c 7e ba 5e vmova.conv.fp32.fp16 y2, ss[p7]
+# CHECK: 180: 3c 7e ca ea vmova.conv.fp32.fp16 dma29, ss[p3]
+# CHECK: 184: 3c 7e 8a 7a vmova.conv.fp32.fp16 dma15, ss[p2]
+# CHECK: 188: 3c 7e 0a 52 vmova.conv.fp32.fp16 dma10, ss[p0]
+# CHECK: 18c: 3c 7e 8a 13 vmova.conv.fp32.fp16 dma2, ss[p6]
+# CHECK: 190: 3c 7e 4a 5b vmova.conv.fp32.fp16 dma11, ss[p5]
+# CHECK: 194: 3c 7e 0a 07 vmova.conv.fp32.fp16 dmb0, ss[p4]
+# CHECK: 198: 3c 7e 4a b6 vmova.conv.fp32.fp16 dmb22, ss[p1]
+# CHECK: 19c: 3c 7e ca bb vmova.conv.fp32.fp16 dma23, ss[p7]
+# CHECK: 1a0: 3c 7e ca da vmova.conv.fp32.fp16 dma27, ss[p3]
+# CHECK: 1a4: 3c 7e 8a 42 vmova.conv.fp32.fp16 dma8, ss[p2]
+# CHECK: 1a8: 3c 7e 0a 22 vmova.conv.fp32.fp16 dma4, ss[p0]
+# CHECK: 1ac: 3c 7e 8a 97 vmova.conv.fp32.fp16 dmb18, ss[p6]
+# CHECK: 1b0: 3c 7e 4a 33 vmova.conv.fp32.fp16 dma6, ss[p5]
+# CHECK: 1b4: 3c 7e 0a 9f vmova.conv.fp32.fp16 dmb19, ss[p4]
+# CHECK: 1b8: 3c 7e 4a ee vmova.conv.fp32.fp16 dmb29, ss[p1]
+# CHECK: 1bc: 3c 7e ca b3 vmova.conv.fp32.fp16 dma22, ss[p7]
+# CHECK: 1c0: 3c 7e ca 1a vmova.conv.fp32.fp16 dma3, ss[p3]
+# CHECK: 1c4: 3c 7e 8a 16 vmova.conv.fp32.fp16 dmb2, ss[p2]
+# CHECK: 1c8: 3c 7e 0a 8a vmova.conv.fp32.fp16 dma17, ss[p0]
+# CHECK: 1cc: 3c 7e 8a 27 vmova.conv.fp32.fp16 dmb4, ss[p6]
+# CHECK: 1d0: 3c 7e 4a 57 vmova.conv.fp32.fp16 dmb10, ss[p5]
+# CHECK: 1d4: 3c 7e 0a fb vmova.conv.fp32.fp16 dma31, ss[p4]
+# CHECK: 1d8: 3c 7e 4a a2 vmova.conv.fp32.fp16 dma20, ss[p1]
+# CHECK: 1dc: 3c 7e ca 67 vmova.conv.fp32.fp16 dmb12, ss[p7]
+# CHECK: 1e0: 3c 7e ca 86 vmova.conv.fp32.fp16 dmb16, ss[p3]
+# CHECK: 1e4: 3c 7e 8a f2 vmova.conv.fp32.fp16 dma30, ss[p2]
+# CHECK: 1e8: 3c 7e 0a 92 vmova.conv.fp32.fp16 dma18, ss[p0]
+# CHECK: 1ec: 3c 7e 8a 8f vmova.conv.fp32.fp16 dmb17, ss[p6]
+# CHECK: 1f0: 3c 7e 4a d3 vmova.conv.fp32.fp16 dma26, ss[p5]
+# CHECK: 1f4: 3c 7e 0a 63 vmova.conv.fp32.fp16 dma12, ss[p4]
+# CHECK: 1f8: 3c 7e 4a 6e vmova.conv.fp32.fp16 dmb13, ss[p1]
+# CHECK: 1fc: 3c 7e ca d7 vmova.conv.fp32.fp16 dmb26, ss[p7]
+# CHECK: 200: 3c 7e ca 46 vmova.conv.fp32.fp16 dmb8, ss[p3]
+# CHECK: 204: 3c 7e 8a aa vmova.conv.fp32.fp16 dma21, ss[p2]
+# CHECK: 208: 3c 7e 0a e2 vmova.conv.fp32.fp16 dma28, ss[p0]
+# CHECK: 20c: 3c 7e 8a 5f vmova.conv.fp32.fp16 dmb11, ss[p6]
+# CHECK: 210: 3c 7e 4a cb vmova.conv.fp32.fp16 dma25, ss[p5]
+# CHECK: 214: 3c 7e 0a cf vmova.conv.fp32.fp16 dmb25, ss[p4]
+# CHECK: 218: 3c 7e 4a 4e vmova.conv.fp32.fp16 dmb9, ss[p1]
+# CHECK: 21c: 3c 7e ca 37 vmova.conv.fp32.fp16 dmb6, ss[p7]
+# CHECK: 220: 3c 7e ca 7e vmova.conv.fp32.fp16 dmb15, ss[p3]
+# CHECK: 224: 3c 7e 8a ae vmova.conv.fp32.fp16 dmb21, ss[p2]
+# CHECK: 228: 3c 7e 0a 0a vmova.conv.fp32.fp16 dma1, ss[p0]
+# CHECK: 22c: 3c 7e 8a 1f vmova.conv.fp32.fp16 dmb3, ss[p6]
+# CHECK: 230: 3c 7e 4a 03 vmova.conv.fp32.fp16 dma0, ss[p5]
+# CHECK: 234: 3c 7e 0a a7 vmova.conv.fp32.fp16 dmb20, ss[p4]
+# CHECK: 238: 3c 7e 4a 72 vmova.conv.fp32.fp16 dma14, ss[p1]
+# CHECK: 23c: 3c 7e ca 3b vmova.conv.fp32.fp16 dma7, ss[p7]
+# CHECK: 240: 3c 7e ca c2 vmova.conv.fp32.fp16 dma24, ss[p3]
+# CHECK: 244: 3c 7e 8a c6 vmova.conv.fp32.fp16 dmb24, ss[p2]
+# CHECK: 248: 3c 7e 0a 6a vmova.conv.fp32.fp16 dma13, ss[p0]
+# CHECK: 24c: 3c 7e 8a 9b vmova.conv.fp32.fp16 dma19, ss[p6]
+# CHECK: 250: 3c 7e 4a 0f vmova.conv.fp32.fp16 dmb1, ss[p5]
+# CHECK: 254: 3c 7e 0a bf vmova.conv.fp32.fp16 dmb23, ss[p4]
+# CHECK: 258: 3c 7e 4a fe vmova.conv.fp32.fp16 dmb31, ss[p1]
+# CHECK: 25c: 3c 7e ca 83 vmova.conv.fp32.fp16 dma16, ss[p7]
+# CHECK: 260: 3c 7e ca e6 vmova.conv.fp32.fp16 dmb28, ss[p3]
+# CHECK: 264: 3c 7e 8a de vmova.conv.fp32.fp16 dmb27, ss[p2]
+# CHECK: 268: 3c 7e 0a 2e vmova.conv.fp32.fp16 dmb5, ss[p0]
+# CHECK: 26c: 3c 7e 8a 3f vmova.conv.fp32.fp16 dmb7, ss[p6]
+# CHECK: 270: 3c 7e 4a 77 vmova.conv.fp32.fp16 dmb14, ss[p5]
+# CHECK: 274: 3c 7e 0a f7 vmova.conv.fp32.fp16 dmb30, ss[p4]
+# CHECK: 278: 3c 7e 4a 2a vmova.conv.fp32.fp16 dma5, ss[p1]
+# CHECK: 27c: 3c 7e ca 4b vmova.conv.fp32.fp16 dma9, ss[p7]
+# CHECK: 280: 3c 7e 1a e7 vmova.conv.fp32.fp16 dma[i7++], ss[p6]
+# CHECK: 284: 3c 7e 9a 2e vmova.conv.fp32.fp16 dmb[i1++], ss[p5]
+# CHECK: 288: 3c 7e 9a 64 vmova.conv.fp32.fp16 dma[i3++], ss[p1]
+# CHECK: 28c: 3c 7e 9a ad vmova.conv.fp32.fp16 dmb[i5++], ss[p3]
+# CHECK: 290: 3c 7e 1a 05 vmova.conv.fp32.fp16 dma[i0++], ss[p2]
+# CHECK: 294: 3c 7e 9a 8f vmova.conv.fp32.fp16 dmb[i4++], ss[p7]
+# CHECK: 298: 3c 7e 1a 44 vmova.conv.fp32.fp16 dma[i2++], ss[p0]
+# CHECK: 29c: 3c 7e 1a ce vmova.conv.fp32.fp16 dmb[i6++], ss[p4]
+# CHECK: 2a0: 3c 7e 9a 97 vmova.conv.fp32.fp16 dma[i4], ss[p7]
+# CHECK: 2a4: 3c 7e 1a 1c vmova.conv.fp32.fp16 dmb[i0], ss[p0]
+# CHECK: 2a8: 3c 7e 1a f6 vmova.conv.fp32.fp16 dma[i7], ss[p4]
+# CHECK: 2ac: 3c 7e 1a df vmova.conv.fp32.fp16 dmb[i6], ss[p6]
+# CHECK: 2b0: 3c 7e 9a 74 vmova.conv.fp32.fp16 dma[i3], ss[p1]
+# CHECK: 2b4: 3c 7e 9a 5d vmova.conv.fp32.fp16 dmb[i2], ss[p3]
+# CHECK: 2b8: 3c 7e 1a b5 vmova.conv.fp32.fp16 dma[i5], ss[p2]
+# CHECK: 2bc: 3c 7e 9a 3e vmova.conv.fp32.fp16 dmb[i1], ss[p5]
+# CHECK: 2c0: 3c 7e ba 43 vmova.conv.fp8.fp4 y2, ss[p1]
+# CHECK: 2c4: 3c 7e ba cd vmova.conv.fp8.fp4 y6, ss[p6]
+# CHECK: 2c8: 3c 7e ba eb vmova.conv.fp8.fp4 y7, ss[p5]
+# CHECK: 2cc: 3c 7e ba 2f vmova.conv.fp8.fp4 y1, ss[p7]
+# CHECK: 2d0: 3c 7e ba 69 vmova.conv.fp8.fp4 y3, ss[p4]
+# CHECK: 2d4: 3c 7e ba 85 vmova.conv.fp8.fp4 y4, ss[p2]
+# CHECK: 2d8: 3c 7e ba 07 vmova.conv.fp8.fp4 y0, ss[p3]
+# CHECK: 2dc: 3c 7e ba a1 vmova.conv.fp8.fp4 y5, ss[p0]
+# CHECK: 2e0: 3c 7e 6a 58 vmova.ups.2x y2, s3, upssign0, ss[p0]
+# CHECK: 2e4: 3c 7e ea 12 vmova.ups.2x y0, s2, upssign0, ss[p5]
+# CHECK: 2e8: 3c 7e 6a ab vmova.ups.2x y5, s1, upssign0, ss[p6]
+# CHECK: 2ec: 3c 7e ea e1 vmova.ups.2x y7, s0, upssign0, ss[p3]
+# CHECK: 2f0: 3c 7e 6a 3a vmova.ups.2x y1, s3, upssign0, ss[p4]
+# CHECK: 2f4: 3c 7e 6a 71 vmova.ups.2x y3, s2, upssign0, ss[p2]
+# CHECK: 2f8: 3c 7e ea cb vmova.ups.2x y6, s1, upssign0, ss[p7]
+# CHECK: 2fc: 3c 7e ea 80 vmova.ups.2x y4, s0, upssign0, ss[p1]
+# CHECK: 300: 3c 7e ea 87 vmova.ups.2x y4, s0, upssign1, ss[p7]
+# CHECK: 304: 3c 7e 6a bd vmova.ups.2x y5, s3, upssign1, ss[p2]
+# CHECK: 308: 3c 7e ea 16 vmova.ups.2x y0, s2, upssign1, ss[p5]
+# CHECK: 30c: 3c 7e 6a 6e vmova.ups.2x y3, s1, upssign1, ss[p4]
+# CHECK: 310: 3c 7e ea 45 vmova.ups.2x y2, s0, upssign1, ss[p3]
+# CHECK: 314: 3c 7e ea 3c vmova.ups.2x y1, s3, upssign1, ss[p1]
+# CHECK: 318: 3c 7e 6a d4 vmova.ups.2x y6, s2, upssign1, ss[p0]
+# CHECK: 31c: 3c 7e 6a ef vmova.ups.2x y7, s1, upssign1, ss[p6]
+# CHECK: 320: 3c 7e 58 30 vmova.ups.2x dma6, s0, upssign0, ss[p5]
+# CHECK: 324: 3c 7e 28 e6 vmova.ups.2x dmb28, s2, upssign0, ss[p2]
+# CHECK: 328: 3c 7e 48 fb vmova.ups.2x dma31, s3, upssign0, ss[p4]
+# CHECK: 32c: 3c 7e 38 0d vmova.ups.2x dmb1, s1, upssign0, ss[p3]
+# CHECK: 330: 3c 7e 68 78 vmova.ups.2x dma15, s0, upssign0, ss[p6]
+# CHECK: 334: 3c 7e 08 f2 vmova.ups.2x dma30, s2, upssign0, ss[p0]
+# CHECK: 338: 3c 7e 18 77 vmova.ups.2x dmb14, s3, upssign0, ss[p1]
+# CHECK: 33c: 3c 7e 78 1d vmova.ups.2x dmb3, s1, upssign0, ss[p7]
+# CHECK: 340: 3c 7e 58 8c vmova.ups.2x dmb17, s0, upssign0, ss[p5]
+# CHECK: 344: 3c 7e 28 02 vmova.ups.2x dma0, s2, upssign0, ss[p2]
+# CHECK: 348: 3c 7e 48 13 vmova.ups.2x dma2, s3, upssign0, ss[p4]
+# CHECK: 34c: 3c 7e 38 05 vmova.ups.2x dmb0, s1, upssign0, ss[p3]
+# CHECK: 350: 3c 7e 68 ac vmova.ups.2x dmb21, s0, upssign0, ss[p6]
+# CHECK: 354: 3c 7e 08 22 vmova.ups.2x dma4, s2, upssign0, ss[p0]
+# CHECK: 358: 3c 7e 18 ef vmova.ups.2x dmb29, s3, upssign0, ss[p1]
+# CHECK: 35c: 3c 7e 78 e9 vmova.ups.2x dma29, s1, upssign0, ss[p7]
+# CHECK: 360: 3c 7e 58 b8 vmova.ups.2x dma23, s0, upssign0, ss[p5]
+# CHECK: 364: 3c 7e 28 e2 vmova.ups.2x dma28, s2, upssign0, ss[p2]
+# CHECK: 368: 3c 7e 48 b3 vmova.ups.2x dma22, s3, upssign0, ss[p4]
+# CHECK: 36c: 3c 7e 38 dd vmova.ups.2x dmb27, s1, upssign0, ss[p3]
+# CHECK: 370: 3c 7e 68 40 vmova.ups.2x dma8, s0, upssign0, ss[p6]
+# CHECK: 374: 3c 7e 08 56 vmova.ups.2x dmb10, s2, upssign0, ss[p0]
+# CHECK: 378: 3c 7e 18 ab vmova.ups.2x dma21, s3, upssign0, ss[p1]
+# CHECK: 37c: 3c 7e 78 65 vmova.ups.2x dmb12, s1, upssign0, ss[p7]
+# CHECK: 380: 3c 7e 58 48 vmova.ups.2x dma9, s0, upssign0, ss[p5]
+# CHECK: 384: 3c 7e 28 5e vmova.ups.2x dmb11, s2, upssign0, ss[p2]
+# CHECK: 388: 3c 7e 48 db vmova.ups.2x dma27, s3, upssign0, ss[p4]
+# CHECK: 38c: 3c 7e 38 fd vmova.ups.2x dmb31, s1, upssign0, ss[p3]
+# CHECK: 390: 3c 7e 68 bc vmova.ups.2x dmb23, s0, upssign0, ss[p6]
+# CHECK: 394: 3c 7e 08 3a vmova.ups.2x dma7, s2, upssign0, ss[p0]
+# CHECK: 398: 3c 7e 18 9b vmova.ups.2x dma19, s3, upssign0, ss[p1]
+# CHECK: 39c: 3c 7e 78 91 vmova.ups.2x dma18, s1, upssign0, ss[p7]
+# CHECK: 3a0: 3c 7e 58 88 vmova.ups.2x dma17, s0, upssign0, ss[p5]
+# CHECK: 3a4: 3c 7e 28 7e vmova.ups.2x dmb15, s2, upssign0, ss[p2]
+# CHECK: 3a8: 3c 7e 48 d3 vmova.ups.2x dma26, s3, upssign0, ss[p4]
+# CHECK: 3ac: 3c 7e 38 29 vmova.ups.2x dma5, s1, upssign0, ss[p3]
+# CHECK: 3b0: 3c 7e 68 68 vmova.ups.2x dma13, s0, upssign0, ss[p6]
+# CHECK: 3b4: 3c 7e 08 9e vmova.ups.2x dmb19, s2, upssign0, ss[p0]
+# CHECK: 3b8: 3c 7e 18 97 vmova.ups.2x dmb18, s3, upssign0, ss[p1]
+# CHECK: 3bc: 3c 7e 78 15 vmova.ups.2x dmb2, s1, upssign0, ss[p7]
+# CHECK: 3c0: 3c 7e 58 80 vmova.ups.2x dma16, s0, upssign0, ss[p5]
+# CHECK: 3c4: 3c 7e 28 b6 vmova.ups.2x dmb22, s2, upssign0, ss[p2]
+# CHECK: 3c8: 3c 7e 48 4f vmova.ups.2x dmb9, s3, upssign0, ss[p4]
+# CHECK: 3cc: 3c 7e 38 59 vmova.ups.2x dma11, s1, upssign0, ss[p3]
+# CHECK: 3d0: 3c 7e 68 70 vmova.ups.2x dma14, s0, upssign0, ss[p6]
+# CHECK: 3d4: 3c 7e 08 6e vmova.ups.2x dmb13, s2, upssign0, ss[p0]
+# CHECK: 3d8: 3c 7e 18 a7 vmova.ups.2x dmb20, s3, upssign0, ss[p1]
+# CHECK: 3dc: 3c 7e 78 85 vmova.ups.2x dmb16, s1, upssign0, ss[p7]
+# CHECK: 3e0: 3c 7e 58 44 vmova.ups.2x dmb8, s0, upssign0, ss[p5]
+# CHECK: 3e4: 3c 7e 28 36 vmova.ups.2x dmb6, s2, upssign0, ss[p2]
+# CHECK: 3e8: 3c 7e 48 53 vmova.ups.2x dma10, s3, upssign0, ss[p4]
+# CHECK: 3ec: 3c 7e 38 c1 vmova.ups.2x dma24, s1, upssign0, ss[p3]
+# CHECK: 3f0: 3c 7e 68 3c vmova.ups.2x dmb7, s0, upssign0, ss[p6]
+# CHECK: 3f4: 3c 7e 08 0a vmova.ups.2x dma1, s2, upssign0, ss[p0]
+# CHECK: 3f8: 3c 7e 18 cb vmova.ups.2x dma25, s3, upssign0, ss[p1]
+# CHECK: 3fc: 3c 7e 78 f5 vmova.ups.2x dmb30, s1, upssign0, ss[p7]
+# CHECK: 400: 3c 7e 58 2c vmova.ups.2x dmb5, s0, upssign0, ss[p5]
+# CHECK: 404: 3c 7e 28 c6 vmova.ups.2x dmb24, s2, upssign0, ss[p2]
+# CHECK: 408: 3c 7e 48 1b vmova.ups.2x dma3, s3, upssign0, ss[p4]
+# CHECK: 40c: 3c 7e 38 d5 vmova.ups.2x dmb26, s1, upssign0, ss[p3]
+# CHECK: 410: 3c 7e 68 cc vmova.ups.2x dmb25, s0, upssign0, ss[p6]
+# CHECK: 414: 3c 7e 08 62 vmova.ups.2x dma12, s2, upssign0, ss[p0]
+# CHECK: 418: 3c 7e 18 a3 vmova.ups.2x dma20, s3, upssign0, ss[p1]
+# CHECK: 41c: 3c 7e 78 25 vmova.ups.2x dmb4, s1, upssign0, ss[p7]
+# CHECK: 420: 3c 7e a8 a9 vmova.ups.2x dma21, s1, upssign1, ss[p2]
+# CHECK: 424: 3c 7e e8 ac vmova.ups.2x dmb21, s0, upssign1, ss[p6]
+# CHECK: 428: 3c 7e c8 63 vmova.ups.2x dma12, s3, upssign1, ss[p4]
+# CHECK: 42c: 3c 7e d8 9a vmova.ups.2x dma19, s2, upssign1, ss[p5]
+# CHECK: 430: 3c 7e 88 01 vmova.ups.2x dma0, s1, upssign1, ss[p0]
+# CHECK: 434: 3c 7e f8 f0 vmova.ups.2x dma30, s0, upssign1, ss[p7]
+# CHECK: 438: 3c 7e b8 e7 vmova.ups.2x dmb28, s3, upssign1, ss[p3]
+# CHECK: 43c: 3c 7e 98 ee vmova.ups.2x dmb29, s2, upssign1, ss[p1]
+# CHECK: 440: 3c 7e a8 f9 vmova.ups.2x dma31, s1, upssign1, ss[p2]
+# CHECK: 444: 3c 7e e8 68 vmova.ups.2x dma13, s0, upssign1, ss[p6]
+# CHECK: 448: 3c 7e c8 07 vmova.ups.2x dmb0, s3, upssign1, ss[p4]
+# CHECK: 44c: 3c 7e d8 ca vmova.ups.2x dma25, s2, upssign1, ss[p5]
+# CHECK: 450: 3c 7e 88 b9 vmova.ups.2x dma23, s1, upssign1, ss[p0]
+# CHECK: 454: 3c 7e f8 18 vmova.ups.2x dma3, s0, upssign1, ss[p7]
+# CHECK: 458: 3c 7e b8 17 vmova.ups.2x dmb2, s3, upssign1, ss[p3]
+# CHECK: 45c: 3c 7e 98 be vmova.ups.2x dmb23, s2, upssign1, ss[p1]
+# CHECK: 460: 3c 7e a8 c1 vmova.ups.2x dma24, s1, upssign1, ss[p2]
+# CHECK: 464: 3c 7e e8 38 vmova.ups.2x dma7, s0, upssign1, ss[p6]
+# CHECK: 468: 3c 7e c8 a3 vmova.ups.2x dma20, s3, upssign1, ss[p4]
+# CHECK: 46c: 3c 7e d8 fe vmova.ups.2x dmb31, s2, upssign1, ss[p5]
+# CHECK: 470: 3c 7e 88 dd vmova.ups.2x dmb27, s1, upssign1, ss[p0]
+# CHECK: 474: 3c 7e f8 28 vmova.ups.2x dma5, s0, upssign1, ss[p7]
+# CHECK: 478: 3c 7e b8 d3 vmova.ups.2x dma26, s3, upssign1, ss[p3]
+# CHECK: 47c: 3c 7e 98 0e vmova.ups.2x dmb1, s2, upssign1, ss[p1]
+# CHECK: 480: 3c 7e a8 81 vmova.ups.2x dma16, s1, upssign1, ss[p2]
+# CHECK: 484: 3c 7e e8 30 vmova.ups.2x dma6, s0, upssign1, ss[p6]
+# CHECK: 488: 3c 7e c8 9f vmova.ups.2x dmb19, s3, upssign1, ss[p4]
+# CHECK: 48c: 3c 7e d8 3e vmova.ups.2x dmb7, s2, upssign1, ss[p5]
+# CHECK: 490: 3c 7e 88 45 vmova.ups.2x dmb8, s1, upssign1, ss[p0]
+# CHECK: 494: 3c 7e f8 54 vmova.ups.2x dmb10, s0, upssign1, ss[p7]
+# CHECK: 498: 3c 7e b8 1f vmova.ups.2x dmb3, s3, upssign1, ss[p3]
+# CHECK: 49c: 3c 7e 98 8e vmova.ups.2x dmb17, s2, upssign1, ss[p1]
+# CHECK: 4a0: 3c 7e a8 41 vmova.ups.2x dma8, s1, upssign1, ss[p2]
+# CHECK: 4a4: 3c 7e e8 7c vmova.ups.2x dmb15, s0, upssign1, ss[p6]
+# CHECK: 4a8: 3c 7e c8 93 vmova.ups.2x dma18, s3, upssign1, ss[p4]
+# CHECK: 4ac: 3c 7e d8 8a vmova.ups.2x dma17, s2, upssign1, ss[p5]
+# CHECK: 4b0: 3c 7e 88 2d vmova.ups.2x dmb5, s1, upssign1, ss[p0]
+# CHECK: 4b4: 3c 7e f8 c4 vmova.ups.2x dmb24, s0, upssign1, ss[p7]
+# CHECK: 4b8: 3c 7e b8 cf vmova.ups.2x dmb25, s3, upssign1, ss[p3]
+# CHECK: 4bc: 3c 7e 98 5a vmova.ups.2x dma11, s2, upssign1, ss[p1]
+# CHECK: 4c0: 3c 7e a8 11 vmova.ups.2x dma2, s1, upssign1, ss[p2]
+# CHECK: 4c4: 3c 7e e8 08 vmova.ups.2x dma1, s0, upssign1, ss[p6]
+# CHECK: 4c8: 3c 7e c8 e3 vmova.ups.2x dma28, s3, upssign1, ss[p4]
+# CHECK: 4cc: 3c 7e d8 7a vmova.ups.2x dma15, s2, upssign1, ss[p5]
+# CHECK: 4d0: 3c 7e 88 f5 vmova.ups.2x dmb30, s1, upssign1, ss[p0]
+# CHECK: 4d4: 3c 7e f8 48 vmova.ups.2x dma9, s0, upssign1, ss[p7]
+# CHECK: 4d8: 3c 7e b8 37 vmova.ups.2x dmb6, s3, upssign1, ss[p3]
+# CHECK: 4dc: 3c 7e 98 b6 vmova.ups.2x dmb22, s2, upssign1, ss[p1]
+# CHECK: 4e0: 3c 7e a8 e9 vmova.ups.2x dma29, s1, upssign1, ss[p2]
+# CHECK: 4e4: 3c 7e e8 70 vmova.ups.2x dma14, s0, upssign1, ss[p6]
+# CHECK: 4e8: 3c 7e c8 67 vmova.ups.2x dmb12, s3, upssign1, ss[p4]
+# CHECK: 4ec: 3c 7e d8 86 vmova.ups.2x dmb16, s2, upssign1, ss[p5]
+# CHECK: 4f0: 3c 7e 88 5d vmova.ups.2x dmb11, s1, upssign1, ss[p0]
+# CHECK: 4f4: 3c 7e f8 50 vmova.ups.2x dma10, s0, upssign1, ss[p7]
+# CHECK: 4f8: 3c 7e b8 a7 vmova.ups.2x dmb20, s3, upssign1, ss[p3]
+# CHECK: 4fc: 3c 7e 98 b2 vmova.ups.2x dma22, s2, upssign1, ss[p1]
+# CHECK: 500: 3c 7e a8 21 vmova.ups.2x dma4, s1, upssign1, ss[p2]
+# CHECK: 504: 3c 7e e8 d4 vmova.ups.2x dmb26, s0, upssign1, ss[p6]
+# CHECK: 508: 3c 7e c8 77 vmova.ups.2x dmb14, s3, upssign1, ss[p4]
+# CHECK: 50c: 3c 7e d8 6e vmova.ups.2x dmb13, s2, upssign1, ss[p5]
+# CHECK: 510: 3c 7e 88 95 vmova.ups.2x dmb18, s1, upssign1, ss[p0]
+# CHECK: 514: 3c 7e f8 24 vmova.ups.2x dmb4, s0, upssign1, ss[p7]
+# CHECK: 518: 3c 7e b8 db vmova.ups.2x dma27, s3, upssign1, ss[p3]
+# CHECK: 51c: 3c 7e 98 4e vmova.ups.2x dmb9, s2, upssign1, ss[p1]
+# CHECK: 520: 3c 7e a2 48 vmova.ups.2x dmb[i2++], s0, upssign0, ss[p5]
+# CHECK: 524: 3c 7e 42 04 vmova.ups.2x dma[i0++], s2, upssign0, ss[p2]
+# CHECK: 528: 3c 7e 82 8e vmova.ups.2x dmb[i4++], s3, upssign0, ss[p4]
+# CHECK: 52c: 3c 7e 02 62 vmova.ups.2x dma[i3++], s1, upssign0, ss[p0]
+# CHECK: 530: 3c 7e c2 c8 vmova.ups.2x dmb[i6++], s0, upssign0, ss[p6]
+# CHECK: 534: 3c 7e 62 24 vmova.ups.2x dma[i1++], s2, upssign0, ss[p3]
+# CHECK: 538: 3c 7e 22 ee vmova.ups.2x dmb[i7++], s3, upssign0, ss[p1]
+# CHECK: 53c: 3c 7e e2 a2 vmova.ups.2x dma[i5++], s1, upssign0, ss[p7]
+# CHECK: 540: 3c 7e c2 65 vmova.ups.2x dma[i3++], s2, upssign1, ss[p6]
+# CHECK: 544: 3c 7e 62 af vmova.ups.2x dmb[i5++], s3, upssign1, ss[p3]
+# CHECK: 548: 3c 7e 42 01 vmova.ups.2x dma[i0++], s0, upssign1, ss[p2]
+# CHECK: 54c: 3c 7e e2 2b vmova.ups.2x dmb[i1++], s1, upssign1, ss[p7]
+# CHECK: 550: 3c 7e a2 85 vmova.ups.2x dma[i4++], s2, upssign1, ss[p5]
+# CHECK: 554: 3c 7e 22 ef vmova.ups.2x dmb[i7++], s3, upssign1, ss[p1]
+# CHECK: 558: 3c 7e 02 c1 vmova.ups.2x dma[i6++], s0, upssign1, ss[p0]
+# CHECK: 55c: 3c 7e 82 4b vmova.ups.2x dmb[i2++], s1, upssign1, ss[p4]
+# CHECK: 560: 3c 7e c2 fe vmova.ups.2x dmb[i7], s3, upssign0, ss[p6]
+# CHECK: 564: 3c 7e a2 74 vmova.ups.2x dma[i3], s2, upssign0, ss[p5]
+# CHECK: 568: 3c 7e 02 1a vmova.ups.2x dmb[i0], s1, upssign0, ss[p0]
+# CHECK: 56c: 3c 7e 82 b0 vmova.ups.2x dma[i5], s0, upssign0, ss[p4]
+# CHECK: 570: 3c 7e e2 5e vmova.ups.2x dmb[i2], s3, upssign0, ss[p7]
+# CHECK: 574: 3c 7e 22 d4 vmova.ups.2x dma[i6], s2, upssign0, ss[p1]
+# CHECK: 578: 3c 7e 62 3a vmova.ups.2x dmb[i1], s1, upssign0, ss[p3]
+# CHECK: 57c: 3c 7e 42 90 vmova.ups.2x dma[i4], s0, upssign0, ss[p2]
+# CHECK: 580: 3c 7e 62 99 vmova.ups.2x dmb[i4], s0, upssign1, ss[p3]
+# CHECK: 584: 3c 7e a2 f7 vmova.ups.2x dma[i7], s3, upssign1, ss[p5]
+# CHECK: 588: 3c 7e 02 bb vmova.ups.2x dmb[i5], s1, upssign1, ss[p0]
+# CHECK: 58c: 3c 7e c2 75 vmova.ups.2x dma[i3], s2, upssign1, ss[p6]
+# CHECK: 590: 3c 7e 82 d9 vmova.ups.2x dmb[i6], s0, upssign1, ss[p4]
+# CHECK: 594: 3c 7e 42 17 vmova.ups.2x dma[i0], s3, upssign1, ss[p2]
+# CHECK: 598: 3c 7e e2 5b vmova.ups.2x dmb[i2], s1, upssign1, ss[p7]
+# CHECK: 59c: 3c 7e 22 35 vmova.ups.2x dma[i1], s2, upssign1, ss[p1]
+# CHECK: 5a0: 3c 3e 4d 58 vmova.ups.4x dma11, s1, upssign0, ss[p3]
+# CHECK: 5a4: 3c 3e 1d 38 vmova.ups.4x dma7, s0, upssign0, ss[p7]
+# CHECK: 5a8: 3c 3e 99 08 vmova.ups.4x dma1, s2, upssign0, ss[p6]
+# CHECK: 5ac: 3c 3e d5 dc vmova.ups.4x dmb27, s3, upssign0, ss[p5]
+# CHECK: 5b0: 3c 3e 41 f4 vmova.ups.4x dmb30, s1, upssign0, ss[p0]
+# CHECK: 5b4: 3c 3e 09 44 vmova.ups.4x dmb8, s0, upssign0, ss[p2]
+# CHECK: 5b8: 3c 3e 85 7c vmova.ups.4x dmb15, s2, upssign0, ss[p1]
+# CHECK: 5bc: 3c 3e d1 3c vmova.ups.4x dmb7, s3, upssign0, ss[p4]
+# CHECK: 5c0: 3c 3e 4d 70 vmova.ups.4x dma14, s1, upssign0, ss[p3]
+# CHECK: 5c4: 3c 3e 1d f8 vmova.ups.4x dma31, s0, upssign0, ss[p7]
+# CHECK: 5c8: 3c 3e 99 b4 vmova.ups.4x dmb22, s2, upssign0, ss[p6]
+# CHECK: 5cc: 3c 3e d5 ac vmova.ups.4x dmb21, s3, upssign0, ss[p5]
+# CHECK: 5d0: 3c 3e 41 5c vmova.ups.4x dmb11, s1, upssign0, ss[p0]
+# CHECK: 5d4: 3c 3e 09 34 vmova.ups.4x dmb6, s0, upssign0, ss[p2]
+# CHECK: 5d8: 3c 3e 85 8c vmova.ups.4x dmb17, s2, upssign0, ss[p1]
+# CHECK: 5dc: 3c 3e d1 1c vmova.ups.4x dmb3, s3, upssign0, ss[p4]
+# CHECK: 5e0: 3c 3e 4d 10 vmova.ups.4x dma2, s1, upssign0, ss[p3]
+# CHECK: 5e4: 3c 3e 1d 14 vmova.ups.4x dmb2, s0, upssign0, ss[p7]
+# CHECK: 5e8: 3c 3e 99 28 vmova.ups.4x dma5, s2, upssign0, ss[p6]
+# CHECK: 5ec: 3c 3e d5 0c vmova.ups.4x dmb1, s3, upssign0, ss[p5]
+# CHECK: 5f0: 3c 3e 41 30 vmova.ups.4x dma6, s1, upssign0, ss[p0]
+# CHECK: 5f4: 3c 3e 09 9c vmova.ups.4x dmb19, s0, upssign0, ss[p2]
+# CHECK: 5f8: 3c 3e 85 00 vmova.ups.4x dma0, s2, upssign0, ss[p1]
+# CHECK: 5fc: 3c 3e d1 64 vmova.ups.4x dmb12, s3, upssign0, ss[p4]
+# CHECK: 600: 3c 3e 4d 88 vmova.ups.4x dma17, s1, upssign0, ss[p3]
+# CHECK: 604: 3c 3e 1d cc vmova.ups.4x dmb25, s0, upssign0, ss[p7]
+# CHECK: 608: 3c 3e 99 c8 vmova.ups.4x dma25, s2, upssign0, ss[p6]
+# CHECK: 60c: 3c 3e d5 74 vmova.ups.4x dmb14, s3, upssign0, ss[p5]
+# CHECK: 610: 3c 3e 41 78 vmova.ups.4x dma15, s1, upssign0, ss[p0]
+# CHECK: 614: 3c 3e 09 b0 vmova.ups.4x dma22, s0, upssign0, ss[p2]
+# CHECK: 618: 3c 3e 85 68 vmova.ups.4x dma13, s2, upssign0, ss[p1]
+# CHECK: 61c: 3c 3e d1 24 vmova.ups.4x dmb4, s3, upssign0, ss[p4]
+# CHECK: 620: 3c 3e 4d d4 vmova.ups.4x dmb26, s1, upssign0, ss[p3]
+# CHECK: 624: 3c 3e 1d d0 vmova.ups.4x dma26, s0, upssign0, ss[p7]
+# CHECK: 628: 3c 3e 99 90 vmova.ups.4x dma18, s2, upssign0, ss[p6]
+# CHECK: 62c: 3c 3e d5 e4 vmova.ups.4x dmb28, s3, upssign0, ss[p5]
+# CHECK: 630: 3c 3e 41 20 vmova.ups.4x dma4, s1, upssign0, ss[p0]
+# CHECK: 634: 3c 3e 09 40 vmova.ups.4x dma8, s0, upssign0, ss[p2]
+# CHECK: 638: 3c 3e 85 e0 vmova.ups.4x dma28, s2, upssign0, ss[p1]
+# CHECK: 63c: 3c 3e d1 d8 vmova.ups.4x dma27, s3, upssign0, ss[p4]
+# CHECK: 640: 3c 3e 4d 98 vmova.ups.4x dma19, s1, upssign0, ss[p3]
+# CHECK: 644: 3c 3e 1d a8 vmova.ups.4x dma21, s0, upssign0, ss[p7]
+# CHECK: 648: 3c 3e 99 2c vmova.ups.4x dmb5, s2, upssign0, ss[p6]
+# CHECK: 64c: 3c 3e d5 fc vmova.ups.4x dmb31, s3, upssign0, ss[p5]
+# CHECK: 650: 3c 3e 41 6c vmova.ups.4x dmb13, s1, upssign0, ss[p0]
+# CHECK: 654: 3c 3e 09 18 vmova.ups.4x dma3, s0, upssign0, ss[p2]
+# CHECK: 658: 3c 3e 85 c0 vmova.ups.4x dma24, s2, upssign0, ss[p1]
+# CHECK: 65c: 3c 3e d1 4c vmova.ups.4x dmb9, s3, upssign0, ss[p4]
+# CHECK: 660: 3c 3e 4d bc vmova.ups.4x dmb23, s1, upssign0, ss[p3]
+# CHECK: 664: 3c 3e 1d 48 vmova.ups.4x dma9, s0, upssign0, ss[p7]
+# CHECK: 668: 3c 3e 99 c4 vmova.ups.4x dmb24, s2, upssign0, ss[p6]
+# CHECK: 66c: 3c 3e d5 60 vmova.ups.4x dma12, s3, upssign0, ss[p5]
+# CHECK: 670: 3c 3e 41 04 vmova.ups.4x dmb0, s1, upssign0, ss[p0]
+# CHECK: 674: 3c 3e 09 a4 vmova.ups.4x dmb20, s0, upssign0, ss[p2]
+# CHECK: 678: 3c 3e 85 a0 vmova.ups.4x dma20, s2, upssign0, ss[p1]
+# CHECK: 67c: 3c 3e d1 f0 vmova.ups.4x dma30, s3, upssign0, ss[p4]
+# CHECK: 680: 3c 3e 4d 80 vmova.ups.4x dma16, s1, upssign0, ss[p3]
+# CHECK: 684: 3c 3e 1d ec vmova.ups.4x dmb29, s0, upssign0, ss[p7]
+# CHECK: 688: 3c 3e 99 b8 vmova.ups.4x dma23, s2, upssign0, ss[p6]
+# CHECK: 68c: 3c 3e d5 54 vmova.ups.4x dmb10, s3, upssign0, ss[p5]
+# CHECK: 690: 3c 3e 41 94 vmova.ups.4x dmb18, s1, upssign0, ss[p0]
+# CHECK: 694: 3c 3e 09 e8 vmova.ups.4x dma29, s0, upssign0, ss[p2]
+# CHECK: 698: 3c 3e 85 84 vmova.ups.4x dmb16, s2, upssign0, ss[p1]
+# CHECK: 69c: 3c 3e d1 50 vmova.ups.4x dma10, s3, upssign0, ss[p4]
+# CHECK: 6a0: 3c 3e a9 bc vmova.ups.4x dmb23, s2, upssign1, ss[p2]
+# CHECK: 6a4: 3c 3e 65 ac vmova.ups.4x dmb21, s1, upssign1, ss[p1]
+# CHECK: 6a8: 3c 3e 3d 80 vmova.ups.4x dma16, s0, upssign1, ss[p7]
+# CHECK: 6ac: 3c 3e ed 08 vmova.ups.4x dma1, s3, upssign1, ss[p3]
+# CHECK: 6b0: 3c 3e b1 78 vmova.ups.4x dma15, s2, upssign1, ss[p4]
+# CHECK: 6b4: 3c 3e 75 1c vmova.ups.4x dmb3, s1, upssign1, ss[p5]
+# CHECK: 6b8: 3c 3e 39 88 vmova.ups.4x dma17, s0, upssign1, ss[p6]
+# CHECK: 6bc: 3c 3e e1 00 vmova.ups.4x dma0, s3, upssign1, ss[p0]
+# CHECK: 6c0: 3c 3e a9 34 vmova.ups.4x dmb6, s2, upssign1, ss[p2]
+# CHECK: 6c4: 3c 3e 65 f4 vmova.ups.4x dmb30, s1, upssign1, ss[p1]
+# CHECK: 6c8: 3c 3e 3d 74 vmova.ups.4x dmb14, s0, upssign1, ss[p7]
+# CHECK: 6cc: 3c 3e ed d4 vmova.ups.4x dmb26, s3, upssign1, ss[p3]
+# CHECK: 6d0: 3c 3e b1 60 vmova.ups.4x dma12, s2, upssign1, ss[p4]
+# CHECK: 6d4: 3c 3e 75 e0 vmova.ups.4x dma28, s1, upssign1, ss[p5]
+# CHECK: 6d8: 3c 3e 39 48 vmova.ups.4x dma9, s0, upssign1, ss[p6]
+# CHECK: 6dc: 3c 3e e1 a0 vmova.ups.4x dma20, s3, upssign1, ss[p0]
+# CHECK: 6e0: 3c 3e a9 94 vmova.ups.4x dmb18, s2, upssign1, ss[p2]
+# CHECK: 6e4: 3c 3e 65 c4 vmova.ups.4x dmb24, s1, upssign1, ss[p1]
+# CHECK: 6e8: 3c 3e 3d b4 vmova.ups.4x dmb22, s0, upssign1, ss[p7]
+# CHECK: 6ec: 3c 3e ed 4c vmova.ups.4x dmb9, s3, upssign1, ss[p3]
+# CHECK: 6f0: 3c 3e b1 c0 vmova.ups.4x dma24, s2, upssign1, ss[p4]
+# CHECK: 6f4: 3c 3e 75 a4 vmova.ups.4x dmb20, s1, upssign1, ss[p5]
+# CHECK: 6f8: 3c 3e 39 b8 vmova.ups.4x dma23, s0, upssign1, ss[p6]
+# CHECK: 6fc: 3c 3e e1 9c vmova.ups.4x dmb19, s3, upssign1, ss[p0]
+# CHECK: 700: 3c 3e a9 40 vmova.ups.4x dma8, s2, upssign1, ss[p2]
+# CHECK: 704: 3c 3e 65 a8 vmova.ups.4x dma21, s1, upssign1, ss[p1]
+# CHECK: 708: 3c 3e 3d e8 vmova.ups.4x dma29, s0, upssign1, ss[p7]
+# CHECK: 70c: 3c 3e ed 14 vmova.ups.4x dmb2, s3, upssign1, ss[p3]
+# CHECK: 710: 3c 3e b1 ec vmova.ups.4x dmb29, s2, upssign1, ss[p4]
+# CHECK: 714: 3c 3e 75 d8 vmova.ups.4x dma27, s1, upssign1, ss[p5]
+# CHECK: 718: 3c 3e 39 6c vmova.ups.4x dmb13, s0, upssign1, ss[p6]
+# CHECK: 71c: 3c 3e e1 38 vmova.ups.4x dma7, s3, upssign1, ss[p0]
+# CHECK: 720: 3c 3e a9 2c vmova.ups.4x dmb5, s2, upssign1, ss[p2]
+# CHECK: 724: 3c 3e 65 3c vmova.ups.4x dmb7, s1, upssign1, ss[p1]
+# CHECK: 728: 3c 3e 3d 54 vmova.ups.4x dmb10, s0, upssign1, ss[p7]
+# CHECK: 72c: 3c 3e ed 44 vmova.ups.4x dmb8, s3, upssign1, ss[p3]
+# CHECK: 730: 3c 3e b1 fc vmova.ups.4x dmb31, s2, upssign1, ss[p4]
+# CHECK: 734: 3c 3e 75 d0 vmova.ups.4x dma26, s1, upssign1, ss[p5]
+# CHECK: 738: 3c 3e 39 f0 vmova.ups.4x dma30, s0, upssign1, ss[p6]
+# CHECK: 73c: 3c 3e e1 20 vmova.ups.4x dma4, s3, upssign1, ss[p0]
+# CHECK: 740: 3c 3e a9 64 vmova.ups.4x dmb12, s2, upssign1, ss[p2]
+# CHECK: 744: 3c 3e 65 68 vmova.ups.4x dma13, s1, upssign1, ss[p1]
+# CHECK: 748: 3c 3e 3d e4 vmova.ups.4x dmb28, s0, upssign1, ss[p7]
+# CHECK: 74c: 3c 3e ed 50 vmova.ups.4x dma10, s3, upssign1, ss[p3]
+# CHECK: 750: 3c 3e b1 10 vmova.ups.4x dma2, s2, upssign1, ss[p4]
+# CHECK: 754: 3c 3e 75 70 vmova.ups.4x dma14, s1, upssign1, ss[p5]
+# CHECK: 758: 3c 3e 39 c8 vmova.ups.4x dma25, s0, upssign1, ss[p6]
+# CHECK: 75c: 3c 3e e1 98 vmova.ups.4x dma19, s3, upssign1, ss[p0]
+# CHECK: 760: 3c 3e a9 cc vmova.ups.4x dmb25, s2, upssign1, ss[p2]
+# CHECK: 764: 3c 3e 65 7c vmova.ups.4x dmb15, s1, upssign1, ss[p1]
+# CHECK: 768: 3c 3e 3d 30 vmova.ups.4x dma6, s0, upssign1, ss[p7]
+# CHECK: 76c: 3c 3e ed b0 vmova.ups.4x dma22, s3, upssign1, ss[p3]
+# CHECK: 770: 3c 3e b1 0c vmova.ups.4x dmb1, s2, upssign1, ss[p4]
+# CHECK: 774: 3c 3e 75 dc vmova.ups.4x dmb27, s1, upssign1, ss[p5]
+# CHECK: 778: 3c 3e 39 24 vmova.ups.4x dmb4, s0, upssign1, ss[p6]
+# CHECK: 77c: 3c 3e e1 f8 vmova.ups.4x dma31, s3, upssign1, ss[p0]
+# CHECK: 780: 3c 3e a9 90 vmova.ups.4x dma18, s2, upssign1, ss[p2]
+# CHECK: 784: 3c 3e 65 18 vmova.ups.4x dma3, s1, upssign1, ss[p1]
+# CHECK: 788: 3c 3e 3d 84 vmova.ups.4x dmb16, s0, upssign1, ss[p7]
+# CHECK: 78c: 3c 3e ed 58 vmova.ups.4x dma11, s3, upssign1, ss[p3]
+# CHECK: 790: 3c 3e b1 5c vmova.ups.4x dmb11, s2, upssign1, ss[p4]
+# CHECK: 794: 3c 3e 75 04 vmova.ups.4x dmb0, s1, upssign1, ss[p5]
+# CHECK: 798: 3c 3e 39 28 vmova.ups.4x dma5, s0, upssign1, ss[p6]
+# CHECK: 79c: 3c 3e e1 8c vmova.ups.4x dmb17, s3, upssign1, ss[p0]
+# CHECK: 7a0: 3c 7e 5c 2c vmova.ups.4x dmb[i1++], s2, upssign0, ss[p2]
+# CHECK: 7a4: 3c 7e fc 06 vmova.ups.4x dma[i0++], s3, upssign0, ss[p7]
+# CHECK: 7a8: 3c 7e 9c 48 vmova.ups.4x dmb[i2++], s0, upssign0, ss[p4]
+# CHECK: 7ac: 3c 7e 3c 82 vmova.ups.4x dma[i4++], s1, upssign0, ss[p1]
+# CHECK: 7b0: 3c 7e bc ac vmova.ups.4x dmb[i5++], s2, upssign0, ss[p5]
+# CHECK: 7b4: 3c 7e 7c c6 vmova.ups.4x dma[i6++], s3, upssign0, ss[p3]
+# CHECK: 7b8: 3c 7e 1c e8 vmova.ups.4x dmb[i7++], s0, upssign0, ss[p0]
+# CHECK: 7bc: 3c 7e dc 62 vmova.ups.4x dma[i3++], s1, upssign0, ss[p6]
+# CHECK: 7c0: 3c 7e 9c 4d vmova.ups.4x dmb[i2++], s2, upssign1, ss[p4]
+# CHECK: 7c4: 3c 7e dc 01 vmova.ups.4x dma[i0++], s0, upssign1, ss[p6]
+# CHECK: 7c8: 3c 7e 5c 6f vmova.ups.4x dmb[i3++], s3, upssign1, ss[p2]
+# CHECK: 7cc: 3c 7e 7c c3 vmova.ups.4x dma[i6++], s1, upssign1, ss[p3]
+# CHECK: 7d0: 3c 7e 3c 2d vmova.ups.4x dmb[i1++], s2, upssign1, ss[p1]
+# CHECK: 7d4: 3c 7e fc e1 vmova.ups.4x dma[i7++], s0, upssign1, ss[p7]
+# CHECK: 7d8: 3c 7e 1c 8f vmova.ups.4x dmb[i4++], s3, upssign1, ss[p0]
+# CHECK: 7dc: 3c 7e bc a3 vmova.ups.4x dma[i5++], s1, upssign1, ss[p5]
+# CHECK: 7e0: 3c 7e 1c b8 vmova.ups.4x dmb[i5], s0, upssign0, ss[p0]
+# CHECK: 7e4: 3c 7e 5c 96 vmova.ups.4x dma[i4], s3, upssign0, ss[p2]
+# CHECK: 7e8: 3c 7e dc dc vmova.ups.4x dmb[i6], s2, upssign0, ss[p6]
+# CHECK: 7ec: 3c 7e 3c 72 vmova.ups.4x dma[i3], s1, upssign0, ss[p1]
+# CHECK: 7f0: 3c 7e 9c f8 vmova.ups.4x dmb[i7], s0, upssign0, ss[p4]
+# CHECK: 7f4: 3c 7e 7c 36 vmova.ups.4x dma[i1], s3, upssign0, ss[p3]
+# CHECK: 7f8: 3c 7e fc 5c vmova.ups.4x dmb[i2], s2, upssign0, ss[p7]
+# CHECK: 7fc: 3c 7e bc 12 vmova.ups.4x dma[i0], s1, upssign0, ss[p5]
+# CHECK: 800: 3c 7e fc 39 vmova.ups.4x dmb[i1], s0, upssign1, ss[p7]
+# CHECK: 804: 3c 7e 1c 15 vmova.ups.4x dma[i0], s2, upssign1, ss[p0]
+# CHECK: 808: 3c 7e dc bf vmova.ups.4x dmb[i5], s3, upssign1, ss[p6]
+# CHECK: 80c: 3c 7e 3c d3 vmova.ups.4x dma[i6], s1, upssign1, ss[p1]
+# CHECK: 810: 3c 7e bc f9 vmova.ups.4x dmb[i7], s0, upssign1, ss[p5]
+# CHECK: 814: 3c 7e 9c 95 vmova.ups.4x dma[i4], s2, upssign1, ss[p4]
+# CHECK: 818: 3c 7e 5c 5f vmova.ups.4x dmb[i2], s3, upssign1, ss[p2]
+# CHECK: 81c: 3c 7e 7c 73 vmova.ups.4x dma[i3], s1, upssign1, ss[p3]
+# CHECK: 820: 3c 7e 7a d5 vmova y5, ss[p6]
+# CHECK: 824: 3c 7e 7a 4d vmova y3, ss[p2]
+# CHECK: 828: 3c 7e 7a f9 vmova y6, ss[p7]
+# CHECK: 82c: 3c 7e 7a 29 vmova y2, ss[p1]
+# CHECK: 830: 3c 7e 7a b1 vmova y4, ss[p5]
+# CHECK: 834: 3c 7e 7a 9d vmova y7, ss[p4]
+# CHECK: 838: 3c 7e 7a 61 vmova y0, ss[p3]
+# CHECK: 83c: 3c 7e 7a 05 vmova y1, ss[p0]
+# CHECK: 840: 3c 7e 7a 6e vmova x7, ss[p3]
+# CHECK: 844: 3c 7e 7a 1a vmova x13, ss[p0]
+# CHECK: 848: 3c 7e 7a f2 vmova x9, ss[p7]
+# CHECK: 84c: 3c 7e 7a cc vmova x6, ss[p6]
+# CHECK: 850: 3c 7e 7a a6 vmova x3, ss[p5]
+# CHECK: 854: 3c 7e 7a 30 vmova x8, ss[p1]
+# CHECK: 858: 3c 7e 7a 4a vmova x5, ss[p2]
+# CHECK: 85c: 3c 7e 7a 84 vmova x2, ss[p4]
+# CHECK: 860: 3c 7e 7a 60 vmova x0, ss[p3]
+# CHECK: 864: 3c 7e 7a 18 vmova x12, ss[p0]
+# CHECK: 868: 3c 7e 7a f4 vmova x10, ss[p7]
+# CHECK: 86c: 3c 7e 7a c2 vmova x1, ss[p6]
+# CHECK: 870: 3c 7e 7a be vmova x15, ss[p5]
+# CHECK: 874: 3c 7e 7a 36 vmova x11, ss[p1]
+# CHECK: 878: 3c 7e 7a 5c vmova x14, ss[p2]
+# CHECK: 87c: 3c 7e 7a 88 vmova x4, ss[p4]

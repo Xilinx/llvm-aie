@@ -8,6 +8,7 @@
 // RUN: %clang_cc1 -O2 -triple aie2 -std=c++20 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -O2 -triple aie2p -std=c++20 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -O2 -triple aie2ps -std=c++20 -emit-llvm -o - %s | FileCheck %s
+// RUN: %clang_cc1 -O2 -triple aie4 -std=c++20 -emit-llvm -o - %s | FileCheck %s
 // RUN: %clang_cc1 -triple aie2p -std=c++20 -fsyntax-only -verify -DERRORS %s
 
 // Iteration count bounds whose values are template parameters.

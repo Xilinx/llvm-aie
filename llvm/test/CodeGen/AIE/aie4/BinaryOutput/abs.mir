@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; ABS
+    $r0 = ABS $r23, implicit-def $srcarry
+    $r27 = ABS $r22, implicit-def $srcarry
+    $r19 = ABS $r3, implicit-def $srcarry
+    $r28 = ABS $r15, implicit-def $srcarry
+    $r13 = ABS $r5, implicit-def $srcarry
+    $r18 = ABS $r10, implicit-def $srcarry
+    $r3 = ABS $r1, implicit-def $srcarry
+    $r9 = ABS $r19, implicit-def $srcarry
+    $r24 = ABS $r11, implicit-def $srcarry
+    $r7 = ABS $r26, implicit-def $srcarry
+    $r29 = ABS $r17, implicit-def $srcarry
+    $r4 = ABS $r14, implicit-def $srcarry
+    $r6 = ABS $r13, implicit-def $srcarry
+    $r25 = ABS $r4, implicit-def $srcarry
+    $r21 = ABS $r6, implicit-def $srcarry
+    $r17 = ABS $r9, implicit-def $srcarry
+    $r12 = ABS $r25, implicit-def $srcarry
+    $r2 = ABS $r20, implicit-def $srcarry
+    $r22 = ABS $r0, implicit-def $srcarry
+    $r30 = ABS $r21, implicit-def $srcarry
+    $r11 = ABS $r24, implicit-def $srcarry
+    $r26 = ABS $r16, implicit-def $srcarry
+    $r14 = ABS $r31, implicit-def $srcarry
+    $r16 = ABS $r18, implicit-def $srcarry
+    $r10 = ABS $r2, implicit-def $srcarry
+    $r8 = ABS $r12, implicit-def $srcarry
+    $r23 = ABS $r8, implicit-def $srcarry
+    $r1 = ABS $r27, implicit-def $srcarry
+    $r20 = ABS $r30, implicit-def $srcarry
+    $r31 = ABS $r28, implicit-def $srcarry
+    $r15 = ABS $r29, implicit-def $srcarry
+    $r5 = ABS $r7, implicit-def $srcarry
+...
+
+# CHECK: 0: bc ba 21 b8 abs r0, r23
+# CHECK: 4: bc ba e1 b6 abs r27, r22
+# CHECK: 8: bc ba e1 1c abs r19, r3
+# CHECK: c: bc ba 21 7f abs r28, r15
+# CHECK: 10: bc ba 61 2b abs r13, r5
+# CHECK: 14: bc ba a1 54 abs r18, r10
+# CHECK: 18: bc ba e1 08 abs r3, r1
+# CHECK: 1c: bc ba 61 9a abs r9, r19
+# CHECK: 20: bc ba 21 5e abs r24, r11
+# CHECK: 24: bc ba e1 d1 abs r7, r26
+# CHECK: 28: bc ba 61 8f abs r29, r17
+# CHECK: 2c: bc ba 21 71 abs r4, r14
+# CHECK: 30: bc ba a1 69 abs r6, r13
+# CHECK: 34: bc ba 61 26 abs r25, r4
+# CHECK: 38: bc ba 61 35 abs r21, r6
+# CHECK: 3c: bc ba 61 4c abs r17, r9
+# CHECK: 40: bc ba 21 cb abs r12, r25
+# CHECK: 44: bc ba a1 a0 abs r2, r20
+# CHECK: 48: bc ba a1 05 abs r22, r0
+# CHECK: 4c: bc ba a1 af abs r30, r21
+# CHECK: 50: bc ba e1 c2 abs r11, r24
+# CHECK: 54: bc ba a1 86 abs r26, r16
+# CHECK: 58: bc ba a1 fb abs r14, r31
+# CHECK: 5c: bc ba 21 94 abs r16, r18
+# CHECK: 60: bc ba a1 12 abs r10, r2
+# CHECK: 64: bc ba 21 62 abs r8, r12
+# CHECK: 68: bc ba e1 45 abs r23, r8
+# CHECK: 6c: bc ba 61 d8 abs r1, r27
+# CHECK: 70: bc ba 21 f5 abs r20, r30
+# CHECK: 74: bc ba e1 e7 abs r31, r28
+# CHECK: 78: bc ba e1 eb abs r15, r29
+# CHECK: 7c: bc ba 61 39 abs r5, r7

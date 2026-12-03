@@ -13,6 +13,8 @@
 ;
 ; RUN: opt -mtriple=aie2p -passes=aa-eval -aa-pipeline=aie-aa -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true --aie-alias-analysis-max-root-nodes=6 -disable-output < %s 2>&1 | FileCheck %s --check-prefix=WIDE
 ; RUN: opt -mtriple=aie2p -passes=aa-eval -aa-pipeline=aie-aa -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true --aie-alias-analysis-max-root-nodes=3 -disable-output < %s 2>&1 | FileCheck %s --check-prefix=NARROW
+; RUN: opt -mtriple=aie4 -passes=aa-eval -aa-pipeline=aie-aa -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true --aie-alias-analysis-max-root-nodes=6 -disable-output < %s 2>&1 | FileCheck %s --check-prefix=WIDE
+; RUN: opt -mtriple=aie4 -passes=aa-eval -aa-pipeline=aie-aa -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true --aie-alias-analysis-max-root-nodes=3 -disable-output < %s 2>&1 | FileCheck %s --check-prefix=NARROW
 
 ; WIDE-LABEL: Function: select_chain
 ; WIDE: NoAlias:{{.*}}%pb{{.*}}%s3

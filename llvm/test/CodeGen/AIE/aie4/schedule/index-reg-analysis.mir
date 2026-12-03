@@ -1,0 +1,422 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -mtriple=aie4 -run-pass=postmisched -debug-only=aie-index-reg-analysis %s -o /dev/null 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# Tests for the symbolic index register analysis that tracks index register
+# values across basic blocks.
+
+# Test 1: MOV-immediate sets constant values.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_mov_imm' ===
+# CHECK: BB#0 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+# CHECK-SAME: $idx1 = Unknown(@{{[^\)]*}})
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(3)
+# CHECK-SAME: $idx1 = Constant(7)
+---
+name:            test_mov_imm
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 7
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# An index register the function never names is not tracked at all. The
+# end-of-line anchor is the assertion: idx1 through idx7 are declared by the
+# target but absent from the state.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_unnamed_regs_untracked' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(3)
+# CHECK-SAME: {{ *$}}
+---
+name:            test_unnamed_regs_untracked
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 2: ADD-immediate computes offset from known base.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_add_imm' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(8)
+---
+name:            test_add_imm
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    $idx0 = ADD_add_idx $idx0, 5
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 3: ADD-immediate with wrapping (mod 32).
+# CHECK-LABEL: === Index Register Analysis Results for 'test_add_wrap' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(2)
+---
+name:            test_add_wrap
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 30
+    $idx0 = ADD_add_idx $idx0, 4
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 4: Reg-reg MOV copies symbolic value.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_mov_reg' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(10)
+# CHECK-SAME: $idx1 = Constant(10)
+---
+name:            test_mov_reg
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 10
+    $idx1 = MOV_alu_mv_mv_mv_idx $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 5: GPR-to-idx produces an Unknown value.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_gpr_to_idx' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+---
+name:            test_gpr_to_idx
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 6: Values propagate across blocks.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_cross_block' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(5)
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Constant(5)
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Constant(8)
+---
+name:            test_cross_block
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+
+  bb.1:
+    liveins: $idx0
+    $idx0 = ADD_add_idx $idx0, 3
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 7: MOVS and MOVX immediate variants.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_movs_movx' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(4)
+# CHECK-SAME: $idx1 = Constant(9)
+---
+name:            test_movs_movx
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOVS_mv_idx_cg_s 4
+    $idx1 = MOVX_mv_idx_cg_x 9
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 8: ADDM variant.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_addm' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Constant(15)
+---
+name:            test_addm
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 12
+    $idx0 = ADDM $idx0, 3
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 9: An Unknown value propagates across blocks with stable identity.
+# GPR-to-idx in BB#0 produces Unknown. ADD shifts the offset.
+# BB#1 receives the same Unknown leaf and continues tracking.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_unknown_base_cross_block' ===
+# CHECK: BB#0 exit:
+# CHECK-SAME: $idx0 = Addition(Unknown(@{{[^\)]*}}), 5)
+# CHECK: BB#1 entry:
+# CHECK-SAME: $idx0 = Addition(Unknown(@{{[^\)]*}}), 5)
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Addition(Unknown(@{{[^\)]*}}), 7)
+---
+name:            test_unknown_base_cross_block
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r0
+    $idx0 = ADD_add_idx $idx0, 5
+
+  bb.1:
+    liveins: $idx0
+    $idx0 = ADD_add_idx $idx0, 2
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 10: Diamond CFG where two predecessors set different constants.
+# BB#0 branches to BB#1 or BB#2. BB#1 sets idx0 = 3, BB#2 sets idx0 = 5.
+# Both merge into BB#3. The choice retains each predecessor's value.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_diamond_different_constants' ===
+# CHECK: BB#1 exit:
+# CHECK-SAME: $idx0 = Constant(3)
+# CHECK: BB#2 exit:
+# CHECK-SAME: $idx0 = Constant(5)
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Constant(3), BB#2: Constant(5))
+---
+name:            test_diamond_different_constants
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    J_lng_jump_imm %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 11: An opaque value remains an explicit choice alternative. The choice
+# is canonical across fixed-point sweeps instead of allocating a fresh Unknown.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_diamond_unknown_constant' ===
+# CHECK: BB#3 entry:
+# CHECK-SAME: $idx0 = Choice(BB#3, BB#1: Unknown(@{{[^\)]*}}), BB#2: Constant(5))
+---
+name:            test_diamond_unknown_constant
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.3
+    liveins: $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r0
+    J_lng_jump_imm %bb.3
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+
+  bb.3:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 12: A join whose inputs exactly fill IndexChoiceMaxLeaves is still
+# representable. Four predecessors contribute four leaves, so BB#7 records
+# them all. Test 13 is the same shape one predecessor wider.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_choice_at_leaf_cap' ===
+# CHECK: BB#7 entry:
+# CHECK-SAME: $idx0 = Choice(BB#7, BB#1: Constant(1), BB#3: Constant(2), BB#5: Constant(3), BB#6: Constant(4))
+---
+name:            test_choice_at_leaf_cap
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0, $r1, $r2
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.7
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 1
+    J_lng_jump_imm %bb.7
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3, %bb.4
+    liveins: $r1, $r2
+    JNZ_lng_jumpc_imm $r1, %bb.4
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.7
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 2
+    J_lng_jump_imm %bb.7
+    DelayedSchedBarrier
+
+  bb.4:
+    successors: %bb.5, %bb.6
+    liveins: $r2
+    JNZ_lng_jumpc_imm $r2, %bb.6
+    DelayedSchedBarrier
+
+  bb.5:
+    successors: %bb.7
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    J_lng_jump_imm %bb.7
+    DelayedSchedBarrier
+
+  bb.6:
+    successors: %bb.7
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 4
+    J_lng_jump_imm %bb.7
+    DelayedSchedBarrier
+
+  bb.7:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 13: One predecessor more than Test 12, so the join exceeds
+# IndexChoiceMaxLeaves. getChoice reports no information and promoteUnknowns
+# turns that into the cached Unknown, which is what keeps the fixed point
+# converging when joins nest.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_choice_over_leaf_cap' ===
+# CHECK: BB#9 entry:
+# CHECK-SAME: $idx0 = Unknown(@{{[^\)]*}})
+---
+name:            test_choice_over_leaf_cap
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1, %bb.2
+    liveins: $r0, $r1, $r2, $r3
+    JNZ_lng_jumpc_imm $r0, %bb.2
+    DelayedSchedBarrier
+
+  bb.1:
+    successors: %bb.9
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 1
+    J_lng_jump_imm %bb.9
+    DelayedSchedBarrier
+
+  bb.2:
+    successors: %bb.3, %bb.4
+    liveins: $r1, $r2, $r3
+    JNZ_lng_jumpc_imm $r1, %bb.4
+    DelayedSchedBarrier
+
+  bb.3:
+    successors: %bb.9
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 2
+    J_lng_jump_imm %bb.9
+    DelayedSchedBarrier
+
+  bb.4:
+    successors: %bb.5, %bb.6
+    liveins: $r2, $r3
+    JNZ_lng_jumpc_imm $r2, %bb.6
+    DelayedSchedBarrier
+
+  bb.5:
+    successors: %bb.9
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    J_lng_jump_imm %bb.9
+    DelayedSchedBarrier
+
+  bb.6:
+    successors: %bb.7, %bb.8
+    liveins: $r3
+    JNZ_lng_jumpc_imm $r3, %bb.8
+    DelayedSchedBarrier
+
+  bb.7:
+    successors: %bb.9
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 4
+    J_lng_jump_imm %bb.9
+    DelayedSchedBarrier
+
+  bb.8:
+    successors: %bb.9
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 5
+    J_lng_jump_imm %bb.9
+    DelayedSchedBarrier
+
+  bb.9:
+    liveins: $idx0
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+
+# Test 14: An instruction is a query point for every tracked register, not
+# only the ones it reads. The add names idx0 alone, yet idx1's value is
+# recorded there too.
+# CHECK-LABEL: === Index Register Analysis Results for 'test_records_unnamed_regs' ===
+# CHECK: BB#0 before ADD_add_idx values:
+# CHECK-SAME: $idx0 = Constant(3)
+# CHECK-SAME: $idx1 = Constant(7)
+---
+name:            test_records_unnamed_regs
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 3
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 7
+    $idx0 = ADD_add_idx $idx0, 2
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...

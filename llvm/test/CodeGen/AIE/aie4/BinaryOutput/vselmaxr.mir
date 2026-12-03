@@ -1,0 +1,90 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSELMAXR
+    $y0, $r3 = VSELMAXR $y6, $y1, $r3, $r23, implicit $crfporder
+    $y6, $r4 = VSELMAXR $y3, $y2, $r4, $r31, implicit $crfporder
+    $y3, $r3 = VSELMAXR $y5, $y6, $r3, $r28, implicit $crfporder
+    $y1, $r2 = VSELMAXR $y4, $y5, $r2, $r26, implicit $crfporder
+    $y7, $r0 = VSELMAXR $y1, $y4, $r0, $r24, implicit $crfporder
+    $y2, $r2 = VSELMAXR $y2, $y7, $r2, $r30, implicit $crfporder
+    $y4, $r1 = VSELMAXR $y7, $y0, $r1, $r29, implicit $crfporder
+    $y5, $r1 = VSELMAXR $y0, $y3, $r1, $r18, implicit $crfporder
+    $y0, $r3 = VSELMAXR $y6, $y1, $r3, $r25, implicit $crfporder
+    $y6, $r4 = VSELMAXR $y3, $y2, $r4, $r22, implicit $crfporder
+    $y3, $r3 = VSELMAXR $y5, $y6, $r3, $r16, implicit $crfporder
+    $y1, $r2 = VSELMAXR $y4, $y5, $r2, $r19, implicit $crfporder
+    $y7, $r0 = VSELMAXR $y1, $y4, $r0, $r27, implicit $crfporder
+    $y2, $r2 = VSELMAXR $y2, $y7, $r2, $r20, implicit $crfporder
+    $y4, $r1 = VSELMAXR $y7, $y0, $r1, $r17, implicit $crfporder
+    $y5, $r1 = VSELMAXR $y0, $y3, $r1, $r21, implicit $crfporder
+
+    ; VSELMAXR_f
+    $y0, $r1 = VSELMAXR_f $y4, $y3, $r1, $r27, implicit $crfporder
+    $y1, $r4 = VSELMAXR_f $y2, $y4, $r4, $r16, implicit $crfporder
+    $y3, $r3 = VSELMAXR_f $y7, $y1, $r3, $r26, implicit $crfporder
+    $y6, $r0 = VSELMAXR_f $y5, $y7, $r0, $r30, implicit $crfporder
+    $y7, $r3 = VSELMAXR_f $y6, $y5, $r3, $r29, implicit $crfporder
+    $y2, $r1 = VSELMAXR_f $y1, $y0, $r1, $r23, implicit $crfporder
+    $y4, $r2 = VSELMAXR_f $y0, $y6, $r2, $r17, implicit $crfporder
+    $y5, $r2 = VSELMAXR_f $y3, $y2, $r2, $r18, implicit $crfporder
+    $y0, $r1 = VSELMAXR_f $y4, $y3, $r1, $r31, implicit $crfporder
+    $y1, $r4 = VSELMAXR_f $y2, $y4, $r4, $r24, implicit $crfporder
+    $y3, $r3 = VSELMAXR_f $y7, $y1, $r3, $r28, implicit $crfporder
+    $y6, $r0 = VSELMAXR_f $y5, $y7, $r0, $r25, implicit $crfporder
+    $y7, $r3 = VSELMAXR_f $y6, $y5, $r3, $r20, implicit $crfporder
+    $y2, $r1 = VSELMAXR_f $y1, $y0, $r1, $r22, implicit $crfporder
+    $y4, $r2 = VSELMAXR_f $y0, $y6, $r2, $r19, implicit $crfporder
+    $y5, $r2 = VSELMAXR_f $y3, $y2, $r2, $r21, implicit $crfporder
+...
+
+# CHECK: 0: 7c 42 17 0f vselmaxr y0, r3, y6, y1, r3, r23
+# CHECK: 4: 7c 42 af d1 vselmaxr y6, r4, y3, y2, r4, r31
+# CHECK: 8: 7c 42 ec 6e vselmaxr y3, r3, y5, y6, r3, r28
+# CHECK: c: 7c 42 5a 2a vselmaxr y1, r2, y4, y5, r2, r26
+# CHECK: 10: 7c 42 c8 e0 vselmaxr y7, r0, y1, y4, r0, r24
+# CHECK: 14: 7c 42 7e 49 vselmaxr y2, r2, y2, y7, r2, r30
+# CHECK: 18: 7c 42 8d 87 vselmaxr y4, r1, y7, y0, r1, r29
+# CHECK: 1c: 7c 42 32 a4 vselmaxr y5, r1, y0, y3, r1, r18
+# CHECK: 20: 7c 42 19 0f vselmaxr y0, r3, y6, y1, r3, r25
+# CHECK: 24: 7c 42 a6 d1 vselmaxr y6, r4, y3, y2, r4, r22
+# CHECK: 28: 7c 42 e0 6e vselmaxr y3, r3, y5, y6, r3, r16
+# CHECK: 2c: 7c 42 53 2a vselmaxr y1, r2, y4, y5, r2, r19
+# CHECK: 30: 7c 42 cb e0 vselmaxr y7, r0, y1, y4, r0, r27
+# CHECK: 34: 7c 42 74 49 vselmaxr y2, r2, y2, y7, r2, r20
+# CHECK: 38: 7c 42 81 87 vselmaxr y4, r1, y7, y0, r1, r17
+# CHECK: 3c: 7c 42 35 a4 vselmaxr y5, r1, y0, y3, r1, r21
+# CHECK: 40: 7c 62 3b 06 vselmaxr.f y0, r1, y4, y3, r1, r27
+# CHECK: 44: 7c 62 40 31 vselmaxr.f y1, r4, y2, y4, r4, r16
+# CHECK: 48: 7c 62 9a 6f vselmaxr.f y3, r3, y7, y1, r3, r26
+# CHECK: 4c: 7c 62 fe c2 vselmaxr.f y6, r0, y5, y7, r0, r30
+# CHECK: 50: 7c 62 5d ef vselmaxr.f y7, r3, y6, y5, r3, r29
+# CHECK: 54: 7c 62 87 44 vselmaxr.f y2, r1, y1, y0, r1, r23
+# CHECK: 58: 7c 62 61 88 vselmaxr.f y4, r2, y0, y6, r2, r17
+# CHECK: 5c: 7c 62 a2 a9 vselmaxr.f y5, r2, y3, y2, r2, r18
+# CHECK: 60: 7c 62 3f 06 vselmaxr.f y0, r1, y4, y3, r1, r31
+# CHECK: 64: 7c 62 48 31 vselmaxr.f y1, r4, y2, y4, r4, r24
+# CHECK: 68: 7c 62 9c 6f vselmaxr.f y3, r3, y7, y1, r3, r28
+# CHECK: 6c: 7c 62 f9 c2 vselmaxr.f y6, r0, y5, y7, r0, r25
+# CHECK: 70: 7c 62 54 ef vselmaxr.f y7, r3, y6, y5, r3, r20
+# CHECK: 74: 7c 62 86 44 vselmaxr.f y2, r1, y1, y0, r1, r22
+# CHECK: 78: 7c 62 63 88 vselmaxr.f y4, r2, y0, y6, r2, r19
+# CHECK: 7c: 7c 62 a5 a9 vselmaxr.f y5, r2, y3, y2, r2, r21

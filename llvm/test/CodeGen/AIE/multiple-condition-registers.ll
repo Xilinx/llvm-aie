@@ -8,6 +8,7 @@
 ; RUN: llc -O2 -mtriple=aie2   %s -o - | FileCheck -check-prefix=CHECK-AIE2 %s
 ; RUN: llc -O2 -mtriple=aie2p  %s -o - | FileCheck -check-prefix=CHECK-AIE2P %s
 ; RUN: llc -O2 -mtriple=aie2ps %s -o - | FileCheck -check-prefix=CHECK-AIE2PS %s
+; RUN: llc -O2 -mtriple=aie4   %s -o - | FileCheck -check-prefix=CHECK-AIE4 %s
 
 ; Code generation for compares whose users are in other basic blocks. AIE has
 ; no flags register: compares write a GPR, conditional branches test any GPR,
@@ -20,7 +21,7 @@
 ; Loop-invariant guard of an inner loop, already hoisted to the preheader of
 ; the outer loop (the pad_3d row-loop shape). Sinking puts it back into the
 ; outer loop header, where it runs on every outer iteration.
-; Expected to change on AIE2 and AIE2P: with the flag the ge stays in
+; Expected to change on AIE2, AIE2P and AIE4: with the flag the ge stays in
 ; %entry. Without it, Early MachineLICM treats the sunk ge as a cheap
 ; instruction that would add a live register (%pad is still needed as the
 ; inner trip count) and leaves it in the loop. AIE2PS does not change because
@@ -185,6 +186,56 @@ define void @invariant_guard_nested_loop(ptr noalias %out, ptr noalias %in, i32 
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: invariant_guard_nested_loop:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nop ; mova r2, #0; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop ; mova r6, #3; nopb ; nops ; ge r4, r2, r1; addm.nc r0, r0, #-1; nopv ; nopv2
+; CHECK-AIE4-NEXT:  .LBB0_1: // Block address taken
+; CHECK-AIE4-NEXT:    // %outer
+; CHECK-AIE4-NEXT:    // =>This Loop Header: Depth=1
+; CHECK-AIE4-NEXT:    // Child Loop BB0_3 Depth 2
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnz r4, #.LBB0_5; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.2: // %inner.ph
+; CHECK-AIE4-NEXT:    // in Loop: Header=BB0_1 Depth=1
+; CHECK-AIE4-NEXT:    movxm ls, #.LBB0_3
+; CHECK-AIE4-NEXT:    movxm le, #.L_LEnd0
+; CHECK-AIE4-NEXT:    or r16, r2, r2; mov r18, r2
+; CHECK-AIE4-NEXT:    add.nc lc, r1, #0
+; CHECK-AIE4-NEXT:  .LBB0_3: // %inner
+; CHECK-AIE4-NEXT:    // Parent Loop BB0_1 Depth=1
+; CHECK-AIE4-NEXT:    // => This Inner Loop Header: Depth=2
+; CHECK-AIE4-NEXT:    nopa ; lshl r20, r16, r6
+; CHECK-AIE4-NEXT:    movs dj0, r20; lshl r22, r18, r6
+; CHECK-AIE4-NEXT:    lda r21:r20, [p1, dj0]; add r18, r18, #-1; mov dj0, r22
+; CHECK-AIE4-NEXT:    add r16, r16, #1
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:  .L_LEnd0:
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; st r21:r20, [p0, dj0]; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:  // %bb.4: // %outer.latch
+; CHECK-AIE4-NEXT:    // in Loop: Header=BB0_1 Depth=1
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:  .LBB0_5: // %outer.latch
+; CHECK-AIE4-NEXT:    // in Loop: Header=BB0_1 Depth=1
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnzd r0, r0, pc[#.LBB0_1]; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nopa ; nopx // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    add r2, r2, #8 // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.6: // %exit
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %has.pad = icmp sgt i32 %pad, 0
   br label %outer
@@ -326,6 +377,40 @@ define void @invariant_guard_single_loop(ptr %out, i32 %n, i32 %k) {
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: invariant_guard_single_loop:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nop ; mova r2, #0; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop ; mova r6, #2; nopb ; nops ; ge r4, r2, r1; addm.nc r0, r0, #-1; nopv ; nopv2
+; CHECK-AIE4-NEXT:  .LBB1_1: // Block address taken
+; CHECK-AIE4-NEXT:    // %loop
+; CHECK-AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; CHECK-AIE4-NEXT:    nopa ; jnz r4, #.LBB1_3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.2: // %then
+; CHECK-AIE4-NEXT:    // in Loop: Header=BB1_1 Depth=1
+; CHECK-AIE4-NEXT:    lshl r16, r2, r6
+; CHECK-AIE4-NEXT:    mov dj0, r16
+; CHECK-AIE4-NEXT:    st r2, [p0, dj0]
+; CHECK-AIE4-NEXT:  .LBB1_3: // %latch
+; CHECK-AIE4-NEXT:    // in Loop: Header=BB1_1 Depth=1
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnzd r0, r0, pc[#.LBB1_1]; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nopa ; nopx // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    add r2, r2, #1 // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.4: // %exit
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %cond = icmp sgt i32 %k, 0
   br label %loop
@@ -349,7 +434,7 @@ exit:
 }
 
 ; Loop-invariant compare feeding a select inside the loop.
-; Expected to change only in register assignment on AIE2 and AIE2P: the
+; Expected to change only in register assignment on AIE2, AIE2P and AIE4: the
 ; lt r27 ends up before the loop either way, but without the flag it is
 ; hoisted only by the post-RA MachineLICM, so the allocator sees a different
 ; live range. AIE2PS hoists it before allocation and does not change.
@@ -421,6 +506,26 @@ define void @invariant_cmp_select_in_loop(ptr %out, i32 %n, i32 %a, i32 %b, i32 
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: invariant_cmp_select_in_loop:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nopa ; movxm ls, #.LBB2_1
+; CHECK-AIE4-NEXT:    movxm le, #.L_LEnd1
+; CHECK-AIE4-NEXT:    add.nc lc, r0, #0
+; CHECK-AIE4-NEXT:    mova r6, #2; lt r27, r1, r2; mov r4, #0
+; CHECK-AIE4-NEXT:  .LBB2_1: // %loop
+; CHECK-AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; lshl r2, r4, r6; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; movs dj0, r2; sel.nez r0, r3, r4, r27; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:  .L_LEnd1:
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; st r0, [p0, dj0]; add r4, r4, #1; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:  // %bb.2: // %exit
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %cmp = icmp slt i32 %a, %b
   br label %loop
@@ -518,6 +623,30 @@ define i32 @cmp_in_loop_used_after_loop(ptr %in, i32 %n, i32 %t, i32 %x, i32 %y)
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    lt r27, r2, r16 // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    sel.nez r0, r3, r4, r27 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: cmp_in_loop_used_after_loop:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nopa ; nopb ; movxm ls, #.LBB3_1
+; CHECK-AIE4-NEXT:    mova r0, #0; movxm le, #.L_LEnd2
+; CHECK-AIE4-NEXT:    mova r16, #0; add.nc lc, r1, #0; mov r6, #2
+; CHECK-AIE4-NEXT:  .LBB3_1: // %loop
+; CHECK-AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; CHECK-AIE4-NEXT:    nopa ; lshl r18, r0, r6; nopm ; nops
+; CHECK-AIE4-NEXT:    movs dj0, r18; add r0, r0, #1
+; CHECK-AIE4-NEXT:    lda r18, [p0, dj0]
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:    nop
+; CHECK-AIE4-NEXT:  .L_LEnd2:
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; add r16, r16, r18; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:  // %bb.2: // %exit
+; CHECK-AIE4-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    lt r27, r2, r16 // Delay Slot 3
+; CHECK-AIE4-NEXT:    sel.nez r0, r3, r4, r27 // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   br label %loop
 
@@ -617,6 +746,32 @@ define i32 @cmp_select_in_other_block(i32 %a, i32 %b, i32 %x, i32 %y, i1 %c) {
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    mova r0, #0 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: cmp_select_in_other_block:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    mova r0, #1; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    xor r6, r5, r0
+; CHECK-AIE4-NEXT:    and r0, r6, r0
+; CHECK-AIE4-NEXT:    jnz r0, #.LBB4_2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.1: // %use
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    lt r27, r1, r2 // Delay Slot 3
+; CHECK-AIE4-NEXT:    sel.nez r0, r3, r4, r27 // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB4_2: // %exit
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #0 // Delay Slot 1
 entry:
   %cmp = icmp slt i32 %a, %b
   br i1 %c, label %use, label %exit
@@ -805,6 +960,62 @@ define i32 @cmp_branches_in_two_blocks(i32 %a, i32 %b, i1 %c) {
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    mova r0, #4 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: cmp_branches_in_two_blocks:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nop ; mova r0, #1; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    xor r4, r3, r0
+; CHECK-AIE4-NEXT:    and r0, r4, r0
+; CHECK-AIE4-NEXT:    jnz r0, #.LBB5_3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.1: // %left
+; CHECK-AIE4-NEXT:    ltu r0, r1, r2
+; CHECK-AIE4-NEXT:    jz r0, #.LBB5_5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.2: // %l1
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #1 // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB5_3: // %right
+; CHECK-AIE4-NEXT:    ltu r0, r1, r2
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jz r0, #.LBB5_6; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nopx // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.4: // %r1
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #3 // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB5_5: // %l2
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #2 // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB5_6: // %r2
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #4 // Delay Slot 1
 entry:
   %cmp = icmp ult i32 %a, %b
   br i1 %c, label %left, label %right
@@ -909,6 +1120,32 @@ define i32 @cmp_used_locally_and_in_other_block(i32 %a, i32 %b, i32 %x, i32 %y, 
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    mov r0, r27 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: cmp_used_locally_and_in_other_block:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    mova r0, #1; nopxm ; nops ; nopb ; nopv
+; CHECK-AIE4-NEXT:    xor r6, r5, r0
+; CHECK-AIE4-NEXT:    and r0, r6, r0
+; CHECK-AIE4-NEXT:    jnz r0, #.LBB6_2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    ltu r27, r1, r2 // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.1: // %use
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    sel.nez r0, r3, r4, r27 // Delay Slot 3
+; CHECK-AIE4-NEXT:    add r0, r0, r27 // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB6_2: // %exit
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    mov r0, r27 // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %cmp = icmp ult i32 %a, %b
   %z = zext i1 %cmp to i32
@@ -997,6 +1234,30 @@ define i32 @cmp_branch_same_block(i32 %a, i32 %b) {
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    mova r0, #2 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: cmp_branch_same_block:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    ge r0, r2, r1
+; CHECK-AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnz r0, #.LBB7_2; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nopx // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
+; CHECK-AIE4-NEXT:  // %bb.1: // %then
+; CHECK-AIE4-NEXT:    ret lr
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #1 // Delay Slot 1
+; CHECK-AIE4-NEXT:  .LBB7_2: // %else
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    nop // Delay Slot 2
+; CHECK-AIE4-NEXT:    movx r0, #2 // Delay Slot 1
 entry:
   %cmp = icmp sgt i32 %a, %b
   br i1 %cmp, label %then, label %else
@@ -1041,6 +1302,15 @@ define i32 @dead_cmp(i32 %a, i32 %b) {
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 3
 ; CHECK-AIE2PS-NEXT:    nop // Delay Slot 2
 ; CHECK-AIE2PS-NEXT:    add r0, r1, r2 // Delay Slot 1
+;
+; CHECK-AIE4-LABEL: dead_cmp:
+; CHECK-AIE4:       // %bb.0: // %entry
+; CHECK-AIE4-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv ; nopv2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 5
+; CHECK-AIE4-NEXT:    nop // Delay Slot 4
+; CHECK-AIE4-NEXT:    nop // Delay Slot 3
+; CHECK-AIE4-NEXT:    add r0, r1, r2 // Delay Slot 2
+; CHECK-AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %dead = icmp eq i32 %a, %b
   br label %next

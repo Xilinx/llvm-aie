@@ -6,6 +6,7 @@
 
 # RUN: llc -mtriple=aie2p -start-after=aie-machine-alignment --filetype=asm %s -o - | FileCheck %s
 # RUN: llc -mtriple=aie2ps -start-after=aie-machine-alignment --filetype=asm %s -o - | FileCheck %s
+# RUN: llc -mtriple=aie4 -start-after=aie-machine-alignment --filetype=asm %s -o - | FileCheck %s
 
 # CHECK: ret lr	
 # CHECK: event.error

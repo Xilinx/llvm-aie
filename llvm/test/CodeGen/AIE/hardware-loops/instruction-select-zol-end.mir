@@ -9,6 +9,8 @@
 # RUN: llc -O2 -mtriple=aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -O2 -mtriple=aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -O2 -mtriple=aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -O2 -mtriple=aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -O2 -mtriple=aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
 name:            simple

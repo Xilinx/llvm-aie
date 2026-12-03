@@ -12,6 +12,8 @@
 ; RUN:   llvm-objdump -t --triple=aie2p - | FileCheck %s --check-prefixes=AIE
 ; RUN: llc -mtriple=aie2ps %s --filetype=obj -o - | \
 ; RUN:   llvm-objdump -t --triple=aie2ps - | FileCheck %s --check-prefixes=AIE
+; RUN: llc -mtriple=aie4 %s --filetype=obj -o - | \
+; RUN:   llvm-objdump -t --triple=aie4 - | FileCheck %s --check-prefixes=AIE
 
 ; Similar to elf-sections.ll but with section names fixed through a
 ; #pragma clang section

@@ -360,6 +360,12 @@ def combine_phi_undef : GICombineRule<
          [{ return matchPhiOfUndef(*${root}, MRI, Observer, ${matchinfo}); }]),
   (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
 
+def combine_phi_of_unpads : GICombineRule<
+  (defs root:$root, build_fn_matchinfo:$matchinfo),
+  (match (wip_match_opcode G_PHI): $root,
+         [{ return matchPhiOfUnpads(cast<GPhi>(*${root}), MRI, (const AIEBaseInstrInfo &)B.getTII(), Observer, ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
+
 def combine_align_memset : GICombineRule<
   (defs root:$root, build_fn_matchinfo:$matchinfo),
   (match (wip_match_opcode G_MEMSET): $root,
@@ -408,7 +414,7 @@ def combine_load_inttoptr_fold : GICombineRule<
          [{ return matchLoadInttoptrFold(*${root}, MRI, Helper, Observer, ${matchinfo}); }]),
   (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
 
-// AIE-specifc combines (currently shared by AIE2 and AIE2P).
+// AIE-specifc combines (currently shared by AIE2, AIE2P and AIE4).
 def aie_additional_combines : GICombineGroup<[
   combine_unpad_vector,
   combine_pad_vector,
@@ -464,6 +470,38 @@ def aie2p_additional_combines : GICombineGroup<[
   combine_chained_ptradd_with_s20_nonconst
 ]>;
 
+// AIE4-specific combines.
+def combine_pre_idx_add_to_post_idx_matchdata : GIDefMatchData<"Register">;
+def combine_pre_idx_add_to_post_idx : GICombineRule<
+  (defs root:$root, combine_pre_idx_add_to_post_idx_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_ADD_IDX):$root,
+         [{ return matchPreIdxAddToPostIdx(*${root}, MRI, Helper, (const AIEBaseInstrInfo &)B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyPreIdxAddToPostIdx(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }])>;
+
+def combine_vselmaxmin_matchdata : GIDefMatchData<"VselMaxMinMatchData">;
+def combine_vselmaxmin : GICombineRule<
+  (defs root:$root, combine_vselmaxmin_matchdata:$matchinfo),
+  (match (wip_match_opcode G_INTRINSIC):$root,
+         [{ return matchVselMaxMin(*${root}, MRI, Helper, (const AIEBaseInstrInfo &)B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyVselMaxMin(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }])>;
+
+def aie4_additional_combines : GICombineGroup<[
+  combine_vector_shuffle_to_copy,
+  combine_vector_shuffle_bcst_to_copy,
+  combine_vector_broadcast,
+  combine_vector_shuffle_vsel,
+  combine_vector_shuffle_broadcast,
+  combine_phi_of_unpads,
+  combine_mostly_sequential_shuffle_with_insertions,
+  combine_vector_shuffle_concat_extracted_subvectors,
+  combine_vector_shuffle_to_extract_insert_elt_to_broadcast,
+  combine_paired_extracts,
+  combine_widen_fmul,
+  combine_bitcast_unmerge_swap,
+  combine_phi_bitcast_swap,
+  combine_vsel_to_unmerge_concat,
+]>;
+
 def AIE2PreLegalizerCombiner
     : GICombiner<"AIE2PreLegalizerCombinerImpl", [aie_generic_combines, aie_additional_combines]> {
   let CombineAllMethodName = "tryCombineAllImpl";
@@ -475,6 +513,12 @@ def AIE2PPreLegalizerCombiner
   let CombineAllMethodName = "tryCombineAllImpl";
 }
 
+def AIE4PreLegalizerCombiner
+  : GICombiner<"AIE4PreLegalizerCombinerImpl",
+                      [aie_generic_combines, aie_additional_combines, aie4_additional_combines]> {
+  let CombineAllMethodName = "tryCombineAllImpl";
+                      }
+
 def AIE2PostLegalizerGenericCombiner
     : GICombiner<"AIE2PostLegalizerGenericCombinerImpl", [aie_generic_combines]> {
 }
@@ -482,6 +526,7 @@ def AIE2PostLegalizerGenericCombiner
 def AIE2PPostLegalizerGenericCombiner
     : GICombiner<"AIE2PPostLegalizerGenericCombinerImpl", [aie_generic_combines]> {
 }
+
 
 def combine_extract_concat_matchdata: GIDefMatchData<"Register">;
 def combine_extract_concat : GICombineRule<
@@ -513,6 +558,50 @@ def combine_load_store_increment : GICombineRule <
   (match (wip_match_opcode G_LOAD, G_ZEXTLOAD, G_SEXTLOAD, G_STORE):$root,
           [{ return matchLdStInc(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
   (apply [{ applyLdStInc(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )
+>;
+
+def combine_matrix_upd_ext_matchdata: GIDefMatchData<"unsigned">;
+def combine_matrix_upd_ext : GICombineRule <
+  (defs root:$root, combine_matrix_upd_ext_matchdata:$matchinfo),
+  (match (wip_match_opcode G_INTRINSIC):$root,
+          [{ return matchUpdExt(*${root}, MRI, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyUpdExt(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )
+>;
+
+def combine_staging_insert_matchdata: GIDefMatchData<"unsigned">;
+def combine_staging_insert : GICombineRule <
+  (defs root:$root, combine_staging_insert_matchdata:$matchinfo),
+  (match (wip_match_opcode G_INTRINSIC_W_SIDE_EFFECTS):$root,
+          [{ return matchStagingInsert(*${root}, MRI, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyStagingInsert(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )
+>;
+
+// Roots are every generic opcode that still reads an index register without
+// incrementing it, including the half-promoted dual-index intrinsic forms
+// whose remaining indexed channel can still be folded. Which channel folds and
+// what opcode results is decided by AIEBaseInstrInfo::getIndexedAutoIncChannels.
+def combine_indexed_to_autoinc_matchdata: GIDefMatchData<"IndexedToAutoIncMatch">;
+def combine_indexed_to_autoinc : GICombineRule <
+  (defs root:$root, combine_indexed_to_autoinc_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_INSERT_MATRIX_INDEXED, G_AIE_EXTRACT_MATRIX_INDEXED, G_AIE_INSERT_STAGING_INDEXED,
+                           G_AIE_INDEXED_LOAD, G_AIE_INDEXED_OFFSET_LOAD, G_AIE_INDEXED_POSTINC_LOAD,
+                           G_AIE_INDEXED_POSTINC_2D_LOAD, G_AIE_INDEXED_POSTINC_3D_LOAD,
+                           G_AIE_INDEXED_STORE, G_AIE_INDEXED_OFFSET_STORE, G_AIE_INDEXED_POSTINC_STORE,
+                           G_AIE_INDEXED_POSTINC_2D_STORE, G_AIE_INDEXED_POSTINC_3D_STORE,
+                           G_AIE_INDEXED_STAGING_LOAD, G_AIE_INDEXED_STAGING_OFFSET_LOAD,
+                           G_AIE_INDEXED_STAGING_POSTINC_LOAD, G_AIE_INDEXED_STAGING_POSTINC_2D_LOAD,
+                           G_AIE_INDEXED_STAGING_POSTINC_3D_LOAD,
+                           G_AIE_MX_INDEXED_STAGING_FIFO_LOAD, G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_LOAD,
+                           G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_2D_LOAD, G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_3D_LOAD,
+                           G_AIE_MX_INDEXED_STAGING_FIFO_SS_LOAD,
+                           G_AIE_INTRINSIC_SRC_INDEXED, G_AIE_INTRINSIC_DST_INDEXED, G_AIE_INTRINSIC_DST_SRC_INDEXED,
+                           G_AIE_INTRINSIC_DST_AUTOINC_SRC_INDEXED, G_AIE_INTRINSIC_DST_INDEXED_SRC_AUTOINC,
+                           G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_INDEXED, G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_INDEXED,
+                           G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_SRC_INDEXED,
+                           G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_AUTOINC_SRC_INDEXED,
+                           G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_INDEXED_SRC_AUTOINC):$root,
+          [{ return matchIndexedToAutoInc(*${root}, MRI, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyIndexedToAutoInc(*${root}, MRI, B, Observer, B.getTII(), ${matchinfo}); }] )
 >;
 
 def combine_add_vector_elt_undef : GICombineRule <
@@ -585,6 +674,40 @@ def combine_redundant_widen_narrow_conversion : GICombineRule<
   (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }])
 >;
 
+def combine_sink_insert_matrix_operand_matchdata: GIDefMatchData<"std::function<void(MachineIRBuilder &)>">;
+def combine_sink_insert_matrix_operand : GICombineRule <
+  (defs root:$root, combine_sink_insert_matrix_operand_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_INSERT_MATRIX_INDEXED, G_AIE_INSERT_MATRIX_AUTOINC):$root,
+          [{ return matchSinkInsertMatrixOperand(*${root}, MRI, Observer, Helper, ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }] )>;
+
+def combine_matrix_upd_load_indexed_matchdata: GIDefMatchData<"std::pair<bool, MachineInstr *>">;
+def combine_matrix_upd_load_indexed : GICombineRule <
+  (defs root:$root, combine_matrix_upd_load_indexed_matchdata:$matchinfo),
+  (match (wip_match_opcode G_LOAD, G_AIE_OFFSET_LOAD, G_AIE_POSTINC_LOAD, G_AIE_POSTINC_2D_LOAD, G_AIE_POSTINC_3D_LOAD):$root,
+          [{ return matchMatrixUpdLoad(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyMatrixUpdLoad(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
+
+def combine_matrix_ext_store_indexed_matchdata: GIDefMatchData<"std::pair<bool, MachineInstr *>">;
+def combine_matrix_ext_store_indexed : GICombineRule <
+  (defs root:$root, combine_matrix_ext_store_indexed_matchdata:$matchinfo),
+  (match (wip_match_opcode G_STORE, G_AIE_OFFSET_STORE, G_AIE_POSTINC_STORE, G_AIE_POSTINC_2D_STORE, G_AIE_POSTINC_3D_STORE):$root,
+          [{ return matchMatrixExtStore(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyMatrixExtStore(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
+
+def combine_staging_upd_load_matchdata: GIDefMatchData<"std::pair<bool, MachineInstr *>">;
+def combine_staging_upd_load : GICombineRule <
+  (defs root:$root, combine_staging_upd_load_matchdata:$matchinfo),
+  (match (wip_match_opcode G_LOAD, G_AIE_OFFSET_LOAD, G_AIE_POSTINC_LOAD, G_AIE_POSTINC_2D_LOAD, G_AIE_POSTINC_3D_LOAD):$root,
+          [{ return matchStagingUpdLoad(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyStagingUpdLoad(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
+
+def combine_matrix_intrinsic_indexed_matchdata: GIDefMatchData<"std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>">;
+def combine_matrix_intrinsic_indexed : GICombineRule <
+  (defs root:$root, combine_matrix_intrinsic_indexed_matchdata:$matchinfo),
+  (match (wip_match_opcode G_INTRINSIC, G_INTRINSIC_W_SIDE_EFFECTS):$root,
+          [{ return matchMatrixIntrinsicIndexed(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyMatrixIntrinsicIndexed(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
 
 // Post-legalizer custom combines: shared base plus per-target additions.
 def aie_postlegalizer_custom_shared_combines : GICombineGroup<[
@@ -622,6 +745,60 @@ def aie2ps_postlegalizer_custom_combines : GICombineGroup<[
   combine_postincloadstore_ptradd_with_trunc
 ]>;
 
+def combine_extract_after_insert_matchdata: GIDefMatchData<"Register">;
+def combine_extract_after_insert : GICombineRule <
+  (defs root:$root, combine_extract_after_insert_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_EXTRACT_MATRIX_INDEXED, G_AIE_EXTRACT_MATRIX_AUTOINC):$root,
+          [{ return matchExtractAfterInsert(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyExtractAfterInsert(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
+
+def combine_paired_concat_matrix_insert_matchdata:
+    GIDefMatchData<"PairedConcatMatrixInsertMatchData">;
+def combine_paired_concat_matrix_insert : GICombineRule<
+  (defs root:$root, combine_paired_concat_matrix_insert_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_INSERT_MATRIX_AUTOINC, G_AIE_INSERT_MATRIX_INDEXED):$root,
+         [{ return matchPairedConcatMatrixInsert(*${root}, MRI, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyPairedConcatMatrixInsert(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }])>;
+
+def combine_narrow_matrix_extract_matchdata: GIDefMatchData<"MachineInstr *">;
+def combine_narrow_matrix_extract : GICombineRule <
+  (defs root:$root, combine_narrow_matrix_extract_matchdata:$matchinfo),
+  (match (wip_match_opcode G_UNMERGE_VALUES):$root,
+          [{ return matchNarrowMatrixExtract(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyNarrowMatrixExtract(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
+def combine_mx_staging_upd_load_matchdata: GIDefMatchData<"MachineInstr *">;
+def combine_mx_staging_upd_load : GICombineRule <
+  (defs root:$root, combine_mx_staging_upd_load_matchdata:$matchinfo),
+  (match (wip_match_opcode G_INTRINSIC_W_SIDE_EFFECTS):$root,
+          [{ return matchMXStagingUpdLoad(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyMXStagingUpdLoad(*${root}, MRI, Helper, B, Observer, B.getTII(), ${matchinfo}); }] )>;
+
+// Extract-rooted variant of combine_narrow_matrix_extract. Fires on the wide
+// G_AIE_EXTRACT_MATRIX_INDEXED/AUTOINC itself so it does not depend on the
+// G_UNMERGE_VALUES worklist order, and narrows a post-inc extract that feeds
+// multiple unmerges (materializing idx + 1 once for the index output).
+def combine_narrow_matrix_extract_src : GICombineRule <
+  (defs root:$root),
+  (match (wip_match_opcode G_AIE_EXTRACT_MATRIX_INDEXED, G_AIE_EXTRACT_MATRIX_AUTOINC):$root,
+          [{ return matchNarrowMatrixExtractSrc(*${root}, MRI, B.getTII()); }]),
+  (apply [{ applyNarrowMatrixExtractSrc(*${root}, MRI, B, Observer); }] )>;
+
+def aie4_postlegalizer_custom_combines : GICombineGroup<[
+  combine_vselmaxmin,
+  combine_extract_after_insert,
+  combine_paired_concat_matrix_insert,
+  combine_narrow_matrix_extract,
+  combine_narrow_matrix_extract_src,
+  combine_pre_idx_add_to_post_idx,
+  combine_sink_insert_matrix_operand,
+  combine_matrix_upd_load_indexed,
+  combine_matrix_ext_store_indexed,
+  combine_matrix_intrinsic_indexed,
+  combine_staging_upd_load,
+  combine_mx_staging_upd_load,
+  combine_indexed_to_autoinc
+]>;
+
 def AIE2PostLegalizerCustomCombiner
     : GICombiner<"AIE2PostLegalizerCustomCombinerImpl",
                  [aie_postlegalizer_custom_shared_combines, aie2_postlegalizer_custom_combines]> {
@@ -651,6 +828,21 @@ def AIE2PSPostLegalizerCustomCombiner
     : GICombiner<"AIE2PSPostLegalizerCustomCombinerImpl",
                  [aie_postlegalizer_custom_shared_combines, aie2p_plus_postlegalizer_custom_shared_combines,
                   aie2ps_postlegalizer_custom_combines]> {
+}
+
+
+def AIE4PostLegalizerGenericCombiner
+    : GICombiner<"AIE4PostLegalizerGenericCombinerImpl", [aie_generic_combines,
+                                                            combine_matrix_upd_ext,
+                                                            combine_staging_insert,
+                                                            combine_indexed_to_autoinc]> {
+}
+
+def AIE4PostLegalizerCustomCombiner
+    : GICombiner<"AIE4PostLegalizerCustomCombinerImpl", 
+                  [aie_postlegalizer_custom_shared_combines, 
+                    aie2p_plus_postlegalizer_custom_shared_combines, 
+                    aie4_postlegalizer_custom_combines]> {
 }
 
 def combine_copy_of_implicit_def : GICombineRule<

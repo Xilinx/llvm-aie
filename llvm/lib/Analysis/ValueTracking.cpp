@@ -63,6 +63,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/IntrinsicsAMDGPU.h"
 #include "llvm/IR/IntrinsicsRISCV.h"
 #include "llvm/IR/IntrinsicsX86.h"
@@ -6984,6 +6985,77 @@ static const Value *getUnderlyingObjectAIEIntrinsic(const Value *V) {
       case Intrinsic::aie2ps_fifo_st_push_BFP384:
       case Intrinsic::aie2ps_fifo_st_push_BFP640:
       case Intrinsic::aie2ps_fifo_st_push_BFP768:
+      // AIE4 2D/3D addressing
+      case Intrinsic::aie4_add_2d:
+      case Intrinsic::aie4_add_3d:
+      // AIE4 fifo ld fill
+      case Intrinsic::aie4_fifo_ld_fill:
+      case Intrinsic::aie4_fifo_ld_fillx:
+      // AIE4 fifo ld pop unaligned
+      case Intrinsic::aie4_fifo_ld_pop_512_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_1d_512_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_2d_512_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_3d_512_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_1024_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_1d_1024_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_2d_1024_unaligned:
+      case Intrinsic::aie4_fifo_ld_pop_3d_1024_unaligned:
+      // AIE4 fifo ld popx
+      case Intrinsic::aie4_fifo_ld_popx:
+      case Intrinsic::aie4_fifo_ld_popx_1d:
+      case Intrinsic::aie4_fifo_ld_popx_2d:
+      case Intrinsic::aie4_fifo_ld_popx_3d:
+      // AIE4 fifo ld pop MXINT8
+      case Intrinsic::aie4_fifo_ld_pop_MXINT8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_1152:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+      // AIE4 fifo ld pop MXFP8/MXFP6/MXFP4
+      case Intrinsic::aie4_fifo_ld_pop_MXFP8_1056:
+      case Intrinsic::aie4_fifo_ld_pop_MXFP6_800:
+      case Intrinsic::aie4_fifo_ld_pop_MXFP4_544:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MXFP8_1056:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MXFP6_800:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MXFP4_544:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MXFP8_1056:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MXFP6_800:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MXFP4_544:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MXFP8_1056:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MXFP6_800:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MXFP4_544:
+      // AIE4 fifo ld pop MX6
+      case Intrinsic::aie4_fifo_ld_pop_MX6_1536:
+      case Intrinsic::aie4_fifo_ld_pop_1d_MX6_1536:
+      case Intrinsic::aie4_fifo_ld_pop_2d_MX6_1536:
+      case Intrinsic::aie4_fifo_ld_pop_3d_MX6_1536:
+      // AIE4 fifo st push
+      case Intrinsic::aie4_fifo_st_push_512:
+      case Intrinsic::aie4_fifo_st_push_1024:
+      case Intrinsic::aie4_fifo_st_push_FP6_192:
+      case Intrinsic::aie4_fifo_st_push_FP6_384:
+      case Intrinsic::aie4_fifo_st_push_MX6_192:
+      case Intrinsic::aie4_fifo_st_push_MX6_384:
+      case Intrinsic::aie4_fifo_st_push_MXINT8_288:
+      case Intrinsic::aie4_fifo_st_push_MXINT8_576:
+      case Intrinsic::aie4_fifo_st_push_MXFP8_264:
+      case Intrinsic::aie4_fifo_st_push_MXFP8_528:
+      case Intrinsic::aie4_fifo_st_push_MXFP6_200:
+      case Intrinsic::aie4_fifo_st_push_MXFP6_400:
+      case Intrinsic::aie4_fifo_st_push_MXFP4_136:
+      case Intrinsic::aie4_fifo_st_push_MXFP4_272:
+      // AIE4 fifo st flush
+      case Intrinsic::aie4_fifo_st_flush:
+      case Intrinsic::aie4_fifo_st_flush_conv:
+      case Intrinsic::aie4_fifo_st_flush_1d:
+      case Intrinsic::aie4_fifo_st_flush_1d_conv:
+      case Intrinsic::aie4_fifo_st_flush_2d:
+      case Intrinsic::aie4_fifo_st_flush_2d_conv:
+      case Intrinsic::aie4_fifo_st_flush_3d:
+      case Intrinsic::aie4_fifo_st_flush_3d_conv:
         return II->getArgOperand(0);
       }
     }

@@ -22,6 +22,8 @@
 #include "AIEMachineFunctionInfo.h"
 #include "MCTargetDesc/AIE2MCTargetDesc.h"
 #include "MCTargetDesc/AIEMCTargetDesc.h"
+#include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
+#include "aie4/AIE4RegisterInfo.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/Analysis.h"
 #include "llvm/CodeGen/CallingConvLower.h"
@@ -35,6 +37,7 @@
 #include "llvm/CodeGen/Register.h"
 #include "llvm/CodeGen/RegisterBankInfo.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include "llvm/CodeGenTypes/MachineValueType.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <cstdint>
@@ -77,6 +80,33 @@ struct AIEValueAssigner : public CallLowering::ValueAssigner {
 private:
   bool UsesVarargCC = false;
 };
+
+static bool isCustomLocVT(MVT VT) {
+  static const std::set<MVT> ValidSizes = {MVT::i192,  MVT::i384, MVT::i768,
+                                           MVT::i1536, MVT::i576, MVT::i1152,
+                                           MVT::i528,  MVT::i1056};
+  return ValidSizes.count(VT);
+}
+
+static Register buildRegSequence(MachineIRBuilder &MIRBuilder,
+                                 MachineRegisterInfo &MRI,
+                                 const SmallVector<Register, 4> &SrcRegs,
+                                 LLT LLTy, ArrayRef<unsigned> SubRegIndices) {
+  assert(SrcRegs.size() == SubRegIndices.size() &&
+         "Mismatch between source registers and subregister indices");
+  assert(LLTy.isValid());
+
+  Register DstReg;
+  DstReg = MRI.createGenericVirtualRegister(LLTy);
+
+  auto MI = MIRBuilder.buildInstr(TargetOpcode::REG_SEQUENCE, {DstReg}, {});
+  for (size_t I = 0; I < SrcRegs.size(); ++I) {
+    MI.addReg(SrcRegs[I]);
+    MI.addImm(SubRegIndices[I]);
+  }
+
+  return DstReg;
+}
 
 /// Helper class for values going out through an ABI boundary (used for handling
 /// function return values and call parameters).
@@ -157,6 +187,70 @@ struct AIEOutgoingValueHandler : public CallLowering::OutgoingValueHandler {
 
   // Cache the SP register vreg if we need it more than once in this call site.
   Register SPReg;
+
+  unsigned assignCustomValue(CallLowering::ArgInfo &Arg,
+                             ArrayRef<CCValAssign> VAs,
+                             std::function<void()> *Thunk = nullptr) override {
+    LLVM_DEBUG(dbgs() << "Handling outgoing  custom assignment\n");
+    MachineFunction &MF = MIRBuilder.getMF();
+    const LLT LocTy(VAs[0].getLocVT());
+    assert(isCustomLocVT(VAs[0].getLocVT()));
+    Register DstReg = MRI.createGenericVirtualRegister(LocTy);
+
+    switch (VAs[0].getLocVT().SimpleTy) {
+    case MVT::i1056:
+      DstReg = buildRegSequence(
+          MIRBuilder, MRI, {Arg.Regs[0], Arg.Regs[2], Arg.Regs[4], Arg.Regs[6]},
+          LocTy,
+          {AIE4::sub_mxf_x_lo, AIE4::sub_mxf_x_hi,
+           AIE4::sub_mxf_y_hi_then_sub_mxf_x_lo,
+           AIE4::sub_mxf_y_hi_then_sub_mxf_x_hi});
+      break;
+    case MVT::i528:
+      DstReg =
+          buildRegSequence(MIRBuilder, MRI, {Arg.Regs[0], Arg.Regs[2]}, LocTy,
+                           {AIE4::sub_mxf_x_lo, AIE4::sub_mxf_x_hi});
+      break;
+    case MVT::i1152:
+      DstReg = buildRegSequence(
+          MIRBuilder, MRI, {Arg.Regs[0], Arg.Regs[2], Arg.Regs[4], Arg.Regs[6]},
+          LocTy,
+          {AIE4::sub_mxi_x_lo, AIE4::sub_mxi_x_hi,
+           AIE4::sub_mxi_y_hi_then_sub_mxi_x_lo,
+           AIE4::sub_mxi_y_hi_then_sub_mxi_x_hi});
+      break;
+    case MVT::i576:
+      DstReg =
+          buildRegSequence(MIRBuilder, MRI, {Arg.Regs[0], Arg.Regs[2]}, LocTy,
+                           {AIE4::sub_mxi_x_lo, AIE4::sub_mxi_x_hi});
+      break;
+    default:
+      break;
+    }
+    if (VAs[0].isRegLoc()) {
+      auto PhysReg = VAs[0].getLocReg();
+      MIRBuilder.buildCopy(PhysReg, DstReg);
+      MIB.addUse(PhysReg, RegState::Implicit);
+    } else {
+
+      const ISD::ArgFlagsTy Flags = Arg.Flags[0];
+      MachinePointerInfo MPO;
+      const DataLayout &DL = MF.getDataLayout();
+      LLT MemTy = getStackValueStoreType(DL, VAs[0], Flags);
+
+      Register StackAddr = getStackAddress(
+          MemTy.getSizeInBytes(), VAs[0].getLocMemOffset(), MPO, Flags);
+
+      uint64_t LocMemOffset = VAs[0].getLocMemOffset();
+
+      auto MMO =
+          MF.getMachineMemOperand(MPO, MachineMemOperand::MOStore, MemTy,
+                                  commonAlignment(Align(32), LocMemOffset));
+      MIRBuilder.buildStore(DstReg, StackAddr, *MMO);
+    }
+
+    return 1;
+  }
 };
 
 } // end anonymous namespace
@@ -212,6 +306,17 @@ bool AIECallLowering::determineAndLegalizeAssignments(
                               Loc.getLocInfo());
   };
 
+  auto SetCustomInLoc = [](CCValAssign &Loc) {
+    if (Loc.isRegLoc())
+      Loc = CCValAssign::getCustomReg(Loc.getValNo(), Loc.getValVT(),
+                                      Loc.getLocReg(), Loc.getLocVT(),
+                                      Loc.getLocInfo());
+    else
+      Loc = CCValAssign::getCustomMem(Loc.getValNo(), Loc.getValVT(),
+                                      Loc.getLocMemOffset(), Loc.getLocVT(),
+                                      Loc.getLocInfo());
+  };
+
   if (!CallLowering::determineAssignments(Assigner, AA.getArgInfos(),
                                           AA.getCCInfo()))
     return false;
@@ -229,8 +334,48 @@ bool AIECallLowering::determineAndLegalizeAssignments(
       SetLocVT(Loc, NewVT);
     }
   }
+
+  for (CCValAssign &Loc : AA.getArgLocs()) {
+    if (isCustomLocVT(Loc.getLocVT()))
+      SetCustomInLoc(Loc);
+  }
+
   return true;
 }
+
+namespace {
+bool isMXTyName(StringRef TyName) {
+  // Only match AIE4 MX types. AIE2PS MX types (e.g., struct.v64mx6 without
+  // __aie4 suffix) should be split into their elements for call lowering.
+  std::vector<llvm::StringRef> MxTyNameSuffixes = {
+      "struct.v32mx6",           "struct.v64mx6__aie4",
+      "struct.v128mx6__aie4",    "struct.v256mx6__aie4",
+      "struct.v32mx6b",          "struct.v64mx6b",
+      "struct.v128mx6b",         "struct.v256mx6b",
+      "struct.v32mxint8_ebs8",   "struct.v64mxint8_ebs8",
+      "struct.v128mxint8_ebs8",  "struct.v32mxint8_ebs16",
+      "struct.v64mxint8_ebs16",  "struct.v128mxint8_ebs16",
+      "struct.v32mxint8_ebs32",  "struct.v64mxint8_ebs32",
+      "struct.v128mxint8_ebs32", "struct.v32mxfp8",
+      "struct.v64mxfp8",         "struct.v128mxfp8",
+      "struct.v32mxfp6",         "struct.v64mxfp6",
+      "struct.v128mxfp6",        "struct.v32mxfp4",
+      "struct.v64mxfp4",         "struct.v128mxfp4"};
+
+  auto CheckSuffix = [&](llvm::StringRef MxTyNameSuffixes) {
+    return TyName.ends_with(MxTyNameSuffixes);
+  };
+
+  return llvm::any_of(MxTyNameSuffixes, CheckSuffix);
+}
+
+bool isNotSplitType(Type *Ty) {
+  if (StructType *STy = dyn_cast<StructType>(Ty))
+    if (!STy->isLiteral() && isMXTyName(STy->getName()))
+      return true;
+  return false;
+}
+} // namespace
 
 bool AIECallLowering::handleAssignments(ArgAssignments &AA,
                                         ValueHandler &Handler,
@@ -250,7 +395,17 @@ bool AIECallLowering::lowerReturnVal(
     return true;
 
   auto &MF = MIRBuilder.getMF();
-  ArgAssignments AA(MF, createSplitRetInfos(*Val, VRegs, MF.getFunction()));
+
+  SmallVector<ArgInfo, 4> NewRetInfos;
+  if (isNotSplitType(Val->getType())) {
+    LLVM_DEBUG(dbgs() << "Not splitting this returned struct type \n");
+    ArgInfo OrigRetInfo(VRegs, Val->getType(), 0);
+    NewRetInfos.push_back(OrigRetInfo);
+  } else {
+    NewRetInfos = createSplitRetInfos(*Val, VRegs, MF.getFunction());
+  }
+
+  ArgAssignments AA(MF, NewRetInfos);
 
   CCAssignFn *AssignFn = getTLI<AIEBaseTargetLowering>()->CCAssignFnForReturn();
   AIEValueAssigner Assigner(/*IsIncoming=*/false, AssignFn);
@@ -277,7 +432,17 @@ bool AIECallLowering::preLowerReturn(const Value *RetVal,
   }
 
   MachineFunction &MF = *FLI.MF;
-  ArgAssignments AA(MF, createSplitRetInfos(*RetVal, VRegs, MF.getFunction()));
+
+  SmallVector<ArgInfo, 4> NewRetInfos;
+  if (isNotSplitType(RetVal->getType())) {
+    LLVM_DEBUG(dbgs() << "Not splitting this returned struct type \n");
+    ArgInfo OrigRetInfo(VRegs, RetVal->getType(), 0);
+    NewRetInfos.push_back(OrigRetInfo);
+  } else {
+    NewRetInfos = createSplitRetInfos(*RetVal, VRegs, MF.getFunction());
+  }
+
+  ArgAssignments AA(MF, NewRetInfos);
 
   CCAssignFn *AssignFn = getTLI<AIEBaseTargetLowering>()->CCAssignFnForReturn();
   AIEValueAssigner Assigner(/*IsIncoming=*/false, AssignFn);
@@ -394,6 +559,74 @@ struct AIEIncomingValueHandler : public CallLowering::IncomingValueHandler {
   /// parameters, where it's a basic block live-in, and call returns, where it's
   /// an implicit-def of the call instruction.
   virtual void markPhysRegUsed(unsigned PhysReg) = 0;
+
+  unsigned assignCustomValue(CallLowering::ArgInfo &Arg,
+                             ArrayRef<CCValAssign> VAs,
+                             std::function<void()> *Thunk = nullptr) override {
+    LLVM_DEBUG(dbgs() << "Handling incoming custom assignment\n");
+    MachineFunction &MF = MIRBuilder.getMF();
+    auto &SubTarget = MF.getSubtarget();
+    auto &TII =
+        *static_cast<const AIEBaseInstrInfo *>(SubTarget.getInstrInfo());
+
+    const LLT LocTy(VAs[0].getLocVT());
+    assert(isCustomLocVT(VAs[0].getLocVT()));
+    unsigned Count = 0;
+
+    if (VAs[0].isRegLoc()) {
+      LLVM_DEBUG(
+          dbgs() << "Handling the assignment of custom register location "
+                 << VAs[0].getLocVT() << "\n");
+      auto PhysReg = VAs[0].getLocReg();
+      auto Copy = MIRBuilder.buildCopy(LocTy, PhysReg);
+      unsigned ExtractIdx = 0;
+      for (const auto ArgReg : Arg.Regs) {
+        if (Count % 2 == 1)
+          MIRBuilder.buildInstr(TargetOpcode::G_IMPLICIT_DEF).addDef(ArgReg);
+        else {
+          MachineInstrBuilder ExtractArg;
+          ExtractArg =
+              MIRBuilder.buildInstr(TII.getExtractCallingConvArgOpcode());
+          ExtractArg.addDef(ArgReg).addUse(Copy.getReg(0)).addImm(ExtractIdx);
+          ExtractIdx++;
+        }
+        Count++;
+      }
+
+      markPhysRegUsed(PhysReg);
+    } else {
+      LLVM_DEBUG(
+          dbgs() << "Handling the assignment of a memory register location "
+                 << VAs[0].getLocVT() << "\n");
+      const DataLayout &DL = MF.getDataLayout();
+      const ISD::ArgFlagsTy Flags = Arg.Flags[0];
+      LLT MemTy = getStackValueStoreType(DL, VAs[0], Flags);
+
+      MachinePointerInfo MPO;
+      Register StackAddr = getStackAddress(
+          MemTy.getSizeInBytes(), VAs[0].getLocMemOffset(), MPO, Flags);
+
+      auto MMO = MF.getMachineMemOperand(
+          MPO, MachineMemOperand::MOLoad | MachineMemOperand::MOInvariant,
+          MemTy, inferAlignFromPtrInfo(MF, MPO));
+      auto Load = MIRBuilder.buildLoad(LocTy, StackAddr, *MMO);
+
+      unsigned ExtractIdx = 0;
+      for (const auto ArgReg : Arg.Regs) {
+        if (Count % 2 == 1)
+          MIRBuilder.buildInstr(TargetOpcode::G_IMPLICIT_DEF).addDef(ArgReg);
+        else {
+          MachineInstrBuilder ExtractArg;
+          ExtractArg =
+              MIRBuilder.buildInstr(TII.getExtractCallingConvArgOpcode());
+          ExtractArg.addDef(ArgReg).addUse(Load.getReg(0)).addImm(ExtractIdx);
+          ExtractIdx++;
+        }
+        Count++;
+      }
+    }
+    return 1;
+  }
 };
 
 struct FormalArgHandler : public AIEIncomingValueHandler {
@@ -422,6 +655,7 @@ bool AIECallLowering::lowerFormalArguments(MachineIRBuilder &MIRBuilder,
                                            const Function &F,
                                            ArrayRef<ArrayRef<Register>> VRegs,
                                            FunctionLoweringInfo &FLI) const {
+  LLVM_DEBUG(dbgs() << "\nLowering formal arguments\n");
   auto &TLI = *getTLI<AIEBaseTargetLowering>();
   MachineFunction &MF = MIRBuilder.getMF();
   auto &FunctionInfo = *MF.getInfo<AIEMachineFunctionInfo>();
@@ -432,17 +666,22 @@ bool AIECallLowering::lowerFormalArguments(MachineIRBuilder &MIRBuilder,
   auto &MBB = MIRBuilder.getMBB();
   const auto &DL = MF.getDataLayout();
 
-  SmallVector<ArgInfo, 8> SplitArgInfos;
+  SmallVector<ArgInfo, 8> NewArgInfos;
   unsigned Idx = 0;
   for (const auto &Arg : F.args()) {
     ArgInfo OrigArgInfo(VRegs[Idx], Arg.getType(), Idx);
+    if (isNotSplitType(Arg.getType())) {
+      LLVM_DEBUG(dbgs() << "Not splitting this argument struct type \n");
+      NewArgInfos.push_back(OrigArgInfo);
+      Idx++;
+      continue;
+    }
     setArgFlags(OrigArgInfo, Idx + AttributeList::FirstArgIndex, DL, F);
-    splitToValueTypes(OrigArgInfo, SplitArgInfos, DL, F.getCallingConv());
-
+    splitToValueTypes(OrigArgInfo, NewArgInfos, DL, F.getCallingConv());
     Idx++;
   }
 
-  ArgAssignments AA(MF, SplitArgInfos);
+  ArgAssignments AA(MF, NewArgInfos);
   if (FLI.PreDeterminedRetAssignments.has_value()) {
     // The registers/slots used by the result type cannot be re-used for args.
     FunctionLoweringInfo::SavedRetCCState &RetAssignments =
@@ -701,12 +940,21 @@ bool AIECallLowering::lowerCall(MachineIRBuilder &MIRBuilder,
   const DataLayout &DL = F.getParent()->getDataLayout();
 
   SmallVector<ArgInfo, 8> OutArgs;
-  for (auto &OrigArg : Info.OrigArgs)
+  for (auto &OrigArg : Info.OrigArgs) {
+    if (isNotSplitType(OrigArg.Ty)) {
+      OutArgs.push_back(OrigArg);
+      continue;
+    }
     splitToValueTypes(OrigArg, OutArgs, DL, Info.CallConv);
+  }
 
   SmallVector<ArgInfo, 8> InArgs;
-  if (!Info.OrigRet.Ty->isVoidTy())
-    splitToValueTypes(Info.OrigRet, InArgs, DL, Info.CallConv);
+  if (!Info.OrigRet.Ty->isVoidTy()) {
+    if (isNotSplitType(Info.OrigRet.Ty)) {
+      InArgs.push_back(Info.OrigRet);
+    } else
+      splitToValueTypes(Info.OrigRet, InArgs, DL, Info.CallConv);
+  }
 
   // If we can lower as a tail call, do that instead.
   bool CanTailCallOpt =

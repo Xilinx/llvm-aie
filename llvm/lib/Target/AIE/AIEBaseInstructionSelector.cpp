@@ -824,6 +824,75 @@ bool AIEBaseInstructionSelector::canCombineCONVLoad(MachineInstr &MemOp,
   return getCombinedOpcodeCONVLoad(MemOp, CombOp, NoImmediate).has_value();
 }
 
+std::optional<Register>
+AIEBaseInstructionSelector::getConvStoreNonConstantSignReg(
+    const MachineInstr &ConvOp) const {
+  return std::nullopt;
+}
+
+void AIEBaseInstructionSelector::addStoreConvSourceOperands(
+    MachineInstrBuilder &NewInstr, MachineInstr &ConvOp,
+    MachineRegisterInfo &MRI) {
+  // Default implementation: add only the source register (operand 2).
+  // Operand 1 is the intrinsic ID.
+  Register SrcReg = ConvOp.getOperand(2).getReg();
+  NewInstr.addUse(SrcReg);
+}
+
+bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
+    MachineInstr &StoreI, MachineRegisterInfo &MRI) {
+  Register ConvResult = (StoreI.uses().begin())->getReg();
+  MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
+
+  assert(ConvOp && "Expected SSA.");
+
+  if (!canCombineCONVStore(StoreI, *ConvOp) ||
+      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+    return false;
+
+  std::optional<AddressingModeInfo> AddrModeInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AddrModeInfo)
+    return false;
+
+  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodeCONVStore(
+      StoreI, *ConvOp, AddrModeInfo->ImmediateOffset);
+
+  if (!LSO)
+    return false;
+
+  // Check if we need to program the SRS sign control register for a
+  // non-constant sign parameter before emitting the fused VST.CONV.
+  std::optional<Register> SignReg = getConvStoreNonConstantSignReg(*ConvOp);
+
+  MIB.setInstr(StoreI);
+  auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
+
+  for (auto Def : StoreI.defs())
+    NewInstr.addDef(Def.getReg());
+
+  // Operand order differs between targets
+  if (storeConvSourceBeforeAddressingMode()) {
+    addStoreConvSourceOperands(NewInstr, *ConvOp, MRI);
+    addAddressingMode(NewInstr, *AddrModeInfo, LSO->FitsImmediateRange, false,
+                      MRI);
+  } else {
+    addAddressingMode(NewInstr, *AddrModeInfo, LSO->FitsImmediateRange, false,
+                      MRI);
+    addStoreConvSourceOperands(NewInstr, *ConvOp, MRI);
+  }
+
+  NewInstr.cloneMemRefs(StoreI);
+
+  if (SignReg)
+    setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(),
+                         *SignReg);
+
+  makeDeadMI(*ConvOp, MRI);
+  StoreI.eraseFromParent();
+  return constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI);
+}
+
 bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
     MachineInstr &CONVI, MachineRegisterInfo &MRI) {
   Register LoadResult = CONVI.getOperand(2).getReg();
@@ -1059,14 +1128,20 @@ AIEBaseInstructionSelector::getCombinedOpcodeCONVLoad(
   return {};
 }
 
+std::optional<unsigned>
+AIEBaseInstructionSelector::getNoSideEffectsOpcode(unsigned Opcode) const {
+  if (Opcode == TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS)
+    return TargetOpcode::G_INTRINSIC;
+  return std::nullopt;
+}
+
 // Make an instruction that a fused instruction replaces, trivially dead, for
 // instruction selection to erase it: drop its side effects and give its defs,
 // which the fused instruction now defines, new virtual registers.
 void AIEBaseInstructionSelector::makeDeadMI(MachineInstr &MI,
                                             MachineRegisterInfo &MRI) {
-  if (MI.getOpcode() == TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS) {
-    MI.setDesc(TII.get(TargetOpcode::G_INTRINSIC));
-  }
+  if (auto NoSEOpcode = getNoSideEffectsOpcode(MI.getOpcode()))
+    MI.setDesc(TII.get(*NoSEOpcode));
 
   for (auto *Def = MI.defs().begin(); Def != MI.defs().end(); ++Def) {
     Register NewReg = MRI.cloneVirtualRegister(Def->getReg());
@@ -1090,8 +1165,10 @@ void AIEBaseInstructionSelector::insertPtrAddForOffset(MachineRegisterInfo &MRI,
   // Both instruction have the pointer and the offset in the same operands
   assert(TII.isGenericOffsetMemOpcode(MemI.getOpcode()) &&
          "Unexpected instruction in instrPtrAddForOffset");
-  const unsigned PointerRegIndex = 1;
-  const unsigned OffsetRegIndex = 2;
+  const unsigned PostIncIndexedOffset =
+      TII.isPostincIndexedLoadStoreOpcode(MemI.getOpcode()) ? 1 : 0;
+  const unsigned PointerRegIndex = 1 + PostIncIndexedOffset;
+  const unsigned OffsetRegIndex = 2 + PostIncIndexedOffset;
 
   Register NewPtrReg =
       MRI.cloneVirtualRegister(MemI.getOperand(PointerRegIndex).getReg());
@@ -1245,13 +1322,14 @@ bool AIEBaseInstructionSelector::selectG_CONSTANT(MachineInstr &I,
   const Register DstReg = I.getOperand(0).getReg();
   const LLT Ty = MRI.getType(DstReg);
   assert((Ty == LLT::pointer(0, 20) || Ty == LLT::scalar(20) ||
-          Ty == LLT::scalar(32)) &&
-         "Only support 20, 32-bit integer and 20-bit pointer constants");
+          Ty == LLT::scalar(32) || Ty == LLT::scalar(5)) &&
+         "Only support 5, 20, 32-bit integer and 20-bit pointer constants");
   const RegisterBank &DstRB = *RBI.getRegBank(DstReg, MRI, TRI);
   assert((DstRB.getID() == TRI.getPTRRegBankID() ||
           DstRB.getID() == TRI.getMODRegBankID() ||
-          DstRB.getID() == TRI.getGPRRegBankID()) &&
-         "Expected constants only on GPR, MOD and PTR register banks");
+          DstRB.getID() == TRI.getGPRRegBankID() ||
+          DstRB.getID() == TRI.getIDXRegBankID()) &&
+         "Expected constants only on GPR, MOD, PTR and IDX register banks");
 
   APInt Imm = I.getOperand(1).getCImm()->getValue();
   auto OpCode = TII.getConstantMovOpcode(MRI, DstReg, Imm);

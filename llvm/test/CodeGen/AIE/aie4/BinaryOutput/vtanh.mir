@@ -1,0 +1,56 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VTANH
+    $x8 = VTANH $y2
+    $x6 = VTANH $y7
+    $x12 = VTANH $y6
+    $x5 = VTANH $y1
+    $x11 = VTANH $y4
+    $x3 = VTANH $y5
+    $x9 = VTANH $y3
+    $x15 = VTANH $y0
+    $x14 = VTANH $y2
+    $x10 = VTANH $y7
+    $x13 = VTANH $y6
+    $x2 = VTANH $y1
+    $x1 = VTANH $y4
+    $x4 = VTANH $y5
+    $x7 = VTANH $y3
+    $x0 = VTANH $y0
+...
+
+# CHECK: 0: 7c ea a2 84 vtanh x8, y2
+# CHECK: 4: 7c ea a2 6e vtanh x6, y7
+# CHECK: 8: 7c ea a2 cc vtanh x12, y6
+# CHECK: c: 7c ea a2 52 vtanh x5, y1
+# CHECK: 10: 7c ea a2 b8 vtanh x11, y4
+# CHECK: 14: 7c ea a2 3a vtanh x3, y5
+# CHECK: 18: 7c ea a2 96 vtanh x9, y3
+# CHECK: 1c: 7c ea a2 f0 vtanh x15, y0
+# CHECK: 20: 7c ea a2 e4 vtanh x14, y2
+# CHECK: 24: 7c ea a2 ae vtanh x10, y7
+# CHECK: 28: 7c ea a2 dc vtanh x13, y6
+# CHECK: 2c: 7c ea a2 22 vtanh x2, y1
+# CHECK: 30: 7c ea a2 18 vtanh x1, y4
+# CHECK: 34: 7c ea a2 4a vtanh x4, y5
+# CHECK: 38: 7c ea a2 76 vtanh x7, y3
+# CHECK: 3c: 7c ea a2 00 vtanh x0, y0

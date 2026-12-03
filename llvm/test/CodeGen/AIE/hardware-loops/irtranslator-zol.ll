@@ -4,12 +4,16 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 
 ; RUN: llc -O2 -mtriple=aie2 -stop-after=irtranslator --enable-aie-hardware-loops --enable-aie-zero-overhead-loops \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2
 ; RUN: llc -O2 -mtriple=aie2p -stop-after=irtranslator --enable-aie-hardware-loops --enable-aie-zero-overhead-loops \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2p
+; RUN: llc -O2 -mtriple=aie4 -stop-after=irtranslator --enable-aie-hardware-loops --enable-aie-zero-overhead-loops \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
+; RUN: llc -O2 -mtriple=aie4a -stop-after=irtranslator --enable-aie-hardware-loops --enable-aie-zero-overhead-loops \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
 
 ; This test feeds a normal counted loop in LLVM IR. We check that it is
 ; recognised as a hardware loop by the llvm shapers and then correctly
@@ -85,6 +89,41 @@ define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
   ; AIE2p-NEXT:   [[INT:%[0-9]+]]:_(s1) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.loop.decrement), [[C]](s32)
   ; AIE2p-NEXT:   G_BRCOND [[INT]](s1), %bb.3
   ; AIE2p-NEXT:   G_BR %bb.2
+  ;
+  ; AIE4-LABEL: name: simple
+  ; AIE4: bb.1.for.body.lr.ph:
+  ; AIE4-NEXT:   successors: %bb.3(0x80000000)
+  ; AIE4-NEXT:   liveins: $p0, $p1, $r0
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:_(p0) = COPY $p1
+  ; AIE4-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+  ; AIE4-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+  ; AIE4-NEXT:   [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+  ; AIE4-NEXT:   [[LOAD:%[0-9]+]]:_(s32) = G_LOAD [[COPY]](p0) :: (load (s32) from %ir.out)
+  ; AIE4-NEXT:   G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.set.loop.iterations), [[COPY2]](s32)
+  ; AIE4-NEXT:   G_BR %bb.3
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2.for.cond.cleanup:
+  ; AIE4-NEXT:   PseudoRET implicit $lr
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.3.for.body:
+  ; AIE4-NEXT:   successors: %bb.3(0x7c000000), %bb.2(0x04000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[PHI:%[0-9]+]]:_(s32) = G_PHI [[LOAD]](s32), %bb.1, %12(s32), %bb.3
+  ; AIE4-NEXT:   [[PHI1:%[0-9]+]]:_(s32) = G_PHI [[C1]](s32), %bb.1, %14(s32), %bb.3
+  ; AIE4-NEXT:   [[TRUNC:%[0-9]+]]:_(s20) = G_TRUNC [[PHI1]](s32)
+  ; AIE4-NEXT:   [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 4
+  ; AIE4-NEXT:   [[MUL:%[0-9]+]]:_(s20) = nsw G_MUL [[TRUNC]], [[C2]]
+  ; AIE4-NEXT:   [[PTR_ADD:%[0-9]+]]:_(p0) = nusw inbounds G_PTR_ADD [[COPY1]], [[MUL]](s20)
+  ; AIE4-NEXT:   [[COPY3:%[0-9]+]]:_(p0) = COPY [[PTR_ADD]](p0)
+  ; AIE4-NEXT:   [[LOAD1:%[0-9]+]]:_(s32) = G_LOAD [[COPY3]](p0) :: (load (s32) from %ir.arrayidx)
+  ; AIE4-NEXT:   [[ADD:%[0-9]+]]:_(s32) = nsw G_ADD [[PHI]], [[LOAD1]]
+  ; AIE4-NEXT:   G_STORE [[ADD]](s32), [[COPY]](p0) :: (store (s32) into %ir.out)
+  ; AIE4-NEXT:   [[ADD1:%[0-9]+]]:_(s32) = nuw nsw G_ADD [[PHI1]], [[C]]
+  ; AIE4-NEXT:   [[INT:%[0-9]+]]:_(s1) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.loop.decrement), [[C]](s32)
+  ; AIE4-NEXT:   G_BRCOND [[INT]](s1), %bb.3
+  ; AIE4-NEXT:   G_BR %bb.2
 for.body.lr.ph:
   %out.promoted = load i32, ptr %out, align 4
   br label %for.body

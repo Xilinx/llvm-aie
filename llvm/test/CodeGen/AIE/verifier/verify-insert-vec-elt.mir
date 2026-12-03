@@ -6,6 +6,8 @@
 # (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
 # RUN: not --crash llc -mtriple=aie2 -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
 # RUN: not --crash llc -mtriple=aie2p -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
+# RUN: not --crash llc -mtriple=aie4 -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
+# RUN: not --crash llc -mtriple=aie4a -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
 
 # This test ensures that the Machine Verifier detects illegal G_AIE_INSERT_VECTOR_ELT
 

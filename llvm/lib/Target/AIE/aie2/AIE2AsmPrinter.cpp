@@ -209,7 +209,8 @@ llvm::createAIE2AsmPrinterPass(TargetMachine &TM,
 // LLVMInitializeAIEAsmPrinter.
 void initializeAIE2AsmPrinters() {
   RegisterAsmPrinter<AIE2AsmPrinter> AP2(getTheAIE2Target());
-  // FIXME using AIE2AsmPrinter for AIE2P and AIE2PS target
+  // FIXME using AIE2AsmPrinter for AIE2P, AIE2PS and AIE4 target
   RegisterAsmPrinter<AIE2AsmPrinter> AP2P(getTheAIE2PTarget());
   RegisterAsmPrinter<AIE2AsmPrinter> AP2PS(getTheAIE2PSTarget());
+  RegisterAsmPrinter<AIE2AsmPrinter> AP4(getTheAIE4Target());
 }

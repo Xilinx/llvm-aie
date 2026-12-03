@@ -20,6 +20,7 @@ void initializeAIE1AsmParser();
 void initializeAIE2AsmParser();
 void initializeAIE2PAsmParser();
 void initializeAIE2PSAsmParser();
+void initializeAIE4AsmParser();
 
 // Force static initialization of all AIE sub-target asm parsers.
 extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIEAsmParser() {
@@ -27,4 +28,5 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIEAsmParser() {
   initializeAIE2AsmParser();
   initializeAIE2PAsmParser();
   initializeAIE2PSAsmParser();
+  initializeAIE4AsmParser();
 }

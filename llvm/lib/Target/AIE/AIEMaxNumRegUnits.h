@@ -25,11 +25,15 @@
 #define GET_NUM_REGUNITS
 #include "AIE2PSGenRegisterInfo.inc"
 
+#define GET_NUM_REGUNITS
+#include "AIE4GenRegisterInfo.inc"
+
 #include "StaticBitSet.h"
 
 constexpr const int TotalNumRegUnits =
-    std::max({AIE2PSRegInfo::NumRegUnits, AIE2PRegInfo::NumRegUnits,
-              AIE2RegInfo::NumRegUnits, AIERegInfo::NumRegUnits});
+    std::max({AIE4RegInfo::NumRegUnits, AIE2PSRegInfo::NumRegUnits,
+              AIE2PRegInfo::NumRegUnits, AIE2RegInfo::NumRegUnits,
+              AIERegInfo::NumRegUnits});
 
 /// PartSet: a bit set sized to hold one bit per register unit.
 /// Used as the occupancy representation in Liveness, replacing LaneBitmask.

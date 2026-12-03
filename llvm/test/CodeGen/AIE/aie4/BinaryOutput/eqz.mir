@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; EQZ
+    $r15 = EQZ $r14, implicit $crfporder
+    $r16 = EQZ $r12, implicit $crfporder
+    $r4 = EQZ $r30, implicit $crfporder
+    $r11 = EQZ $r28, implicit $crfporder
+    $r6 = EQZ $r22, implicit $crfporder
+    $r9 = EQZ $r8, implicit $crfporder
+    $r8 = EQZ $r13, implicit $crfporder
+    $r12 = EQZ $r29, implicit $crfporder
+    $r13 = EQZ $r18, implicit $crfporder
+    $r19 = EQZ $r26, implicit $crfporder
+    $r29 = EQZ $r11, implicit $crfporder
+    $r22 = EQZ $r2, implicit $crfporder
+    $r26 = EQZ $r27, implicit $crfporder
+    $r21 = EQZ $r16, implicit $crfporder
+    $r7 = EQZ $r24, implicit $crfporder
+    $r27 = EQZ $r9, implicit $crfporder
+    $r31 = EQZ $r1, implicit $crfporder
+    $r28 = EQZ $r0, implicit $crfporder
+    $r10 = EQZ $r15, implicit $crfporder
+    $r0 = EQZ $r25, implicit $crfporder
+    $r5 = EQZ $r17, implicit $crfporder
+    $r14 = EQZ $r7, implicit $crfporder
+    $r24 = EQZ $r4, implicit $crfporder
+    $r1 = EQZ $r23, implicit $crfporder
+    $r17 = EQZ $r6, implicit $crfporder
+    $r3 = EQZ $r20, implicit $crfporder
+    $r25 = EQZ $r5, implicit $crfporder
+    $r18 = EQZ $r3, implicit $crfporder
+    $r30 = EQZ $r19, implicit $crfporder
+    $r20 = EQZ $r10, implicit $crfporder
+    $r2 = EQZ $r21, implicit $crfporder
+    $r23 = EQZ $r31, implicit $crfporder
+...
+
+# CHECK: 0: bc ba d9 73 eqz r15, r14
+# CHECK: 4: bc ba 19 64 eqz r16, r12
+# CHECK: 8: bc ba 19 f1 eqz r4, r30
+# CHECK: c: bc ba d9 e2 eqz r11, r28
+# CHECK: 10: bc ba 99 b1 eqz r6, r22
+# CHECK: 14: bc ba 59 42 eqz r9, r8
+# CHECK: 18: bc ba 19 6a eqz r8, r13
+# CHECK: 1c: bc ba 19 eb eqz r12, r29
+# CHECK: 20: bc ba 59 93 eqz r13, r18
+# CHECK: 24: bc ba d9 d4 eqz r19, r26
+# CHECK: 28: bc ba 59 5f eqz r29, r11
+# CHECK: 2c: bc ba 99 15 eqz r22, r2
+# CHECK: 30: bc ba 99 de eqz r26, r27
+# CHECK: 34: bc ba 59 85 eqz r21, r16
+# CHECK: 38: bc ba d9 c1 eqz r7, r24
+# CHECK: 3c: bc ba d9 4e eqz r27, r9
+# CHECK: 40: bc ba d9 0f eqz r31, r1
+# CHECK: 44: bc ba 19 07 eqz r28, r0
+# CHECK: 48: bc ba 99 7a eqz r10, r15
+# CHECK: 4c: bc ba 19 c8 eqz r0, r25
+# CHECK: 50: bc ba 59 89 eqz r5, r17
+# CHECK: 54: bc ba 99 3b eqz r14, r7
+# CHECK: 58: bc ba 19 26 eqz r24, r4
+# CHECK: 5c: bc ba 59 b8 eqz r1, r23
+# CHECK: 60: bc ba 59 34 eqz r17, r6
+# CHECK: 64: bc ba d9 a0 eqz r3, r20
+# CHECK: 68: bc ba 59 2e eqz r25, r5
+# CHECK: 6c: bc ba 99 1c eqz r18, r3
+# CHECK: 70: bc ba 99 9f eqz r30, r19
+# CHECK: 74: bc ba 19 55 eqz r20, r10
+# CHECK: 78: bc ba 99 a8 eqz r2, r21
+# CHECK: 7c: bc ba d9 fd eqz r23, r31

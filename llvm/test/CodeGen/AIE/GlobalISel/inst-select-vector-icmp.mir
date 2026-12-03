@@ -7,6 +7,8 @@
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
 
 ---
 name: test_icmp_V16S32_slt
@@ -32,6 +34,15 @@ body: |
     ; AIE2PS-NEXT: [[VLT_32_vaddSign1_:%[0-9]+]]:mrs16m = VLT_32_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vaddSign1_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_slt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_32_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VLT_32_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vec_compare_vaddSign1_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(slt), %0, %1
@@ -63,6 +74,15 @@ body: |
     ; AIE2PS-NEXT: [[VLT_32_vaddSign0_:%[0-9]+]]:mrs16m = VLT_32_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vaddSign0_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_ult
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_32_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VLT_32_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vec_compare_vaddSign0_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ult), %0, %1
@@ -94,6 +114,15 @@ body: |
     ; AIE2PS-NEXT: [[VGE_32_vaddSign1_:%[0-9]+]]:mrs16m = VGE_32_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vaddSign1_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_sle
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_32_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VGE_32_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vec_compare_vaddSign1_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sle), %0, %1
@@ -125,6 +154,15 @@ body: |
     ; AIE2PS-NEXT: [[VGE_32_vaddSign0_:%[0-9]+]]:mrs16m = VGE_32_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vaddSign0_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_ule
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_32_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VGE_32_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vec_compare_vaddSign0_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ule), %0, %1
@@ -156,6 +194,15 @@ body: |
     ; AIE2PS-NEXT: [[VGE_32_vaddSign1_:%[0-9]+]]:mrs16m = VGE_32_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vaddSign1_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_sge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_32_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VGE_32_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vec_compare_vaddSign1_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sge), %0, %1
@@ -187,6 +234,15 @@ body: |
     ; AIE2PS-NEXT: [[VGE_32_vaddSign0_:%[0-9]+]]:mrs16m = VGE_32_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vaddSign0_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_uge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_32_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VGE_32_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VGE_32_vec_compare_vaddSign0_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(uge), %0, %1
@@ -218,6 +274,15 @@ body: |
     ; AIE2PS-NEXT: [[VLT_32_vaddSign1_:%[0-9]+]]:mrs16m = VLT_32_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vaddSign1_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_sgt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_32_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VLT_32_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vec_compare_vaddSign1_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sgt), %0, %1
@@ -249,6 +314,15 @@ body: |
     ; AIE2PS-NEXT: [[VLT_32_vaddSign0_:%[0-9]+]]:mrs16m = VLT_32_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vaddSign0_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_ugt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_32_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VLT_32_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VLT_32_vec_compare_vaddSign0_]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ugt), %0, %1
@@ -282,6 +356,16 @@ body: |
     ; AIE2PS-NEXT: [[VEQZ_32_:%[0-9]+]]:mrs16m = VEQZ_32 [[VSUB_32_]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VEQZ_32_]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_eq
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VSUB_32_vec_add:%[0-9]+]]:vec512 = VSUB_32_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_32_vec_eqz:%[0-9]+]]:mrs16m = VEQZ_32_vec_eqz [[VSUB_32_vec_add]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[VEQZ_32_vec_eqz]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(eq), %0, %1
@@ -318,6 +402,18 @@ body: |
     ; AIE2PS-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[VEQZ_32_]], [[MOV_RLC_imm11_pseudo]]
     ; AIE2PS-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[XOR]]
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V16S32_ne
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -1
+    ; AIE4-NEXT: [[VSUB_32_vec_add:%[0-9]+]]:vec512 = VSUB_32_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_32_vec_eqz:%[0-9]+]]:mrs16m = VEQZ_32_vec_eqz [[VSUB_32_vec_add]]
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[VEQZ_32_vec_eqz]], [[MOV_RLC_imm11_pseudo]]
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY [[XOR]]
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]]
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:vregbank(<16 x s32>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ne), %0, %1
@@ -347,6 +443,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_16_vaddSign1_:%[0-9]+]]:mrs16m = VLT_16_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $r0 = COPY [[VLT_16_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_slt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_16_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VLT_16_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: $r0 = COPY [[VLT_16_vec_compare_vaddSign1_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(slt), %0, %1
@@ -375,6 +479,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_16_vaddSign0_:%[0-9]+]]:mrs16m = VLT_16_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $r0 = COPY [[VLT_16_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_ult
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_16_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VLT_16_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: $r0 = COPY [[VLT_16_vec_compare_vaddSign0_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ult), %0, %1
@@ -403,6 +515,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_16_vaddSign1_:%[0-9]+]]:mrs16m = VGE_16_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $r0 = COPY [[VGE_16_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_sle
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_16_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VGE_16_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: $r0 = COPY [[VGE_16_vec_compare_vaddSign1_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sle), %0, %1
@@ -431,6 +551,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_16_vaddSign0_:%[0-9]+]]:mrs16m = VGE_16_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $r0 = COPY [[VGE_16_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_ule
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_16_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VGE_16_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: $r0 = COPY [[VGE_16_vec_compare_vaddSign0_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ule), %0, %1
@@ -459,6 +587,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_16_vaddSign1_:%[0-9]+]]:mrs16m = VGE_16_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $r0 = COPY [[VGE_16_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_sge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_16_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VGE_16_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: $r0 = COPY [[VGE_16_vec_compare_vaddSign1_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sge), %0, %1
@@ -487,6 +623,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_16_vaddSign0_:%[0-9]+]]:mrs16m = VGE_16_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $r0 = COPY [[VGE_16_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_uge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_16_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VGE_16_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: $r0 = COPY [[VGE_16_vec_compare_vaddSign0_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(uge), %0, %1
@@ -515,6 +659,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_16_vaddSign1_:%[0-9]+]]:mrs16m = VLT_16_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $r0 = COPY [[VLT_16_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_sgt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_16_vec_compare_vaddSign1_:%[0-9]+]]:mrs16m = VLT_16_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: $r0 = COPY [[VLT_16_vec_compare_vaddSign1_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(sgt), %0, %1
@@ -543,6 +695,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_16_vaddSign0_:%[0-9]+]]:mrs16m = VLT_16_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $r0 = COPY [[VLT_16_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_ugt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_16_vec_compare_vaddSign0_:%[0-9]+]]:mrs16m = VLT_16_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: $r0 = COPY [[VLT_16_vec_compare_vaddSign0_]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ugt), %0, %1
@@ -573,6 +733,15 @@ body: |
     ; AIE2PS-NEXT: [[VSUB_16_:%[0-9]+]]:vec512 = VSUB_16 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: [[VEQZ_16_:%[0-9]+]]:mrs16m = VEQZ_16 [[VSUB_16_]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: $r0 = COPY [[VEQZ_16_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_eq
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VSUB_16_vec_add:%[0-9]+]]:vec512 = VSUB_16_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_16_vec_eqz:%[0-9]+]]:mrs16m = VEQZ_16_vec_eqz [[VSUB_16_vec_add]]
+    ; AIE4-NEXT: $r0 = COPY [[VEQZ_16_vec_eqz]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(eq), %0, %1
@@ -607,6 +776,17 @@ body: |
     ; AIE2PS-NEXT: [[VEQZ_16_:%[0-9]+]]:mrs16m = VEQZ_16 [[VSUB_16_]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[VEQZ_16_]], [[MOV_RLC_imm11_pseudo]]
     ; AIE2PS-NEXT: $r0 = COPY [[XOR]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V32S16_ne
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -1
+    ; AIE4-NEXT: [[VSUB_16_vec_add:%[0-9]+]]:vec512 = VSUB_16_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_16_vec_eqz:%[0-9]+]]:mrs16m = VEQZ_16_vec_eqz [[VSUB_16_vec_add]]
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:mlockid_reg = XOR [[VEQZ_16_vec_eqz]], [[MOV_RLC_imm11_pseudo]]
+    ; AIE4-NEXT: $r0 = COPY [[XOR]]
     %0:vregbank(<32 x s16>) = COPY $x0
     %1:vregbank(<32 x s16>) = COPY $x1
     %2:gprregbank(<32 x s1>) = G_AIE_VECTOR_ICMP intpred(ne), %0, %1
@@ -635,6 +815,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_8_vaddSign1_:%[0-9]+]]:el = VLT_8_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $l0 = COPY [[VLT_8_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_slt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_8_vec_compare_vaddSign1_:%[0-9]+]]:el = VLT_8_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: $l0 = COPY [[VLT_8_vec_compare_vaddSign1_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(slt), %0, %1
@@ -663,6 +851,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_8_vaddSign0_:%[0-9]+]]:el = VLT_8_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $l0 = COPY [[VLT_8_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_ult
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_8_vec_compare_vaddSign0_:%[0-9]+]]:el = VLT_8_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: $l0 = COPY [[VLT_8_vec_compare_vaddSign0_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(ult), %0, %1
@@ -691,6 +887,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_8_vaddSign1_:%[0-9]+]]:el = VGE_8_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $l0 = COPY [[VGE_8_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_sle
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_8_vec_compare_vaddSign1_:%[0-9]+]]:el = VGE_8_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: $l0 = COPY [[VGE_8_vec_compare_vaddSign1_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(sle), %0, %1
@@ -719,6 +923,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_8_vaddSign0_:%[0-9]+]]:el = VGE_8_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $l0 = COPY [[VGE_8_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_ule
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_8_vec_compare_vaddSign0_:%[0-9]+]]:el = VGE_8_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: $l0 = COPY [[VGE_8_vec_compare_vaddSign0_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(ule), %0, %1
@@ -747,6 +959,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_8_vaddSign1_:%[0-9]+]]:el = VGE_8_vaddSign1 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $l0 = COPY [[VGE_8_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_sge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_8_vec_compare_vaddSign1_:%[0-9]+]]:el = VGE_8_vec_compare_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: $l0 = COPY [[VGE_8_vec_compare_vaddSign1_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(sge), %0, %1
@@ -775,6 +995,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VGE_8_vaddSign0_:%[0-9]+]]:el = VGE_8_vaddSign0 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $l0 = COPY [[VGE_8_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_uge
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VGE_8_vec_compare_vaddSign0_:%[0-9]+]]:el = VGE_8_vec_compare_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
+    ; AIE4-NEXT: $l0 = COPY [[VGE_8_vec_compare_vaddSign0_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(uge), %0, %1
@@ -804,6 +1032,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_8_vaddSign1_:%[0-9]+]]:el = VLT_8_vaddSign1 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
     ; AIE2PS-NEXT: $l0 = COPY [[VLT_8_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_sgt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_8_vec_compare_vaddSign1_:%[0-9]+]]:el = VLT_8_vec_compare_vaddSign1 [[COPY1]], [[COPY]], implicit $vaddsign1
+    ; AIE4-NEXT: $l0 = COPY [[VLT_8_vec_compare_vaddSign1_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(sgt), %0, %1
@@ -832,6 +1068,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
     ; AIE2PS-NEXT: [[VLT_8_vaddSign0_:%[0-9]+]]:el = VLT_8_vaddSign0 [[COPY1]], [[COPY]], implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
     ; AIE2PS-NEXT: $l0 = COPY [[VLT_8_vaddSign0_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_ugt
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VLT_8_vec_compare_vaddSign0_:%[0-9]+]]:el = VLT_8_vec_compare_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
+    ; AIE4-NEXT: $l0 = COPY [[VLT_8_vec_compare_vaddSign0_]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(ugt), %0, %1
@@ -862,6 +1106,15 @@ body: |
     ; AIE2PS-NEXT: [[VSUB_8_:%[0-9]+]]:vec512 = VSUB_8 [[COPY]], [[COPY1]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: [[VEQZ_8_:%[0-9]+]]:el = VEQZ_8 [[VSUB_8_]], implicit $crbf8conf, implicit $crfp8conf
     ; AIE2PS-NEXT: $l0 = COPY [[VEQZ_8_]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_eq
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VSUB_8_vec_add:%[0-9]+]]:vec512 = VSUB_8_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_8_vec_eqz:%[0-9]+]]:el = VEQZ_8_vec_eqz [[VSUB_8_vec_add]]
+    ; AIE4-NEXT: $l0 = COPY [[VEQZ_8_vec_eqz]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(eq), %0, %1
@@ -910,6 +1163,24 @@ body: |
     ; AIE2PS-NEXT: [[XOR1:%[0-9]+]]:ere = XOR [[COPY3]], [[MOV_RLC_imm11_pseudo1]]
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:el = REG_SEQUENCE [[XOR1]], %subreg.sub_l_even, [[XOR]], %subreg.sub_l_odd
     ; AIE2PS-NEXT: $l0 = COPY [[REG_SEQUENCE]]
+    ;
+    ; AIE4-LABEL: name: test_icmp_V64S8_ne
+    ; AIE4: liveins: $x0, $x1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:vec512 = COPY $x1
+    ; AIE4-NEXT: [[VSUB_8_vec_add:%[0-9]+]]:vec512 = VSUB_8_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_8_vec_eqz:%[0-9]+]]:el = VEQZ_8_vec_eqz [[VSUB_8_vec_add]]
+    ; AIE4-NEXT: [[VSUB_8_vec_add1:%[0-9]+]]:vec512 = VSUB_8_vec_add [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: [[VEQZ_8_vec_eqz1:%[0-9]+]]:el = VEQZ_8_vec_eqz [[VSUB_8_vec_add1]]
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -1
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:ero = COPY [[VEQZ_8_vec_eqz1]].sub_l_odd
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:ero = XOR [[COPY2]], [[MOV_RLC_imm11_pseudo]]
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo1:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -1
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:ere = COPY [[VEQZ_8_vec_eqz]].sub_l_even
+    ; AIE4-NEXT: [[XOR1:%[0-9]+]]:ere = XOR [[COPY3]], [[MOV_RLC_imm11_pseudo1]]
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:el = REG_SEQUENCE [[XOR1]], %subreg.sub_l_even, [[XOR]], %subreg.sub_l_odd
+    ; AIE4-NEXT: $l0 = COPY [[REG_SEQUENCE]]
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:vregbank(<64 x s8>) = COPY $x1
     %2:gprregbank(<64 x s1>) = G_AIE_VECTOR_ICMP intpred(ne), %0, %1

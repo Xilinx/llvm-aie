@@ -7,6 +7,8 @@
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name: test_bitreverse_s10
@@ -51,6 +53,46 @@ body:             |
     ; CHECK-NEXT: [[LSHR5:%[0-9]+]]:_(s32) = G_LSHR [[OR5]], [[C10]](s32)
     ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s10) = G_TRUNC [[LSHR5]](s32)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s10)
+    ;
+    ; AIE4-LABEL: name: test_bitreverse_s10
+    ; AIE4: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 24
+    ; AIE4-NEXT: [[SHL:%[0-9]+]]:_(s32) = G_SHL [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[LSHR:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[LSHR]], [[SHL]]
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 65280
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 8
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[C]], [[C2]]
+    ; AIE4-NEXT: [[SHL1:%[0-9]+]]:_(s32) = G_SHL [[AND]], [[C3]](s32)
+    ; AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[SHL1]]
+    ; AIE4-NEXT: [[LSHR1:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C3]](s32)
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[LSHR1]], [[C2]]
+    ; AIE4-NEXT: [[OR2:%[0-9]+]]:_(s32) = G_OR [[OR1]], [[AND1]]
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s32) = G_CONSTANT i32 4
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 -252645136
+    ; AIE4-NEXT: [[AND2:%[0-9]+]]:_(s32) = G_AND [[OR2]], [[C5]]
+    ; AIE4-NEXT: [[LSHR2:%[0-9]+]]:_(s32) = G_LSHR [[AND2]], [[C4]](s32)
+    ; AIE4-NEXT: [[SHL2:%[0-9]+]]:_(s32) = G_SHL [[OR2]], [[C4]](s32)
+    ; AIE4-NEXT: [[AND3:%[0-9]+]]:_(s32) = G_AND [[SHL2]], [[C5]]
+    ; AIE4-NEXT: [[OR3:%[0-9]+]]:_(s32) = G_OR [[LSHR2]], [[AND3]]
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s32) = G_CONSTANT i32 2
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 -858993460
+    ; AIE4-NEXT: [[AND4:%[0-9]+]]:_(s32) = G_AND [[OR3]], [[C7]]
+    ; AIE4-NEXT: [[LSHR3:%[0-9]+]]:_(s32) = G_LSHR [[AND4]], [[C6]](s32)
+    ; AIE4-NEXT: [[SHL3:%[0-9]+]]:_(s32) = G_SHL [[OR3]], [[C6]](s32)
+    ; AIE4-NEXT: [[AND5:%[0-9]+]]:_(s32) = G_AND [[SHL3]], [[C7]]
+    ; AIE4-NEXT: [[OR4:%[0-9]+]]:_(s32) = G_OR [[LSHR3]], [[AND5]]
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1431655766
+    ; AIE4-NEXT: [[AND6:%[0-9]+]]:_(s32) = G_AND [[OR4]], [[C9]]
+    ; AIE4-NEXT: [[LSHR4:%[0-9]+]]:_(s32) = G_LSHR [[AND6]], [[C8]](s32)
+    ; AIE4-NEXT: [[SHL4:%[0-9]+]]:_(s32) = G_SHL [[OR4]], [[C8]](s32)
+    ; AIE4-NEXT: [[AND7:%[0-9]+]]:_(s32) = G_AND [[SHL4]], [[C9]]
+    ; AIE4-NEXT: [[OR5:%[0-9]+]]:_(s32) = G_OR [[LSHR4]], [[AND7]]
+    ; AIE4-NEXT: [[C10:%[0-9]+]]:_(s32) = G_CONSTANT i32 22
+    ; AIE4-NEXT: [[LSHR5:%[0-9]+]]:_(s32) = G_LSHR [[OR5]], [[C10]](s32)
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s10) = G_TRUNC [[LSHR5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s10)
     %0:_(s10) = G_CONSTANT i10 0
     %1:_(s10) = G_BITREVERSE %0
     PseudoRET implicit $lr, implicit %1
@@ -99,6 +141,46 @@ body:             |
     ; CHECK-NEXT: [[LSHR5:%[0-9]+]]:_(s32) = G_LSHR [[OR5]], [[C10]](s32)
     ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s10) = G_TRUNC [[LSHR5]](s32)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s10)
+    ;
+    ; AIE4-LABEL: name: test_bitreverse_s10_mac_conf
+    ; AIE4: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 67
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 24
+    ; AIE4-NEXT: [[SHL:%[0-9]+]]:_(s32) = G_SHL [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[LSHR:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[LSHR]], [[SHL]]
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 65280
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 8
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[C]], [[C2]]
+    ; AIE4-NEXT: [[SHL1:%[0-9]+]]:_(s32) = G_SHL [[AND]], [[C3]](s32)
+    ; AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[SHL1]]
+    ; AIE4-NEXT: [[LSHR1:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C3]](s32)
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[LSHR1]], [[C2]]
+    ; AIE4-NEXT: [[OR2:%[0-9]+]]:_(s32) = G_OR [[OR1]], [[AND1]]
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s32) = G_CONSTANT i32 4
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 -252645136
+    ; AIE4-NEXT: [[AND2:%[0-9]+]]:_(s32) = G_AND [[OR2]], [[C5]]
+    ; AIE4-NEXT: [[LSHR2:%[0-9]+]]:_(s32) = G_LSHR [[AND2]], [[C4]](s32)
+    ; AIE4-NEXT: [[SHL2:%[0-9]+]]:_(s32) = G_SHL [[OR2]], [[C4]](s32)
+    ; AIE4-NEXT: [[AND3:%[0-9]+]]:_(s32) = G_AND [[SHL2]], [[C5]]
+    ; AIE4-NEXT: [[OR3:%[0-9]+]]:_(s32) = G_OR [[LSHR2]], [[AND3]]
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s32) = G_CONSTANT i32 2
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 -858993460
+    ; AIE4-NEXT: [[AND4:%[0-9]+]]:_(s32) = G_AND [[OR3]], [[C7]]
+    ; AIE4-NEXT: [[LSHR3:%[0-9]+]]:_(s32) = G_LSHR [[AND4]], [[C6]](s32)
+    ; AIE4-NEXT: [[SHL3:%[0-9]+]]:_(s32) = G_SHL [[OR3]], [[C6]](s32)
+    ; AIE4-NEXT: [[AND5:%[0-9]+]]:_(s32) = G_AND [[SHL3]], [[C7]]
+    ; AIE4-NEXT: [[OR4:%[0-9]+]]:_(s32) = G_OR [[LSHR3]], [[AND5]]
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1431655766
+    ; AIE4-NEXT: [[AND6:%[0-9]+]]:_(s32) = G_AND [[OR4]], [[C9]]
+    ; AIE4-NEXT: [[LSHR4:%[0-9]+]]:_(s32) = G_LSHR [[AND6]], [[C8]](s32)
+    ; AIE4-NEXT: [[SHL4:%[0-9]+]]:_(s32) = G_SHL [[OR4]], [[C8]](s32)
+    ; AIE4-NEXT: [[AND7:%[0-9]+]]:_(s32) = G_AND [[SHL4]], [[C9]]
+    ; AIE4-NEXT: [[OR5:%[0-9]+]]:_(s32) = G_OR [[LSHR4]], [[AND7]]
+    ; AIE4-NEXT: [[C10:%[0-9]+]]:_(s32) = G_CONSTANT i32 22
+    ; AIE4-NEXT: [[LSHR5:%[0-9]+]]:_(s32) = G_LSHR [[OR5]], [[C10]](s32)
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s10) = G_TRUNC [[LSHR5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s10)
     %0:_(s10) = G_CONSTANT i10 67
     %1:_(s10) = G_BITREVERSE %0
     PseudoRET implicit $lr, implicit %1
@@ -132,6 +214,31 @@ body:             |
     ; CHECK-NEXT: [[AND5:%[0-9]+]]:_(s32) = G_AND [[SHL2]], [[C6]]
     ; CHECK-NEXT: [[OR2:%[0-9]+]]:_(s32) = G_OR [[LSHR2]], [[AND5]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[OR2]](s32)
+    ;
+    ; AIE4-LABEL: name: test_bitreverse_s32
+    ; AIE4: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 4
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 -252645136
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[C]], [[C2]]
+    ; AIE4-NEXT: [[LSHR:%[0-9]+]]:_(s32) = G_LSHR [[AND]], [[C1]](s32)
+    ; AIE4-NEXT: [[SHL:%[0-9]+]]:_(s32) = G_SHL [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[SHL]], [[C2]]
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[LSHR]], [[AND1]]
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 2
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s32) = G_CONSTANT i32 -858993460
+    ; AIE4-NEXT: [[AND2:%[0-9]+]]:_(s32) = G_AND [[OR]], [[C4]]
+    ; AIE4-NEXT: [[LSHR1:%[0-9]+]]:_(s32) = G_LSHR [[AND2]], [[C3]](s32)
+    ; AIE4-NEXT: [[SHL1:%[0-9]+]]:_(s32) = G_SHL [[OR]], [[C3]](s32)
+    ; AIE4-NEXT: [[AND3:%[0-9]+]]:_(s32) = G_AND [[SHL1]], [[C4]]
+    ; AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[LSHR1]], [[AND3]]
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1431655766
+    ; AIE4-NEXT: [[AND4:%[0-9]+]]:_(s32) = G_AND [[OR1]], [[C6]]
+    ; AIE4-NEXT: [[LSHR2:%[0-9]+]]:_(s32) = G_LSHR [[AND4]], [[C5]](s32)
+    ; AIE4-NEXT: [[SHL2:%[0-9]+]]:_(s32) = G_SHL [[OR1]], [[C5]](s32)
+    ; AIE4-NEXT: [[AND5:%[0-9]+]]:_(s32) = G_AND [[SHL2]], [[C6]]
+    ; AIE4-NEXT: [[OR2:%[0-9]+]]:_(s32) = G_OR [[LSHR2]], [[AND5]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[OR2]](s32)
     %0:_(s32) = G_CONSTANT i32 0
     %1:_(s32) = G_BITREVERSE %0
     PseudoRET implicit $lr, implicit %1
@@ -202,6 +309,68 @@ body:             |
     ; CHECK-NEXT: [[OR11:%[0-9]+]]:_(s32) = G_OR [[LSHR9]], [[AND15]]
     ; CHECK-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[OR5]](s32), [[OR11]](s32)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[MV]](s64)
+    ;
+    ; AIE4-LABEL: name: test_bitreverse_s64
+    ; AIE4: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 24
+    ; AIE4-NEXT: [[SHL:%[0-9]+]]:_(s32) = G_SHL [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[LSHR:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[LSHR]], [[SHL]]
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 65280
+    ; AIE4-NEXT: [[C3:%[0-9]+]]:_(s32) = G_CONSTANT i32 8
+    ; AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[C]], [[C2]]
+    ; AIE4-NEXT: [[SHL1:%[0-9]+]]:_(s32) = G_SHL [[AND]], [[C3]](s32)
+    ; AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[SHL1]]
+    ; AIE4-NEXT: [[LSHR1:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C3]](s32)
+    ; AIE4-NEXT: [[AND1:%[0-9]+]]:_(s32) = G_AND [[LSHR1]], [[C2]]
+    ; AIE4-NEXT: [[OR2:%[0-9]+]]:_(s32) = G_OR [[OR1]], [[AND1]]
+    ; AIE4-NEXT: [[C4:%[0-9]+]]:_(s32) = G_CONSTANT i32 4
+    ; AIE4-NEXT: [[C5:%[0-9]+]]:_(s32) = G_CONSTANT i32 -252645136
+    ; AIE4-NEXT: [[AND2:%[0-9]+]]:_(s32) = G_AND [[OR2]], [[C5]]
+    ; AIE4-NEXT: [[LSHR2:%[0-9]+]]:_(s32) = G_LSHR [[AND2]], [[C4]](s32)
+    ; AIE4-NEXT: [[SHL2:%[0-9]+]]:_(s32) = G_SHL [[OR2]], [[C4]](s32)
+    ; AIE4-NEXT: [[AND3:%[0-9]+]]:_(s32) = G_AND [[SHL2]], [[C5]]
+    ; AIE4-NEXT: [[OR3:%[0-9]+]]:_(s32) = G_OR [[LSHR2]], [[AND3]]
+    ; AIE4-NEXT: [[C6:%[0-9]+]]:_(s32) = G_CONSTANT i32 2
+    ; AIE4-NEXT: [[C7:%[0-9]+]]:_(s32) = G_CONSTANT i32 -858993460
+    ; AIE4-NEXT: [[AND4:%[0-9]+]]:_(s32) = G_AND [[OR3]], [[C7]]
+    ; AIE4-NEXT: [[LSHR3:%[0-9]+]]:_(s32) = G_LSHR [[AND4]], [[C6]](s32)
+    ; AIE4-NEXT: [[SHL3:%[0-9]+]]:_(s32) = G_SHL [[OR3]], [[C6]](s32)
+    ; AIE4-NEXT: [[AND5:%[0-9]+]]:_(s32) = G_AND [[SHL3]], [[C7]]
+    ; AIE4-NEXT: [[OR4:%[0-9]+]]:_(s32) = G_OR [[LSHR3]], [[AND5]]
+    ; AIE4-NEXT: [[C8:%[0-9]+]]:_(s32) = G_CONSTANT i32 1
+    ; AIE4-NEXT: [[C9:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1431655766
+    ; AIE4-NEXT: [[AND6:%[0-9]+]]:_(s32) = G_AND [[OR4]], [[C9]]
+    ; AIE4-NEXT: [[LSHR4:%[0-9]+]]:_(s32) = G_LSHR [[AND6]], [[C8]](s32)
+    ; AIE4-NEXT: [[SHL4:%[0-9]+]]:_(s32) = G_SHL [[OR4]], [[C8]](s32)
+    ; AIE4-NEXT: [[AND7:%[0-9]+]]:_(s32) = G_AND [[SHL4]], [[C9]]
+    ; AIE4-NEXT: [[OR5:%[0-9]+]]:_(s32) = G_OR [[LSHR4]], [[AND7]]
+    ; AIE4-NEXT: [[SHL5:%[0-9]+]]:_(s32) = G_SHL [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[LSHR5:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C1]](s32)
+    ; AIE4-NEXT: [[OR6:%[0-9]+]]:_(s32) = G_OR [[LSHR5]], [[SHL5]]
+    ; AIE4-NEXT: [[AND8:%[0-9]+]]:_(s32) = G_AND [[C]], [[C2]]
+    ; AIE4-NEXT: [[SHL6:%[0-9]+]]:_(s32) = G_SHL [[AND8]], [[C3]](s32)
+    ; AIE4-NEXT: [[OR7:%[0-9]+]]:_(s32) = G_OR [[OR6]], [[SHL6]]
+    ; AIE4-NEXT: [[LSHR6:%[0-9]+]]:_(s32) = G_LSHR [[C]], [[C3]](s32)
+    ; AIE4-NEXT: [[AND9:%[0-9]+]]:_(s32) = G_AND [[LSHR6]], [[C2]]
+    ; AIE4-NEXT: [[OR8:%[0-9]+]]:_(s32) = G_OR [[OR7]], [[AND9]]
+    ; AIE4-NEXT: [[AND10:%[0-9]+]]:_(s32) = G_AND [[OR8]], [[C5]]
+    ; AIE4-NEXT: [[LSHR7:%[0-9]+]]:_(s32) = G_LSHR [[AND10]], [[C4]](s32)
+    ; AIE4-NEXT: [[SHL7:%[0-9]+]]:_(s32) = G_SHL [[OR8]], [[C4]](s32)
+    ; AIE4-NEXT: [[AND11:%[0-9]+]]:_(s32) = G_AND [[SHL7]], [[C5]]
+    ; AIE4-NEXT: [[OR9:%[0-9]+]]:_(s32) = G_OR [[LSHR7]], [[AND11]]
+    ; AIE4-NEXT: [[AND12:%[0-9]+]]:_(s32) = G_AND [[OR9]], [[C7]]
+    ; AIE4-NEXT: [[LSHR8:%[0-9]+]]:_(s32) = G_LSHR [[AND12]], [[C6]](s32)
+    ; AIE4-NEXT: [[SHL8:%[0-9]+]]:_(s32) = G_SHL [[OR9]], [[C6]](s32)
+    ; AIE4-NEXT: [[AND13:%[0-9]+]]:_(s32) = G_AND [[SHL8]], [[C7]]
+    ; AIE4-NEXT: [[OR10:%[0-9]+]]:_(s32) = G_OR [[LSHR8]], [[AND13]]
+    ; AIE4-NEXT: [[AND14:%[0-9]+]]:_(s32) = G_AND [[OR10]], [[C9]]
+    ; AIE4-NEXT: [[LSHR9:%[0-9]+]]:_(s32) = G_LSHR [[AND14]], [[C8]](s32)
+    ; AIE4-NEXT: [[SHL9:%[0-9]+]]:_(s32) = G_SHL [[OR10]], [[C8]](s32)
+    ; AIE4-NEXT: [[AND15:%[0-9]+]]:_(s32) = G_AND [[SHL9]], [[C9]]
+    ; AIE4-NEXT: [[OR11:%[0-9]+]]:_(s32) = G_OR [[LSHR9]], [[AND15]]
+    ; AIE4-NEXT: [[MV:%[0-9]+]]:_(s64) = G_MERGE_VALUES [[OR5]](s32), [[OR11]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[MV]](s64)
     %0:_(s64) = G_CONSTANT i64 0
     %1:_(s64) = G_BITREVERSE %0
     PseudoRET implicit $lr, implicit %1

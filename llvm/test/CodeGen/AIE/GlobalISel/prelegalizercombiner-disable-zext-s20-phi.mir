@@ -7,6 +7,7 @@
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner -global-isel -verify-machineinstrs %s -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner  %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner -global-isel -verify-machineinstrs %s -o - | FileCheck %s
 
 # This should test the implementation of AIEBaseInstrInfo::isExtendLikelyToBeFolded
 # Check that we block the propagation the G_ZEXT to the sources of the phi operand with s20 type.

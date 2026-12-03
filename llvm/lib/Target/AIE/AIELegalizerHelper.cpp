@@ -26,6 +26,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/RuntimeLibcalls.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <cassert>
@@ -199,6 +200,8 @@ static unsigned getVShiftIntrID(const AIEBaseSubtarget &ST) {
     return Intrinsic::aie2p_vshift_I512_I512;
   if (ST.isAIE2PS())
     return Intrinsic::aie2ps_vshift_I512_I512;
+  if (ST.isAIE4())
+    return Intrinsic::aie4_vshift_I512_I512;
   llvm_unreachable("Called with unknown target triple!");
 }
 
@@ -213,7 +216,7 @@ bool AIELegalizerHelper::legalizeG_BUILD_VECTOR(LegalizerHelper &Helper,
   unsigned DstVecSize = DstVecTy.getSizeInBits();
   const LLT DstVecEltTy = DstVecTy.getElementType();
   const unsigned EltSize = DstVecEltTy.getScalarSizeInBits();
-  if (!(ST.isAIE2P() || ST.isAIE2PS())) {
+  if (!(ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4())) {
     assert(EltSize != 64 && "Not expected 64-bit elmt type vector!");
   }
 
@@ -398,14 +401,14 @@ bool AIELegalizerHelper::legalizeG_UNMERGE_VALUES(LegalizerHelper &Helper,
   const LLT FirstTy = MRI.getType(FirstReg);
   const LLT LastTy = MRI.getType(LastReg);
 
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && FirstTy.isVector() &&
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) && FirstTy.isVector() &&
       FirstTy.getSizeInBits() == 128 && LastTy.getSizeInBits() == 256)
     return legalizeG_UNMERGE_VALUES_128bit(Helper, MI);
 
   // Splitting a 128-bit vector into two 64-bit halves, e.g. <4 x s32> into two
   // <2 x s32>: pad the source to a 512-bit vector and extract each half as a
   // 64-bit subvector.
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && FirstTy.isVector() &&
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) && FirstTy.isVector() &&
       LastTy.isVector() && FirstTy.getSizeInBits() == 64 &&
       LastTy.getSizeInBits() == 128) {
     const Register PaddedReg =
@@ -840,7 +843,7 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
   }
   case 256:
     if (SrcVecEltTy.getSizeInBits() == 128) {
-      assert((ST.isAIE2P() || ST.isAIE2PS()) &&
+      assert((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
              "G_EXTRACT_VECTOR_ELT of s128 not supported for the target");
       /// We can use vshuffle + pad/unpad instruction to select extract s128
       /// from <2 x s128>
@@ -860,6 +863,8 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
         if (ST.isAIE2P())
           return std::make_pair(/*Lo*/ 8, /*Hi*/ 9);
         if (ST.isAIE2PS())
+          return std::make_pair(/*Lo*/ 20, /*Hi*/ 21);
+        if (ST.isAIE4())
           return std::make_pair(/*Lo*/ 20, /*Hi*/ 21);
         llvm_unreachable("vshuffle mode value needed for target.");
       };
@@ -903,7 +908,7 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
   case 512:
   case 1024:
   case 2048: {
-    if (!(ST.isAIE2P() || ST.isAIE2PS())) {
+    if (!(ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4())) {
       assert(SrcVecSize != 2048 && "Not expected 2048 vector type!");
       assert(SrcVecEltTy != S64 && "Not expected 64-bit elmt type vector!");
     }
@@ -1274,8 +1279,134 @@ static unsigned getFCmpIntrID(const AIEBaseSubtarget &ST,
     return getAIE2PFCmpIntrID(Predicate, SwapOperands, PromoteToFP32);
   if (ST.isAIE2PS())
     return getAIE2PSFCmpIntrID(Predicate, SwapOperands, PromoteToFP32);
+  if (ST.isAIE4()) {
+    // AIE4 bf16 scalar comparisons are promoted to fp32: the bf16 bits are
+    // placed in the upper 16 bits of an s32 (G_SHL by 16), then a native
+    // scalar eq.f/ne.f/lt.f/ge.f instruction is used via G_FCMP on s32.
+    PromoteToFP32 = true;
+    return 0;
+  }
 
   llvm_unreachable("Called with unknown target triple!");
+}
+
+/// Legalize unordered fp32 G_FCMP predicates for AIE4 using inline NaN checks.
+///
+/// The hardware instructions (eq.f, ne.f, lt.f, ge.f) have IEEE ordered
+/// semantics: they return 0 when either operand is NaN. Unordered predicates
+/// are therefore expanded using the identity isnan(x) = fcmp one(x, x):
+///
+///   UNO(a,b) = one(a,a) || one(b,b)
+///   ORD(a,b) = oeq(a,a) && oeq(b,b)
+///   UGT(a,b) = UNO(a,b) || olt(b,a)
+///   UGE(a,b) = UNO(a,b) || oge(a,b)
+///   ULT(a,b) = UNO(a,b) || olt(a,b)
+///   ULE(a,b) = UNO(a,b) || oge(b,a)
+///   UNE(a,b) = UNO(a,b) || one(a,b)
+///   UEQ(a,b) = UNO(a,b) || oeq(a,b)
+bool AIELegalizerHelper::legalizeG_FCMP_FP32_Unordered_AIE4(
+    LegalizerHelper &Helper, MachineInstr &MI, CmpInst::Predicate FPredicate,
+    LostDebugLocObserver &LocObserver) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const Register LHS = MI.getOperand(2).getReg();
+  const Register RHS = MI.getOperand(3).getReg();
+  const LLT S32 = LLT::scalar(32);
+
+  // isnan(x) = fcmp one(x, x)  [ordered NE: returns 0 for NaN, so !oeq(x,x)]
+  auto buildIsNaN = [&](Register Reg) {
+    Register NaNReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_ONE, NaNReg, Reg, Reg);
+    return NaNReg;
+  };
+
+  // oeq(x, x) is true iff x is not NaN
+  auto buildOEQ = [&](Register Reg) {
+    Register OEQReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OEQ, OEQReg, Reg, Reg);
+    return OEQReg;
+  };
+
+  // UNO(a,b) = isnan(a) || isnan(b)
+  auto buildUNO = [&]() {
+    Register NaNA = buildIsNaN(LHS);
+    Register NaNB = buildIsNaN(RHS);
+    Register UNOReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildOr(UNOReg, NaNA, NaNB);
+    return UNOReg;
+  };
+
+  switch (FPredicate) {
+  case CmpInst::FCMP_UNO: {
+    Register UNOReg = buildUNO();
+    MIRBuilder.buildCopy(DstReg, UNOReg);
+    break;
+  }
+  case CmpInst::FCMP_ORD: {
+    // ORD(a,b) = oeq(a,a) && oeq(b,b)
+    Register OrdA = buildOEQ(LHS);
+    Register OrdB = buildOEQ(RHS);
+    MIRBuilder.buildAnd(DstReg, OrdA, OrdB);
+    break;
+  }
+  case CmpInst::FCMP_UGT: {
+    // UGT(a,b) = UNO(a,b) || olt(b,a)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OLT, CmpReg, RHS, LHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UGE: {
+    // UGE(a,b) = UNO(a,b) || oge(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OGE, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_ULT: {
+    // ULT(a,b) = UNO(a,b) || olt(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OLT, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_ULE: {
+    // ULE(a,b) = UNO(a,b) || oge(b,a)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OGE, CmpReg, RHS, LHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UNE: {
+    // UNE(a,b) = UNO(a,b) || one(a,b)
+    // one returns 0 for NaN inputs, so we must OR with the UNO check.
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_ONE, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UEQ: {
+    // UEQ(a,b) = UNO(a,b) || oeq(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OEQ, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  default:
+    llvm_unreachable(
+        "Unexpected predicate in legalizeG_FCMP_FP32_Unordered_AIE4");
+  }
+
+  MI.eraseFromParent();
+  return true;
 }
 
 /// Legalize FCMP operations.
@@ -1310,9 +1441,27 @@ bool AIELegalizerHelper::legalizeG_FCMP(
   }
 
   const unsigned LHSSize = MRI.getType(LHS).getSizeInBits();
-  if (LHSSize == 32 || LHSSize == 64)
+  if (LHSSize == 32 || LHSSize == 64) {
+    if (LHSSize == 32 && ST.isAIE4()) {
+      // The six ordered predicates (oeq, one, olt, oge, ogt, ole) are selected
+      // directly by ISel Pat patterns; all others (unordered, ORD, UNO) need
+      // inline NaN-check expansion here.
+      switch (FPred) {
+      case CmpInst::FCMP_OEQ:
+      case CmpInst::FCMP_ONE:
+      case CmpInst::FCMP_OLT:
+      case CmpInst::FCMP_OGE:
+      case CmpInst::FCMP_OGT:
+      case CmpInst::FCMP_OLE:
+        // Legal as-is; ISel will select them via Pat.
+        return true;
+      default:
+        return legalizeG_FCMP_FP32_Unordered_AIE4(Helper, MI, FPred,
+                                                  LocObserver);
+      }
+    }
     return legalizeG_FCMP_FP32_FP64(Helper, MI, FPred, LocObserver, LHSSize);
-
+  }
   assert(LHSSize == 16 && "Expected bf16 operands for FCmp");
 
   bool SwapOperands = false, PromoteToFP32 = false;
@@ -1397,6 +1546,13 @@ static unsigned getFpTrunc32ToBF16IntrID(const AIEBaseSubtarget &ST,
     if (InputRegSize == 1024)
       return Intrinsic::aie2ps_v32accfloat_to_v32bf16;
     llvm_unreachable("Unsupported InputRegSize for AIE2PS!");
+  }
+  if (ST.isAIE4()) {
+    if (InputRegSize == 512)
+      return Intrinsic::aie4_v16accfloat_to_v16bfloat16;
+    if (InputRegSize == 1024)
+      return Intrinsic::aie4_v32accfloat_to_v32bfloat16;
+    llvm_unreachable("Unsupported InputRegSize for AIE4!");
   }
 
   llvm_unreachable("Called with unknown target triple!");
@@ -1506,8 +1662,8 @@ bool AIELegalizerHelper::legalizeG_FABS(LegalizerHelper &Helper,
 
 bool AIELegalizerHelper::legalizeG_FMUL(LegalizerHelper &Helper,
                                         MachineInstr &MI) const {
-  assert((ST.isAIE2P() || ST.isAIE2PS()) &&
-         "Custom legalization supported for AIE2P and AIE2PS only");
+  assert((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
+         "Custom legalization supported for AIE2P, AIE2PS and AIE4 only");
 
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
   MachineRegisterInfo &MRI = *MIRBuilder.getMRI();

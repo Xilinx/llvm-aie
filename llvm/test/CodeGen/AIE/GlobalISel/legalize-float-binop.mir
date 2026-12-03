@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name:            fmul_float
@@ -71,6 +73,15 @@ body:             |
     ; AIE2PS-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: fmul_float
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[FMUL:%[0-9]+]]:_(s32) = G_FMUL [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: $r0 = COPY [[FMUL]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %1:_(s32) = COPY $r6
     %2:_(s32) = COPY $r7
     %0:_(s32) = G_FMUL %1, %2
@@ -162,6 +173,26 @@ body:             |
     ; AIE2PS-NEXT: $r0 = COPY [[COPY4]](s32)
     ; AIE2PS-NEXT: $r1 = COPY [[COPY5]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ;
+    ; AIE4-LABEL: name: fmul_double
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r2 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r3 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: $r4 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: $r5 = COPY [[COPY3]](s32)
+    ; AIE4-NEXT: PseudoJL &__muldf3, csr_aie4, implicit-def $lr, implicit $r2, implicit $r3, implicit $r4, implicit $r5, implicit-def $r0, implicit-def $r1
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY4]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[COPY5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %3:_(s32) = COPY $r6
     %4:_(s32) = COPY $r7
     %1:_(s64) = G_MERGE_VALUES %3(s32), %4(s32)
@@ -236,6 +267,20 @@ body:             |
     ; AIE2PS-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: fdiv_float
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: PseudoJL &__divsf3, csr_aie4, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %1:_(s32) = COPY $r6
     %2:_(s32) = COPY $r7
     %0:_(s32) = G_FDIV %1, %2
@@ -327,6 +372,26 @@ body:             |
     ; AIE2PS-NEXT: $r0 = COPY [[COPY4]](s32)
     ; AIE2PS-NEXT: $r1 = COPY [[COPY5]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ;
+    ; AIE4-LABEL: name: fdiv_double
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r2 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r3 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: $r4 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: $r5 = COPY [[COPY3]](s32)
+    ; AIE4-NEXT: PseudoJL &__divdf3, csr_aie4, implicit-def $lr, implicit $r2, implicit $r3, implicit $r4, implicit $r5, implicit-def $r0, implicit-def $r1
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY4]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[COPY5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %3:_(s32) = COPY $r6
     %4:_(s32) = COPY $r7
     %1:_(s64) = G_MERGE_VALUES %3(s32), %4(s32)
@@ -421,6 +486,15 @@ body:             |
     ; AIE2PS-NEXT: [[AIE_SEXT_EXTRACT_VECTOR_ELT:%[0-9]+]]:_(s32) = G_AIE_SEXT_EXTRACT_VECTOR_ELT [[UV2]](<16 x s32>), [[C]](s32)
     ; AIE2PS-NEXT: $r0 = COPY [[AIE_SEXT_EXTRACT_VECTOR_ELT]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: fadd_float
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[FADD:%[0-9]+]]:_(s32) = G_FADD [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: $r0 = COPY [[FADD]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %1:_(s32) = COPY $r6
     %2:_(s32) = COPY $r7
     %0:_(s32) = G_FADD %1, %2
@@ -512,6 +586,26 @@ body:             |
     ; AIE2PS-NEXT: $r0 = COPY [[COPY4]](s32)
     ; AIE2PS-NEXT: $r1 = COPY [[COPY5]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ;
+    ; AIE4-LABEL: name: fadd_double
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r2 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r3 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: $r4 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: $r5 = COPY [[COPY3]](s32)
+    ; AIE4-NEXT: PseudoJL &__adddf3, csr_aie4, implicit-def $lr, implicit $r2, implicit $r3, implicit $r4, implicit $r5, implicit-def $r0, implicit-def $r1
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY4]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[COPY5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %3:_(s32) = COPY $r6
     %4:_(s32) = COPY $r7
     %1:_(s64) = G_MERGE_VALUES %3(s32), %4(s32)
@@ -606,6 +700,15 @@ body:             |
     ; AIE2PS-NEXT: [[AIE_SEXT_EXTRACT_VECTOR_ELT:%[0-9]+]]:_(s32) = G_AIE_SEXT_EXTRACT_VECTOR_ELT [[UV2]](<16 x s32>), [[C]](s32)
     ; AIE2PS-NEXT: $r0 = COPY [[AIE_SEXT_EXTRACT_VECTOR_ELT]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: fsub_float
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[FSUB:%[0-9]+]]:_(s32) = G_FSUB [[COPY]], [[COPY1]]
+    ; AIE4-NEXT: $r0 = COPY [[FSUB]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %1:_(s32) = COPY $r6
     %2:_(s32) = COPY $r7
     %0:_(s32) = G_FSUB %1, %2
@@ -697,6 +800,26 @@ body:             |
     ; AIE2PS-NEXT: $r0 = COPY [[COPY4]](s32)
     ; AIE2PS-NEXT: $r1 = COPY [[COPY5]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ;
+    ; AIE4-LABEL: name: fsub_double
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r2 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r3 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: $r4 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: $r5 = COPY [[COPY3]](s32)
+    ; AIE4-NEXT: PseudoJL &__subdf3, csr_aie4, implicit-def $lr, implicit $r2, implicit $r3, implicit $r4, implicit $r5, implicit-def $r0, implicit-def $r1
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY4]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[COPY5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %3:_(s32) = COPY $r6
     %4:_(s32) = COPY $r7
     %1:_(s64) = G_MERGE_VALUES %3(s32), %4(s32)
@@ -771,6 +894,20 @@ body:             |
     ; AIE2PS-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
     ; AIE2PS-NEXT: $r0 = COPY [[COPY2]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: frem_float
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: PseudoJL &fmodf, csr_aie4, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %1:_(s32) = COPY $r6
     %2:_(s32) = COPY $r7
     %0:_(s32) = G_FREM %1, %2
@@ -862,6 +999,26 @@ body:             |
     ; AIE2PS-NEXT: $r0 = COPY [[COPY4]](s32)
     ; AIE2PS-NEXT: $r1 = COPY [[COPY5]](s32)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ;
+    ; AIE4-LABEL: name: frem_double
+    ; AIE4: liveins: $r6, $r7, $r8, $r9
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r7
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r8
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:_(s32) = COPY $r9
+    ; AIE4-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r2 = COPY [[COPY]](s32)
+    ; AIE4-NEXT: $r3 = COPY [[COPY1]](s32)
+    ; AIE4-NEXT: $r4 = COPY [[COPY2]](s32)
+    ; AIE4-NEXT: $r5 = COPY [[COPY3]](s32)
+    ; AIE4-NEXT: PseudoJL &fmod, csr_aie4, implicit-def $lr, implicit $r2, implicit $r3, implicit $r4, implicit $r5, implicit-def $r0, implicit-def $r1
+    ; AIE4-NEXT: [[COPY4:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE4-NEXT: [[COPY5:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE4-NEXT: $r0 = COPY [[COPY4]](s32)
+    ; AIE4-NEXT: $r1 = COPY [[COPY5]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %3:_(s32) = COPY $r6
     %4:_(s32) = COPY $r7
     %1:_(s64) = G_MERGE_VALUES %3(s32), %4(s32)

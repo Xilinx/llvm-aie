@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -140,6 +140,7 @@ void VTEmitter::run(raw_ostream &OS) {
     bool IsCheriCapability = VT->getValueAsBit("isCheriCapability");
     int64_t NF = VT->getValueAsInt("NF");
     bool IsAIE = VT->getValueAsBit("isAIE");
+    bool IsAIEMX = VT->getValueAsBit("isAIEMX");
     bool IsNormalValueType =  VT->getValueAsBit("isNormalValueType");
     int64_t NElem = IsVector ? VT->getValueAsInt("nElem") : 0;
     StringRef EltName = IsVector ? VT->getValueAsDef("ElementType")->getName()
@@ -149,6 +150,8 @@ void VTEmitter::run(raw_ostream &OS) {
                   IsAIE && IsInteger && IsVector && !IsScalable);
     UpdateVTRange("AIE_INTEGER_VALUETYPE", Name,
                   IsAIE && IsInteger && !IsVector);
+    UpdateVTRange("AIE_MX_INTEGER_VALUETYPE", Name,
+                  IsAIEMX && IsInteger && !IsVector);
     UpdateVTRange("INTEGER_FIXEDLEN_VECTOR_VALUETYPE", Name,
                   !IsAIE && IsInteger && IsVector && !IsScalable);
     UpdateVTRange("INTEGER_SCALABLE_VECTOR_VALUETYPE", Name,

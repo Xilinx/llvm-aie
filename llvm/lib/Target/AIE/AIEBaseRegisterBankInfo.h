@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 /// \file
@@ -45,7 +45,17 @@ protected:
     PMI_VREG128 = 14,
     PMI_ACC2048 = 15,
     PMI_FIFO512 = 16,
-    PMI_FIFO1024 = 17
+    PMI_FIFO1024 = 17,
+    PMI_FIFO2048 = 18,
+    PMI_ACC65536 = 19,
+    PMI_IDX = 20,
+    PMI_ACC32768 = 21,
+    PMI_MXI_W = 22, // 288-bit MX integer (mxi_w)
+    PMI_MXI_X = 23, // 576-bit MX integer (mxi_x)
+    PMI_MXI_Y = 24, // 1152-bit MX integer (mxi_y)
+    PMI_MXF_W = 25, // 264-bit MX float (mxf_w)
+    PMI_MXF_X = 26, // 528-bit MX float (mxf_x)
+    PMI_MXF_Y = 27, // 1056-bit MX float (mxf_y)
   };
 
   static unsigned getRegBankBaseIdxOffset(unsigned RBIdx, unsigned Size);

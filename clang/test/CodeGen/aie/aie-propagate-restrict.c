@@ -15,6 +15,7 @@
 // RUN: %clang --target=aie2 -O2 -S -emit-llvm %s -o - | FileCheck %s
 // RUN: %clang --target=aie2p -O2 -S -emit-llvm %s -o - | FileCheck %s
 // RUN: %clang --target=aie2ps -O2 -S -emit-llvm %s -o - | FileCheck %s
+// RUN: %clang --target=aie4 -O2 -S -emit-llvm %s -o - | FileCheck %s
 
 // CHECK: Function Attrs: mustprogress nofree norecurse nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK-LABEL: define dso_local void @with_attribute(

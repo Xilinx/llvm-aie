@@ -1,0 +1,1482 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0
+    $x4 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh5, implicit $crunpacksize, implicit $unpacksign0
+    $x11 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl12, implicit $crunpacksize, implicit $unpacksign0
+    $x15 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl5, implicit $crunpacksize, implicit $unpacksign0
+    $x2 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh12, implicit $crunpacksize, implicit $unpacksign0
+    $x3 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl4, implicit $crunpacksize, implicit $unpacksign0
+    $x8 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl9, implicit $crunpacksize, implicit $unpacksign0
+    $x7 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl14, implicit $crunpacksize, implicit $unpacksign0
+    $x6 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl6, implicit $crunpacksize, implicit $unpacksign0
+    $x9 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh6, implicit $crunpacksize, implicit $unpacksign0
+    $x5 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl7, implicit $crunpacksize, implicit $unpacksign0
+    $x0 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl3, implicit $crunpacksize, implicit $unpacksign0
+    $x12 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl0, implicit $crunpacksize, implicit $unpacksign0
+    $x1 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl10, implicit $crunpacksize, implicit $unpacksign0
+    $x13 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh14, implicit $crunpacksize, implicit $unpacksign0
+    $x10 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl15, implicit $crunpacksize, implicit $unpacksign0
+    $x14 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh10, implicit $crunpacksize, implicit $unpacksign0
+    $x4 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh1, implicit $crunpacksize, implicit $unpacksign0
+    $x11 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl13, implicit $crunpacksize, implicit $unpacksign0
+    $x15 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl2, implicit $crunpacksize, implicit $unpacksign0
+    $x2 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl8, implicit $crunpacksize, implicit $unpacksign0
+    $x3 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh15, implicit $crunpacksize, implicit $unpacksign0
+    $x8 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh7, implicit $crunpacksize, implicit $unpacksign0
+    $x7 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh3, implicit $crunpacksize, implicit $unpacksign0
+    $x6 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh4, implicit $crunpacksize, implicit $unpacksign0
+    $x9 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh8, implicit $crunpacksize, implicit $unpacksign0
+    $x5 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl1, implicit $crunpacksize, implicit $unpacksign0
+    $x0 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wl11, implicit $crunpacksize, implicit $unpacksign0
+    $x12 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh2, implicit $crunpacksize, implicit $unpacksign0
+    $x1 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh11, implicit $crunpacksize, implicit $unpacksign0
+    $x13 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh9, implicit $crunpacksize, implicit $unpacksign0
+    $x10 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh0, implicit $crunpacksize, implicit $unpacksign0
+    $x14 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign0 $wh13, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1
+    $x9 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh4, implicit $crunpacksize, implicit $unpacksign1
+    $x14 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh8, implicit $crunpacksize, implicit $unpacksign1
+    $x7 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl1, implicit $crunpacksize, implicit $unpacksign1
+    $x2 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl9, implicit $crunpacksize, implicit $unpacksign1
+    $x0 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl14, implicit $crunpacksize, implicit $unpacksign1
+    $x4 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh11, implicit $crunpacksize, implicit $unpacksign1
+    $x6 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl5, implicit $crunpacksize, implicit $unpacksign1
+    $x5 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh10, implicit $crunpacksize, implicit $unpacksign1
+    $x8 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh6, implicit $crunpacksize, implicit $unpacksign1
+    $x3 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh7, implicit $crunpacksize, implicit $unpacksign1
+    $x11 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl2, implicit $crunpacksize, implicit $unpacksign1
+    $x12 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh0, implicit $crunpacksize, implicit $unpacksign1
+    $x15 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl0, implicit $crunpacksize, implicit $unpacksign1
+    $x10 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl13, implicit $crunpacksize, implicit $unpacksign1
+    $x1 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh14, implicit $crunpacksize, implicit $unpacksign1
+    $x13 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh5, implicit $crunpacksize, implicit $unpacksign1
+    $x9 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl4, implicit $crunpacksize, implicit $unpacksign1
+    $x14 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh1, implicit $crunpacksize, implicit $unpacksign1
+    $x7 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl3, implicit $crunpacksize, implicit $unpacksign1
+    $x2 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh9, implicit $crunpacksize, implicit $unpacksign1
+    $x0 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh15, implicit $crunpacksize, implicit $unpacksign1
+    $x4 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl10, implicit $crunpacksize, implicit $unpacksign1
+    $x6 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl6, implicit $crunpacksize, implicit $unpacksign1
+    $x5 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh3, implicit $crunpacksize, implicit $unpacksign1
+    $x8 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl15, implicit $crunpacksize, implicit $unpacksign1
+    $x3 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl11, implicit $crunpacksize, implicit $unpacksign1
+    $x11 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl8, implicit $crunpacksize, implicit $unpacksign1
+    $x12 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl12, implicit $crunpacksize, implicit $unpacksign1
+    $x15 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh12, implicit $crunpacksize, implicit $unpacksign1
+    $x10 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh2, implicit $crunpacksize, implicit $unpacksign1
+    $x1 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wh13, implicit $crunpacksize, implicit $unpacksign1
+    $x13 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 $wl7, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0
+    $y7 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x0, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x9, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x5, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x13, implicit $crunpacksize, implicit $unpacksign0
+    $y2 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x12, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x3, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x15, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x10, implicit $crunpacksize, implicit $unpacksign0
+    $y7 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x11, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x4, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x7, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x8, implicit $crunpacksize, implicit $unpacksign0
+    $y2 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x6, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x1, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x14, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign0 $x2, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1
+    $y1 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x3, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x8, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x14, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x4, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x2, implicit $crunpacksize, implicit $unpacksign1
+    $y3 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x10, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x0, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x13, implicit $crunpacksize, implicit $unpacksign1
+    $y1 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x11, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x7, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x15, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x1, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x9, implicit $crunpacksize, implicit $unpacksign1
+    $y3 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x6, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x12, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_2x_ldb_or1_mv_unpack_x_unpackSign1 $x5, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0
+    $idx3 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx4 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx4 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1
+    $idx3 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx3 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_ldb_or1_mv_unpack_x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_2x_mv_unpack_x_z_unpackSign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 30, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 31, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 1, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 0, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 30, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 31, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 1, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 0, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 30, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 31, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 1, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 0, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 30, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 31, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 1, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_2x_mv_unpack_x_z_unpackSign0 0, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_2x_mv_unpack_x_z_unpackSign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 30, $x7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 31, $x9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 1, $x11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 0, $x13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 30, $x2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 31, $x15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 1, $x6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 0, $x1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 30, $x14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 31, $x5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 1, $x0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 0, $x10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 30, $x4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 31, $x3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 1, $x8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_2x_mv_unpack_x_z_unpackSign1 0, $x12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_4x_mv_unpack_4x_unpackSign0
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl6, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl10, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl5, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh2, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl4, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh15, implicit $crunpacksize, implicit $unpacksign0
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh8, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl2, implicit $crunpacksize, implicit $unpacksign0
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl3, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl13, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh13, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh0, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh4, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh12, implicit $crunpacksize, implicit $unpacksign0
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl7, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh3, implicit $crunpacksize, implicit $unpacksign0
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh1, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl12, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh14, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh10, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl9, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl8, implicit $crunpacksize, implicit $unpacksign0
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl11, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh6, implicit $crunpacksize, implicit $unpacksign0
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh9, implicit $crunpacksize, implicit $unpacksign0
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl14, implicit $crunpacksize, implicit $unpacksign0
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl15, implicit $crunpacksize, implicit $unpacksign0
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl1, implicit $crunpacksize, implicit $unpacksign0
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh7, implicit $crunpacksize, implicit $unpacksign0
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh11, implicit $crunpacksize, implicit $unpacksign0
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wh5, implicit $crunpacksize, implicit $unpacksign0
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign0 $wl0, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_4x_mv_unpack_4x_unpackSign1
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh4, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl5, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh3, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl0, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl1, implicit $crunpacksize, implicit $unpacksign1
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh12, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh5, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl14, implicit $crunpacksize, implicit $unpacksign1
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh9, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh11, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh13, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh6, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl13, implicit $crunpacksize, implicit $unpacksign1
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl10, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh2, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh7, implicit $crunpacksize, implicit $unpacksign1
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl11, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh10, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl15, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl12, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl4, implicit $crunpacksize, implicit $unpacksign1
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl2, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl8, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh8, implicit $crunpacksize, implicit $unpacksign1
+    $y3 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl3, implicit $crunpacksize, implicit $unpacksign1
+    $y4 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh14, implicit $crunpacksize, implicit $unpacksign1
+    $y6 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh15, implicit $crunpacksize, implicit $unpacksign1
+    $y5 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl6, implicit $crunpacksize, implicit $unpacksign1
+    $y0 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl7, implicit $crunpacksize, implicit $unpacksign1
+    $y1 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh0, implicit $crunpacksize, implicit $unpacksign1
+    $y2 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wh1, implicit $crunpacksize, implicit $unpacksign1
+    $y7 = VUNPACK_4x_mv_unpack_4x_unpackSign1 $wl9, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_4x_mv_unpack_4x_z_unpackSign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 30, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 31, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 0, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign0 1, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_4x_mv_unpack_4x_z_unpackSign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 1, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 31, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 30, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_z_unpackSign1 0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx6 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx2 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx4 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx3 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx5 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx1 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx0 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    $idx7 = VUNPACK_4x_mv_unpack_4x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign0
+
+    ; VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+    VUNPACK_4x_mv_unpack_4x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $crunpacksize, implicit $unpacksign1
+
+    ; VUNPACK_8x_mv_unpack_8x_unpackSign0
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh9, implicit $unpacksign0
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh7, implicit $unpacksign0
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh4, implicit $unpacksign0
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl1, implicit $unpacksign0
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl3, implicit $unpacksign0
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl9, implicit $unpacksign0
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl6, implicit $unpacksign0
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl15, implicit $unpacksign0
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl2, implicit $unpacksign0
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh12, implicit $unpacksign0
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh14, implicit $unpacksign0
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh11, implicit $unpacksign0
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl5, implicit $unpacksign0
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl11, implicit $unpacksign0
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl0, implicit $unpacksign0
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl7, implicit $unpacksign0
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh8, implicit $unpacksign0
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl13, implicit $unpacksign0
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh5, implicit $unpacksign0
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh6, implicit $unpacksign0
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl8, implicit $unpacksign0
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh15, implicit $unpacksign0
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl10, implicit $unpacksign0
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh2, implicit $unpacksign0
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl12, implicit $unpacksign0
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl4, implicit $unpacksign0
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh10, implicit $unpacksign0
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh3, implicit $unpacksign0
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh13, implicit $unpacksign0
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh0, implicit $unpacksign0
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wh1, implicit $unpacksign0
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign0 $wl14, implicit $unpacksign0
+
+    ; VUNPACK_8x_mv_unpack_8x_unpackSign1
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh13, implicit $unpacksign1
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh1, implicit $unpacksign1
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl6, implicit $unpacksign1
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl14, implicit $unpacksign1
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl2, implicit $unpacksign1
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh10, implicit $unpacksign1
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh12, implicit $unpacksign1
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl9, implicit $unpacksign1
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl10, implicit $unpacksign1
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl1, implicit $unpacksign1
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl13, implicit $unpacksign1
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh2, implicit $unpacksign1
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh6, implicit $unpacksign1
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh3, implicit $unpacksign1
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl15, implicit $unpacksign1
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh15, implicit $unpacksign1
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh9, implicit $unpacksign1
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl8, implicit $unpacksign1
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl3, implicit $unpacksign1
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl7, implicit $unpacksign1
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh8, implicit $unpacksign1
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh0, implicit $unpacksign1
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh11, implicit $unpacksign1
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh4, implicit $unpacksign1
+    $y4 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh7, implicit $unpacksign1
+    $y5 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh5, implicit $unpacksign1
+    $y3 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl0, implicit $unpacksign1
+    $y2 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl11, implicit $unpacksign1
+    $y0 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl5, implicit $unpacksign1
+    $y1 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl4, implicit $unpacksign1
+    $y6 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wh14, implicit $unpacksign1
+    $y7 = VUNPACK_8x_mv_unpack_8x_unpackSign1 $wl12, implicit $unpacksign1
+
+    ; VUNPACK_8x_mv_unpack_8x_z_unpackSign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 31, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 30, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 1, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign0 0, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+
+    ; VUNPACK_8x_mv_unpack_8x_z_unpackSign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 0, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 31, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 1, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_z_unpackSign1 30, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+
+    ; VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx3, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx4, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx7, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx2, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx5, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx0, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign0 $idx6, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+
+    ; VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx0 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx0, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx3 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx3, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx2 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx2, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx5 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx5, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx7 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx7, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx4 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx4, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx1 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx1, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    $idx6 = VUNPACK_8x_mv_unpack_8x_zi_mI_idx_pm_E5_unpackSign1 $idx6, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+
+    ; VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx7, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx6, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx4, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx5, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx3, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx2, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx0, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign0 $idx1, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign0
+
+    ; VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wh4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wl13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wl6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wh1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wh8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wl0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wl7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wl8, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wh3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wl10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wh13, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wh5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wl11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wh12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wh15, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wl5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wl2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx0, $wh10, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx7, $wl9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx1, $wh9, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx6, $wh11, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx2, $wh0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx5, $wh14, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx3, $wl4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+    VUNPACK_8x_mv_unpack_8x_zi_mI_idx_raw_E5_unpackSign1 $idx4, $wl12, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode, implicit $unpacksign1
+...
+
+# CHECK: 0: bc c6 42 5e vunpack.2x x4, wh5, unpacksign0
+# CHECK: 4: bc c6 b2 c6 vunpack.2x x11, wl12, unpacksign0
+# CHECK: 8: bc c6 f2 56 vunpack.2x x15, wl5, unpacksign0
+# CHECK: c: bc c6 22 ce vunpack.2x x2, wh12, unpacksign0
+# CHECK: 10: bc c6 32 46 vunpack.2x x3, wl4, unpacksign0
+# CHECK: 14: bc c6 82 96 vunpack.2x x8, wl9, unpacksign0
+# CHECK: 18: bc c6 72 e6 vunpack.2x x7, wl14, unpacksign0
+# CHECK: 1c: bc c6 62 66 vunpack.2x x6, wl6, unpacksign0
+# CHECK: 20: bc c6 92 6e vunpack.2x x9, wh6, unpacksign0
+# CHECK: 24: bc c6 52 76 vunpack.2x x5, wl7, unpacksign0
+# CHECK: 28: bc c6 02 36 vunpack.2x x0, wl3, unpacksign0
+# CHECK: 2c: bc c6 c2 06 vunpack.2x x12, wl0, unpacksign0
+# CHECK: 30: bc c6 12 a6 vunpack.2x x1, wl10, unpacksign0
+# CHECK: 34: bc c6 d2 ee vunpack.2x x13, wh14, unpacksign0
+# CHECK: 38: bc c6 a2 f6 vunpack.2x x10, wl15, unpacksign0
+# CHECK: 3c: bc c6 e2 ae vunpack.2x x14, wh10, unpacksign0
+# CHECK: 40: bc c6 42 1e vunpack.2x x4, wh1, unpacksign0
+# CHECK: 44: bc c6 b2 d6 vunpack.2x x11, wl13, unpacksign0
+# CHECK: 48: bc c6 f2 26 vunpack.2x x15, wl2, unpacksign0
+# CHECK: 4c: bc c6 22 86 vunpack.2x x2, wl8, unpacksign0
+# CHECK: 50: bc c6 32 fe vunpack.2x x3, wh15, unpacksign0
+# CHECK: 54: bc c6 82 7e vunpack.2x x8, wh7, unpacksign0
+# CHECK: 58: bc c6 72 3e vunpack.2x x7, wh3, unpacksign0
+# CHECK: 5c: bc c6 62 4e vunpack.2x x6, wh4, unpacksign0
+# CHECK: 60: bc c6 92 8e vunpack.2x x9, wh8, unpacksign0
+# CHECK: 64: bc c6 52 16 vunpack.2x x5, wl1, unpacksign0
+# CHECK: 68: bc c6 02 b6 vunpack.2x x0, wl11, unpacksign0
+# CHECK: 6c: bc c6 c2 2e vunpack.2x x12, wh2, unpacksign0
+# CHECK: 70: bc c6 12 be vunpack.2x x1, wh11, unpacksign0
+# CHECK: 74: bc c6 d2 9e vunpack.2x x13, wh9, unpacksign0
+# CHECK: 78: bc c6 a2 0e vunpack.2x x10, wh0, unpacksign0
+# CHECK: 7c: bc c6 e2 de vunpack.2x x14, wh13, unpacksign0
+# CHECK: 80: bc c6 96 4e vunpack.2x x9, wh4, unpacksign1
+# CHECK: 84: bc c6 e6 8e vunpack.2x x14, wh8, unpacksign1
+# CHECK: 88: bc c6 76 16 vunpack.2x x7, wl1, unpacksign1
+# CHECK: 8c: bc c6 26 96 vunpack.2x x2, wl9, unpacksign1
+# CHECK: 90: bc c6 06 e6 vunpack.2x x0, wl14, unpacksign1
+# CHECK: 94: bc c6 46 be vunpack.2x x4, wh11, unpacksign1
+# CHECK: 98: bc c6 66 56 vunpack.2x x6, wl5, unpacksign1
+# CHECK: 9c: bc c6 56 ae vunpack.2x x5, wh10, unpacksign1
+# CHECK: a0: bc c6 86 6e vunpack.2x x8, wh6, unpacksign1
+# CHECK: a4: bc c6 36 7e vunpack.2x x3, wh7, unpacksign1
+# CHECK: a8: bc c6 b6 26 vunpack.2x x11, wl2, unpacksign1
+# CHECK: ac: bc c6 c6 0e vunpack.2x x12, wh0, unpacksign1
+# CHECK: b0: bc c6 f6 06 vunpack.2x x15, wl0, unpacksign1
+# CHECK: b4: bc c6 a6 d6 vunpack.2x x10, wl13, unpacksign1
+# CHECK: b8: bc c6 16 ee vunpack.2x x1, wh14, unpacksign1
+# CHECK: bc: bc c6 d6 5e vunpack.2x x13, wh5, unpacksign1
+# CHECK: c0: bc c6 96 46 vunpack.2x x9, wl4, unpacksign1
+# CHECK: c4: bc c6 e6 1e vunpack.2x x14, wh1, unpacksign1
+# CHECK: c8: bc c6 76 36 vunpack.2x x7, wl3, unpacksign1
+# CHECK: cc: bc c6 26 9e vunpack.2x x2, wh9, unpacksign1
+# CHECK: d0: bc c6 06 fe vunpack.2x x0, wh15, unpacksign1
+# CHECK: d4: bc c6 46 a6 vunpack.2x x4, wl10, unpacksign1
+# CHECK: d8: bc c6 66 66 vunpack.2x x6, wl6, unpacksign1
+# CHECK: dc: bc c6 56 3e vunpack.2x x5, wh3, unpacksign1
+# CHECK: e0: bc c6 86 f6 vunpack.2x x8, wl15, unpacksign1
+# CHECK: e4: bc c6 36 b6 vunpack.2x x3, wl11, unpacksign1
+# CHECK: e8: bc c6 b6 86 vunpack.2x x11, wl8, unpacksign1
+# CHECK: ec: bc c6 c6 c6 vunpack.2x x12, wl12, unpacksign1
+# CHECK: f0: bc c6 f6 ce vunpack.2x x15, wh12, unpacksign1
+# CHECK: f4: bc c6 a6 2e vunpack.2x x10, wh2, unpacksign1
+# CHECK: f8: bc c6 16 de vunpack.2x x1, wh13, unpacksign1
+# CHECK: fc: bc c6 d6 76 vunpack.2x x13, wl7, unpacksign1
+# CHECK: 100: bc c6 e2 0c vunpack.2x y7, x0, unpacksign0
+# CHECK: 104: bc c6 62 9c vunpack.2x y3, x9, unpacksign0
+# CHECK: 108: bc c6 22 5c vunpack.2x y1, x5, unpacksign0
+# CHECK: 10c: bc c6 c2 dc vunpack.2x y6, x13, unpacksign0
+# CHECK: 110: bc c6 42 cc vunpack.2x y2, x12, unpacksign0
+# CHECK: 114: bc c6 a2 3c vunpack.2x y5, x3, unpacksign0
+# CHECK: 118: bc c6 82 fc vunpack.2x y4, x15, unpacksign0
+# CHECK: 11c: bc c6 02 ac vunpack.2x y0, x10, unpacksign0
+# CHECK: 120: bc c6 e2 bc vunpack.2x y7, x11, unpacksign0
+# CHECK: 124: bc c6 62 4c vunpack.2x y3, x4, unpacksign0
+# CHECK: 128: bc c6 22 7c vunpack.2x y1, x7, unpacksign0
+# CHECK: 12c: bc c6 c2 8c vunpack.2x y6, x8, unpacksign0
+# CHECK: 130: bc c6 42 6c vunpack.2x y2, x6, unpacksign0
+# CHECK: 134: bc c6 a2 1c vunpack.2x y5, x1, unpacksign0
+# CHECK: 138: bc c6 82 ec vunpack.2x y4, x14, unpacksign0
+# CHECK: 13c: bc c6 02 2c vunpack.2x y0, x2, unpacksign0
+# CHECK: 140: bc c6 26 3c vunpack.2x y1, x3, unpacksign1
+# CHECK: 144: bc c6 46 8c vunpack.2x y2, x8, unpacksign1
+# CHECK: 148: bc c6 e6 ec vunpack.2x y7, x14, unpacksign1
+# CHECK: 14c: bc c6 06 4c vunpack.2x y0, x4, unpacksign1
+# CHECK: 150: bc c6 a6 2c vunpack.2x y5, x2, unpacksign1
+# CHECK: 154: bc c6 66 ac vunpack.2x y3, x10, unpacksign1
+# CHECK: 158: bc c6 c6 0c vunpack.2x y6, x0, unpacksign1
+# CHECK: 15c: bc c6 86 dc vunpack.2x y4, x13, unpacksign1
+# CHECK: 160: bc c6 26 bc vunpack.2x y1, x11, unpacksign1
+# CHECK: 164: bc c6 46 7c vunpack.2x y2, x7, unpacksign1
+# CHECK: 168: bc c6 e6 fc vunpack.2x y7, x15, unpacksign1
+# CHECK: 16c: bc c6 06 1c vunpack.2x y0, x1, unpacksign1
+# CHECK: 170: bc c6 a6 9c vunpack.2x y5, x9, unpacksign1
+# CHECK: 174: bc c6 66 6c vunpack.2x y3, x6, unpacksign1
+# CHECK: 178: bc c6 c6 cc vunpack.2x y6, x12, unpacksign1
+# CHECK: 17c: bc c6 86 5c vunpack.2x y4, x5, unpacksign1
+# CHECK: 180: bc c6 62 58 vunpack.2x za[i3++], x5, unpacksign0
+# CHECK: 184: bc c6 42 48 vunpack.2x za[i2++], x4, unpacksign0
+# CHECK: 188: bc c6 22 e8 vunpack.2x za[i1++], x14, unpacksign0
+# CHECK: 18c: bc c6 c2 28 vunpack.2x za[i6++], x2, unpacksign0
+# CHECK: 190: bc c6 e2 18 vunpack.2x za[i7++], x1, unpacksign0
+# CHECK: 194: bc c6 82 68 vunpack.2x za[i4++], x6, unpacksign0
+# CHECK: 198: bc c6 a2 38 vunpack.2x za[i5++], x3, unpacksign0
+# CHECK: 19c: bc c6 02 08 vunpack.2x za[i0++], x0, unpacksign0
+# CHECK: 1a0: bc c6 62 a8 vunpack.2x za[i3++], x10, unpacksign0
+# CHECK: 1a4: bc c6 42 d8 vunpack.2x za[i2++], x13, unpacksign0
+# CHECK: 1a8: bc c6 22 78 vunpack.2x za[i1++], x7, unpacksign0
+# CHECK: 1ac: bc c6 c2 f8 vunpack.2x za[i6++], x15, unpacksign0
+# CHECK: 1b0: bc c6 e2 b8 vunpack.2x za[i7++], x11, unpacksign0
+# CHECK: 1b4: bc c6 82 98 vunpack.2x za[i4++], x9, unpacksign0
+# CHECK: 1b8: bc c6 a2 c8 vunpack.2x za[i5++], x12, unpacksign0
+# CHECK: 1bc: bc c6 02 88 vunpack.2x za[i0++], x8, unpacksign0
+# CHECK: 1c0: bc c6 66 98 vunpack.2x za[i3++], x9, unpacksign1
+# CHECK: 1c4: bc c6 06 d8 vunpack.2x za[i0++], x13, unpacksign1
+# CHECK: 1c8: bc c6 c6 28 vunpack.2x za[i6++], x2, unpacksign1
+# CHECK: 1cc: bc c6 46 c8 vunpack.2x za[i2++], x12, unpacksign1
+# CHECK: 1d0: bc c6 86 a8 vunpack.2x za[i4++], x10, unpacksign1
+# CHECK: 1d4: bc c6 a6 08 vunpack.2x za[i5++], x0, unpacksign1
+# CHECK: 1d8: bc c6 e6 b8 vunpack.2x za[i7++], x11, unpacksign1
+# CHECK: 1dc: bc c6 26 f8 vunpack.2x za[i1++], x15, unpacksign1
+# CHECK: 1e0: bc c6 66 58 vunpack.2x za[i3++], x5, unpacksign1
+# CHECK: 1e4: bc c6 06 e8 vunpack.2x za[i0++], x14, unpacksign1
+# CHECK: 1e8: bc c6 c6 38 vunpack.2x za[i6++], x3, unpacksign1
+# CHECK: 1ec: bc c6 46 18 vunpack.2x za[i2++], x1, unpacksign1
+# CHECK: 1f0: bc c6 86 48 vunpack.2x za[i4++], x4, unpacksign1
+# CHECK: 1f4: bc c6 a6 88 vunpack.2x za[i5++], x8, unpacksign1
+# CHECK: 1f8: bc c6 e6 78 vunpack.2x za[i7++], x7, unpacksign1
+# CHECK: 1fc: bc c6 26 68 vunpack.2x za[i1++], x6, unpacksign1
+# CHECK: 200: bc c6 72 38 vunpack.2x za[i3], x3, unpacksign0
+# CHECK: 204: bc c6 d2 b8 vunpack.2x za[i6], x11, unpacksign0
+# CHECK: 208: bc c6 f2 58 vunpack.2x za[i7], x5, unpacksign0
+# CHECK: 20c: bc c6 b2 18 vunpack.2x za[i5], x1, unpacksign0
+# CHECK: 210: bc c6 12 e8 vunpack.2x za[i0], x14, unpacksign0
+# CHECK: 214: bc c6 52 28 vunpack.2x za[i2], x2, unpacksign0
+# CHECK: 218: bc c6 92 a8 vunpack.2x za[i4], x10, unpacksign0
+# CHECK: 21c: bc c6 32 98 vunpack.2x za[i1], x9, unpacksign0
+# CHECK: 220: bc c6 72 d8 vunpack.2x za[i3], x13, unpacksign0
+# CHECK: 224: bc c6 d2 f8 vunpack.2x za[i6], x15, unpacksign0
+# CHECK: 228: bc c6 f2 48 vunpack.2x za[i7], x4, unpacksign0
+# CHECK: 22c: bc c6 b2 08 vunpack.2x za[i5], x0, unpacksign0
+# CHECK: 230: bc c6 12 68 vunpack.2x za[i0], x6, unpacksign0
+# CHECK: 234: bc c6 52 78 vunpack.2x za[i2], x7, unpacksign0
+# CHECK: 238: bc c6 92 c8 vunpack.2x za[i4], x12, unpacksign0
+# CHECK: 23c: bc c6 32 88 vunpack.2x za[i1], x8, unpacksign0
+# CHECK: 240: bc c6 16 c8 vunpack.2x za[i0], x12, unpacksign1
+# CHECK: 244: bc c6 d6 98 vunpack.2x za[i6], x9, unpacksign1
+# CHECK: 248: bc c6 76 b8 vunpack.2x za[i3], x11, unpacksign1
+# CHECK: 24c: bc c6 b6 58 vunpack.2x za[i5], x5, unpacksign1
+# CHECK: 250: bc c6 36 e8 vunpack.2x za[i1], x14, unpacksign1
+# CHECK: 254: bc c6 56 38 vunpack.2x za[i2], x3, unpacksign1
+# CHECK: 258: bc c6 96 28 vunpack.2x za[i4], x2, unpacksign1
+# CHECK: 25c: bc c6 f6 18 vunpack.2x za[i7], x1, unpacksign1
+# CHECK: 260: bc c6 16 a8 vunpack.2x za[i0], x10, unpacksign1
+# CHECK: 264: bc c6 d6 68 vunpack.2x za[i6], x6, unpacksign1
+# CHECK: 268: bc c6 76 48 vunpack.2x za[i3], x4, unpacksign1
+# CHECK: 26c: bc c6 b6 08 vunpack.2x za[i5], x0, unpacksign1
+# CHECK: 270: bc c6 36 88 vunpack.2x za[i1], x8, unpacksign1
+# CHECK: 274: bc c6 56 d8 vunpack.2x za[i2], x13, unpacksign1
+# CHECK: 278: bc c6 96 f8 vunpack.2x za[i4], x15, unpacksign1
+# CHECK: 27c: bc c6 f6 78 vunpack.2x za[i7], x7, unpacksign1
+# CHECK: 280: bc e6 3d ff vunpack.2x za30, x15, unpacksign0
+# CHECK: 284: bc e6 bd 3f vunpack.2x za31, x3, unpacksign0
+# CHECK: 288: bc e6 bd 80 vunpack.2x za1, x8, unpacksign0
+# CHECK: 28c: bc e6 3d 90 vunpack.2x za0, x9, unpacksign0
+# CHECK: 290: bc e6 3d 7f vunpack.2x za30, x7, unpacksign0
+# CHECK: 294: bc e6 bd 6f vunpack.2x za31, x6, unpacksign0
+# CHECK: 298: bc e6 bd d0 vunpack.2x za1, x13, unpacksign0
+# CHECK: 29c: bc e6 3d c0 vunpack.2x za0, x12, unpacksign0
+# CHECK: 2a0: bc e6 3d 1f vunpack.2x za30, x1, unpacksign0
+# CHECK: 2a4: bc e6 bd bf vunpack.2x za31, x11, unpacksign0
+# CHECK: 2a8: bc e6 bd e0 vunpack.2x za1, x14, unpacksign0
+# CHECK: 2ac: bc e6 3d 00 vunpack.2x za0, x0, unpacksign0
+# CHECK: 2b0: bc e6 3d 2f vunpack.2x za30, x2, unpacksign0
+# CHECK: 2b4: bc e6 bd 4f vunpack.2x za31, x4, unpacksign0
+# CHECK: 2b8: bc e6 bd 50 vunpack.2x za1, x5, unpacksign0
+# CHECK: 2bc: bc e6 3d a0 vunpack.2x za0, x10, unpacksign0
+# CHECK: 2c0: bc e6 7d 7f vunpack.2x za30, x7, unpacksign1
+# CHECK: 2c4: bc e6 fd 9f vunpack.2x za31, x9, unpacksign1
+# CHECK: 2c8: bc e6 fd b0 vunpack.2x za1, x11, unpacksign1
+# CHECK: 2cc: bc e6 7d d0 vunpack.2x za0, x13, unpacksign1
+# CHECK: 2d0: bc e6 7d 2f vunpack.2x za30, x2, unpacksign1
+# CHECK: 2d4: bc e6 fd ff vunpack.2x za31, x15, unpacksign1
+# CHECK: 2d8: bc e6 fd 60 vunpack.2x za1, x6, unpacksign1
+# CHECK: 2dc: bc e6 7d 10 vunpack.2x za0, x1, unpacksign1
+# CHECK: 2e0: bc e6 7d ef vunpack.2x za30, x14, unpacksign1
+# CHECK: 2e4: bc e6 fd 5f vunpack.2x za31, x5, unpacksign1
+# CHECK: 2e8: bc e6 fd 00 vunpack.2x za1, x0, unpacksign1
+# CHECK: 2ec: bc e6 7d a0 vunpack.2x za0, x10, unpacksign1
+# CHECK: 2f0: bc e6 7d 4f vunpack.2x za30, x4, unpacksign1
+# CHECK: 2f4: bc e6 fd 3f vunpack.2x za31, x3, unpacksign1
+# CHECK: 2f8: bc e6 fd 80 vunpack.2x za1, x8, unpacksign1
+# CHECK: 2fc: bc e6 7d c0 vunpack.2x za0, x12, unpacksign1
+# CHECK: 300: bc e6 13 62 vunpack.4x y2, wl6, unpacksign0
+# CHECK: 304: bc e6 13 a0 vunpack.4x y0, wl10, unpacksign0
+# CHECK: 308: bc e6 13 51 vunpack.4x y1, wl5, unpacksign0
+# CHECK: 30c: bc e6 13 2b vunpack.4x y3, wh2, unpacksign0
+# CHECK: 310: bc e6 13 44 vunpack.4x y4, wl4, unpacksign0
+# CHECK: 314: bc e6 13 fd vunpack.4x y5, wh15, unpacksign0
+# CHECK: 318: bc e6 13 8f vunpack.4x y7, wh8, unpacksign0
+# CHECK: 31c: bc e6 13 26 vunpack.4x y6, wl2, unpacksign0
+# CHECK: 320: bc e6 13 32 vunpack.4x y2, wl3, unpacksign0
+# CHECK: 324: bc e6 13 d0 vunpack.4x y0, wl13, unpacksign0
+# CHECK: 328: bc e6 13 d9 vunpack.4x y1, wh13, unpacksign0
+# CHECK: 32c: bc e6 13 0b vunpack.4x y3, wh0, unpacksign0
+# CHECK: 330: bc e6 13 4c vunpack.4x y4, wh4, unpacksign0
+# CHECK: 334: bc e6 13 cd vunpack.4x y5, wh12, unpacksign0
+# CHECK: 338: bc e6 13 77 vunpack.4x y7, wl7, unpacksign0
+# CHECK: 33c: bc e6 13 3e vunpack.4x y6, wh3, unpacksign0
+# CHECK: 340: bc e6 13 1a vunpack.4x y2, wh1, unpacksign0
+# CHECK: 344: bc e6 13 c0 vunpack.4x y0, wl12, unpacksign0
+# CHECK: 348: bc e6 13 e9 vunpack.4x y1, wh14, unpacksign0
+# CHECK: 34c: bc e6 13 ab vunpack.4x y3, wh10, unpacksign0
+# CHECK: 350: bc e6 13 94 vunpack.4x y4, wl9, unpacksign0
+# CHECK: 354: bc e6 13 85 vunpack.4x y5, wl8, unpacksign0
+# CHECK: 358: bc e6 13 b7 vunpack.4x y7, wl11, unpacksign0
+# CHECK: 35c: bc e6 13 6e vunpack.4x y6, wh6, unpacksign0
+# CHECK: 360: bc e6 13 9a vunpack.4x y2, wh9, unpacksign0
+# CHECK: 364: bc e6 13 e0 vunpack.4x y0, wl14, unpacksign0
+# CHECK: 368: bc e6 13 f1 vunpack.4x y1, wl15, unpacksign0
+# CHECK: 36c: bc e6 13 13 vunpack.4x y3, wl1, unpacksign0
+# CHECK: 370: bc e6 13 7c vunpack.4x y4, wh7, unpacksign0
+# CHECK: 374: bc e6 13 bd vunpack.4x y5, wh11, unpacksign0
+# CHECK: 378: bc e6 13 5f vunpack.4x y7, wh5, unpacksign0
+# CHECK: 37c: bc e6 13 06 vunpack.4x y6, wl0, unpacksign0
+# CHECK: 380: bc e6 93 4b vunpack.4x y3, wh4, unpacksign1
+# CHECK: 384: bc e6 93 54 vunpack.4x y4, wl5, unpacksign1
+# CHECK: 388: bc e6 93 3e vunpack.4x y6, wh3, unpacksign1
+# CHECK: 38c: bc e6 93 05 vunpack.4x y5, wl0, unpacksign1
+# CHECK: 390: bc e6 93 10 vunpack.4x y0, wl1, unpacksign1
+# CHECK: 394: bc e6 93 c9 vunpack.4x y1, wh12, unpacksign1
+# CHECK: 398: bc e6 93 5a vunpack.4x y2, wh5, unpacksign1
+# CHECK: 39c: bc e6 93 e7 vunpack.4x y7, wl14, unpacksign1
+# CHECK: 3a0: bc e6 93 9b vunpack.4x y3, wh9, unpacksign1
+# CHECK: 3a4: bc e6 93 bc vunpack.4x y4, wh11, unpacksign1
+# CHECK: 3a8: bc e6 93 de vunpack.4x y6, wh13, unpacksign1
+# CHECK: 3ac: bc e6 93 6d vunpack.4x y5, wh6, unpacksign1
+# CHECK: 3b0: bc e6 93 d0 vunpack.4x y0, wl13, unpacksign1
+# CHECK: 3b4: bc e6 93 a1 vunpack.4x y1, wl10, unpacksign1
+# CHECK: 3b8: bc e6 93 2a vunpack.4x y2, wh2, unpacksign1
+# CHECK: 3bc: bc e6 93 7f vunpack.4x y7, wh7, unpacksign1
+# CHECK: 3c0: bc e6 93 b3 vunpack.4x y3, wl11, unpacksign1
+# CHECK: 3c4: bc e6 93 ac vunpack.4x y4, wh10, unpacksign1
+# CHECK: 3c8: bc e6 93 f6 vunpack.4x y6, wl15, unpacksign1
+# CHECK: 3cc: bc e6 93 c5 vunpack.4x y5, wl12, unpacksign1
+# CHECK: 3d0: bc e6 93 40 vunpack.4x y0, wl4, unpacksign1
+# CHECK: 3d4: bc e6 93 21 vunpack.4x y1, wl2, unpacksign1
+# CHECK: 3d8: bc e6 93 82 vunpack.4x y2, wl8, unpacksign1
+# CHECK: 3dc: bc e6 93 8f vunpack.4x y7, wh8, unpacksign1
+# CHECK: 3e0: bc e6 93 33 vunpack.4x y3, wl3, unpacksign1
+# CHECK: 3e4: bc e6 93 ec vunpack.4x y4, wh14, unpacksign1
+# CHECK: 3e8: bc e6 93 fe vunpack.4x y6, wh15, unpacksign1
+# CHECK: 3ec: bc e6 93 65 vunpack.4x y5, wl6, unpacksign1
+# CHECK: 3f0: bc e6 93 70 vunpack.4x y0, wl7, unpacksign1
+# CHECK: 3f4: bc e6 93 09 vunpack.4x y1, wh0, unpacksign1
+# CHECK: 3f8: bc e6 93 1a vunpack.4x y2, wh1, unpacksign1
+# CHECK: 3fc: bc e6 93 97 vunpack.4x y7, wl9, unpacksign1
+# CHECK: 400: bc e6 85 97 vunpack.4x za30, wl9, unpacksign0
+# CHECK: 404: bc e6 c5 af vunpack.4x za31, wh10, unpacksign0
+# CHECK: 408: bc e6 05 20 vunpack.4x za0, wl2, unpacksign0
+# CHECK: 40c: bc e6 45 08 vunpack.4x za1, wh0, unpacksign0
+# CHECK: 410: bc e6 85 f7 vunpack.4x za30, wl15, unpacksign0
+# CHECK: 414: bc e6 c5 6f vunpack.4x za31, wh6, unpacksign0
+# CHECK: 418: bc e6 05 e0 vunpack.4x za0, wl14, unpacksign0
+# CHECK: 41c: bc e6 45 60 vunpack.4x za1, wl6, unpacksign0
+# CHECK: 420: bc e6 85 1f vunpack.4x za30, wh1, unpacksign0
+# CHECK: 424: bc e6 c5 47 vunpack.4x za31, wl4, unpacksign0
+# CHECK: 428: bc e6 05 50 vunpack.4x za0, wl5, unpacksign0
+# CHECK: 42c: bc e6 45 d8 vunpack.4x za1, wh13, unpacksign0
+# CHECK: 430: bc e6 85 ff vunpack.4x za30, wh15, unpacksign0
+# CHECK: 434: bc e6 c5 c7 vunpack.4x za31, wl12, unpacksign0
+# CHECK: 438: bc e6 05 28 vunpack.4x za0, wh2, unpacksign0
+# CHECK: 43c: bc e6 45 00 vunpack.4x za1, wl0, unpacksign0
+# CHECK: 440: bc e6 85 9f vunpack.4x za30, wh9, unpacksign0
+# CHECK: 444: bc e6 c5 8f vunpack.4x za31, wh8, unpacksign0
+# CHECK: 448: bc e6 05 30 vunpack.4x za0, wl3, unpacksign0
+# CHECK: 44c: bc e6 45 e8 vunpack.4x za1, wh14, unpacksign0
+# CHECK: 450: bc e6 85 4f vunpack.4x za30, wh4, unpacksign0
+# CHECK: 454: bc e6 c5 87 vunpack.4x za31, wl8, unpacksign0
+# CHECK: 458: bc e6 05 a0 vunpack.4x za0, wl10, unpacksign0
+# CHECK: 45c: bc e6 45 58 vunpack.4x za1, wh5, unpacksign0
+# CHECK: 460: bc e6 85 cf vunpack.4x za30, wh12, unpacksign0
+# CHECK: 464: bc e6 c5 b7 vunpack.4x za31, wl11, unpacksign0
+# CHECK: 468: bc e6 05 10 vunpack.4x za0, wl1, unpacksign0
+# CHECK: 46c: bc e6 45 78 vunpack.4x za1, wh7, unpacksign0
+# CHECK: 470: bc e6 85 d7 vunpack.4x za30, wl13, unpacksign0
+# CHECK: 474: bc e6 c5 bf vunpack.4x za31, wh11, unpacksign0
+# CHECK: 478: bc e6 05 38 vunpack.4x za0, wh3, unpacksign0
+# CHECK: 47c: bc e6 45 70 vunpack.4x za1, wl7, unpacksign0
+# CHECK: 480: bc e6 65 78 vunpack.4x za1, wh7, unpacksign1
+# CHECK: 484: bc e6 e5 37 vunpack.4x za31, wl3, unpacksign1
+# CHECK: 488: bc e6 a5 17 vunpack.4x za30, wl1, unpacksign1
+# CHECK: 48c: bc e6 25 c0 vunpack.4x za0, wl12, unpacksign1
+# CHECK: 490: bc e6 65 d8 vunpack.4x za1, wh13, unpacksign1
+# CHECK: 494: bc e6 e5 27 vunpack.4x za31, wl2, unpacksign1
+# CHECK: 498: bc e6 a5 e7 vunpack.4x za30, wl14, unpacksign1
+# CHECK: 49c: bc e6 25 a0 vunpack.4x za0, wl10, unpacksign1
+# CHECK: 4a0: bc e6 65 d0 vunpack.4x za1, wl13, unpacksign1
+# CHECK: 4a4: bc e6 e5 5f vunpack.4x za31, wh5, unpacksign1
+# CHECK: 4a8: bc e6 a5 0f vunpack.4x za30, wh0, unpacksign1
+# CHECK: 4ac: bc e6 25 00 vunpack.4x za0, wl0, unpacksign1
+# CHECK: 4b0: bc e6 65 f8 vunpack.4x za1, wh15, unpacksign1
+# CHECK: 4b4: bc e6 e5 6f vunpack.4x za31, wh6, unpacksign1
+# CHECK: 4b8: bc e6 a5 f7 vunpack.4x za30, wl15, unpacksign1
+# CHECK: 4bc: bc e6 25 90 vunpack.4x za0, wl9, unpacksign1
+# CHECK: 4c0: bc e6 65 80 vunpack.4x za1, wl8, unpacksign1
+# CHECK: 4c4: bc e6 e5 8f vunpack.4x za31, wh8, unpacksign1
+# CHECK: 4c8: bc e6 a5 af vunpack.4x za30, wh10, unpacksign1
+# CHECK: 4cc: bc e6 25 e8 vunpack.4x za0, wh14, unpacksign1
+# CHECK: 4d0: bc e6 65 c8 vunpack.4x za1, wh12, unpacksign1
+# CHECK: 4d4: bc e6 e5 1f vunpack.4x za31, wh1, unpacksign1
+# CHECK: 4d8: bc e6 a5 47 vunpack.4x za30, wl4, unpacksign1
+# CHECK: 4dc: bc e6 25 b0 vunpack.4x za0, wl11, unpacksign1
+# CHECK: 4e0: bc e6 65 38 vunpack.4x za1, wh3, unpacksign1
+# CHECK: 4e4: bc e6 e5 77 vunpack.4x za31, wl7, unpacksign1
+# CHECK: 4e8: bc e6 a5 67 vunpack.4x za30, wl6, unpacksign1
+# CHECK: 4ec: bc e6 25 b8 vunpack.4x za0, wh11, unpacksign1
+# CHECK: 4f0: bc e6 65 48 vunpack.4x za1, wh4, unpacksign1
+# CHECK: 4f4: bc e6 e5 57 vunpack.4x za31, wl5, unpacksign1
+# CHECK: 4f8: bc e6 a5 9f vunpack.4x za30, wh9, unpacksign1
+# CHECK: 4fc: bc e6 25 28 vunpack.4x za0, wh2, unpacksign1
+# CHECK: 500: bc e6 2d f4 vunpack.4x za[i4++], wl15, unpacksign0
+# CHECK: 504: bc e6 2d e3 vunpack.4x za[i3++], wl14, unpacksign0
+# CHECK: 508: bc e6 2d 4e vunpack.4x za[i6++], wh4, unpacksign0
+# CHECK: 50c: bc e6 2d 9f vunpack.4x za[i7++], wh9, unpacksign0
+# CHECK: 510: bc e6 2d 19 vunpack.4x za[i1++], wh1, unpacksign0
+# CHECK: 514: bc e6 2d b2 vunpack.4x za[i2++], wl11, unpacksign0
+# CHECK: 518: bc e6 2d a8 vunpack.4x za[i0++], wh10, unpacksign0
+# CHECK: 51c: bc e6 2d 8d vunpack.4x za[i5++], wh8, unpacksign0
+# CHECK: 520: bc e6 2d a4 vunpack.4x za[i4++], wl10, unpacksign0
+# CHECK: 524: bc e6 2d 13 vunpack.4x za[i3++], wl1, unpacksign0
+# CHECK: 528: bc e6 2d 56 vunpack.4x za[i6++], wl5, unpacksign0
+# CHECK: 52c: bc e6 2d 97 vunpack.4x za[i7++], wl9, unpacksign0
+# CHECK: 530: bc e6 2d 81 vunpack.4x za[i1++], wl8, unpacksign0
+# CHECK: 534: bc e6 2d fa vunpack.4x za[i2++], wh15, unpacksign0
+# CHECK: 538: bc e6 2d 20 vunpack.4x za[i0++], wl2, unpacksign0
+# CHECK: 53c: bc e6 2d 35 vunpack.4x za[i5++], wl3, unpacksign0
+# CHECK: 540: bc e6 2d 7c vunpack.4x za[i4++], wh7, unpacksign0
+# CHECK: 544: bc e6 2d cb vunpack.4x za[i3++], wh12, unpacksign0
+# CHECK: 548: bc e6 2d 06 vunpack.4x za[i6++], wl0, unpacksign0
+# CHECK: 54c: bc e6 2d 0f vunpack.4x za[i7++], wh0, unpacksign0
+# CHECK: 550: bc e6 2d 59 vunpack.4x za[i1++], wh5, unpacksign0
+# CHECK: 554: bc e6 2d 6a vunpack.4x za[i2++], wh6, unpacksign0
+# CHECK: 558: bc e6 2d d8 vunpack.4x za[i0++], wh13, unpacksign0
+# CHECK: 55c: bc e6 2d 3d vunpack.4x za[i5++], wh3, unpacksign0
+# CHECK: 560: bc e6 2d 44 vunpack.4x za[i4++], wl4, unpacksign0
+# CHECK: 564: bc e6 2d eb vunpack.4x za[i3++], wh14, unpacksign0
+# CHECK: 568: bc e6 2d 66 vunpack.4x za[i6++], wl6, unpacksign0
+# CHECK: 56c: bc e6 2d d7 vunpack.4x za[i7++], wl13, unpacksign0
+# CHECK: 570: bc e6 2d c1 vunpack.4x za[i1++], wl12, unpacksign0
+# CHECK: 574: bc e6 2d 72 vunpack.4x za[i2++], wl7, unpacksign0
+# CHECK: 578: bc e6 2d 28 vunpack.4x za[i0++], wh2, unpacksign0
+# CHECK: 57c: bc e6 2d bd vunpack.4x za[i5++], wh11, unpacksign0
+# CHECK: 580: bc e6 6d 16 vunpack.4x za[i6++], wl1, unpacksign1
+# CHECK: 584: bc e6 6d a2 vunpack.4x za[i2++], wl10, unpacksign1
+# CHECK: 588: bc e6 6d bc vunpack.4x za[i4++], wh11, unpacksign1
+# CHECK: 58c: bc e6 6d 03 vunpack.4x za[i3++], wl0, unpacksign1
+# CHECK: 590: bc e6 6d b5 vunpack.4x za[i5++], wl11, unpacksign1
+# CHECK: 594: bc e6 6d e9 vunpack.4x za[i1++], wh14, unpacksign1
+# CHECK: 598: bc e6 6d 20 vunpack.4x za[i0++], wl2, unpacksign1
+# CHECK: 59c: bc e6 6d 4f vunpack.4x za[i7++], wh4, unpacksign1
+# CHECK: 5a0: bc e6 6d d6 vunpack.4x za[i6++], wl13, unpacksign1
+# CHECK: 5a4: bc e6 6d 72 vunpack.4x za[i2++], wl7, unpacksign1
+# CHECK: 5a8: bc e6 6d 94 vunpack.4x za[i4++], wl9, unpacksign1
+# CHECK: 5ac: bc e6 6d 63 vunpack.4x za[i3++], wl6, unpacksign1
+# CHECK: 5b0: bc e6 6d 3d vunpack.4x za[i5++], wh3, unpacksign1
+# CHECK: 5b4: bc e6 6d 99 vunpack.4x za[i1++], wh9, unpacksign1
+# CHECK: 5b8: bc e6 6d 58 vunpack.4x za[i0++], wh5, unpacksign1
+# CHECK: 5bc: bc e6 6d 6f vunpack.4x za[i7++], wh6, unpacksign1
+# CHECK: 5c0: bc e6 6d 56 vunpack.4x za[i6++], wl5, unpacksign1
+# CHECK: 5c4: bc e6 6d 32 vunpack.4x za[i2++], wl3, unpacksign1
+# CHECK: 5c8: bc e6 6d 2c vunpack.4x za[i4++], wh2, unpacksign1
+# CHECK: 5cc: bc e6 6d 8b vunpack.4x za[i3++], wh8, unpacksign1
+# CHECK: 5d0: bc e6 6d ad vunpack.4x za[i5++], wh10, unpacksign1
+# CHECK: 5d4: bc e6 6d 81 vunpack.4x za[i1++], wl8, unpacksign1
+# CHECK: 5d8: bc e6 6d c8 vunpack.4x za[i0++], wh12, unpacksign1
+# CHECK: 5dc: bc e6 6d 0f vunpack.4x za[i7++], wh0, unpacksign1
+# CHECK: 5e0: bc e6 6d e6 vunpack.4x za[i6++], wl14, unpacksign1
+# CHECK: 5e4: bc e6 6d c2 vunpack.4x za[i2++], wl12, unpacksign1
+# CHECK: 5e8: bc e6 6d 7c vunpack.4x za[i4++], wh7, unpacksign1
+# CHECK: 5ec: bc e6 6d fb vunpack.4x za[i3++], wh15, unpacksign1
+# CHECK: 5f0: bc e6 6d dd vunpack.4x za[i5++], wh13, unpacksign1
+# CHECK: 5f4: bc e6 6d 41 vunpack.4x za[i1++], wl4, unpacksign1
+# CHECK: 5f8: bc e6 6d f0 vunpack.4x za[i0++], wl15, unpacksign1
+# CHECK: 5fc: bc e6 6d 1f vunpack.4x za[i7++], wh1, unpacksign1
+# CHECK: 600: bc e6 ad 62 vunpack.4x za[i2], wl6, unpacksign0
+# CHECK: 604: bc e6 ad ec vunpack.4x za[i4], wh14, unpacksign0
+# CHECK: 608: bc e6 ad 86 vunpack.4x za[i6], wl8, unpacksign0
+# CHECK: 60c: bc e6 ad a8 vunpack.4x za[i0], wh10, unpacksign0
+# CHECK: 610: bc e6 ad d3 vunpack.4x za[i3], wl13, unpacksign0
+# CHECK: 614: bc e6 ad 99 vunpack.4x za[i1], wh9, unpacksign0
+# CHECK: 618: bc e6 ad ff vunpack.4x za[i7], wh15, unpacksign0
+# CHECK: 61c: bc e6 ad 2d vunpack.4x za[i5], wh2, unpacksign0
+# CHECK: 620: bc e6 ad 32 vunpack.4x za[i2], wl3, unpacksign0
+# CHECK: 624: bc e6 ad dc vunpack.4x za[i4], wh13, unpacksign0
+# CHECK: 628: bc e6 ad 7e vunpack.4x za[i6], wh7, unpacksign0
+# CHECK: 62c: bc e6 ad 38 vunpack.4x za[i0], wh3, unpacksign0
+# CHECK: 630: bc e6 ad 93 vunpack.4x za[i3], wl9, unpacksign0
+# CHECK: 634: bc e6 ad c9 vunpack.4x za[i1], wh12, unpacksign0
+# CHECK: 638: bc e6 ad 5f vunpack.4x za[i7], wh5, unpacksign0
+# CHECK: 63c: bc e6 ad 15 vunpack.4x za[i5], wl1, unpacksign0
+# CHECK: 640: bc e6 ad 42 vunpack.4x za[i2], wl4, unpacksign0
+# CHECK: 644: bc e6 ad 6c vunpack.4x za[i4], wh6, unpacksign0
+# CHECK: 648: bc e6 ad 4e vunpack.4x za[i6], wh4, unpacksign0
+# CHECK: 64c: bc e6 ad b0 vunpack.4x za[i0], wl11, unpacksign0
+# CHECK: 650: bc e6 ad 23 vunpack.4x za[i3], wl2, unpacksign0
+# CHECK: 654: bc e6 ad 19 vunpack.4x za[i1], wh1, unpacksign0
+# CHECK: 658: bc e6 ad 07 vunpack.4x za[i7], wl0, unpacksign0
+# CHECK: 65c: bc e6 ad f5 vunpack.4x za[i5], wl15, unpacksign0
+# CHECK: 660: bc e6 ad 52 vunpack.4x za[i2], wl5, unpacksign0
+# CHECK: 664: bc e6 ad 8c vunpack.4x za[i4], wh8, unpacksign0
+# CHECK: 668: bc e6 ad e6 vunpack.4x za[i6], wl14, unpacksign0
+# CHECK: 66c: bc e6 ad 08 vunpack.4x za[i0], wh0, unpacksign0
+# CHECK: 670: bc e6 ad 73 vunpack.4x za[i3], wl7, unpacksign0
+# CHECK: 674: bc e6 ad c1 vunpack.4x za[i1], wl12, unpacksign0
+# CHECK: 678: bc e6 ad a7 vunpack.4x za[i7], wl10, unpacksign0
+# CHECK: 67c: bc e6 ad bd vunpack.4x za[i5], wh11, unpacksign0
+# CHECK: 680: bc e6 ed b7 vunpack.4x za[i7], wl11, unpacksign1
+# CHECK: 684: bc e6 ed f2 vunpack.4x za[i2], wl15, unpacksign1
+# CHECK: 688: bc e6 ed 91 vunpack.4x za[i1], wl9, unpacksign1
+# CHECK: 68c: bc e6 ed 63 vunpack.4x za[i3], wl6, unpacksign1
+# CHECK: 690: bc e6 ed 4d vunpack.4x za[i5], wh4, unpacksign1
+# CHECK: 694: bc e6 ed 34 vunpack.4x za[i4], wl3, unpacksign1
+# CHECK: 698: bc e6 ed 88 vunpack.4x za[i0], wh8, unpacksign1
+# CHECK: 69c: bc e6 ed ee vunpack.4x za[i6], wh14, unpacksign1
+# CHECK: 6a0: bc e6 ed e7 vunpack.4x za[i7], wl14, unpacksign1
+# CHECK: 6a4: bc e6 ed 12 vunpack.4x za[i2], wl1, unpacksign1
+# CHECK: 6a8: bc e6 ed 99 vunpack.4x za[i1], wh9, unpacksign1
+# CHECK: 6ac: bc e6 ed 5b vunpack.4x za[i3], wh5, unpacksign1
+# CHECK: 6b0: bc e6 ed 25 vunpack.4x za[i5], wl2, unpacksign1
+# CHECK: 6b4: bc e6 ed bc vunpack.4x za[i4], wh11, unpacksign1
+# CHECK: 6b8: bc e6 ed 40 vunpack.4x za[i0], wl4, unpacksign1
+# CHECK: 6bc: bc e6 ed ce vunpack.4x za[i6], wh12, unpacksign1
+# CHECK: 6c0: bc e6 ed df vunpack.4x za[i7], wh13, unpacksign1
+# CHECK: 6c4: bc e6 ed 52 vunpack.4x za[i2], wl5, unpacksign1
+# CHECK: 6c8: bc e6 ed 39 vunpack.4x za[i1], wh3, unpacksign1
+# CHECK: 6cc: bc e6 ed 03 vunpack.4x za[i3], wl0, unpacksign1
+# CHECK: 6d0: bc e6 ed 75 vunpack.4x za[i5], wl7, unpacksign1
+# CHECK: 6d4: bc e6 ed fc vunpack.4x za[i4], wh15, unpacksign1
+# CHECK: 6d8: bc e6 ed a0 vunpack.4x za[i0], wl10, unpacksign1
+# CHECK: 6dc: bc e6 ed ae vunpack.4x za[i6], wh10, unpacksign1
+# CHECK: 6e0: bc e6 ed d7 vunpack.4x za[i7], wl13, unpacksign1
+# CHECK: 6e4: bc e6 ed c2 vunpack.4x za[i2], wl12, unpacksign1
+# CHECK: 6e8: bc e6 ed 09 vunpack.4x za[i1], wh0, unpacksign1
+# CHECK: 6ec: bc e6 ed 6b vunpack.4x za[i3], wh6, unpacksign1
+# CHECK: 6f0: bc e6 ed 7d vunpack.4x za[i5], wh7, unpacksign1
+# CHECK: 6f4: bc e6 ed 84 vunpack.4x za[i4], wl8, unpacksign1
+# CHECK: 6f8: bc e6 ed 28 vunpack.4x za[i0], wh2, unpacksign1
+# CHECK: 6fc: bc e6 ed 1e vunpack.4x za[i6], wh1, unpacksign1
+# CHECK: 700: bc e6 53 9d vunpack.8x y5, wh9, unpacksign0
+# CHECK: 704: bc e6 53 7e vunpack.8x y6, wh7, unpacksign0
+# CHECK: 708: bc e6 53 4b vunpack.8x y3, wh4, unpacksign0
+# CHECK: 70c: bc e6 53 10 vunpack.8x y0, wl1, unpacksign0
+# CHECK: 710: bc e6 53 37 vunpack.8x y7, wl3, unpacksign0
+# CHECK: 714: bc e6 53 94 vunpack.8x y4, wl9, unpacksign0
+# CHECK: 718: bc e6 53 61 vunpack.8x y1, wl6, unpacksign0
+# CHECK: 71c: bc e6 53 f2 vunpack.8x y2, wl15, unpacksign0
+# CHECK: 720: bc e6 53 25 vunpack.8x y5, wl2, unpacksign0
+# CHECK: 724: bc e6 53 ce vunpack.8x y6, wh12, unpacksign0
+# CHECK: 728: bc e6 53 eb vunpack.8x y3, wh14, unpacksign0
+# CHECK: 72c: bc e6 53 b8 vunpack.8x y0, wh11, unpacksign0
+# CHECK: 730: bc e6 53 57 vunpack.8x y7, wl5, unpacksign0
+# CHECK: 734: bc e6 53 b4 vunpack.8x y4, wl11, unpacksign0
+# CHECK: 738: bc e6 53 01 vunpack.8x y1, wl0, unpacksign0
+# CHECK: 73c: bc e6 53 72 vunpack.8x y2, wl7, unpacksign0
+# CHECK: 740: bc e6 53 8d vunpack.8x y5, wh8, unpacksign0
+# CHECK: 744: bc e6 53 d6 vunpack.8x y6, wl13, unpacksign0
+# CHECK: 748: bc e6 53 5b vunpack.8x y3, wh5, unpacksign0
+# CHECK: 74c: bc e6 53 68 vunpack.8x y0, wh6, unpacksign0
+# CHECK: 750: bc e6 53 87 vunpack.8x y7, wl8, unpacksign0
+# CHECK: 754: bc e6 53 fc vunpack.8x y4, wh15, unpacksign0
+# CHECK: 758: bc e6 53 a1 vunpack.8x y1, wl10, unpacksign0
+# CHECK: 75c: bc e6 53 2a vunpack.8x y2, wh2, unpacksign0
+# CHECK: 760: bc e6 53 c5 vunpack.8x y5, wl12, unpacksign0
+# CHECK: 764: bc e6 53 46 vunpack.8x y6, wl4, unpacksign0
+# CHECK: 768: bc e6 53 ab vunpack.8x y3, wh10, unpacksign0
+# CHECK: 76c: bc e6 53 38 vunpack.8x y0, wh3, unpacksign0
+# CHECK: 770: bc e6 53 df vunpack.8x y7, wh13, unpacksign0
+# CHECK: 774: bc e6 53 0c vunpack.8x y4, wh0, unpacksign0
+# CHECK: 778: bc e6 53 19 vunpack.8x y1, wh1, unpacksign0
+# CHECK: 77c: bc e6 53 e2 vunpack.8x y2, wl14, unpacksign0
+# CHECK: 780: bc e6 d3 dc vunpack.8x y4, wh13, unpacksign1
+# CHECK: 784: bc e6 d3 1d vunpack.8x y5, wh1, unpacksign1
+# CHECK: 788: bc e6 d3 63 vunpack.8x y3, wl6, unpacksign1
+# CHECK: 78c: bc e6 d3 e2 vunpack.8x y2, wl14, unpacksign1
+# CHECK: 790: bc e6 d3 20 vunpack.8x y0, wl2, unpacksign1
+# CHECK: 794: bc e6 d3 a9 vunpack.8x y1, wh10, unpacksign1
+# CHECK: 798: bc e6 d3 ce vunpack.8x y6, wh12, unpacksign1
+# CHECK: 79c: bc e6 d3 97 vunpack.8x y7, wl9, unpacksign1
+# CHECK: 7a0: bc e6 d3 a4 vunpack.8x y4, wl10, unpacksign1
+# CHECK: 7a4: bc e6 d3 15 vunpack.8x y5, wl1, unpacksign1
+# CHECK: 7a8: bc e6 d3 d3 vunpack.8x y3, wl13, unpacksign1
+# CHECK: 7ac: bc e6 d3 2a vunpack.8x y2, wh2, unpacksign1
+# CHECK: 7b0: bc e6 d3 68 vunpack.8x y0, wh6, unpacksign1
+# CHECK: 7b4: bc e6 d3 39 vunpack.8x y1, wh3, unpacksign1
+# CHECK: 7b8: bc e6 d3 f6 vunpack.8x y6, wl15, unpacksign1
+# CHECK: 7bc: bc e6 d3 ff vunpack.8x y7, wh15, unpacksign1
+# CHECK: 7c0: bc e6 d3 9c vunpack.8x y4, wh9, unpacksign1
+# CHECK: 7c4: bc e6 d3 85 vunpack.8x y5, wl8, unpacksign1
+# CHECK: 7c8: bc e6 d3 33 vunpack.8x y3, wl3, unpacksign1
+# CHECK: 7cc: bc e6 d3 72 vunpack.8x y2, wl7, unpacksign1
+# CHECK: 7d0: bc e6 d3 88 vunpack.8x y0, wh8, unpacksign1
+# CHECK: 7d4: bc e6 d3 09 vunpack.8x y1, wh0, unpacksign1
+# CHECK: 7d8: bc e6 d3 be vunpack.8x y6, wh11, unpacksign1
+# CHECK: 7dc: bc e6 d3 4f vunpack.8x y7, wh4, unpacksign1
+# CHECK: 7e0: bc e6 d3 7c vunpack.8x y4, wh7, unpacksign1
+# CHECK: 7e4: bc e6 d3 5d vunpack.8x y5, wh5, unpacksign1
+# CHECK: 7e8: bc e6 d3 03 vunpack.8x y3, wl0, unpacksign1
+# CHECK: 7ec: bc e6 d3 b2 vunpack.8x y2, wl11, unpacksign1
+# CHECK: 7f0: bc e6 d3 50 vunpack.8x y0, wl5, unpacksign1
+# CHECK: 7f4: bc e6 d3 41 vunpack.8x y1, wl4, unpacksign1
+# CHECK: 7f8: bc e6 d3 ee vunpack.8x y6, wh14, unpacksign1
+# CHECK: 7fc: bc e6 d3 c7 vunpack.8x y7, wl12, unpacksign1
+# CHECK: 800: bc e6 d5 cf vunpack.8x za31, wh12, unpacksign0
+# CHECK: 804: bc e6 95 27 vunpack.8x za30, wl2, unpacksign0
+# CHECK: 808: bc e6 55 e8 vunpack.8x za1, wh14, unpacksign0
+# CHECK: 80c: bc e6 15 98 vunpack.8x za0, wh9, unpacksign0
+# CHECK: 810: bc e6 d5 4f vunpack.8x za31, wh4, unpacksign0
+# CHECK: 814: bc e6 95 57 vunpack.8x za30, wl5, unpacksign0
+# CHECK: 818: bc e6 55 90 vunpack.8x za1, wl9, unpacksign0
+# CHECK: 81c: bc e6 15 a0 vunpack.8x za0, wl10, unpacksign0
+# CHECK: 820: bc e6 d5 bf vunpack.8x za31, wh11, unpacksign0
+# CHECK: 824: bc e6 95 0f vunpack.8x za30, wh0, unpacksign0
+# CHECK: 828: bc e6 55 00 vunpack.8x za1, wl0, unpacksign0
+# CHECK: 82c: bc e6 15 40 vunpack.8x za0, wl4, unpacksign0
+# CHECK: 830: bc e6 d5 5f vunpack.8x za31, wh5, unpacksign0
+# CHECK: 834: bc e6 95 ff vunpack.8x za30, wh15, unpacksign0
+# CHECK: 838: bc e6 55 30 vunpack.8x za1, wl3, unpacksign0
+# CHECK: 83c: bc e6 15 68 vunpack.8x za0, wh6, unpacksign0
+# CHECK: 840: bc e6 d5 d7 vunpack.8x za31, wl13, unpacksign0
+# CHECK: 844: bc e6 95 b7 vunpack.8x za30, wl11, unpacksign0
+# CHECK: 848: bc e6 55 80 vunpack.8x za1, wl8, unpacksign0
+# CHECK: 84c: bc e6 15 c0 vunpack.8x za0, wl12, unpacksign0
+# CHECK: 850: bc e6 d5 77 vunpack.8x za31, wl7, unpacksign0
+# CHECK: 854: bc e6 95 67 vunpack.8x za30, wl6, unpacksign0
+# CHECK: 858: bc e6 55 28 vunpack.8x za1, wh2, unpacksign0
+# CHECK: 85c: bc e6 15 d8 vunpack.8x za0, wh13, unpacksign0
+# CHECK: 860: bc e6 d5 f7 vunpack.8x za31, wl15, unpacksign0
+# CHECK: 864: bc e6 95 e7 vunpack.8x za30, wl14, unpacksign0
+# CHECK: 868: bc e6 55 38 vunpack.8x za1, wh3, unpacksign0
+# CHECK: 86c: bc e6 15 88 vunpack.8x za0, wh8, unpacksign0
+# CHECK: 870: bc e6 d5 af vunpack.8x za31, wh10, unpacksign0
+# CHECK: 874: bc e6 95 17 vunpack.8x za30, wl1, unpacksign0
+# CHECK: 878: bc e6 55 78 vunpack.8x za1, wh7, unpacksign0
+# CHECK: 87c: bc e6 15 18 vunpack.8x za0, wh1, unpacksign0
+# CHECK: 880: bc e6 35 80 vunpack.8x za0, wl8, unpacksign1
+# CHECK: 884: bc e6 f5 77 vunpack.8x za31, wl7, unpacksign1
+# CHECK: 888: bc e6 75 d0 vunpack.8x za1, wl13, unpacksign1
+# CHECK: 88c: bc e6 b5 7f vunpack.8x za30, wh7, unpacksign1
+# CHECK: 890: bc e6 35 48 vunpack.8x za0, wh4, unpacksign1
+# CHECK: 894: bc e6 f5 9f vunpack.8x za31, wh9, unpacksign1
+# CHECK: 898: bc e6 75 a8 vunpack.8x za1, wh10, unpacksign1
+# CHECK: 89c: bc e6 b5 cf vunpack.8x za30, wh12, unpacksign1
+# CHECK: 8a0: bc e6 35 d8 vunpack.8x za0, wh13, unpacksign1
+# CHECK: 8a4: bc e6 f5 c7 vunpack.8x za31, wl12, unpacksign1
+# CHECK: 8a8: bc e6 75 18 vunpack.8x za1, wh1, unpacksign1
+# CHECK: 8ac: bc e6 b5 5f vunpack.8x za30, wh5, unpacksign1
+# CHECK: 8b0: bc e6 35 b8 vunpack.8x za0, wh11, unpacksign1
+# CHECK: 8b4: bc e6 f5 3f vunpack.8x za31, wh3, unpacksign1
+# CHECK: 8b8: bc e6 75 60 vunpack.8x za1, wl6, unpacksign1
+# CHECK: 8bc: bc e6 b5 6f vunpack.8x za30, wh6, unpacksign1
+# CHECK: 8c0: bc e6 35 20 vunpack.8x za0, wl2, unpacksign1
+# CHECK: 8c4: bc e6 f5 0f vunpack.8x za31, wh0, unpacksign1
+# CHECK: 8c8: bc e6 75 90 vunpack.8x za1, wl9, unpacksign1
+# CHECK: 8cc: bc e6 b5 e7 vunpack.8x za30, wl14, unpacksign1
+# CHECK: 8d0: bc e6 35 f8 vunpack.8x za0, wh15, unpacksign1
+# CHECK: 8d4: bc e6 f5 37 vunpack.8x za31, wl3, unpacksign1
+# CHECK: 8d8: bc e6 75 28 vunpack.8x za1, wh2, unpacksign1
+# CHECK: 8dc: bc e6 b5 8f vunpack.8x za30, wh8, unpacksign1
+# CHECK: 8e0: bc e6 35 a0 vunpack.8x za0, wl10, unpacksign1
+# CHECK: 8e4: bc e6 f5 57 vunpack.8x za31, wl5, unpacksign1
+# CHECK: 8e8: bc e6 75 e8 vunpack.8x za1, wh14, unpacksign1
+# CHECK: 8ec: bc e6 b5 07 vunpack.8x za30, wl0, unpacksign1
+# CHECK: 8f0: bc e6 35 b0 vunpack.8x za0, wl11, unpacksign1
+# CHECK: 8f4: bc e6 f5 47 vunpack.8x za31, wl4, unpacksign1
+# CHECK: 8f8: bc e6 75 f0 vunpack.8x za1, wl15, unpacksign1
+# CHECK: 8fc: bc e6 b5 17 vunpack.8x za30, wl1, unpacksign1
+# CHECK: 900: bc e6 1d 53 vunpack.8x za[i3++], wl5, unpacksign0
+# CHECK: 904: bc e6 1d 04 vunpack.8x za[i4++], wl0, unpacksign0
+# CHECK: 908: bc e6 1d 0f vunpack.8x za[i7++], wh0, unpacksign0
+# CHECK: 90c: bc e6 1d 82 vunpack.8x za[i2++], wl8, unpacksign0
+# CHECK: 910: bc e6 1d 59 vunpack.8x za[i1++], wh5, unpacksign0
+# CHECK: 914: bc e6 1d 8d vunpack.8x za[i5++], wh8, unpacksign0
+# CHECK: 918: bc e6 1d 40 vunpack.8x za[i0++], wl4, unpacksign0
+# CHECK: 91c: bc e6 1d 66 vunpack.8x za[i6++], wl6, unpacksign0
+# CHECK: 920: bc e6 1d 3b vunpack.8x za[i3++], wh3, unpacksign0
+# CHECK: 924: bc e6 1d 24 vunpack.8x za[i4++], wl2, unpacksign0
+# CHECK: 928: bc e6 1d a7 vunpack.8x za[i7++], wl10, unpacksign0
+# CHECK: 92c: bc e6 1d aa vunpack.8x za[i2++], wh10, unpacksign0
+# CHECK: 930: bc e6 1d 91 vunpack.8x za[i1++], wl9, unpacksign0
+# CHECK: 934: bc e6 1d cd vunpack.8x za[i5++], wh12, unpacksign0
+# CHECK: 938: bc e6 1d e8 vunpack.8x za[i0++], wh14, unpacksign0
+# CHECK: 93c: bc e6 1d 76 vunpack.8x za[i6++], wl7, unpacksign0
+# CHECK: 940: bc e6 1d 6b vunpack.8x za[i3++], wh6, unpacksign0
+# CHECK: 944: bc e6 1d c4 vunpack.8x za[i4++], wl12, unpacksign0
+# CHECK: 948: bc e6 1d 37 vunpack.8x za[i7++], wl3, unpacksign0
+# CHECK: 94c: bc e6 1d 4a vunpack.8x za[i2++], wh4, unpacksign0
+# CHECK: 950: bc e6 1d d9 vunpack.8x za[i1++], wh13, unpacksign0
+# CHECK: 954: bc e6 1d e5 vunpack.8x za[i5++], wl14, unpacksign0
+# CHECK: 958: bc e6 1d 28 vunpack.8x za[i0++], wh2, unpacksign0
+# CHECK: 95c: bc e6 1d d6 vunpack.8x za[i6++], wl13, unpacksign0
+# CHECK: 960: bc e6 1d f3 vunpack.8x za[i3++], wl15, unpacksign0
+# CHECK: 964: bc e6 1d 1c vunpack.8x za[i4++], wh1, unpacksign0
+# CHECK: 968: bc e6 1d ff vunpack.8x za[i7++], wh15, unpacksign0
+# CHECK: 96c: bc e6 1d ba vunpack.8x za[i2++], wh11, unpacksign0
+# CHECK: 970: bc e6 1d 99 vunpack.8x za[i1++], wh9, unpacksign0
+# CHECK: 974: bc e6 1d b5 vunpack.8x za[i5++], wl11, unpacksign0
+# CHECK: 978: bc e6 1d 10 vunpack.8x za[i0++], wl1, unpacksign0
+# CHECK: 97c: bc e6 1d 7e vunpack.8x za[i6++], wh7, unpacksign0
+# CHECK: 980: bc e6 5d c8 vunpack.8x za[i0++], wh12, unpacksign1
+# CHECK: 984: bc e6 5d db vunpack.8x za[i3++], wh13, unpacksign1
+# CHECK: 988: bc e6 5d 62 vunpack.8x za[i2++], wl6, unpacksign1
+# CHECK: 98c: bc e6 5d 95 vunpack.8x za[i5++], wl9, unpacksign1
+# CHECK: 990: bc e6 5d 5f vunpack.8x za[i7++], wh5, unpacksign1
+# CHECK: 994: bc e6 5d 4c vunpack.8x za[i4++], wh4, unpacksign1
+# CHECK: 998: bc e6 5d e9 vunpack.8x za[i1++], wh14, unpacksign1
+# CHECK: 99c: bc e6 5d ae vunpack.8x za[i6++], wh10, unpacksign1
+# CHECK: 9a0: bc e6 5d 10 vunpack.8x za[i0++], wl1, unpacksign1
+# CHECK: 9a4: bc e6 5d 23 vunpack.8x za[i3++], wl2, unpacksign1
+# CHECK: 9a8: bc e6 5d 0a vunpack.8x za[i2++], wh0, unpacksign1
+# CHECK: 9ac: bc e6 5d 85 vunpack.8x za[i5++], wl8, unpacksign1
+# CHECK: 9b0: bc e6 5d e7 vunpack.8x za[i7++], wl14, unpacksign1
+# CHECK: 9b4: bc e6 5d 34 vunpack.8x za[i4++], wl3, unpacksign1
+# CHECK: 9b8: bc e6 5d d1 vunpack.8x za[i1++], wl13, unpacksign1
+# CHECK: 9bc: bc e6 5d 06 vunpack.8x za[i6++], wl0, unpacksign1
+# CHECK: 9c0: bc e6 5d 28 vunpack.8x za[i0++], wh2, unpacksign1
+# CHECK: 9c4: bc e6 5d 3b vunpack.8x za[i3++], wh3, unpacksign1
+# CHECK: 9c8: bc e6 5d f2 vunpack.8x za[i2++], wl15, unpacksign1
+# CHECK: 9cc: bc e6 5d 45 vunpack.8x za[i5++], wl4, unpacksign1
+# CHECK: 9d0: bc e6 5d 7f vunpack.8x za[i7++], wh7, unpacksign1
+# CHECK: 9d4: bc e6 5d b4 vunpack.8x za[i4++], wl11, unpacksign1
+# CHECK: 9d8: bc e6 5d 69 vunpack.8x za[i1++], wh6, unpacksign1
+# CHECK: 9dc: bc e6 5d 76 vunpack.8x za[i6++], wl7, unpacksign1
+# CHECK: 9e0: bc e6 5d f8 vunpack.8x za[i0++], wh15, unpacksign1
+# CHECK: 9e4: bc e6 5d 8b vunpack.8x za[i3++], wh8, unpacksign1
+# CHECK: 9e8: bc e6 5d c2 vunpack.8x za[i2++], wl12, unpacksign1
+# CHECK: 9ec: bc e6 5d 9d vunpack.8x za[i5++], wh9, unpacksign1
+# CHECK: 9f0: bc e6 5d bf vunpack.8x za[i7++], wh11, unpacksign1
+# CHECK: 9f4: bc e6 5d 1c vunpack.8x za[i4++], wh1, unpacksign1
+# CHECK: 9f8: bc e6 5d 51 vunpack.8x za[i1++], wl5, unpacksign1
+# CHECK: 9fc: bc e6 5d a6 vunpack.8x za[i6++], wl10, unpacksign1
+# CHECK: a00: bc e6 9d f7 vunpack.8x za[i7], wl15, unpacksign0
+# CHECK: a04: bc e6 9d 06 vunpack.8x za[i6], wl0, unpacksign0
+# CHECK: a08: bc e6 9d c4 vunpack.8x za[i4], wl12, unpacksign0
+# CHECK: a0c: bc e6 9d 5d vunpack.8x za[i5], wh5, unpacksign0
+# CHECK: a10: bc e6 9d 33 vunpack.8x za[i3], wl3, unpacksign0
+# CHECK: a14: bc e6 9d 7a vunpack.8x za[i2], wh7, unpacksign0
+# CHECK: a18: bc e6 9d 88 vunpack.8x za[i0], wh8, unpacksign0
+# CHECK: a1c: bc e6 9d c9 vunpack.8x za[i1], wh12, unpacksign0
+# CHECK: a20: bc e6 9d 2f vunpack.8x za[i7], wh2, unpacksign0
+# CHECK: a24: bc e6 9d 3e vunpack.8x za[i6], wh3, unpacksign0
+# CHECK: a28: bc e6 9d 94 vunpack.8x za[i4], wl9, unpacksign0
+# CHECK: a2c: bc e6 9d b5 vunpack.8x za[i5], wl11, unpacksign0
+# CHECK: a30: bc e6 9d 73 vunpack.8x za[i3], wl7, unpacksign0
+# CHECK: a34: bc e6 9d 22 vunpack.8x za[i2], wl2, unpacksign0
+# CHECK: a38: bc e6 9d 48 vunpack.8x za[i0], wh4, unpacksign0
+# CHECK: a3c: bc e6 9d 99 vunpack.8x za[i1], wh9, unpacksign0
+# CHECK: a40: bc e6 9d 67 vunpack.8x za[i7], wl6, unpacksign0
+# CHECK: a44: bc e6 9d 46 vunpack.8x za[i6], wl4, unpacksign0
+# CHECK: a48: bc e6 9d a4 vunpack.8x za[i4], wl10, unpacksign0
+# CHECK: a4c: bc e6 9d ed vunpack.8x za[i5], wh14, unpacksign0
+# CHECK: a50: bc e6 9d fb vunpack.8x za[i3], wh15, unpacksign0
+# CHECK: a54: bc e6 9d aa vunpack.8x za[i2], wh10, unpacksign0
+# CHECK: a58: bc e6 9d 80 vunpack.8x za[i0], wl8, unpacksign0
+# CHECK: a5c: bc e6 9d 51 vunpack.8x za[i1], wl5, unpacksign0
+# CHECK: a60: bc e6 9d 1f vunpack.8x za[i7], wh1, unpacksign0
+# CHECK: a64: bc e6 9d de vunpack.8x za[i6], wh13, unpacksign0
+# CHECK: a68: bc e6 9d 0c vunpack.8x za[i4], wh0, unpacksign0
+# CHECK: a6c: bc e6 9d e5 vunpack.8x za[i5], wl14, unpacksign0
+# CHECK: a70: bc e6 9d 13 vunpack.8x za[i3], wl1, unpacksign0
+# CHECK: a74: bc e6 9d 6a vunpack.8x za[i2], wh6, unpacksign0
+# CHECK: a78: bc e6 9d d0 vunpack.8x za[i0], wl13, unpacksign0
+# CHECK: a7c: bc e6 9d b9 vunpack.8x za[i1], wh11, unpacksign0
+# CHECK: a80: bc e6 dd 48 vunpack.8x za[i0], wh4, unpacksign1
+# CHECK: a84: bc e6 dd 37 vunpack.8x za[i7], wl3, unpacksign1
+# CHECK: a88: bc e6 dd d1 vunpack.8x za[i1], wl13, unpacksign1
+# CHECK: a8c: bc e6 dd 6e vunpack.8x za[i6], wh6, unpacksign1
+# CHECK: a90: bc e6 dd f2 vunpack.8x za[i2], wl15, unpacksign1
+# CHECK: a94: bc e6 dd 65 vunpack.8x za[i5], wl6, unpacksign1
+# CHECK: a98: bc e6 dd 1b vunpack.8x za[i3], wh1, unpacksign1
+# CHECK: a9c: bc e6 dd 8c vunpack.8x za[i4], wh8, unpacksign1
+# CHECK: aa0: bc e6 dd 00 vunpack.8x za[i0], wl0, unpacksign1
+# CHECK: aa4: bc e6 dd 17 vunpack.8x za[i7], wl1, unpacksign1
+# CHECK: aa8: bc e6 dd 71 vunpack.8x za[i1], wl7, unpacksign1
+# CHECK: aac: bc e6 dd 2e vunpack.8x za[i6], wh2, unpacksign1
+# CHECK: ab0: bc e6 dd 82 vunpack.8x za[i2], wl8, unpacksign1
+# CHECK: ab4: bc e6 dd 3d vunpack.8x za[i5], wh3, unpacksign1
+# CHECK: ab8: bc e6 dd a3 vunpack.8x za[i3], wl10, unpacksign1
+# CHECK: abc: bc e6 dd dc vunpack.8x za[i4], wh13, unpacksign1
+# CHECK: ac0: bc e6 dd 58 vunpack.8x za[i0], wh5, unpacksign1
+# CHECK: ac4: bc e6 dd e7 vunpack.8x za[i7], wl14, unpacksign1
+# CHECK: ac8: bc e6 dd b1 vunpack.8x za[i1], wl11, unpacksign1
+# CHECK: acc: bc e6 dd 7e vunpack.8x za[i6], wh7, unpacksign1
+# CHECK: ad0: bc e6 dd ca vunpack.8x za[i2], wh12, unpacksign1
+# CHECK: ad4: bc e6 dd fd vunpack.8x za[i5], wh15, unpacksign1
+# CHECK: ad8: bc e6 dd 53 vunpack.8x za[i3], wl5, unpacksign1
+# CHECK: adc: bc e6 dd 24 vunpack.8x za[i4], wl2, unpacksign1
+# CHECK: ae0: bc e6 dd a8 vunpack.8x za[i0], wh10, unpacksign1
+# CHECK: ae4: bc e6 dd 97 vunpack.8x za[i7], wl9, unpacksign1
+# CHECK: ae8: bc e6 dd 99 vunpack.8x za[i1], wh9, unpacksign1
+# CHECK: aec: bc e6 dd be vunpack.8x za[i6], wh11, unpacksign1
+# CHECK: af0: bc e6 dd 0a vunpack.8x za[i2], wh0, unpacksign1
+# CHECK: af4: bc e6 dd ed vunpack.8x za[i5], wh14, unpacksign1
+# CHECK: af8: bc e6 dd 43 vunpack.8x za[i3], wl4, unpacksign1
+# CHECK: afc: bc e6 dd c4 vunpack.8x za[i4], wl12, unpacksign1

@@ -9,19 +9,122 @@
 //===----------------------------------------------------------------------===//
 
 #include "Utils/AIELoopUtils.h"
+#include "AIEBaseInstrInfo.h"
 #include "llvm/CodeGen/MIRParser/MIRParser.h"
 #include "llvm/CodeGen/MachineModuleInfo.h"
+#include "llvm/IR/Constants.h"
+#include "llvm/IR/LLVMContext.h"
+#include "llvm/IR/Metadata.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Support/TargetSelect.h"
 #include "llvm/Target/TargetMachine.h"
+#include "llvm/Transforms/Utils/LoopUtils.h"
 #include "gtest/gtest.h"
 
 using namespace llvm;
 using namespace llvm::AIELoopUtils;
 
 namespace {
+
+/// Build a range node. The width matches what the producers emit, so the
+/// tests exercise the representation the parser actually sees.
+MDNode *makeRange(LLVMContext &Context, StringRef Key,
+                  ArrayRef<int64_t> Bounds) {
+  SmallVector<Metadata *, 3> Operands{MDString::get(Context, Key)};
+  for (int64_t Bound : Bounds)
+    Operands.push_back(ConstantAsMetadata::get(
+        ConstantInt::get(Type::getInt32Ty(Context), Bound)));
+  return MDNode::get(Context, Operands);
+}
+
+MDNode *makeIterationCountRange(LLVMContext &Context,
+                                ArrayRef<int64_t> Bounds) {
+  return makeRange(Context, llvm::LLVMLoopIterCount, Bounds);
+}
+
+/// What the parser reports for a node it cannot use.
+void expectEmpty(const AIELoopUtils::IterationCountRange &Range) {
+  EXPECT_FALSE(Range.getMin());
+  EXPECT_FALSE(Range.getMax());
+}
+
+TEST(AIEIterationCountRangeTest, LowerBoundIsNotExact) {
+  LLVMContext Context;
+  const auto Range = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {6}));
+
+  EXPECT_EQ(Range.getMin(), 6);
+  EXPECT_FALSE(Range.getMax());
+  EXPECT_FALSE(Range.getExact());
+  EXPECT_FALSE(Range.getPositiveMax());
+}
+
+TEST(AIEIterationCountRangeTest, EqualBoundsAreExact) {
+  LLVMContext Context;
+  const auto Range = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {6, 6}));
+
+  EXPECT_EQ(Range.getMin(), 6);
+  EXPECT_EQ(Range.getMax(), 6);
+  EXPECT_EQ(Range.getExact(), 6);
+  EXPECT_EQ(Range.getPositiveMax(), 6);
+}
+
+TEST(AIEIterationCountRangeTest, DifferentBoundsAreNotExact) {
+  LLVMContext Context;
+  const auto Range = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {6, 12}));
+
+  EXPECT_EQ(Range.getMin(), 6);
+  EXPECT_EQ(Range.getMax(), 12);
+  EXPECT_FALSE(Range.getExact());
+  EXPECT_EQ(Range.getPositiveMax(), 12);
+}
+
+TEST(AIEIterationCountRangeTest, PositiveMaxRejectsInvalidBounds) {
+  LLVMContext Context;
+  const auto Zero = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {0, 0}));
+  const auto Negative = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {-1, -1}));
+  const auto Reversed = AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {7, 6}));
+
+  EXPECT_EQ(Zero.getExact(), 0);
+  EXPECT_FALSE(Zero.getPositiveMax());
+  EXPECT_EQ(Negative.getExact(), -1);
+  EXPECT_FALSE(Negative.getPositiveMax());
+  EXPECT_FALSE(Reversed.getPositiveMax());
+}
+
+TEST(AIEIterationCountRangeTest, RejectsForeignKey) {
+  LLVMContext Context;
+  expectEmpty(AIELoopUtils::parseIterationCountRange(
+      *makeRange(Context, "llvm.loop.unroll.count", {6, 6})));
+}
+
+TEST(AIEIterationCountRangeTest, RejectsWrongOperandCount) {
+  LLVMContext Context;
+  expectEmpty(AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {})));
+  expectEmpty(AIELoopUtils::parseIterationCountRange(
+      *makeIterationCountRange(Context, {1, 2, 3})));
+}
+
+TEST(AIEIterationCountRangeTest, RejectsNonConstantBound) {
+  LLVMContext Context;
+  Metadata *Key = MDString::get(Context, llvm::LLVMLoopIterCount);
+  Metadata *NotAConstant = MDString::get(Context, "six");
+  Metadata *Six =
+      ConstantAsMetadata::get(ConstantInt::get(Type::getInt32Ty(Context), 6));
+
+  expectEmpty(AIELoopUtils::parseIterationCountRange(
+      *MDNode::get(Context, {Key, NotAConstant})));
+  expectEmpty(AIELoopUtils::parseIterationCountRange(
+      *MDNode::get(Context, {Key, Six, NotAConstant})));
+}
 
 std::unique_ptr<TargetMachine> createTargetMachine() {
   auto TT(Triple::normalize("aie2ps--"));
@@ -480,6 +583,257 @@ TEST_F(AIELoopUtilsTest, IsOuterLoopSpeculative) {
 
   // bb.4 (steady.bottom) has speculative metadata
   EXPECT_TRUE(isOuterLoopSpeculative(*getMBB(MF, 4)));
+}
+
+/// Exercises getExactTripCount, which needs a real block: it reads iteration
+/// count metadata off the IR block and the pipeliner's adjustment off the ZOL
+/// setup in the preheader.
+class ExactTripCountTest : public testing::Test {
+protected:
+  static const char *MIRString;
+  LLVMContext Context;
+  std::unique_ptr<TargetMachine> TM;
+  std::unique_ptr<MachineModuleInfo> MMI;
+  std::unique_ptr<MIRParser> Parser;
+  std::unique_ptr<Module> M;
+
+  static void SetUpTestSuite() {
+    LLVMInitializeAIETargetInfo();
+    LLVMInitializeAIETarget();
+    LLVMInitializeAIETargetMC();
+  }
+
+  void SetUp() override {
+    const std::string TT = Triple::normalize("aie4--");
+    std::string Error;
+    const Target *TheTarget = TargetRegistry::lookupTarget(TT, Error);
+    ASSERT_NE(TheTarget, nullptr) << Error;
+    TM.reset(static_cast<TargetMachine *>(TheTarget->createTargetMachine(
+        Triple(TT), "", "", TargetOptions(), std::nullopt, std::nullopt,
+        CodeGenOptLevel::Default)));
+    ASSERT_NE(TM, nullptr);
+
+    Parser = createMIRParser(MemoryBuffer::getMemBuffer(MIRString), Context);
+    ASSERT_NE(Parser, nullptr);
+    M = Parser->parseIRModule();
+    ASSERT_NE(M, nullptr);
+    M->setTargetTriple(TM->getTargetTriple());
+    M->setDataLayout(TM->createDataLayout());
+    MMI = std::make_unique<MachineModuleInfo>(TM.get());
+    ASSERT_FALSE(Parser->parseMachineFunctions(*M, *MMI));
+  }
+
+  std::optional<int64_t> getExactTripCount(StringRef FunctionName,
+                                           unsigned LoopBlockNumber) {
+    Function *F = M->getFunction(FunctionName);
+    assert(F && "missing test function");
+    MachineFunction &MF = MMI->getOrCreateMachineFunction(*F);
+    const auto &TII = static_cast<const AIEBaseInstrInfo &>(
+        *MF.getSubtarget().getInstrInfo());
+    return AIELoopUtils::getExactTripCount(
+        *MF.getBlockNumbered(LoopBlockNumber), TII);
+  }
+
+  std::optional<int64_t> getIterationUpperBound(StringRef FunctionName,
+                                                unsigned LoopBlockNumber) {
+    Function *F = M->getFunction(FunctionName);
+    assert(F && "missing test function");
+    MachineFunction &MF = MMI->getOrCreateMachineFunction(*F);
+    return AIELoopUtils::getIterationUpperBound(
+        *MF.getBlockNumbered(LoopBlockNumber));
+  }
+};
+
+const char *ExactTripCountTest::MIRString = R"MIR(
+--- |
+  define void @exact_no_swp() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !0
+  exit:
+    ret void
+  }
+
+  define void @exact_with_swp() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !0
+  exit:
+    ret void
+  }
+
+  define void @inexact() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !2
+  exit:
+    ret void
+  }
+
+  define void @swp_consumes_count() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %loop, label %exit, !llvm.loop !4
+  exit:
+    ret void
+  }
+
+  define void @multi_block() {
+  entry:
+    br label %loop
+  loop:
+    br i1 undef, label %latch, label %exit, !llvm.loop !0
+  latch:
+    br label %loop
+  exit:
+    ret void
+  }
+
+  !0 = distinct !{!0, !1}
+  !1 = !{!"llvm.loop.itercount.range", i32 6, i32 6}
+  !2 = distinct !{!2, !3}
+  !3 = !{!"llvm.loop.itercount.range", i32 4, i32 8}
+  !4 = distinct !{!4, !5}
+  !5 = !{!"llvm.loop.itercount.range", i32 4, i32 4}
+...
+---
+name:            exact_no_swp
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $r0 = MOVXM_lng_cg 6
+    $lc = ADD_NC_add_lc_ri $r0, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2.exit:
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+---
+name:            exact_with_swp
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $r0 = MOVXM_lng_cg 6
+    $lc = ADD_NC_add_lc_ri $r0, -4
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd1>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    PseudoLoopEnd <mcsymbol .L_LEnd1>, %bb.1
+
+  bb.2.exit:
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+---
+name:            inexact
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $r0 = MOVXM_lng_cg 6
+    $lc = ADD_NC_add_lc_ri $r0, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd2>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    PseudoLoopEnd <mcsymbol .L_LEnd2>, %bb.1
+
+  bb.2.exit:
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+---
+name:            swp_consumes_count
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $r0 = MOVXM_lng_cg 4
+    $lc = ADD_NC_add_lc_ri $r0, -4
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd3>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    PseudoLoopEnd <mcsymbol .L_LEnd3>, %bb.1
+
+  bb.2.exit:
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+---
+name:            multi_block
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    $r0 = MOVXM_lng_cg 6
+    $lc = ADD_NC_add_lc_ri $r0, 0
+
+  bb.1.loop:
+    successors: %bb.2, %bb.3
+    liveins: $r0
+    JNZ_lng_jumpc_imm $r0, %bb.3
+    DelayedSchedBarrier
+
+  bb.2.latch:
+    successors: %bb.1
+    liveins: $r0
+    J_lng_jump_imm %bb.1
+    DelayedSchedBarrier
+
+  bb.3.exit:
+    JL_lng_jump_link_imm 0, implicit-def $lr
+    DelayedSchedBarrier csr_aie4
+...
+)MIR";
+
+TEST_F(ExactTripCountTest, UnpipelinedLoopUsesTheDeclaredCount) {
+  EXPECT_EQ(getExactTripCount("exact_no_swp", 1), 6);
+}
+
+TEST_F(ExactTripCountTest, PipelinedKernelSubtractsThePeeledIterations) {
+  EXPECT_EQ(getExactTripCount("exact_with_swp", 1), 2);
+}
+
+/// The same block, the same metadata, two different correct answers. The
+/// bound must stay pre-SWP while the trip count must not.
+TEST_F(ExactTripCountTest, UpperBoundIgnoresThePipelinerAdjustment) {
+  EXPECT_EQ(getIterationUpperBound("exact_with_swp", 1), 6);
+  EXPECT_EQ(getExactTripCount("exact_with_swp", 1), 2);
+}
+
+TEST_F(ExactTripCountTest, InexactRangeYieldsNothing) {
+  EXPECT_FALSE(getExactTripCount("inexact", 1));
+}
+
+/// Peeling the whole loop leaves no kernel iteration to count.
+TEST_F(ExactTripCountTest, AdjustmentConsumingTheCountYieldsNothing) {
+  EXPECT_FALSE(getExactTripCount("swp_consumes_count", 1));
+}
+
+TEST_F(ExactTripCountTest, MultiBlockLoopYieldsNothing) {
+  EXPECT_FALSE(getExactTripCount("multi_block", 1));
 }
 
 } // anonymous namespace

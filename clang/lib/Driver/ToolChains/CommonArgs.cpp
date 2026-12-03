@@ -88,6 +88,7 @@ static bool useFramePointerForTargetByDefault(const llvm::opt::ArgList &Args,
   case llvm::Triple::aie2:
   case llvm::Triple::aie2p:
   case llvm::Triple::aie2ps:
+  case llvm::Triple::aie4:
     // XCore never wants frame pointers, regardless of OS.
     // WebAssembly never wants frame pointers.
     return false;

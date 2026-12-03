@@ -20,6 +20,7 @@
 #include "MCTargetDesc/AIEMCTargetDesc.h"
 #include "MCTargetDesc/aie2p/AIE2PMCTargetDesc.h"
 #include "MCTargetDesc/aie2ps/AIE2PSMCTargetDesc.h"
+#include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
@@ -57,7 +58,8 @@ AIEBaseTargetLowering::AIEBaseTargetLowering(const TargetMachine &TM,
   // Arguments are 32-bit aligned on the stack
   setMinStackArgumentAlignment(getStackArgumentAlignment());
 
-  if (Subtarget.isAIE2() || Subtarget.isAIE2P() || Subtarget.isAIE2PS()) {
+  if (Subtarget.isAIE2() || Subtarget.isAIE2P() || Subtarget.isAIE2PS() ||
+      Subtarget.isAIE4()) {
     MaxStoresPerMemset = 32;
     MaxStoresPerMemsetOptSize = 16;
     MaxStoresPerMemcpy = 32;
@@ -667,6 +669,29 @@ static bool CC_AIE2PS_Handle_Consecutive_Regs(unsigned ValNo, MVT ValVT,
   return CC_AIE2PS_BFP(ValNo, ValVT, LocVT, LocInfo, ArgFlags, State);
 }
 
+static bool CC_AIE4_Handle_MX_Stack(unsigned ValNo, MVT ValVT, MVT LocVT,
+                                    CCValAssign::LocInfo LocInfo,
+                                    ISD::ArgFlagsTy ArgFlags, CCState &State) {
+  unsigned SlotSize;
+  if (LocVT == MVT::i264 || LocVT == MVT::i288)
+    SlotSize = 64;
+  else if (LocVT == MVT::i528 || LocVT == MVT::i576)
+    SlotSize = 128;
+  else if (LocVT == MVT::i1056 || LocVT == MVT::i1152)
+    SlotSize = 256;
+  else
+    return false;
+
+  // The ABI reserves a 64-byte-aligned MX slot, but places the argument at
+  // the high end of that slot. Round the packed MX payload up to 4 bytes
+  // before calculating its offset within the slot.
+  const unsigned PayloadSize = alignTo(LocVT.getSizeInBits() / 8, 4u);
+  const int64_t Offset =
+      State.AllocateStack(SlotSize, Align(64)) + SlotSize - PayloadSize;
+  State.addLoc(CCValAssign::getMem(ValNo, ValVT, Offset, LocVT, LocInfo));
+  return true;
+}
+
 static bool CC_AIE2P_Handle_Split_Arg(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
                                       CCValAssign::LocInfo &LocInfo,
                                       ISD::ArgFlagsTy &ArgFlags,
@@ -674,6 +699,15 @@ static bool CC_AIE2P_Handle_Split_Arg(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
   return Handle_Split_Arg(ValNo, ValVT, LocVT, LocInfo, ArgFlags, State,
                           {AIE2P::r0, AIE2P::r1, AIE2P::r2, AIE2P::r3,
                            AIE2P::r4, AIE2P::r5, AIE2P::r6, AIE2P::r7});
+}
+
+static bool CC_AIE4_Handle_Split_Arg(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
+                                     CCValAssign::LocInfo &LocInfo,
+                                     ISD::ArgFlagsTy &ArgFlags,
+                                     CCState &State) {
+  return Handle_Split_Arg(ValNo, ValVT, LocVT, LocInfo, ArgFlags, State,
+                          {AIE4::r0, AIE4::r1, AIE4::r2, AIE4::r3, AIE4::r4,
+                           AIE4::r5, AIE4::r6, AIE4::r7});
 }
 
 static bool CC_AIE_Handle_Split_Arg_Ret(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
@@ -777,6 +811,7 @@ static bool CC_AIE2PS_Handle_Split_Arg(unsigned &ValNo, MVT &ValVT, MVT &LocVT,
 #include "AIE2GenCallingConv.inc"
 #include "AIE2PGenCallingConv.inc"
 #include "AIE2PSGenCallingConv.inc"
+#include "AIE4GenCallingConv.inc"
 #include "AIEGenCallingConv.inc"
 CCAssignFn *AIEBaseTargetLowering::CCAssignFnForCall(bool IsVarArg) const {
   if (Subtarget.isAIE2())
@@ -785,6 +820,8 @@ CCAssignFn *AIEBaseTargetLowering::CCAssignFnForCall(bool IsVarArg) const {
     return IsVarArg ? CC_AIE2P_Stack : CC_AIE2P;
   else if (Subtarget.isAIE2PS())
     return IsVarArg ? CC_AIE2PS_Stack : CC_AIE2PS;
+  else if (Subtarget.isAIE4())
+    return IsVarArg ? CC_AIE4_Stack : CC_AIE4;
   else
     return IsVarArg ? CC_AIE_Stack : CC_AIE;
 }
@@ -796,6 +833,8 @@ CCAssignFn *AIEBaseTargetLowering::CCAssignFnForReturn() const {
     return RetCC_AIE2P;
   else if (Subtarget.isAIE2PS())
     return RetCC_AIE2PS;
+  else if (Subtarget.isAIE4())
+    return RetCC_AIE4;
   else
     return RetCC_AIE;
 }
@@ -884,11 +923,16 @@ bool AIEBaseTargetLowering::isEligibleForTailCallOptimization(
 LLT AIEBaseTargetLowering::getOptimalMemOpLLT(
     const MemOp &Op, const AttributeList &FuncAttributes) const {
 
-  if (Subtarget.isAIE2P() || Subtarget.isAIE2PS()) {
+  if (Subtarget.isAIE2P() || Subtarget.isAIE2PS() || Subtarget.isAIE4()) {
     if (AllowVecRegMemOps && Op.size() >= 64 && Op.isAligned(Align(64)))
       return LLT::fixed_vector(16, 32);
   }
-  if (Subtarget.isAIE2() || Subtarget.isAIE2P() || Subtarget.isAIE2PS()) {
+  if (Subtarget.isAIE4()) {
+    if (AllowVecRegMemOps && Op.size() >= 128 && Op.isAligned(Align(128)))
+      return LLT::fixed_vector(32, 32);
+  }
+  if (Subtarget.isAIE2() || Subtarget.isAIE2P() || Subtarget.isAIE2PS() ||
+      Subtarget.isAIE4()) {
     if (AllowVecRegMemOps && Op.size() >= 32 && Op.isAligned(Align(32)))
       return LLT::fixed_vector(8, 32);
     if (AllowVecRegMemOps && Op.size() >= 16 && Op.isAligned(Align(16)))

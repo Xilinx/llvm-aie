@@ -11,6 +11,7 @@
 // RUN: %clang -O1 %s --target=aie2 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=CHECK-COMMON -check-prefix=AIE2
 // RUN: %clang -O1 %s --target=aie2p -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=CHECK-COMMON -check-prefix=AIE2P
 // RUN: %clang -O1 %s --target=aie2ps -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=CHECK-COMMON -check-prefix=AIE2PS
+// RUN: %clang -O1 %s --target=aie4 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=CHECK-COMMON -check-prefix=AIE4
 
 // CHECK-COMMON-LABEL: @_Z14test_dims_2d_tjii(
 // CHECK-COMMON-NEXT:  entry:
@@ -137,6 +138,22 @@ v32int16* test_byte_incr(v32int16* a, int incr){
 // AIE2PS-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP8]]
 //
+// AIE4-LABEL: @_Z15test_add_2d_ptrPDv16_iiiRii(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[MUL_I:%.*]] = shl i32 [[OFF:%.*]], 6
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[MUL_I]] to i20
+// AIE4-NEXT:    [[MUL1_I:%.*]] = shl i32 [[INC1:%.*]], 6
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[MUL1_I]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13:![0-9]+]]
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP4]])
+// AIE4-NEXT:    [[TMP6:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 1
+// AIE4-NEXT:    [[TMP7:%.*]] = zext i20 [[TMP6]] to i32
+// AIE4-NEXT:    store i32 [[TMP7]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
+// AIE4-NEXT:    ret ptr [[TMP8]]
+//
 v16int32* test_add_2d_ptr(v16int32* a, int off, int size1, addr_t& count1, int inc1){
     return add_2d_ptr(a,off,size1,count1,inc1);
 }
@@ -189,6 +206,22 @@ v16int32* test_add_2d_ptr(v16int32* a, int off, int size1, addr_t& count1, int i
 // AIE2PS-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP8]]
 //
+// AIE4-LABEL: @_Z15test_add_2d_ptrPKDv16_iiiRii(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[MUL_I:%.*]] = shl i32 [[OFF:%.*]], 6
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[MUL_I]] to i20
+// AIE4-NEXT:    [[MUL1_I:%.*]] = shl i32 [[INC1:%.*]], 6
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[MUL1_I]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP4]])
+// AIE4-NEXT:    [[TMP6:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 1
+// AIE4-NEXT:    [[TMP7:%.*]] = zext i20 [[TMP6]] to i32
+// AIE4-NEXT:    store i32 [[TMP7]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
+// AIE4-NEXT:    ret ptr [[TMP8]]
+//
 const v16int32* test_add_2d_ptr(const v16int32* a, int off, int size1, addr_t& count1, int inc1){
     return add_2d_ptr(a,off,size1,count1,inc1);
 }
@@ -235,6 +268,20 @@ const v16int32* test_add_2d_ptr(const v16int32* a, int off, int size1, addr_t& c
 // AIE2PS-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP8]]
 //
+// AIE4-LABEL: @_Z16test_add_2d_bytePDv16_iiiRii(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFF:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[INC1:%.*]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP4]])
+// AIE4-NEXT:    [[TMP6:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 1
+// AIE4-NEXT:    [[TMP7:%.*]] = zext i20 [[TMP6]] to i32
+// AIE4-NEXT:    store i32 [[TMP7]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
+// AIE4-NEXT:    ret ptr [[TMP8]]
+//
 v16int32* test_add_2d_byte(v16int32* a, int off, int size1, addr_t& count1, int inc1){
     return add_2d_byte(a,off,size1,count1,inc1);
 }
@@ -280,6 +327,20 @@ v16int32* test_add_2d_byte(v16int32* a, int off, int size1, addr_t& count1, int 
 // AIE2PS-NEXT:    store i32 [[TMP7]], ptr [[COUNT1]], align 4
 // AIE2PS-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP8]]
+//
+// AIE4-LABEL: @_Z16test_add_2d_bytePKDv16_iiiRii(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFF:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[INC1:%.*]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP4]])
+// AIE4-NEXT:    [[TMP6:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 1
+// AIE4-NEXT:    [[TMP7:%.*]] = zext i20 [[TMP6]] to i32
+// AIE4-NEXT:    store i32 [[TMP7]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    [[TMP8:%.*]] = extractvalue { ptr, i20 } [[TMP5]], 0
+// AIE4-NEXT:    ret ptr [[TMP8]]
 //
 const v16int32* test_add_2d_byte(const v16int32* a, int off, int size1, addr_t& count1, int inc1){
     return add_2d_byte(a,off,size1,count1,inc1);
@@ -357,6 +418,30 @@ const v16int32* test_add_2d_byte(const v16int32* a, int off, int size1, addr_t& 
 // AIE2PS-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP14]]
 //
+// AIE4-LABEL: @_Z15test_add_3d_ptrPDv16_iiiRiiiS1_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[MUL_I:%.*]] = shl i32 [[OFF:%.*]], 6
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[MUL_I]] to i20
+// AIE4-NEXT:    [[MUL1_I:%.*]] = shl i32 [[INC1:%.*]], 6
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[MUL1_I]] to i20
+// AIE4-NEXT:    [[MUL2_I:%.*]] = shl i32 [[INC2:%.*]], 6
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[MUL2_I]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP4]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[SIZE2:%.*]] to i20
+// AIE4-NEXT:    [[TMP7:%.*]] = load i32, ptr [[COUNT2:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP7]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP3]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP8]])
+// AIE4-NEXT:    [[TMP10:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 1
+// AIE4-NEXT:    [[TMP11:%.*]] = zext i20 [[TMP10]] to i32
+// AIE4-NEXT:    [[TMP12:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 2
+// AIE4-NEXT:    [[TMP13:%.*]] = zext i20 [[TMP12]] to i32
+// AIE4-NEXT:    store i32 [[TMP11]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    store i32 [[TMP13]], ptr [[COUNT2]], align 4
+// AIE4-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
+// AIE4-NEXT:    ret ptr [[TMP14]]
+//
 v16int32* test_add_3d_ptr(v16int32* a, int off, int size1, addr_t& count1, int inc1, int size2, addr_t& count2, int inc2){
     return add_3d_ptr(a,off,size1,count1,inc1,size2,count2,inc2);
 }
@@ -433,6 +518,30 @@ v16int32* test_add_3d_ptr(v16int32* a, int off, int size1, addr_t& count1, int i
 // AIE2PS-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP14]]
 //
+// AIE4-LABEL: @_Z15test_add_3d_ptrPKDv16_iiiRiiiS2_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[MUL_I:%.*]] = shl i32 [[OFF:%.*]], 6
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[MUL_I]] to i20
+// AIE4-NEXT:    [[MUL1_I:%.*]] = shl i32 [[INC1:%.*]], 6
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[MUL1_I]] to i20
+// AIE4-NEXT:    [[MUL2_I:%.*]] = shl i32 [[INC2:%.*]], 6
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[MUL2_I]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP4]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[SIZE2:%.*]] to i20
+// AIE4-NEXT:    [[TMP7:%.*]] = load i32, ptr [[COUNT2:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP7]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP3]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP8]])
+// AIE4-NEXT:    [[TMP10:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 1
+// AIE4-NEXT:    [[TMP11:%.*]] = zext i20 [[TMP10]] to i32
+// AIE4-NEXT:    [[TMP12:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 2
+// AIE4-NEXT:    [[TMP13:%.*]] = zext i20 [[TMP12]] to i32
+// AIE4-NEXT:    store i32 [[TMP11]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    store i32 [[TMP13]], ptr [[COUNT2]], align 4
+// AIE4-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
+// AIE4-NEXT:    ret ptr [[TMP14]]
+//
 const v16int32* test_add_3d_ptr(const v16int32* a, int off, int size1, addr_t& count1, int inc1, int size2, addr_t& count2, int inc2){
     return add_3d_ptr(a,off,size1,count1,inc1,size2,count2,inc2);
 }
@@ -500,6 +609,27 @@ const v16int32* test_add_3d_ptr(const v16int32* a, int off, int size1, addr_t& c
 // AIE2PS-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP14]]
 //
+// AIE4-LABEL: @_Z16test_add_3d_bytePDv16_iiiRiiiS1_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFF:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[INC1:%.*]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[INC2:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP4]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[SIZE2:%.*]] to i20
+// AIE4-NEXT:    [[TMP7:%.*]] = load i32, ptr [[COUNT2:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP7]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP3]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP8]])
+// AIE4-NEXT:    [[TMP10:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 1
+// AIE4-NEXT:    [[TMP11:%.*]] = zext i20 [[TMP10]] to i32
+// AIE4-NEXT:    [[TMP12:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 2
+// AIE4-NEXT:    [[TMP13:%.*]] = zext i20 [[TMP12]] to i32
+// AIE4-NEXT:    store i32 [[TMP11]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    store i32 [[TMP13]], ptr [[COUNT2]], align 4
+// AIE4-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
+// AIE4-NEXT:    ret ptr [[TMP14]]
+//
 v16int32* test_add_3d_byte(v16int32* a, int off, int size1, addr_t& count1, int inc1, int size2, addr_t& count2, int inc2){
     return add_3d_byte(a,off,size1,count1,inc1,size2,count2,inc2);
 }
@@ -566,6 +696,27 @@ v16int32* test_add_3d_byte(v16int32* a, int off, int size1, addr_t& count1, int 
 // AIE2PS-NEXT:    store i32 [[TMP13]], ptr [[COUNT2]], align 4
 // AIE2PS-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP14]]
+//
+// AIE4-LABEL: @_Z16test_add_3d_bytePKDv16_iiiRiiiS2_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = trunc i32 [[OFF:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = trunc i32 [[INC1:%.*]] to i20
+// AIE4-NEXT:    [[TMP2:%.*]] = trunc i32 [[INC2:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[SIZE1:%.*]] to i20
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[COUNT1:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP4]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[SIZE2:%.*]] to i20
+// AIE4-NEXT:    [[TMP7:%.*]] = load i32, ptr [[COUNT2:%.*]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP7]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP0]], i20 [[TMP1]], i20 [[TMP2]], i20 [[TMP3]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP8]])
+// AIE4-NEXT:    [[TMP10:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 1
+// AIE4-NEXT:    [[TMP11:%.*]] = zext i20 [[TMP10]] to i32
+// AIE4-NEXT:    [[TMP12:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 2
+// AIE4-NEXT:    [[TMP13:%.*]] = zext i20 [[TMP12]] to i32
+// AIE4-NEXT:    store i32 [[TMP11]], ptr [[COUNT1]], align 4
+// AIE4-NEXT:    store i32 [[TMP13]], ptr [[COUNT2]], align 4
+// AIE4-NEXT:    [[TMP14:%.*]] = extractvalue { ptr, i20, i20 } [[TMP9]], 0
+// AIE4-NEXT:    ret ptr [[TMP14]]
 //
 const v16int32* test_add_3d_byte(const v16int32* a, int off, int size1, addr_t& count1, int inc1, int size2, addr_t& count2, int inc2){
     return add_3d_byte(a,off,size1,count1,inc1,size2,count2,inc2);
@@ -637,6 +788,28 @@ const v16int32* test_add_3d_byte(const v16int32* a, int off, int size1, addr_t& 
 // AIE2PS-NEXT:    [[TMP11:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP11]]
 //
+// AIE4-LABEL: @_Z15test_add_2d_ptrPDv16_iR9dims_2d_t(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[INC2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS:%.*]], i20 8
+// AIE4-NEXT:    [[TMP0:%.*]] = load i32, ptr [[INC2_I]], align 4, !tbaa [[TBAA14:![0-9]+]]
+// AIE4-NEXT:    [[TMP1:%.*]] = load i32, ptr [[PARAMS]], align 4, !tbaa [[TBAA16:![0-9]+]]
+// AIE4-NEXT:    [[COUNT1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 12
+// AIE4-NEXT:    [[INC1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 4
+// AIE4-NEXT:    [[TMP2:%.*]] = load i32, ptr [[INC1_I]], align 4, !tbaa [[TBAA17:![0-9]+]]
+// AIE4-NEXT:    [[MUL_I_I:%.*]] = shl i32 [[TMP0]], 6
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[MUL_I_I]] to i20
+// AIE4-NEXT:    [[MUL1_I_I:%.*]] = shl i32 [[TMP2]], 6
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[MUL1_I_I]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP1]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = load i32, ptr [[COUNT1_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i20
+// AIE4-NEXT:    [[TMP8:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP3]], i20 [[TMP4]], i20 [[TMP5]], i20 [[TMP7]])
+// AIE4-NEXT:    [[TMP9:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 1
+// AIE4-NEXT:    [[TMP10:%.*]] = zext i20 [[TMP9]] to i32
+// AIE4-NEXT:    store i32 [[TMP10]], ptr [[COUNT1_I]], align 4
+// AIE4-NEXT:    [[TMP11:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 0
+// AIE4-NEXT:    ret ptr [[TMP11]]
+//
 v16int32* test_add_2d_ptr(v16int32 *a, dims_2d_t &params) {
   return add_2d_ptr(a, params);
 }
@@ -700,6 +873,26 @@ v16int32* test_add_2d_ptr(v16int32 *a, dims_2d_t &params) {
 // AIE2PS-NEXT:    store i32 [[TMP10]], ptr [[COUNT1_I]], align 4
 // AIE2PS-NEXT:    [[TMP11:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP11]]
+//
+// AIE4-LABEL: @_Z16test_add_2d_bytePDv16_iR9dims_2d_t(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[INC2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS:%.*]], i20 8
+// AIE4-NEXT:    [[TMP0:%.*]] = load i32, ptr [[INC2_I]], align 4, !tbaa [[TBAA14]]
+// AIE4-NEXT:    [[TMP1:%.*]] = load i32, ptr [[PARAMS]], align 4, !tbaa [[TBAA16]]
+// AIE4-NEXT:    [[COUNT1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 12
+// AIE4-NEXT:    [[INC1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 4
+// AIE4-NEXT:    [[TMP2:%.*]] = load i32, ptr [[INC1_I]], align 4, !tbaa [[TBAA17]]
+// AIE4-NEXT:    [[TMP3:%.*]] = trunc i32 [[TMP0]] to i20
+// AIE4-NEXT:    [[TMP4:%.*]] = trunc i32 [[TMP2]] to i20
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP1]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = load i32, ptr [[COUNT1_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP6]] to i20
+// AIE4-NEXT:    [[TMP8:%.*]] = tail call { ptr, i20 } @llvm.aie4.add.2d(ptr [[A:%.*]], i20 [[TMP3]], i20 [[TMP4]], i20 [[TMP5]], i20 [[TMP7]])
+// AIE4-NEXT:    [[TMP9:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 1
+// AIE4-NEXT:    [[TMP10:%.*]] = zext i20 [[TMP9]] to i32
+// AIE4-NEXT:    store i32 [[TMP10]], ptr [[COUNT1_I]], align 4
+// AIE4-NEXT:    [[TMP11:%.*]] = extractvalue { ptr, i20 } [[TMP8]], 0
+// AIE4-NEXT:    ret ptr [[TMP11]]
 //
 v16int32* test_add_2d_byte(v16int32 *a, dims_2d_t &params) {
   return add_2d_byte(a, params);
@@ -810,6 +1003,41 @@ v16int32* test_add_2d_byte(v16int32 *a, dims_2d_t &params) {
 // AIE2PS-NEXT:    [[TMP19:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP19]]
 //
+// AIE4-LABEL: @_Z15test_add_3d_ptrPDv16_iR9dims_3d_t(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[INC3_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS:%.*]], i20 16
+// AIE4-NEXT:    [[TMP0:%.*]] = load i32, ptr [[INC3_I]], align 4, !tbaa [[TBAA10]]
+// AIE4-NEXT:    [[TMP1:%.*]] = load i32, ptr [[PARAMS]], align 4, !tbaa [[TBAA2]]
+// AIE4-NEXT:    [[COUNT1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 20
+// AIE4-NEXT:    [[INC1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 4
+// AIE4-NEXT:    [[TMP2:%.*]] = load i32, ptr [[INC1_I]], align 4, !tbaa [[TBAA7]]
+// AIE4-NEXT:    [[NUM2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 8
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[NUM2_I]], align 4, !tbaa [[TBAA8]]
+// AIE4-NEXT:    [[COUNT2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 24
+// AIE4-NEXT:    [[INC2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 12
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[INC2_I]], align 4, !tbaa [[TBAA9]]
+// AIE4-NEXT:    [[MUL_I_I:%.*]] = shl i32 [[TMP0]], 6
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[MUL_I_I]] to i20
+// AIE4-NEXT:    [[MUL1_I_I:%.*]] = shl i32 [[TMP2]], 6
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[MUL1_I_I]] to i20
+// AIE4-NEXT:    [[MUL2_I_I:%.*]] = shl i32 [[TMP4]], 6
+// AIE4-NEXT:    [[TMP7:%.*]] = trunc i32 [[MUL2_I_I]] to i20
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP1]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = load i32, ptr [[COUNT1_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP10:%.*]] = trunc i32 [[TMP9]] to i20
+// AIE4-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP12:%.*]] = load i32, ptr [[COUNT2_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP13:%.*]] = trunc i32 [[TMP12]] to i20
+// AIE4-NEXT:    [[TMP14:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP7]], i20 [[TMP8]], i20 [[TMP10]], i20 [[TMP11]], i20 [[TMP13]])
+// AIE4-NEXT:    [[TMP15:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 1
+// AIE4-NEXT:    [[TMP16:%.*]] = zext i20 [[TMP15]] to i32
+// AIE4-NEXT:    [[TMP17:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 2
+// AIE4-NEXT:    [[TMP18:%.*]] = zext i20 [[TMP17]] to i32
+// AIE4-NEXT:    store i32 [[TMP16]], ptr [[COUNT1_I]], align 4
+// AIE4-NEXT:    store i32 [[TMP18]], ptr [[COUNT2_I]], align 4
+// AIE4-NEXT:    [[TMP19:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 0
+// AIE4-NEXT:    ret ptr [[TMP19]]
+//
 v16int32* test_add_3d_ptr(v16int32 *a, dims_3d_t &params) {
   return add_3d_ptr(a, params);
 }
@@ -910,6 +1138,38 @@ v16int32* test_add_3d_ptr(v16int32 *a, dims_3d_t &params) {
 // AIE2PS-NEXT:    [[TMP19:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 0
 // AIE2PS-NEXT:    ret ptr [[TMP19]]
 //
+// AIE4-LABEL: @_Z16test_add_3d_bytePDv16_iR9dims_3d_t(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[INC3_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS:%.*]], i20 16
+// AIE4-NEXT:    [[TMP0:%.*]] = load i32, ptr [[INC3_I]], align 4, !tbaa [[TBAA10]]
+// AIE4-NEXT:    [[TMP1:%.*]] = load i32, ptr [[PARAMS]], align 4, !tbaa [[TBAA2]]
+// AIE4-NEXT:    [[COUNT1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 20
+// AIE4-NEXT:    [[INC1_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 4
+// AIE4-NEXT:    [[TMP2:%.*]] = load i32, ptr [[INC1_I]], align 4, !tbaa [[TBAA7]]
+// AIE4-NEXT:    [[NUM2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 8
+// AIE4-NEXT:    [[TMP3:%.*]] = load i32, ptr [[NUM2_I]], align 4, !tbaa [[TBAA8]]
+// AIE4-NEXT:    [[COUNT2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 24
+// AIE4-NEXT:    [[INC2_I:%.*]] = getelementptr inbounds nuw i8, ptr [[PARAMS]], i20 12
+// AIE4-NEXT:    [[TMP4:%.*]] = load i32, ptr [[INC2_I]], align 4, !tbaa [[TBAA9]]
+// AIE4-NEXT:    [[TMP5:%.*]] = trunc i32 [[TMP0]] to i20
+// AIE4-NEXT:    [[TMP6:%.*]] = trunc i32 [[TMP2]] to i20
+// AIE4-NEXT:    [[TMP7:%.*]] = trunc i32 [[TMP4]] to i20
+// AIE4-NEXT:    [[TMP8:%.*]] = trunc i32 [[TMP1]] to i20
+// AIE4-NEXT:    [[TMP9:%.*]] = load i32, ptr [[COUNT1_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP10:%.*]] = trunc i32 [[TMP9]] to i20
+// AIE4-NEXT:    [[TMP11:%.*]] = trunc i32 [[TMP3]] to i20
+// AIE4-NEXT:    [[TMP12:%.*]] = load i32, ptr [[COUNT2_I]], align 4, !tbaa [[TBAA13]]
+// AIE4-NEXT:    [[TMP13:%.*]] = trunc i32 [[TMP12]] to i20
+// AIE4-NEXT:    [[TMP14:%.*]] = tail call { ptr, i20, i20 } @llvm.aie4.add.3d(ptr [[A:%.*]], i20 [[TMP5]], i20 [[TMP6]], i20 [[TMP7]], i20 [[TMP8]], i20 [[TMP10]], i20 [[TMP11]], i20 [[TMP13]])
+// AIE4-NEXT:    [[TMP15:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 1
+// AIE4-NEXT:    [[TMP16:%.*]] = zext i20 [[TMP15]] to i32
+// AIE4-NEXT:    [[TMP17:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 2
+// AIE4-NEXT:    [[TMP18:%.*]] = zext i20 [[TMP17]] to i32
+// AIE4-NEXT:    store i32 [[TMP16]], ptr [[COUNT1_I]], align 4
+// AIE4-NEXT:    store i32 [[TMP18]], ptr [[COUNT2_I]], align 4
+// AIE4-NEXT:    [[TMP19:%.*]] = extractvalue { ptr, i20, i20 } [[TMP14]], 0
+// AIE4-NEXT:    ret ptr [[TMP19]]
+//
 v16int32* test_add_3d_byte(v16int32 *a, dims_3d_t &params) {
   return add_3d_byte(a, params);
 }
@@ -929,6 +1189,11 @@ v16int32* test_add_3d_byte(v16int32 *a, dims_3d_t &params) {
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x16.lo(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
 //
+// AIE4-LABEL: @_Z17test_load_4x16_loDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x16.lo(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
+//
 v8int32 test_load_4x16_lo(v8int32 addr) {
   return load_4x16_lo(addr);
 }
@@ -946,6 +1211,11 @@ v8int32 test_load_4x16_lo(v8int32 addr) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x16.hi(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
+//
+// AIE4-LABEL: @_Z17test_load_4x16_hiDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x16.hi(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8int32 test_load_4x16_hi(v8int32 addr) {
   return load_4x16_hi(addr);
@@ -965,6 +1235,11 @@ v8int32 test_load_4x16_hi(v8int32 addr) {
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x32.lo(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
 //
+// AIE4-LABEL: @_Z17test_load_4x32_loDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x32.lo(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
+//
 v8int32 test_load_4x32_lo(v8int32 addr) {
   return load_4x32_lo(addr);
 }
@@ -982,6 +1257,11 @@ v8int32 test_load_4x32_lo(v8int32 addr) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x32.hi(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
+//
+// AIE4-LABEL: @_Z17test_load_4x32_hiDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x32.hi(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8int32 test_load_4x32_hi(v8int32 addr) {
   return load_4x32_hi(addr);
@@ -1001,6 +1281,11 @@ v8int32 test_load_4x32_hi(v8int32 addr) {
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x64.lo(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
 //
+// AIE4-LABEL: @_Z17test_load_4x64_loDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x64.lo(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
+//
 v8int32 test_load_4x64_lo(v8int32 addr) {
   return load_4x64_lo(addr);
 }
@@ -1018,6 +1303,11 @@ v8int32 test_load_4x64_lo(v8int32 addr) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie2ps.load.4x64.hi(<8 x i32> [[ADDR:%.*]])
 // AIE2PS-NEXT:    ret <8 x i32> [[TMP0]]
+//
+// AIE4-LABEL: @_Z17test_load_4x64_hiDv8_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.load.4x64.hi(<8 x i32> [[ADDR:%.*]])
+// AIE4-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8int32 test_load_4x64_hi(v8int32 addr) {
   return load_4x64_hi(addr);
@@ -1062,6 +1352,20 @@ v8int32 test_load_4x64_hi(v8int32 addr) {
 // AIE2PS-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie2ps.vsel32(<16 x i32> [[SPLAT_SPLAT_I_I]], <16 x i32> [[SPLAT_SPLAT_I4_I]], i32 52428)
 // AIE2PS-NEXT:    [[ADD_I:%.*]] = add <16 x i32> [[TMP4]], [[OFFSET:%.*]]
 // AIE2PS-NEXT:    ret <16 x i32> [[ADD_I]]
+//
+// AIE4-LABEL: @_Z16test_lut_pointerPKvS0_Dv16_i(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = ptrtoint ptr [[LUT1:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = zext i20 [[TMP0]] to i32
+// AIE4-NEXT:    [[SPLAT_SPLATINSERT_I_I:%.*]] = insertelement <16 x i32> poison, i32 [[TMP1]], i64 0
+// AIE4-NEXT:    [[SPLAT_SPLAT_I_I:%.*]] = shufflevector <16 x i32> [[SPLAT_SPLATINSERT_I_I]], <16 x i32> poison, <16 x i32> zeroinitializer
+// AIE4-NEXT:    [[TMP2:%.*]] = ptrtoint ptr [[LUT2:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = zext i20 [[TMP2]] to i32
+// AIE4-NEXT:    [[SPLAT_SPLATINSERT_I3_I:%.*]] = insertelement <16 x i32> poison, i32 [[TMP3]], i64 0
+// AIE4-NEXT:    [[SPLAT_SPLAT_I4_I:%.*]] = shufflevector <16 x i32> [[SPLAT_SPLATINSERT_I3_I]], <16 x i32> poison, <16 x i32> zeroinitializer
+// AIE4-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SPLAT_SPLAT_I_I]], <16 x i32> [[SPLAT_SPLAT_I4_I]], i32 0, i32 2, i32 52428, i32 0)
+// AIE4-NEXT:    [[ADD_I:%.*]] = add <16 x i32> [[TMP4]], [[OFFSET:%.*]]
+// AIE4-NEXT:    ret <16 x i32> [[ADD_I]]
 //
 v16int32 test_lut_pointer(const void *lut1, const void *lut2, v16int32 offset) {
   return lut_pointer(lut1, lut2, offset);
@@ -1108,7 +1412,20 @@ v16int32 test_lut_pointer(const void *lut1, const void *lut2, v16int32 offset) {
 // AIE2PS-NEXT:    [[ADD_I:%.*]] = add <16 x i32> [[TMP4]], [[OFFSET:%.*]]
 // AIE2PS-NEXT:    ret <16 x i32> [[ADD_I]]
 //
+// AIE4-LABEL: @_Z25test_lut_pointer_unsignedPKvS0_Dv16_j(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[TMP0:%.*]] = ptrtoint ptr [[LUT1:%.*]] to i20
+// AIE4-NEXT:    [[TMP1:%.*]] = zext i20 [[TMP0]] to i32
+// AIE4-NEXT:    [[SPLAT_SPLATINSERT_I_I:%.*]] = insertelement <16 x i32> poison, i32 [[TMP1]], i64 0
+// AIE4-NEXT:    [[SPLAT_SPLAT_I_I:%.*]] = shufflevector <16 x i32> [[SPLAT_SPLATINSERT_I_I]], <16 x i32> poison, <16 x i32> zeroinitializer
+// AIE4-NEXT:    [[TMP2:%.*]] = ptrtoint ptr [[LUT2:%.*]] to i20
+// AIE4-NEXT:    [[TMP3:%.*]] = zext i20 [[TMP2]] to i32
+// AIE4-NEXT:    [[SPLAT_SPLATINSERT_I3_I:%.*]] = insertelement <16 x i32> poison, i32 [[TMP3]], i64 0
+// AIE4-NEXT:    [[SPLAT_SPLAT_I4_I:%.*]] = shufflevector <16 x i32> [[SPLAT_SPLATINSERT_I3_I]], <16 x i32> poison, <16 x i32> zeroinitializer
+// AIE4-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SPLAT_SPLAT_I_I]], <16 x i32> [[SPLAT_SPLAT_I4_I]], i32 0, i32 2, i32 52428, i32 0)
+// AIE4-NEXT:    [[ADD_I:%.*]] = add <16 x i32> [[TMP4]], [[OFFSET:%.*]]
+// AIE4-NEXT:    ret <16 x i32> [[ADD_I]]
+//
 v16uint32 test_lut_pointer_unsigned(const void *lut1, const void *lut2, v16uint32 offset) {
   return lut_pointer(lut1, lut2, offset);
 }
-

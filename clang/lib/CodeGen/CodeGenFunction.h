@@ -4901,6 +4901,8 @@ public:
                                     llvm::Triple::ArchType Arch);
   llvm::Value *EmitAIE2PSBuiltinExpr(unsigned BuiltinID, const CallExpr *E,
                                      llvm::Triple::ArchType Arch);
+  llvm::Value *EmitAIE4BuiltinExpr(unsigned BuiltinID, const CallExpr *E,
+                                   llvm::Triple::ArchType Arch);
 
   llvm::Value *EmitRISCVCpuSupports(const CallExpr *E);
   llvm::Value *EmitRISCVCpuSupports(ArrayRef<StringRef> FeaturesStrs);

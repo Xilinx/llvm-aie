@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VARGMAX
+    $r7 = VARGMAX $y1
+    $r2 = VARGMAX $y4
+    $r0 = VARGMAX $y5
+    $r28 = VARGMAX $y6
+    $r16 = VARGMAX $y2
+    $r25 = VARGMAX $y7
+    $r20 = VARGMAX $y0
+    $r15 = VARGMAX $y3
+    $r30 = VARGMAX $y1
+    $r13 = VARGMAX $y4
+    $r6 = VARGMAX $y5
+    $r4 = VARGMAX $y6
+    $r11 = VARGMAX $y2
+    $r31 = VARGMAX $y7
+    $r26 = VARGMAX $y0
+    $r21 = VARGMAX $y3
+    $r9 = VARGMAX $y1
+    $r1 = VARGMAX $y4
+    $r12 = VARGMAX $y5
+    $r29 = VARGMAX $y6
+    $r19 = VARGMAX $y2
+    $r3 = VARGMAX $y7
+    $r23 = VARGMAX $y0
+    $r17 = VARGMAX $y3
+    $r24 = VARGMAX $y1
+    $r10 = VARGMAX $y4
+    $r8 = VARGMAX $y5
+    $r18 = VARGMAX $y6
+    $r14 = VARGMAX $y2
+    $r22 = VARGMAX $y7
+    $r27 = VARGMAX $y0
+    $r5 = VARGMAX $y3
+
+    ; VARGMAX_f
+    $r19 = VARGMAX_f $y2
+    $r9 = VARGMAX_f $y0
+    $r12 = VARGMAX_f $y1
+    $r29 = VARGMAX_f $y6
+    $r2 = VARGMAX_f $y4
+    $r0 = VARGMAX_f $y5
+    $r15 = VARGMAX_f $y3
+    $r13 = VARGMAX_f $y7
+    $r11 = VARGMAX_f $y2
+    $r26 = VARGMAX_f $y0
+    $r20 = VARGMAX_f $y1
+    $r28 = VARGMAX_f $y6
+    $r23 = VARGMAX_f $y4
+    $r10 = VARGMAX_f $y5
+    $r21 = VARGMAX_f $y3
+    $r4 = VARGMAX_f $y7
+    $r25 = VARGMAX_f $y2
+    $r30 = VARGMAX_f $y0
+    $r31 = VARGMAX_f $y1
+    $r3 = VARGMAX_f $y6
+    $r6 = VARGMAX_f $y4
+    $r17 = VARGMAX_f $y5
+    $r5 = VARGMAX_f $y3
+    $r7 = VARGMAX_f $y7
+    $r14 = VARGMAX_f $y2
+    $r18 = VARGMAX_f $y0
+    $r16 = VARGMAX_f $y1
+    $r1 = VARGMAX_f $y6
+    $r8 = VARGMAX_f $y4
+    $r27 = VARGMAX_f $y5
+    $r24 = VARGMAX_f $y3
+    $r22 = VARGMAX_f $y7
+...
+
+# CHECK: 0: 7c 6a 41 39 vargmax r7, y1
+# CHECK: 4: 7c 6a 41 14 vargmax r2, y4
+# CHECK: 8: 7c 6a 41 05 vargmax r0, y5
+# CHECK: c: 7c 6a 41 e6 vargmax r28, y6
+# CHECK: 10: 7c 6a 41 82 vargmax r16, y2
+# CHECK: 14: 7c 6a 41 cf vargmax r25, y7
+# CHECK: 18: 7c 6a 41 a0 vargmax r20, y0
+# CHECK: 1c: 7c 6a 41 7b vargmax r15, y3
+# CHECK: 20: 7c 6a 41 f1 vargmax r30, y1
+# CHECK: 24: 7c 6a 41 6c vargmax r13, y4
+# CHECK: 28: 7c 6a 41 35 vargmax r6, y5
+# CHECK: 2c: 7c 6a 41 26 vargmax r4, y6
+# CHECK: 30: 7c 6a 41 5a vargmax r11, y2
+# CHECK: 34: 7c 6a 41 ff vargmax r31, y7
+# CHECK: 38: 7c 6a 41 d0 vargmax r26, y0
+# CHECK: 3c: 7c 6a 41 ab vargmax r21, y3
+# CHECK: 40: 7c 6a 41 49 vargmax r9, y1
+# CHECK: 44: 7c 6a 41 0c vargmax r1, y4
+# CHECK: 48: 7c 6a 41 65 vargmax r12, y5
+# CHECK: 4c: 7c 6a 41 ee vargmax r29, y6
+# CHECK: 50: 7c 6a 41 9a vargmax r19, y2
+# CHECK: 54: 7c 6a 41 1f vargmax r3, y7
+# CHECK: 58: 7c 6a 41 b8 vargmax r23, y0
+# CHECK: 5c: 7c 6a 41 8b vargmax r17, y3
+# CHECK: 60: 7c 6a 41 c1 vargmax r24, y1
+# CHECK: 64: 7c 6a 41 54 vargmax r10, y4
+# CHECK: 68: 7c 6a 41 45 vargmax r8, y5
+# CHECK: 6c: 7c 6a 41 96 vargmax r18, y6
+# CHECK: 70: 7c 6a 41 72 vargmax r14, y2
+# CHECK: 74: 7c 6a 41 b7 vargmax r22, y7
+# CHECK: 78: 7c 6a 41 d8 vargmax r27, y0
+# CHECK: 7c: 7c 6a 41 2b vargmax r5, y3
+# CHECK: 80: 7c 6a 61 9a vargmax.f r19, y2
+# CHECK: 84: 7c 6a 61 48 vargmax.f r9, y0
+# CHECK: 88: 7c 6a 61 61 vargmax.f r12, y1
+# CHECK: 8c: 7c 6a 61 ee vargmax.f r29, y6
+# CHECK: 90: 7c 6a 61 14 vargmax.f r2, y4
+# CHECK: 94: 7c 6a 61 05 vargmax.f r0, y5
+# CHECK: 98: 7c 6a 61 7b vargmax.f r15, y3
+# CHECK: 9c: 7c 6a 61 6f vargmax.f r13, y7
+# CHECK: a0: 7c 6a 61 5a vargmax.f r11, y2
+# CHECK: a4: 7c 6a 61 d0 vargmax.f r26, y0
+# CHECK: a8: 7c 6a 61 a1 vargmax.f r20, y1
+# CHECK: ac: 7c 6a 61 e6 vargmax.f r28, y6
+# CHECK: b0: 7c 6a 61 bc vargmax.f r23, y4
+# CHECK: b4: 7c 6a 61 55 vargmax.f r10, y5
+# CHECK: b8: 7c 6a 61 ab vargmax.f r21, y3
+# CHECK: bc: 7c 6a 61 27 vargmax.f r4, y7
+# CHECK: c0: 7c 6a 61 ca vargmax.f r25, y2
+# CHECK: c4: 7c 6a 61 f0 vargmax.f r30, y0
+# CHECK: c8: 7c 6a 61 f9 vargmax.f r31, y1
+# CHECK: cc: 7c 6a 61 1e vargmax.f r3, y6
+# CHECK: d0: 7c 6a 61 34 vargmax.f r6, y4
+# CHECK: d4: 7c 6a 61 8d vargmax.f r17, y5
+# CHECK: d8: 7c 6a 61 2b vargmax.f r5, y3
+# CHECK: dc: 7c 6a 61 3f vargmax.f r7, y7
+# CHECK: e0: 7c 6a 61 72 vargmax.f r14, y2
+# CHECK: e4: 7c 6a 61 90 vargmax.f r18, y0
+# CHECK: e8: 7c 6a 61 81 vargmax.f r16, y1
+# CHECK: ec: 7c 6a 61 0e vargmax.f r1, y6
+# CHECK: f0: 7c 6a 61 44 vargmax.f r8, y4
+# CHECK: f4: 7c 6a 61 dd vargmax.f r27, y5
+# CHECK: f8: 7c 6a 61 c3 vargmax.f r24, y3
+# CHECK: fc: 7c 6a 61 b7 vargmax.f r22, y7

@@ -4,10 +4,11 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc --mtriple=aie2 --run-pass=instruction-select %s -o -  | FileCheck --check-prefix=AIE2 %s
 # RUN: llc --mtriple=aie2p --run-pass=instruction-select %s -o -  | FileCheck  --check-prefix=AIE2P %s
 # RUN: llc --mtriple=aie2ps --run-pass=instruction-select %s -o -  | FileCheck  --check-prefix=AIE2PS %s
+# RUN: llc --mtriple=aie4 --run-pass=instruction-select %s -o -  | FileCheck --check-prefix=AIE4 %s
 
 ---
 name:            shouldMatch
@@ -79,6 +80,27 @@ body:             |
   ; AIE2PS-NEXT:   [[SEL_EQZ:%[0-9]+]]:mlockid_reg = SEL_EQZ [[MOV_RLC_imm11_pseudo]], [[MOV_RLC_imm11_pseudo1]], [[COPY]]
   ; AIE2PS-NEXT:   [[SEL_NEZ:%[0-9]+]]:mlockid_reg = SEL_NEZ [[MOV_RLC_imm11_pseudo1]], [[MOV_RLC_imm11_pseudo]], [[COPY]]
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit [[SEL_EQZ]], implicit [[SEL_NEZ]]
+  ;
+  ; AIE4-LABEL: name: shouldMatch
+  ; AIE4: bb.0.entry:
+  ; AIE4-NEXT:   successors: %bb.2(0x40000000), %bb.1(0x40000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mr27_select = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:er = COPY $r1
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 2
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo1:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 3
+  ; AIE4-NEXT:   PseudoJZ [[COPY]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   PseudoJNZ [[COPY1]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
+  ; AIE4-NEXT:   [[SEL_EQZ:%[0-9]+]]:mlockid_reg = SEL_EQZ [[MOV_RLC_imm11_pseudo]], [[MOV_RLC_imm11_pseudo1]], [[COPY]]
+  ; AIE4-NEXT:   [[SEL_NEZ:%[0-9]+]]:mlockid_reg = SEL_NEZ [[MOV_RLC_imm11_pseudo1]], [[MOV_RLC_imm11_pseudo]], [[COPY]]
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit [[SEL_EQZ]], implicit [[SEL_NEZ]]
   bb.1.entry:
     liveins: $r0, $r1
 
@@ -186,6 +208,32 @@ body:             |
   ; AIE2PS-NEXT:   [[NE1:%[0-9]+]]:mr27_select = NE [[COPY]], [[MOV_RLC_imm11_pseudo]]
   ; AIE2PS-NEXT:   [[SEL_NEZ1:%[0-9]+]]:mlockid_reg = SEL_NEZ [[MOV_RLC_imm11_pseudo2]], [[MOV_RLC_imm11_pseudo1]], [[NE1]]
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit [[SEL_NEZ]], implicit [[SEL_NEZ1]]
+  ;
+  ; AIE4-LABEL: name: shouldNotMatch
+  ; AIE4: bb.0.entry:
+  ; AIE4-NEXT:   successors: %bb.2(0x40000000), %bb.1(0x40000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 1
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo1:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 2
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo2:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 3
+  ; AIE4-NEXT:   [[EQ:%[0-9]+]]:mlockid_reg = EQ [[COPY]], [[MOV_RLC_imm11_pseudo]]
+  ; AIE4-NEXT:   PseudoJNZ [[EQ]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[NE:%[0-9]+]]:mlockid_reg = NE [[COPY1]], [[MOV_RLC_imm11_pseudo]]
+  ; AIE4-NEXT:   PseudoJNZ [[NE]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
+  ; AIE4-NEXT:   [[EQ1:%[0-9]+]]:mr27_select = EQ [[COPY]], [[MOV_RLC_imm11_pseudo]]
+  ; AIE4-NEXT:   [[SEL_NEZ:%[0-9]+]]:mlockid_reg = SEL_NEZ [[MOV_RLC_imm11_pseudo1]], [[MOV_RLC_imm11_pseudo2]], [[EQ1]]
+  ; AIE4-NEXT:   [[NE1:%[0-9]+]]:mr27_select = NE [[COPY]], [[MOV_RLC_imm11_pseudo]]
+  ; AIE4-NEXT:   [[SEL_NEZ1:%[0-9]+]]:mlockid_reg = SEL_NEZ [[MOV_RLC_imm11_pseudo2]], [[MOV_RLC_imm11_pseudo1]], [[NE1]]
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit [[SEL_NEZ]], implicit [[SEL_NEZ1]]
   bb.1.entry:
     liveins: $r0, $r1
 

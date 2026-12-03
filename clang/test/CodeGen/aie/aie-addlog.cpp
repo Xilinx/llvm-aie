@@ -11,6 +11,7 @@
 // RUN: %clang -O2 %s --target=aie2 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=AIE2
 // RUN: %clang -O2 %s --target=aie2p -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=AIE2P
 // RUN: %clang -O2 %s --target=aie2ps -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=AIE2PS
+// RUN: %clang -O2 %s --target=aie4 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefix=AIE4
 
 // CHECK-LABEL: @_Z11test_selectbcc(
 // CHECK-NEXT:  entry:
@@ -20,7 +21,6 @@
 // CHECK-AIEV2-NEXT:  entry:
 // CHECK-AIEV2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
 // CHECK-AIEV2-NEXT:    ret i8 [[COND_I]]
-//
 // CHECK-AIE2P-LABEL: @_Z11test_selectbcc(
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
@@ -40,6 +40,11 @@
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
 // AIE2PS-NEXT:    ret i8 [[COND_I]]
 //
+// AIE4-LABEL: @_Z11test_selectbcc(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
+// AIE4-NEXT:    ret i8 [[COND_I]]
+//
 char test_select(bool sel, char a, char b) {
     return select(sel, a, b);
 }
@@ -57,6 +62,10 @@ char test_select(bool sel, char a, char b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i8 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbhh(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i8 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbhh(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
@@ -71,6 +80,11 @@ char test_select(bool sel, char a, char b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
 // AIE2PS-NEXT:    ret i8 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbhh(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i8 [[A:%.*]], i8 [[B:%.*]]
+// AIE4-NEXT:    ret i8 [[COND_I]]
 //
 unsigned char test_select(bool sel, unsigned char a, unsigned char b) {
     return select(sel, a, b);
@@ -89,6 +103,10 @@ unsigned char test_select(bool sel, unsigned char a, unsigned char b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i16 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbss(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i16 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbss(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
@@ -103,6 +121,11 @@ unsigned char test_select(bool sel, unsigned char a, unsigned char b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
 // AIE2PS-NEXT:    ret i16 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbss(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
+// AIE4-NEXT:    ret i16 [[COND_I]]
 //
 short test_select(bool sel, signed short a, signed short b) {
     return select(sel, a, b);
@@ -121,6 +144,10 @@ short test_select(bool sel, signed short a, signed short b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i16 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbtt(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i16 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbtt(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
@@ -135,6 +162,11 @@ short test_select(bool sel, signed short a, signed short b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
 // AIE2PS-NEXT:    ret i16 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbtt(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i16 [[A:%.*]], i16 [[B:%.*]]
+// AIE4-NEXT:    ret i16 [[COND_I]]
 //
 unsigned short test_select(bool sel, unsigned short a, unsigned short b) {
     return select(sel, a, b);
@@ -153,6 +185,10 @@ unsigned short test_select(bool sel, unsigned short a, unsigned short b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i32 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbii(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i32 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbii(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
@@ -167,6 +203,11 @@ unsigned short test_select(bool sel, unsigned short a, unsigned short b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // AIE2PS-NEXT:    ret i32 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbii(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// AIE4-NEXT:    ret i32 [[COND_I]]
 //
 int test_select(bool sel, int a, int b) {
     return select(sel, a, b);
@@ -185,6 +226,10 @@ int test_select(bool sel, int a, int b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i32 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbjj(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i32 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbjj(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
@@ -199,6 +244,11 @@ int test_select(bool sel, int a, int b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // AIE2PS-NEXT:    ret i32 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbjj(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// AIE4-NEXT:    ret i32 [[COND_I]]
 //
 unsigned int test_select(bool sel, unsigned int a, unsigned int b) {
     return select(sel, a, b);
@@ -217,6 +267,10 @@ unsigned int test_select(bool sel, unsigned int a, unsigned int b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i32 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbll(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i32 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbll(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
@@ -231,6 +285,11 @@ unsigned int test_select(bool sel, unsigned int a, unsigned int b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // AIE2PS-NEXT:    ret i32 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbll(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// AIE4-NEXT:    ret i32 [[COND_I]]
 //
 long test_select(bool sel, long a, long b) {
     return select(sel, a, b);
@@ -249,6 +308,10 @@ long test_select(bool sel, long a, long b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret i32 [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbmm(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret i32 [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbmm(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
@@ -263,6 +326,11 @@ long test_select(bool sel, long a, long b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
 // AIE2PS-NEXT:    ret i32 [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbmm(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], i32 [[A:%.*]], i32 [[B:%.*]]
+// AIE4-NEXT:    ret i32 [[COND_I]]
 //
 unsigned long test_select(bool sel, unsigned long a, unsigned long b) {
     return select(sel, a, b);
@@ -281,6 +349,10 @@ unsigned long test_select(bool sel, unsigned long a, unsigned long b) {
 // CHECK-AIE2P-NEXT:  entry:
 // CHECK-AIE2P-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]
 // CHECK-AIE2P-NEXT:    ret ptr [[COND_I]]
+// CHECK-AIE4-LABEL: @_Z11test_selectbPvS_(
+// CHECK-AIE4-NEXT:  entry:
+// CHECK-AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]
+// CHECK-AIE4-NEXT:    ret ptr [[COND_I]]
 // AIE2-LABEL: @_Z11test_selectbPvS_(
 // AIE2-NEXT:  entry:
 // AIE2-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]
@@ -295,6 +367,11 @@ unsigned long test_select(bool sel, unsigned long a, unsigned long b) {
 // AIE2PS-NEXT:  entry:
 // AIE2PS-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]
 // AIE2PS-NEXT:    ret ptr [[COND_I]]
+//
+// AIE4-LABEL: @_Z11test_selectbPvS_(
+// AIE4-NEXT:  entry:
+// AIE4-NEXT:    [[COND_I:%.*]] = select i1 [[SEL:%.*]], ptr [[A:%.*]], ptr [[B:%.*]]
+// AIE4-NEXT:    ret ptr [[COND_I]]
 //
 void* test_select(bool sel, void *a, void *b) {
     return select(sel, a, b);

@@ -1,0 +1,2864 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r1, 14, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r0, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r1, 15, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r2, 0, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r2, 14, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r4, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r3, 15, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Rd $r3, 0, $r9
+
+    ; MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r1, 0, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r1, 15, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r4, 14, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r3, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r2, 0, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r3, 15, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r0, 14, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Reserved $r2, 1, $r8
+
+    ; MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r1, 15, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r2, 0, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r0, 14, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r1, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r2, 15, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r3, 0, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r4, 14, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr $r3, 1, $r8
+
+    ; MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r0, 14, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r2, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r1, 15, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r3, 0, $r9
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r2, 14, $r11
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r1, 1, $r8
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r3, 15, $r10
+    MOV_CPH_mMStream_tlast_imm_CtrlPkt_Wr_Posted $r4, 0, $r9
+
+    ; MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r1, 0, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r2, 15, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r3, 1, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r2, 14, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r3, 0, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r1, 15, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r0, 1, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Rd $r4, 14, $r11, $r28
+
+    ; MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r1, 0, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r2, 15, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r3, 14, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r0, 1, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r4, 0, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r3, 15, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r1, 14, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Reserved $r2, 1, $r9, $r28
+
+    ; MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r4, 14, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r3, 15, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r0, 1, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r1, 0, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r3, 14, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r2, 15, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r2, 1, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr $r1, 0, $r8, $r28
+
+    ; MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r3, 0, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r2, 1, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r3, 14, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r0, 15, $r10, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r1, 0, $r9, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r1, 1, $r8, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r2, 14, $r11, $r28
+    MOV_CPH_mMStream_tlast_reg_CtrlPkt_Wr_Posted $r4, 15, $r10, $r28
+
+    ; MOV_CPH_tlast_CtrlPkt_Rd
+    MOV_CPH_tlast_CtrlPkt_Rd $r2, 0, $r8
+    MOV_CPH_tlast_CtrlPkt_Rd $r0, 15, $r10
+    MOV_CPH_tlast_CtrlPkt_Rd $r3, 1, $r9
+    MOV_CPH_tlast_CtrlPkt_Rd $r3, 14, $r11
+    MOV_CPH_tlast_CtrlPkt_Rd $r1, 0, $r8
+    MOV_CPH_tlast_CtrlPkt_Rd $r1, 15, $r10
+    MOV_CPH_tlast_CtrlPkt_Rd $r4, 1, $r9
+    MOV_CPH_tlast_CtrlPkt_Rd $r2, 14, $r11
+
+    ; MOV_CPH_tlast_CtrlPkt_Reserved
+    MOV_CPH_tlast_CtrlPkt_Reserved $r3, 15, $r11
+    MOV_CPH_tlast_CtrlPkt_Reserved $r3, 1, $r10
+    MOV_CPH_tlast_CtrlPkt_Reserved $r2, 0, $r8
+    MOV_CPH_tlast_CtrlPkt_Reserved $r1, 14, $r9
+    MOV_CPH_tlast_CtrlPkt_Reserved $r1, 15, $r11
+    MOV_CPH_tlast_CtrlPkt_Reserved $r0, 1, $r10
+    MOV_CPH_tlast_CtrlPkt_Reserved $r2, 0, $r8
+    MOV_CPH_tlast_CtrlPkt_Reserved $r4, 14, $r9
+
+    ; MOV_CPH_tlast_CtrlPkt_Wr
+    MOV_CPH_tlast_CtrlPkt_Wr $r4, 1, $r9
+    MOV_CPH_tlast_CtrlPkt_Wr $r2, 14, $r10
+    MOV_CPH_tlast_CtrlPkt_Wr $r2, 0, $r11
+    MOV_CPH_tlast_CtrlPkt_Wr $r0, 15, $r8
+    MOV_CPH_tlast_CtrlPkt_Wr $r3, 1, $r9
+    MOV_CPH_tlast_CtrlPkt_Wr $r1, 14, $r10
+    MOV_CPH_tlast_CtrlPkt_Wr $r3, 0, $r11
+    MOV_CPH_tlast_CtrlPkt_Wr $r1, 15, $r8
+
+    ; MOV_CPH_tlast_CtrlPkt_Wr_Posted
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r0, 15, $r10
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r2, 14, $r9
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r4, 0, $r11
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r2, 1, $r8
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r3, 15, $r10
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r1, 14, $r9
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r3, 0, $r11
+    MOV_CPH_tlast_CtrlPkt_Wr_Posted $r1, 1, $r8
+
+    ; MOV_PH_mMStream_tlast_imm
+    MOV_PH_mMStream_tlast_imm $r21, 0
+    MOV_PH_mMStream_tlast_imm $r28, 1
+    MOV_PH_mMStream_tlast_imm $r23, 6
+    MOV_PH_mMStream_tlast_imm $r20, 7
+    MOV_PH_mMStream_tlast_imm $r19, 0
+    MOV_PH_mMStream_tlast_imm $r13, 1
+    MOV_PH_mMStream_tlast_imm $r6, 6
+    MOV_PH_mMStream_tlast_imm $r9, 7
+    MOV_PH_mMStream_tlast_imm $r5, 0
+    MOV_PH_mMStream_tlast_imm $r11, 1
+    MOV_PH_mMStream_tlast_imm $r10, 6
+    MOV_PH_mMStream_tlast_imm $r30, 7
+    MOV_PH_mMStream_tlast_imm $r26, 0
+    MOV_PH_mMStream_tlast_imm $r25, 1
+    MOV_PH_mMStream_tlast_imm $r12, 6
+    MOV_PH_mMStream_tlast_imm $r3, 7
+    MOV_PH_mMStream_tlast_imm $r17, 0
+    MOV_PH_mMStream_tlast_imm $r15, 1
+    MOV_PH_mMStream_tlast_imm $r31, 6
+    MOV_PH_mMStream_tlast_imm $r24, 7
+    MOV_PH_mMStream_tlast_imm $r22, 0
+    MOV_PH_mMStream_tlast_imm $r4, 1
+    MOV_PH_mMStream_tlast_imm $r2, 6
+    MOV_PH_mMStream_tlast_imm $r1, 7
+    MOV_PH_mMStream_tlast_imm $r29, 0
+    MOV_PH_mMStream_tlast_imm $r14, 1
+    MOV_PH_mMStream_tlast_imm $r18, 6
+    MOV_PH_mMStream_tlast_imm $r16, 7
+    MOV_PH_mMStream_tlast_imm $r8, 0
+    MOV_PH_mMStream_tlast_imm $r7, 1
+    MOV_PH_mMStream_tlast_imm $r0, 6
+    MOV_PH_mMStream_tlast_imm $r27, 7
+
+    ; MOV_PH_mMStream_tlast_reg
+    MOV_PH_mMStream_tlast_reg $r12, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r13, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r2, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r16, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r19, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r24, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r10, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r6, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r25, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r20, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r1, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r14, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r18, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r28, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r22, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r26, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r9, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r4, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r15, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r30, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r21, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r29, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r31, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r23, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r27, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r3, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r17, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r11, 1, $r28
+    MOV_PH_mMStream_tlast_reg $r8, 7, $r28
+    MOV_PH_mMStream_tlast_reg $r5, 6, $r28
+    MOV_PH_mMStream_tlast_reg $r7, 0, $r28
+    MOV_PH_mMStream_tlast_reg $r0, 1, $r28
+
+    ; MOV_PH_tlast
+    MOV_PH_tlast $r27, 6
+    MOV_PH_tlast $r10, 7
+    MOV_PH_tlast $r3, 1
+    MOV_PH_tlast $r19, 0
+    MOV_PH_tlast $r30, 6
+    MOV_PH_tlast $r20, 7
+    MOV_PH_tlast $r28, 1
+    MOV_PH_tlast $r13, 0
+    MOV_PH_tlast $r26, 6
+    MOV_PH_tlast $r12, 7
+    MOV_PH_tlast $r1, 1
+    MOV_PH_tlast $r16, 0
+    MOV_PH_tlast $r11, 6
+    MOV_PH_tlast $r24, 7
+    MOV_PH_tlast $r17, 1
+    MOV_PH_tlast $r0, 0
+    MOV_PH_tlast $r2, 6
+    MOV_PH_tlast $r7, 7
+    MOV_PH_tlast $r14, 1
+    MOV_PH_tlast $r15, 0
+    MOV_PH_tlast $r6, 6
+    MOV_PH_tlast $r5, 7
+    MOV_PH_tlast $r18, 1
+    MOV_PH_tlast $r29, 0
+    MOV_PH_tlast $r22, 6
+    MOV_PH_tlast $r23, 7
+    MOV_PH_tlast $r21, 1
+    MOV_PH_tlast $r9, 0
+    MOV_PH_tlast $r25, 6
+    MOV_PH_tlast $r31, 7
+    MOV_PH_tlast $r4, 1
+    MOV_PH_tlast $r8, 0
+
+    ; MOV_alu_mv_alu_flt2fx
+    $r16 = MOV_alu_mv_alu_flt2fx $r9, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r11 = MOV_alu_mv_alu_flt2fx $r25, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r9 = MOV_alu_mv_alu_flt2fx $r6, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r29 = MOV_alu_mv_alu_flt2fx $r26, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r20 = MOV_alu_mv_alu_flt2fx $r1, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r8 = MOV_alu_mv_alu_flt2fx $r30, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r14 = MOV_alu_mv_alu_flt2fx $r0, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r23 = MOV_alu_mv_alu_flt2fx $r10, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r18 = MOV_alu_mv_alu_flt2fx $r17, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r17 = MOV_alu_mv_alu_flt2fx $r14, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r31 = MOV_alu_mv_alu_flt2fx $r13, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r3 = MOV_alu_mv_alu_flt2fx $r18, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r7 = MOV_alu_mv_alu_flt2fx $r21, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r25 = MOV_alu_mv_alu_flt2fx $r22, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r6 = MOV_alu_mv_alu_flt2fx $r29, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r13 = MOV_alu_mv_alu_flt2fx $r4, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r19 = MOV_alu_mv_alu_flt2fx $r2, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r2 = MOV_alu_mv_alu_flt2fx $r15, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r22 = MOV_alu_mv_alu_flt2fx $r7, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r10 = MOV_alu_mv_alu_flt2fx $r28, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r5 = MOV_alu_mv_alu_flt2fx $r16, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r28 = MOV_alu_mv_alu_flt2fx $r24, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r26 = MOV_alu_mv_alu_flt2fx $r8, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r4 = MOV_alu_mv_alu_flt2fx $r27, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r27 = MOV_alu_mv_alu_flt2fx $r12, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r1 = MOV_alu_mv_alu_flt2fx $r5, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r0 = MOV_alu_mv_alu_flt2fx $r19, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r21 = MOV_alu_mv_alu_flt2fx $r31, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r15 = MOV_alu_mv_alu_flt2fx $r3, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r12 = MOV_alu_mv_alu_flt2fx $r20, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r24 = MOV_alu_mv_alu_flt2fx $r11, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+    $r30 = MOV_alu_mv_alu_flt2fx $r23, $s3, implicit-def $srfpcnvfl2fx, implicit $crfpcnvfl2fxmask
+
+    ; MOV_alu_mv_alu_fx2flt
+    $r0 = MOV_alu_mv_alu_fx2flt $r6, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r11 = MOV_alu_mv_alu_fx2flt $r14, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r13 = MOV_alu_mv_alu_fx2flt $r10, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r30 = MOV_alu_mv_alu_fx2flt $r24, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r27 = MOV_alu_mv_alu_fx2flt $r19, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r23 = MOV_alu_mv_alu_fx2flt $r21, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r24 = MOV_alu_mv_alu_fx2flt $r4, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r31 = MOV_alu_mv_alu_fx2flt $r11, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r8 = MOV_alu_mv_alu_fx2flt $r0, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r29 = MOV_alu_mv_alu_fx2flt $r27, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r17 = MOV_alu_mv_alu_fx2flt $r12, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r10 = MOV_alu_mv_alu_fx2flt $r8, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r25 = MOV_alu_mv_alu_fx2flt $r13, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r1 = MOV_alu_mv_alu_fx2flt $r29, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r20 = MOV_alu_mv_alu_fx2flt $r16, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r4 = MOV_alu_mv_alu_fx2flt $r28, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r26 = MOV_alu_mv_alu_fx2flt $r23, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r5 = MOV_alu_mv_alu_fx2flt $r2, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r12 = MOV_alu_mv_alu_fx2flt $r31, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r3 = MOV_alu_mv_alu_fx2flt $r3, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r7 = MOV_alu_mv_alu_fx2flt $r25, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r19 = MOV_alu_mv_alu_fx2flt $r22, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r16 = MOV_alu_mv_alu_fx2flt $r1, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r21 = MOV_alu_mv_alu_fx2flt $r20, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r6 = MOV_alu_mv_alu_fx2flt $r15, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r14 = MOV_alu_mv_alu_fx2flt $r9, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r2 = MOV_alu_mv_alu_fx2flt $r18, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r22 = MOV_alu_mv_alu_fx2flt $r7, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r28 = MOV_alu_mv_alu_fx2flt $r17, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r9 = MOV_alu_mv_alu_fx2flt $r5, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r18 = MOV_alu_mv_alu_fx2flt $r30, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+    $r15 = MOV_alu_mv_alu_fx2flt $r26, $s2, implicit-def $srfpcnvfx2fl, implicit $crfpcnvfx2flmask
+
+    ; MOV_alu_mv_mv_mv_cg_or
+    $r31 = MOV_alu_mv_mv_mv_cg_or 1
+    $r12 = MOV_alu_mv_mv_mv_cg_or 0
+    $r29 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dn0 = MOV_alu_mv_mv_mv_cg_or -1024
+    $m2 = MOV_alu_mv_mv_mv_cg_or 1
+    $lc = MOV_alu_mv_mv_mv_cg_or 0
+    $vaddsign1 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r1 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r20 = MOV_alu_mv_mv_mv_cg_or 1
+    $m7 = MOV_alu_mv_mv_mv_cg_or 0
+    $r3 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dc2 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r6 = MOV_alu_mv_mv_mv_cg_or 1
+    $r23 = MOV_alu_mv_mv_mv_cg_or 0
+    $vaddsign0 = MOV_alu_mv_mv_mv_cg_or 1023
+    $p2 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r14 = MOV_alu_mv_mv_mv_cg_or 1
+    $r16 = MOV_alu_mv_mv_mv_cg_or 0
+    $r13 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dc6 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r17 = MOV_alu_mv_mv_mv_cg_or 1
+    $dj2 = MOV_alu_mv_mv_mv_cg_or 0
+    $dj3 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dc4 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r18 = MOV_alu_mv_mv_mv_cg_or 1
+    $r25 = MOV_alu_mv_mv_mv_cg_or 0
+    $p4 = MOV_alu_mv_mv_mv_cg_or 1023
+    $unpacksign0 = MOV_alu_mv_mv_mv_cg_or -1024
+    $m1 = MOV_alu_mv_mv_mv_cg_or 1
+    $r19 = MOV_alu_mv_mv_mv_cg_or 0
+    $dc7 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r26 = MOV_alu_mv_mv_mv_cg_or -1024
+    $p5 = MOV_alu_mv_mv_mv_cg_or 1
+    $dn5 = MOV_alu_mv_mv_mv_cg_or 0
+    $dc3 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r24 = MOV_alu_mv_mv_mv_cg_or -1024
+    $dn2 = MOV_alu_mv_mv_mv_cg_or 1
+    $sp = MOV_alu_mv_mv_mv_cg_or 0
+    $p3 = MOV_alu_mv_mv_mv_cg_or 1023
+    $m0 = MOV_alu_mv_mv_mv_cg_or -1024
+    $dj1 = MOV_alu_mv_mv_mv_cg_or 1
+    $r10 = MOV_alu_mv_mv_mv_cg_or 0
+    $r22 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r27 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r30 = MOV_alu_mv_mv_mv_cg_or 1
+    $lr = MOV_alu_mv_mv_mv_cg_or 0
+    $p6 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dn4 = MOV_alu_mv_mv_mv_cg_or -1024
+    $packsign0 = MOV_alu_mv_mv_mv_cg_or 1
+    $unpacksign1 = MOV_alu_mv_mv_mv_cg_or 0
+    $upssign1 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r21 = MOV_alu_mv_mv_mv_cg_or -1024
+    $p1 = MOV_alu_mv_mv_mv_cg_or 1
+    $p0 = MOV_alu_mv_mv_mv_cg_or 0
+    $dj4 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r9 = MOV_alu_mv_mv_mv_cg_or -1024
+    $packsign1 = MOV_alu_mv_mv_mv_cg_or 1
+    $p7 = MOV_alu_mv_mv_mv_cg_or 0
+    $r11 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r5 = MOV_alu_mv_mv_mv_cg_or -1024
+    $s1 = MOV_alu_mv_mv_mv_cg_or 1
+    $dj6 = MOV_alu_mv_mv_mv_cg_or 0
+    $dj0 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dc1 = MOV_alu_mv_mv_mv_cg_or -1024
+    $s3 = MOV_alu_mv_mv_mv_cg_or 1
+    $s2 = MOV_alu_mv_mv_mv_cg_or 0
+    $upssign0 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r4 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r15 = MOV_alu_mv_mv_mv_cg_or 1
+    $dc5 = MOV_alu_mv_mv_mv_cg_or 0
+    $dn6 = MOV_alu_mv_mv_mv_cg_or 1023
+    $r0 = MOV_alu_mv_mv_mv_cg_or -1024
+    $dj5 = MOV_alu_mv_mv_mv_cg_or 1
+    $r7 = MOV_alu_mv_mv_mv_cg_or 0
+    $dc0 = MOV_alu_mv_mv_mv_cg_or 1023
+    $m5 = MOV_alu_mv_mv_mv_cg_or -1024
+    $r2 = MOV_alu_mv_mv_mv_cg_or 1
+    $s0 = MOV_alu_mv_mv_mv_cg_or 0
+    $m6 = MOV_alu_mv_mv_mv_cg_or 1023
+    $srssign1 = MOV_alu_mv_mv_mv_cg_or -1024
+    $m3 = MOV_alu_mv_mv_mv_cg_or 1
+    $dn7 = MOV_alu_mv_mv_mv_cg_or 0
+    $dn1 = MOV_alu_mv_mv_mv_cg_or 1023
+    $srssign0 = MOV_alu_mv_mv_mv_cg_or -1024
+    $dn3 = MOV_alu_mv_mv_mv_cg_or 1
+    $r28 = MOV_alu_mv_mv_mv_cg_or 0
+    $r8 = MOV_alu_mv_mv_mv_cg_or 1023
+    $dj7 = MOV_alu_mv_mv_mv_cg_or -1024
+    $m4 = MOV_alu_mv_mv_mv_cg_or 1
+
+    ; MOV_alu_mv_mv_mv_cntr2l
+    $l12 = MOV_alu_mv_mv_mv_cntr2l
+    $l15 = MOV_alu_mv_mv_mv_cntr2l
+    $l13 = MOV_alu_mv_mv_mv_cntr2l
+    $l5 = MOV_alu_mv_mv_mv_cntr2l
+    $l8 = MOV_alu_mv_mv_mv_cntr2l
+    $l14 = MOV_alu_mv_mv_mv_cntr2l
+    $l4 = MOV_alu_mv_mv_mv_cntr2l
+    $l6 = MOV_alu_mv_mv_mv_cntr2l
+    $l2 = MOV_alu_mv_mv_mv_cntr2l
+    $l0 = MOV_alu_mv_mv_mv_cntr2l
+    $l9 = MOV_alu_mv_mv_mv_cntr2l
+    $l3 = MOV_alu_mv_mv_mv_cntr2l
+    $l7 = MOV_alu_mv_mv_mv_cntr2l
+    $l10 = MOV_alu_mv_mv_mv_cntr2l
+    $l1 = MOV_alu_mv_mv_mv_cntr2l
+    $l11 = MOV_alu_mv_mv_mv_cntr2l
+
+    ; MOV_alu_mv_mv_mv_idx
+    $idx3 = MOV_alu_mv_mv_mv_idx $idx2
+    $idx2 = MOV_alu_mv_mv_mv_idx $idx7
+    $idx5 = MOV_alu_mv_mv_mv_idx $idx4
+    $idx4 = MOV_alu_mv_mv_mv_idx $idx6
+    $idx0 = MOV_alu_mv_mv_mv_idx $idx0
+    $idx6 = MOV_alu_mv_mv_mv_idx $idx5
+    $idx1 = MOV_alu_mv_mv_mv_idx $idx3
+    $idx7 = MOV_alu_mv_mv_mv_idx $idx1
+
+    ; MOV_alu_mv_mv_mv_idx_cg
+    $idx4 = MOV_alu_mv_mv_mv_idx_cg 1
+    $idx0 = MOV_alu_mv_mv_mv_idx_cg 30
+    $idx7 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx2 = MOV_alu_mv_mv_mv_idx_cg 31
+    $idx5 = MOV_alu_mv_mv_mv_idx_cg 1
+    $idx3 = MOV_alu_mv_mv_mv_idx_cg 30
+    $idx6 = MOV_alu_mv_mv_mv_idx_cg 0
+    $idx1 = MOV_alu_mv_mv_mv_idx_cg 31
+
+    ; MOV_alu_mv_mv_mv_idx_r
+    $idx3 = MOV_alu_mv_mv_mv_idx_r $r0
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r5
+    $idx6 = MOV_alu_mv_mv_mv_idx_r $r31
+    $idx4 = MOV_alu_mv_mv_mv_idx_r $r20
+    $idx5 = MOV_alu_mv_mv_mv_idx_r $r19
+    $idx7 = MOV_alu_mv_mv_mv_idx_r $r16
+    $idx1 = MOV_alu_mv_mv_mv_idx_r $r12
+    $idx2 = MOV_alu_mv_mv_mv_idx_r $r7
+    $idx3 = MOV_alu_mv_mv_mv_idx_r $r3
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r1
+    $idx6 = MOV_alu_mv_mv_mv_idx_r $r18
+    $idx4 = MOV_alu_mv_mv_mv_idx_r $r26
+    $idx5 = MOV_alu_mv_mv_mv_idx_r $r23
+    $idx7 = MOV_alu_mv_mv_mv_idx_r $r27
+    $idx1 = MOV_alu_mv_mv_mv_idx_r $r22
+    $idx2 = MOV_alu_mv_mv_mv_idx_r $r30
+    $idx3 = MOV_alu_mv_mv_mv_idx_r $r9
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r17
+    $idx6 = MOV_alu_mv_mv_mv_idx_r $r21
+    $idx4 = MOV_alu_mv_mv_mv_idx_r $r25
+    $idx5 = MOV_alu_mv_mv_mv_idx_r $r24
+    $idx7 = MOV_alu_mv_mv_mv_idx_r $r4
+    $idx1 = MOV_alu_mv_mv_mv_idx_r $r6
+    $idx2 = MOV_alu_mv_mv_mv_idx_r $r29
+    $idx3 = MOV_alu_mv_mv_mv_idx_r $r8
+    $idx0 = MOV_alu_mv_mv_mv_idx_r $r15
+    $idx6 = MOV_alu_mv_mv_mv_idx_r $r11
+    $idx4 = MOV_alu_mv_mv_mv_idx_r $r13
+    $idx5 = MOV_alu_mv_mv_mv_idx_r $r10
+    $idx7 = MOV_alu_mv_mv_mv_idx_r $r28
+    $idx1 = MOV_alu_mv_mv_mv_idx_r $r2
+    $idx2 = MOV_alu_mv_mv_mv_idx_r $r14
+
+    ; MOV_alu_mv_mv_mv_r_idx
+    $r28 = MOV_alu_mv_mv_mv_r_idx $idx1
+    $r5 = MOV_alu_mv_mv_mv_r_idx $idx0
+    $r11 = MOV_alu_mv_mv_mv_r_idx $idx6
+    $r26 = MOV_alu_mv_mv_mv_r_idx $idx5
+    $r31 = MOV_alu_mv_mv_mv_r_idx $idx7
+    $r18 = MOV_alu_mv_mv_mv_r_idx $idx2
+    $r24 = MOV_alu_mv_mv_mv_r_idx $idx3
+    $r14 = MOV_alu_mv_mv_mv_r_idx $idx4
+    $r12 = MOV_alu_mv_mv_mv_r_idx $idx1
+    $r3 = MOV_alu_mv_mv_mv_r_idx $idx0
+    $r30 = MOV_alu_mv_mv_mv_r_idx $idx6
+    $r21 = MOV_alu_mv_mv_mv_r_idx $idx5
+    $r25 = MOV_alu_mv_mv_mv_r_idx $idx7
+    $r4 = MOV_alu_mv_mv_mv_r_idx $idx2
+    $r15 = MOV_alu_mv_mv_mv_r_idx $idx3
+    $r17 = MOV_alu_mv_mv_mv_r_idx $idx4
+    $r19 = MOV_alu_mv_mv_mv_r_idx $idx1
+    $r16 = MOV_alu_mv_mv_mv_r_idx $idx0
+    $r1 = MOV_alu_mv_mv_mv_r_idx $idx6
+    $r6 = MOV_alu_mv_mv_mv_r_idx $idx5
+    $r29 = MOV_alu_mv_mv_mv_r_idx $idx7
+    $r10 = MOV_alu_mv_mv_mv_r_idx $idx2
+    $r23 = MOV_alu_mv_mv_mv_r_idx $idx3
+    $r22 = MOV_alu_mv_mv_mv_r_idx $idx4
+    $r9 = MOV_alu_mv_mv_mv_r_idx $idx1
+    $r0 = MOV_alu_mv_mv_mv_r_idx $idx0
+    $r2 = MOV_alu_mv_mv_mv_r_idx $idx6
+    $r8 = MOV_alu_mv_mv_mv_r_idx $idx5
+    $r27 = MOV_alu_mv_mv_mv_r_idx $idx7
+    $r13 = MOV_alu_mv_mv_mv_r_idx $idx2
+    $r7 = MOV_alu_mv_mv_mv_r_idx $idx3
+    $r20 = MOV_alu_mv_mv_mv_r_idx $idx4
+
+    ; MOV_alu_mv_mv_mv_r_sc
+    $r10 = MOV_alu_mv_mv_mv_r_sc $crrnd
+    $r1 = MOV_alu_mv_mv_mv_r_sc $srss0_tkeep
+    $r25 = MOV_alu_mv_mv_mv_r_sc $crmcden
+    $r0 = MOV_alu_mv_mv_mv_r_sc $crf2bmask
+    $r27 = MOV_alu_mv_mv_mv_r_sc $crfpnlfmask
+    $r22 = MOV_alu_mv_mv_mv_r_sc $crfpmmask
+    $r11 = MOV_alu_mv_mv_mv_r_sc $crfpcnvfl2fxmask
+    $r31 = MOV_alu_mv_mv_mv_r_sc $srfpnlf
+    $r28 = MOV_alu_mv_mv_mv_r_sc $crsrsmode
+    $r12 = MOV_alu_mv_mv_mv_r_sc $srups_of
+    $r26 = MOV_alu_mv_mv_mv_r_sc $srss1_cf
+    $r21 = MOV_alu_mv_mv_mv_r_sc $crfpvmask
+    $r7 = MOV_alu_mv_mv_mv_r_sc $srf2bflags
+    $r6 = MOV_alu_mv_mv_mv_r_sc $srsrs_of
+    $r4 = MOV_alu_mv_mv_mv_r_sc $crf2bconvebs
+    $r17 = MOV_alu_mv_mv_mv_r_sc $srfpmflags
+    $r19 = MOV_alu_mv_mv_mv_r_sc $srfifo_of
+    $r3 = MOV_alu_mv_mv_mv_r_sc $crf2imask
+    $r30 = MOV_alu_mv_mv_mv_r_sc $srfpcnvfl2fx
+    $r8 = MOV_alu_mv_mv_mv_r_sc $srmx6berror
+    $r16 = MOV_alu_mv_mv_mv_r_sc $srsparse_of
+    $r2 = MOV_alu_mv_mv_mv_r_sc $srfifoa_wd
+    $r24 = MOV_alu_mv_mv_mv_r_sc $crvecrnd
+    $r14 = MOV_alu_mv_mv_mv_r_sc $crfpcnvfx2flmask
+    $r13 = MOV_alu_mv_mv_mv_r_sc $srss1_tlast
+    $r9 = MOV_alu_mv_mv_mv_r_sc $srss1_tkeep
+    $r29 = MOV_alu_mv_mv_mv_r_sc $crsat
+    $r20 = MOV_alu_mv_mv_mv_r_sc $crpacksize
+    $r5 = MOV_alu_mv_mv_mv_r_sc $crf2bconvsat
+    $r15 = MOV_alu_mv_mv_mv_r_sc $srcarry
+    $r23 = MOV_alu_mv_mv_mv_r_sc $srfifo_uf
+    $r18 = MOV_alu_mv_mv_mv_r_sc $crintmmode
+    $r10 = MOV_alu_mv_mv_mv_r_sc $crf2fmask
+    $r1 = MOV_alu_mv_mv_mv_r_sc $crunpacksize
+    $r25 = MOV_alu_mv_mv_mv_r_sc $srss0_tlast
+    $r0 = MOV_alu_mv_mv_mv_r_sc $srss0_cf
+    $r27 = MOV_alu_mv_mv_mv_r_sc $srfpcnvfx2fl
+    $r22 = MOV_alu_mv_mv_mv_r_sc $srfifob_wd
+    $r11 = MOV_alu_mv_mv_mv_r_sc $crvecsat
+    $r31 = MOV_alu_mv_mv_mv_r_sc $crscden
+    $r28 = MOV_alu_mv_mv_mv_r_sc $crfporder
+    $r12 = MOV_alu_mv_mv_mv_r_sc $crfpconvsat
+    $r26 = MOV_alu_mv_mv_mv_r_sc $srfpvflags
+    $r21 = MOV_alu_mv_mv_mv_r_sc $srf2fflags
+    $r7 = MOV_alu_mv_mv_mv_r_sc $crupsmode
+    $r6 = MOV_alu_mv_mv_mv_r_sc $srf2iflags
+
+    ; MOV_alu_mv_mv_mv_sc_cg
+    $crintmmode = MOV_alu_mv_mv_mv_sc_cg 0
+    $srfpnlf = MOV_alu_mv_mv_mv_sc_cg 1
+    $srfpcnvfl2fx = MOV_alu_mv_mv_mv_sc_cg 127
+    $crf2bconvebs = MOV_alu_mv_mv_mv_sc_cg -128
+    $crfpmmask = MOV_alu_mv_mv_mv_sc_cg 0
+    $crsrsmode = MOV_alu_mv_mv_mv_sc_cg 1
+    $crrnd = MOV_alu_mv_mv_mv_sc_cg 127
+    $crupsmode = MOV_alu_mv_mv_mv_sc_cg -128
+    $crvecrnd = MOV_alu_mv_mv_mv_sc_cg 0
+    $srfifob_wd = MOV_alu_mv_mv_mv_sc_cg 1
+    $srss1_tkeep = MOV_alu_mv_mv_mv_sc_cg 127
+    $crfpconvsat = MOV_alu_mv_mv_mv_sc_cg -128
+    $srf2bflags = MOV_alu_mv_mv_mv_sc_cg 0
+    $crf2bmask = MOV_alu_mv_mv_mv_sc_cg 1
+    $srfifoa_wd = MOV_alu_mv_mv_mv_sc_cg 127
+    $crfporder = MOV_alu_mv_mv_mv_sc_cg -128
+    $srfifo_of = MOV_alu_mv_mv_mv_sc_cg 0
+    $crmcden = MOV_alu_mv_mv_mv_sc_cg 1
+    $srss1_cf = MOV_alu_mv_mv_mv_sc_cg 127
+    $srsparse_of = MOV_alu_mv_mv_mv_sc_cg -128
+    $crfpcnvfx2flmask = MOV_alu_mv_mv_mv_sc_cg 0
+    $crscden = MOV_alu_mv_mv_mv_sc_cg 1
+    $srfpvflags = MOV_alu_mv_mv_mv_sc_cg 127
+    $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg -128
+    $srss0_tkeep = MOV_alu_mv_mv_mv_sc_cg 0
+    $crf2bconvsat = MOV_alu_mv_mv_mv_sc_cg 1
+    $crfpcnvfl2fxmask = MOV_alu_mv_mv_mv_sc_cg 127
+    $crsat = MOV_alu_mv_mv_mv_sc_cg -128
+    $srcarry = MOV_alu_mv_mv_mv_sc_cg 0
+    $srss1_tlast = MOV_alu_mv_mv_mv_sc_cg 1
+    $srf2iflags = MOV_alu_mv_mv_mv_sc_cg 127
+    $srss0_cf = MOV_alu_mv_mv_mv_sc_cg -128
+    $crvecsat = MOV_alu_mv_mv_mv_sc_cg 0
+    $crf2imask = MOV_alu_mv_mv_mv_sc_cg 1
+    $crunpacksize = MOV_alu_mv_mv_mv_sc_cg 127
+    $srmx6berror = MOV_alu_mv_mv_mv_sc_cg -128
+    $srss0_tlast = MOV_alu_mv_mv_mv_sc_cg 0
+    $srups_of = MOV_alu_mv_mv_mv_sc_cg 1
+    $srfpmflags = MOV_alu_mv_mv_mv_sc_cg 127
+    $crpacksize = MOV_alu_mv_mv_mv_sc_cg -128
+    $srfifo_uf = MOV_alu_mv_mv_mv_sc_cg 0
+    $crfpvmask = MOV_alu_mv_mv_mv_sc_cg 1
+    $srsrs_of = MOV_alu_mv_mv_mv_sc_cg 127
+    $crf2fmask = MOV_alu_mv_mv_mv_sc_cg -128
+    $srf2fflags = MOV_alu_mv_mv_mv_sc_cg 0
+    $srfpcnvfx2fl = MOV_alu_mv_mv_mv_sc_cg 1
+
+    ; MOV_alu_mv_mv_mv_sc_r
+    $srups_of = MOV_alu_mv_mv_mv_sc_r $r30
+    $srmx6berror = MOV_alu_mv_mv_mv_sc_r $r15
+    $crvecsat = MOV_alu_mv_mv_mv_sc_r $r17
+    $crscden = MOV_alu_mv_mv_mv_sc_r $r9
+    $srfifo_uf = MOV_alu_mv_mv_mv_sc_r $r19
+    $srfifo_of = MOV_alu_mv_mv_mv_sc_r $r21
+    $crfpmmask = MOV_alu_mv_mv_mv_sc_r $r29
+    $crsat = MOV_alu_mv_mv_mv_sc_r $r23
+    $crsrsmode = MOV_alu_mv_mv_mv_sc_r $r20
+    $crvecrnd = MOV_alu_mv_mv_mv_sc_r $r2
+    $srfifoa_wd = MOV_alu_mv_mv_mv_sc_r $r24
+    $crf2bmask = MOV_alu_mv_mv_mv_sc_r $r6
+    $srss1_tlast = MOV_alu_mv_mv_mv_sc_r $r10
+    $crfporder = MOV_alu_mv_mv_mv_sc_r $r7
+    $crfpconvsat = MOV_alu_mv_mv_mv_sc_r $r4
+    $srfpcnvfx2fl = MOV_alu_mv_mv_mv_sc_r $r12
+    $srss0_cf = MOV_alu_mv_mv_mv_sc_r $r5
+    $srss0_tlast = MOV_alu_mv_mv_mv_sc_r $r25
+    $crunpacksize = MOV_alu_mv_mv_mv_sc_r $r13
+    $crfpnlfmask = MOV_alu_mv_mv_mv_sc_r $r22
+    $crfpvmask = MOV_alu_mv_mv_mv_sc_r $r0
+    $srf2iflags = MOV_alu_mv_mv_mv_sc_r $r8
+    $srss0_tkeep = MOV_alu_mv_mv_mv_sc_r $r27
+    $srss1_tkeep = MOV_alu_mv_mv_mv_sc_r $r11
+    $crf2imask = MOV_alu_mv_mv_mv_sc_r $r28
+    $crf2fmask = MOV_alu_mv_mv_mv_sc_r $r14
+    $crfpcnvfx2flmask = MOV_alu_mv_mv_mv_sc_r $r3
+    $crf2bconvebs = MOV_alu_mv_mv_mv_sc_r $r31
+    $crmcden = MOV_alu_mv_mv_mv_sc_r $r16
+    $crrnd = MOV_alu_mv_mv_mv_sc_r $r1
+    $srfpmflags = MOV_alu_mv_mv_mv_sc_r $r26
+    $srsrs_of = MOV_alu_mv_mv_mv_sc_r $r18
+    $crfpcnvfl2fxmask = MOV_alu_mv_mv_mv_sc_r $r30
+    $srcarry = MOV_alu_mv_mv_mv_sc_r $r15
+    $srfpvflags = MOV_alu_mv_mv_mv_sc_r $r17
+    $srf2bflags = MOV_alu_mv_mv_mv_sc_r $r9
+    $crupsmode = MOV_alu_mv_mv_mv_sc_r $r19
+    $crf2bconvsat = MOV_alu_mv_mv_mv_sc_r $r21
+    $srfpnlf = MOV_alu_mv_mv_mv_sc_r $r29
+    $srss1_cf = MOV_alu_mv_mv_mv_sc_r $r23
+    $srfifob_wd = MOV_alu_mv_mv_mv_sc_r $r20
+    $srsparse_of = MOV_alu_mv_mv_mv_sc_r $r2
+    $crpacksize = MOV_alu_mv_mv_mv_sc_r $r24
+    $srfpcnvfl2fx = MOV_alu_mv_mv_mv_sc_r $r6
+    $crintmmode = MOV_alu_mv_mv_mv_sc_r $r10
+    $srf2fflags = MOV_alu_mv_mv_mv_sc_r $r7
+
+    ; MOV_alu_mv_mv_mv_scl
+    $p4 = MOV_alu_mv_mv_mv_scl $s3
+    $m0 = MOV_alu_mv_mv_mv_scl $r12
+    $m1 = MOV_alu_mv_mv_mv_scl $ls
+    $m7 = MOV_alu_mv_mv_mv_scl $upssign0
+    $p2 = MOV_alu_mv_mv_mv_scl $unpacksign0
+    $r29 = MOV_alu_mv_mv_mv_scl $r10
+    $dc6 = MOV_alu_mv_mv_mv_scl $dn4
+    $srssign1 = MOV_alu_mv_mv_mv_scl $dj3
+    $r21 = MOV_alu_mv_mv_mv_scl $r25
+    $packsign1 = MOV_alu_mv_mv_mv_scl $dc0
+    $dc5 = MOV_alu_mv_mv_mv_scl $lr
+    $dc4 = MOV_alu_mv_mv_mv_scl $r15
+    $p6 = MOV_alu_mv_mv_mv_scl $upssign1
+    $r5 = MOV_alu_mv_mv_mv_scl $r9
+    $lc = MOV_alu_mv_mv_mv_scl $dc2
+    $r28 = MOV_alu_mv_mv_mv_scl $dn1
+    $m6 = MOV_alu_mv_mv_mv_scl $dn3
+    $dj6 = MOV_alu_mv_mv_mv_scl $dj0
+    $dn6 = MOV_alu_mv_mv_mv_scl $dj4
+    $unpacksign1 = MOV_alu_mv_mv_mv_scl $r4
+    $dj1 = MOV_alu_mv_mv_mv_scl $r11
+    $s2 = MOV_alu_mv_mv_mv_scl $r21
+    $upssign1 = MOV_alu_mv_mv_mv_scl $r17
+    $r17 = MOV_alu_mv_mv_mv_scl $dc5
+    $m5 = MOV_alu_mv_mv_mv_scl $vaddsign0
+    $r11 = MOV_alu_mv_mv_mv_scl $dc3
+    $r9 = MOV_alu_mv_mv_mv_scl $dj2
+    $unpacksign0 = MOV_alu_mv_mv_mv_scl $r26
+    $p1 = MOV_alu_mv_mv_mv_scl $p1
+    $dc3 = MOV_alu_mv_mv_mv_scl $m2
+    $r15 = MOV_alu_mv_mv_mv_scl $r30
+    $dn1 = MOV_alu_mv_mv_mv_scl $r8
+    $r23 = MOV_alu_mv_mv_mv_scl $p7
+    $s3 = MOV_alu_mv_mv_mv_scl $packsign0
+    $vaddsign1 = MOV_alu_mv_mv_mv_scl $srssign0
+    $dj4 = MOV_alu_mv_mv_mv_scl $lc
+    $r3 = MOV_alu_mv_mv_mv_scl $dj6
+    $r16 = MOV_alu_mv_mv_mv_scl $r16
+    $r24 = MOV_alu_mv_mv_mv_scl $r13
+    $dn3 = MOV_alu_mv_mv_mv_scl $r22
+    $p0 = MOV_alu_mv_mv_mv_scl $r20
+    $r30 = MOV_alu_mv_mv_mv_scl $r14
+    $m4 = MOV_alu_mv_mv_mv_scl $srssign1
+    $r31 = MOV_alu_mv_mv_mv_scl $m0
+    $r13 = MOV_alu_mv_mv_mv_scl $r5
+    $r2 = MOV_alu_mv_mv_mv_scl $m3
+    $r4 = MOV_alu_mv_mv_mv_scl $r23
+    $s0 = MOV_alu_mv_mv_mv_scl $dn0
+    $p7 = MOV_alu_mv_mv_mv_scl $r3
+    $dn0 = MOV_alu_mv_mv_mv_scl $dn5
+    $dj7 = MOV_alu_mv_mv_mv_scl $p0
+    $vaddsign0 = MOV_alu_mv_mv_mv_scl $p4
+    $r18 = MOV_alu_mv_mv_mv_scl $p2
+    $s1 = MOV_alu_mv_mv_mv_scl $packsign1
+    $r7 = MOV_alu_mv_mv_mv_scl $dj1
+    $dn5 = MOV_alu_mv_mv_mv_scl $sp
+    $r27 = MOV_alu_mv_mv_mv_scl $r29
+    $packsign0 = MOV_alu_mv_mv_mv_scl $r27
+    $p5 = MOV_alu_mv_mv_mv_scl $dn7
+    $dn7 = MOV_alu_mv_mv_mv_scl $vaddsign1
+    $dj2 = MOV_alu_mv_mv_mv_scl $r28
+    $r20 = MOV_alu_mv_mv_mv_scl $dn2
+    $m3 = MOV_alu_mv_mv_mv_scl $dc7
+    $r25 = MOV_alu_mv_mv_mv_scl $r0
+    $dj5 = MOV_alu_mv_mv_mv_scl $m1
+    $srssign0 = MOV_alu_mv_mv_mv_scl $le
+    $r1 = MOV_alu_mv_mv_mv_scl $r6
+    $p3 = MOV_alu_mv_mv_mv_scl $s1
+    $sp = MOV_alu_mv_mv_mv_scl $dj5
+    $dc0 = MOV_alu_mv_mv_mv_scl $m6
+    $r10 = MOV_alu_mv_mv_mv_scl $r1
+    $m2 = MOV_alu_mv_mv_mv_scl $r7
+    $upssign0 = MOV_alu_mv_mv_mv_scl $r19
+    $r14 = MOV_alu_mv_mv_mv_scl $core_id
+    $r0 = MOV_alu_mv_mv_mv_scl $dj7
+    $r6 = MOV_alu_mv_mv_mv_scl $p3
+    $r19 = MOV_alu_mv_mv_mv_scl $dc4
+    $r8 = MOV_alu_mv_mv_mv_scl $r2
+    $r12 = MOV_alu_mv_mv_mv_scl $r31
+    $dj3 = MOV_alu_mv_mv_mv_scl $r24
+    $dc7 = MOV_alu_mv_mv_mv_scl $dn6
+    $dn2 = MOV_alu_mv_mv_mv_scl $p5
+    $r26 = MOV_alu_mv_mv_mv_scl $m7
+    $lr = MOV_alu_mv_mv_mv_scl $s2
+    $dc2 = MOV_alu_mv_mv_mv_scl $dc6
+    $dn4 = MOV_alu_mv_mv_mv_scl $dc1
+    $dj0 = MOV_alu_mv_mv_mv_scl $m5
+    $dc1 = MOV_alu_mv_mv_mv_scl $p6
+    $r22 = MOV_alu_mv_mv_mv_scl $unpacksign1
+    $p4 = MOV_alu_mv_mv_mv_scl $m4
+    $m0 = MOV_alu_mv_mv_mv_scl $r18
+    $m1 = MOV_alu_mv_mv_mv_scl $s0
+
+    ; MOV_lda_mv_SSstatus_to_r
+    $r20 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p5
+    $r21 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p2
+    $r9 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p6
+    $r0 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p1
+    $r6 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p3
+    $r3 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p0
+    $r7 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p7
+    $r12 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p4
+    $r30 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p5
+    $r24 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p2
+    $r15 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p6
+    $r1 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p1
+    $r18 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p3
+    $r27 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p0
+    $r23 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p7
+    $r19 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p4
+    $r8 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p5
+    $r29 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p2
+    $r28 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p6
+    $r25 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p1
+    $r2 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p3
+    $r13 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p0
+    $r31 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p7
+    $r10 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p4
+    $r17 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p5
+    $r14 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p2
+    $r11 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p6
+    $r22 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p1
+    $r26 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p3
+    $r16 = MOV_lda_mv_SSstatus_to_r $srss_cf, $p0
+    $r4 = MOV_lda_mv_SSstatus_to_r $srss_tlast, $p7
+    $r5 = MOV_lda_mv_SSstatus_to_r $srss_tkeep, $p4
+
+    ; MOV_lda_mv_r_to_SSstatus
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p7, $r22
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p1, $r28
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p2, $r12
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p4, $r19
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p0, $r17
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p5, $r29
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p3, $r24
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p6, $r3
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p7, $r2
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p1, $r8
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p2, $r13
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p4, $r16
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p0, $r14
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p5, $r11
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p3, $r20
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p6, $r1
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p7, $r5
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p1, $r26
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p2, $r21
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p4, $r7
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p0, $r9
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p5, $r23
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p3, $r6
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p6, $r25
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p7, $r27
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p1, $r15
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p2, $r0
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p4, $r30
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p0, $r4
+    $srss_cf = MOV_lda_mv_r_to_SSstatus $p5, $r10
+    $srss_tkeep = MOV_lda_mv_r_to_SSstatus $p3, $r18
+    $srss_tlast = MOV_lda_mv_r_to_SSstatus $p6, $r31
+
+    ; MOV_st_mMStream_tlast_imm
+    MOV_st_mMStream_tlast_imm $r26
+    MOV_st_mMStream_tlast_imm $r5
+    MOV_st_mMStream_tlast_imm $r11
+    MOV_st_mMStream_tlast_imm $r31
+    MOV_st_mMStream_tlast_imm $r12
+    MOV_st_mMStream_tlast_imm $r2
+    MOV_st_mMStream_tlast_imm $r3
+    MOV_st_mMStream_tlast_imm $r13
+    MOV_st_mMStream_tlast_imm $r18
+    MOV_st_mMStream_tlast_imm $r25
+    MOV_st_mMStream_tlast_imm $r27
+    MOV_st_mMStream_tlast_imm $r0
+    MOV_st_mMStream_tlast_imm $r7
+    MOV_st_mMStream_tlast_imm $r8
+    MOV_st_mMStream_tlast_imm $r6
+    MOV_st_mMStream_tlast_imm $r1
+    MOV_st_mMStream_tlast_imm $r19
+    MOV_st_mMStream_tlast_imm $r24
+    MOV_st_mMStream_tlast_imm $r23
+    MOV_st_mMStream_tlast_imm $r17
+    MOV_st_mMStream_tlast_imm $r20
+    MOV_st_mMStream_tlast_imm $r9
+    MOV_st_mMStream_tlast_imm $r16
+    MOV_st_mMStream_tlast_imm $r29
+    MOV_st_mMStream_tlast_imm $r14
+    MOV_st_mMStream_tlast_imm $r10
+    MOV_st_mMStream_tlast_imm $r22
+    MOV_st_mMStream_tlast_imm $r30
+    MOV_st_mMStream_tlast_imm $r21
+    MOV_st_mMStream_tlast_imm $r28
+    MOV_st_mMStream_tlast_imm $r15
+    MOV_st_mMStream_tlast_imm $r4
+
+    ; MOV_st_mMStream_tlast_reg
+    MOV_st_mMStream_tlast_reg $r12, $r28
+    MOV_st_mMStream_tlast_reg $r26, $r28
+    MOV_st_mMStream_tlast_reg $r15, $r28
+    MOV_st_mMStream_tlast_reg $r3, $r28
+    MOV_st_mMStream_tlast_reg $r9, $r28
+    MOV_st_mMStream_tlast_reg $r0, $r28
+    MOV_st_mMStream_tlast_reg $r1, $r28
+    MOV_st_mMStream_tlast_reg $r2, $r28
+    MOV_st_mMStream_tlast_reg $r18, $r28
+    MOV_st_mMStream_tlast_reg $r23, $r28
+    MOV_st_mMStream_tlast_reg $r21, $r28
+    MOV_st_mMStream_tlast_reg $r6, $r28
+    MOV_st_mMStream_tlast_reg $r27, $r28
+    MOV_st_mMStream_tlast_reg $r10, $r28
+    MOV_st_mMStream_tlast_reg $r4, $r28
+    MOV_st_mMStream_tlast_reg $r5, $r28
+    MOV_st_mMStream_tlast_reg $r13, $r28
+    MOV_st_mMStream_tlast_reg $r17, $r28
+    MOV_st_mMStream_tlast_reg $r7, $r28
+    MOV_st_mMStream_tlast_reg $r30, $r28
+    MOV_st_mMStream_tlast_reg $r19, $r28
+    MOV_st_mMStream_tlast_reg $r14, $r28
+    MOV_st_mMStream_tlast_reg $r22, $r28
+    MOV_st_mMStream_tlast_reg $r20, $r28
+    MOV_st_mMStream_tlast_reg $r29, $r28
+    MOV_st_mMStream_tlast_reg $r8, $r28
+    MOV_st_mMStream_tlast_reg $r28, $r28
+    MOV_st_mMStream_tlast_reg $r16, $r28
+    MOV_st_mMStream_tlast_reg $r24, $r28
+    MOV_st_mMStream_tlast_reg $r31, $r28
+    MOV_st_mMStream_tlast_reg $r11, $r28
+    MOV_st_mMStream_tlast_reg $r25, $r28
+
+    ; MOV_d1
+    $r13 = MOV_d1 $r12
+    $r0 = MOV_d1 $p7
+    $r6 = MOV_d1 $dj6
+    $r20 = MOV_d1 $srssign1
+    $r22 = MOV_d1 $dc0
+    $r3 = MOV_d1 $p5
+    $r4 = MOV_d1 $upssign1
+    $r31 = MOV_d1 $r27
+    $r1 = MOV_d1 $packsign1
+    $r27 = MOV_d1 $vaddsign0
+    $r15 = MOV_d1 $dc2
+    $r14 = MOV_d1 $unpacksign0
+    $r8 = MOV_d1 $m5
+    $r12 = MOV_d1 $p4
+    $r30 = MOV_d1 $m1
+    $r18 = MOV_d1 $r16
+    $r25 = MOV_d1 $r3
+    $r21 = MOV_d1 $unpacksign1
+    $r7 = MOV_d1 $dc3
+    $r19 = MOV_d1 $dn0
+    $r9 = MOV_d1 $dj3
+    $r11 = MOV_d1 $dj0
+    $r5 = MOV_d1 $srssign0
+    $r23 = MOV_d1 $p6
+    $r29 = MOV_d1 $dj4
+    $r26 = MOV_d1 $m0
+    $r10 = MOV_d1 $packsign0
+    $r2 = MOV_d1 $r25
+    $r17 = MOV_d1 $r0
+    $r16 = MOV_d1 $r22
+    $r24 = MOV_d1 $r7
+    $r28 = MOV_d1 $dn6
+    $r13 = MOV_d1 $dc1
+    $r0 = MOV_d1 $r20
+    $r6 = MOV_d1 $lc
+    $r20 = MOV_d1 $s0
+    $r22 = MOV_d1 $r28
+    $r3 = MOV_d1 $r13
+    $r4 = MOV_d1 $m3
+    $r31 = MOV_d1 $s1
+    $r1 = MOV_d1 $r5
+    $r27 = MOV_d1 $dn4
+    $r15 = MOV_d1 $r29
+    $r14 = MOV_d1 $r17
+    $r8 = MOV_d1 $dn5
+    $r12 = MOV_d1 $dc4
+    $r30 = MOV_d1 $r26
+    $r18 = MOV_d1 $dn3
+    $r25 = MOV_d1 $r4
+    $r21 = MOV_d1 $dj1
+    $r7 = MOV_d1 $dj2
+    $r19 = MOV_d1 $m2
+    $r9 = MOV_d1 $s2
+    $r11 = MOV_d1 $p0
+    $r5 = MOV_d1 $r6
+    $r23 = MOV_d1 $r2
+    $r29 = MOV_d1 $r14
+    $r26 = MOV_d1 $dn1
+    $r10 = MOV_d1 $r11
+    $r2 = MOV_d1 $dc5
+    $r17 = MOV_d1 $r19
+    $r16 = MOV_d1 $upssign0
+    $r24 = MOV_d1 $r30
+    $r28 = MOV_d1 $r9
+    $r13 = MOV_d1 $r18
+    $r0 = MOV_d1 $s3
+    $r6 = MOV_d1 $m6
+    $r20 = MOV_d1 $r8
+    $r22 = MOV_d1 $p3
+    $r3 = MOV_d1 $r24
+    $r4 = MOV_d1 $sp
+    $r31 = MOV_d1 $m7
+    $r1 = MOV_d1 $le
+    $r27 = MOV_d1 $ls
+    $r15 = MOV_d1 $dj7
+    $r14 = MOV_d1 $dj5
+    $r8 = MOV_d1 $r1
+    $r12 = MOV_d1 $lr
+    $r30 = MOV_d1 $dc6
+    $r18 = MOV_d1 $r10
+    $r25 = MOV_d1 $dc7
+    $r21 = MOV_d1 $r23
+    $r7 = MOV_d1 $r31
+    $r19 = MOV_d1 $vaddsign1
+    $r9 = MOV_d1 $m4
+    $r11 = MOV_d1 $dn7
+    $r5 = MOV_d1 $core_id
+    $r23 = MOV_d1 $r15
+    $r29 = MOV_d1 $dn2
+    $r26 = MOV_d1 $p2
+    $r10 = MOV_d1 $r21
+    $r2 = MOV_d1 $p1
+
+    ; MOV_d2
+    $r2 = MOV_d2 $r16
+    $r21 = MOV_d2 $unpacksign0
+    $r11 = MOV_d2 $packsign1
+    $r12 = MOV_d2 $dc0
+    $r0 = MOV_d2 $ls
+    $r17 = MOV_d2 $dc3
+    $r23 = MOV_d2 $dc6
+    $r27 = MOV_d2 $dc7
+    $r5 = MOV_d2 $r24
+    $r13 = MOV_d2 $lr
+    $r8 = MOV_d2 $m7
+    $r24 = MOV_d2 $p4
+    $r4 = MOV_d2 $lc
+    $r7 = MOV_d2 $sp
+    $r18 = MOV_d2 $dc5
+    $r26 = MOV_d2 $r17
+    $r15 = MOV_d2 $dn0
+    $r31 = MOV_d2 $r25
+    $r3 = MOV_d2 $packsign0
+    $r6 = MOV_d2 $r4
+    $r1 = MOV_d2 $r11
+    $r30 = MOV_d2 $dj6
+    $r28 = MOV_d2 $dn2
+    $r29 = MOV_d2 $p2
+    $r20 = MOV_d2 $r2
+    $r9 = MOV_d2 $s2
+    $r16 = MOV_d2 $r30
+    $r22 = MOV_d2 $dj7
+    $r10 = MOV_d2 $dc4
+    $r19 = MOV_d2 $dn7
+    $r25 = MOV_d2 $m0
+    $r14 = MOV_d2 $vaddsign0
+    $r2 = MOV_d2 $r14
+    $r21 = MOV_d2 $r21
+    $r11 = MOV_d2 $r28
+    $r12 = MOV_d2 $dn6
+    $r0 = MOV_d2 $r23
+    $r17 = MOV_d2 $upssign0
+    $r23 = MOV_d2 $r29
+    $r27 = MOV_d2 $dj3
+    $r5 = MOV_d2 $dn1
+    $r13 = MOV_d2 $core_id
+    $r8 = MOV_d2 $r1
+    $r24 = MOV_d2 $vaddsign1
+    $r4 = MOV_d2 $r12
+    $r7 = MOV_d2 $r5
+    $r18 = MOV_d2 $dc1
+    $r26 = MOV_d2 $r9
+    $r15 = MOV_d2 $r26
+    $r31 = MOV_d2 $r31
+    $r3 = MOV_d2 $p6
+    $r6 = MOV_d2 $r15
+    $r1 = MOV_d2 $upssign1
+    $r30 = MOV_d2 $p3
+    $r28 = MOV_d2 $dn5
+    $r29 = MOV_d2 $dj2
+    $r20 = MOV_d2 $srssign0
+    $r9 = MOV_d2 $r20
+    $r16 = MOV_d2 $r27
+    $r22 = MOV_d2 $r0
+    $r10 = MOV_d2 $p0
+    $r19 = MOV_d2 $r10
+    $r25 = MOV_d2 $p5
+    $r14 = MOV_d2 $r13
+    $r2 = MOV_d2 $dn3
+    $r21 = MOV_d2 $dj4
+    $r11 = MOV_d2 $m6
+    $r12 = MOV_d2 $r3
+    $r0 = MOV_d2 $s1
+    $r17 = MOV_d2 $r22
+    $r23 = MOV_d2 $r6
+    $r27 = MOV_d2 $dj5
+    $r5 = MOV_d2 $dj1
+    $r13 = MOV_d2 $le
+    $r8 = MOV_d2 $dj0
+    $r24 = MOV_d2 $s0
+    $r4 = MOV_d2 $r19
+    $r7 = MOV_d2 $dn4
+    $r18 = MOV_d2 $p1
+    $r26 = MOV_d2 $r7
+    $r15 = MOV_d2 $m2
+    $r31 = MOV_d2 $p7
+    $r3 = MOV_d2 $m5
+    $r6 = MOV_d2 $r8
+    $r1 = MOV_d2 $m1
+    $r30 = MOV_d2 $srssign1
+    $r28 = MOV_d2 $unpacksign1
+    $r29 = MOV_d2 $r18
+    $r20 = MOV_d2 $m3
+    $r9 = MOV_d2 $s3
+    $r16 = MOV_d2 $dc2
+    $r22 = MOV_d2 $m4
+
+    ; MOV_d3
+    $r20 = MOV_d3 $m5
+    $r10 = MOV_d3 $dj2
+    $r7 = MOV_d3 $r21
+    $r23 = MOV_d3 $r10
+    $r19 = MOV_d3 $dc4
+    $r24 = MOV_d3 $r16
+    $r2 = MOV_d3 $r17
+    $r17 = MOV_d3 $r31
+    $r25 = MOV_d3 $r6
+    $r3 = MOV_d3 $packsign1
+    $r21 = MOV_d3 $r7
+    $r9 = MOV_d3 $r25
+    $r14 = MOV_d3 $dc1
+    $r31 = MOV_d3 $dc7
+    $r1 = MOV_d3 $upssign1
+    $r6 = MOV_d3 $p4
+    $r8 = MOV_d3 $lc
+    $r18 = MOV_d3 $dn1
+    $r27 = MOV_d3 $r14
+    $r28 = MOV_d3 $dn5
+    $r11 = MOV_d3 $s3
+    $r12 = MOV_d3 $le
+    $r13 = MOV_d3 $p3
+    $r4 = MOV_d3 $dn4
+    $r29 = MOV_d3 $r30
+    $r16 = MOV_d3 $r1
+    $r30 = MOV_d3 $dj3
+    $r22 = MOV_d3 $m4
+    $r26 = MOV_d3 $r0
+    $r0 = MOV_d3 $vaddsign0
+    $r15 = MOV_d3 $r9
+    $r5 = MOV_d3 $dj0
+    $r20 = MOV_d3 $s2
+    $r10 = MOV_d3 $vaddsign1
+    $r7 = MOV_d3 $r20
+    $r23 = MOV_d3 $dc5
+    $r19 = MOV_d3 $unpacksign1
+    $r24 = MOV_d3 $dn6
+    $r2 = MOV_d3 $p6
+    $r17 = MOV_d3 $dc6
+    $r25 = MOV_d3 $m2
+    $r3 = MOV_d3 $m1
+    $r21 = MOV_d3 $s1
+    $r9 = MOV_d3 $dc2
+    $r14 = MOV_d3 $r19
+    $r31 = MOV_d3 $r18
+    $r1 = MOV_d3 $srssign0
+    $r6 = MOV_d3 $r5
+    $r8 = MOV_d3 $s0
+    $r18 = MOV_d3 $p2
+    $r27 = MOV_d3 $p1
+    $r28 = MOV_d3 $ls
+    $r11 = MOV_d3 $dj6
+    $r12 = MOV_d3 $dn2
+    $r13 = MOV_d3 $p0
+    $r4 = MOV_d3 $dn3
+    $r29 = MOV_d3 $dn7
+    $r16 = MOV_d3 $r12
+    $r30 = MOV_d3 $m0
+    $r22 = MOV_d3 $r11
+    $r26 = MOV_d3 $r4
+    $r0 = MOV_d3 $lr
+    $r15 = MOV_d3 $r3
+    $r5 = MOV_d3 $r27
+    $r20 = MOV_d3 $dj5
+    $r10 = MOV_d3 $unpacksign0
+    $r7 = MOV_d3 $m3
+    $r23 = MOV_d3 $r26
+    $r19 = MOV_d3 $p7
+    $r24 = MOV_d3 $r22
+    $r2 = MOV_d3 $r23
+    $r17 = MOV_d3 $sp
+    $r25 = MOV_d3 $dj1
+    $r3 = MOV_d3 $r2
+    $r21 = MOV_d3 $dj4
+    $r9 = MOV_d3 $m6
+    $r14 = MOV_d3 $r8
+    $r31 = MOV_d3 $dn0
+    $r1 = MOV_d3 $dc0
+    $r6 = MOV_d3 $r29
+    $r8 = MOV_d3 $core_id
+    $r18 = MOV_d3 $m7
+    $r27 = MOV_d3 $r15
+    $r28 = MOV_d3 $p5
+    $r11 = MOV_d3 $r28
+    $r12 = MOV_d3 $packsign0
+    $r13 = MOV_d3 $dj7
+    $r4 = MOV_d3 $srssign1
+    $r29 = MOV_d3 $dc3
+    $r16 = MOV_d3 $r13
+    $r30 = MOV_d3 $r24
+    $r22 = MOV_d3 $upssign0
+
+    ; MOV_d4
+    $r9 = MOV_d4 $r4
+    $r21 = MOV_d4 $dc3
+    $r23 = MOV_d4 $r10
+    $r30 = MOV_d4 $dn4
+    $r0 = MOV_d4 $p6
+    $r5 = MOV_d4 $dn0
+    $r25 = MOV_d4 $r12
+    $r22 = MOV_d4 $r18
+    $r17 = MOV_d4 $dc7
+    $r29 = MOV_d4 $dj6
+    $r13 = MOV_d4 $r11
+    $r3 = MOV_d4 $r25
+    $r7 = MOV_d4 $dn3
+    $r16 = MOV_d4 $core_id
+    $r1 = MOV_d4 $lc
+    $r20 = MOV_d4 $r20
+    $r11 = MOV_d4 $r30
+    $r28 = MOV_d4 $m2
+    $r27 = MOV_d4 $r26
+    $r6 = MOV_d4 $r9
+    $r10 = MOV_d4 $ls
+    $r4 = MOV_d4 $r24
+    $r15 = MOV_d4 $dj4
+    $r12 = MOV_d4 $r19
+    $r31 = MOV_d4 $m1
+    $r26 = MOV_d4 $r17
+    $r14 = MOV_d4 $p2
+    $r2 = MOV_d4 $r22
+    $r19 = MOV_d4 $s2
+    $r18 = MOV_d4 $p7
+    $r8 = MOV_d4 $dc0
+    $r24 = MOV_d4 $dj3
+    $r9 = MOV_d4 $dc5
+    $r21 = MOV_d4 $r6
+    $r23 = MOV_d4 $dn2
+    $r30 = MOV_d4 $r31
+    $r0 = MOV_d4 $s1
+    $r5 = MOV_d4 $r28
+    $r25 = MOV_d4 $m5
+    $r22 = MOV_d4 $vaddsign0
+    $r17 = MOV_d4 $p0
+    $r29 = MOV_d4 $dj1
+    $r13 = MOV_d4 $m7
+    $r3 = MOV_d4 $m6
+    $r7 = MOV_d4 $packsign1
+    $r16 = MOV_d4 $r0
+    $r1 = MOV_d4 $r27
+    $r20 = MOV_d4 $r8
+    $r11 = MOV_d4 $r21
+    $r28 = MOV_d4 $dn1
+    $r27 = MOV_d4 $r13
+    $r6 = MOV_d4 $s3
+    $r10 = MOV_d4 $dc2
+    $r4 = MOV_d4 $upssign1
+    $r15 = MOV_d4 $r23
+    $r12 = MOV_d4 $dn6
+    $r31 = MOV_d4 $lr
+    $r26 = MOV_d4 $r3
+    $r14 = MOV_d4 $p1
+    $r2 = MOV_d4 $le
+    $r19 = MOV_d4 $r14
+    $r18 = MOV_d4 $dj0
+    $r8 = MOV_d4 $dn7
+    $r24 = MOV_d4 $r5
+    $r9 = MOV_d4 $s0
+    $r21 = MOV_d4 $m0
+    $r23 = MOV_d4 $sp
+    $r30 = MOV_d4 $r29
+    $r0 = MOV_d4 $dj7
+    $r5 = MOV_d4 $packsign0
+    $r25 = MOV_d4 $srssign1
+    $r22 = MOV_d4 $dc1
+    $r17 = MOV_d4 $dc4
+    $r29 = MOV_d4 $vaddsign1
+    $r13 = MOV_d4 $upssign0
+    $r3 = MOV_d4 $m3
+    $r7 = MOV_d4 $unpacksign0
+    $r16 = MOV_d4 $r2
+    $r1 = MOV_d4 $m4
+    $r20 = MOV_d4 $p4
+    $r11 = MOV_d4 $unpacksign1
+    $r28 = MOV_d4 $dn5
+    $r27 = MOV_d4 $dc6
+    $r6 = MOV_d4 $p5
+    $r10 = MOV_d4 $r15
+    $r4 = MOV_d4 $r7
+    $r15 = MOV_d4 $srssign0
+    $r12 = MOV_d4 $r1
+    $r31 = MOV_d4 $p3
+    $r26 = MOV_d4 $dj5
+    $r14 = MOV_d4 $r16
+    $r2 = MOV_d4 $dj2
+
+    ; MOV_d5
+    $r27 = MOV_d5 $dc0
+    $r17 = MOV_d5 $dj5
+    $r30 = MOV_d5 $dj1
+    $r0 = MOV_d5 $s2
+    $r26 = MOV_d5 $r26
+    $r14 = MOV_d5 $dn4
+    $r16 = MOV_d5 $r17
+    $r12 = MOV_d5 $sp
+    $r7 = MOV_d5 $dc1
+    $r19 = MOV_d5 $dj2
+    $r15 = MOV_d5 $r10
+    $r29 = MOV_d5 $dn6
+    $r13 = MOV_d5 $p3
+    $r31 = MOV_d5 $r19
+    $r2 = MOV_d5 $r15
+    $r25 = MOV_d5 $r3
+    $r10 = MOV_d5 $dj7
+    $r3 = MOV_d5 $p5
+    $r23 = MOV_d5 $s3
+    $r21 = MOV_d5 $packsign0
+    $r20 = MOV_d5 $r30
+    $r9 = MOV_d5 $r23
+    $r18 = MOV_d5 $dj0
+    $r4 = MOV_d5 $packsign1
+    $r22 = MOV_d5 $dn3
+    $r28 = MOV_d5 $upssign0
+    $r8 = MOV_d5 $dc7
+    $r11 = MOV_d5 $ls
+    $r6 = MOV_d5 $r12
+    $r24 = MOV_d5 $core_id
+    $r5 = MOV_d5 $unpacksign0
+    $r1 = MOV_d5 $r4
+    $r27 = MOV_d5 $s1
+    $r17 = MOV_d5 $r5
+    $r30 = MOV_d5 $dn0
+    $r0 = MOV_d5 $dc4
+    $r26 = MOV_d5 $p2
+    $r14 = MOV_d5 $p6
+    $r16 = MOV_d5 $m4
+    $r12 = MOV_d5 $m2
+    $r7 = MOV_d5 $s0
+    $r19 = MOV_d5 $vaddsign0
+    $r15 = MOV_d5 $dc5
+    $r29 = MOV_d5 $dj6
+    $r13 = MOV_d5 $unpacksign1
+    $r31 = MOV_d5 $upssign1
+    $r2 = MOV_d5 $r2
+    $r25 = MOV_d5 $r8
+    $r10 = MOV_d5 $srssign1
+    $r3 = MOV_d5 $dj4
+    $r23 = MOV_d5 $dj3
+    $r21 = MOV_d5 $dc6
+    $r20 = MOV_d5 $r28
+    $r9 = MOV_d5 $r31
+    $r18 = MOV_d5 $r24
+    $r4 = MOV_d5 $r18
+    $r22 = MOV_d5 $m1
+    $r28 = MOV_d5 $r14
+    $r8 = MOV_d5 $p7
+    $r11 = MOV_d5 $vaddsign1
+    $r6 = MOV_d5 $m3
+    $r24 = MOV_d5 $r27
+    $r5 = MOV_d5 $le
+    $r1 = MOV_d5 $p1
+    $r27 = MOV_d5 $r13
+    $r17 = MOV_d5 $r7
+    $r30 = MOV_d5 $r25
+    $r0 = MOV_d5 $dn7
+    $r26 = MOV_d5 $r11
+    $r14 = MOV_d5 $r29
+    $r16 = MOV_d5 $r1
+    $r12 = MOV_d5 $r6
+    $r7 = MOV_d5 $dn2
+    $r19 = MOV_d5 $lc
+    $r15 = MOV_d5 $r16
+    $r29 = MOV_d5 $m0
+    $r13 = MOV_d5 $p4
+    $r31 = MOV_d5 $m5
+    $r2 = MOV_d5 $p0
+    $r25 = MOV_d5 $lr
+    $r10 = MOV_d5 $r0
+    $r3 = MOV_d5 $r22
+    $r23 = MOV_d5 $r20
+    $r21 = MOV_d5 $dc2
+    $r20 = MOV_d5 $dn5
+    $r9 = MOV_d5 $r9
+    $r18 = MOV_d5 $srssign0
+    $r4 = MOV_d5 $m6
+    $r22 = MOV_d5 $dn1
+    $r28 = MOV_d5 $dc3
+    $r8 = MOV_d5 $r21
+    $r11 = MOV_d5 $m7
+
+    ; MOV_d6
+    $r5 = MOV_d6 $m4
+    $r4 = MOV_d6 $r23
+    $r27 = MOV_d6 $r3
+    $r3 = MOV_d6 $ls
+    $r28 = MOV_d6 $r22
+    $r21 = MOV_d6 $r5
+    $r8 = MOV_d6 $r8
+    $r9 = MOV_d6 $r15
+    $r30 = MOV_d6 $upssign0
+    $r13 = MOV_d6 $m6
+    $r1 = MOV_d6 $r7
+    $r10 = MOV_d6 $p4
+    $r11 = MOV_d6 $dj5
+    $r22 = MOV_d6 $r29
+    $r19 = MOV_d6 $r17
+    $r0 = MOV_d6 $le
+    $r29 = MOV_d6 $s3
+    $r2 = MOV_d6 $r20
+    $r14 = MOV_d6 $m0
+    $r17 = MOV_d6 $core_id
+    $r26 = MOV_d6 $r24
+    $r12 = MOV_d6 $dn7
+    $r18 = MOV_d6 $sp
+    $r6 = MOV_d6 $r14
+    $r23 = MOV_d6 $dj3
+    $r20 = MOV_d6 $dc0
+    $r16 = MOV_d6 $m1
+    $r31 = MOV_d6 $r0
+    $r25 = MOV_d6 $p7
+    $r15 = MOV_d6 $dn6
+    $r7 = MOV_d6 $r16
+    $r24 = MOV_d6 $r13
+    $r5 = MOV_d6 $dc3
+    $r4 = MOV_d6 $p2
+    $r27 = MOV_d6 $srssign1
+    $r3 = MOV_d6 $dj4
+    $r28 = MOV_d6 $r10
+    $r21 = MOV_d6 $r9
+    $r8 = MOV_d6 $p5
+    $r9 = MOV_d6 $unpacksign1
+    $r30 = MOV_d6 $r28
+    $r13 = MOV_d6 $dc6
+    $r1 = MOV_d6 $p3
+    $r10 = MOV_d6 $dn5
+    $r11 = MOV_d6 $dc4
+    $r22 = MOV_d6 $dj0
+    $r19 = MOV_d6 $dn0
+    $r0 = MOV_d6 $r25
+    $r29 = MOV_d6 $r11
+    $r2 = MOV_d6 $lr
+    $r14 = MOV_d6 $lc
+    $r17 = MOV_d6 $r27
+    $r26 = MOV_d6 $r12
+    $r12 = MOV_d6 $m3
+    $r18 = MOV_d6 $dj6
+    $r6 = MOV_d6 $vaddsign1
+    $r23 = MOV_d6 $r31
+    $r20 = MOV_d6 $packsign0
+    $r16 = MOV_d6 $p1
+    $r31 = MOV_d6 $r30
+    $r25 = MOV_d6 $dn3
+    $r15 = MOV_d6 $vaddsign0
+    $r7 = MOV_d6 $dc1
+    $r24 = MOV_d6 $upssign1
+    $r5 = MOV_d6 $r6
+    $r4 = MOV_d6 $r26
+    $r27 = MOV_d6 $unpacksign0
+    $r3 = MOV_d6 $srssign0
+    $r28 = MOV_d6 $dn2
+    $r21 = MOV_d6 $r19
+    $r8 = MOV_d6 $dn1
+    $r9 = MOV_d6 $m5
+    $r30 = MOV_d6 $s2
+    $r13 = MOV_d6 $dc7
+    $r1 = MOV_d6 $m2
+    $r10 = MOV_d6 $s0
+    $r11 = MOV_d6 $dj1
+    $r22 = MOV_d6 $s1
+    $r19 = MOV_d6 $dc5
+    $r0 = MOV_d6 $packsign1
+    $r29 = MOV_d6 $p0
+    $r2 = MOV_d6 $dj7
+    $r14 = MOV_d6 $m7
+    $r17 = MOV_d6 $dj2
+    $r26 = MOV_d6 $r2
+    $r12 = MOV_d6 $r21
+    $r18 = MOV_d6 $p6
+    $r6 = MOV_d6 $r4
+    $r23 = MOV_d6 $r18
+    $r20 = MOV_d6 $r1
+    $r16 = MOV_d6 $dn4
+    $r31 = MOV_d6 $dc2
+
+    ; MOV_tlast
+    MOV_tlast $r10
+    MOV_tlast $r17
+    MOV_tlast $r24
+    MOV_tlast $r0
+    MOV_tlast $r3
+    MOV_tlast $r29
+    MOV_tlast $r15
+    MOV_tlast $r21
+    MOV_tlast $r16
+    MOV_tlast $r22
+    MOV_tlast $r5
+    MOV_tlast $r28
+    MOV_tlast $r6
+    MOV_tlast $r8
+    MOV_tlast $r12
+    MOV_tlast $r20
+    MOV_tlast $r23
+    MOV_tlast $r25
+    MOV_tlast $r7
+    MOV_tlast $r14
+    MOV_tlast $r26
+    MOV_tlast $r30
+    MOV_tlast $r9
+    MOV_tlast $r13
+    MOV_tlast $r27
+    MOV_tlast $r1
+    MOV_tlast $r31
+    MOV_tlast $r11
+    MOV_tlast $r4
+    MOV_tlast $r2
+    MOV_tlast $r18
+    MOV_tlast $r19
+...
+
+# CHECK: 0: bc 2c f0 18 mov.cph ms, r1, #14, #1, r10
+# CHECK: 4: bc 2c 08 10 mov.cph ms, r0, #1, #1, r8
+# CHECK: 8: bc 2c f8 1c mov.cph ms, r1, #15, #1, r11
+# CHECK: c: bc 2c 00 15 mov.cph ms, r2, #0, #1, r9
+# CHECK: 10: bc 2c 70 19 mov.cph ms, r2, #14, #1, r10
+# CHECK: 14: bc 2c 08 12 mov.cph ms, r4, #1, #1, r8
+# CHECK: 18: bc 2c f8 1d mov.cph ms, r3, #15, #1, r11
+# CHECK: 1c: bc 2c 80 15 mov.cph ms, r3, #0, #1, r9
+# CHECK: 20: bc 2c 80 3c mov.cph ms, r1, #0, #3, r11
+# CHECK: 24: bc 2c f8 34 mov.cph ms, r1, #15, #3, r9
+# CHECK: 28: bc 2c 70 3a mov.cph ms, r4, #14, #3, r10
+# CHECK: 2c: bc 2c 88 31 mov.cph ms, r3, #1, #3, r8
+# CHECK: 30: bc 2c 00 3d mov.cph ms, r2, #0, #3, r11
+# CHECK: 34: bc 2c f8 35 mov.cph ms, r3, #15, #3, r9
+# CHECK: 38: bc 2c 70 38 mov.cph ms, r0, #14, #3, r10
+# CHECK: 3c: bc 2c 08 31 mov.cph ms, r2, #1, #3, r8
+# CHECK: 40: bc 2c f8 28 mov.cph ms, r1, #15, #2, r10
+# CHECK: 44: bc 2c 00 25 mov.cph ms, r2, #0, #2, r9
+# CHECK: 48: bc 2c 70 2c mov.cph ms, r0, #14, #2, r11
+# CHECK: 4c: bc 2c 88 20 mov.cph ms, r1, #1, #2, r8
+# CHECK: 50: bc 2c 78 29 mov.cph ms, r2, #15, #2, r10
+# CHECK: 54: bc 2c 80 25 mov.cph ms, r3, #0, #2, r9
+# CHECK: 58: bc 2c 70 2e mov.cph ms, r4, #14, #2, r11
+# CHECK: 5c: bc 2c 88 21 mov.cph ms, r3, #1, #2, r8
+# CHECK: 60: bc 2c 70 0c mov.cph ms, r0, #14, #0, r11
+# CHECK: 64: bc 2c 08 01 mov.cph ms, r2, #1, #0, r8
+# CHECK: 68: bc 2c f8 08 mov.cph ms, r1, #15, #0, r10
+# CHECK: 6c: bc 2c 80 05 mov.cph ms, r3, #0, #0, r9
+# CHECK: 70: bc 2c 70 0d mov.cph ms, r2, #14, #0, r11
+# CHECK: 74: bc 2c 88 00 mov.cph ms, r1, #1, #0, r8
+# CHECK: 78: bc 2c f8 09 mov.cph ms, r3, #15, #0, r10
+# CHECK: 7c: bc 2c 00 06 mov.cph ms, r4, #0, #0, r9
+# CHECK: 80: bc 2c 80 94 mov.cph ms, r1, #0, #1, r9, r28
+# CHECK: 84: bc 2c 78 91 mov.cph ms, r2, #15, #1, r8, r28
+# CHECK: 88: bc 2c 88 99 mov.cph ms, r3, #1, #1, r10, r28
+# CHECK: 8c: bc 2c 70 9d mov.cph ms, r2, #14, #1, r11, r28
+# CHECK: 90: bc 2c 80 95 mov.cph ms, r3, #0, #1, r9, r28
+# CHECK: 94: bc 2c f8 90 mov.cph ms, r1, #15, #1, r8, r28
+# CHECK: 98: bc 2c 08 98 mov.cph ms, r0, #1, #1, r10, r28
+# CHECK: 9c: bc 2c 70 9e mov.cph ms, r4, #14, #1, r11, r28
+# CHECK: a0: bc 2c 80 b0 mov.cph ms, r1, #0, #3, r8, r28
+# CHECK: a4: bc 2c 78 bd mov.cph ms, r2, #15, #3, r11, r28
+# CHECK: a8: bc 2c f0 b9 mov.cph ms, r3, #14, #3, r10, r28
+# CHECK: ac: bc 2c 08 b4 mov.cph ms, r0, #1, #3, r9, r28
+# CHECK: b0: bc 2c 00 b2 mov.cph ms, r4, #0, #3, r8, r28
+# CHECK: b4: bc 2c f8 bd mov.cph ms, r3, #15, #3, r11, r28
+# CHECK: b8: bc 2c f0 b8 mov.cph ms, r1, #14, #3, r10, r28
+# CHECK: bc: bc 2c 08 b5 mov.cph ms, r2, #1, #3, r9, r28
+# CHECK: c0: bc 2c 70 aa mov.cph ms, r4, #14, #2, r10, r28
+# CHECK: c4: bc 2c f8 a5 mov.cph ms, r3, #15, #2, r9, r28
+# CHECK: c8: bc 2c 08 ac mov.cph ms, r0, #1, #2, r11, r28
+# CHECK: cc: bc 2c 80 a0 mov.cph ms, r1, #0, #2, r8, r28
+# CHECK: d0: bc 2c f0 a9 mov.cph ms, r3, #14, #2, r10, r28
+# CHECK: d4: bc 2c 78 a5 mov.cph ms, r2, #15, #2, r9, r28
+# CHECK: d8: bc 2c 08 ad mov.cph ms, r2, #1, #2, r11, r28
+# CHECK: dc: bc 2c 80 a0 mov.cph ms, r1, #0, #2, r8, r28
+# CHECK: e0: bc 2c 80 85 mov.cph ms, r3, #0, #0, r9, r28
+# CHECK: e4: bc 2c 08 81 mov.cph ms, r2, #1, #0, r8, r28
+# CHECK: e8: bc 2c f0 8d mov.cph ms, r3, #14, #0, r11, r28
+# CHECK: ec: bc 2c 78 88 mov.cph ms, r0, #15, #0, r10, r28
+# CHECK: f0: bc 2c 80 84 mov.cph ms, r1, #0, #0, r9, r28
+# CHECK: f4: bc 2c 88 80 mov.cph ms, r1, #1, #0, r8, r28
+# CHECK: f8: bc 2c 70 8d mov.cph ms, r2, #14, #0, r11, r28
+# CHECK: fc: bc 2c 78 8a mov.cph ms, r4, #15, #0, r10, r28
+# CHECK: 100: bc 2c 00 51 mov.cph.tlast ms, r2, #0, #1, r8
+# CHECK: 104: bc 2c 78 58 mov.cph.tlast ms, r0, #15, #1, r10
+# CHECK: 108: bc 2c 88 55 mov.cph.tlast ms, r3, #1, #1, r9
+# CHECK: 10c: bc 2c f0 5d mov.cph.tlast ms, r3, #14, #1, r11
+# CHECK: 110: bc 2c 80 50 mov.cph.tlast ms, r1, #0, #1, r8
+# CHECK: 114: bc 2c f8 58 mov.cph.tlast ms, r1, #15, #1, r10
+# CHECK: 118: bc 2c 08 56 mov.cph.tlast ms, r4, #1, #1, r9
+# CHECK: 11c: bc 2c 70 5d mov.cph.tlast ms, r2, #14, #1, r11
+# CHECK: 120: bc 2c f8 7d mov.cph.tlast ms, r3, #15, #3, r11
+# CHECK: 124: bc 2c 88 79 mov.cph.tlast ms, r3, #1, #3, r10
+# CHECK: 128: bc 2c 00 71 mov.cph.tlast ms, r2, #0, #3, r8
+# CHECK: 12c: bc 2c f0 74 mov.cph.tlast ms, r1, #14, #3, r9
+# CHECK: 130: bc 2c f8 7c mov.cph.tlast ms, r1, #15, #3, r11
+# CHECK: 134: bc 2c 08 78 mov.cph.tlast ms, r0, #1, #3, r10
+# CHECK: 138: bc 2c 00 71 mov.cph.tlast ms, r2, #0, #3, r8
+# CHECK: 13c: bc 2c 70 76 mov.cph.tlast ms, r4, #14, #3, r9
+# CHECK: 140: bc 2c 08 66 mov.cph.tlast ms, r4, #1, #2, r9
+# CHECK: 144: bc 2c 70 69 mov.cph.tlast ms, r2, #14, #2, r10
+# CHECK: 148: bc 2c 00 6d mov.cph.tlast ms, r2, #0, #2, r11
+# CHECK: 14c: bc 2c 78 60 mov.cph.tlast ms, r0, #15, #2, r8
+# CHECK: 150: bc 2c 88 65 mov.cph.tlast ms, r3, #1, #2, r9
+# CHECK: 154: bc 2c f0 68 mov.cph.tlast ms, r1, #14, #2, r10
+# CHECK: 158: bc 2c 80 6d mov.cph.tlast ms, r3, #0, #2, r11
+# CHECK: 15c: bc 2c f8 60 mov.cph.tlast ms, r1, #15, #2, r8
+# CHECK: 160: bc 2c 78 48 mov.cph.tlast ms, r0, #15, #0, r10
+# CHECK: 164: bc 2c 70 45 mov.cph.tlast ms, r2, #14, #0, r9
+# CHECK: 168: bc 2c 00 4e mov.cph.tlast ms, r4, #0, #0, r11
+# CHECK: 16c: bc 2c 08 41 mov.cph.tlast ms, r2, #1, #0, r8
+# CHECK: 170: bc 2c f8 49 mov.cph.tlast ms, r3, #15, #0, r10
+# CHECK: 174: bc 2c f0 44 mov.cph.tlast ms, r1, #14, #0, r9
+# CHECK: 178: bc 2c 80 4d mov.cph.tlast ms, r3, #0, #0, r11
+# CHECK: 17c: bc 2c 88 40 mov.cph.tlast ms, r1, #1, #0, r8
+# CHECK: 180: bc ac 2e 2a mov.ph ms, r21, #0
+# CHECK: 184: bc ac 6e 38 mov.ph ms, r28, #1
+# CHECK: 188: bc ac ae 2f mov.ph ms, r23, #6
+# CHECK: 18c: bc ac ee 29 mov.ph ms, r20, #7
+# CHECK: 190: bc ac 2e 26 mov.ph ms, r19, #0
+# CHECK: 194: bc ac 6e 1a mov.ph ms, r13, #1
+# CHECK: 198: bc ac ae 0d mov.ph ms, r6, #6
+# CHECK: 19c: bc ac ee 13 mov.ph ms, r9, #7
+# CHECK: 1a0: bc ac 2e 0a mov.ph ms, r5, #0
+# CHECK: 1a4: bc ac 6e 16 mov.ph ms, r11, #1
+# CHECK: 1a8: bc ac ae 15 mov.ph ms, r10, #6
+# CHECK: 1ac: bc ac ee 3d mov.ph ms, r30, #7
+# CHECK: 1b0: bc ac 2e 34 mov.ph ms, r26, #0
+# CHECK: 1b4: bc ac 6e 32 mov.ph ms, r25, #1
+# CHECK: 1b8: bc ac ae 19 mov.ph ms, r12, #6
+# CHECK: 1bc: bc ac ee 07 mov.ph ms, r3, #7
+# CHECK: 1c0: bc ac 2e 22 mov.ph ms, r17, #0
+# CHECK: 1c4: bc ac 6e 1e mov.ph ms, r15, #1
+# CHECK: 1c8: bc ac ae 3f mov.ph ms, r31, #6
+# CHECK: 1cc: bc ac ee 31 mov.ph ms, r24, #7
+# CHECK: 1d0: bc ac 2e 2c mov.ph ms, r22, #0
+# CHECK: 1d4: bc ac 6e 08 mov.ph ms, r4, #1
+# CHECK: 1d8: bc ac ae 05 mov.ph ms, r2, #6
+# CHECK: 1dc: bc ac ee 03 mov.ph ms, r1, #7
+# CHECK: 1e0: bc ac 2e 3a mov.ph ms, r29, #0
+# CHECK: 1e4: bc ac 6e 1c mov.ph ms, r14, #1
+# CHECK: 1e8: bc ac ae 25 mov.ph ms, r18, #6
+# CHECK: 1ec: bc ac ee 21 mov.ph ms, r16, #7
+# CHECK: 1f0: bc ac 2e 10 mov.ph ms, r8, #0
+# CHECK: 1f4: bc ac 6e 0e mov.ph ms, r7, #1
+# CHECK: 1f8: bc ac ae 01 mov.ph ms, r0, #6
+# CHECK: 1fc: bc ac ee 37 mov.ph ms, r27, #7
+# CHECK: 200: bc ac ee 99 mov.ph ms, r12, #7, r28
+# CHECK: 204: bc ac ae 9b mov.ph ms, r13, #6, r28
+# CHECK: 208: bc ac 2e 84 mov.ph ms, r2, #0, r28
+# CHECK: 20c: bc ac 6e a0 mov.ph ms, r16, #1, r28
+# CHECK: 210: bc ac ee a7 mov.ph ms, r19, #7, r28
+# CHECK: 214: bc ac ae b1 mov.ph ms, r24, #6, r28
+# CHECK: 218: bc ac 2e 94 mov.ph ms, r10, #0, r28
+# CHECK: 21c: bc ac 6e 8c mov.ph ms, r6, #1, r28
+# CHECK: 220: bc ac ee b3 mov.ph ms, r25, #7, r28
+# CHECK: 224: bc ac ae a9 mov.ph ms, r20, #6, r28
+# CHECK: 228: bc ac 2e 82 mov.ph ms, r1, #0, r28
+# CHECK: 22c: bc ac 6e 9c mov.ph ms, r14, #1, r28
+# CHECK: 230: bc ac ee a5 mov.ph ms, r18, #7, r28
+# CHECK: 234: bc ac ae b9 mov.ph ms, r28, #6, r28
+# CHECK: 238: bc ac 2e ac mov.ph ms, r22, #0, r28
+# CHECK: 23c: bc ac 6e b4 mov.ph ms, r26, #1, r28
+# CHECK: 240: bc ac ee 93 mov.ph ms, r9, #7, r28
+# CHECK: 244: bc ac ae 89 mov.ph ms, r4, #6, r28
+# CHECK: 248: bc ac 2e 9e mov.ph ms, r15, #0, r28
+# CHECK: 24c: bc ac 6e bc mov.ph ms, r30, #1, r28
+# CHECK: 250: bc ac ee ab mov.ph ms, r21, #7, r28
+# CHECK: 254: bc ac ae bb mov.ph ms, r29, #6, r28
+# CHECK: 258: bc ac 2e be mov.ph ms, r31, #0, r28
+# CHECK: 25c: bc ac 6e ae mov.ph ms, r23, #1, r28
+# CHECK: 260: bc ac ee b7 mov.ph ms, r27, #7, r28
+# CHECK: 264: bc ac ae 87 mov.ph ms, r3, #6, r28
+# CHECK: 268: bc ac 2e a2 mov.ph ms, r17, #0, r28
+# CHECK: 26c: bc ac 6e 96 mov.ph ms, r11, #1, r28
+# CHECK: 270: bc ac ee 91 mov.ph ms, r8, #7, r28
+# CHECK: 274: bc ac ae 8b mov.ph ms, r5, #6, r28
+# CHECK: 278: bc ac 2e 8e mov.ph ms, r7, #0, r28
+# CHECK: 27c: bc ac 6e 80 mov.ph ms, r0, #1, r28
+# CHECK: 280: bc ac ae 77 mov.ph.tlast ms, r27, #6
+# CHECK: 284: bc ac ee 55 mov.ph.tlast ms, r10, #7
+# CHECK: 288: bc ac 6e 46 mov.ph.tlast ms, r3, #1
+# CHECK: 28c: bc ac 2e 66 mov.ph.tlast ms, r19, #0
+# CHECK: 290: bc ac ae 7d mov.ph.tlast ms, r30, #6
+# CHECK: 294: bc ac ee 69 mov.ph.tlast ms, r20, #7
+# CHECK: 298: bc ac 6e 78 mov.ph.tlast ms, r28, #1
+# CHECK: 29c: bc ac 2e 5a mov.ph.tlast ms, r13, #0
+# CHECK: 2a0: bc ac ae 75 mov.ph.tlast ms, r26, #6
+# CHECK: 2a4: bc ac ee 59 mov.ph.tlast ms, r12, #7
+# CHECK: 2a8: bc ac 6e 42 mov.ph.tlast ms, r1, #1
+# CHECK: 2ac: bc ac 2e 60 mov.ph.tlast ms, r16, #0
+# CHECK: 2b0: bc ac ae 57 mov.ph.tlast ms, r11, #6
+# CHECK: 2b4: bc ac ee 71 mov.ph.tlast ms, r24, #7
+# CHECK: 2b8: bc ac 6e 62 mov.ph.tlast ms, r17, #1
+# CHECK: 2bc: bc ac 2e 40 mov.ph.tlast ms, r0, #0
+# CHECK: 2c0: bc ac ae 45 mov.ph.tlast ms, r2, #6
+# CHECK: 2c4: bc ac ee 4f mov.ph.tlast ms, r7, #7
+# CHECK: 2c8: bc ac 6e 5c mov.ph.tlast ms, r14, #1
+# CHECK: 2cc: bc ac 2e 5e mov.ph.tlast ms, r15, #0
+# CHECK: 2d0: bc ac ae 4d mov.ph.tlast ms, r6, #6
+# CHECK: 2d4: bc ac ee 4b mov.ph.tlast ms, r5, #7
+# CHECK: 2d8: bc ac 6e 64 mov.ph.tlast ms, r18, #1
+# CHECK: 2dc: bc ac 2e 7a mov.ph.tlast ms, r29, #0
+# CHECK: 2e0: bc ac ae 6d mov.ph.tlast ms, r22, #6
+# CHECK: 2e4: bc ac ee 6f mov.ph.tlast ms, r23, #7
+# CHECK: 2e8: bc ac 6e 6a mov.ph.tlast ms, r21, #1
+# CHECK: 2ec: bc ac 2e 52 mov.ph.tlast ms, r9, #0
+# CHECK: 2f0: bc ac ae 73 mov.ph.tlast ms, r25, #6
+# CHECK: 2f4: bc ac ee 7f mov.ph.tlast ms, r31, #7
+# CHECK: 2f8: bc ac 6e 48 mov.ph.tlast ms, r4, #1
+# CHECK: 2fc: bc ac 2e 50 mov.ph.tlast ms, r8, #0
+# CHECK: 300: bc fa 0f 4c mov r16, r9.flt2fx, s3
+# CHECK: 304: bc fa cf ca mov r11, r25.flt2fx, s3
+# CHECK: 308: bc fa 4f 32 mov r9, r6.flt2fx, s3
+# CHECK: 30c: bc fa 4f d7 mov r29, r26.flt2fx, s3
+# CHECK: 310: bc fa 0f 0d mov r20, r1.flt2fx, s3
+# CHECK: 314: bc fa 0f f2 mov r8, r30.flt2fx, s3
+# CHECK: 318: bc fa 8f 03 mov r14, r0.flt2fx, s3
+# CHECK: 31c: bc fa cf 55 mov r23, r10.flt2fx, s3
+# CHECK: 320: bc fa 8f 8c mov r18, r17.flt2fx, s3
+# CHECK: 324: bc fa 4f 74 mov r17, r14.flt2fx, s3
+# CHECK: 328: bc fa cf 6f mov r31, r13.flt2fx, s3
+# CHECK: 32c: bc fa cf 90 mov r3, r18.flt2fx, s3
+# CHECK: 330: bc fa cf a9 mov r7, r21.flt2fx, s3
+# CHECK: 334: bc fa 4f b6 mov r25, r22.flt2fx, s3
+# CHECK: 338: bc fa 8f e9 mov r6, r29.flt2fx, s3
+# CHECK: 33c: bc fa 4f 23 mov r13, r4.flt2fx, s3
+# CHECK: 340: bc fa cf 14 mov r19, r2.flt2fx, s3
+# CHECK: 344: bc fa 8f 78 mov r2, r15.flt2fx, s3
+# CHECK: 348: bc fa 8f 3d mov r22, r7.flt2fx, s3
+# CHECK: 34c: bc fa 8f e2 mov r10, r28.flt2fx, s3
+# CHECK: 350: bc fa 4f 81 mov r5, r16.flt2fx, s3
+# CHECK: 354: bc fa 0f c7 mov r28, r24.flt2fx, s3
+# CHECK: 358: bc fa 8f 46 mov r26, r8.flt2fx, s3
+# CHECK: 35c: bc fa 0f d9 mov r4, r27.flt2fx, s3
+# CHECK: 360: bc fa cf 66 mov r27, r12.flt2fx, s3
+# CHECK: 364: bc fa 4f 28 mov r1, r5.flt2fx, s3
+# CHECK: 368: bc fa 0f 98 mov r0, r19.flt2fx, s3
+# CHECK: 36c: bc fa 4f fd mov r21, r31.flt2fx, s3
+# CHECK: 370: bc fa cf 1b mov r15, r3.flt2fx, s3
+# CHECK: 374: bc fa 0f a3 mov r12, r20.flt2fx, s3
+# CHECK: 378: bc fa 0f 5e mov r24, r11.flt2fx, s3
+# CHECK: 37c: bc fa 8f bf mov r30, r23.flt2fx, s3
+# CHECK: 380: bc fa 1f 30 mov r0, r6.fx2flt, s2
+# CHECK: 384: bc fa df 72 mov r11, r14.fx2flt, s2
+# CHECK: 388: bc fa 5f 53 mov r13, r10.fx2flt, s2
+# CHECK: 38c: bc fa 9f c7 mov r30, r24.fx2flt, s2
+# CHECK: 390: bc fa df 9e mov r27, r19.fx2flt, s2
+# CHECK: 394: bc fa df ad mov r23, r21.fx2flt, s2
+# CHECK: 398: bc fa 1f 26 mov r24, r4.fx2flt, s2
+# CHECK: 39c: bc fa df 5f mov r31, r11.fx2flt, s2
+# CHECK: 3a0: bc fa 1f 02 mov r8, r0.fx2flt, s2
+# CHECK: 3a4: bc fa 5f df mov r29, r27.fx2flt, s2
+# CHECK: 3a8: bc fa 5f 64 mov r17, r12.fx2flt, s2
+# CHECK: 3ac: bc fa 9f 42 mov r10, r8.fx2flt, s2
+# CHECK: 3b0: bc fa 5f 6e mov r25, r13.fx2flt, s2
+# CHECK: 3b4: bc fa 5f e8 mov r1, r29.fx2flt, s2
+# CHECK: 3b8: bc fa 1f 85 mov r20, r16.fx2flt, s2
+# CHECK: 3bc: bc fa 1f e1 mov r4, r28.fx2flt, s2
+# CHECK: 3c0: bc fa 9f be mov r26, r23.fx2flt, s2
+# CHECK: 3c4: bc fa 5f 11 mov r5, r2.fx2flt, s2
+# CHECK: 3c8: bc fa 1f fb mov r12, r31.fx2flt, s2
+# CHECK: 3cc: bc fa df 18 mov r3, r3.fx2flt, s2
+# CHECK: 3d0: bc fa df c9 mov r7, r25.fx2flt, s2
+# CHECK: 3d4: bc fa df b4 mov r19, r22.fx2flt, s2
+# CHECK: 3d8: bc fa 1f 0c mov r16, r1.fx2flt, s2
+# CHECK: 3dc: bc fa 5f a5 mov r21, r20.fx2flt, s2
+# CHECK: 3e0: bc fa 9f 79 mov r6, r15.fx2flt, s2
+# CHECK: 3e4: bc fa 9f 4b mov r14, r9.fx2flt, s2
+# CHECK: 3e8: bc fa 9f 90 mov r2, r18.fx2flt, s2
+# CHECK: 3ec: bc fa 9f 3d mov r22, r7.fx2flt, s2
+# CHECK: 3f0: bc fa 1f 8f mov r28, r17.fx2flt, s2
+# CHECK: 3f4: bc fa 5f 2a mov r9, r5.fx2flt, s2
+# CHECK: 3f8: bc fa 9f f4 mov r18, r30.fx2flt, s2
+# CHECK: 3fc: bc fa df d3 mov r15, r26.fx2flt, s2
+# CHECK: 400: 7c 34 04 fa mov r31, #1
+# CHECK: 404: 7c 34 00 62 mov r12, #0
+# CHECK: 408: 7c f4 fd eb mov r29, #1023
+# CHECK: 40c: 7c 34 02 08 mov dn0, #-1024
+# CHECK: 410: 7c 34 04 40 mov m2, #1
+# CHECK: 414: 7c 34 00 3c mov lc, #0
+# CHECK: 418: 7c f4 fd c5 mov vaddsign1, #1023
+# CHECK: 41c: 7c 34 02 0a mov r1, #-1024
+# CHECK: 420: 7c 34 04 a2 mov r20, #1
+# CHECK: 424: 7c 34 00 e0 mov m7, #0
+# CHECK: 428: 7c f4 fd 1b mov r3, #1023
+# CHECK: 42c: 7c 34 02 58 mov dc2, #-1024
+# CHECK: 430: 7c 34 04 32 mov r6, #1
+# CHECK: 434: 7c 34 00 ba mov r23, #0
+# CHECK: 438: 7c f4 fd 45 mov vaddsign0, #1023
+# CHECK: 43c: 7c 34 02 4c mov p2, #-1024
+# CHECK: 440: 7c 34 04 72 mov r14, #1
+# CHECK: 444: 7c 34 00 82 mov r16, #0
+# CHECK: 448: 7c f4 fd 6b mov r13, #1023
+# CHECK: 44c: 7c 34 02 d8 mov dc6, #-1024
+# CHECK: 450: 7c 34 04 8a mov r17, #1
+# CHECK: 454: 7c 34 00 50 mov dj2, #0
+# CHECK: 458: 7c f4 fd 71 mov dj3, #1023
+# CHECK: 45c: 7c 34 02 98 mov dc4, #-1024
+# CHECK: 460: 7c 34 04 92 mov r18, #1
+# CHECK: 464: 7c 34 00 ca mov r25, #0
+# CHECK: 468: 7c f4 fd 8d mov p4, #1023
+# CHECK: 46c: 7c 34 02 34 mov unpacksign0, #-1024
+# CHECK: 470: 7c 34 04 20 mov m1, #1
+# CHECK: 474: 7c 34 00 9a mov r19, #0
+# CHECK: 478: 7c f4 fd f9 mov dc7, #1023
+# CHECK: 47c: 7c 34 02 d2 mov r26, #-1024
+# CHECK: 480: 7c 34 04 ac mov p5, #1
+# CHECK: 484: 7c 34 00 a8 mov dn5, #0
+# CHECK: 488: 7c f4 fd 79 mov dc3, #1023
+# CHECK: 48c: 7c 34 02 c2 mov r24, #-1024
+# CHECK: 490: 7c 34 04 48 mov dn2, #1
+# CHECK: 494: 7c 34 00 bc mov sp, #0
+# CHECK: 498: 7c f4 fd 6d mov p3, #1023
+# CHECK: 49c: 7c 34 02 00 mov m0, #-1024
+# CHECK: 4a0: 7c 34 04 30 mov dj1, #1
+# CHECK: 4a4: 7c 34 00 52 mov r10, #0
+# CHECK: 4a8: 7c f4 fd b3 mov r22, #1023
+# CHECK: 4ac: 7c 34 02 da mov r27, #-1024
+# CHECK: 4b0: 7c 34 04 f2 mov r30, #1
+# CHECK: 4b4: 7c 34 00 7c mov lr, #0
+# CHECK: 4b8: 7c f4 fd cd mov p6, #1023
+# CHECK: 4bc: 7c 34 02 88 mov dn4, #-1024
+# CHECK: 4c0: 7c 34 04 04 mov packsign0, #1
+# CHECK: 4c4: 7c 34 00 b4 mov unpacksign1, #0
+# CHECK: 4c8: 7c f4 fd a5 mov upssign1, #1023
+# CHECK: 4cc: 7c 34 02 aa mov r21, #-1024
+# CHECK: 4d0: 7c 34 04 2c mov p1, #1
+# CHECK: 4d4: 7c 34 00 0c mov p0, #0
+# CHECK: 4d8: 7c f4 fd 91 mov dj4, #1023
+# CHECK: 4dc: 7c 34 02 4a mov r9, #-1024
+# CHECK: 4e0: 7c 34 04 84 mov packsign1, #1
+# CHECK: 4e4: 7c 34 00 ec mov p7, #0
+# CHECK: 4e8: 7c f4 fd 5b mov r11, #1023
+# CHECK: 4ec: 7c 34 02 2a mov r5, #-1024
+# CHECK: 4f0: 7c 34 04 5c mov s1, #1
+# CHECK: 4f4: 7c 34 00 d0 mov dj6, #0
+# CHECK: 4f8: 7c f4 fd 11 mov dj0, #1023
+# CHECK: 4fc: 7c 34 02 38 mov dc1, #-1024
+# CHECK: 500: 7c 34 04 dc mov s3, #1
+# CHECK: 504: 7c 34 00 9c mov s2, #0
+# CHECK: 508: 7c f4 fd 25 mov upssign0, #1023
+# CHECK: 50c: 7c 34 02 22 mov r4, #-1024
+# CHECK: 510: 7c 34 04 7a mov r15, #1
+# CHECK: 514: 7c 34 00 b8 mov dc5, #0
+# CHECK: 518: 7c f4 fd c9 mov dn6, #1023
+# CHECK: 51c: 7c 34 02 02 mov r0, #-1024
+# CHECK: 520: 7c 34 04 b0 mov dj5, #1
+# CHECK: 524: 7c 34 00 3a mov r7, #0
+# CHECK: 528: 7c f4 fd 19 mov dc0, #1023
+# CHECK: 52c: 7c 34 02 a0 mov m5, #-1024
+# CHECK: 530: 7c 34 04 12 mov r2, #1
+# CHECK: 534: 7c 34 00 1c mov s0, #0
+# CHECK: 538: 7c f4 fd c1 mov m6, #1023
+# CHECK: 53c: 7c 34 02 94 mov srssign1, #-1024
+# CHECK: 540: 7c 34 04 60 mov m3, #1
+# CHECK: 544: 7c 34 00 e8 mov dn7, #0
+# CHECK: 548: 7c f4 fd 29 mov dn1, #1023
+# CHECK: 54c: 7c 34 02 14 mov srssign0, #-1024
+# CHECK: 550: 7c 34 04 68 mov dn3, #1
+# CHECK: 554: 7c 34 00 e2 mov r28, #0
+# CHECK: 558: 7c f4 fd 43 mov r8, #1023
+# CHECK: 55c: 7c 34 02 f0 mov dj7, #-1024
+# CHECK: 560: 7c 34 04 80 mov m4, #1
+# CHECK: 564: 7c ea e2 c3 mov r25:r24, cntr
+# CHECK: 568: 7c ea e2 f3 mov r31:r30, cntr
+# CHECK: 56c: 7c ea e2 d3 mov r27:r26, cntr
+# CHECK: 570: 7c ea e2 53 mov r11:r10, cntr
+# CHECK: 574: 7c ea e2 83 mov r17:r16, cntr
+# CHECK: 578: 7c ea e2 e3 mov r29:r28, cntr
+# CHECK: 57c: 7c ea e2 43 mov r9:r8, cntr
+# CHECK: 580: 7c ea e2 63 mov r13:r12, cntr
+# CHECK: 584: 7c ea e2 23 mov r5:r4, cntr
+# CHECK: 588: 7c ea e2 03 mov r1:r0, cntr
+# CHECK: 58c: 7c ea e2 93 mov r19:r18, cntr
+# CHECK: 590: 7c ea e2 33 mov r7:r6, cntr
+# CHECK: 594: 7c ea e2 73 mov r15:r14, cntr
+# CHECK: 598: 7c ea e2 a3 mov r21:r20, cntr
+# CHECK: 59c: 7c ea e2 13 mov r3:r2, cntr
+# CHECK: 5a0: 7c ea e2 b3 mov r23:r22, cntr
+# CHECK: 5a4: 7c ea 62 68 mov i3, i2
+# CHECK: 5a8: 7c ea 62 5c mov i2, i7
+# CHECK: 5ac: 7c ea 62 b0 mov i5, i4
+# CHECK: 5b0: 7c ea 62 98 mov i4, i6
+# CHECK: 5b4: 7c ea 62 00 mov i0, i0
+# CHECK: 5b8: 7c ea 62 d4 mov i6, i5
+# CHECK: 5bc: 7c ea 62 2c mov i1, i3
+# CHECK: 5c0: 7c ea 62 e4 mov i7, i1
+# CHECK: 5c4: 7c ea 7c 81 mov i4, #1
+# CHECK: 5c8: 7c ea 7c 1e mov i0, #30
+# CHECK: 5cc: 7c ea 7c e0 mov i7, #0
+# CHECK: 5d0: 7c ea 7c 5f mov i2, #31
+# CHECK: 5d4: 7c ea 7c a1 mov i5, #1
+# CHECK: 5d8: 7c ea 7c 7e mov i3, #30
+# CHECK: 5dc: 7c ea 7c c0 mov i6, #0
+# CHECK: 5e0: 7c ea 7c 3f mov i1, #31
+# CHECK: 5e4: 7c ea 4c 60 mov i3, r0
+# CHECK: 5e8: 7c ea cc 02 mov i0, r5
+# CHECK: 5ec: 7c ea cc cf mov i6, r31
+# CHECK: 5f0: 7c ea 4c 8a mov i4, r20
+# CHECK: 5f4: 7c ea cc a9 mov i5, r19
+# CHECK: 5f8: 7c ea 4c e8 mov i7, r16
+# CHECK: 5fc: 7c ea 4c 26 mov i1, r12
+# CHECK: 600: 7c ea cc 43 mov i2, r7
+# CHECK: 604: 7c ea cc 61 mov i3, r3
+# CHECK: 608: 7c ea cc 00 mov i0, r1
+# CHECK: 60c: 7c ea 4c c9 mov i6, r18
+# CHECK: 610: 7c ea 4c 8d mov i4, r26
+# CHECK: 614: 7c ea cc ab mov i5, r23
+# CHECK: 618: 7c ea cc ed mov i7, r27
+# CHECK: 61c: 7c ea 4c 2b mov i1, r22
+# CHECK: 620: 7c ea 4c 4f mov i2, r30
+# CHECK: 624: 7c ea cc 64 mov i3, r9
+# CHECK: 628: 7c ea cc 08 mov i0, r17
+# CHECK: 62c: 7c ea cc ca mov i6, r21
+# CHECK: 630: 7c ea cc 8c mov i4, r25
+# CHECK: 634: 7c ea 4c ac mov i5, r24
+# CHECK: 638: 7c ea 4c e2 mov i7, r4
+# CHECK: 63c: 7c ea 4c 23 mov i1, r6
+# CHECK: 640: 7c ea cc 4e mov i2, r29
+# CHECK: 644: 7c ea 4c 64 mov i3, r8
+# CHECK: 648: 7c ea cc 07 mov i0, r15
+# CHECK: 64c: 7c ea cc c5 mov i6, r11
+# CHECK: 650: 7c ea cc 86 mov i4, r13
+# CHECK: 654: 7c ea 4c a5 mov i5, r10
+# CHECK: 658: 7c ea 4c ee mov i7, r28
+# CHECK: 65c: 7c ea 4c 21 mov i1, r2
+# CHECK: 660: 7c ea 4c 47 mov i2, r14
+# CHECK: 664: 7c ea fc e1 mov r28, i1
+# CHECK: 668: 7c ea fc 28 mov r5, i0
+# CHECK: 66c: 7c ea fc 5e mov r11, i6
+# CHECK: 670: 7c ea fc d5 mov r26, i5
+# CHECK: 674: 7c ea fc ff mov r31, i7
+# CHECK: 678: 7c ea fc 92 mov r18, i2
+# CHECK: 67c: 7c ea fc c3 mov r24, i3
+# CHECK: 680: 7c ea fc 74 mov r14, i4
+# CHECK: 684: 7c ea fc 61 mov r12, i1
+# CHECK: 688: 7c ea fc 18 mov r3, i0
+# CHECK: 68c: 7c ea fc f6 mov r30, i6
+# CHECK: 690: 7c ea fc ad mov r21, i5
+# CHECK: 694: 7c ea fc cf mov r25, i7
+# CHECK: 698: 7c ea fc 22 mov r4, i2
+# CHECK: 69c: 7c ea fc 7b mov r15, i3
+# CHECK: 6a0: 7c ea fc 8c mov r17, i4
+# CHECK: 6a4: 7c ea fc 99 mov r19, i1
+# CHECK: 6a8: 7c ea fc 80 mov r16, i0
+# CHECK: 6ac: 7c ea fc 0e mov r1, i6
+# CHECK: 6b0: 7c ea fc 35 mov r6, i5
+# CHECK: 6b4: 7c ea fc ef mov r29, i7
+# CHECK: 6b8: 7c ea fc 52 mov r10, i2
+# CHECK: 6bc: 7c ea fc bb mov r23, i3
+# CHECK: 6c0: 7c ea fc b4 mov r22, i4
+# CHECK: 6c4: 7c ea fc 49 mov r9, i1
+# CHECK: 6c8: 7c ea fc 00 mov r0, i0
+# CHECK: 6cc: 7c ea fc 16 mov r2, i6
+# CHECK: 6d0: 7c ea fc 45 mov r8, i5
+# CHECK: 6d4: 7c ea fc df mov r27, i7
+# CHECK: 6d8: 7c ea fc 6a mov r13, i2
+# CHECK: 6dc: 7c ea fc 3b mov r7, i3
+# CHECK: 6e0: 7c ea fc a4 mov r20, i4
+# CHECK: 6e4: 7c 6a c9 53 mov r10, crrnd
+# CHECK: 6e8: 7c 6a a9 0c mov r1, srss0_tkeep
+# CHECK: 6ec: 7c 6a 49 cb mov r25, crmcden
+# CHECK: 6f0: 7c 6a 89 00 mov r0, crf2bmask
+# CHECK: 6f4: 7c 6a 49 da mov r27, crfpnlfmask
+# CHECK: 6f8: 7c 6a 09 b2 mov r22, crfpmmask
+# CHECK: 6fc: 7c 6a 49 59 mov r11, crfpcnvfl2fxmask
+# CHECK: 700: 7c 6a e9 f9 mov r31, srfpnlf
+# CHECK: 704: 7c 6a 49 e4 mov r28, crsrsmode
+# CHECK: 708: 7c 6a 29 64 mov r12, srups_of
+# CHECK: 70c: 7c 6a 29 d5 mov r26, srss1_cf
+# CHECK: 710: 7c 6a c9 aa mov r21, crfpvmask
+# CHECK: 714: 7c 6a 69 38 mov r7, srf2bflags
+# CHECK: 718: 7c 6a a9 33 mov r6, srsrs_of
+# CHECK: 71c: 7c 6a 09 20 mov r4, crf2bconvebs
+# CHECK: 720: 7c 6a a9 89 mov r17, srfpmflags
+# CHECK: 724: 7c 6a 69 9a mov r19, srfifo_of
+# CHECK: 728: 7c 6a 09 19 mov r3, crf2imask
+# CHECK: 72c: 7c 6a 29 f1 mov r30, srfpcnvfl2fx
+# CHECK: 730: 7c 6a 69 43 mov r8, srmx6berror
+# CHECK: 734: 7c 6a e9 83 mov r16, srsparse_of
+# CHECK: 738: 7c 6a e9 12 mov r2, srfifoa_wd
+# CHECK: 73c: 7c 6a 49 c5 mov r24, crvecrnd
+# CHECK: 740: 7c 6a 89 71 mov r14, crfpcnvfx2flmask
+# CHECK: 744: 7c 6a a9 6d mov r13, srss1_tlast
+# CHECK: 748: 7c 6a 69 4d mov r9, srss1_tkeep
+# CHECK: 74c: 7c 6a 89 ec mov r29, crsat
+# CHECK: 750: 7c 6a 89 a3 mov r20, crpacksize
+# CHECK: 754: 7c 6a 49 28 mov r5, crf2bconvsat
+# CHECK: 758: 7c 6a 29 78 mov r15, srcarry
+# CHECK: 75c: 7c 6a a9 ba mov r23, srfifo_uf
+# CHECK: 760: 7c 6a 09 93 mov r18, crintmmode
+# CHECK: 764: 7c 6a c9 50 mov r10, crf2fmask
+# CHECK: 768: 7c 6a 09 0d mov r1, crunpacksize
+# CHECK: 76c: 7c 6a e9 cc mov r25, srss0_tlast
+# CHECK: 770: 7c 6a 69 04 mov r0, srss0_cf
+# CHECK: 774: 7c 6a 69 d9 mov r27, srfpcnvfx2fl
+# CHECK: 778: 7c 6a 29 b3 mov r22, srfifob_wd
+# CHECK: 77c: 7c 6a 89 5d mov r11, crvecsat
+# CHECK: 780: 7c 6a 09 fc mov r31, crscden
+# CHECK: 784: 7c 6a 89 e2 mov r28, crfporder
+# CHECK: 788: 7c 6a c9 61 mov r12, crfpconvsat
+# CHECK: 78c: 7c 6a 29 d2 mov r26, srfpvflags
+# CHECK: 790: 7c 6a a9 a8 mov r21, srf2fflags
+# CHECK: 794: 7c 6a c9 3c mov r7, crupsmode
+# CHECK: 798: 7c 6a e9 30 mov r6, srf2iflags
+# CHECK: 79c: 7c ca 01 60 mov crintmmode, #0
+# CHECK: 7a0: 7c ca 05 3c mov srfpnlf, #1
+# CHECK: 7a4: 7c ca fd 25 mov srfpcnvfl2fx, #127
+# CHECK: 7a8: 7c ca 01 02 mov crf2bconvebs, #-128
+# CHECK: 7ac: 7c ca 01 40 mov crfpmmask, #0
+# CHECK: 7b0: 7c ca 05 88 mov crsrsmode, #1
+# CHECK: 7b4: 7c ca fd 79 mov crrnd, #127
+# CHECK: 7b8: 7c ca 01 9a mov crupsmode, #-128
+# CHECK: 7bc: 7c ca 01 a8 mov crvecrnd, #0
+# CHECK: 7c0: 7c ca 05 64 mov srfifob_wd, #1
+# CHECK: 7c4: 7c ca fd ad mov srss1_tkeep, #127
+# CHECK: 7c8: 7c ca 01 3a mov crfpconvsat, #-128
+# CHECK: 7cc: 7c ca 01 0c mov srf2bflags, #0
+# CHECK: 7d0: 7c ca 05 10 mov crf2bmask, #1
+# CHECK: 7d4: 7c ca fd 5d mov srfifoa_wd, #127
+# CHECK: 7d8: 7c ca 01 52 mov crfporder, #-128
+# CHECK: 7dc: 7c ca 01 4c mov srfifo_of, #0
+# CHECK: 7e0: 7c ca 05 68 mov crmcden, #1
+# CHECK: 7e4: 7c ca fd a5 mov srss1_cf, #127
+# CHECK: 7e8: 7c ca 01 7e mov srsparse_of, #-128
+# CHECK: 7ec: 7c ca 01 30 mov crfpcnvfx2flmask, #0
+# CHECK: 7f0: 7c ca 05 80 mov crscden, #1
+# CHECK: 7f4: 7c ca fd 45 mov srfpvflags, #127
+# CHECK: 7f8: 7c ca 01 4a mov crfpnlfmask, #-128
+# CHECK: 7fc: 7c ca 01 94 mov srss0_tkeep, #0
+# CHECK: 800: 7c ca 05 08 mov crf2bconvsat, #1
+# CHECK: 804: 7c ca fd 29 mov crfpcnvfl2fxmask, #127
+# CHECK: 808: 7c ca 01 92 mov crsat, #-128
+# CHECK: 80c: 7c ca 01 04 mov srcarry, #0
+# CHECK: 810: 7c ca 05 b4 mov srss1_tlast, #1
+# CHECK: 814: 7c ca fd 1d mov srf2iflags, #127
+# CHECK: 818: 7c ca 01 8e mov srss0_cf, #-128
+# CHECK: 81c: 7c ca 01 b0 mov crvecsat, #0
+# CHECK: 820: 7c ca 05 20 mov crf2imask, #1
+# CHECK: 824: 7c ca fd a1 mov crunpacksize, #127
+# CHECK: 828: 7c ca 01 6e mov srmx6berror, #-128
+# CHECK: 82c: 7c ca 01 9c mov srss0_tlast, #0
+# CHECK: 830: 7c ca 05 84 mov srups_of, #1
+# CHECK: 834: 7c ca fd 35 mov srfpmflags, #127
+# CHECK: 838: 7c ca 01 72 mov crpacksize, #-128
+# CHECK: 83c: 7c ca 01 54 mov srfifo_uf, #0
+# CHECK: 840: 7c ca 05 58 mov crfpvmask, #1
+# CHECK: 844: 7c ca fd 75 mov srsrs_of, #127
+# CHECK: 848: 7c ca 01 1a mov crf2fmask, #-128
+# CHECK: 84c: 7c ca 01 14 mov srf2fflags, #0
+# CHECK: 850: 7c ca 05 2c mov srfpcnvfx2fl, #1
+# CHECK: 854: 7c 6a e8 85 mov srups_of, r30
+# CHECK: 858: 7c 6a f8 6c mov srmx6berror, r15
+# CHECK: 85c: 7c 6a 18 b1 mov crvecsat, r17
+# CHECK: 860: 7c 6a 98 80 mov crscden, r9
+# CHECK: 864: 7c 6a 38 55 mov srfifo_uf, r19
+# CHECK: 868: 7c 6a 58 4d mov srfifo_of, r21
+# CHECK: 86c: 7c 6a d8 41 mov crfpmmask, r29
+# CHECK: 870: 7c 6a 78 91 mov crsat, r23
+# CHECK: 874: 7c 6a 48 89 mov crsrsmode, r20
+# CHECK: 878: 7c 6a 28 a8 mov crvecrnd, r2
+# CHECK: 87c: 7c 6a 88 5d mov srfifoa_wd, r24
+# CHECK: 880: 7c 6a 68 10 mov crf2bmask, r6
+# CHECK: 884: 7c 6a a8 b4 mov srss1_tlast, r10
+# CHECK: 888: 7c 6a 78 50 mov crfporder, r7
+# CHECK: 88c: 7c 6a 48 38 mov crfpconvsat, r4
+# CHECK: 890: 7c 6a c8 2c mov srfpcnvfx2fl, r12
+# CHECK: 894: 7c 6a 58 8c mov srss0_cf, r5
+# CHECK: 898: 7c 6a 98 9d mov srss0_tlast, r25
+# CHECK: 89c: 7c 6a d8 a0 mov crunpacksize, r13
+# CHECK: 8a0: 7c 6a 68 49 mov crfpnlfmask, r22
+# CHECK: 8a4: 7c 6a 08 58 mov crfpvmask, r0
+# CHECK: 8a8: 7c 6a 88 1c mov srf2iflags, r8
+# CHECK: 8ac: 7c 6a b8 95 mov srss0_tkeep, r27
+# CHECK: 8b0: 7c 6a b8 ac mov srss1_tkeep, r11
+# CHECK: 8b4: 7c 6a c8 21 mov crf2imask, r28
+# CHECK: 8b8: 7c 6a e8 18 mov crf2fmask, r14
+# CHECK: 8bc: 7c 6a 38 30 mov crfpcnvfx2flmask, r3
+# CHECK: 8c0: 7c 6a f8 01 mov crf2bconvebs, r31
+# CHECK: 8c4: 7c 6a 08 69 mov crmcden, r16
+# CHECK: 8c8: 7c 6a 18 78 mov crrnd, r1
+# CHECK: 8cc: 7c 6a a8 35 mov srfpmflags, r26
+# CHECK: 8d0: 7c 6a 28 75 mov srsrs_of, r18
+# CHECK: 8d4: 7c 6a e8 29 mov crfpcnvfl2fxmask, r30
+# CHECK: 8d8: 7c 6a f8 04 mov srcarry, r15
+# CHECK: 8dc: 7c 6a 18 45 mov srfpvflags, r17
+# CHECK: 8e0: 7c 6a 98 0c mov srf2bflags, r9
+# CHECK: 8e4: 7c 6a 38 99 mov crupsmode, r19
+# CHECK: 8e8: 7c 6a 58 09 mov crf2bconvsat, r21
+# CHECK: 8ec: 7c 6a d8 3d mov srfpnlf, r29
+# CHECK: 8f0: 7c 6a 78 a5 mov srss1_cf, r23
+# CHECK: 8f4: 7c 6a 48 65 mov srfifob_wd, r20
+# CHECK: 8f8: 7c 6a 28 7c mov srsparse_of, r2
+# CHECK: 8fc: 7c 6a 88 71 mov crpacksize, r24
+# CHECK: 900: 7c 6a 68 24 mov srfpcnvfl2fx, r6
+# CHECK: 904: 7c 6a a8 60 mov crintmmode, r10
+# CHECK: 908: 7c 6a 78 14 mov srf2fflags, r7
+# CHECK: 90c: 7c ca bb 8d mov p4, s3
+# CHECK: 910: 7c ca c7 00 mov m0, r12
+# CHECK: 914: 7c ca 0f 20 mov m1, ls
+# CHECK: 918: 7c ca 4b e0 mov m7, upssign0
+# CHECK: 91c: 7c ca 6b 4c mov p2, unpacksign0
+# CHECK: 920: 7c ca a7 ea mov r29, r10
+# CHECK: 924: 7c ca 13 d9 mov dc6, dn4
+# CHECK: 928: 7c ca e3 94 mov srssign1, dj3
+# CHECK: 92c: 7c ca 97 ab mov r21, r25
+# CHECK: 930: 7c ca 33 84 mov packsign1, dc0
+# CHECK: 934: 7c ca fb b9 mov dc5, lr
+# CHECK: 938: 7c ca f7 98 mov dc4, r15
+# CHECK: 93c: 7c ca 4b cd mov p6, upssign1
+# CHECK: 940: 7c ca 97 2a mov r5, r9
+# CHECK: 944: 7c ca b3 3c mov lc, dc2
+# CHECK: 948: 7c ca 53 e2 mov r28, dn1
+# CHECK: 94c: 7c ca d3 c0 mov m6, dn3
+# CHECK: 950: 7c ca 23 d0 mov dj6, dj0
+# CHECK: 954: 7c ca 23 c9 mov dn6, dj4
+# CHECK: 958: 7c ca 47 b4 mov unpacksign1, r4
+# CHECK: 95c: 7c ca b7 30 mov dj1, r11
+# CHECK: 960: 7c ca 57 9d mov s2, r21
+# CHECK: 964: 7c ca 17 a5 mov upssign1, r17
+# CHECK: 968: 7c ca 73 8b mov r17, dc5
+# CHECK: 96c: 7c ca 8b a0 mov m5, vaddsign0
+# CHECK: 970: 7c ca f3 5a mov r11, dc3
+# CHECK: 974: 7c ca a3 4a mov r9, dj2
+# CHECK: 978: 7c ca a7 35 mov unpacksign0, r26
+# CHECK: 97c: 7c ca 5b 2c mov p1, p1
+# CHECK: 980: 7c ca 83 78 mov dc3, m2
+# CHECK: 984: 7c ca e7 7b mov r15, r30
+# CHECK: 988: 7c ca 87 28 mov dn1, r8
+# CHECK: 98c: 7c ca db bb mov r23, p7
+# CHECK: 990: 7c ca 0b dc mov s3, packsign0
+# CHECK: 994: 7c ca 2b c4 mov vaddsign1, srssign0
+# CHECK: 998: 7c ca fb 90 mov dj4, lc
+# CHECK: 99c: 7c ca a3 1b mov r3, dj6
+# CHECK: 9a0: 7c ca 07 83 mov r16, r16
+# CHECK: 9a4: 7c ca d7 c2 mov r24, r13
+# CHECK: 9a8: 7c ca 67 69 mov dn3, r22
+# CHECK: 9ac: 7c ca 47 0d mov p0, r20
+# CHECK: 9b0: 7c ca e7 f2 mov r30, r14
+# CHECK: 9b4: 7c ca 2b 81 mov m4, srssign1
+# CHECK: 9b8: 7c ca 03 fa mov r31, m0
+# CHECK: 9bc: 7c ca 57 6a mov r13, r5
+# CHECK: 9c0: 7c ca c3 12 mov r2, m3
+# CHECK: 9c4: 7c ca 77 23 mov r4, r23
+# CHECK: 9c8: 7c ca 13 1c mov s0, dn0
+# CHECK: 9cc: 7c ca 37 ec mov p7, r3
+# CHECK: 9d0: 7c ca 53 09 mov dn0, dn5
+# CHECK: 9d4: 7c ca 1b f0 mov dj7, p0
+# CHECK: 9d8: 7c ca 1b 45 mov vaddsign0, p4
+# CHECK: 9dc: 7c ca 9b 92 mov r18, p2
+# CHECK: 9e0: 7c ca 0b 5d mov s1, packsign1
+# CHECK: 9e4: 7c ca 63 3a mov r7, dj1
+# CHECK: 9e8: 7c ca 8f a8 mov dn5, sp
+# CHECK: 9ec: 7c ca d7 db mov r27, r29
+# CHECK: 9f0: 7c ca b7 05 mov packsign0, r27
+# CHECK: 9f4: 7c ca d3 ad mov p5, dn7
+# CHECK: 9f8: 7c ca 8b e9 mov dn7, vaddsign1
+# CHECK: 9fc: 7c ca c7 51 mov dj2, r28
+# CHECK: a00: 7c ca 93 a2 mov r20, dn2
+# CHECK: a04: 7c ca f3 61 mov m3, dc7
+# CHECK: a08: 7c ca 07 ca mov r25, r0
+# CHECK: a0c: 7c ca 43 b0 mov dj5, m1
+# CHECK: a10: 7c ca 7b 15 mov srssign0, le
+# CHECK: a14: 7c ca 67 0a mov r1, r6
+# CHECK: a18: 7c ca bb 6c mov p3, s1
+# CHECK: a1c: 7c ca 63 bd mov sp, dj5
+# CHECK: a20: 7c ca 83 19 mov dc0, m6
+# CHECK: a24: 7c ca 17 52 mov r10, r1
+# CHECK: a28: 7c ca 77 40 mov m2, r7
+# CHECK: a2c: 7c ca 37 25 mov upssign0, r19
+# CHECK: a30: 7c ca 7b 72 mov r14, core_id
+# CHECK: a34: 7c ca e3 03 mov r0, dj7
+# CHECK: a38: 7c ca db 32 mov r6, p3
+# CHECK: a3c: 7c ca 33 9b mov r19, dc4
+# CHECK: a40: 7c ca 27 42 mov r8, r2
+# CHECK: a44: 7c ca f7 63 mov r12, r31
+# CHECK: a48: 7c ca 87 71 mov dj3, r24
+# CHECK: a4c: 7c ca 93 f9 mov dc7, dn6
+# CHECK: a50: 7c ca 5b 49 mov dn2, p5
+# CHECK: a54: 7c ca c3 d3 mov r26, m7
+# CHECK: a58: 7c ca 3b 7d mov lr, s2
+# CHECK: a5c: 7c ca b3 59 mov dc2, dc6
+# CHECK: a60: 7c ca 73 88 mov dn4, dc1
+# CHECK: a64: 7c ca 43 11 mov dj0, m5
+# CHECK: a68: 7c ca 9b 39 mov dc1, p6
+# CHECK: a6c: 7c ca 6b b3 mov r22, unpacksign1
+# CHECK: a70: 7c ca 03 8d mov p4, m4
+# CHECK: a74: 7c ca 27 01 mov m0, r18
+# CHECK: a78: 7c ca 3b 20 mov m1, s0
+# CHECK: a7c: 3c 7e 92 a5 mov r20, srss_tlast[p5]
+# CHECK: a80: 3c 7e 52 aa mov r21, srss_tkeep[p2]
+# CHECK: a84: 3c 7e 12 4e mov r9, srss_cf[p6]
+# CHECK: a88: 3c 7e 92 01 mov r0, srss_tlast[p1]
+# CHECK: a8c: 3c 7e 52 33 mov r6, srss_tkeep[p3]
+# CHECK: a90: 3c 7e 12 18 mov r3, srss_cf[p0]
+# CHECK: a94: 3c 7e 92 3f mov r7, srss_tlast[p7]
+# CHECK: a98: 3c 7e 52 64 mov r12, srss_tkeep[p4]
+# CHECK: a9c: 3c 7e 12 f5 mov r30, srss_cf[p5]
+# CHECK: aa0: 3c 7e 92 c2 mov r24, srss_tlast[p2]
+# CHECK: aa4: 3c 7e 52 7e mov r15, srss_tkeep[p6]
+# CHECK: aa8: 3c 7e 12 09 mov r1, srss_cf[p1]
+# CHECK: aac: 3c 7e 92 93 mov r18, srss_tlast[p3]
+# CHECK: ab0: 3c 7e 52 d8 mov r27, srss_tkeep[p0]
+# CHECK: ab4: 3c 7e 12 bf mov r23, srss_cf[p7]
+# CHECK: ab8: 3c 7e 92 9c mov r19, srss_tlast[p4]
+# CHECK: abc: 3c 7e 52 45 mov r8, srss_tkeep[p5]
+# CHECK: ac0: 3c 7e 12 ea mov r29, srss_cf[p2]
+# CHECK: ac4: 3c 7e 92 e6 mov r28, srss_tlast[p6]
+# CHECK: ac8: 3c 7e 52 c9 mov r25, srss_tkeep[p1]
+# CHECK: acc: 3c 7e 12 13 mov r2, srss_cf[p3]
+# CHECK: ad0: 3c 7e 92 68 mov r13, srss_tlast[p0]
+# CHECK: ad4: 3c 7e 52 ff mov r31, srss_tkeep[p7]
+# CHECK: ad8: 3c 7e 12 54 mov r10, srss_cf[p4]
+# CHECK: adc: 3c 7e 92 8d mov r17, srss_tlast[p5]
+# CHECK: ae0: 3c 7e 52 72 mov r14, srss_tkeep[p2]
+# CHECK: ae4: 3c 7e 12 5e mov r11, srss_cf[p6]
+# CHECK: ae8: 3c 7e 92 b1 mov r22, srss_tlast[p1]
+# CHECK: aec: 3c 7e 52 d3 mov r26, srss_tkeep[p3]
+# CHECK: af0: 3c 7e 12 80 mov r16, srss_cf[p0]
+# CHECK: af4: 3c 7e 92 27 mov r4, srss_tlast[p7]
+# CHECK: af8: 3c 7e 52 2c mov r5, srss_tkeep[p4]
+# CHECK: afc: 3c 7e b2 7d mov srss_tkeep[p7], r22
+# CHECK: b00: 3c 7e 32 8f mov srss_tlast[p1], r28
+# CHECK: b04: 3c 7e 32 13 mov srss_cf[p2], r12
+# CHECK: b08: 3c 7e f2 64 mov srss_tkeep[p4], r19
+# CHECK: b0c: 3c 7e 72 84 mov srss_tlast[p0], r17
+# CHECK: b10: 3c 7e 72 2f mov srss_cf[p5], r29
+# CHECK: b14: 3c 7e 32 5e mov srss_tkeep[p3], r24
+# CHECK: b18: 3c 7e f2 b0 mov srss_tlast[p6], r3
+# CHECK: b1c: 3c 7e b2 38 mov srss_cf[p7], r2
+# CHECK: b20: 3c 7e 32 4a mov srss_tkeep[p1], r8
+# CHECK: b24: 3c 7e 72 93 mov srss_tlast[p2], r13
+# CHECK: b28: 3c 7e 32 24 mov srss_cf[p4], r16
+# CHECK: b2c: 3c 7e b2 43 mov srss_tkeep[p0], r14
+# CHECK: b30: 3c 7e f2 aa mov srss_tlast[p5], r11
+# CHECK: b34: 3c 7e 32 1d mov srss_cf[p3], r20
+# CHECK: b38: 3c 7e 72 70 mov srss_tkeep[p6], r1
+# CHECK: b3c: 3c 7e 72 b9 mov srss_tlast[p7], r5
+# CHECK: b40: 3c 7e b2 0e mov srss_cf[p1], r26
+# CHECK: b44: 3c 7e 72 55 mov srss_tkeep[p2], r21
+# CHECK: b48: 3c 7e f2 a1 mov srss_tlast[p4], r7
+# CHECK: b4c: 3c 7e 72 02 mov srss_cf[p0], r9
+# CHECK: b50: 3c 7e f2 6d mov srss_tkeep[p5], r23
+# CHECK: b54: 3c 7e b2 99 mov srss_tlast[p3], r6
+# CHECK: b58: 3c 7e 72 36 mov srss_cf[p6], r25
+# CHECK: b5c: 3c 7e f2 7e mov srss_tkeep[p7], r27
+# CHECK: b60: 3c 7e f2 8b mov srss_tlast[p1], r15
+# CHECK: b64: 3c 7e 32 10 mov srss_cf[p2], r0
+# CHECK: b68: 3c 7e b2 67 mov srss_tkeep[p4], r30
+# CHECK: b6c: 3c 7e 32 81 mov srss_tlast[p0], r4
+# CHECK: b70: 3c 7e b2 2a mov srss_cf[p5], r10
+# CHECK: b74: 3c 7e b2 5c mov srss_tkeep[p3], r18
+# CHECK: b78: 3c 7e f2 b7 mov srss_tlast[p6], r31
+# CHECK: b7c: bc ac e3 35 mov ms, r26
+# CHECK: b80: bc ac e3 0b mov ms, r5
+# CHECK: b84: bc ac e3 17 mov ms, r11
+# CHECK: b88: bc ac e3 3f mov ms, r31
+# CHECK: b8c: bc ac e3 19 mov ms, r12
+# CHECK: b90: bc ac e3 05 mov ms, r2
+# CHECK: b94: bc ac e3 07 mov ms, r3
+# CHECK: b98: bc ac e3 1b mov ms, r13
+# CHECK: b9c: bc ac e3 25 mov ms, r18
+# CHECK: ba0: bc ac e3 33 mov ms, r25
+# CHECK: ba4: bc ac e3 37 mov ms, r27
+# CHECK: ba8: bc ac e3 01 mov ms, r0
+# CHECK: bac: bc ac e3 0f mov ms, r7
+# CHECK: bb0: bc ac e3 11 mov ms, r8
+# CHECK: bb4: bc ac e3 0d mov ms, r6
+# CHECK: bb8: bc ac e3 03 mov ms, r1
+# CHECK: bbc: bc ac e3 27 mov ms, r19
+# CHECK: bc0: bc ac e3 31 mov ms, r24
+# CHECK: bc4: bc ac e3 2f mov ms, r23
+# CHECK: bc8: bc ac e3 23 mov ms, r17
+# CHECK: bcc: bc ac e3 29 mov ms, r20
+# CHECK: bd0: bc ac e3 13 mov ms, r9
+# CHECK: bd4: bc ac e3 21 mov ms, r16
+# CHECK: bd8: bc ac e3 3b mov ms, r29
+# CHECK: bdc: bc ac e3 1d mov ms, r14
+# CHECK: be0: bc ac e3 15 mov ms, r10
+# CHECK: be4: bc ac e3 2d mov ms, r22
+# CHECK: be8: bc ac e3 3d mov ms, r30
+# CHECK: bec: bc ac e3 2b mov ms, r21
+# CHECK: bf0: bc ac e3 39 mov ms, r28
+# CHECK: bf4: bc ac e3 1f mov ms, r15
+# CHECK: bf8: bc ac e3 09 mov ms, r4
+# CHECK: bfc: bc ac e3 99 mov ms, r12, r28
+# CHECK: c00: bc ac e3 b5 mov ms, r26, r28
+# CHECK: c04: bc ac e3 9f mov ms, r15, r28
+# CHECK: c08: bc ac e3 87 mov ms, r3, r28
+# CHECK: c0c: bc ac e3 93 mov ms, r9, r28
+# CHECK: c10: bc ac e3 81 mov ms, r0, r28
+# CHECK: c14: bc ac e3 83 mov ms, r1, r28
+# CHECK: c18: bc ac e3 85 mov ms, r2, r28
+# CHECK: c1c: bc ac e3 a5 mov ms, r18, r28
+# CHECK: c20: bc ac e3 af mov ms, r23, r28
+# CHECK: c24: bc ac e3 ab mov ms, r21, r28
+# CHECK: c28: bc ac e3 8d mov ms, r6, r28
+# CHECK: c2c: bc ac e3 b7 mov ms, r27, r28
+# CHECK: c30: bc ac e3 95 mov ms, r10, r28
+# CHECK: c34: bc ac e3 89 mov ms, r4, r28
+# CHECK: c38: bc ac e3 8b mov ms, r5, r28
+# CHECK: c3c: bc ac e3 9b mov ms, r13, r28
+# CHECK: c40: bc ac e3 a3 mov ms, r17, r28
+# CHECK: c44: bc ac e3 8f mov ms, r7, r28
+# CHECK: c48: bc ac e3 bd mov ms, r30, r28
+# CHECK: c4c: bc ac e3 a7 mov ms, r19, r28
+# CHECK: c50: bc ac e3 9d mov ms, r14, r28
+# CHECK: c54: bc ac e3 ad mov ms, r22, r28
+# CHECK: c58: bc ac e3 a9 mov ms, r20, r28
+# CHECK: c5c: bc ac e3 bb mov ms, r29, r28
+# CHECK: c60: bc ac e3 91 mov ms, r8, r28
+# CHECK: c64: bc ac e3 b9 mov ms, r28, r28
+# CHECK: c68: bc ac e3 a1 mov ms, r16, r28
+# CHECK: c6c: bc ac e3 b1 mov ms, r24, r28
+# CHECK: c70: bc ac e3 bf mov ms, r31, r28
+# CHECK: c74: bc ac e3 97 mov ms, r11, r28
+# CHECK: c78: bc ac e3 b3 mov ms, r25, r28
+# CHECK: c7c: 7c 0a c4 68 mov.d1 r13, r12
+# CHECK: c80: 7c 0a d8 01 mov.d1 r0, p7
+# CHECK: c84: 7c 0a a0 31 mov.d1 r6, dj6
+# CHECK: c88: 7c 0a 28 a1 mov.d1 r20, srssign1
+# CHECK: c8c: 7c 0a 30 b0 mov.d1 r22, dc0
+# CHECK: c90: 7c 0a 58 19 mov.d1 r3, p5
+# CHECK: c94: 7c 0a 48 21 mov.d1 r4, upssign1
+# CHECK: c98: 7c 0a b4 f9 mov.d1 r31, r27
+# CHECK: c9c: 7c 0a 08 09 mov.d1 r1, packsign1
+# CHECK: ca0: 7c 0a 88 d8 mov.d1 r27, vaddsign0
+# CHECK: ca4: 7c 0a b0 78 mov.d1 r15, dc2
+# CHECK: ca8: 7c 0a 68 70 mov.d1 r14, unpacksign0
+# CHECK: cac: 7c 0a 40 41 mov.d1 r8, m5
+# CHECK: cb0: 7c 0a 18 61 mov.d1 r12, p4
+# CHECK: cb4: 7c 0a 40 f0 mov.d1 r30, m1
+# CHECK: cb8: 7c 0a 04 91 mov.d1 r18, r16
+# CHECK: cbc: 7c 0a 34 c8 mov.d1 r25, r3
+# CHECK: cc0: 7c 0a 68 a9 mov.d1 r21, unpacksign1
+# CHECK: cc4: 7c 0a f0 38 mov.d1 r7, dc3
+# CHECK: cc8: 7c 0a 10 98 mov.d1 r19, dn0
+# CHECK: ccc: 7c 0a e0 48 mov.d1 r9, dj3
+# CHECK: cd0: 7c 0a 20 58 mov.d1 r11, dj0
+# CHECK: cd4: 7c 0a 28 28 mov.d1 r5, srssign0
+# CHECK: cd8: 7c 0a 98 b9 mov.d1 r23, p6
+# CHECK: cdc: 7c 0a 20 e9 mov.d1 r29, dj4
+# CHECK: ce0: 7c 0a 00 d0 mov.d1 r26, m0
+# CHECK: ce4: 7c 0a 08 50 mov.d1 r10, packsign0
+# CHECK: ce8: 7c 0a 94 11 mov.d1 r2, r25
+# CHECK: cec: 7c 0a 04 88 mov.d1 r17, r0
+# CHECK: cf0: 7c 0a 64 81 mov.d1 r16, r22
+# CHECK: cf4: 7c 0a 74 c0 mov.d1 r24, r7
+# CHECK: cf8: 7c 0a 90 e1 mov.d1 r28, dn6
+# CHECK: cfc: 7c 0a 70 68 mov.d1 r13, dc1
+# CHECK: d00: 7c 0a 44 01 mov.d1 r0, r20
+# CHECK: d04: 7c 0a f8 30 mov.d1 r6, lc
+# CHECK: d08: 7c 0a 38 a0 mov.d1 r20, s0
+# CHECK: d0c: 7c 0a c4 b1 mov.d1 r22, r28
+# CHECK: d10: 7c 0a d4 18 mov.d1 r3, r13
+# CHECK: d14: 7c 0a c0 20 mov.d1 r4, m3
+# CHECK: d18: 7c 0a b8 f8 mov.d1 r31, s1
+# CHECK: d1c: 7c 0a 54 08 mov.d1 r1, r5
+# CHECK: d20: 7c 0a 10 d9 mov.d1 r27, dn4
+# CHECK: d24: 7c 0a d4 79 mov.d1 r15, r29
+# CHECK: d28: 7c 0a 14 71 mov.d1 r14, r17
+# CHECK: d2c: 7c 0a 50 41 mov.d1 r8, dn5
+# CHECK: d30: 7c 0a 30 61 mov.d1 r12, dc4
+# CHECK: d34: 7c 0a a4 f1 mov.d1 r30, r26
+# CHECK: d38: 7c 0a d0 90 mov.d1 r18, dn3
+# CHECK: d3c: 7c 0a 44 c8 mov.d1 r25, r4
+# CHECK: d40: 7c 0a 60 a8 mov.d1 r21, dj1
+# CHECK: d44: 7c 0a a0 38 mov.d1 r7, dj2
+# CHECK: d48: 7c 0a 80 98 mov.d1 r19, m2
+# CHECK: d4c: 7c 0a 38 49 mov.d1 r9, s2
+# CHECK: d50: 7c 0a 18 58 mov.d1 r11, p0
+# CHECK: d54: 7c 0a 64 28 mov.d1 r5, r6
+# CHECK: d58: 7c 0a 24 b8 mov.d1 r23, r2
+# CHECK: d5c: 7c 0a e4 e8 mov.d1 r29, r14
+# CHECK: d60: 7c 0a 50 d0 mov.d1 r26, dn1
+# CHECK: d64: 7c 0a b4 50 mov.d1 r10, r11
+# CHECK: d68: 7c 0a 70 11 mov.d1 r2, dc5
+# CHECK: d6c: 7c 0a 34 89 mov.d1 r17, r19
+# CHECK: d70: 7c 0a 48 80 mov.d1 r16, upssign0
+# CHECK: d74: 7c 0a e4 c1 mov.d1 r24, r30
+# CHECK: d78: 7c 0a 94 e0 mov.d1 r28, r9
+# CHECK: d7c: 7c 0a 24 69 mov.d1 r13, r18
+# CHECK: d80: 7c 0a b8 01 mov.d1 r0, s3
+# CHECK: d84: 7c 0a 80 31 mov.d1 r6, m6
+# CHECK: d88: 7c 0a 84 a0 mov.d1 r20, r8
+# CHECK: d8c: 7c 0a d8 b0 mov.d1 r22, p3
+# CHECK: d90: 7c 0a 84 19 mov.d1 r3, r24
+# CHECK: d94: 7c 0a 8c 20 mov.d1 r4, sp
+# CHECK: d98: 7c 0a c0 f9 mov.d1 r31, m7
+# CHECK: d9c: 7c 0a 78 09 mov.d1 r1, le
+# CHECK: da0: 7c 0a 0c d8 mov.d1 r27, ls
+# CHECK: da4: 7c 0a e0 79 mov.d1 r15, dj7
+# CHECK: da8: 7c 0a 60 71 mov.d1 r14, dj5
+# CHECK: dac: 7c 0a 14 40 mov.d1 r8, r1
+# CHECK: db0: 7c 0a f8 61 mov.d1 r12, lr
+# CHECK: db4: 7c 0a b0 f1 mov.d1 r30, dc6
+# CHECK: db8: 7c 0a a4 90 mov.d1 r18, r10
+# CHECK: dbc: 7c 0a f0 c9 mov.d1 r25, dc7
+# CHECK: dc0: 7c 0a 74 a9 mov.d1 r21, r23
+# CHECK: dc4: 7c 0a f4 39 mov.d1 r7, r31
+# CHECK: dc8: 7c 0a 88 99 mov.d1 r19, vaddsign1
+# CHECK: dcc: 7c 0a 00 49 mov.d1 r9, m4
+# CHECK: dd0: 7c 0a d0 59 mov.d1 r11, dn7
+# CHECK: dd4: 7c 0a 78 28 mov.d1 r5, core_id
+# CHECK: dd8: 7c 0a f4 b8 mov.d1 r23, r15
+# CHECK: ddc: 7c 0a 90 e8 mov.d1 r29, dn2
+# CHECK: de0: 7c 0a 98 d0 mov.d1 r26, p2
+# CHECK: de4: 7c 0a 54 51 mov.d1 r10, r21
+# CHECK: de8: 7c 0a 58 10 mov.d1 r2, p1
+# CHECK: dec: 7c 0a 06 11 mov.d2 r2, r16
+# CHECK: df0: 7c 0a 6a a8 mov.d2 r21, unpacksign0
+# CHECK: df4: 7c 0a 0a 59 mov.d2 r11, packsign1
+# CHECK: df8: 7c 0a 32 60 mov.d2 r12, dc0
+# CHECK: dfc: 7c 0a 0e 00 mov.d2 r0, ls
+# CHECK: e00: 7c 0a f2 88 mov.d2 r17, dc3
+# CHECK: e04: 7c 0a b2 b9 mov.d2 r23, dc6
+# CHECK: e08: 7c 0a f2 d9 mov.d2 r27, dc7
+# CHECK: e0c: 7c 0a 86 29 mov.d2 r5, r24
+# CHECK: e10: 7c 0a fa 69 mov.d2 r13, lr
+# CHECK: e14: 7c 0a c2 41 mov.d2 r8, m7
+# CHECK: e18: 7c 0a 1a c1 mov.d2 r24, p4
+# CHECK: e1c: 7c 0a fa 20 mov.d2 r4, lc
+# CHECK: e20: 7c 0a 8e 38 mov.d2 r7, sp
+# CHECK: e24: 7c 0a 72 91 mov.d2 r18, dc5
+# CHECK: e28: 7c 0a 16 d1 mov.d2 r26, r17
+# CHECK: e2c: 7c 0a 12 78 mov.d2 r15, dn0
+# CHECK: e30: 7c 0a 96 f9 mov.d2 r31, r25
+# CHECK: e34: 7c 0a 0a 18 mov.d2 r3, packsign0
+# CHECK: e38: 7c 0a 46 30 mov.d2 r6, r4
+# CHECK: e3c: 7c 0a b6 08 mov.d2 r1, r11
+# CHECK: e40: 7c 0a a2 f1 mov.d2 r30, dj6
+# CHECK: e44: 7c 0a 92 e0 mov.d2 r28, dn2
+# CHECK: e48: 7c 0a 9a e8 mov.d2 r29, p2
+# CHECK: e4c: 7c 0a 26 a0 mov.d2 r20, r2
+# CHECK: e50: 7c 0a 3a 49 mov.d2 r9, s2
+# CHECK: e54: 7c 0a e6 81 mov.d2 r16, r30
+# CHECK: e58: 7c 0a e2 b1 mov.d2 r22, dj7
+# CHECK: e5c: 7c 0a 32 51 mov.d2 r10, dc4
+# CHECK: e60: 7c 0a d2 99 mov.d2 r19, dn7
+# CHECK: e64: 7c 0a 02 c8 mov.d2 r25, m0
+# CHECK: e68: 7c 0a 8a 70 mov.d2 r14, vaddsign0
+# CHECK: e6c: 7c 0a e6 10 mov.d2 r2, r14
+# CHECK: e70: 7c 0a 56 a9 mov.d2 r21, r21
+# CHECK: e74: 7c 0a c6 59 mov.d2 r11, r28
+# CHECK: e78: 7c 0a 92 61 mov.d2 r12, dn6
+# CHECK: e7c: 7c 0a 76 01 mov.d2 r0, r23
+# CHECK: e80: 7c 0a 4a 88 mov.d2 r17, upssign0
+# CHECK: e84: 7c 0a d6 b9 mov.d2 r23, r29
+# CHECK: e88: 7c 0a e2 d8 mov.d2 r27, dj3
+# CHECK: e8c: 7c 0a 52 28 mov.d2 r5, dn1
+# CHECK: e90: 7c 0a 7a 68 mov.d2 r13, core_id
+# CHECK: e94: 7c 0a 16 40 mov.d2 r8, r1
+# CHECK: e98: 7c 0a 8a c1 mov.d2 r24, vaddsign1
+# CHECK: e9c: 7c 0a c6 20 mov.d2 r4, r12
+# CHECK: ea0: 7c 0a 56 38 mov.d2 r7, r5
+# CHECK: ea4: 7c 0a 72 90 mov.d2 r18, dc1
+# CHECK: ea8: 7c 0a 96 d0 mov.d2 r26, r9
+# CHECK: eac: 7c 0a a6 79 mov.d2 r15, r26
+# CHECK: eb0: 7c 0a f6 f9 mov.d2 r31, r31
+# CHECK: eb4: 7c 0a 9a 19 mov.d2 r3, p6
+# CHECK: eb8: 7c 0a f6 30 mov.d2 r6, r15
+# CHECK: ebc: 7c 0a 4a 09 mov.d2 r1, upssign1
+# CHECK: ec0: 7c 0a da f0 mov.d2 r30, p3
+# CHECK: ec4: 7c 0a 52 e1 mov.d2 r28, dn5
+# CHECK: ec8: 7c 0a a2 e8 mov.d2 r29, dj2
+# CHECK: ecc: 7c 0a 2a a0 mov.d2 r20, srssign0
+# CHECK: ed0: 7c 0a 46 49 mov.d2 r9, r20
+# CHECK: ed4: 7c 0a b6 81 mov.d2 r16, r27
+# CHECK: ed8: 7c 0a 06 b0 mov.d2 r22, r0
+# CHECK: edc: 7c 0a 1a 50 mov.d2 r10, p0
+# CHECK: ee0: 7c 0a a6 98 mov.d2 r19, r10
+# CHECK: ee4: 7c 0a 5a c9 mov.d2 r25, p5
+# CHECK: ee8: 7c 0a d6 70 mov.d2 r14, r13
+# CHECK: eec: 7c 0a d2 10 mov.d2 r2, dn3
+# CHECK: ef0: 7c 0a 22 a9 mov.d2 r21, dj4
+# CHECK: ef4: 7c 0a 82 59 mov.d2 r11, m6
+# CHECK: ef8: 7c 0a 36 60 mov.d2 r12, r3
+# CHECK: efc: 7c 0a ba 00 mov.d2 r0, s1
+# CHECK: f00: 7c 0a 66 89 mov.d2 r17, r22
+# CHECK: f04: 7c 0a 66 b8 mov.d2 r23, r6
+# CHECK: f08: 7c 0a 62 d9 mov.d2 r27, dj5
+# CHECK: f0c: 7c 0a 62 28 mov.d2 r5, dj1
+# CHECK: f10: 7c 0a 7a 69 mov.d2 r13, le
+# CHECK: f14: 7c 0a 22 40 mov.d2 r8, dj0
+# CHECK: f18: 7c 0a 3a c0 mov.d2 r24, s0
+# CHECK: f1c: 7c 0a 36 21 mov.d2 r4, r19
+# CHECK: f20: 7c 0a 12 39 mov.d2 r7, dn4
+# CHECK: f24: 7c 0a 5a 90 mov.d2 r18, p1
+# CHECK: f28: 7c 0a 76 d0 mov.d2 r26, r7
+# CHECK: f2c: 7c 0a 82 78 mov.d2 r15, m2
+# CHECK: f30: 7c 0a da f9 mov.d2 r31, p7
+# CHECK: f34: 7c 0a 42 19 mov.d2 r3, m5
+# CHECK: f38: 7c 0a 86 30 mov.d2 r6, r8
+# CHECK: f3c: 7c 0a 42 08 mov.d2 r1, m1
+# CHECK: f40: 7c 0a 2a f1 mov.d2 r30, srssign1
+# CHECK: f44: 7c 0a 6a e1 mov.d2 r28, unpacksign1
+# CHECK: f48: 7c 0a 26 e9 mov.d2 r29, r18
+# CHECK: f4c: 7c 0a c2 a0 mov.d2 r20, m3
+# CHECK: f50: 7c 0a ba 49 mov.d2 r9, s3
+# CHECK: f54: 7c 0a b2 80 mov.d2 r16, dc2
+# CHECK: f58: 7c 0a 02 b1 mov.d2 r22, m4
+# CHECK: f5c: 7c 0a 40 a3 mov.d3 r20, m5
+# CHECK: f60: 7c 0a a0 52 mov.d3 r10, dj2
+# CHECK: f64: 7c 0a 54 3b mov.d3 r7, r21
+# CHECK: f68: 7c 0a a4 ba mov.d3 r23, r10
+# CHECK: f6c: 7c 0a 30 9b mov.d3 r19, dc4
+# CHECK: f70: 7c 0a 04 c3 mov.d3 r24, r16
+# CHECK: f74: 7c 0a 14 13 mov.d3 r2, r17
+# CHECK: f78: 7c 0a f4 8b mov.d3 r17, r31
+# CHECK: f7c: 7c 0a 64 ca mov.d3 r25, r6
+# CHECK: f80: 7c 0a 08 1b mov.d3 r3, packsign1
+# CHECK: f84: 7c 0a 74 aa mov.d3 r21, r7
+# CHECK: f88: 7c 0a 94 4b mov.d3 r9, r25
+# CHECK: f8c: 7c 0a 70 72 mov.d3 r14, dc1
+# CHECK: f90: 7c 0a f0 fb mov.d3 r31, dc7
+# CHECK: f94: 7c 0a 48 0b mov.d3 r1, upssign1
+# CHECK: f98: 7c 0a 18 33 mov.d3 r6, p4
+# CHECK: f9c: 7c 0a f8 42 mov.d3 r8, lc
+# CHECK: fa0: 7c 0a 50 92 mov.d3 r18, dn1
+# CHECK: fa4: 7c 0a e4 da mov.d3 r27, r14
+# CHECK: fa8: 7c 0a 50 e3 mov.d3 r28, dn5
+# CHECK: fac: 7c 0a b8 5b mov.d3 r11, s3
+# CHECK: fb0: 7c 0a 78 63 mov.d3 r12, le
+# CHECK: fb4: 7c 0a d8 6a mov.d3 r13, p3
+# CHECK: fb8: 7c 0a 10 23 mov.d3 r4, dn4
+# CHECK: fbc: 7c 0a e4 eb mov.d3 r29, r30
+# CHECK: fc0: 7c 0a 14 82 mov.d3 r16, r1
+# CHECK: fc4: 7c 0a e0 f2 mov.d3 r30, dj3
+# CHECK: fc8: 7c 0a 00 b3 mov.d3 r22, m4
+# CHECK: fcc: 7c 0a 04 d2 mov.d3 r26, r0
+# CHECK: fd0: 7c 0a 88 02 mov.d3 r0, vaddsign0
+# CHECK: fd4: 7c 0a 94 7a mov.d3 r15, r9
+# CHECK: fd8: 7c 0a 20 2a mov.d3 r5, dj0
+# CHECK: fdc: 7c 0a 38 a3 mov.d3 r20, s2
+# CHECK: fe0: 7c 0a 88 53 mov.d3 r10, vaddsign1
+# CHECK: fe4: 7c 0a 44 3b mov.d3 r7, r20
+# CHECK: fe8: 7c 0a 70 bb mov.d3 r23, dc5
+# CHECK: fec: 7c 0a 68 9b mov.d3 r19, unpacksign1
+# CHECK: ff0: 7c 0a 90 c3 mov.d3 r24, dn6
+# CHECK: ff4: 7c 0a 98 13 mov.d3 r2, p6
+# CHECK: ff8: 7c 0a b0 8b mov.d3 r17, dc6
+# CHECK: ffc: 7c 0a 80 ca mov.d3 r25, m2
+# CHECK: 1000: 7c 0a 40 1a mov.d3 r3, m1
+# CHECK: 1004: 7c 0a b8 aa mov.d3 r21, s1
+# CHECK: 1008: 7c 0a b0 4a mov.d3 r9, dc2
+# CHECK: 100c: 7c 0a 34 73 mov.d3 r14, r19
+# CHECK: 1010: 7c 0a 24 fb mov.d3 r31, r18
+# CHECK: 1014: 7c 0a 28 0a mov.d3 r1, srssign0
+# CHECK: 1018: 7c 0a 54 32 mov.d3 r6, r5
+# CHECK: 101c: 7c 0a 38 42 mov.d3 r8, s0
+# CHECK: 1020: 7c 0a 98 92 mov.d3 r18, p2
+# CHECK: 1024: 7c 0a 58 da mov.d3 r27, p1
+# CHECK: 1028: 7c 0a 0c e2 mov.d3 r28, ls
+# CHECK: 102c: 7c 0a a0 5b mov.d3 r11, dj6
+# CHECK: 1030: 7c 0a 90 62 mov.d3 r12, dn2
+# CHECK: 1034: 7c 0a 18 6a mov.d3 r13, p0
+# CHECK: 1038: 7c 0a d0 22 mov.d3 r4, dn3
+# CHECK: 103c: 7c 0a d0 eb mov.d3 r29, dn7
+# CHECK: 1040: 7c 0a c4 82 mov.d3 r16, r12
+# CHECK: 1044: 7c 0a 00 f2 mov.d3 r30, m0
+# CHECK: 1048: 7c 0a b4 b2 mov.d3 r22, r11
+# CHECK: 104c: 7c 0a 44 d2 mov.d3 r26, r4
+# CHECK: 1050: 7c 0a f8 03 mov.d3 r0, lr
+# CHECK: 1054: 7c 0a 34 7a mov.d3 r15, r3
+# CHECK: 1058: 7c 0a b4 2b mov.d3 r5, r27
+# CHECK: 105c: 7c 0a 60 a3 mov.d3 r20, dj5
+# CHECK: 1060: 7c 0a 68 52 mov.d3 r10, unpacksign0
+# CHECK: 1064: 7c 0a c0 3a mov.d3 r7, m3
+# CHECK: 1068: 7c 0a a4 bb mov.d3 r23, r26
+# CHECK: 106c: 7c 0a d8 9b mov.d3 r19, p7
+# CHECK: 1070: 7c 0a 64 c3 mov.d3 r24, r22
+# CHECK: 1074: 7c 0a 74 13 mov.d3 r2, r23
+# CHECK: 1078: 7c 0a 8c 8a mov.d3 r17, sp
+# CHECK: 107c: 7c 0a 60 ca mov.d3 r25, dj1
+# CHECK: 1080: 7c 0a 24 1a mov.d3 r3, r2
+# CHECK: 1084: 7c 0a 20 ab mov.d3 r21, dj4
+# CHECK: 1088: 7c 0a 80 4b mov.d3 r9, m6
+# CHECK: 108c: 7c 0a 84 72 mov.d3 r14, r8
+# CHECK: 1090: 7c 0a 10 fa mov.d3 r31, dn0
+# CHECK: 1094: 7c 0a 30 0a mov.d3 r1, dc0
+# CHECK: 1098: 7c 0a d4 33 mov.d3 r6, r29
+# CHECK: 109c: 7c 0a 78 42 mov.d3 r8, core_id
+# CHECK: 10a0: 7c 0a c0 93 mov.d3 r18, m7
+# CHECK: 10a4: 7c 0a f4 da mov.d3 r27, r15
+# CHECK: 10a8: 7c 0a 58 e3 mov.d3 r28, p5
+# CHECK: 10ac: 7c 0a c4 5b mov.d3 r11, r28
+# CHECK: 10b0: 7c 0a 08 62 mov.d3 r12, packsign0
+# CHECK: 10b4: 7c 0a e0 6b mov.d3 r13, dj7
+# CHECK: 10b8: 7c 0a 28 23 mov.d3 r4, srssign1
+# CHECK: 10bc: 7c 0a f0 ea mov.d3 r29, dc3
+# CHECK: 10c0: 7c 0a d4 82 mov.d3 r16, r13
+# CHECK: 10c4: 7c 0a 84 f3 mov.d3 r30, r24
+# CHECK: 10c8: 7c 0a 48 b2 mov.d3 r22, upssign0
+# CHECK: 10cc: 7c 0a 46 4a mov.d4 r9, r4
+# CHECK: 10d0: 7c 0a f2 aa mov.d4 r21, dc3
+# CHECK: 10d4: 7c 0a a6 ba mov.d4 r23, r10
+# CHECK: 10d8: 7c 0a 12 f3 mov.d4 r30, dn4
+# CHECK: 10dc: 7c 0a 9a 03 mov.d4 r0, p6
+# CHECK: 10e0: 7c 0a 12 2a mov.d4 r5, dn0
+# CHECK: 10e4: 7c 0a c6 ca mov.d4 r25, r12
+# CHECK: 10e8: 7c 0a 26 b3 mov.d4 r22, r18
+# CHECK: 10ec: 7c 0a f2 8b mov.d4 r17, dc7
+# CHECK: 10f0: 7c 0a a2 eb mov.d4 r29, dj6
+# CHECK: 10f4: 7c 0a b6 6a mov.d4 r13, r11
+# CHECK: 10f8: 7c 0a 96 1b mov.d4 r3, r25
+# CHECK: 10fc: 7c 0a d2 3a mov.d4 r7, dn3
+# CHECK: 1100: 7c 0a 7a 82 mov.d4 r16, core_id
+# CHECK: 1104: 7c 0a fa 0a mov.d4 r1, lc
+# CHECK: 1108: 7c 0a 46 a3 mov.d4 r20, r20
+# CHECK: 110c: 7c 0a e6 5b mov.d4 r11, r30
+# CHECK: 1110: 7c 0a 82 e2 mov.d4 r28, m2
+# CHECK: 1114: 7c 0a a6 db mov.d4 r27, r26
+# CHECK: 1118: 7c 0a 96 32 mov.d4 r6, r9
+# CHECK: 111c: 7c 0a 0e 52 mov.d4 r10, ls
+# CHECK: 1120: 7c 0a 86 23 mov.d4 r4, r24
+# CHECK: 1124: 7c 0a 22 7b mov.d4 r15, dj4
+# CHECK: 1128: 7c 0a 36 63 mov.d4 r12, r19
+# CHECK: 112c: 7c 0a 42 fa mov.d4 r31, m1
+# CHECK: 1130: 7c 0a 16 d3 mov.d4 r26, r17
+# CHECK: 1134: 7c 0a 9a 72 mov.d4 r14, p2
+# CHECK: 1138: 7c 0a 66 13 mov.d4 r2, r22
+# CHECK: 113c: 7c 0a 3a 9b mov.d4 r19, s2
+# CHECK: 1140: 7c 0a da 93 mov.d4 r18, p7
+# CHECK: 1144: 7c 0a 32 42 mov.d4 r8, dc0
+# CHECK: 1148: 7c 0a e2 c2 mov.d4 r24, dj3
+# CHECK: 114c: 7c 0a 72 4b mov.d4 r9, dc5
+# CHECK: 1150: 7c 0a 66 aa mov.d4 r21, r6
+# CHECK: 1154: 7c 0a 92 ba mov.d4 r23, dn2
+# CHECK: 1158: 7c 0a f6 f3 mov.d4 r30, r31
+# CHECK: 115c: 7c 0a ba 02 mov.d4 r0, s1
+# CHECK: 1160: 7c 0a c6 2b mov.d4 r5, r28
+# CHECK: 1164: 7c 0a 42 cb mov.d4 r25, m5
+# CHECK: 1168: 7c 0a 8a b2 mov.d4 r22, vaddsign0
+# CHECK: 116c: 7c 0a 1a 8a mov.d4 r17, p0
+# CHECK: 1170: 7c 0a 62 ea mov.d4 r29, dj1
+# CHECK: 1174: 7c 0a c2 6b mov.d4 r13, m7
+# CHECK: 1178: 7c 0a 82 1b mov.d4 r3, m6
+# CHECK: 117c: 7c 0a 0a 3b mov.d4 r7, packsign1
+# CHECK: 1180: 7c 0a 06 82 mov.d4 r16, r0
+# CHECK: 1184: 7c 0a b6 0b mov.d4 r1, r27
+# CHECK: 1188: 7c 0a 86 a2 mov.d4 r20, r8
+# CHECK: 118c: 7c 0a 56 5b mov.d4 r11, r21
+# CHECK: 1190: 7c 0a 52 e2 mov.d4 r28, dn1
+# CHECK: 1194: 7c 0a d6 da mov.d4 r27, r13
+# CHECK: 1198: 7c 0a ba 33 mov.d4 r6, s3
+# CHECK: 119c: 7c 0a b2 52 mov.d4 r10, dc2
+# CHECK: 11a0: 7c 0a 4a 23 mov.d4 r4, upssign1
+# CHECK: 11a4: 7c 0a 76 7b mov.d4 r15, r23
+# CHECK: 11a8: 7c 0a 92 63 mov.d4 r12, dn6
+# CHECK: 11ac: 7c 0a fa fb mov.d4 r31, lr
+# CHECK: 11b0: 7c 0a 36 d2 mov.d4 r26, r3
+# CHECK: 11b4: 7c 0a 5a 72 mov.d4 r14, p1
+# CHECK: 11b8: 7c 0a 7a 13 mov.d4 r2, le
+# CHECK: 11bc: 7c 0a e6 9a mov.d4 r19, r14
+# CHECK: 11c0: 7c 0a 22 92 mov.d4 r18, dj0
+# CHECK: 11c4: 7c 0a d2 43 mov.d4 r8, dn7
+# CHECK: 11c8: 7c 0a 56 c2 mov.d4 r24, r5
+# CHECK: 11cc: 7c 0a 3a 4a mov.d4 r9, s0
+# CHECK: 11d0: 7c 0a 02 aa mov.d4 r21, m0
+# CHECK: 11d4: 7c 0a 8e ba mov.d4 r23, sp
+# CHECK: 11d8: 7c 0a d6 f3 mov.d4 r30, r29
+# CHECK: 11dc: 7c 0a e2 03 mov.d4 r0, dj7
+# CHECK: 11e0: 7c 0a 0a 2a mov.d4 r5, packsign0
+# CHECK: 11e4: 7c 0a 2a cb mov.d4 r25, srssign1
+# CHECK: 11e8: 7c 0a 72 b2 mov.d4 r22, dc1
+# CHECK: 11ec: 7c 0a 32 8b mov.d4 r17, dc4
+# CHECK: 11f0: 7c 0a 8a eb mov.d4 r29, vaddsign1
+# CHECK: 11f4: 7c 0a 4a 6a mov.d4 r13, upssign0
+# CHECK: 11f8: 7c 0a c2 1a mov.d4 r3, m3
+# CHECK: 11fc: 7c 0a 6a 3a mov.d4 r7, unpacksign0
+# CHECK: 1200: 7c 0a 26 82 mov.d4 r16, r2
+# CHECK: 1204: 7c 0a 02 0b mov.d4 r1, m4
+# CHECK: 1208: 7c 0a 1a a3 mov.d4 r20, p4
+# CHECK: 120c: 7c 0a 6a 5b mov.d4 r11, unpacksign1
+# CHECK: 1210: 7c 0a 52 e3 mov.d4 r28, dn5
+# CHECK: 1214: 7c 0a b2 db mov.d4 r27, dc6
+# CHECK: 1218: 7c 0a 5a 33 mov.d4 r6, p5
+# CHECK: 121c: 7c 0a f6 52 mov.d4 r10, r15
+# CHECK: 1220: 7c 0a 76 22 mov.d4 r4, r7
+# CHECK: 1224: 7c 0a 2a 7a mov.d4 r15, srssign0
+# CHECK: 1228: 7c 0a 16 62 mov.d4 r12, r1
+# CHECK: 122c: 7c 0a da fa mov.d4 r31, p3
+# CHECK: 1230: 7c 0a 62 d3 mov.d4 r26, dj5
+# CHECK: 1234: 7c 0a 06 73 mov.d4 r14, r16
+# CHECK: 1238: 7c 0a a2 12 mov.d4 r2, dj2
+# CHECK: 123c: 7c 0a 30 dc mov.d5 r27, dc0
+# CHECK: 1240: 7c 0a 60 8d mov.d5 r17, dj5
+# CHECK: 1244: 7c 0a 60 f4 mov.d5 r30, dj1
+# CHECK: 1248: 7c 0a 38 05 mov.d5 r0, s2
+# CHECK: 124c: 7c 0a a4 d5 mov.d5 r26, r26
+# CHECK: 1250: 7c 0a 10 75 mov.d5 r14, dn4
+# CHECK: 1254: 7c 0a 14 85 mov.d5 r16, r17
+# CHECK: 1258: 7c 0a 8c 64 mov.d5 r12, sp
+# CHECK: 125c: 7c 0a 70 3c mov.d5 r7, dc1
+# CHECK: 1260: 7c 0a a0 9c mov.d5 r19, dj2
+# CHECK: 1264: 7c 0a a4 7c mov.d5 r15, r10
+# CHECK: 1268: 7c 0a 90 ed mov.d5 r29, dn6
+# CHECK: 126c: 7c 0a d8 6c mov.d5 r13, p3
+# CHECK: 1270: 7c 0a 34 fd mov.d5 r31, r19
+# CHECK: 1274: 7c 0a f4 14 mov.d5 r2, r15
+# CHECK: 1278: 7c 0a 34 cc mov.d5 r25, r3
+# CHECK: 127c: 7c 0a e0 55 mov.d5 r10, dj7
+# CHECK: 1280: 7c 0a 58 1d mov.d5 r3, p5
+# CHECK: 1284: 7c 0a b8 bd mov.d5 r23, s3
+# CHECK: 1288: 7c 0a 08 ac mov.d5 r21, packsign0
+# CHECK: 128c: 7c 0a e4 a5 mov.d5 r20, r30
+# CHECK: 1290: 7c 0a 74 4d mov.d5 r9, r23
+# CHECK: 1294: 7c 0a 20 94 mov.d5 r18, dj0
+# CHECK: 1298: 7c 0a 08 25 mov.d5 r4, packsign1
+# CHECK: 129c: 7c 0a d0 b4 mov.d5 r22, dn3
+# CHECK: 12a0: 7c 0a 48 e4 mov.d5 r28, upssign0
+# CHECK: 12a4: 7c 0a f0 45 mov.d5 r8, dc7
+# CHECK: 12a8: 7c 0a 0c 5c mov.d5 r11, ls
+# CHECK: 12ac: 7c 0a c4 34 mov.d5 r6, r12
+# CHECK: 12b0: 7c 0a 78 c4 mov.d5 r24, core_id
+# CHECK: 12b4: 7c 0a 68 2c mov.d5 r5, unpacksign0
+# CHECK: 12b8: 7c 0a 44 0c mov.d5 r1, r4
+# CHECK: 12bc: 7c 0a b8 dc mov.d5 r27, s1
+# CHECK: 12c0: 7c 0a 54 8c mov.d5 r17, r5
+# CHECK: 12c4: 7c 0a 10 f4 mov.d5 r30, dn0
+# CHECK: 12c8: 7c 0a 30 05 mov.d5 r0, dc4
+# CHECK: 12cc: 7c 0a 98 d4 mov.d5 r26, p2
+# CHECK: 12d0: 7c 0a 98 75 mov.d5 r14, p6
+# CHECK: 12d4: 7c 0a 00 85 mov.d5 r16, m4
+# CHECK: 12d8: 7c 0a 80 64 mov.d5 r12, m2
+# CHECK: 12dc: 7c 0a 38 3c mov.d5 r7, s0
+# CHECK: 12e0: 7c 0a 88 9c mov.d5 r19, vaddsign0
+# CHECK: 12e4: 7c 0a 70 7d mov.d5 r15, dc5
+# CHECK: 12e8: 7c 0a a0 ed mov.d5 r29, dj6
+# CHECK: 12ec: 7c 0a 68 6d mov.d5 r13, unpacksign1
+# CHECK: 12f0: 7c 0a 48 fd mov.d5 r31, upssign1
+# CHECK: 12f4: 7c 0a 24 14 mov.d5 r2, r2
+# CHECK: 12f8: 7c 0a 84 cc mov.d5 r25, r8
+# CHECK: 12fc: 7c 0a 28 55 mov.d5 r10, srssign1
+# CHECK: 1300: 7c 0a 20 1d mov.d5 r3, dj4
+# CHECK: 1304: 7c 0a e0 bc mov.d5 r23, dj3
+# CHECK: 1308: 7c 0a b0 ad mov.d5 r21, dc6
+# CHECK: 130c: 7c 0a c4 a5 mov.d5 r20, r28
+# CHECK: 1310: 7c 0a f4 4d mov.d5 r9, r31
+# CHECK: 1314: 7c 0a 84 95 mov.d5 r18, r24
+# CHECK: 1318: 7c 0a 24 25 mov.d5 r4, r18
+# CHECK: 131c: 7c 0a 40 b4 mov.d5 r22, m1
+# CHECK: 1320: 7c 0a e4 e4 mov.d5 r28, r14
+# CHECK: 1324: 7c 0a d8 45 mov.d5 r8, p7
+# CHECK: 1328: 7c 0a 88 5d mov.d5 r11, vaddsign1
+# CHECK: 132c: 7c 0a c0 34 mov.d5 r6, m3
+# CHECK: 1330: 7c 0a b4 c5 mov.d5 r24, r27
+# CHECK: 1334: 7c 0a 78 2d mov.d5 r5, le
+# CHECK: 1338: 7c 0a 58 0c mov.d5 r1, p1
+# CHECK: 133c: 7c 0a d4 dc mov.d5 r27, r13
+# CHECK: 1340: 7c 0a 74 8c mov.d5 r17, r7
+# CHECK: 1344: 7c 0a 94 f5 mov.d5 r30, r25
+# CHECK: 1348: 7c 0a d0 05 mov.d5 r0, dn7
+# CHECK: 134c: 7c 0a b4 d4 mov.d5 r26, r11
+# CHECK: 1350: 7c 0a d4 75 mov.d5 r14, r29
+# CHECK: 1354: 7c 0a 14 84 mov.d5 r16, r1
+# CHECK: 1358: 7c 0a 64 64 mov.d5 r12, r6
+# CHECK: 135c: 7c 0a 90 3c mov.d5 r7, dn2
+# CHECK: 1360: 7c 0a f8 9c mov.d5 r19, lc
+# CHECK: 1364: 7c 0a 04 7d mov.d5 r15, r16
+# CHECK: 1368: 7c 0a 00 ec mov.d5 r29, m0
+# CHECK: 136c: 7c 0a 18 6d mov.d5 r13, p4
+# CHECK: 1370: 7c 0a 40 fd mov.d5 r31, m5
+# CHECK: 1374: 7c 0a 18 14 mov.d5 r2, p0
+# CHECK: 1378: 7c 0a f8 cd mov.d5 r25, lr
+# CHECK: 137c: 7c 0a 04 54 mov.d5 r10, r0
+# CHECK: 1380: 7c 0a 64 1d mov.d5 r3, r22
+# CHECK: 1384: 7c 0a 44 bd mov.d5 r23, r20
+# CHECK: 1388: 7c 0a b0 ac mov.d5 r21, dc2
+# CHECK: 138c: 7c 0a 50 a5 mov.d5 r20, dn5
+# CHECK: 1390: 7c 0a 94 4c mov.d5 r9, r9
+# CHECK: 1394: 7c 0a 28 94 mov.d5 r18, srssign0
+# CHECK: 1398: 7c 0a 80 25 mov.d5 r4, m6
+# CHECK: 139c: 7c 0a 50 b4 mov.d5 r22, dn1
+# CHECK: 13a0: 7c 0a f0 e4 mov.d5 r28, dc3
+# CHECK: 13a4: 7c 0a 54 45 mov.d5 r8, r21
+# CHECK: 13a8: 7c 0a c0 5d mov.d5 r11, m7
+# CHECK: 13ac: 7c 0a 02 2d mov.d6 r5, m4
+# CHECK: 13b0: 7c 0a 76 25 mov.d6 r4, r23
+# CHECK: 13b4: 7c 0a 36 dc mov.d6 r27, r3
+# CHECK: 13b8: 7c 0a 0e 1c mov.d6 r3, ls
+# CHECK: 13bc: 7c 0a 66 e5 mov.d6 r28, r22
+# CHECK: 13c0: 7c 0a 56 ac mov.d6 r21, r5
+# CHECK: 13c4: 7c 0a 86 44 mov.d6 r8, r8
+# CHECK: 13c8: 7c 0a f6 4c mov.d6 r9, r15
+# CHECK: 13cc: 7c 0a 4a f4 mov.d6 r30, upssign0
+# CHECK: 13d0: 7c 0a 82 6d mov.d6 r13, m6
+# CHECK: 13d4: 7c 0a 76 0c mov.d6 r1, r7
+# CHECK: 13d8: 7c 0a 1a 55 mov.d6 r10, p4
+# CHECK: 13dc: 7c 0a 62 5d mov.d6 r11, dj5
+# CHECK: 13e0: 7c 0a d6 b5 mov.d6 r22, r29
+# CHECK: 13e4: 7c 0a 16 9d mov.d6 r19, r17
+# CHECK: 13e8: 7c 0a 7a 05 mov.d6 r0, le
+# CHECK: 13ec: 7c 0a ba ed mov.d6 r29, s3
+# CHECK: 13f0: 7c 0a 46 15 mov.d6 r2, r20
+# CHECK: 13f4: 7c 0a 02 74 mov.d6 r14, m0
+# CHECK: 13f8: 7c 0a 7a 8c mov.d6 r17, core_id
+# CHECK: 13fc: 7c 0a 86 d5 mov.d6 r26, r24
+# CHECK: 1400: 7c 0a d2 65 mov.d6 r12, dn7
+# CHECK: 1404: 7c 0a 8e 94 mov.d6 r18, sp
+# CHECK: 1408: 7c 0a e6 34 mov.d6 r6, r14
+# CHECK: 140c: 7c 0a e2 bc mov.d6 r23, dj3
+# CHECK: 1410: 7c 0a 32 a4 mov.d6 r20, dc0
+# CHECK: 1414: 7c 0a 42 84 mov.d6 r16, m1
+# CHECK: 1418: 7c 0a 06 fc mov.d6 r31, r0
+# CHECK: 141c: 7c 0a da cd mov.d6 r25, p7
+# CHECK: 1420: 7c 0a 92 7d mov.d6 r15, dn6
+# CHECK: 1424: 7c 0a 06 3d mov.d6 r7, r16
+# CHECK: 1428: 7c 0a d6 c4 mov.d6 r24, r13
+# CHECK: 142c: 7c 0a f2 2c mov.d6 r5, dc3
+# CHECK: 1430: 7c 0a 9a 24 mov.d6 r4, p2
+# CHECK: 1434: 7c 0a 2a dd mov.d6 r27, srssign1
+# CHECK: 1438: 7c 0a 22 1d mov.d6 r3, dj4
+# CHECK: 143c: 7c 0a a6 e4 mov.d6 r28, r10
+# CHECK: 1440: 7c 0a 96 ac mov.d6 r21, r9
+# CHECK: 1444: 7c 0a 5a 45 mov.d6 r8, p5
+# CHECK: 1448: 7c 0a 6a 4d mov.d6 r9, unpacksign1
+# CHECK: 144c: 7c 0a c6 f5 mov.d6 r30, r28
+# CHECK: 1450: 7c 0a b2 6d mov.d6 r13, dc6
+# CHECK: 1454: 7c 0a da 0c mov.d6 r1, p3
+# CHECK: 1458: 7c 0a 52 55 mov.d6 r10, dn5
+# CHECK: 145c: 7c 0a 32 5d mov.d6 r11, dc4
+# CHECK: 1460: 7c 0a 22 b4 mov.d6 r22, dj0
+# CHECK: 1464: 7c 0a 12 9c mov.d6 r19, dn0
+# CHECK: 1468: 7c 0a 96 05 mov.d6 r0, r25
+# CHECK: 146c: 7c 0a b6 ec mov.d6 r29, r11
+# CHECK: 1470: 7c 0a fa 15 mov.d6 r2, lr
+# CHECK: 1474: 7c 0a fa 74 mov.d6 r14, lc
+# CHECK: 1478: 7c 0a b6 8d mov.d6 r17, r27
+# CHECK: 147c: 7c 0a c6 d4 mov.d6 r26, r12
+# CHECK: 1480: 7c 0a c2 64 mov.d6 r12, m3
+# CHECK: 1484: 7c 0a a2 95 mov.d6 r18, dj6
+# CHECK: 1488: 7c 0a 8a 35 mov.d6 r6, vaddsign1
+# CHECK: 148c: 7c 0a f6 bd mov.d6 r23, r31
+# CHECK: 1490: 7c 0a 0a a4 mov.d6 r20, packsign0
+# CHECK: 1494: 7c 0a 5a 84 mov.d6 r16, p1
+# CHECK: 1498: 7c 0a e6 fd mov.d6 r31, r30
+# CHECK: 149c: 7c 0a d2 cc mov.d6 r25, dn3
+# CHECK: 14a0: 7c 0a 8a 7c mov.d6 r15, vaddsign0
+# CHECK: 14a4: 7c 0a 72 3c mov.d6 r7, dc1
+# CHECK: 14a8: 7c 0a 4a c5 mov.d6 r24, upssign1
+# CHECK: 14ac: 7c 0a 66 2c mov.d6 r5, r6
+# CHECK: 14b0: 7c 0a a6 25 mov.d6 r4, r26
+# CHECK: 14b4: 7c 0a 6a dc mov.d6 r27, unpacksign0
+# CHECK: 14b8: 7c 0a 2a 1c mov.d6 r3, srssign0
+# CHECK: 14bc: 7c 0a 92 e4 mov.d6 r28, dn2
+# CHECK: 14c0: 7c 0a 36 ad mov.d6 r21, r19
+# CHECK: 14c4: 7c 0a 52 44 mov.d6 r8, dn1
+# CHECK: 14c8: 7c 0a 42 4d mov.d6 r9, m5
+# CHECK: 14cc: 7c 0a 3a f5 mov.d6 r30, s2
+# CHECK: 14d0: 7c 0a f2 6d mov.d6 r13, dc7
+# CHECK: 14d4: 7c 0a 82 0c mov.d6 r1, m2
+# CHECK: 14d8: 7c 0a 3a 54 mov.d6 r10, s0
+# CHECK: 14dc: 7c 0a 62 5c mov.d6 r11, dj1
+# CHECK: 14e0: 7c 0a ba b4 mov.d6 r22, s1
+# CHECK: 14e4: 7c 0a 72 9d mov.d6 r19, dc5
+# CHECK: 14e8: 7c 0a 0a 05 mov.d6 r0, packsign1
+# CHECK: 14ec: 7c 0a 1a ec mov.d6 r29, p0
+# CHECK: 14f0: 7c 0a e2 15 mov.d6 r2, dj7
+# CHECK: 14f4: 7c 0a c2 75 mov.d6 r14, m7
+# CHECK: 14f8: 7c 0a a2 8c mov.d6 r17, dj2
+# CHECK: 14fc: 7c 0a 26 d4 mov.d6 r26, r2
+# CHECK: 1500: 7c 0a 56 65 mov.d6 r12, r21
+# CHECK: 1504: 7c 0a 9a 95 mov.d6 r18, p6
+# CHECK: 1508: 7c 0a 46 34 mov.d6 r6, r4
+# CHECK: 150c: 7c 0a 26 bd mov.d6 r23, r18
+# CHECK: 1510: 7c 0a 16 a4 mov.d6 r20, r1
+# CHECK: 1514: 7c 0a 12 85 mov.d6 r16, dn4
+# CHECK: 1518: 7c 0a b2 fc mov.d6 r31, dc2
+# CHECK: 151c: bc ac e3 55 mov.tlast ms, r10
+# CHECK: 1520: bc ac e3 63 mov.tlast ms, r17
+# CHECK: 1524: bc ac e3 71 mov.tlast ms, r24
+# CHECK: 1528: bc ac e3 41 mov.tlast ms, r0
+# CHECK: 152c: bc ac e3 47 mov.tlast ms, r3
+# CHECK: 1530: bc ac e3 7b mov.tlast ms, r29
+# CHECK: 1534: bc ac e3 5f mov.tlast ms, r15
+# CHECK: 1538: bc ac e3 6b mov.tlast ms, r21
+# CHECK: 153c: bc ac e3 61 mov.tlast ms, r16
+# CHECK: 1540: bc ac e3 6d mov.tlast ms, r22
+# CHECK: 1544: bc ac e3 4b mov.tlast ms, r5
+# CHECK: 1548: bc ac e3 79 mov.tlast ms, r28
+# CHECK: 154c: bc ac e3 4d mov.tlast ms, r6
+# CHECK: 1550: bc ac e3 51 mov.tlast ms, r8
+# CHECK: 1554: bc ac e3 59 mov.tlast ms, r12
+# CHECK: 1558: bc ac e3 69 mov.tlast ms, r20
+# CHECK: 155c: bc ac e3 6f mov.tlast ms, r23
+# CHECK: 1560: bc ac e3 73 mov.tlast ms, r25
+# CHECK: 1564: bc ac e3 4f mov.tlast ms, r7
+# CHECK: 1568: bc ac e3 5d mov.tlast ms, r14
+# CHECK: 156c: bc ac e3 75 mov.tlast ms, r26
+# CHECK: 1570: bc ac e3 7d mov.tlast ms, r30
+# CHECK: 1574: bc ac e3 53 mov.tlast ms, r9
+# CHECK: 1578: bc ac e3 5b mov.tlast ms, r13
+# CHECK: 157c: bc ac e3 77 mov.tlast ms, r27
+# CHECK: 1580: bc ac e3 43 mov.tlast ms, r1
+# CHECK: 1584: bc ac e3 7f mov.tlast ms, r31
+# CHECK: 1588: bc ac e3 57 mov.tlast ms, r11
+# CHECK: 158c: bc ac e3 49 mov.tlast ms, r4
+# CHECK: 1590: bc ac e3 45 mov.tlast ms, r2
+# CHECK: 1594: bc ac e3 65 mov.tlast ms, r18
+# CHECK: 1598: bc ac e3 67 mov.tlast ms, r19

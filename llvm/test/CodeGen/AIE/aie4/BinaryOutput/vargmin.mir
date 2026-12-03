@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VARGMIN
+    $r25 = VARGMIN $y1
+    $r30 = VARGMIN $y4
+    $r28 = VARGMIN $y3
+    $r0 = VARGMIN $y7
+    $r9 = VARGMIN $y5
+    $r6 = VARGMIN $y0
+    $r27 = VARGMIN $y6
+    $r8 = VARGMIN $y2
+    $r2 = VARGMIN $y1
+    $r7 = VARGMIN $y4
+    $r16 = VARGMIN $y3
+    $r13 = VARGMIN $y7
+    $r19 = VARGMIN $y5
+    $r26 = VARGMIN $y0
+    $r11 = VARGMIN $y6
+    $r22 = VARGMIN $y2
+    $r18 = VARGMIN $y1
+    $r17 = VARGMIN $y4
+    $r21 = VARGMIN $y3
+    $r14 = VARGMIN $y7
+    $r4 = VARGMIN $y5
+    $r23 = VARGMIN $y0
+    $r15 = VARGMIN $y6
+    $r31 = VARGMIN $y2
+    $r5 = VARGMIN $y1
+    $r10 = VARGMIN $y4
+    $r12 = VARGMIN $y3
+    $r29 = VARGMIN $y7
+    $r24 = VARGMIN $y5
+    $r20 = VARGMIN $y0
+    $r3 = VARGMIN $y6
+    $r1 = VARGMIN $y2
+
+    ; VARGMIN_f
+    $r16 = VARGMIN_f $y3
+    $r19 = VARGMIN_f $y5
+    $r13 = VARGMIN_f $y2
+    $r14 = VARGMIN_f $y6
+    $r24 = VARGMIN_f $y7
+    $r3 = VARGMIN_f $y1
+    $r7 = VARGMIN_f $y0
+    $r30 = VARGMIN_f $y4
+    $r11 = VARGMIN_f $y3
+    $r5 = VARGMIN_f $y5
+    $r29 = VARGMIN_f $y2
+    $r9 = VARGMIN_f $y6
+    $r4 = VARGMIN_f $y7
+    $r15 = VARGMIN_f $y1
+    $r18 = VARGMIN_f $y0
+    $r31 = VARGMIN_f $y4
+    $r12 = VARGMIN_f $y3
+    $r26 = VARGMIN_f $y5
+    $r28 = VARGMIN_f $y2
+    $r2 = VARGMIN_f $y6
+    $r17 = VARGMIN_f $y7
+    $r27 = VARGMIN_f $y1
+    $r23 = VARGMIN_f $y0
+    $r10 = VARGMIN_f $y4
+    $r25 = VARGMIN_f $y3
+    $r1 = VARGMIN_f $y5
+    $r21 = VARGMIN_f $y2
+    $r20 = VARGMIN_f $y6
+    $r8 = VARGMIN_f $y7
+    $r0 = VARGMIN_f $y1
+    $r22 = VARGMIN_f $y0
+    $r6 = VARGMIN_f $y4
+...
+
+# CHECK: 0: 7c 6a 01 c9 vargmin r25, y1
+# CHECK: 4: 7c 6a 01 f4 vargmin r30, y4
+# CHECK: 8: 7c 6a 01 e3 vargmin r28, y3
+# CHECK: c: 7c 6a 01 07 vargmin r0, y7
+# CHECK: 10: 7c 6a 01 4d vargmin r9, y5
+# CHECK: 14: 7c 6a 01 30 vargmin r6, y0
+# CHECK: 18: 7c 6a 01 de vargmin r27, y6
+# CHECK: 1c: 7c 6a 01 42 vargmin r8, y2
+# CHECK: 20: 7c 6a 01 11 vargmin r2, y1
+# CHECK: 24: 7c 6a 01 3c vargmin r7, y4
+# CHECK: 28: 7c 6a 01 83 vargmin r16, y3
+# CHECK: 2c: 7c 6a 01 6f vargmin r13, y7
+# CHECK: 30: 7c 6a 01 9d vargmin r19, y5
+# CHECK: 34: 7c 6a 01 d0 vargmin r26, y0
+# CHECK: 38: 7c 6a 01 5e vargmin r11, y6
+# CHECK: 3c: 7c 6a 01 b2 vargmin r22, y2
+# CHECK: 40: 7c 6a 01 91 vargmin r18, y1
+# CHECK: 44: 7c 6a 01 8c vargmin r17, y4
+# CHECK: 48: 7c 6a 01 ab vargmin r21, y3
+# CHECK: 4c: 7c 6a 01 77 vargmin r14, y7
+# CHECK: 50: 7c 6a 01 25 vargmin r4, y5
+# CHECK: 54: 7c 6a 01 b8 vargmin r23, y0
+# CHECK: 58: 7c 6a 01 7e vargmin r15, y6
+# CHECK: 5c: 7c 6a 01 fa vargmin r31, y2
+# CHECK: 60: 7c 6a 01 29 vargmin r5, y1
+# CHECK: 64: 7c 6a 01 54 vargmin r10, y4
+# CHECK: 68: 7c 6a 01 63 vargmin r12, y3
+# CHECK: 6c: 7c 6a 01 ef vargmin r29, y7
+# CHECK: 70: 7c 6a 01 c5 vargmin r24, y5
+# CHECK: 74: 7c 6a 01 a0 vargmin r20, y0
+# CHECK: 78: 7c 6a 01 1e vargmin r3, y6
+# CHECK: 7c: 7c 6a 01 0a vargmin r1, y2
+# CHECK: 80: 7c 6a 21 83 vargmin.f r16, y3
+# CHECK: 84: 7c 6a 21 9d vargmin.f r19, y5
+# CHECK: 88: 7c 6a 21 6a vargmin.f r13, y2
+# CHECK: 8c: 7c 6a 21 76 vargmin.f r14, y6
+# CHECK: 90: 7c 6a 21 c7 vargmin.f r24, y7
+# CHECK: 94: 7c 6a 21 19 vargmin.f r3, y1
+# CHECK: 98: 7c 6a 21 38 vargmin.f r7, y0
+# CHECK: 9c: 7c 6a 21 f4 vargmin.f r30, y4
+# CHECK: a0: 7c 6a 21 5b vargmin.f r11, y3
+# CHECK: a4: 7c 6a 21 2d vargmin.f r5, y5
+# CHECK: a8: 7c 6a 21 ea vargmin.f r29, y2
+# CHECK: ac: 7c 6a 21 4e vargmin.f r9, y6
+# CHECK: b0: 7c 6a 21 27 vargmin.f r4, y7
+# CHECK: b4: 7c 6a 21 79 vargmin.f r15, y1
+# CHECK: b8: 7c 6a 21 90 vargmin.f r18, y0
+# CHECK: bc: 7c 6a 21 fc vargmin.f r31, y4
+# CHECK: c0: 7c 6a 21 63 vargmin.f r12, y3
+# CHECK: c4: 7c 6a 21 d5 vargmin.f r26, y5
+# CHECK: c8: 7c 6a 21 e2 vargmin.f r28, y2
+# CHECK: cc: 7c 6a 21 16 vargmin.f r2, y6
+# CHECK: d0: 7c 6a 21 8f vargmin.f r17, y7
+# CHECK: d4: 7c 6a 21 d9 vargmin.f r27, y1
+# CHECK: d8: 7c 6a 21 b8 vargmin.f r23, y0
+# CHECK: dc: 7c 6a 21 54 vargmin.f r10, y4
+# CHECK: e0: 7c 6a 21 cb vargmin.f r25, y3
+# CHECK: e4: 7c 6a 21 0d vargmin.f r1, y5
+# CHECK: e8: 7c 6a 21 aa vargmin.f r21, y2
+# CHECK: ec: 7c 6a 21 a6 vargmin.f r20, y6
+# CHECK: f0: 7c 6a 21 47 vargmin.f r8, y7
+# CHECK: f4: 7c 6a 21 01 vargmin.f r0, y1
+# CHECK: f8: 7c 6a 21 b0 vargmin.f r22, y0
+# CHECK: fc: 7c 6a 21 34 vargmin.f r6, y4

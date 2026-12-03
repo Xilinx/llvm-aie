@@ -7,6 +7,8 @@
 # (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE2PS
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
 
 ---
 name:            extract_subvector_imm_4xs8Dst
@@ -29,6 +31,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_32_vec_extract_imm_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_4xs8Dst
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_32_vec_extract_imm_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<4 x s8>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<64 x s8>), %2:gprregbank(s32)
@@ -56,6 +65,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_8xs8Dst
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<8 x s8>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<64 x s8>), %2:gprregbank(s32)
@@ -83,6 +99,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_32_vec_extract_imm_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_2xs16Dst
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_32_vec_extract_imm_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<2 x s16>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<32 x s16>), %2:gprregbank(s32)
@@ -110,6 +133,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_4xs16Dst
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<4 x s16>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<32 x s16>), %2:gprregbank(s32)
@@ -137,6 +167,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_2xs32Dst_16x32Src
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<2 x s32>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<16 x s32>), %2:gprregbank(s32)
@@ -164,6 +201,13 @@ body:             |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_imm_2xs32Dst_8x64Src
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_imm_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_imm_vaddSign1 [[COPY]], 1, implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_imm_vaddSign1_]]
     %1:vregbank(<8 x s64>) = COPY $x2
     %2:gprregbank(s32) = G_CONSTANT i32 1
     %0:gprregbank(<2 x s32>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<8 x s64>), %2:gprregbank(s32)
@@ -193,6 +237,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_32_vec_extract_r_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_4xs8Dst
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_32_vec_extract_r_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_r_vaddSign1_]]
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<4 x s8>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<64 x s8>), %2:gprregbank(s32)
@@ -222,6 +274,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_8xs8Dst
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<8 x s8>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<64 x s8>), %2:gprregbank(s32)
@@ -251,6 +311,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_32_vec_extract_r_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_2xs16Dst
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_32_vec_extract_r_vaddSign1_:%[0-9]+]]:mlockid_reg = VEXTRACT_32_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_32_vec_extract_r_vaddSign1_]]
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<2 x s16>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<32 x s16>), %2:gprregbank(s32)
@@ -280,6 +348,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_4xs16Dst
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<4 x s16>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<32 x s16>), %2:gprregbank(s32)
@@ -309,6 +385,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_2xs32Dst_16x32Src
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<2 x s32>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<16 x s32>), %2:gprregbank(s32)
@@ -338,6 +422,14 @@ body:             |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
     ; AIE2PS-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
+    ;
+    ; AIE4-LABEL: name: extract_subvector_reg_2xs32Dst_8x64Src
+    ; AIE4: liveins: $r0, $r1, $x2, $x4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VEXTRACT_64_vec_extract_r_vaddSign1_:%[0-9]+]]:el = VEXTRACT_64_vec_extract_r_vaddSign1 [[COPY]], [[COPY1]], implicit $vaddsign1
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[VEXTRACT_64_vec_extract_r_vaddSign1_]]
     %1:vregbank(<8 x s64>) = COPY $x2
     %2:gprregbank(s32) = COPY $r0
     %0:gprregbank(<2 x s32>) = G_AIE_EXTRACT_SUBVECTOR %1:vregbank(<8 x s64>), %2:gprregbank(s32)

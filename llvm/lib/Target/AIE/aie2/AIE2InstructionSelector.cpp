@@ -90,7 +90,6 @@ public:
                                    AddressingModeInfo &AMI, Register SrcReg,
                                    Register ShftReg, Register SignReg,
                                    bool ConstantSign, MachineRegisterInfo &MRI);
-  bool selectG_AIE_STORE_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
   bool selectG_AIE_STORE_PACK(MachineInstr &StoreI,
                               MachineRegisterInfo &MRI) override;
   bool selectStartLoop(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -3008,46 +3007,6 @@ AIE2InstructionSelector::getCombinedOpcodeCONVStore(
                             /*OffsetOpcode=*/{}};
   }
   return {};
-}
-
-bool AIE2InstructionSelector::selectG_AIE_STORE_CONV(MachineInstr &StoreI,
-                                                     MachineRegisterInfo &MRI) {
-
-  Register ConvResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
-
-  assert(ConvOp && "Expected SSA.");
-
-  if (!canCombineCONVStore(StoreI, *ConvOp) ||
-      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
-    return false;
-
-  std::optional<AddressingModeInfo> AMI =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMI)
-    return false;
-
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMI->ImmediateOffset);
-
-  assert(LSO && "Unexpected VST.CONV combine failure");
-
-  auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
-
-  for (auto Def : StoreI.defs())
-    NewInstr.addDef(Def.getReg());
-
-  addAddressingMode(NewInstr, *AMI, LSO->FitsImmediateRange, false, MRI);
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = ConvOp->getOperand(2).getReg();
-  NewInstr.addUse(SrcReg);
-
-  NewInstr.cloneMemRefs(StoreI);
-
-  makeDeadMI(*ConvOp, MRI);
-  StoreI.eraseFromParent();
-  return constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI);
 }
 
 bool AIE2InstructionSelector::select512BitG_AIE_LOAD_STORE(

@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; AND
+    $r3 = AND $r4, $r1
+    $r17 = AND $r16, $r20
+    $r10 = AND $r13, $r2
+    $r28 = AND $r6, $r9
+    $r19 = AND $r9, $r25
+    $r1 = AND $r8, $r6
+    $r15 = AND $r3, $r21
+    $r31 = AND $r31, $r23
+    $r2 = AND $r2, $r3
+    $r16 = AND $r25, $r29
+    $r8 = AND $r14, $r4
+    $r14 = AND $r21, $r16
+    $r0 = AND $r20, $r30
+    $r9 = AND $r22, $r24
+    $r12 = AND $r28, $r14
+    $r7 = AND $r1, $r10
+    $r26 = AND $r23, $r18
+    $r6 = AND $r19, $r17
+    $r11 = AND $r0, $r12
+    $r5 = AND $r17, $r15
+    $r21 = AND $r11, $r27
+    $r13 = AND $r15, $r28
+    $r29 = AND $r29, $r0
+    $r22 = AND $r24, $r11
+    $r18 = AND $r7, $r13
+    $r27 = AND $r5, $r5
+    $r20 = AND $r30, $r22
+    $r30 = AND $r10, $r19
+    $r4 = AND $r27, $r31
+    $r23 = AND $r26, $r26
+    $r25 = AND $r12, $r8
+    $r24 = AND $r18, $r7
+...
+
+# CHECK: 0: bc 82 c2 20 and r3, r4, r1
+# CHECK: 4: bc 82 68 84 and r17, r16, r20
+# CHECK: 8: bc 82 84 6a and r10, r13, r2
+# CHECK: c: bc 82 12 37 and r28, r6, r9
+# CHECK: 10: bc 82 f2 4c and r19, r9, r25
+# CHECK: 14: bc 82 4c 40 and r1, r8, r6
+# CHECK: 18: bc 82 ea 1b and r15, r3, r21
+# CHECK: 1c: bc 82 ee ff and r31, r31, r23
+# CHECK: 20: bc 82 86 10 and r2, r2, r3
+# CHECK: 24: bc 82 3a cc and r16, r25, r29
+# CHECK: 28: bc 82 08 72 and r8, r14, r4
+# CHECK: 2c: bc 82 a0 ab and r14, r21, r16
+# CHECK: 30: bc 82 3c a0 and r0, r20, r30
+# CHECK: 34: bc 82 70 b2 and r9, r22, r24
+# CHECK: 38: bc 82 1c e3 and r12, r28, r14
+# CHECK: 3c: bc 82 d4 09 and r7, r1, r10
+# CHECK: 40: bc 82 a4 be and r26, r23, r18
+# CHECK: 44: bc 82 a2 99 and r6, r19, r17
+# CHECK: 48: bc 82 d8 02 and r11, r0, r12
+# CHECK: 4c: bc 82 5e 89 and r5, r17, r15
+# CHECK: 50: bc 82 76 5d and r21, r11, r27
+# CHECK: 54: bc 82 78 7b and r13, r15, r28
+# CHECK: 58: bc 82 40 ef and r29, r29, r0
+# CHECK: 5c: bc 82 96 c5 and r22, r24, r11
+# CHECK: 60: bc 82 9a 3c and r18, r7, r13
+# CHECK: 64: bc 82 ca 2e and r27, r5, r5
+# CHECK: 68: bc 82 2c f5 and r20, r30, r22
+# CHECK: 6c: bc 82 a6 57 and r30, r10, r19
+# CHECK: 70: bc 82 3e d9 and r4, r27, r31
+# CHECK: 74: bc 82 f4 d5 and r23, r26, r26
+# CHECK: 78: bc 82 50 66 and r25, r12, r8
+# CHECK: 7c: bc 82 0e 96 and r24, r18, r7

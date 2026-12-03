@@ -19,6 +19,8 @@
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/Support/Debug.h"
 
+#define DEBUG_TYPE "regbankselect"
+
 using namespace llvm;
 
 unsigned AIEBaseRegisterBankInfo::getRegBankBaseIdxOffset(unsigned RBIdx,
@@ -98,6 +100,51 @@ unsigned AIEBaseRegisterBankInfo::getRegBankBaseIdxOffset(unsigned RBIdx,
   }
   if (RBIdx == PMI_ACC2048) {
     if (Size <= 2048)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_FIFO2048) {
+    if (Size <= 2048)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_ACC65536) {
+    if (Size <= 65536)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_IDX) {
+    if (Size <= 32)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXI_W) {
+    if (Size <= 288)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXI_X) {
+    if (Size <= 576)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXI_Y) {
+    if (Size <= 1152)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXF_W) {
+    if (Size <= 264)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXF_X) {
+    if (Size <= 528)
+      return 0;
+    return -1;
+  }
+  if (RBIdx == PMI_MXF_Y) {
+    if (Size <= 1056)
       return 0;
     return -1;
   }
@@ -307,7 +354,7 @@ AIEBaseRegisterBankInfo::getVecPartialMappingIdx(const LLT &Ty) const {
   case 1024:
     return PMI_VREG1024;
   default:
-    llvm_unreachable("Unsupported register size.");
+    llvm_unreachable("Unsupported register size for vector bank.");
   }
 }
 
@@ -404,7 +451,6 @@ AIEBaseRegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
 
   const unsigned NumOperands = MI.getNumOperands();
   unsigned Cost = 1;
-
   // Track the size and bank of each register..
   SmallVector<unsigned, 4> OpSize(NumOperands);
   SmallVector<PartialMappingIdx, 4> OpRegBankIdx(NumOperands);
@@ -441,6 +487,9 @@ AIEBaseRegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
   }
   case TargetOpcode::G_PTRTOINT:
   case TargetOpcode::G_TRUNC: {
+    // Index register values (s5) always live in the IDX bank.
+    if (OpRegBankIdx[0] == PMI_IDX)
+      break;
     if (any_of(MRI.use_nodbg_instructions(MI.getOperand(0).getReg()),
                [&](const MachineInstr &UseMI) {
                  return requiresGPRRegBank(UseMI, MRI, 0);

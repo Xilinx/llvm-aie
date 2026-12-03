@@ -1,0 +1,232 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VNEG_GTZ_s16_vec_not
+    $x14, $r16 = VNEG_GTZ_s16_vec_not $x6, implicit $crfporder
+    $x3, $r16 = VNEG_GTZ_s16_vec_not $x3, implicit $crfporder
+    $x2, $r16 = VNEG_GTZ_s16_vec_not $x10, implicit $crfporder
+    $x5, $r16 = VNEG_GTZ_s16_vec_not $x14, implicit $crfporder
+    $x13, $r16 = VNEG_GTZ_s16_vec_not $x15, implicit $crfporder
+    $x12, $r16 = VNEG_GTZ_s16_vec_not $x2, implicit $crfporder
+    $x8, $r16 = VNEG_GTZ_s16_vec_not $x4, implicit $crfporder
+    $x1, $r16 = VNEG_GTZ_s16_vec_not $x0, implicit $crfporder
+    $x10, $r16 = VNEG_GTZ_s16_vec_not $x7, implicit $crfporder
+    $x4, $r16 = VNEG_GTZ_s16_vec_not $x5, implicit $crfporder
+    $x6, $r16 = VNEG_GTZ_s16_vec_not $x8, implicit $crfporder
+    $x7, $r16 = VNEG_GTZ_s16_vec_not $x13, implicit $crfporder
+    $x9, $r16 = VNEG_GTZ_s16_vec_not $x9, implicit $crfporder
+    $x15, $r16 = VNEG_GTZ_s16_vec_not $x12, implicit $crfporder
+    $x11, $r16 = VNEG_GTZ_s16_vec_not $x1, implicit $crfporder
+    $x0, $r16 = VNEG_GTZ_s16_vec_not $x11, implicit $crfporder
+
+    ; VNEG_GTZ_s16_vec_not_y
+    $y0, $l8 = VNEG_GTZ_s16_vec_not_y $y7, implicit $crfporder
+    $y2, $l8 = VNEG_GTZ_s16_vec_not_y $y3, implicit $crfporder
+    $y4, $l8 = VNEG_GTZ_s16_vec_not_y $y0, implicit $crfporder
+    $y1, $l8 = VNEG_GTZ_s16_vec_not_y $y2, implicit $crfporder
+    $y6, $l8 = VNEG_GTZ_s16_vec_not_y $y1, implicit $crfporder
+    $y3, $l8 = VNEG_GTZ_s16_vec_not_y $y6, implicit $crfporder
+    $y7, $l8 = VNEG_GTZ_s16_vec_not_y $y5, implicit $crfporder
+    $y5, $l8 = VNEG_GTZ_s16_vec_not_y $y4, implicit $crfporder
+
+    ; VNEG_GTZ_s32_vec_not
+    $x5, $r16 = VNEG_GTZ_s32_vec_not $x14, implicit $crfporder
+    $x0, $r16 = VNEG_GTZ_s32_vec_not $x9, implicit $crfporder
+    $x2, $r16 = VNEG_GTZ_s32_vec_not $x10, implicit $crfporder
+    $x4, $r16 = VNEG_GTZ_s32_vec_not $x11, implicit $crfporder
+    $x8, $r16 = VNEG_GTZ_s32_vec_not $x7, implicit $crfporder
+    $x15, $r16 = VNEG_GTZ_s32_vec_not $x3, implicit $crfporder
+    $x12, $r16 = VNEG_GTZ_s32_vec_not $x4, implicit $crfporder
+    $x10, $r16 = VNEG_GTZ_s32_vec_not $x8, implicit $crfporder
+    $x9, $r16 = VNEG_GTZ_s32_vec_not $x0, implicit $crfporder
+    $x6, $r16 = VNEG_GTZ_s32_vec_not $x1, implicit $crfporder
+    $x7, $r16 = VNEG_GTZ_s32_vec_not $x12, implicit $crfporder
+    $x11, $r16 = VNEG_GTZ_s32_vec_not $x6, implicit $crfporder
+    $x1, $r16 = VNEG_GTZ_s32_vec_not $x15, implicit $crfporder
+    $x13, $r16 = VNEG_GTZ_s32_vec_not $x5, implicit $crfporder
+    $x3, $r16 = VNEG_GTZ_s32_vec_not $x2, implicit $crfporder
+    $x14, $r16 = VNEG_GTZ_s32_vec_not $x13, implicit $crfporder
+
+    ; VNEG_GTZ_s32_vec_not_y
+    $y4, $r16 = VNEG_GTZ_s32_vec_not_y $y2, implicit $crfporder
+    $y5, $r16 = VNEG_GTZ_s32_vec_not_y $y3, implicit $crfporder
+    $y7, $r16 = VNEG_GTZ_s32_vec_not_y $y4, implicit $crfporder
+    $y2, $r16 = VNEG_GTZ_s32_vec_not_y $y6, implicit $crfporder
+    $y6, $r16 = VNEG_GTZ_s32_vec_not_y $y1, implicit $crfporder
+    $y1, $r16 = VNEG_GTZ_s32_vec_not_y $y5, implicit $crfporder
+    $y0, $r16 = VNEG_GTZ_s32_vec_not_y $y7, implicit $crfporder
+    $y3, $r16 = VNEG_GTZ_s32_vec_not_y $y0, implicit $crfporder
+
+    ; VNEG_GTZ_s8_vec_not
+    $x1, $l8 = VNEG_GTZ_s8_vec_not $x7, implicit $crfporder
+    $x12, $l8 = VNEG_GTZ_s8_vec_not $x2, implicit $crfporder
+    $x9, $l8 = VNEG_GTZ_s8_vec_not $x14, implicit $crfporder
+    $x14, $l8 = VNEG_GTZ_s8_vec_not $x8, implicit $crfporder
+    $x2, $l8 = VNEG_GTZ_s8_vec_not $x15, implicit $crfporder
+    $x7, $l8 = VNEG_GTZ_s8_vec_not $x3, implicit $crfporder
+    $x11, $l8 = VNEG_GTZ_s8_vec_not $x1, implicit $crfporder
+    $x5, $l8 = VNEG_GTZ_s8_vec_not $x12, implicit $crfporder
+    $x10, $l8 = VNEG_GTZ_s8_vec_not $x13, implicit $crfporder
+    $x6, $l8 = VNEG_GTZ_s8_vec_not $x0, implicit $crfporder
+    $x0, $l8 = VNEG_GTZ_s8_vec_not $x9, implicit $crfporder
+    $x4, $l8 = VNEG_GTZ_s8_vec_not $x6, implicit $crfporder
+    $x13, $l8 = VNEG_GTZ_s8_vec_not $x11, implicit $crfporder
+    $x15, $l8 = VNEG_GTZ_s8_vec_not $x10, implicit $crfporder
+    $x8, $l8 = VNEG_GTZ_s8_vec_not $x4, implicit $crfporder
+    $x3, $l8 = VNEG_GTZ_s8_vec_not $x5, implicit $crfporder
+
+    ; VNEG_GTZ_s8_vec_not_y
+    $y6, $x0 = VNEG_GTZ_s8_vec_not_y $y6, implicit $crfporder
+    $y2, $x0 = VNEG_GTZ_s8_vec_not_y $y1, implicit $crfporder
+    $y1, $x0 = VNEG_GTZ_s8_vec_not_y $y3, implicit $crfporder
+    $y3, $x0 = VNEG_GTZ_s8_vec_not_y $y7, implicit $crfporder
+    $y0, $x0 = VNEG_GTZ_s8_vec_not_y $y4, implicit $crfporder
+    $y4, $x0 = VNEG_GTZ_s8_vec_not_y $y2, implicit $crfporder
+    $y5, $x0 = VNEG_GTZ_s8_vec_not_y $y0, implicit $crfporder
+    $y7, $x0 = VNEG_GTZ_s8_vec_not_y $y5, implicit $crfporder
+
+    ; VNEG_vneg_int_Y
+    $y6 = VNEG_vneg_int_Y $y1, $r12, implicit $crvecsat
+    $y3 = VNEG_vneg_int_Y $y4, $r15, implicit $crvecsat
+    $y2 = VNEG_vneg_int_Y $y7, $r11, implicit $crvecsat
+    $y1 = VNEG_vneg_int_Y $y5, $r8, implicit $crvecsat
+    $y5 = VNEG_vneg_int_Y $y6, $r10, implicit $crvecsat
+    $y0 = VNEG_vneg_int_Y $y0, $r13, implicit $crvecsat
+    $y7 = VNEG_vneg_int_Y $y2, $r14, implicit $crvecsat
+    $y4 = VNEG_vneg_int_Y $y3, $r9, implicit $crvecsat
+
+    ; VNEG_vneg_int_Y_simp
+    $y0 = VNEG_vneg_int_Y_simp $y6
+    $y2 = VNEG_vneg_int_Y_simp $y4
+    $y1 = VNEG_vneg_int_Y_simp $y5
+    $y6 = VNEG_vneg_int_Y_simp $y2
+    $y7 = VNEG_vneg_int_Y_simp $y7
+    $y4 = VNEG_vneg_int_Y_simp $y0
+    $y5 = VNEG_vneg_int_Y_simp $y1
+    $y3 = VNEG_vneg_int_Y_simp $y3
+
+    ; VNEG_f
+    $y1 = VNEG_f $y6, $r10
+    $y3 = VNEG_f $y0, $r12
+    $y0 = VNEG_f $y3, $r9
+    $y7 = VNEG_f $y1, $r13
+    $y6 = VNEG_f $y7, $r8
+    $y4 = VNEG_f $y5, $r15
+    $y5 = VNEG_f $y4, $r14
+    $y2 = VNEG_f $y2, $r11
+...
+
+# CHECK: 0: 7c 6a 3b e6 vneg_gtz.s16 x14, r16, x6
+# CHECK: 4: 7c 6a 3b 33 vneg_gtz.s16 x3, r16, x3
+# CHECK: 8: 7c 6a 3b 2a vneg_gtz.s16 x2, r16, x10
+# CHECK: c: 7c 6a 3b 5e vneg_gtz.s16 x5, r16, x14
+# CHECK: 10: 7c 6a 3b df vneg_gtz.s16 x13, r16, x15
+# CHECK: 14: 7c 6a 3b c2 vneg_gtz.s16 x12, r16, x2
+# CHECK: 18: 7c 6a 3b 84 vneg_gtz.s16 x8, r16, x4
+# CHECK: 1c: 7c 6a 3b 10 vneg_gtz.s16 x1, r16, x0
+# CHECK: 20: 7c 6a 3b a7 vneg_gtz.s16 x10, r16, x7
+# CHECK: 24: 7c 6a 3b 45 vneg_gtz.s16 x4, r16, x5
+# CHECK: 28: 7c 6a 3b 68 vneg_gtz.s16 x6, r16, x8
+# CHECK: 2c: 7c 6a 3b 7d vneg_gtz.s16 x7, r16, x13
+# CHECK: 30: 7c 6a 3b 99 vneg_gtz.s16 x9, r16, x9
+# CHECK: 34: 7c 6a 3b fc vneg_gtz.s16 x15, r16, x12
+# CHECK: 38: 7c 6a 3b b1 vneg_gtz.s16 x11, r16, x1
+# CHECK: 3c: 7c 6a 3b 0b vneg_gtz.s16 x0, r16, x11
+# CHECK: 40: 7c ea dc 1c vneg_gtz.s16 y0, r17:r16, y7
+# CHECK: 44: 7c ea dc 4c vneg_gtz.s16 y2, r17:r16, y3
+# CHECK: 48: 7c ea dc 80 vneg_gtz.s16 y4, r17:r16, y0
+# CHECK: 4c: 7c ea dc 28 vneg_gtz.s16 y1, r17:r16, y2
+# CHECK: 50: 7c ea dc c4 vneg_gtz.s16 y6, r17:r16, y1
+# CHECK: 54: 7c ea dc 78 vneg_gtz.s16 y3, r17:r16, y6
+# CHECK: 58: 7c ea dc f4 vneg_gtz.s16 y7, r17:r16, y5
+# CHECK: 5c: 7c ea dc b0 vneg_gtz.s16 y5, r17:r16, y4
+# CHECK: 60: 7c 6a 7b 5e vneg_gtz.s32 x5, r16, x14
+# CHECK: 64: 7c 6a 7b 09 vneg_gtz.s32 x0, r16, x9
+# CHECK: 68: 7c 6a 7b 2a vneg_gtz.s32 x2, r16, x10
+# CHECK: 6c: 7c 6a 7b 4b vneg_gtz.s32 x4, r16, x11
+# CHECK: 70: 7c 6a 7b 87 vneg_gtz.s32 x8, r16, x7
+# CHECK: 74: 7c 6a 7b f3 vneg_gtz.s32 x15, r16, x3
+# CHECK: 78: 7c 6a 7b c4 vneg_gtz.s32 x12, r16, x4
+# CHECK: 7c: 7c 6a 7b a8 vneg_gtz.s32 x10, r16, x8
+# CHECK: 80: 7c 6a 7b 90 vneg_gtz.s32 x9, r16, x0
+# CHECK: 84: 7c 6a 7b 61 vneg_gtz.s32 x6, r16, x1
+# CHECK: 88: 7c 6a 7b 7c vneg_gtz.s32 x7, r16, x12
+# CHECK: 8c: 7c 6a 7b b6 vneg_gtz.s32 x11, r16, x6
+# CHECK: 90: 7c 6a 7b 1f vneg_gtz.s32 x1, r16, x15
+# CHECK: 94: 7c 6a 7b d5 vneg_gtz.s32 x13, r16, x5
+# CHECK: 98: 7c 6a 7b 32 vneg_gtz.s32 x3, r16, x2
+# CHECK: 9c: 7c 6a 7b ed vneg_gtz.s32 x14, r16, x13
+# CHECK: a0: 7c ea dc 89 vneg_gtz.s32 y4, r16, y2
+# CHECK: a4: 7c ea dc ad vneg_gtz.s32 y5, r16, y3
+# CHECK: a8: 7c ea dc f1 vneg_gtz.s32 y7, r16, y4
+# CHECK: ac: 7c ea dc 59 vneg_gtz.s32 y2, r16, y6
+# CHECK: b0: 7c ea dc c5 vneg_gtz.s32 y6, r16, y1
+# CHECK: b4: 7c ea dc 35 vneg_gtz.s32 y1, r16, y5
+# CHECK: b8: 7c ea dc 1d vneg_gtz.s32 y0, r16, y7
+# CHECK: bc: 7c ea dc 61 vneg_gtz.s32 y3, r16, y0
+# CHECK: c0: 7c 6a bb 17 vneg_gtz.s8 x1, r17:r16, x7
+# CHECK: c4: 7c 6a bb c2 vneg_gtz.s8 x12, r17:r16, x2
+# CHECK: c8: 7c 6a bb 9e vneg_gtz.s8 x9, r17:r16, x14
+# CHECK: cc: 7c 6a bb e8 vneg_gtz.s8 x14, r17:r16, x8
+# CHECK: d0: 7c 6a bb 2f vneg_gtz.s8 x2, r17:r16, x15
+# CHECK: d4: 7c 6a bb 73 vneg_gtz.s8 x7, r17:r16, x3
+# CHECK: d8: 7c 6a bb b1 vneg_gtz.s8 x11, r17:r16, x1
+# CHECK: dc: 7c 6a bb 5c vneg_gtz.s8 x5, r17:r16, x12
+# CHECK: e0: 7c 6a bb ad vneg_gtz.s8 x10, r17:r16, x13
+# CHECK: e4: 7c 6a bb 60 vneg_gtz.s8 x6, r17:r16, x0
+# CHECK: e8: 7c 6a bb 09 vneg_gtz.s8 x0, r17:r16, x9
+# CHECK: ec: 7c 6a bb 46 vneg_gtz.s8 x4, r17:r16, x6
+# CHECK: f0: 7c 6a bb db vneg_gtz.s8 x13, r17:r16, x11
+# CHECK: f4: 7c 6a bb fa vneg_gtz.s8 x15, r17:r16, x10
+# CHECK: f8: 7c 6a bb 84 vneg_gtz.s8 x8, r17:r16, x4
+# CHECK: fc: 7c 6a bb 35 vneg_gtz.s8 x3, r17:r16, x5
+# CHECK: 100: 7c ea dc da vneg_gtz.s8 y6, x0, y6
+# CHECK: 104: 7c ea dc 46 vneg_gtz.s8 y2, x0, y1
+# CHECK: 108: 7c ea dc 2e vneg_gtz.s8 y1, x0, y3
+# CHECK: 10c: 7c ea dc 7e vneg_gtz.s8 y3, x0, y7
+# CHECK: 110: 7c ea dc 12 vneg_gtz.s8 y0, x0, y4
+# CHECK: 114: 7c ea dc 8a vneg_gtz.s8 y4, x0, y2
+# CHECK: 118: 7c ea dc a2 vneg_gtz.s8 y5, x0, y0
+# CHECK: 11c: 7c ea dc f6 vneg_gtz.s8 y7, x0, y5
+# CHECK: 120: 9c 0a 00 98 vneg y6, y1, r12
+# CHECK: 124: 9c 22 00 ec vneg y3, y4, r15
+# CHECK: 128: 9c 3a 00 68 vneg y2, y7, r11
+# CHECK: 12c: 9c 2a 00 04 vneg y1, y5, r8
+# CHECK: 130: 9c 32 00 54 vneg y5, y6, r10
+# CHECK: 134: 9c 02 00 a0 vneg y0, y0, r13
+# CHECK: 138: 9c 12 00 dc vneg y7, y2, r14
+# CHECK: 13c: 9c 1a 00 30 vneg y4, y3, r9
+# CHECK: 140: dc 31 00 00 vneg y0, y6
+# CHECK: 144: dc 21 00 08 vneg y2, y4
+# CHECK: 148: dc 29 00 04 vneg y1, y5
+# CHECK: 14c: dc 11 00 18 vneg y6, y2
+# CHECK: 150: dc 39 00 1c vneg y7, y7
+# CHECK: 154: dc 01 00 10 vneg y4, y0
+# CHECK: 158: dc 09 00 14 vneg y5, y1
+# CHECK: 15c: dc 19 00 0c vneg y3, y3
+# CHECK: 160: 9c 72 00 44 vneg.f y1, y6, r10
+# CHECK: 164: 9c 42 00 8c vneg.f y3, y0, r12
+# CHECK: 168: 9c 5a 00 20 vneg.f y0, y3, r9
+# CHECK: 16c: 9c 4a 00 bc vneg.f y7, y1, r13
+# CHECK: 170: 9c 7a 00 18 vneg.f y6, y7, r8
+# CHECK: 174: 9c 6a 00 f0 vneg.f y4, y5, r15
+# CHECK: 178: 9c 62 00 d4 vneg.f y5, y4, r14
+# CHECK: 17c: 9c 52 00 68 vneg.f y2, y2, r11
