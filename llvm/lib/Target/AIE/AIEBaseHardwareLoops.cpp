@@ -360,6 +360,20 @@ bool AIEBaseHardwareLoops::runOnMachineFunction(MachineFunction &mf) {
     if (ML->isOutermost())
       Changed |= processLoop(ML);
   }
+
+  // Every JNZD pseudo must be expanded by this pass. A leftover one has no
+  // scheduling information and would make a later pass fail.
+  for (const MachineBasicBlock &MBB : *MF) {
+    for (const MachineInstr &MI : MBB) {
+      if (!TII->isHardwareLoopDec(MI.getOpcode()) &&
+          !TII->isHardwareLoopJNZ(MI.getOpcode()))
+        continue;
+      LLVM_DEBUG(dbgs() << "AIE Loops: Unlowered " << MI);
+      report_fatal_error(Twine("AIE Loops: JNZD loop in %bb.") +
+                         Twine(MBB.getNumber()) + " of " + MF->getName() +
+                         " could not be lowered");
+    }
+  }
   return Changed;
 }
 
