@@ -26,7 +26,7 @@
 # Contrast dead-bypass-alias-read.mir, where both sides are mXm and the overlap
 # is the same register.
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2ps -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2ps -O2 \
 # RUN:     --start-before=postmisched %s \
 # RUN:     --aie-postpipeliner-vreg-mode=1 \
 # RUN:     --aie-postpipeliner-phys-mode=0 \

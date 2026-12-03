@@ -8,6 +8,7 @@
 # using the motivating GEMM example with multi-slot pseudo materialization
 
 # RUN: llc -verify-machineinstrs --mtriple=aie2p -O2 \
+# RUN:   --aie-add-unused-caller-saved-regs=false \
 # RUN:   --start-before=postmisched --stop-after=postmisched \
 # RUN:   --aie-postpipeliner-vreg-mode=1 \
 # RUN:   --aie-postpipeliner-phys-mode=0 \
