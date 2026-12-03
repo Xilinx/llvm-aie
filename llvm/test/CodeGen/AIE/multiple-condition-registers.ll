@@ -154,19 +154,19 @@ define void @invariant_guard_nested_loop(ptr noalias %out, ptr noalias %in, i32 
 ; CHECK-AIE2PS-NEXT:    add.nc le, pc, #.L_LEnd0; addm.nc ls, pc, #.LBB0_3
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add.nc lc, r1, #0; mov r16, r2; nopv
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r22, r16, r6; mov r18, r2; nopv
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r22, r18, r6; mov dj0, r22; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r22, r18, r6; mov dj1, r22; nopv
 ; CHECK-AIE2PS-NEXT:  .LBB0_3: // %inner
 ; CHECK-AIE2PS-NEXT:    // Parent Loop BB0_1 Depth=1
 ; CHECK-AIE2PS-NEXT:    // => This Inner Loop Header: Depth=2
-; CHECK-AIE2PS-NEXT:    lda r21:r20, [p1, dj0]; nopb ; nops ; add r16, r16, #1; mov dj0, r22; nopv
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add r18, r18, #-1; nopm ; nopv
+; CHECK-AIE2PS-NEXT:    lda r29:r28, [p1, dj1]; nopb ; nops ; add r18, r18, #-1; mov dj1, r22; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add r16, r16, #1; nopm ; nopv
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nopx
 ; CHECK-AIE2PS-NEXT:    nop
 ; CHECK-AIE2PS-NEXT:    nop
 ; CHECK-AIE2PS-NEXT:    lshl r22, r16, r6
 ; CHECK-AIE2PS-NEXT:  .L_LEnd0:
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; st r21:r20, [p0, dj0]; lshl r22, r18, r6; mov dj0, r22; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; st r29:r28, [p0, dj1]; lshl r22, r18, r6; mov dj1, r22; nopv
 ; CHECK-AIE2PS-NEXT:  // %bb.4: // %outer.latch
 ; CHECK-AIE2PS-NEXT:    // in Loop: Header=BB0_1 Depth=1
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
@@ -444,22 +444,22 @@ exit:
 define i32 @cmp_in_loop_used_after_loop(ptr %in, i32 %n, i32 %t, i32 %x, i32 %y) {
 ; CHECK-AIE2-LABEL: cmp_in_loop_used_after_loop:
 ; CHECK-AIE2:       // %bb.0: // %entry
-; CHECK-AIE2-NEXT:    movxm ls, #.LBB3_1
-; CHECK-AIE2-NEXT:    mova r0, #0; movxm le, #.L_LEnd2
-; CHECK-AIE2-NEXT:    nopb ; mova r5, #0; nops ; movx r1, #2; add.nc lc, r1, #0; nopv
+; CHECK-AIE2-NEXT:    nopa ; add.nc lc, r1, #0
+; CHECK-AIE2-NEXT:    mova r0, #0; movxm ls, #.LBB3_1
+; CHECK-AIE2-NEXT:    nopb ; mova r1, #2; nops ; movxm le, #.L_LEnd2; nopv
+; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; lshl r10, r0, r1; nopm ; nopv
+; CHECK-AIE2-NEXT:    nopb ; mova r5, #0; nops ; nopx ; mov dj3, r10; nopv
 ; CHECK-AIE2-NEXT:  .LBB3_1: // %loop
 ; CHECK-AIE2-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; lshl r6, r0, r1; nopm ; nopv
-; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; add r0, r0, #1; mov dj0, r6; nopv
-; CHECK-AIE2-NEXT:    nopb ; lda r6, [p0, dj0]; nops ; nopxm ; nopv
+; CHECK-AIE2-NEXT:    nopb ; lda r29, [p0, dj3]; nops ; add r0, r0, #1; nopm ; nopv
 ; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; nopxm ; nopv
 ; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; nopxm ; nopv
-; CHECK-AIE2-NEXT:    nopa ; nopxm
+; CHECK-AIE2-NEXT:    nopa ; nopb ; nopx
 ; CHECK-AIE2-NEXT:    nop
 ; CHECK-AIE2-NEXT:    nop
-; CHECK-AIE2-NEXT:    nop
+; CHECK-AIE2-NEXT:    lshl r10, r0, r1
 ; CHECK-AIE2-NEXT:  .L_LEnd2:
-; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; add r5, r5, r6; nopm ; nopv
+; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; add r5, r5, r29; mov dj3, r10; nopv
 ; CHECK-AIE2-NEXT:  // %bb.2: // %exit
 ; CHECK-AIE2-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
 ; CHECK-AIE2-NEXT:    nopx // Delay Slot 5
@@ -470,22 +470,21 @@ define i32 @cmp_in_loop_used_after_loop(ptr %in, i32 %n, i32 %t, i32 %x, i32 %y)
 ;
 ; CHECK-AIE2P-LABEL: cmp_in_loop_used_after_loop:
 ; CHECK-AIE2P:       // %bb.0: // %entry
-; CHECK-AIE2P-NEXT:    movxm ls, #.LBB3_1
-; CHECK-AIE2P-NEXT:    mova r0, #0; movxm le, #.L_LEnd2
-; CHECK-AIE2P-NEXT:    mova r5, #0; nopb ; nops ; movx r1, #2; add.nc lc, r1, #0; nopv
+; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; movxm ls, #.LBB3_1; nopv
+; CHECK-AIE2P-NEXT:    mova r1, #2; nopb ; movx r0, #0; add.nc lc, r1, #0
+; CHECK-AIE2P-NEXT:    lshl r6, r0, r1
+; CHECK-AIE2P-NEXT:    mova r5, #0; nopb ; movs dj2, r6; movxm le, #.L_LEnd2; nopv
 ; CHECK-AIE2P-NEXT:  .LBB3_1: // %loop
 ; CHECK-AIE2P-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; lshl r6, r0, r1; nopm ; nopv
-; CHECK-AIE2P-NEXT:    nopa ; nopb ; movs dj0, r6; add r0, r0, #1; nopm ; nopv
-; CHECK-AIE2P-NEXT:    lda r6, [p0, dj0]; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2P-NEXT:    lda r25, [p0, dj2]; nopb ; nops ; add r0, r0, #1; nopm ; nopv
 ; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-AIE2P-NEXT:    nopa ; nopxm
-; CHECK-AIE2P-NEXT:    nop
-; CHECK-AIE2P-NEXT:    nop
-; CHECK-AIE2P-NEXT:    nop
+; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2P-NEXT:    nopa ; nopb ; nopxm
+; CHECK-AIE2P-NEXT:    lshl r6, r0, r1
 ; CHECK-AIE2P-NEXT:  .L_LEnd2:
-; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; add r5, r5, r6; nopm ; nopv
+; CHECK-AIE2P-NEXT:    nopa ; nopb ; movs dj2, r6; add r5, r5, r25; nopm ; nopv
 ; CHECK-AIE2P-NEXT:  // %bb.2: // %exit
 ; CHECK-AIE2P-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
 ; CHECK-AIE2P-NEXT:    nopx // Delay Slot 5
@@ -496,21 +495,20 @@ define i32 @cmp_in_loop_used_after_loop(ptr %in, i32 %n, i32 %t, i32 %x, i32 %y)
 ;
 ; CHECK-AIE2PS-LABEL: cmp_in_loop_used_after_loop:
 ; CHECK-AIE2PS:       // %bb.0: // %entry
-; CHECK-AIE2PS-NEXT:    mova r0, #0; nopb ; nops ; add.nc lc, r1, #0; addm.nc ls, pc, #.LBB3_1; nopv
-; CHECK-AIE2PS-NEXT:    mova r16, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd2; mov r6, #2; nopv
+; CHECK-AIE2PS-NEXT:    mova r6, #2; add.nc lc, r1, #0; mov r0, #0
+; CHECK-AIE2PS-NEXT:    lshl r29, r0, r6; addm.nc ls, pc, #.LBB3_1
+; CHECK-AIE2PS-NEXT:    mova r16, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd2; mov dj1, r29; nopv
 ; CHECK-AIE2PS-NEXT:  .LBB3_1: // %loop
 ; CHECK-AIE2PS-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r18, r0, r6; nopm ; nopv
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add r0, r0, #1; mov dj0, r18; nopv
-; CHECK-AIE2PS-NEXT:    lda r18, [p0, dj0]; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2PS-NEXT:    lda r22, [p0, dj1]; nopb ; nops ; add r0, r0, #1; nopm ; nopv
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-AIE2PS-NEXT:    nopa ; nopxm
-; CHECK-AIE2PS-NEXT:    nop
-; CHECK-AIE2PS-NEXT:    nop
-; CHECK-AIE2PS-NEXT:    nop
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nopxm
+; CHECK-AIE2PS-NEXT:    lshl r29, r0, r6
 ; CHECK-AIE2PS-NEXT:  .L_LEnd2:
-; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add r16, r16, r18; nopm ; nopv
+; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; add r16, r16, r22; mov dj1, r29; nopv
 ; CHECK-AIE2PS-NEXT:  // %bb.2: // %exit
 ; CHECK-AIE2PS-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
 ; CHECK-AIE2PS-NEXT:    nopx // Delay Slot 5
