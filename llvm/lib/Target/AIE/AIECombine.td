@@ -754,7 +754,8 @@ def aie_postlegalizer_custom_shared_combines : GICombineGroup<[
   combine_offset_load_store_share_ptradd,
   combine_add_vector_elt_undef,
   combine_insert_extract_vector_elt_to_copy,
-  combine_split_concat_store
+  combine_split_concat_store,
+  unmerge_merge
 ]>;
 
 def aie2_postlegalizer_custom_combines : GICombineGroup<[

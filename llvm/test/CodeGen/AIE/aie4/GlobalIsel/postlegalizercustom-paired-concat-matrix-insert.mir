@@ -22,8 +22,9 @@ body:             |
     ; CHECK-NEXT: %idx5_1:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %m, [[BITCAST]](<64 x s32>), %idx5_1
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -56,8 +57,9 @@ body:             |
     ; CHECK-NEXT: %idx5_4:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx5_4(s5)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -101,9 +103,7 @@ body:             |
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %idx5_8:_(s5) = G_TRUNC %idx(s32)
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_8(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %idx5_9:_(s5) = G_TRUNC %idx(s32)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_9
@@ -139,9 +139,10 @@ body:             |
     ; CHECK: %m:_(<2048 x s32>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %idx5_12:_(s5) = G_CONSTANT i5 3
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %m, [[BITCAST]](<64 x s32>), %idx5_12
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -176,8 +177,9 @@ body:             |
     ; CHECK-NEXT: %idx5_13:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_out:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %m, [[BITCAST]](<64 x s32>), %idx5_13
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>), implicit %idx_out(s5)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -216,9 +218,7 @@ body:             |
     ; CHECK-NEXT: %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %ext_cast(<16 x s64>)
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_16(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %idx5_18:_(s5) = G_CONSTANT i5 4
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_18
@@ -262,9 +262,7 @@ body:             |
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %idx5_20:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_20(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_20
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
@@ -306,9 +304,7 @@ body:             |
     ; CHECK-NEXT: %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %ext_cast(<16 x s64>)
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_22(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_22
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>), implicit %ext(<32 x s32>)
@@ -388,9 +384,7 @@ body:             |
     ; CHECK-NEXT: %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %ext_cast(<16 x s64>)
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_28(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_hi(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %ext_cast(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_28
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
@@ -430,9 +424,7 @@ body:             |
     ; CHECK-NEXT: %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %ext_cast(<16 x s64>)
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
     ; CHECK-NEXT: %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val(<64 x s32>), %idx5_31(s5)
-    ; CHECK-NEXT: %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val(<64 x s32>)
-    ; CHECK-NEXT: %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast(<32 x s64>)
-    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
     ; CHECK-NEXT: %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat(<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val(<64 x s32>), %idx5_31
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>), implicit %lo_ins(<2048 x s32>)
@@ -501,8 +493,9 @@ body:             |
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %ext_cast(<16 x s64>)
     ; CHECK-NEXT: %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat(<32 x s64>)
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %m, [[BITCAST]](<64 x s32>), %idx5_1
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>), implicit %lo_val(<64 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -539,8 +532,9 @@ body:             |
     ; CHECK-NEXT: %idx:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx(s5)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
@@ -611,8 +605,9 @@ body:             |
     ; CHECK-NEXT: %idx:_(s5) = G_CONSTANT i5 3
     ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
     ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
-    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
-    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
     ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx(s5)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
     %m:_(<2048 x s32>) = G_IMPLICIT_DEF
