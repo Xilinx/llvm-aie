@@ -15,18 +15,18 @@ define i32 @i5_phi_used_as_number(i5 %n, i32 %v) {
 ; CHECK-LABEL: i5_phi_used_as_number:
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    add r0, r1, #-1
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movxm ls, #.LBB0_1; nopv ; nopv2
-; CHECK-NEXT:    mova r4, #31; movxm le, #.L_LEnd0
+; CHECK-NEXT:    movxm ls, #.LBB0_1
+; CHECK-NEXT:    nop ; mova r4, #31; nopb ; nops ; movxm le, #.L_LEnd0; nopv ; nopv2
 ; CHECK-NEXT:    and r0, r0, r4
-; CHECK-NEXT:    add r4, r0, #1; mov r0, r2
-; CHECK-NEXT:    movs i0, #0; add.nc lc, r4, #0
+; CHECK-NEXT:    add r4, r0, #1
+; CHECK-NEXT:    add.nc lc, r4, #0
+; CHECK-NEXT:    movs i0, #0; mov r0, r2
 ; CHECK-NEXT:  .LBB0_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov r2, i0; nopv ; nopv2
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; add r0, r0, r2; nopm ; nopv ; nopv2
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; add r2, r2, #1; nopm ; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov r26, i0; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; add r31, r26, #1; nopm ; nopv ; nopv2
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov i0, r2; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; add r0, r0, r26; mov i0, r31; nopv ; nopv2
 ; CHECK-NEXT:  // %bb.2: // %exit
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
