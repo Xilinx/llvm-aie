@@ -16,7 +16,7 @@
   ; CHECK-LABEL: loadAddStore:
   ; CHECK:         .p2align 4
   ; CHECK-NEXT:  // %bb.0: // %entry
-  ; CHECK-NEXT:    nopb ; mova r1, #0; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    mova r1, #0; nopb ; nopxm ; nops
   ; CHECK-NEXT:    ge r1, r1, r0
   ; CHECK-NEXT:    jnz r1, #.LBB0_4
   ; CHECK-NEXT:    nop // Delay Slot 5
@@ -25,28 +25,29 @@
   ; CHECK-NEXT:    nop // Delay Slot 2
   ; CHECK-NEXT:    nop // Delay Slot 1
   ; CHECK-NEXT:  // %bb.1: // %for.body.preheader
-  ; CHECK-NEXT:    lda r0, [p1], #4; add.nc lc, r0, #-4
-  ; CHECK-NEXT:    movxm ls, #.LBB0_2
-  ; CHECK-NEXT:    nopb ; lda r0, [p1], #4; nops ; movxm le, #.L_LEnd0; nopv
-  ; CHECK-NEXT:    nopb ; nopa ; nops ; nopxm ; nopv
-  ; CHECK-NEXT:    nopb ; lda r0, [p1], #4; nops ; nopxm ; nopv
-  ; CHECK-NEXT:    nopb ; nopa ; nops ; nopxm ; nopv
-  ; CHECK-NEXT:    nopb ; lda r0, [p1], #4; nops ; nopxm ; nopv
-  ; CHECK-NEXT:    nopb ; nopa ; nops ; add r0, r0, #1; nopm ; nopv
+  ; CHECK-NEXT:    add.nc lc, r0, #-8
+  ; CHECK-NEXT:    lda r29, [p1], #4; movxm ls, #.LBB0_2
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; movxm le, #.L_LEnd0; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; nopxm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; nops ; add r3, r29, #1; nopm ; nopv
   ; CHECK-NEXT:    .p2align 4
   ; CHECK-NEXT:  .LBB0_2: // %for.body
   ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-  ; CHECK-NEXT:    nopb ; lda r0, [p1], #4; st r0, [p0], #4; nopxm ; nopv
   ; CHECK-NEXT:  .L_LEnd0:
-  ; CHECK-NEXT:    nopb ; nopa ; nops ; add r0, r0, #1; nopm ; nopv
+  ; CHECK-NEXT:    nopb ; lda r29, [p1], #4; st r3, [p0], #4; add r3, r29, #1; nopm ; nopv
   ; CHECK-NEXT:  // %bb.3: // %for.cond.cleanup
-  ; CHECK-NEXT:    st r0, [p0], #4; nopb ; nopx
-  ; CHECK-NEXT:    add r0, r0, #1
-  ; CHECK-NEXT:    st r0, [p0], #4
-  ; CHECK-NEXT:    add r0, r0, #1
-  ; CHECK-NEXT:    st r0, [p0], #4
-  ; CHECK-NEXT:    add r0, r0, #1
-  ; CHECK-NEXT:    st r0, [p0], #4
+  ; CHECK-NEXT:    st r3, [p0], #4; nopb ; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4; add r3, r29, #1
+  ; CHECK-NEXT:    st r3, [p0], #4
   ; CHECK-NEXT:    .p2align 4
   ; CHECK-NEXT:  .LBB0_4: // %for.cond.cleanup
   ; CHECK-NEXT:    nopa ; ret lr

@@ -10,6 +10,7 @@
 # RUN:   --aie-postpipeliner-vreg-mode=1 \
 # RUN:   --aie-postpipeliner-phys-mode=0 \
 # RUN:   --debug-only=aie-reg-liverange \
+# RUN:   --aie-add-unused-caller-saved-regs=0 \
 # RUN:   --aie-test-regdefuse-tracker -o /dev/null 2>&1 | FileCheck %s
 # REQUIRES: asserts
 

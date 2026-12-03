@@ -12,7 +12,7 @@
 # this iteration's vconv and still land after it. With latency 0 the loop
 # needed II 5; with -3 it runs at II 4.
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2p -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2p -O2 \
 # RUN:     --start-before=postmisched %s \
 # RUN:     --aie-postpipeliner-vreg-mode=1 \
 # RUN:     --aie-postpipeliner-phys-mode=0 \

@@ -8,7 +8,7 @@
 # This test verifies that the metrics are properly computed and displayed
 # REQUIRES: asserts
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2p -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2p -O2 \
 # RUN:   --start-before=postmisched \
 # RUN:   --aie-postpipeliner-vreg-mode=1 \
 # RUN:   --aie-postpipeliner-phys-mode=0 \
