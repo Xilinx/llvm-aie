@@ -6,48 +6,79 @@
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple=aarch64 -run-pass=machinelicm -verify-machineinstrs %s -o - \
-# RUN:   | FileCheck %s
-
-# Post-RA MachineLICM only hoists out of outermost loops, so an instruction
-# that is invariant in an inner loop but not in the outer loop stays inside
-# the inner loop.
+# RUN:   | FileCheck %s --check-prefixes=CHECK,SUB
+# RUN: llc -mtriple=aarch64 -run-pass=machinelicm -verify-machineinstrs \
+# RUN:   -machinelicm-postra-subloops=false %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,NOSUB
 
 # $x1 is reloaded in the outer loop, so the copy into $x2 is invariant only in
-# the inner loop. It is not hoisted.
+# the inner loop. It is hoisted to the inner preheader only with sub-loop
+# hoisting.
 ---
 name:            inner_only
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: inner_only
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
-  ; CHECK-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $x1, $x8, $x9
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
-  ; CHECK-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
-  ; CHECK-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
-  ; CHECK-NEXT:   Bcc 1, %bb.2, implicit $nzcv
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x0 = ADDXri $x0, 8, 0
-  ; CHECK-NEXT:   CBNZX $x0, %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   RET_ReallyLR
+  ; SUB-LABEL: name: inner_only
+  ; SUB: bb.0:
+  ; SUB-NEXT:   successors: %bb.1(0x80000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.1:
+  ; SUB-NEXT:   successors: %bb.2(0x80000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
+  ; SUB-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
+  ; SUB-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.2:
+  ; SUB-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; SUB-NEXT:   liveins: $x0, $x1, $x8, $x9, $x2
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
+  ; SUB-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
+  ; SUB-NEXT:   Bcc 1, %bb.2, implicit $nzcv
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.3:
+  ; SUB-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x0 = ADDXri $x0, 8, 0
+  ; SUB-NEXT:   CBNZX $x0, %bb.1
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.4:
+  ; SUB-NEXT:   RET_ReallyLR
+  ;
+  ; NOSUB-LABEL: name: inner_only
+  ; NOSUB: bb.0:
+  ; NOSUB-NEXT:   successors: %bb.1(0x80000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.1:
+  ; NOSUB-NEXT:   successors: %bb.2(0x80000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
+  ; NOSUB-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.2:
+  ; NOSUB-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x1, $x8, $x9
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
+  ; NOSUB-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
+  ; NOSUB-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
+  ; NOSUB-NEXT:   Bcc 1, %bb.2, implicit $nzcv
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.3:
+  ; NOSUB-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x0 = ADDXri $x0, 8, 0
+  ; NOSUB-NEXT:   CBNZX $x0, %bb.1
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.4:
+  ; NOSUB-NEXT:   RET_ReallyLR
   bb.0:
     successors: %bb.1
     liveins: $x0, $x8
@@ -79,55 +110,99 @@ body:             |
     RET_ReallyLR
 ...
 
-# Three-level nest. The copy is invariant in the inner and middle loops but
-# stays in the inner loop.
+# Three-level nest. The copy is invariant in the inner and middle loops, so it
+# moves to the inner preheader first and then out of the middle loop.
 ---
 name:            three_level
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: three_level
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
-  ; CHECK-NEXT:   $x10 = ORRXrs $xzr, $x8, 0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $x1, $x8, $x10
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $x1, $x8, $x9, $x10
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
-  ; CHECK-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
-  ; CHECK-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
-  ; CHECK-NEXT:   Bcc 1, %bb.3, implicit $nzcv
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $x1, $x8, $x10
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x10 = SUBSXri $x10, 1, 0, implicit-def $nzcv
-  ; CHECK-NEXT:   Bcc 1, %bb.2, implicit $nzcv
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.5:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $x8
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x0 = ADDXri $x0, 8, 0
-  ; CHECK-NEXT:   CBNZX $x0, %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.6:
-  ; CHECK-NEXT:   RET_ReallyLR
+  ; SUB-LABEL: name: three_level
+  ; SUB: bb.0:
+  ; SUB-NEXT:   successors: %bb.1(0x80000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.1:
+  ; SUB-NEXT:   successors: %bb.2(0x80000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
+  ; SUB-NEXT:   $x10 = ORRXrs $xzr, $x8, 0
+  ; SUB-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.2:
+  ; SUB-NEXT:   successors: %bb.3(0x80000000)
+  ; SUB-NEXT:   liveins: $x0, $x1, $x8, $x10, $x2
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.3:
+  ; SUB-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; SUB-NEXT:   liveins: $x0, $x1, $x8, $x9, $x10, $x2
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
+  ; SUB-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
+  ; SUB-NEXT:   Bcc 1, %bb.3, implicit $nzcv
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.4:
+  ; SUB-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
+  ; SUB-NEXT:   liveins: $x0, $x1, $x8, $x10, $x2
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x10 = SUBSXri $x10, 1, 0, implicit-def $nzcv
+  ; SUB-NEXT:   Bcc 1, %bb.2, implicit $nzcv
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.5:
+  ; SUB-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
+  ; SUB-NEXT:   liveins: $x0, $x8
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT:   $x0 = ADDXri $x0, 8, 0
+  ; SUB-NEXT:   CBNZX $x0, %bb.1
+  ; SUB-NEXT: {{  $}}
+  ; SUB-NEXT: bb.6:
+  ; SUB-NEXT:   RET_ReallyLR
+  ;
+  ; NOSUB-LABEL: name: three_level
+  ; NOSUB: bb.0:
+  ; NOSUB-NEXT:   successors: %bb.1(0x80000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.1:
+  ; NOSUB-NEXT:   successors: %bb.2(0x80000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x1 = LDRXui $x0, 0 :: (load (s64))
+  ; NOSUB-NEXT:   $x10 = ORRXrs $xzr, $x8, 0
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.2:
+  ; NOSUB-NEXT:   successors: %bb.3(0x80000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x1, $x8, $x10
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x9 = ORRXrs $xzr, $x8, 0
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.3:
+  ; NOSUB-NEXT:   successors: %bb.3(0x40000000), %bb.4(0x40000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x1, $x8, $x9, $x10
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x2 = ORRXrs $xzr, $x1, 0
+  ; NOSUB-NEXT:   STRXui $x2, $x0, 1 :: (store (s64))
+  ; NOSUB-NEXT:   $x9 = SUBSXri $x9, 1, 0, implicit-def $nzcv
+  ; NOSUB-NEXT:   Bcc 1, %bb.3, implicit $nzcv
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.4:
+  ; NOSUB-NEXT:   successors: %bb.2(0x40000000), %bb.5(0x40000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x1, $x8, $x10
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x10 = SUBSXri $x10, 1, 0, implicit-def $nzcv
+  ; NOSUB-NEXT:   Bcc 1, %bb.2, implicit $nzcv
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.5:
+  ; NOSUB-NEXT:   successors: %bb.1(0x40000000), %bb.6(0x40000000)
+  ; NOSUB-NEXT:   liveins: $x0, $x8
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT:   $x0 = ADDXri $x0, 8, 0
+  ; NOSUB-NEXT:   CBNZX $x0, %bb.1
+  ; NOSUB-NEXT: {{  $}}
+  ; NOSUB-NEXT: bb.6:
+  ; NOSUB-NEXT:   RET_ReallyLR
   bb.0:
     successors: %bb.1
     liveins: $x0, $x8
@@ -172,8 +247,8 @@ body:             |
     RET_ReallyLR
 ...
 
-# The copy is invariant in both loops and is hoisted to the outermost
-# preheader.
+# The copy is invariant in both loops and ends up in the outermost preheader
+# either way.
 ---
 name:            all_invariant
 tracksRegLiveness: true
@@ -239,7 +314,7 @@ body:             |
 ...
 
 # The inner loop has two predecessors outside it and no preheader. Nothing is
-# hoisted.
+# hoisted and no preheader is created inside the outer loop.
 ---
 name:            no_inner_preheader
 tracksRegLiveness: true

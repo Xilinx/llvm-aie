@@ -47,23 +47,23 @@ define void @heavy_3d_user(i32 %dimsAI.sroa.5.0.copyload.i, i32 %dimsAI.sroa.7.0
 ; FINE-GRAINED-NEXT:    // =>This Loop Header: Depth=1
 ; FINE-GRAINED-NEXT:    // Child Loop BB0_2 Depth 2
 ; FINE-GRAINED-NEXT:    nopa ; nopb ; nops ; nopx ; mov r17, dc6; nopv
-; FINE-GRAINED-NEXT:    movs dj6, r9; mov dc6, r4
+; FINE-GRAINED-NEXT:    movs dj6, r9; nopx ; mov dc6, r4
 ; FINE-GRAINED-NEXT:    movs dj2, r9; mov m1, m5
 ; FINE-GRAINED-NEXT:    movs dj1, m5; or r6, r5, r5; mov r5, dj4
 ; FINE-GRAINED-NEXT:    movs dn2, r3; mov dj5, m5
 ; FINE-GRAINED-NEXT:    movs m2, m4; mov dn6, r3
-; FINE-GRAINED-NEXT:    mova p1, #0; movs dc1, dc0; mov dn1, r3
-; FINE-GRAINED-NEXT:    mova p0, #0; movs dn5, r3; or r25, r18, r18; vmov lfl1, lfl0
-; FINE-GRAINED-NEXT:    padda.3d [p0], d1; vldb.pop.576.3d ex0, [p1, lf1, r25, d2]; vmov lfh1, lfh0
-; FINE-GRAINED-NEXT:    mova p0, #0; mov r21, dc5
+; FINE-GRAINED-NEXT:    movs dc1, dc0; mov dn1, r3
+; FINE-GRAINED-NEXT:    mova p1, #0; movs dn5, r3; or r25, r18, r18; vmov lfl1, lfl0
+; FINE-GRAINED-NEXT:    mova p0, #0; vldb.pop.576.3d ex0, [p1, lf1, r25, d2]; movs dj2, r0; vmov lfh1, lfh0
+; FINE-GRAINED-NEXT:    movs dn6, r1; paddb.3d [p0], d1; mov m2, r8
+; FINE-GRAINED-NEXT:    mova p0, #0; movs dj6, r2; mov r21, dc5
 ; FINE-GRAINED-NEXT:  .LBB0_2: // %for.body125.i
 ; FINE-GRAINED-NEXT:    // Parent Loop BB0_1 Depth=1
 ; FINE-GRAINED-NEXT:    // => This Inner Loop Header: Depth=2
-; FINE-GRAINED-NEXT:    nopa ; nopb ; movs m2, r8; nopx ; mov dn2, r3; nopv
-; FINE-GRAINED-NEXT:    movs dn6, r1; mov dj2, r0
-; FINE-GRAINED-NEXT:    movs dc6, dc0; mov dj6, r2
+; FINE-GRAINED-NEXT:    nopa ; nopb ; nopxm ; movs dc6, dc0
 ; FINE-GRAINED-NEXT:    movs p1, p0; or r25, r18, r18; mov dc2, dc0
-; FINE-GRAINED-NEXT:    vldb.pop.576.3d ex4, [p1, lf1, r25, d2]; vmov lfl1, x2
+; FINE-GRAINED-NEXT:    vldb.pop.576.3d ex4, [p1, lf1, r25, d2]
+; FINE-GRAINED-NEXT:    vmov lfl1, x2
 ; FINE-GRAINED-NEXT:  .L_LEnd0:
 ; FINE-GRAINED-NEXT:    nopa ; nopb ; nops ; nopx ; vmov lfh1, x3; nopv
 ; FINE-GRAINED-NEXT:  // %bb.3: // %for.cond.cleanup124.i
