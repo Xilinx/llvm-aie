@@ -1,4 +1,10 @@
-; RUN: llc -mtriple=i686-linux -pre-RA-sched=source < %s | FileCheck %s
+; Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+; See https://llvm.org/LICENSE.txt for license information.
+; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+;
+; Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+; RUN: llc -mtriple=i686-linux -pre-RA-sched=source \
+; RUN:   -machinelicm-postra-subloops=false < %s | FileCheck %s
 ; RUN: opt -disable-output -passes=debugify < %s
 
 declare void @error(i32 %i, i32 %a, i32 %b)
@@ -605,6 +611,8 @@ define void @test_unnatural_cfg_backwards_inner_loop(i1 %arg) {
 ; a chain for an inner loop which happened to be laid out backwards we don't
 ; attempt to merge onto the wrong end of the inner loop just because we find it
 ; first. This was reduced from a crasher in GCC's single source.
+; Post-RA hoisting out of sub-loops would merge %loop3 away and lose this
+; shape, hence -machinelicm-postra-subloops=false.
 ;
 ; CHECK-LABEL: test_unnatural_cfg_backwards_inner_loop
 ; CHECK: %entry

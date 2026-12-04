@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -78,6 +78,12 @@ HoistConstStores("hoist-const-stores",
 static cl::opt<bool> HoistConstLoads("hoist-const-loads",
                                      cl::desc("Hoist invariant loads"),
                                      cl::init(true), cl::Hidden);
+
+static cl::opt<bool>
+    PostRAHoistSubLoops("machinelicm-postra-subloops",
+                        cl::desc("Post-RA MachineLICM also hoists out of "
+                                 "sub-loops, each loop after its sub-loops"),
+                        cl::init(true), cl::Hidden);
 
 // The default threshold of 100 (i.e. if target block is 100 times hotter)
 // is based on empirical data on a single target and is subject to tuning.
@@ -410,7 +416,14 @@ bool MachineLICMImpl::run(MachineFunction &MF) {
   if (HoistConstLoads)
     InitializeLoadsHoistableLoops();
 
-  SmallVector<MachineLoop *, 8> Worklist(MLI->begin(), MLI->end());
+  // The worklist is consumed from the back, so with a pre-order list every
+  // loop is processed after its sub-loops and an invariant can be hoisted
+  // again from the enclosing loop.
+  SmallVector<MachineLoop *, 8> Worklist;
+  if (!PreRegAlloc && PostRAHoistSubLoops)
+    Worklist = MLI->getLoopsInPreorder();
+  else
+    Worklist.append(MLI->begin(), MLI->end());
   while (!Worklist.empty()) {
     MachineLoop *CurLoop = Worklist.pop_back_val();
 
@@ -595,7 +608,9 @@ void MachineLICMImpl::ProcessMI(MachineInstr *MI, BitVector &RUDefs,
 /// Walk the specified region of the CFG and hoist loop invariants out to the
 /// preheader.
 void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
-  MachineBasicBlock *Preheader = getOrCreatePreheader(CurLoop);
+  MachineBasicBlock *Preheader = CurLoop->getParentLoop()
+                                     ? CurLoop->getLoopPreheader()
+                                     : getOrCreatePreheader(CurLoop);
   if (!Preheader)
     return;
 
