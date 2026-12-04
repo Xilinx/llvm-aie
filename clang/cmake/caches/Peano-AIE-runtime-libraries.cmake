@@ -83,7 +83,13 @@ foreach(target ${LLVM_BUILTIN_TARGETS})
   # LIBC includes C++ sources which by default trigger inclusion of standard libc++ headers
   # However these are not available while building libc, thus disable the include explicitly
   # Also disable inclusion of vitis headers to speed up compiler checks.
-  set(RUNTIMES_${target}_LIBC_COMPILE_OPTIONS_DEFAULT "-nostdinc++;-mno-vitis-headers" CACHE STRING "" FORCE)
+  # Moreover, disable creation of crash reproducers to avoid flooding /tmp for compiler feature checks.
+  # -disable-symbolication: libc's CheckCompilerFeatures probes deliberately
+  # compile floating-point builtins and _Float16 conversions that the AIE
+  # backend cannot legalize, so some of them crash clang during configure. We
+  # don't want to invoke symbolization for those backtraces: they are worthless
+  # here, and the crashes are reproducible on demand without them.
+  set(RUNTIMES_${target}_LIBC_COMPILE_OPTIONS_DEFAULT "-nostdinc++;-mno-vitis-headers;-fno-crash-diagnostics;-mllvm;-disable-symbolication" CACHE STRING "" FORCE)
 
   # configure libcxxabi build
   set(RUNTIMES_${target}_LIBCXXABI_ENABLE_SHARED OFF CACHE STRING "")
