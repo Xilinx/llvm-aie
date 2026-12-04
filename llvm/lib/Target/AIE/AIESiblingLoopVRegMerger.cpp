@@ -168,7 +168,8 @@ unsigned AIESiblingLoopVRegMerger::mergeMatchedInstrDefs(
     const MachineBasicBlock *SteadyExtraMBB,
     const MachineBasicBlock *PeeledExtraMBB, MachineRegisterInfo &MRI) const {
   unsigned Count = 0;
-
+  // Explicit defs are the leading operands; getNumDefs() would also count
+  // implicit-defs (e.g. $za), which are not at operand index < NumDefs.
   const unsigned NumDefs = SteadyMI.getNumExplicitDefs();
   for (unsigned I = 0; I < NumDefs; ++I) {
     const MachineOperand &SOp = SteadyMI.getOperand(I);
