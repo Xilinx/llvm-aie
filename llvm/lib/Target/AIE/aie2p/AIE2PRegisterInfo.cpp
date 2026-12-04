@@ -652,6 +652,14 @@ bool AIE2PRegisterInfo::shouldCoalesce(
     const TargetRegisterClass *DstRC, unsigned DstSubReg,
     const TargetRegisterClass *NewRC, LiveIntervals &LIS) const {
 
+  // Don't coalesce into sub_ptr/sub_avail of the ePSRFLdF FIFO composite
+  // (plfr0/plfr1). It would make the whole composite live from the source's
+  // definition, where it can interfere with live p0/p1/r24/r25 (e.g. incoming
+  // arguments), causing FIFO spills or allocation failure.
+  if (AIE2P::ePSRFLdFRegClass.hasSubClassEq(NewRC) &&
+      SubReg != AIE2P::NoSubRegister && SubReg != AIE2P::sub_fifo)
+    return false;
+
   const unsigned SrcSize = getRegSizeInBits(*SrcRC);
   const unsigned DstSize = getRegSizeInBits(*DstRC);
   MachineFunction *MF = MI->getMF();
