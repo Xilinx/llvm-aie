@@ -70,9 +70,9 @@ define weak_odr dso_local void @convert_bf16_to_bfp16(ptr noalias %in, ptr noali
 ; ASM-NEXT:    lda m1, [p2, #0]
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    mova dj0, #0; movx r24, #0
-; ASM-NEXT:    movs dj1, dj0; vldb.fill.512 [p0, lf0, r24]; or r26, r24, r24
+; ASM-NEXT:    mova r26, #0
+; ASM-NEXT:    mova dj0, #0; or r24, r26, r26
+; ASM-NEXT:    vldb.fill.512 [p0, lf0, r24]; movs dj1, dj0
 ; ASM-NEXT:    vlda.pop.512 x6, [p0, lf0, r24]; movs dn1, dn0; mov dc1, dj0
 ; ASM-NEXT:    vldb.pop.512.2d x4, [p0, lf0, r24, d1]
 ; ASM-NEXT:    nop
