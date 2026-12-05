@@ -235,6 +235,7 @@ add_llvm_target(AIECodeGen
    AIEOLPWARSolver.cpp
    AIEOuterLoopPipeliner.cpp
    AIEOutlineMemoryGEP.cpp
+   AIESinkPreheaderLoads.cpp
    AIESiblingLoopVRegMerger.cpp
    AIEWawRegRewriter.cpp
    # aie1

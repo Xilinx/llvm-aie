@@ -51,6 +51,16 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
   getLargestLegalSuperClass(const TargetRegisterClass *RC,
                             const MachineFunction &MF) const override;
   bool isTypeLegalForClass(const TargetRegisterClass &RC, LLT T) const override;
+
+  /// Accumulator chains: prefer the physical register of the accumulator an
+  /// instruction reads for the accumulator it writes (and the reverse). A MAC
+  /// may write another register than the one it reads; with every accumulator
+  /// register live (an 8-accumulator GEMM block), a rotation chosen freely has
+  /// to be undone at the loop back edge through the stack.
+  bool getRegAllocationHints(Register VirtReg, ArrayRef<MCPhysReg> Order,
+                             SmallVectorImpl<MCPhysReg> &Hints,
+                             const MachineFunction &MF, const VirtRegMap *VRM,
+                             const LiveRegMatrix *Matrix) const override;
   const TargetRegisterClass *
   getGPRRegClass(const MachineFunction &MF) const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
