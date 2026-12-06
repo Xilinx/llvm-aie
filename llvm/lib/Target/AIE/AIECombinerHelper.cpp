@@ -7883,6 +7883,68 @@ ExtendOperand matchExtend(Register SrcReg, MachineRegisterInfo &MRI) {
 }
 } // namespace
 
+/// The constant multiplier of \p Reg, a G_MUL or G_SHL by a constant (a shift
+/// by C multiplies by 1 << C), with its multiplicand in \p X.
+static std::optional<APInt>
+getConstScale(Register Reg, const MachineRegisterInfo &MRI, Register &X) {
+  const MachineInstr *MI = MRI.getVRegDef(Reg);
+  if (MI->getOpcode() != TargetOpcode::G_MUL &&
+      MI->getOpcode() != TargetOpcode::G_SHL)
+    return std::nullopt;
+  auto C = getIConstantVRegVal(MI->getOperand(2).getReg(), MRI);
+  if (!C)
+    return std::nullopt;
+  const unsigned Width = MRI.getType(Reg).getSizeInBits();
+  X = MI->getOperand(1).getReg();
+  if (MI->getOpcode() == TargetOpcode::G_MUL)
+    return *C;
+  if (C->uge(Width))
+    return std::nullopt;
+  return APInt::getOneBitSet(Width, C->getZExtValue());
+}
+
+/// Fold the constant multiplier of a G_MUL into its operand's constant scale,
+/// looking through a G_TRUNC between them:
+///   (G_MUL (G_MUL|G_SHL X, C1), C2) -> (G_MUL X, C1 * C2)
+///   (G_MUL (G_TRUNC (G_MUL|G_SHL X, C1)), C2)
+///     -> (G_MUL (G_TRUNC X), trunc(C1) * C2)
+/// The second form is how a GEP scales an index that was itself multiplied by a
+/// constant: `p + C * n` on a `T *` truncates `n * C` to the 20-bit index type,
+/// and the IRTranslator then multiplies that by sizeof(T). Truncation commutes
+/// with multiplication, so either way the offset is n * (C * sizeof(T)), one
+/// multiplication. The wrap flags are dropped.
+bool llvm::matchMulOfConstScale(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                BuildFnTy &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_MUL);
+  const Register Dst = MI.getOperand(0).getReg();
+  const LLT Ty = MRI.getType(Dst);
+  if (!Ty.isScalar())
+    return false;
+  auto C2 = getIConstantVRegVal(MI.getOperand(2).getReg(), MRI);
+  if (!C2)
+    return false;
+
+  Register Src = MI.getOperand(1).getReg();
+  const MachineInstr *SrcMI = MRI.getVRegDef(Src);
+  const bool Trunc = SrcMI->getOpcode() == TargetOpcode::G_TRUNC;
+  if (Trunc) {
+    Src = SrcMI->getOperand(1).getReg();
+    if (!MRI.getType(Src).isScalar())
+      return false;
+  }
+  Register X;
+  auto C1 = getConstScale(Src, MRI, X);
+  if (!C1)
+    return false;
+  const APInt Scale = C1->trunc(Ty.getSizeInBits()) * *C2;
+
+  MatchInfo = [=](MachineIRBuilder &B) {
+    const Register NewX = Trunc ? B.buildTrunc(Ty, X).getReg(0) : X;
+    B.buildMul(Dst, NewX, B.buildConstant(Ty, Scale));
+  };
+  return true;
+}
+
 bool llvm::matchWidenFMul(MachineInstr &FMul, MachineRegisterInfo &MRI,
                           GISelChangeObserver &Observer, BuildFnTy &MatchInfo) {
   const llvm::Triple &TT = FMul.getMF()->getTarget().getTargetTriple();

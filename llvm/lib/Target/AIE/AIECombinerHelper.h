@@ -461,6 +461,9 @@ bool matchNarrowTruncConstant(MachineInstr &MI, MachineRegisterInfo &MRI,
 bool matchNarrowZext(MachineInstr &MI, MachineRegisterInfo &MRI,
                      GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
 
+bool matchMulOfConstScale(MachineInstr &MI, MachineRegisterInfo &MRI,
+                          BuildFnTy &MatchInfo);
+
 bool matchWidenFMul(MachineInstr &MI, MachineRegisterInfo &MRI,
                     GISelChangeObserver &Observer, BuildFnTy &MatchInfo);
 
