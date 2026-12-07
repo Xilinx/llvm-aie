@@ -30,6 +30,7 @@
 #include "llvm/ADT/SmallSet.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/iterator_range.h"
+#include "llvm/CodeGen/MachineOperand.h"
 #include "llvm/CodeGen/Register.h"
 #include "llvm/MC/MCRegister.h"
 
@@ -45,17 +46,26 @@ class MachineRegisterInfo;
 class TargetRegisterInfo;
 class TargetRegisterClass;
 
-/// Represents a register operand with its sub-register index
+/// Represents a register operand with its sub-register index. It also keeps a
+/// copy of the operand as it was when the info was created, so that restoring
+/// the operand reproduces its original state: rewriting the register drops
+/// flags such as renamable. The operand must still be physical at that point.
+/// The copy is only read, it is never linked into a register use list.
 class RegOperandInfo {
   MachineOperand *Operand;
   unsigned SubRegIdx;
+  MachineOperand OrigOperand;
 
 public:
-  RegOperandInfo(MachineOperand *Op, unsigned SubIdx = 0)
-      : Operand(Op), SubRegIdx(SubIdx) {}
+  RegOperandInfo(MachineOperand *Op, unsigned SubIdx = 0);
 
   MachineOperand *getOperand() const { return Operand; }
   unsigned getSubRegIdx() const { return SubRegIdx; }
+  const MachineOperand &getOrigOperand() const { return OrigOperand; }
+
+  /// Put back the flags that MachineOperand::setReg dropped. The operand must
+  /// be on its original register again.
+  void restoreFlags() const;
 };
 
 /// Compute the allocatable register class whose registers can replace

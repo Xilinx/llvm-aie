@@ -28,6 +28,9 @@
 namespace llvm {
 
 class CallBase;
+namespace AIE {
+class InterBlockScheduling;
+} // namespace AIE
 class TargetRegisterInfo;
 class TargetFrameLowering;
 class TargetInstrInfo;
@@ -70,9 +73,11 @@ public:
   static std::vector<std::unique_ptr<ScheduleDAGMutation>>
   getPostRAMutationsImpl(const Triple &TT, AAResults *AA);
 
-  /// DAG mutations for pre-built pipeliner graphs.
+  /// DAG mutations for pre-built pipeliner graphs. \p IB is the inter-block
+  /// state of the function being scheduled.
   static std::vector<std::unique_ptr<ScheduleDAGMutation>>
-  getPostPipelinerDAGMutationsImpl(const Triple &TT, AAResults *AA);
+  getPostPipelinerDAGMutationsImpl(const Triple &TT, AAResults *AA,
+                                   const AIE::InterBlockScheduling &IB);
 
   /// Required DAG mutations for InterBlock dependence analysis
   static std::vector<std::unique_ptr<ScheduleDAGMutation>>

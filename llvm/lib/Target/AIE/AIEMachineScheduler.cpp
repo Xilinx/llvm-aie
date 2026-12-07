@@ -1961,12 +1961,13 @@ protected:
 
 public:
   AIEPipelinerDAG(const MachineSchedContext &Ctx, const BlockState &BS,
-                  AAResults *AA)
+                  AAResults *AA, const InterBlockScheduling &InterBlock)
       : DataDependenceHelper(Ctx, /*AddMutators=*/false,
                              /*ExactLatencies=*/true),
         BS(BS) {
     const Triple TT = Ctx.MF->getSubtarget().getTargetTriple();
-    PipelinerMuts = AIEBaseSubtarget::getPostPipelinerDAGMutationsImpl(TT, AA);
+    PipelinerMuts =
+        AIEBaseSubtarget::getPostPipelinerDAGMutationsImpl(TT, AA, InterBlock);
   }
 
   void applyMutations() {
@@ -1982,17 +1983,18 @@ static void buildPipelinerDAG(AIEPipelinerDAG &DAG, const BlockState &BS,
                               AAResults *AA, bool SimplifyReserved) {
   const auto &Region = BS.getCurrentRegion();
   DAG.clearDAG();
+  DAG.startBlock(BS.TheBlock);
   for (int Copy = 0; Copy < 2; ++Copy)
     for (MachineInstr *MI : Region.getFreeInstructions())
       DAG.initSUnit(*MI);
   DAG.ExitSU.setInstr(Region.getExitInstr());
   DAG.makeMaps();
-  const bool TrackLaneMasks = true;
-  const bool AbandonSingleDefs = false;
-  // DataDependenceHelper::buildEdges() (no-arg override) hides the
-  // ScheduleDAGInstrs 6-arg version; use the base class explicitly.
-  static_cast<ScheduleDAGInstrs &>(DAG).buildEdges(
-      AA, nullptr, nullptr, nullptr, TrackLaneMasks, AbandonSingleDefs);
+  // The DAG holds two copies of the loop body. Inform the helper so that it
+  // applies the virtual-unroll alias check and the zero-latency WAW edge
+  // between an instruction and its copy in the next iteration.
+  DAG.setPipeliningNInstr(Region.getFreeInstructions().size());
+  DAG.setSafeToIgnoreMemDeps(BS.isSafeToIgnoreMemDeps());
+  DAG.DataDependenceHelper::buildEdges(DAG, /*TrackLaneMasks=*/true);
   if (SimplifyReserved)
     simplifyReservedRegDeps(DAG);
   DAG.applyMutations();
@@ -2069,7 +2071,8 @@ void llvm::AIEPostRASchedStrategy::buildGraph(ScheduleDAGMI &DAG, AAResults *AA,
 
     // Build the Physical DAG (no virtualization).
     BS.FixPoint.PipelinerMode = PostPipelinerMode::Physical;
-    BS.PipelinePhysDAG = std::make_unique<AIEPipelinerDAG>(Ctx, BS, AA);
+    BS.PipelinePhysDAG =
+        std::make_unique<AIEPipelinerDAG>(Ctx, BS, AA, InterBlock);
     buildPipelinerDAG(static_cast<AIEPipelinerDAG &>(*BS.PipelinePhysDAG), BS,
                       AA, /*SimplifyReserved=*/false);
 
@@ -2077,7 +2080,8 @@ void llvm::AIEPostRASchedStrategy::buildGraph(ScheduleDAGMI &DAG, AAResults *AA,
     // correctly.
     BS.FixPoint.PipelinerMode = PostPipelinerMode::Virtual;
     BS.initPipelining();
-    BS.PipelineVirtDAG = std::make_unique<AIEPipelinerDAG>(Ctx, BS, AA);
+    BS.PipelineVirtDAG =
+        std::make_unique<AIEPipelinerDAG>(Ctx, BS, AA, InterBlock);
     buildPipelinerDAG(static_cast<AIEPipelinerDAG &>(*BS.PipelineVirtDAG), BS,
                       AA, /*SimplifyReserved=*/SimplifyReservedRegs);
     BS.restorePipelining();
