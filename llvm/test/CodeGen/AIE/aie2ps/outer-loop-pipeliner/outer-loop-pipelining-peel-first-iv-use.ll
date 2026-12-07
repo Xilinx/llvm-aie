@@ -6,6 +6,7 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
 ; RUN: llc -mtriple=aie2ps -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-pipelining-mode=first \
 ; RUN:     -start-before=aie-outer-loop-pipeliner \
 ; RUN:     -stop-after=aie-outer-loop-pipeliner \
 ; RUN:     -o - %s | sed 's/^  //' | FileCheck %s
@@ -26,41 +27,42 @@ define void @iv_indexed(ptr noalias %src, ptr noalias %dst, i32 %N, i32 %M) {
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp sgt i32 [[N]], 1
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[PH:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[PH]]:
-; CHECK-NEXT:    br label %[[STAGE0_TOP:.*]]
-; CHECK:       [[STAGE0_TOP]]:
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_TOP:.*]]
+; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]]:
+; CHECK-NEXT:    [[I_STEADY:%.*]] = phi i32 [ [[I_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM:.*]] ], [ [[I_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM:.*]] ]
+; CHECK-NEXT:    [[RESULT_INNER_RESULT_PHI:%.*]] = phi i32 [ [[ACC_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[ACC_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[I_PREV:%.*]] = phi i32 [ 0, %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[I_STEADY]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[DST_PTR_TOP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[I_PREV]]
+; CHECK-NEXT:    store i32 [[RESULT_INNER_RESULT_PHI]], ptr [[DST_PTR_TOP]], align 4
+; CHECK-NEXT:    [[SRC_PTR_STEADY:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 [[I_STEADY]]
+; CHECK-NEXT:    [[VAL_STEADY:%.*]] = load i32, ptr [[SRC_PTR_STEADY]], align 4
+; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
+; CHECK-NEXT:    br label %[[STEADY_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[FIRSTITER_STAGE0_TOP]]:
 ; CHECK-NEXT:    [[SRC_PTR_FIRSTITER:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 0
 ; CHECK-NEXT:    [[VAL_FIRSTITER:%.*]] = load i32, ptr [[SRC_PTR_FIRSTITER]], align 4
-; CHECK-NEXT:    [[OUTER_TRIP_ADJ:%.*]] = sub i32 [[N]], 1
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_TOP:.*]]
-; CHECK:       [[STEADY_STAGE1_TOP]]:
-; CHECK-NEXT:    [[I_STEADY1:%.*]] = phi i32 [ 0, %[[STAGE0_TOP]] ], [ [[I_STEADY:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]] ]
-; CHECK-NEXT:    [[VAL_STEADY:%.*]] = phi i32 [ [[VAL_FIRSTITER]], %[[STAGE0_TOP]] ], [ [[VAL_STEADY_BOTTOM:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[STEADY_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_TOP]] ], [ [[ACC_NEXT_STEADY:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[STEADY_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ], [ [[ACC_NEXT_STEADY]], %[[STEADY_STAGE0_INNER_INNER_HEADER]] ]
 ; CHECK-NEXT:    [[ACC_NEXT_STEADY]] = add i32 [[ACC_STEADY]], [[VAL_STEADY]]
 ; CHECK-NEXT:    [[INNER_COND_STEADY:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_STEADY]], label %[[STEADY_STAGE1_INNER_INNER_HEADER]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], !llvm.loop [[LOOP0:![0-9]+]]
-; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]:
-; CHECK-NEXT:    [[DST_PTR_STEADY:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[I_STEADY1]]
-; CHECK-NEXT:    store i32 [[ACC_NEXT_STEADY]], ptr [[DST_PTR_STEADY]], align 4
-; CHECK-NEXT:    [[I_STEADY]] = add nuw i32 [[I_STEADY1]], 1
-; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_STEADY]], [[OUTER_TRIP_ADJ]]
-; CHECK-NEXT:    [[SRC_PTR_STEADY_BOTTOM:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 [[I_STEADY]]
-; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_PTR_STEADY_BOTTOM]], align 4
-; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP2:![0-9]+]]
-; CHECK:       [[LASTITER_STAGE1_TOP]]:
-; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    br label %[[LASTITER_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[LASTITER_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_LASTITER:%.*]] = phi i32 [ 0, %[[LASTITER_STAGE1_TOP]] ], [ [[ACC_NEXT_LASTITER:%.*]], %[[LASTITER_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_NEXT_LASTITER]] = add i32 [[ACC_LASTITER]], [[VAL_STEADY_BOTTOM]]
+; CHECK-NEXT:    br i1 [[INNER_COND_STEADY]], label %[[STEADY_STAGE0_INNER_INNER_HEADER]], label %[[STEADY_STAGE0_BOTTOM]], !llvm.loop [[LOOP0:![0-9]+]]
+; CHECK:       [[FIRSTITER_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_FIRSTITER:%.*]] = phi i32 [ 0, %[[FIRSTITER_STAGE0_TOP]] ], [ [[ACC_NEXT_FIRSTITER]], %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_NEXT_FIRSTITER]] = add i32 [[ACC_FIRSTITER]], [[VAL_FIRSTITER]]
 ; CHECK-NEXT:    [[INNER_COND_FIRSTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[LASTITER_STAGE1_INNER_INNER_HEADER]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP0]]
+; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]], label %[[FIRSTITER_STAGE0_BOTTOM]], !llvm.loop [[LOOP0]]
+; CHECK:       [[STEADY_STAGE0_BOTTOM]]:
+; CHECK-NEXT:    [[I_NEXT_STEADY]] = add nuw i32 [[I_STEADY]], 1
+; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_NEXT_STEADY]], [[N]]
+; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_BOTTOM:.*]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], !llvm.loop [[LOOP2:![0-9]+]]
+; CHECK:       [[FIRSTITER_STAGE0_BOTTOM]]:
+; CHECK-NEXT:    [[I_NEXT_FIRSTITER]] = add nuw i32 0, 1
+; CHECK-NEXT:    br label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]
 ; CHECK:       [[LASTITER_STAGE1_BOTTOM]]:
 ; CHECK-NEXT:    [[DST_PTR_EPILOGUE:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[I_STEADY]]
-; CHECK-NEXT:    store i32 [[ACC_NEXT_LASTITER]], ptr [[DST_PTR_EPILOGUE]], align 4
+; CHECK-NEXT:    store i32 [[ACC_NEXT_STEADY]], ptr [[DST_PTR_EPILOGUE]], align 4
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret void
@@ -105,43 +107,45 @@ define void @iv_indexed_jnzd(ptr noalias %src, ptr noalias %dst, i32 %N, i32 %M)
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp sgt i32 [[N]], 1
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[PH:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[PH]]:
-; CHECK-NEXT:    br label %[[STAGE0_TOP:.*]]
-; CHECK:       [[STAGE0_TOP]]:
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_TOP:.*]]
+; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]]:
+; CHECK-NEXT:    [[IV_STEADY:%.*]] = phi i32 [ [[IV_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM:.*]] ], [ [[IV_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM:.*]] ]
+; CHECK-NEXT:    [[RESULT_INNER_RESULT_PHI:%.*]] = phi i32 [ [[ACC_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[ACC_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[IV_PREV:%.*]] = phi i32 [ [[N]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[IV_STEADY]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[OUTER_CTR:%.*]] = phi i32 [ [[OUTER_CTR_INIT:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[OUTER_CTR_NEXT:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[DST_PTR_TOP:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[IV_PREV]]
+; CHECK-NEXT:    store i32 [[RESULT_INNER_RESULT_PHI]], ptr [[DST_PTR_TOP]], align 4
+; CHECK-NEXT:    [[SRC_PTR_STEADY:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 [[IV_STEADY]]
+; CHECK-NEXT:    [[VAL_STEADY:%.*]] = load i32, ptr [[SRC_PTR_STEADY]], align 4
+; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
+; CHECK-NEXT:    br label %[[STEADY_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[FIRSTITER_STAGE0_TOP]]:
 ; CHECK-NEXT:    [[SRC_PTR_FIRSTITER:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 [[N]]
 ; CHECK-NEXT:    [[VAL_FIRSTITER:%.*]] = load i32, ptr [[SRC_PTR_FIRSTITER]], align 4
-; CHECK-NEXT:    [[OUTER_JNZD_TC:%.*]] = sub i32 [[N]], 1
-; CHECK-NEXT:    [[OUTER_CTR_INIT:%.*]] = call i32 @llvm.start.loop.iterations.i32(i32 [[OUTER_JNZD_TC]])
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_TOP:.*]]
-; CHECK:       [[STEADY_STAGE1_TOP]]:
-; CHECK-NEXT:    [[IV_STEADY:%.*]] = phi i32 [ [[N]], %[[STAGE0_TOP]] ], [ [[IV_NEXT_STEADY:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]] ]
-; CHECK-NEXT:    [[VAL_STEADY_PHI:%.*]] = phi i32 [ [[VAL_FIRSTITER]], %[[STAGE0_TOP]] ], [ [[VAL_STEADY_BOTTOM:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
-; CHECK-NEXT:    [[OUTER_CTR:%.*]] = phi i32 [ [[OUTER_CTR_INIT]], %[[STAGE0_TOP]] ], [ [[OUTER_CTR_NEXT:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[STEADY_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_TOP]] ], [ [[ACC_NEXT_STEADY1:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_NEXT_STEADY1]] = add i32 [[ACC_STEADY]], [[VAL_STEADY_PHI]]
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[STEADY_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ], [ [[ACC_NEXT_STEADY]], %[[STEADY_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_NEXT_STEADY]] = add i32 [[ACC_STEADY]], [[VAL_STEADY]]
+; CHECK-NEXT:    [[INNER_COND_STEADY:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; CHECK-NEXT:    br i1 [[INNER_COND_STEADY]], label %[[STEADY_STAGE0_INNER_INNER_HEADER]], label %[[STEADY_STAGE0_BOTTOM]], !llvm.loop [[LOOP0]]
+; CHECK:       [[FIRSTITER_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_FIRSTITER:%.*]] = phi i32 [ 0, %[[FIRSTITER_STAGE0_TOP]] ], [ [[ACC_NEXT_FIRSTITER]], %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_NEXT_FIRSTITER]] = add i32 [[ACC_FIRSTITER]], [[VAL_FIRSTITER]]
 ; CHECK-NEXT:    [[INNER_COND_FIRSTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[STEADY_STAGE1_INNER_INNER_HEADER]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], !llvm.loop [[LOOP0]]
-; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]:
-; CHECK-NEXT:    [[DST_PTR_STEADY:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[IV_STEADY]]
-; CHECK-NEXT:    store i32 [[ACC_NEXT_STEADY1]], ptr [[DST_PTR_STEADY]], align 4
+; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]], label %[[FIRSTITER_STAGE0_BOTTOM]], !llvm.loop [[LOOP0]]
+; CHECK:       [[STEADY_STAGE0_BOTTOM]]:
 ; CHECK-NEXT:    [[IV_NEXT_STEADY]] = add i32 [[IV_STEADY]], -1
-; CHECK-NEXT:    [[SRC_PTR_STEADY_BOTTOM:%.*]] = getelementptr inbounds i32, ptr [[SRC]], i32 [[IV_NEXT_STEADY]]
-; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_PTR_STEADY_BOTTOM]], align 4
 ; CHECK-NEXT:    [[OUTER_CTR_NEXT]] = call i32 @llvm.loop.decrement.reg.i32(i32 [[OUTER_CTR]], i32 1)
 ; CHECK-NEXT:    [[OUTER_LOOP_COND:%.*]] = icmp ne i32 [[OUTER_CTR_NEXT]], 0
-; CHECK-NEXT:    br i1 [[OUTER_LOOP_COND]], label %[[STEADY_STAGE1_TOP]], label %[[LASTITER_STAGE1_TOP:.*]], !llvm.loop [[LOOP5:![0-9]+]]
-; CHECK:       [[LASTITER_STAGE1_TOP]]:
-; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    br label %[[LASTITER_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[LASTITER_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_LASTITER:%.*]] = phi i32 [ 0, %[[LASTITER_STAGE1_TOP]] ], [ [[ACC_NEXT_STEADY:%.*]], %[[LASTITER_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_NEXT_STEADY]] = add i32 [[ACC_LASTITER]], [[VAL_STEADY_BOTTOM]]
-; CHECK-NEXT:    [[INNER_COND_LASTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_LASTITER]], label %[[LASTITER_STAGE1_INNER_INNER_HEADER]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP0]]
+; CHECK-NEXT:    br i1 [[OUTER_LOOP_COND]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP6:![0-9]+]]
+; CHECK:       [[FIRSTITER_STAGE0_BOTTOM]]:
+; CHECK-NEXT:    [[IV_NEXT_FIRSTITER]] = add i32 [[N]], -1
+; CHECK-NEXT:    [[OUTER_JNZD_TC:%.*]] = sub i32 [[IV_NEXT_FIRSTITER]], 0
+; CHECK-NEXT:    [[OUTER_CTR_INIT]] = call i32 @llvm.start.loop.iterations.i32(i32 [[OUTER_JNZD_TC]])
+; CHECK-NEXT:    br label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]
 ; CHECK:       [[LASTITER_STAGE1_BOTTOM]]:
-; CHECK-NEXT:    [[DST_PTR_EPILOGUE:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[IV_NEXT_STEADY]]
+; CHECK-NEXT:    [[DST_PTR_EPILOGUE:%.*]] = getelementptr inbounds i32, ptr [[DST]], i32 [[IV_STEADY]]
 ; CHECK-NEXT:    store i32 [[ACC_NEXT_STEADY]], ptr [[DST_PTR_EPILOGUE]], align 4
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
@@ -186,8 +190,9 @@ exit:
 ;.
 ; CHECK: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]]}
 ; CHECK: [[META1]] = !{!"llvm.loop.mustprogress"}
-; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]]}
+; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]], [[META5:![0-9]+]]}
 ; CHECK: [[META3]] = !{!"llvm.loop.itercount.range", i32 1}
 ; CHECK: [[META4]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
-; CHECK: [[LOOP5]] = distinct !{[[LOOP5]], [[META1]], [[META3]], [[META4]]}
+; CHECK: [[META5]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_peel_mode", !"first"}
+; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META3]], [[META4]], [[META5]]}
 ;.

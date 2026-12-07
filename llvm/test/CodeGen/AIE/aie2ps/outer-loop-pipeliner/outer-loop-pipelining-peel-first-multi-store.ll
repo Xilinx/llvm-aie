@@ -6,6 +6,7 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
 ; RUN: llc -mtriple=aie2ps -O2 -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-pipelining-mode=first \
 ; RUN:     -stop-after=aie-outer-loop-pipeliner \
 ; RUN:     -o - %s | sed 's/^  //' | FileCheck %s
 ;
@@ -28,52 +29,56 @@ define void @peel_first_multi_store(ptr noalias %src, ptr noalias %dst, i32 %N, 
 ; CHECK-NEXT:    [[CMP:%.*]] = icmp sgt i32 [[N]], 1
 ; CHECK-NEXT:    br i1 [[CMP]], label %[[OUTER_HEADER_PREHEADER:.*]], label %[[EXIT:.*]]
 ; CHECK:       [[OUTER_HEADER_PREHEADER]]:
-; CHECK-NEXT:    br label %[[STAGE0_TOP:.*]]
-; CHECK:       [[STAGE0_TOP]]:
-; CHECK-NEXT:    [[VAL_FIRSTITER:%.*]] = load i32, ptr [[SRC]], align 4
-; CHECK-NEXT:    [[OUTER_JNZD_TC:%.*]] = sub i32 [[N]], 1
-; CHECK-NEXT:    [[OUTER_CTR_INIT:%.*]] = call i32 @llvm.start.loop.iterations.i32(i32 [[OUTER_JNZD_TC]])
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_TOP:.*]]
-; CHECK:       [[STEADY_STAGE1_TOP]]:
-; CHECK-NEXT:    [[SRC_PTR_STEADY1:%.*]] = phi ptr [ [[DST_MID1_FIRSTITER:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]] ], [ [[SRC]], %[[STAGE0_TOP]] ]
-; CHECK-NEXT:    [[SRC_PTR_STEADY:%.*]] = phi ptr [ [[DST_PTR_STEADY:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ], [ [[DST]], %[[STAGE0_TOP]] ]
-; CHECK-NEXT:    [[VAL_STEADY_PHI:%.*]] = phi i32 [ [[VAL_FIRSTITER]], %[[STAGE0_TOP]] ], [ [[VAL_STEADY_BOTTOM:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
-; CHECK-NEXT:    [[OUTER_CTR:%.*]] = phi i32 [ [[OUTER_CTR_INIT]], %[[STAGE0_TOP]] ], [ [[OUTER_CTR_NEXT:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_TOP:.*]]
+; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP:.*]]:
+; CHECK-NEXT:    [[SRC_PTR_STEADY:%.*]] = phi ptr [ [[SRC_NEXT2_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM:.*]] ], [ [[SRC_NEXT2_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM:.*]] ]
+; CHECK-NEXT:    [[DST_PTR_STEADY:%.*]] = phi ptr [ [[DST_NEXT3_CHAINED_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ], [ [[DST_NEXT3_CHAINED_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[ACC_A_NEXT_LCSSA_INNER_RESULT_PHI:%.*]] = phi i32 [ [[ACC_A_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[ACC_A_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[ACC_B_NEXT_LCSSA_INNER_RESULT_PHI:%.*]] = phi i32 [ [[ACC_B_NEXT_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[ACC_B_NEXT_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[DST_PTR_PREV:%.*]] = phi ptr [ [[DST]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[DST_PTR_STEADY]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[DST_MID1_PREV:%.*]] = phi ptr [ [[DST_MID1_FIRSTITER:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[DST_MID1_STEADY:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    [[OUTER_CTR:%.*]] = phi i32 [ [[OUTER_CTR_INIT:%.*]], %[[FIRSTITER_STAGE0_BOTTOM]] ], [ [[OUTER_CTR_NEXT:%.*]], %[[STEADY_STAGE0_BOTTOM]] ]
+; CHECK-NEXT:    store i32 [[ACC_A_NEXT_LCSSA_INNER_RESULT_PHI]], ptr [[DST_PTR_PREV]], align 4
+; CHECK-NEXT:    store i32 [[ACC_B_NEXT_LCSSA_INNER_RESULT_PHI]], ptr [[DST_MID1_PREV]], align 4
+; CHECK-NEXT:    [[VAL_STEADY:%.*]] = load i32, ptr [[SRC_PTR_STEADY]], align 4
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    [[DST_MID1_FIRSTITER]] = getelementptr inbounds i8, ptr [[SRC_PTR_STEADY1]], i32 4
-; CHECK-NEXT:    br label %[[STEADY_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[STEADY_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_A_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_TOP]] ], [ [[ACC_A_NEXT_STEADY1:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_B_STEADY:%.*]] = phi i32 [ 1, %[[STEADY_STAGE1_TOP]] ], [ [[ACC_B_NEXT_STEADY1:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_A_NEXT_STEADY1]] = add i32 [[ACC_A_STEADY]], [[VAL_STEADY_PHI]]
-; CHECK-NEXT:    [[ACC_B_NEXT_STEADY1]] = mul i32 [[ACC_B_STEADY]], [[VAL_STEADY_PHI]]
+; CHECK-NEXT:    br label %[[STEADY_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[FIRSTITER_STAGE0_TOP]]:
+; CHECK-NEXT:    [[VAL_FIRSTITER:%.*]] = load i32, ptr [[SRC]], align 4
+; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
+; CHECK-NEXT:    br label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER:.*]]
+; CHECK:       [[STEADY_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_A_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ], [ [[ACC_A_NEXT_STEADY]], %[[STEADY_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_B_STEADY:%.*]] = phi i32 [ 1, %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ], [ [[ACC_B_NEXT_STEADY]], %[[STEADY_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_A_NEXT_STEADY]] = add i32 [[ACC_A_STEADY]], [[VAL_STEADY]]
+; CHECK-NEXT:    [[ACC_B_NEXT_STEADY]] = mul i32 [[ACC_B_STEADY]], [[VAL_STEADY]]
+; CHECK-NEXT:    [[INNER_COND_STEADY:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; CHECK-NEXT:    br i1 [[INNER_COND_STEADY]], label %[[STEADY_STAGE0_INNER_INNER_HEADER]], label %[[STEADY_STAGE0_BOTTOM]], !llvm.loop [[LOOP0:![0-9]+]]
+; CHECK:       [[FIRSTITER_STAGE0_INNER_INNER_HEADER]]:
+; CHECK-NEXT:    [[ACC_A_FIRSTITER:%.*]] = phi i32 [ 0, %[[FIRSTITER_STAGE0_TOP]] ], [ [[ACC_A_NEXT_FIRSTITER]], %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_B_FIRSTITER:%.*]] = phi i32 [ 1, %[[FIRSTITER_STAGE0_TOP]] ], [ [[ACC_B_NEXT_FIRSTITER]], %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[ACC_A_NEXT_FIRSTITER]] = add i32 [[ACC_A_FIRSTITER]], [[VAL_FIRSTITER]]
+; CHECK-NEXT:    [[ACC_B_NEXT_FIRSTITER]] = mul i32 [[ACC_B_FIRSTITER]], [[VAL_FIRSTITER]]
 ; CHECK-NEXT:    [[INNER_COND_FIRSTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[STEADY_STAGE1_INNER_INNER_HEADER]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], !llvm.loop [[LOOP0:![0-9]+]]
-; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]:
-; CHECK-NEXT:    store i32 [[ACC_A_NEXT_STEADY1]], ptr [[SRC_PTR_STEADY]], align 4
-; CHECK-NEXT:    [[SRC_NEXT2_STEADY:%.*]] = getelementptr inbounds i8, ptr [[SRC_PTR_STEADY]], i32 4
-; CHECK-NEXT:    store i32 [[ACC_B_NEXT_STEADY1]], ptr [[SRC_NEXT2_STEADY]], align 4
-; CHECK-NEXT:    [[DST_PTR_STEADY]] = getelementptr inbounds i8, ptr [[SRC_NEXT2_STEADY]], i32 4
-; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[DST_MID1_FIRSTITER]], align 4
+; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[FIRSTITER_STAGE0_INNER_INNER_HEADER]], label %[[FIRSTITER_STAGE0_BOTTOM]], !llvm.loop [[LOOP0]]
+; CHECK:       [[STEADY_STAGE0_BOTTOM]]:
+; CHECK-NEXT:    [[DST_MID1_STEADY]] = getelementptr inbounds i8, ptr [[DST_PTR_STEADY]], i32 4
+; CHECK-NEXT:    [[SRC_NEXT2_STEADY]] = getelementptr inbounds i8, ptr [[SRC_PTR_STEADY]], i32 4
+; CHECK-NEXT:    [[DST_NEXT3_CHAINED_STEADY]] = getelementptr inbounds i8, ptr [[DST_MID1_STEADY]], i32 4
 ; CHECK-NEXT:    [[OUTER_CTR_NEXT]] = call i32 @llvm.loop.decrement.reg.i32(i32 [[OUTER_CTR]], i32 1)
 ; CHECK-NEXT:    [[OUTER_LOOP_COND:%.*]] = icmp ne i32 [[OUTER_CTR_NEXT]], 0
-; CHECK-NEXT:    br i1 [[OUTER_LOOP_COND]], label %[[STEADY_STAGE1_TOP]], label %[[LASTITER_STAGE1_TOP:.*]], !llvm.loop [[LOOP2:![0-9]+]]
-; CHECK:       [[LASTITER_STAGE1_TOP]]:
-; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    [[DST_NEXT3_CHAINED_FIRSTITER:%.*]] = getelementptr inbounds i8, ptr [[DST_MID1_FIRSTITER]], i32 4
-; CHECK-NEXT:    br label %[[LASTITER_STAGE1_INNER_INNER_HEADER:.*]]
-; CHECK:       [[LASTITER_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_A_LASTITER:%.*]] = phi i32 [ 0, %[[LASTITER_STAGE1_TOP]] ], [ [[ACC_A_NEXT_STEADY:%.*]], %[[LASTITER_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_B_LASTITER:%.*]] = phi i32 [ 1, %[[LASTITER_STAGE1_TOP]] ], [ [[ACC_B_NEXT_STEADY:%.*]], %[[LASTITER_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_A_NEXT_STEADY]] = add i32 [[ACC_A_LASTITER]], [[VAL_STEADY_BOTTOM]]
-; CHECK-NEXT:    [[ACC_B_NEXT_STEADY]] = mul i32 [[ACC_B_LASTITER]], [[VAL_STEADY_BOTTOM]]
-; CHECK-NEXT:    [[INNER_COND_LASTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_LASTITER]], label %[[LASTITER_STAGE1_INNER_INNER_HEADER]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP0]]
+; CHECK-NEXT:    br i1 [[OUTER_LOOP_COND]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP2:![0-9]+]]
+; CHECK:       [[FIRSTITER_STAGE0_BOTTOM]]:
+; CHECK-NEXT:    [[DST_MID1_FIRSTITER]] = getelementptr inbounds i8, ptr [[DST]], i32 4
+; CHECK-NEXT:    [[SRC_NEXT2_FIRSTITER]] = getelementptr inbounds i8, ptr [[SRC]], i32 4
+; CHECK-NEXT:    [[DST_NEXT3_CHAINED_FIRSTITER]] = getelementptr inbounds i8, ptr [[DST_MID1_FIRSTITER]], i32 4
+; CHECK-NEXT:    [[LSR_IV_NEXT_FIRSTITER:%.*]] = add i32 [[N]], -1
+; CHECK-NEXT:    [[OUTER_JNZD_TC:%.*]] = sub i32 [[LSR_IV_NEXT_FIRSTITER]], 0
+; CHECK-NEXT:    [[OUTER_CTR_INIT]] = call i32 @llvm.start.loop.iterations.i32(i32 [[OUTER_JNZD_TC]])
+; CHECK-NEXT:    br label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]
 ; CHECK:       [[LASTITER_STAGE1_BOTTOM]]:
 ; CHECK-NEXT:    store i32 [[ACC_A_NEXT_STEADY]], ptr [[DST_PTR_STEADY]], align 4
-; CHECK-NEXT:    [[DST_MID1_STEADY:%.*]] = getelementptr inbounds i8, ptr [[DST_PTR_STEADY]], i32 4
 ; CHECK-NEXT:    store i32 [[ACC_B_NEXT_STEADY]], ptr [[DST_MID1_STEADY]], align 4
-; CHECK-NEXT:    [[DST_NEXT3_CHAINED_LASTITER:%.*]] = getelementptr inbounds i8, ptr [[DST_MID1_STEADY]], i32 4
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret void
@@ -123,7 +128,8 @@ exit:
 ;.
 ; CHECK: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]]}
 ; CHECK: [[META1]] = !{!"llvm.loop.mustprogress"}
-; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]]}
+; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]], [[META5:![0-9]+]]}
 ; CHECK: [[META3]] = !{!"llvm.loop.itercount.range", i32 1}
 ; CHECK: [[META4]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+; CHECK: [[META5]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_peel_mode", !"first"}
 ;.

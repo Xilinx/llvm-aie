@@ -6,6 +6,7 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
 ; RUN: llc -mtriple=aie2ps -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-pipelining-mode=first \
 ; RUN:     -start-before=aie-outer-loop-pipeliner \
 ; RUN:     -stop-after=aie-outer-loop-pipeliner \
 ; RUN:     -o - %s | sed 's/^  //' | FileCheck %s
@@ -139,7 +140,7 @@ define void @stage0_call(ptr noalias %src, ptr noalias %dst, i32 %N, i32 %M) {
 ; CHECK-NEXT:    [[I_NEXT_STEADY]] = add nuw i32 [[I_STEADY]], 1
 ; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_NEXT_STEADY]], [[OUTER_TRIP_ADJ]]
 ; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_NEXT_STEADY]], align 4
-; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP5:![0-9]+]]
+; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP6:![0-9]+]]
 ; CHECK:       [[LASTITER_STAGE1_TOP]]:
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
 ; CHECK-NEXT:    [[SRC_NEXT_LASTITER:%.*]] = getelementptr inbounds i32, ptr [[SRC_NEXT_STEADY]], i32 1
@@ -225,7 +226,7 @@ define void @stage0_load(ptr noalias %src, ptr %dst, ptr %stride.ptr, i32 %N, i3
 ; CHECK-NEXT:    [[I_NEXT_STEADY]] = add nuw i32 [[I_STEADY]], 1
 ; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_NEXT_STEADY]], [[OUTER_TRIP_ADJ]]
 ; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_NEXT_STEADY]], align 4
-; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP6:![0-9]+]]
+; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP7:![0-9]+]]
 ; CHECK:       [[LASTITER_STAGE1_TOP]]:
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
 ; CHECK-NEXT:    [[STRIDE_LASTITER:%.*]] = load i32, ptr [[STRIDE_PTR]], align 4
@@ -311,7 +312,7 @@ define void @stage0_side_effect_intrinsic(ptr noalias %src, ptr noalias %dst, i3
 ; CHECK-NEXT:    [[I_NEXT_STEADY]] = add nuw i32 [[I_STEADY]], 1
 ; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_NEXT_STEADY]], [[OUTER_TRIP_ADJ]]
 ; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_NEXT_STEADY]], align 4
-; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP7:![0-9]+]]
+; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP8:![0-9]+]]
 ; CHECK:       [[LASTITER_STAGE1_TOP]]:
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
 ; CHECK-NEXT:    [[DST_NEXT_LASTITER:%.*]] = getelementptr inbounds i32, ptr [[DST_NEXT_STEADY]], i32 1
@@ -371,10 +372,11 @@ exit:
 ;.
 ; CHECK: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]]}
 ; CHECK: [[META1]] = !{!"llvm.loop.mustprogress"}
-; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]]}
+; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]], [[META3:![0-9]+]], [[META4:![0-9]+]], [[META5:![0-9]+]]}
 ; CHECK: [[META3]] = !{!"llvm.loop.itercount.range", i32 1}
 ; CHECK: [[META4]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
-; CHECK: [[LOOP5]] = distinct !{[[LOOP5]], [[META1]], [[META3]], [[META4]]}
-; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META3]], [[META4]]}
-; CHECK: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]], [[META3]], [[META4]]}
+; CHECK: [[META5]] = !{!"llvm.loop.hint.aie_outerloop_pipeliner_peel_mode", !"last"}
+; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META1]], [[META3]], [[META4]], [[META5]]}
+; CHECK: [[LOOP7]] = distinct !{[[LOOP7]], [[META1]], [[META3]], [[META4]], [[META5]]}
+; CHECK: [[LOOP8]] = distinct !{[[LOOP8]], [[META1]], [[META3]], [[META4]], [[META5]]}
 ;.
