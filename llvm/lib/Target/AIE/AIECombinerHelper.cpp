@@ -2856,8 +2856,11 @@ void llvm::applyPairedConcatMatrixInsert(
   Observer.erasingInstr(*MatchData.LoInsert);
   MatchData.LoInsert->eraseFromParent();
 
-  Observer.erasingInstr(*MatchData.ExtractMI);
-  MatchData.ExtractMI->eraseFromParent();
+  // The lo value may have other users that still read the extracted half.
+  if (MRI.use_nodbg_empty(MatchData.ExtractMI->getOperand(0).getReg())) {
+    Observer.erasingInstr(*MatchData.ExtractMI);
+    MatchData.ExtractMI->eraseFromParent();
+  }
 }
 
 // Narrow-matrix-extract combine: rewrite unmerge(extract(acc65536, idx)) so the
