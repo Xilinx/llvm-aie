@@ -2673,15 +2673,6 @@ void llvm::applyExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
   MI.eraseFromParent();
 }
 
-/// Peel single-def G_BITCAST chains to reach the underlying instruction.
-static MachineInstr *getDefThroughBitcasts(Register Reg,
-                                           const MachineRegisterInfo &MRI) {
-  MachineInstr *Def = MRI.getVRegDef(Reg);
-  while (Def && Def->getOpcode() == TargetOpcode::G_BITCAST)
-    Def = MRI.getVRegDef(Def->getOperand(1).getReg());
-  return Def;
-}
-
 /// Return true if \p Reg is \p Expected or a G_BITCAST of \p Expected.
 static bool regIsOrBitcastsFrom(Register Reg, Register Expected,
                                 const MachineRegisterInfo &MRI) {
@@ -2692,10 +2683,12 @@ static bool regIsOrBitcastsFrom(Register Reg, Register Expected,
          Def->getOperand(1).getReg() == Expected;
 }
 
-/// Return the def of a 2-source G_CONCAT_VECTORS, peeling G_BITCAST chains.
+/// Return the def of a 2-source G_CONCAT_VECTORS, peeling G_BITCAST/COPY
+/// chains.
 static MachineInstr *getBinaryConcatDef(Register Reg,
                                         const MachineRegisterInfo &MRI) {
-  MachineInstr *Concat = getDefThroughBitcasts(Reg, MRI);
+  MachineInstr *Concat =
+      getDefIgnoringCopiesAndBitcasts(Reg, MRI, /*OnlySingleUse=*/false);
   if (!Concat || Concat->getOpcode() != TargetOpcode::G_CONCAT_VECTORS ||
       Concat->getNumOperands() != 3)
     return nullptr;
@@ -2801,7 +2794,11 @@ bool llvm::matchPairedConcatMatrixInsert(
   MachineInstr *HiConcat = getBinaryConcatDef(HiValReg, MRI);
   if (!HiConcat)
     return false;
-  if (!matchPreservedLoUnmerge(HiConcat->getOperand(1).getReg(), LoValReg, MRI))
+  // The preserved lo half is either unmerge_lo of LoVal or, once unmerge_merge
+  // has folded that unmerge away, the lo concat operand itself.
+  const Register HiLoReg = HiConcat->getOperand(1).getReg();
+  if (HiLoReg != LoConcat->getOperand(1).getReg() &&
+      !matchPreservedLoUnmerge(HiLoReg, LoValReg, MRI))
     return false;
 
   MatchData.LoInsert = LoInsert;

@@ -523,3 +523,113 @@ body:             |
     %out:_(<2048 x s32>), %idx_dead:_(s5) = G_AIE_INSERT_MATRIX_AUTOINC %lo_ins, %hi_val, %idx5_1(s5)
     PseudoRET implicit $lr, implicit %out, implicit %lo_val
 ...
+
+# The hi concat reads the preserved lo half back from the lo insert. Folding
+# that extract into the lo value leaves the lo insert with a single use, after
+# which the hi insert must be visited again for the pair to fold.
+---
+name:            test_paired_concat_matrix_insert_fold_after_extract_forward
+legalized:       true
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: test_paired_concat_matrix_insert_fold_after_extract_forward
+    ; CHECK: %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %idx:_(s5) = G_CONSTANT i5 3
+    ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx(s5)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
+    %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    %m_lo:_(<1024 x s32>), %m_hi:_(<1024 x s32>) = G_UNMERGE_VALUES %m
+    %idx:_(s5) = G_CONSTANT i5 3
+    %ext:_(<32 x s32>) = G_AIE_EXTRACT_MATRIX_INDEXED %m_hi, %idx(s5)
+    %ext_cast:_(<16 x s64>) = G_BITCAST %ext
+    %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo, %ext_cast
+    %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat
+    %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val, %idx(s5)
+    %row:_(<64 x s32>) = G_AIE_EXTRACT_MATRIX_INDEXED %lo_ins, %idx(s5)
+    %row_cast:_(<32 x s64>) = G_BITCAST %row
+    %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %row_cast
+    %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo, %val_hi
+    %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat
+    %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %lo_ins, %hi_val, %idx(s5)
+    PseudoRET implicit $lr, implicit %out
+...
+
+# The hi concat already uses the lo concat operand as its lo half, as it does
+# once the unmerge of the lo value has been folded away.
+---
+name:            test_paired_concat_matrix_insert_fold_lo_operand_direct
+legalized:       true
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: test_paired_concat_matrix_insert_fold_lo_operand_direct
+    ; CHECK: %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %idx:_(s5) = G_CONSTANT i5 3
+    ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s64>) = COPY %hi_concat(<32 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[COPY]](<32 x s64>)
+    ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx(s5)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
+    %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    %m_lo:_(<1024 x s32>), %m_hi:_(<1024 x s32>) = G_UNMERGE_VALUES %m
+    %idx:_(s5) = G_CONSTANT i5 3
+    %ext:_(<32 x s32>) = G_AIE_EXTRACT_MATRIX_INDEXED %m_hi, %idx(s5)
+    %ext_cast:_(<16 x s64>) = G_BITCAST %ext
+    %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo, %ext_cast
+    %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat
+    %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val, %idx(s5)
+    %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo, %val_hi
+    %hi_val:_(<64 x s32>) = G_BITCAST %hi_concat
+    %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %lo_ins, %hi_val, %idx(s5)
+    PseudoRET implicit $lr, implicit %out
+...
+
+# The hi value reaches its concat through a COPY, as CSE leaves behind when it
+# merges two identical concats.
+---
+name:            test_paired_concat_matrix_insert_fold_hi_concat_copy
+legalized:       true
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: test_paired_concat_matrix_insert_fold_hi_concat_copy
+    ; CHECK: %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %idx:_(s5) = G_CONSTANT i5 3
+    ; CHECK-NEXT: %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo(<16 x s64>), %val_hi(<16 x s64>)
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s64>)
+    ; CHECK-NEXT: %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, [[BITCAST]](<64 x s32>), %idx(s5)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit %out(<2048 x s32>)
+    %m:_(<2048 x s32>) = G_IMPLICIT_DEF
+    %m_lo:_(<1024 x s32>), %m_hi:_(<1024 x s32>) = G_UNMERGE_VALUES %m
+    %idx:_(s5) = G_CONSTANT i5 3
+    %ext:_(<32 x s32>) = G_AIE_EXTRACT_MATRIX_INDEXED %m_hi, %idx(s5)
+    %ext_cast:_(<16 x s64>) = G_BITCAST %ext
+    %val_lo:_(<16 x s64>) = G_IMPLICIT_DEF
+    %val_hi:_(<16 x s64>) = G_IMPLICIT_DEF
+    %lo_concat:_(<32 x s64>) = G_CONCAT_VECTORS %val_lo, %ext_cast
+    %lo_val:_(<64 x s32>) = G_BITCAST %lo_concat
+    %lo_ins:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %m, %lo_val, %idx(s5)
+    %lo_val_cast:_(<32 x s64>) = G_BITCAST %lo_val
+    %pres_lo:_(<16 x s64>), %pres_hi:_(<16 x s64>) = G_UNMERGE_VALUES %lo_val_cast
+    %hi_concat:_(<32 x s64>) = G_CONCAT_VECTORS %pres_lo, %val_hi
+    %hi_copy:_(<32 x s64>) = COPY %hi_concat
+    %hi_val:_(<64 x s32>) = G_BITCAST %hi_copy
+    %out:_(<2048 x s32>) = G_AIE_INSERT_MATRIX_INDEXED %lo_ins, %hi_val, %idx(s5)
+    PseudoRET implicit $lr, implicit %out
+...
