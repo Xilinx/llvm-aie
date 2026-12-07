@@ -1,0 +1,59 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: asserts
+# RUN: llc -march=aie2p -debug-only=aie-reginfo -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=RANK --implicit-check-not="Priority PSet eR rank"
+# RUN: llc -march=aie2p -debug-only=machine-scheduler -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=PDIFF
+
+# PressureDiff keeps at most 16 pressure sets per instruction. Make sure the
+# first pressure set of each vector/accumulator/FIFO class is ranked ahead of
+# all other sets, even when its PSet ID is high.
+
+# The priority sets come first, in ID order.
+# RANK:      Priority PSet mFifoExtra rank=0
+# RANK-NEXT: Priority PSet mStFifo rank=1
+# RANK-NEXT: Priority PSet eQQse rank=2
+# RANK-NEXT: Priority PSet eQQso rank=3
+# RANK-NEXT: Priority PSet eBMHH rank=4
+# RANK-NEXT: Priority PSet eBMHL rank=5
+# RANK-NEXT: Priority PSet eBMLH rank=6
+# RANK-NEXT: Priority PSet eBMLL rank=7
+# RANK-NEXT: Priority PSet eWhe rank=8
+# RANK-NEXT: Priority PSet eWho rank=9
+# RANK-NEXT: Priority PSet eWle rank=10
+# RANK-NEXT: Priority PSet eWlo rank=11
+# RANK-NEXT: Priority PSet FIFO512 rank=12
+# RANK-NEXT: Priority PSet VEC128 rank=13
+# RANK-NEXT: Priority PSet eCMH rank=14
+# RANK-NEXT: Priority PSet eCML rank=15
+# RANK-NEXT: Priority PSet eWH rank=16
+# RANK-NEXT: Priority PSet eWL rank=17
+# RANK-NEXT: Priority PSet eXe rank=18
+# RANK-NEXT: Priority PSet eXo rank=19
+# RANK-NEXT: Priority PSet mBMSm rank=20
+# RANK-NEXT: Priority PSet VEC256 rank=21
+# RANK-NEXT: Priority PSet eEXe rank=22
+# RANK-NEXT: Priority PSet eEXo rank=23
+# RANK-NEXT: Priority PSet VEC576 rank=24
+
+# VEC576 has a higher ID than many VEC256_with_* sets. It must be listed right
+# after VEC256, ahead of those.
+# PDIFF:      SU(0):   %0:vec512 = IMPLICIT_DEF
+# PDIFF:      Pressure Diff{{ +}}: VEC256 -2{{ +}}VEC576 -2{{ +}}VEC256_with_eQXse -2
+
+---
+name: vec_copy_chain
+tracksRegLiveness: true
+body: |
+  bb.0:
+    %0:vec512 = IMPLICIT_DEF
+    %1:vec512 = COPY %0
+    %2:vec512 = COPY %1
+    $x0 = COPY %2
+    PseudoRET implicit $lr, implicit $x0
+...

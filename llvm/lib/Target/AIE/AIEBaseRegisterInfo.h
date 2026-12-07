@@ -115,6 +115,12 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     llvm_unreachable("Target didn't implement isFifoPhysReg()");
   }
 
+  /// Whether \p RC is a FIFO register class. Targets without FIFO registers
+  /// don't need to override this.
+  virtual bool isFifoRegClass(const TargetRegisterClass &RC) const {
+    return false;
+  }
+
   // Whether a reserved register is sticky. We consider a register as
   // sticky when associated with implicit defs of instructions and they
   // keep their result(s) (or flag status) until an explicit reset.
@@ -205,9 +211,20 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
   /// it.
   const PartSet &getRegUnitSet(MCRegister Reg) const;
 
+  ArrayRef<unsigned> getRegPressureSetRanks() const override {
+    return PSetRanks;
+  }
+
+protected:
+  /// Prefer PressureDiff slots for the base pressure sets of vector,
+  /// accumulator and FIFO register classes. Rank order: those sets by ID, then
+  /// all remaining sets by ID.
+  void rankPressureSets();
+
 private:
   mutable std::once_flag RegUnitSetsBuilt;
   mutable std::vector<PartSet> RegUnitSets;
+  std::vector<unsigned> PSetRanks;
 };
 
 template <int N, unsigned step> bool isEncodableAsNegativeInt(int Value) {

@@ -105,6 +105,8 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
 
   bool isFifoPhysReg(const Register Reg) const override;
 
+  bool isFifoRegClass(const TargetRegisterClass &RC) const override;
+
   bool isSimplifiableReservedReg(MCRegister PhysReg) const override;
 
   bool hasPhysRegProperty(MCRegister PhysReg,

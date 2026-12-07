@@ -99,6 +99,8 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
 
   bool isFifoPhysReg(const Register Reg) const override;
 
+  bool isFifoRegClass(const TargetRegisterClass &RC) const override;
+
   bool shouldCoalesce(MachineInstr *MI, const TargetRegisterClass *SrcRC,
                       unsigned SubReg, const TargetRegisterClass *DstRC,
                       unsigned DstSubReg, const TargetRegisterClass *NewRC,
