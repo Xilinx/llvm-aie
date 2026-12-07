@@ -1073,9 +1073,8 @@ v16uint16 test_to_v16uint16_conf(v16uint32 acc, int shft, int sign, crsat_t sat,
 
 // CHECK-LABEL: @_Z15test_to_v16int8Dv16_xii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    ret <16 x i8> [[TMP1]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i8> [[TMP0]]
 //
 v16int8 test_to_v16int8(v16int64 acc, int shft, int sign) {
   return to_v16int8(acc, shft, sign);
@@ -1086,11 +1085,10 @@ v16int8 test_to_v16int8(v16int64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i8> [[TMP3]]
+// CHECK-NEXT:    ret <16 x i8> [[TMP2]]
 //
 v16int8 test_to_v16int8_conf(v16int64 acc, int shft, int sign, crsat_t sat,
                              crrnd_t rnd) {
@@ -1098,9 +1096,8 @@ v16int8 test_to_v16int8_conf(v16int64 acc, int shft, int sign, crsat_t sat,
 }
 // CHECK-LABEL: @_Z16test_to_v16uint8Dv16_yii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    ret <16 x i8> [[TMP1]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i8> [[TMP0]]
 //
 v16uint8 test_to_v16uint8(v16uint64 acc, int shft, int sign) {
   return to_v16uint8(acc, shft, sign);
@@ -1111,11 +1108,10 @@ v16uint8 test_to_v16uint8(v16uint64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i8> [[TMP3]]
+// CHECK-NEXT:    ret <16 x i8> [[TMP2]]
 //
 v16uint8 test_to_v16uint8_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
                                crrnd_t rnd) {
@@ -1124,10 +1120,8 @@ v16uint8 test_to_v16uint8_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
 
 // CHECK-LABEL: @_Z16test_to_v16int16Dv16_xii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP1]] to <16 x i16>
-// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i16> [[TMP0]]
 //
 v16int16 test_to_v16int16(v16int64 acc, int shft, int sign) {
   return to_v16int16(acc, shft, sign);
@@ -1138,12 +1132,10 @@ v16int16 test_to_v16int16(v16int64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <32 x i8> [[TMP3]] to <16 x i16>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i16> [[TMP4]]
+// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
 //
 v16int16 test_to_v16int16_conf(v16int64 acc, int shft, int sign, crsat_t sat,
                                crrnd_t rnd) {
@@ -1151,10 +1143,8 @@ v16int16 test_to_v16int16_conf(v16int64 acc, int shft, int sign, crsat_t sat,
 }
 // CHECK-LABEL: @_Z17test_to_v16uint16Dv16_yii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP1]] to <16 x i16>
-// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i16> [[TMP0]]
 //
 v16uint16 test_to_v16uint16(v16uint64 acc, int shft, int sign) {
   return to_v16uint16(acc, shft, sign);
@@ -1165,12 +1155,10 @@ v16uint16 test_to_v16uint16(v16uint64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <32 x i8> [[TMP3]] to <16 x i16>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i16> [[TMP4]]
+// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
 //
 v16uint16 test_to_v16uint16_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
                                  crrnd_t rnd) {
@@ -1179,10 +1167,8 @@ v16uint16 test_to_v16uint16_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
 
 // CHECK-LABEL: @_Z16test_to_v16int32Dv16_xii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i16> [[TMP1]] to <16 x i32>
-// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i32> [[TMP0]]
 //
 v16int32 test_to_v16int32(v16int64 acc, int shft, int sign) {
   return to_v16int32(acc, shft, sign);
@@ -1193,12 +1179,10 @@ v16int32 test_to_v16int32(v16int64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <32 x i16> [[TMP3]] to <16 x i32>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i32> [[TMP4]]
+// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
 //
 v16int32 test_to_v16int32_conf(v16int64 acc, int shft, int sign, crsat_t sat,
                                crrnd_t rnd) {
@@ -1206,10 +1190,8 @@ v16int32 test_to_v16int32_conf(v16int64 acc, int shft, int sign, crsat_t sat,
 }
 // CHECK-LABEL: @_Z17test_to_v16uint32Dv16_yii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i16> [[TMP1]] to <16 x i32>
-// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <16 x i32> [[TMP0]]
 //
 v16uint32 test_to_v16uint32(v16uint64 acc, int shft, int sign) {
   return to_v16uint32(acc, shft, sign);
@@ -1220,12 +1202,10 @@ v16uint32 test_to_v16uint32(v16uint64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <32 x i16> [[TMP3]] to <16 x i32>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <16 x i32> [[TMP4]]
+// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
 //
 v16uint32 test_to_v16uint32_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
                                  crrnd_t rnd) {
@@ -1233,10 +1213,8 @@ v16uint32 test_to_v16uint32_conf(v16uint64 acc, int shft, int sign, crsat_t sat,
 }
 // CHECK-LABEL: @_Z15test_to_v8int32Dv8_xii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i16> [[TMP1]] to <8 x i32>
-// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8int32 test_to_v8int32(v8int64 acc, int shft, int sign) {
   return to_v8int32(acc, shft, sign);
@@ -1247,12 +1225,10 @@ v8int32 test_to_v8int32(v8int64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <16 x i16> [[TMP3]] to <8 x i32>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <8 x i32> [[TMP4]]
+// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
 //
 v8int32 test_to_v8int32_conf(v8int64 acc, int shft, int sign, crsat_t sat,
                              crrnd_t rnd) {
@@ -1260,10 +1236,8 @@ v8int32 test_to_v8int32_conf(v8int64 acc, int shft, int sign, crsat_t sat,
 }
 // CHECK-LABEL: @_Z16test_to_v8uint32Dv8_yii(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i16> [[TMP1]] to <8 x i32>
-// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
+// CHECK-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8uint32 test_to_v8uint32(v8uint64 acc, int shft, int sign) {
   return to_v8uint32(acc, shft, sign);
@@ -1274,12 +1248,10 @@ v8uint32 test_to_v8uint32(v8uint64 acc, int shft, int sign) {
 // CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef i32 @llvm.aie4.get.ctrl.reg(i32 46)
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[SAT:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[RND:%.*]])
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP3:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP2]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
-// CHECK-NEXT:    [[TMP4:%.*]] = bitcast <16 x i16> [[TMP3]] to <8 x i32>
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 [[SIGN:%.*]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 45, i32 [[TMP0]])
 // CHECK-NEXT:    tail call void @llvm.aie4.set.ctrl.reg(i32 46, i32 [[TMP1]])
-// CHECK-NEXT:    ret <8 x i32> [[TMP4]]
+// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
 //
 v8uint32 test_to_v8uint32_conf(v8uint64 acc, int shft, int sign, crsat_t sat,
                                crrnd_t rnd) {
@@ -1355,18 +1327,16 @@ v16uint16 test_to_v16uint16(v16uint32 acc, int shft) {
 
 // CHECK-LABEL: @_Z15test_to_v16int8Dv16_xi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 1)
-// CHECK-NEXT:    ret <16 x i8> [[TMP1]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 1)
+// CHECK-NEXT:    ret <16 x i8> [[TMP0]]
 //
 v16int8 test_to_v16int8(v16int64 acc, int shft) {
   return to_v16int8(acc, shft);
 }
 // CHECK-LABEL: @_Z16test_to_v16uint8Dv16_yi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 0)
-// CHECK-NEXT:    ret <16 x i8> [[TMP1]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i8> @llvm.aie4.I128.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 0)
+// CHECK-NEXT:    ret <16 x i8> [[TMP0]]
 //
 v16uint8 test_to_v16uint8(v16uint64 acc, int shft) {
   return to_v16uint8(acc, shft);
@@ -1374,20 +1344,16 @@ v16uint8 test_to_v16uint8(v16uint64 acc, int shft) {
 
 // CHECK-LABEL: @_Z16test_to_v16int16Dv16_xi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 1)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP1]] to <16 x i16>
-// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 1)
+// CHECK-NEXT:    ret <16 x i16> [[TMP0]]
 //
 v16int16 test_to_v16int16(v16int64 acc, int shft) {
   return to_v16int16(acc, shft);
 }
 // CHECK-LABEL: @_Z17test_to_v16uint16Dv16_yi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i8> @llvm.aie4.I256.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 0)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP1]] to <16 x i16>
-// CHECK-NEXT:    ret <16 x i16> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i16> @llvm.aie4.I256.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 0)
+// CHECK-NEXT:    ret <16 x i16> [[TMP0]]
 //
 v16uint16 test_to_v16uint16(v16uint64 acc, int shft) {
   return to_v16uint16(acc, shft);
@@ -1395,38 +1361,30 @@ v16uint16 test_to_v16uint16(v16uint64 acc, int shft) {
 
 // CHECK-LABEL: @_Z16test_to_v16int32Dv16_xi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 1)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i16> [[TMP1]] to <16 x i32>
-// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 1)
+// CHECK-NEXT:    ret <16 x i32> [[TMP0]]
 //
 v16int32 test_to_v16int32(v16int64 acc, int shft) {
   return to_v16int32(acc, shft);
 }
 // CHECK-LABEL: @_Z17test_to_v16uint32Dv16_yi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <16 x i64> [[ACC:%.*]] to <32 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <32 x i16> @llvm.aie4.I512.v32.acc32.srs(<32 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 0)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <32 x i16> [[TMP1]] to <16 x i32>
-// CHECK-NEXT:    ret <16 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i32> @llvm.aie4.I512.v16.acc64.srs(<16 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 0)
+// CHECK-NEXT:    ret <16 x i32> [[TMP0]]
 //
 v16uint32 test_to_v16uint32(v16uint64 acc, int shft) {
   return to_v16uint32(acc, shft);
 }
 // CHECK-LABEL: @_Z15test_to_v8int32Dv8_xi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 1)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i16> [[TMP1]] to <8 x i32>
-// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 1)
+// CHECK-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8int32 test_to_v8int32(v8int64 acc, int shft) { return to_v8int32(acc, shft); }
 // CHECK-LABEL: @_Z16test_to_v8uint32Dv8_yi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i64> [[ACC:%.*]] to <16 x i32>
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <16 x i16> @llvm.aie4.I256.v16.acc32.srs(<16 x i32> [[TMP0]], i32 [[SHFT:%.*]], i32 0)
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i16> [[TMP1]] to <8 x i32>
-// CHECK-NEXT:    ret <8 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <8 x i32> @llvm.aie4.I256.v8.acc64.srs(<8 x i64> [[ACC:%.*]], i32 [[SHFT:%.*]], i32 0)
+// CHECK-NEXT:    ret <8 x i32> [[TMP0]]
 //
 v8uint32 test_to_v8uint32(v8uint64 acc, int shft) {
   return to_v8uint32(acc, shft);
