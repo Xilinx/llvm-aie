@@ -328,6 +328,13 @@ bool splitLoopEndJump(MachineBasicBlock &MBB, const AIEBaseInstrInfo *TII) {
 
   NewBB->addSuccessor(FBB);
   MBB.addSuccessor(NewBB);
+
+  // The new block only holds a jump, so it is live-in exactly what its
+  // successor is. Liveness is tracked from here on, and consumers such as the
+  // loop-aware scheduler and the post-pipeliner derive the live-outs of the
+  // loop from the live-ins of its successors.
+  for (const MachineBasicBlock::RegisterMaskPair &LiveIn : FBB->liveins())
+    NewBB->addLiveIn(LiveIn);
   return true;
 }
 } // namespace
