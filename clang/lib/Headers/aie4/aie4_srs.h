@@ -617,7 +617,7 @@ to_v16uint16_conf(v16uint32 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
 }
 
 INTRINSIC(v16int8) to_v16int8(v16int64 acc, int shft, int sign) {
-  return __builtin_aie4_I128_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I128_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16int8)
 to_v16int8_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -631,7 +631,7 @@ to_v16int8_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
   return r;
 }
 INTRINSIC(v16uint8) to_v16uint8(v16uint64 acc, int shft, int sign) {
-  return __builtin_aie4_I128_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I128_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16uint8)
 to_v16uint8_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -646,7 +646,7 @@ to_v16uint8_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
 }
 
 INTRINSIC(v16int16) to_v16int16(v16int64 acc, int shft, int sign) {
-  return __builtin_aie4_I256_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I256_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16int16)
 to_v16int16_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -660,7 +660,7 @@ to_v16int16_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
   return r;
 }
 INTRINSIC(v16uint16) to_v16uint16(v16uint64 acc, int shft, int sign) {
-  return __builtin_aie4_I256_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I256_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16uint16)
 to_v16uint16_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -675,7 +675,7 @@ to_v16uint16_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
 }
 
 INTRINSIC(v16int32) to_v16int32(v16int64 acc, int shft, int sign) {
-  return __builtin_aie4_I512_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I512_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16int32)
 to_v16int32_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -689,7 +689,7 @@ to_v16int32_conf(v16int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
   return r;
 }
 INTRINSIC(v16uint32) to_v16uint32(v16uint64 acc, int shft, int sign) {
-  return __builtin_aie4_I512_v32_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I512_v16_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v16uint32)
 to_v16uint32_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -703,7 +703,7 @@ to_v16uint32_conf(v16uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
   return r;
 }
 INTRINSIC(v8int32) to_v8int32(v8int64 acc, int shft, int sign) {
-  return __builtin_aie4_I256_v16_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I256_v8_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v8int32)
 to_v8int32_conf(v8int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
@@ -717,7 +717,7 @@ to_v8int32_conf(v8int64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
   return r;
 }
 INTRINSIC(v8uint32) to_v8uint32(v8uint64 acc, int shft, int sign) {
-  return __builtin_aie4_I256_v16_acc32_srs(acc, shft, sign);
+  return __builtin_aie4_I256_v8_acc64_srs(acc, shft, sign);
 }
 INTRINSIC(v8uint32)
 to_v8uint32_conf(v8uint64 acc, int shft, int sign, crsat_t sat, crrnd_t rnd) {
