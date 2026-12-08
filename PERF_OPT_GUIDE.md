@@ -1,6 +1,6 @@
 ---
 name: aie-kernel-perf-optimization
-description: "Performance optimization guide for custom AIE kernel development with Peano. Covers restrict pointers, DM bank annotations, loop pragmas, loop hints, software pipelining (pre-RA vs post-RA), loop versioning, outer loop pipelining, function structure, pointer increments, sub-32-bit limitations, vector alignment, type conversion chains, and reading backend optimization hints from the compiler (remarks via -Rpass*/-fsave-optimization-record and warnings such as -Wpass-failed and the aie-multi-slot-pseudo missing-memory-bank hint). Consult when writing or reviewing AIE kernel C++ code for throughput, when diagnosing pipelining failures or high II, or when interpreting build-log warnings and missed-opportunity remarks from the AIE backend."
+description: "Performance optimization guide for custom AIE kernel development with Peano. Covers restrict pointers, DM bank annotations, #pragma clang loop options, loop hints, software pipelining (pre-RA vs post-RA), loop versioning, outer loop pipelining, function structure, pointer increments, sub-32-bit limitations, vector alignment, type conversion chains, and reading backend optimization hints from the compiler (remarks via -Rpass=pipeliner/-fsave-optimization-record and warnings such as -Wpass-failed and the aie-multi-slot-pseudo missing-memory-bank hint). Consult when writing or reviewing AIE kernel C++ code for throughput, when diagnosing pipelining failures or high II, or when interpreting build-log warnings and missed-opportunity remarks from the AIE backend."
 ---
 
 <!--
@@ -171,7 +171,7 @@ void foo(
     dtype IFM_DM_BANK *__restrict ifm_ptr,
     dtype OFM_DM_BANK *__restrict ofm_ptr,
     params_t &__restrict params) {
-    AIE_LOOP_RANGE(4,)
+    #pragma clang loop min_iteration_count(4)
     for (int i = 0; i < params.count; i++) {
         auto in_vec = aie::load_v<32>(ifm_ptr);
         auto ofm_vec = aie::load_v<32>(ofm_ptr);
@@ -191,7 +191,7 @@ __attribute__((noinline)) void foo_core(
     dtype OFM_DM_BANK *__restrict ofm_load_ptr,
     dtype OFM_DM_BANK *__restrict ofm_write_ptr,
     params_t &__restrict params) {
-    AIE_LOOP_RANGE(4,)
+    #pragma clang loop min_iteration_count(4)
     for (int i = 0; i < params.count; i++) {
         auto in_vec = aie::load_v<32>(ifm_ptr);
         auto ofm_vec = aie::load_v<32>(ofm_load_ptr);
@@ -440,38 +440,46 @@ may not help -- measure both.
 
 ## 5. Loop Pragmas Reference
 
-All macros are defined in `utils.h` (available in the mllib/L1/include/common/utils.h).
+Peano accepts `#pragma clang loop` directives placed immediately before
+a `for` statement. Several options may share one pragma line or sit on
+stacked lines; both forms are equivalent.
 
-### Macro table
+### Options
 
-The table below lists the `AIE_*` wrapper macros and their underlying
-`#pragma clang loop` expansions.
+| `#pragma clang loop` option              | Purpose                                                                 |
+|------------------------------------------|-------------------------------------------------------------------------|
+| `min_iteration_count(N)`                 | Minimum trip count; used by the pipeliner and unroller                  |
+| `max_iteration_count(N)`                 | Maximum trip count; enables bounded-count optimizations                 |
+| `pipeline(disable)`                      | Disable the pre-RA pipeliner; the post-RA pipeliner takes over (see [Section 7](#7-software-pipelining)) |
+| `pipeline_initiation_interval(N)`        | Ask the pre-RA pipeliner for a fixed II = N (see [Section 7](#7-software-pipelining)) |
+| `unroll(disable)`                        | Prevent loop unrolling                                                  |
+| `unroll(full)`                           | Fully unroll the loop                                                   |
+| `unroll_count(N)`                        | Unroll by factor N                                                      |
+| `hint(key, value)`                       | Pass arbitrary per-loop metadata to specific compiler passes (see [Section 6](#6-loop-hints)) |
 
-| AIE_* macro                       | `#pragma clang loop` option        | Purpose                                                         |
-|-----------------------------------|------------------------------------|----------------------------------------------|
-| `AIE_LOOP_MIN_ITERATION_COUNT(N)` | `min_iteration_count(N)`           | Minimum trip count; used by the pipeliner and unroller           |
-| `AIE_LOOP_MAX_ITERATION_COUNT(N)` | `max_iteration_count(N)`           | Maximum trip count; enables bounded-count optimizations          |
-| `AIE_LOOP_RANGE(min,)` / `AIE_LOOP_RANGE(min, max)` | (both combined)       | Convenience macro combining min and optional max         |
-| `AIE_PREPARE_FOR_POSTPIPELINING`  | `pipeline(disable)`                | Disable the pre-RA pipeliner; the post-RA pipeliner takes over (see [Section 7](#7-software-pipelining))  |
-| `AIE_PREPARE_FOR_PIPELINING`      | (no-op)                            | Legacy; explicitly allows software pipelining (this is the default if a minimum iteration count is provided) |
-| `AIE_TRY_INITIATION_INTERVAL(N)`  | `pipeline_initiation_interval(N)`  | Suggest a target II to the pipeliner                            |
-| `AIE_LOOP_NO_UNROLL`              | `unroll(disable)`                  | Prevent loop unrolling                                          |
-| `AIE_LOOP_UNROLL_FULL`            | `unroll(full)`                     | Fully unroll the loop                                           |
-| `AIE_LOOP_UNROLL(N)`              | `unroll_count(N)`                  | Unroll by factor N                                              |
-| `AIE_LOOP_HINT(key, value)`       | `hint(key, value)`                 | Pass arbitrary per-loop metadata to specific compiler passes (see [Section 6](#6-loop-hints))   |
-| `AIE_KEEP_SWLOOP`                 | `AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` | Keep the software loop structure by disabling hardware-loop conversion for this loop (see [Section 6](#6-loop-hints)) |
-| `AIE_NO_PIPELINING`               | No single Clang loop pragma        | Disable both AIE software pipeliners for this loop; `pipeline(disable)` alone disables the pre-RA pipeliner, not the post-RA pipeliner |
+`pipeline(disable)` turns off only the pre-RA pipeliner. There is no
+per-loop pragma that disables both AIE software pipeliners. To keep a
+loop out of hardware-loop conversion, use
+`hint(enable-aie-hardware-loops, 0)` (see [Section 6](#6-loop-hints)).
 
-The macros that matter most for kernel performance are
-`AIE_PREPARE_FOR_POSTPIPELINING`, `AIE_TRY_INITIATION_INTERVAL`,
-`AIE_LOOP_RANGE`, and `AIE_LOOP_HINT`.
+`pipeline(disable)` and `pipeline_initiation_interval(N)` cannot be
+applied to the same loop: Clang rejects the combination as incompatible
+pipeline directives.
 
 ### Placement
-Place the `AIE_*` macros immediately before the `for` statement:
+Place the pragmas immediately before the `for` statement:
 
 ```cpp
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(4,)
+#pragma clang loop min_iteration_count(4)
+for (int i = 0; i < param.inner_count; i++) {
+    // loop body
+}
+```
+
+Min and max trip counts may share one line:
+
+```cpp
+#pragma clang loop min_iteration_count(4) max_iteration_count(16)
 for (int i = 0; i < param.inner_count; i++) {
     // loop body
 }
@@ -483,11 +491,10 @@ for (int i = 0; i < param.inner_count; i++) {
 ## 6. Loop Hints
 
 ### What
-`AIE_LOOP_HINT(key, value)` is a mechanism to pass arbitrary
-key-value metadata to specific compiler passes on a per-loop basis.
+`#pragma clang loop hint(key, value)` passes arbitrary key-value
+metadata to specific compiler passes on a per-loop basis.
 
 ### How it works
-On Peano, `AIE_LOOP_HINT(key, value)` expands to:
 ```
 #pragma clang loop hint(key, value)
 ```
@@ -499,15 +506,14 @@ for that specific loop only.
 ### Precedence
 1. Explicit command-line flag (e.g., `--aie-gpr-realloc=true`) --
    highest priority, always wins
-2. Per-loop metadata (`AIE_LOOP_HINT(aie-gpr-realloc, 1)`)
+2. Per-loop `hint(...)` metadata
 3. `cl::opt` compiled-in default -- lowest priority
 
 ### Example: enabling register reallocation for a hot loop
 ```cpp
-AIE_LOOP_HINT(aie-gpr-realloc, 1)
-AIE_LOOP_HINT(aie-realloc-loopaware, 1)
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(6,)
+#pragma clang loop hint(aie-gpr-realloc, 1)
+#pragma clang loop hint(aie-realloc-loopaware, 1)
+#pragma clang loop min_iteration_count(6)
 for (int i = 0; i < count; i++) {
     // This specific loop gets register reallocation even if the
     // global default is off
@@ -534,9 +540,9 @@ eliminate WAW hazards. Available options:
 Example: enabling GPR reallocation with loop-aware priming on a
 specific hot loop:
 ```cpp
-AIE_LOOP_HINT(aie-gpr-realloc, 1)
-AIE_LOOP_HINT(aie-realloc-loopaware, 1)
-AIE_LOOP_HINT(aie-reg-rewrite-mode, swpaware)
+#pragma clang loop hint(aie-gpr-realloc, 1)
+#pragma clang loop hint(aie-realloc-loopaware, 1)
+#pragma clang loop hint(aie-reg-rewrite-mode, swpaware)
 ```
 
 ### Turning hardware loops off or on for one loop
@@ -544,14 +550,15 @@ The compiler turns every loop whose trip count it can compute, and that
 calls no function, into a hardware loop: a zero-overhead loop (ZOL) for
 a single-block innermost loop, or a JNZD loop otherwise, where the
 target supports it. A declared minimum trip count does not affect that
-decision, so `AIE_LOOP_RANGE` cannot keep a loop out of hardware loops.
+decision, so `min_iteration_count` cannot keep a loop out of hardware
+loops.
 
 To keep one loop a software branch loop, for example a loop that runs
 only once or twice and whose branch delay slots are already filled with
 useful work, turn hardware loops off for that loop alone:
 ```cpp
-AIE_LOOP_HINT(enable-aie-hardware-loops, 0)
-AIE_LOOP_RANGE(4,)
+#pragma clang loop hint(enable-aie-hardware-loops, 0)
+#pragma clang loop min_iteration_count(4)
 for (int i = 0; i < count; i++) {
     // Stays a software loop. Its minimum of 4 is still used, for
     // example to remove the loop guard.
@@ -579,7 +586,7 @@ Check the result with the `aie-hardware-loops` remarks (see
 
 ### Disabling per-loop overrides
 For debugging, pass `--aie-ignore-loop-hints` to `llc`
-to ignore all `AIE_LOOP_HINT` metadata globally.
+to ignore all `hint(...)` metadata globally.
 
 
 ## 7. Software Pipelining
@@ -598,19 +605,22 @@ Peano has two software pipeliners:
 - **Pre-RA pipeliner** (MachinePipeliner): Runs before register
   allocation. It has more scheduling freedom but may produce
   schedules that cause high register pressure and spilling.
-  It can also create a guarded prologue (see `AIE_KEEP_SWLOOP`).
+  It can also create a guarded prologue (see
+  `hint(enable-aie-hardware-loops, 0)`).
 - **Post-RA pipeliner**: Runs after register allocation. Register
   assignments are fixed, so it avoids spill-related issues.
 
 The compiler automatically selects which pipeliner to use for each
 loop. There is no guarantee that a particular pipeliner was used.
 
-`AIE_PREPARE_FOR_POSTPIPELINING` disables the pre-RA pipeliner for
-that loop (via `#pragma clang loop pipeline(disable)`), guaranteeing
-the post-RA pipeliner will be the one to attempt pipelining. This is
-the only way to ensure the post-RA pipeliner runs on a given loop.
+`#pragma clang loop pipeline(disable)` disables the pre-RA pipeliner
+for that loop, so the post-RA pipeliner is the one that attempts
+pipelining. This is the only per-loop way to ensure the post-RA
+pipeliner runs on a given loop. The global flag
+`-aie-force-postpipeliner` has the same effect for every loop of the
+compilation.
 
-When to use `AIE_PREPARE_FOR_POSTPIPELINING`:
+When to use `pipeline(disable)`:
 - The pipelined loop has spill code in the loop body
 - The pipelined loop contains sequences of register moves
   ("register-fifos")
@@ -645,18 +655,18 @@ code and higher register pressure.
 
 **Minimum trip count requirement**: The loop must execute at least NS
 times for the pipelined schedule to be valid. This is why
-`AIE_LOOP_RANGE` is important -- it tells the pipeliner the loop will
-iterate enough times.
+`min_iteration_count` is important -- it tells the pipeliner the loop
+will iterate enough times.
 
-### Trip count and AIE_LOOP_RANGE
+### Trip count and min_iteration_count
 
 ```cpp
 // Tell the compiler this loop executes at least 4 times
-AIE_LOOP_RANGE(4,)
+#pragma clang loop min_iteration_count(4)
 for (int i = 0; i < param.count; i++) { ... }
 
 // Tell the compiler this loop executes between 4 and 16 times
-AIE_LOOP_RANGE(4, 16)
+#pragma clang loop min_iteration_count(4) max_iteration_count(16)
 for (int i = 0; i < param.count; i++) { ... }
 ```
 
@@ -676,24 +686,23 @@ splits the loop so that one copy has a known minimum and the other
 takes the short counts. See [Section 8](#8-loop-versioning).
 
 ### Suggesting a target II
-`AIE_TRY_INITIATION_INTERVAL(N)` tells the postpipeliner to try
-harder to reach II = N. Normally the pipeliner tries a sequence of
-heuristics at each candidate II and moves on if they fail. When a
-target II is set, the pipeliner additionally invokes its exact solver
-at that II, significantly increasing the chance of finding a valid
-schedule at the cost of longer compile time.
+`#pragma clang loop pipeline_initiation_interval(N)` asks the pre-RA
+pipeliner to use II = N as a fixed initiation interval. It does not
+try other II values.
 
 ```cpp
-AIE_TRY_INITIATION_INTERVAL(4)
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(8,)
+#pragma clang loop pipeline_initiation_interval(4) min_iteration_count(8)
 for (int i = 0; i < count; i++) { ... }
 ```
 
-The target II is not a guarantee. If no valid schedule exists at the
-requested II (due to resource or recurrence constraints), the
-pipeliner continues to higher II values. Use optimization remarks to
-verify the achieved II.
+`pipeline_initiation_interval(N)` cannot be combined with
+`pipeline(disable)`: Clang rejects the pair as incompatible pipeline
+directives. Because `pipeline(disable)` turns off the pre-RA
+pipeliner, the II pragma is only useful when that pipeliner is left
+enabled.
+
+The requested II is not a guarantee that a schedule exists at N. Use
+optimization remarks to verify the achieved II.
 
 
 ## 8. Loop Versioning
@@ -705,24 +714,26 @@ be small, the pipeliner must either:
 - Refuse to pipeline (safe but slow for large counts)
 - Generate guarded prologue/epilogue (code size overhead)
 
-### Prefer AIE_LOOP_RANGE over loop versioning
+### Prefer min_iteration_count over loop versioning
 Loop versioning duplicates the entire loop body, which **doubles
-program memory (PM) usage** for that loop. Before reaching for
-`VERSIONED_LOOP`, consider whether you can simply increase
-`AIE_LOOP_RANGE` to guarantee a sufficient minimum iteration count.
+program memory (PM) usage** for that loop. Before versioning, consider
+whether you can simply declare a sufficient
+`min_iteration_count(N)`.
 
 If the kernel's calling convention or tiling guarantees the loop
-always executes at least N times, set `AIE_LOOP_RANGE(N,)` and avoid
-versioning entirely. Loop versioning should only be used when the trip
-count genuinely varies below the pipelining threshold at runtime.
+always executes at least N times, set
+`#pragma clang loop min_iteration_count(N)` and avoid versioning
+entirely. Loop versioning should only be used when the trip count
+genuinely varies below the pipelining threshold at runtime.
 
 ### Automatic versioning: the aie-loop-versioning hint
 
-`AIE_LOOP_HINT(aie-loop-versioning, N)` asks the compiler to version the
+Prefer the automatic hint over a hand-written split. `#pragma clang
+loop hint(aie-loop-versioning, N)` asks the compiler to version the
 loop for you, leaving it written as an ordinary `for`:
 
 ```cpp
-AIE_LOOP_HINT(aie-loop-versioning, 1)
+#pragma clang loop hint(aie-loop-versioning, 1)
 for (int i = 0; i < param.inner_loop_count; i++) {
     // loop body
 }
@@ -737,7 +748,7 @@ if (param.inner_loop_count < threshold) {
         // loop body, left exactly as written
     }
 } else {
-    AIE_LOOP_RANGE(threshold,)   // established by the guard, not by you
+    // min_iteration_count(threshold) established by the guard, not by you
     for (int i = 0; i < param.inner_loop_count; i++) {
         // loop body
     }
@@ -748,10 +759,10 @@ The second copy is the point of the exercise: it carries a minimum
 iteration count, so it can be optimized as if the loop were known to be
 long. The first keeps short trip counts correct.
 
-With a fixed threshold that `AIE_LOOP_RANGE` is literally what you would
-write by hand when versioning a loop yourself. The difference is that
-here the guard is what establishes it, so you get it on one copy of the
-loop without having to guarantee it for every call.
+With a fixed threshold that `min_iteration_count` is literally what you
+would write by hand when versioning a loop yourself. The difference is
+that here the guard is what establishes it, so you get it on one copy of
+the loop without having to guarantee it for every call.
 
 `threshold` is the only thing the hint's value decides:
 
@@ -768,7 +779,7 @@ asked for is not the one you get.
 
 If the compiler cannot version the loop at all it likewise reports why
 under `-Rpass-missed=aie-inner-loop-versioning`, and the loop is left
-untouched. Use `VERSIONED_LOOP` below in that case.
+untouched. Use the manual versioning pattern below in that case.
 
 #### Deferring the threshold, or fixing it
 
@@ -793,9 +804,9 @@ trip counts into code optimized for long ones, where the setup can cost
 more than it saves.
 
 The minimum a fixed threshold establishes behaves exactly like one
-declared with `AIE_LOOP_RANGE`; see [Trip count and
-AIE_LOOP_RANGE](#trip-count-and-aie_loop_range) for what a minimum buys
-and what it costs.
+declared with `min_iteration_count`; see [Trip count and
+min_iteration_count](#trip-count-and-min_iteration_count) for what a
+minimum buys and what it costs.
 
 ### Limitations of the aie-loop-versioning hint
 
@@ -807,7 +818,7 @@ before reaching for the hint.
 obviously small:
 
 ```cpp
-AIE_LOOP_HINT(aie-loop-versioning, 1)
+#pragma clang loop hint(aie-loop-versioning, 1)
 for (int64_t i = 0; i < n; i++) { ... }   // n is known to be tiny
 ```
 
@@ -831,7 +842,7 @@ expected.
 pipelined copy could never be selected:
 
 ```cpp
-AIE_LOOP_HINT(aie-loop-versioning, 1)
+#pragma clang loop hint(aie-loop-versioning, 1)
 do { ... } while (++i != 0);   // i is a uint32_t
 ```
 
@@ -839,52 +850,36 @@ do { ... } while (++i != 0);   // i is a uint32_t
 remark: loop not versioned because its trip count of 2^32 wraps to zero in the 32-bit guard
 ```
 
-### Manual versioning: VERSIONED_LOOP
-Split the loop into two runtime paths:
+### Manual versioning
+When the automatic hint cannot version the loop, split it into two
+runtime paths by hand:
 - **High-count path**: The trip count is >= MinIters, so pipelining is
-  enabled with appropriate `AIE_LOOP_RANGE` and pipelining pragmas.
-- **Low-count path**: The trip count is < MinIters, so pipelining is
-  disabled and the loop runs as simple scalar code.
+  enabled with `min_iteration_count(MinIters)`.
+- **Low-count path**: The trip count is < MinIters, so the loop runs as
+  simple scalar code with unrolling disabled.
 
 ```cpp
-// Define the loop body as a lambda
-auto body = [&]() __attribute__((always_inline)) {
-    target_vec = aie::load_v<VEC_LEN>(ofm_load_ptr);
-    ifm_vec = aie::load_v<VEC_LEN>(ifm_load_ptr);
-    store_v(ofm_write_ptr, aie::max(target_vec, ifm_vec));
-    ofm_load_ptr = byte_incr(ofm_load_ptr, byte_incr_val);
-    ofm_write_ptr = byte_incr(ofm_write_ptr, byte_incr_val);
-};
-
-// 6 = minimum iterations for pipelining to be profitable
-VERSIONED_LOOP(6, param.inner_loop_count, body);
+const int MinIters = 6;   // minimum for pipelining to be profitable
+if (param.inner_loop_count >= MinIters) {
+    #pragma clang loop min_iteration_count(6)
+    for (int i = 0; i < param.inner_loop_count; i++) {
+        auto target_vec = aie::load_v<VEC_LEN>(ofm_load_ptr);
+        auto ifm_vec = aie::load_v<VEC_LEN>(ifm_load_ptr);
+        store_v(ofm_write_ptr, aie::max(target_vec, ifm_vec));
+        ofm_load_ptr = byte_incr(ofm_load_ptr, byte_incr_val);
+        ofm_write_ptr = byte_incr(ofm_write_ptr, byte_incr_val);
+    }
+} else {
+    #pragma clang loop min_iteration_count(1) unroll(disable)
+    for (int i = 0; i < param.inner_loop_count; i++) {
+        auto target_vec = aie::load_v<VEC_LEN>(ofm_load_ptr);
+        auto ifm_vec = aie::load_v<VEC_LEN>(ifm_load_ptr);
+        store_v(ofm_write_ptr, aie::max(target_vec, ifm_vec));
+        ofm_load_ptr = byte_incr(ofm_load_ptr, byte_incr_val);
+        ofm_write_ptr = byte_incr(ofm_write_ptr, byte_incr_val);
+    }
+}
 ```
-
-### The VERSIONED_LOOP macro
-Defined in `utils.h`:
-```cpp
-#define VERSIONED_LOOP(MinIters, count, body, ...) \
-    do { \
-        if ((count) >= (MinIters)) { \
-            __VA_ARGS__ \
-            AIE_PREPARE_FOR_PIPELINING \
-            AIE_LOOP_RANGE(MinIters,) \
-            for (int _vl_i = 0; _vl_i < (count); _vl_i++) { \
-                (body)(); \
-            } \
-        } else { \
-            AIE_NO_PREPARE_FOR_PIPELINING \
-            AIE_LOOP_RANGE(1,) \
-            AIE_LOOP_NO_UNROLL \
-            for (int _vl_i = 0; _vl_i < (count); _vl_i++) { \
-                (body)(); \
-            } \
-        } \
-    } while(0)
-```
-
-The optional trailing `...` argument accepts extra pragma macros for
-the high-count path (e.g., `AIE_LOOP_NO_UNROLL`).
 
 ### Choosing MinIters
 MinIters must be >= the number of pipeline stages (NS) the compiler
@@ -892,26 +887,6 @@ will find. This depends on the loop body complexity:
 - Simple load-compute-store: NS ~ 3-4, use MinIters = 4
 - Complex MAC with multiple loads: NS ~ 5-7, use MinIters = 6-8
 - Check optimization remarks for the actual NS
-
-
-
-### Lambda pattern details
-The body must be a named lambda, not an inline lambda in the macro
-call. This avoids preprocessor issues with commas in template
-arguments:
-
-```cpp
-// BAD: commas in template args confuse the preprocessor
-VERSIONED_LOOP(6, count, [&]() {
-    aie::max<aie::vector<int8_t, 32>, aie::vector<int8_t, 32>>(...);
-});
-
-// GOOD: named lambda
-auto body = [&]() __attribute__((always_inline)) {
-    aie::max<aie::vector<int8_t, 32>, aie::vector<int8_t, 32>>(...);
-};
-VERSIONED_LOOP(6, count, body);
-```
 
 
 ## 9. Outer Loop Pipelining
@@ -951,12 +926,11 @@ Outer loop pipelining is off by default. Enable it on the outer loop, and
 declare that the outer loop runs at least twice:
 
 ```cpp
-AIE_LOOP_HINT(aie-enable-outer-loop-pipelining, 1)
-AIE_LOOP_RANGE(2,)
+#pragma clang loop hint(aie-enable-outer-loop-pipelining, 1)
+#pragma clang loop min_iteration_count(2)
 for (int o = 0; o < param.outer_count; o++) {
     // top: loads and address setup that feed the inner loop
-    AIE_PREPARE_FOR_PIPELINING
-    AIE_LOOP_RANGE(4,)
+    #pragma clang loop min_iteration_count(4)
     for (int i = 0; i < param.inner_count; i++) {
         // inner loop
     }
@@ -974,9 +948,9 @@ following hold:
   one top block that falls straight into it and one bottom block after
   it: no `if` in the outer body and no second inner loop.
 - The inner loop is a zero-overhead loop. A loop that opted out with
-  `AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` is not taken.
-- The outer loop is known to run at least twice: `AIE_LOOP_RANGE(2,)` on
-  the outer loop, or a constant trip count.
+  `hint(enable-aie-hardware-loops, 0)` is not taken.
+- The outer loop is known to run at least twice:
+  `min_iteration_count(2)` on the outer loop, or a constant trip count.
 - The outer loop counts with a counter compared against a fixed bound.
 - No `volatile` or atomic access in the top or bottom block.
 - With the default partitioning (below), either the top block contains a
@@ -985,8 +959,8 @@ following hold:
   decline the loop.
 
 ### Options
-Each key is set per loop with `AIE_LOOP_HINT(key, value)` on the outer
-loop, or for the whole compilation with `--key=value` (see
+Each key is set per loop with `#pragma clang loop hint(key, value)` on
+the outer loop, or for the whole compilation with `--key=value` (see
 [Section 6](#6-loop-hints) for the precedence):
 
 | Key                                         | Type                  | Default | Effect                                                    |
@@ -1013,22 +987,22 @@ of the current iteration, so stage 0 trades registers for latency.
   multiply, that call and everything computed from it stay in stage 1,
   and the rest of the top block is prefetched. Without such a call,
   everything in the top block that the inner loop reads is prefetched.
-- **Lean stage 0** (`AIE_LOOP_HINT(aie-outer-loop-pipelining-lean-stage0, 1)`):
-  only the top block's loads (FIFO loads included), their address
-  computations and a few target-selected intrinsics are prefetched. Any
-  other computation on the loaded data, such as a shuffle, stays in
-  stage 1.
+- **Lean stage 0** (`#pragma clang loop
+  hint(aie-outer-loop-pipelining-lean-stage0, 1)`): only the top block's
+  loads (FIFO loads included), their address computations and a few
+  target-selected intrinsics are prefetched. Any other computation on
+  the loaded data, such as a shuffle, stays in stage 1.
 
 Try lean stage 0 when enabling outer loop pipelining raises the inner
 loop's II or adds spill code: it holds fewer registers across the inner
 loop.
 
 ### Speculating the last iteration
-`AIE_LOOP_HINT(aie-outer-loop-pipelining-speculative, 1)` keeps the last
-iteration in the loop instead of peeling it. The loop runs all N
-iterations, and the last one prefetches data for an iteration that does
-not exist, which is then dropped. That saves the program memory of the
-peeled copy.
+`#pragma clang loop hint(aie-outer-loop-pipelining-speculative, 1)`
+keeps the last iteration in the loop instead of peeling it. The loop
+runs all N iterations, and the last one prefetches data for an
+iteration that does not exist, which is then dropped. That saves the
+program memory of the peeled copy.
 
 Only use it when reading one outer iteration past the end of every input
 is safe. With the default partitioning, the compiler peels the last
@@ -1244,7 +1218,7 @@ trip count by N) increases code size and prevents the post-RA
 pipeliner from working effectively. The pipeliner needs a single-body
 loop to overlap iterations.
 
-Instead of manual unrolling, use `AIE_LOOP_RANGE` with a minimum
+Instead of manual unrolling, use `min_iteration_count` with a minimum
 equal to the former unroll factor, and let the compiler pipeline:
 
 ```cpp
@@ -1259,8 +1233,7 @@ for (int i = 0; i < count; i++) {
 }
 
 // GOOD: single body, pipelined -- compiler overlaps iterations
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(8,)
+#pragma clang loop min_iteration_count(8)
 for (int i = 0; i < count * 8; i++) {
     vec = load_v<16>(in_ptr); INCR_ITR2D_PARAM(in_ptr, ...)
     store_v(out_ptr, vec);    INCR_ITR2D_PARAM(out_ptr, ...)
@@ -1268,7 +1241,7 @@ for (int i = 0; i < count * 8; i++) {
 ```
 
 Multiply the trip count by the former unroll factor and set
-`AIE_LOOP_RANGE` to guarantee the compiler the new minimum.
+`min_iteration_count` to guarantee the compiler the new minimum.
 
 ### Avoid manually peeling the first iteration
 
@@ -1305,16 +1278,14 @@ comes from the loads that feed the inner loop, try outer loop pipelining first
 (see [Section 9](#9-outer-loop-pipelining)): it overlaps those loads with the
 end of the previous outer iteration without changing the source.
 
-### AIE_LOOP_UNROLL for controlled unrolling
+### unroll_count for controlled unrolling
 When the loop body is too small for the pipeliner to fill all VLIW
 slots, controlled unrolling can help by giving the pipeliner a larger
-loop body to schedule. Use `AIE_LOOP_UNROLL(N)` together with
-pipelining pragmas:
+loop body to schedule. Use `unroll_count(N)` together with a minimum
+trip count:
 
 ```cpp
-AIE_LOOP_UNROLL(2)
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(4,)
+#pragma clang loop unroll_count(2) min_iteration_count(4)
 for (int w = 0; w < w_loop_cnt; w++) {
     // The compiler unrolls 2x, then pipelines the unrolled body
 }
@@ -1368,8 +1339,7 @@ for (int i = 0; i < elem_iters; i++) {
 
 // GOOD: find max directly in int8 domain
 aie::vector<int8, 16> max_vec_int8 = aie::broadcast<int8, 16>((int8)-128);
-AIE_PREPARE_FOR_PIPELINING
-AIE_LOOP_RANGE(4,)
+#pragma clang loop min_iteration_count(4)
 for (int i = 0; i < elem_iters; i++) {
     aie::vector<int8, 16> in_int8 = *input_max++;
     max_vec_int8 = aie::max(max_vec_int8, in_int8);
@@ -1386,7 +1356,7 @@ Always guard loops that may have zero iterations:
 if (param.trim_loops == 0)
     return;
 // ... iterator setup ...
-AIE_LOOP_RANGE(8,)
+#pragma clang loop min_iteration_count(8)
 for (int i = 0; i < param.trim_loops * 8; i++) { ... }
 ```
 
@@ -1395,10 +1365,6 @@ the compiler's analysis.
 
 
 ## 14. Coding for Peano
-
-### Always use AIE_* macros
-Never use raw `#pragma clang loop` directives in kernel code. Use the
-`AIE_*` macros from `utils.h` which expand correctly for Peano.
 
 ### Template argument deduction
 `aie::concat` accepts a tuple of vectors, but when
@@ -1448,9 +1414,9 @@ without a memory-bank annotation).
 The AIE backend exposes this information through two channels:
 
 - **Remarks channel**: structured records emitted by AIE backend
-  passes (`postpipeliner`, `aie-hardware-loops`, `aie-asm-printer`,
-  `aie-multi-slot-pseudo`). Each remark has a kind: applied
-  (`Passed`), missed opportunity (`Missed`), or informational
+  passes (`pipeliner`, `postpipeliner`, `aie-hardware-loops`,
+  `aie-asm-printer`, `aie-multi-slot-pseudo`). Each remark has a kind:
+  applied (`Passed`), missed opportunity (`Missed`), or informational
   (`Analysis`). Remarks are off by default -- they only appear when
   a corresponding `-Rpass*` / `-pass-remarks*` flag is given, or via
   the YAML optimization record.
@@ -1471,27 +1437,31 @@ Pass these flags to `llc` (or via the build system's compiler flags):
 ```bash
 # Write all remarks to stdout (common for piping into FileCheck)
 llc -pass-remarks-output=- \
-    -pass-remarks-filter='postpipeliner|aie-hardware-loops|aie-asm-printer' \
+    -pass-remarks-filter='pipeliner|aie-hardware-loops|aie-asm-printer' \
     -mtriple=aie2p input.ll -o output.s
 
 # Write to a YAML file for offline analysis
 llc -pass-remarks-output=remarks.yaml \
-    -pass-remarks-filter='postpipeliner|aie-hardware-loops|aie-asm-printer' \
+    -pass-remarks-filter='pipeliner|aie-hardware-loops|aie-asm-printer' \
     -mtriple=aie2p input.ll -o output.s
 ```
 
-### Postpipeliner remarks
-The postpipeliner emits a `!Passed` remark when it finds a valid
-software-pipelined schedule. The remark contains everything needed to
-evaluate the quality of the schedule:
+### Pipeliner remarks
+Every single-block loop gets a `!Passed` remark under the `pipeliner`
+pass name, whether or not it was software-pipelined. The `Pipeliner`
+field says which scheduler handled it: `postpipeliner`,
+`prepipeliner`, or `loop-aware` (not pipelined; `NS` is 1 and `II` is
+the unpipelined body length). Enable with `-Rpass=pipeliner` (clang)
+or `-pass-remarks=pipeliner` (llc).
 
 ```yaml
 --- !Passed
-Pass:            postpipeliner
+Pass:            pipeliner
 Name:            schedule
 Function:        foo
 Args:
   - String:          Schedule found
+  - Pipeliner:       postpipeliner     # which scheduler handled the loop
   - II:              '18'              # Initiation interval
   - NS:              '2'               # Number of pipeline stages
   - Loop:            for.body          # The loop basic block
@@ -1503,11 +1473,15 @@ Args:
 ```
 
 **Fields explained:**
+- **Pipeliner**: Which scheduler produced the schedule
+  (`postpipeliner`, `prepipeliner`, or `loop-aware`).
 - **II**: Cycles between starting consecutive iterations. Lower = better.
-  This is the most important number for throughput.
+  This is the most important number for throughput. For a
+  `loop-aware` remark, II is the unpipelined body length.
 - **NS**: Number of overlapping iterations in flight. More stages =
   more overlap, but also more prologue/epilogue overhead and higher
-  register pressure.
+  register pressure. `NS: 1` with `Pipeliner: loop-aware` means the
+  loop was not pipelined.
 - **Loop**: The basic block that contains the pipelined kernel.
 - **Prologue / PrologueBundles**: Where the prologue (pipeline ramp-up)
   was placed and how many VLIW bundles it costs. This is one-time
@@ -1515,10 +1489,10 @@ Args:
 - **Epilogue / EpilogueBundles**: Where the epilogue (pipeline drain)
   was placed and how many VLIW bundles it costs.
 
-**If pipelining fails**, no `!Passed` remark is emitted for that loop.
-The absence of a remark indicates the pipeliner could not find a
-schedule. Common causes:
-- Minimum trip count too low for the stage count (add `AIE_LOOP_RANGE`)
+**If pipelining fails**, the loop still gets a `!Passed` remark with
+`Pipeliner: loop-aware` and `NS: 1`. Common causes of that outcome:
+- Minimum trip count too low for the stage count (add
+  `min_iteration_count`)
 - Resource conflicts that prevent any valid II
 - Register pressure too high (loop body too complex)
 
@@ -1547,10 +1521,10 @@ Initiation Interval (MII):
 **Is the prologue/epilogue cost acceptable?** Large prologue/epilogue
 bundles indicate many pipeline stages. If the trip count is small, the
 overhead may negate the pipelining benefit. Consider:
-- Using `VERSIONED_LOOP` to avoid pipelining for low trip counts
+- Using loop versioning to avoid pipelining for low trip counts
 - Reducing loop body complexity (fewer instructions per iteration)
-- Checking if `AIE_LOOP_RANGE` accurately reflects the minimum trip
-  count
+- Checking if `min_iteration_count` accurately reflects the minimum
+  trip count
 
 ### Hardware loop remarks
 The `aie-hardware-loops` pass reports whether each loop was converted
@@ -1573,11 +1547,12 @@ is both a PM and a performance improvement.
 
 The compiler generates a hardware loop whenever it can compute the trip
 count, whether or not a minimum is declared. A loop opts out with
-`AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` (see [Turning hardware
-loops off or on for one loop](#turning-hardware-loops-off-or-on-for-one-loop)).
-When a minimum of 1 or more is declared with `AIE_LOOP_RANGE`, the
-compiler also removes the loop guard (the branch that skips the loop
-when the trip count is zero), saving additional PM and cycles.
+`#pragma clang loop hint(enable-aie-hardware-loops, 0)` (see [Turning
+hardware loops off or on for one
+loop](#turning-hardware-loops-off-or-on-for-one-loop)). When a minimum
+of 1 or more is declared with `min_iteration_count`, the compiler also
+removes the loop guard (the branch that skips the loop when the trip
+count is zero), saving additional PM and cycles.
 
 If `Zero-Overhead-Loop` is `false` or the remark is absent, the loop
 uses a software branch. Common reasons ZOL conversion fails: the loop
@@ -1608,18 +1583,18 @@ For a complete performance picture, enable all three remark passes and
 read them together:
 
 1. **aie-hardware-loops**: Is it a ZOL? (eliminates branch overhead)
-2. **postpipeliner**: What II / NS was achieved? What is the
-   prologue/epilogue cost?
+2. **pipeliner**: What II / NS was achieved? Which scheduler
+   (`Pipeliner` field) handled it? What is the prologue/epilogue cost?
 3. **aie-asm-printer**: What is the BundleCount of each block?
    (confirms II and shows non-loop overhead)
 
 Example workflow:
 ```bash
 llc -pass-remarks-output=- \
-    -pass-remarks-filter='postpipeliner|aie-hardware-loops|aie-asm-printer' \
+    -pass-remarks-filter='pipeliner|aie-hardware-loops|aie-asm-printer' \
     -mtriple=aie2p my_kernel.ll -o my_kernel.s
 ```
-Then grep for `!Passed` to find pipelined loops and check their II.
+Then grep for `!Passed` and check each loop's `Pipeliner` field and II.
 
 ### aiesim cycle-accurate verification
 After optimizing, verify with cycle-accurate simulation:
@@ -1647,17 +1622,18 @@ earlier subsections show the llc / YAML workflow; the same remarks
 are reachable directly from a clang-driven kernel build using the
 flags in the last column below.
 
-| Pass                    | Name                  | Kind     | Reports                                                                | Flag to enable                            |
-|-------------------------|-----------------------|----------|------------------------------------------------------------------------|-------------------------------------------|
-| `postpipeliner`         | `schedule`            | Passed   | II, NS, prologue/epilogue bundles when a schedule is found             | `-Rpass=postpipeliner`                    |
-| `postpipeliner`         | `schedule`            | Missed   | Reason pipelining failed (e.g. `Longest circuit does not fit II`)      | `-Rpass-missed=postpipeliner`             |
-| `aie-hardware-loops`    | `analysis`            | Analysis | Per-loop ZOL conversion result (`Zero-Overhead-Loop: true/false`)      | `-Rpass-analysis=aie-hardware-loops`      |
-| `aie-asm-printer`       | `analysis`            | Analysis | Per-block `BundleCount` and `ByteCount`                                | `-Rpass-analysis=aie-asm-printer`         |
-| `aie-multi-slot-pseudo` | `missing-memory-bank` | Missed   | Load reached the multi-slot materializer without a DM bank annotation  | `-Rpass-missed=aie-multi-slot-pseudo`     |
+| Pass                    | Name                     | Kind     | Reports                                                                | Flag to enable                            |
+|-------------------------|--------------------------|----------|------------------------------------------------------------------------|-------------------------------------------|
+| `pipeliner`             | `schedule`               | Passed   | II, NS, prologue/epilogue bundles; `Pipeliner` field names the scheduler | `-Rpass=pipeliner`                      |
+| `postpipeliner`         | `VersionGuardUnpatched`  | Missed   | Versioned loop was pipelined but its runtime guard could not be patched | `-Rpass-missed=postpipeliner`            |
+| `aie-hardware-loops`    | `analysis`               | Analysis | Per-loop ZOL conversion result (`Zero-Overhead-Loop: true/false`)      | `-Rpass-analysis=aie-hardware-loops`      |
+| `aie-asm-printer`       | `analysis`               | Analysis | Per-block `BundleCount` and `ByteCount`                                | `-Rpass-analysis=aie-asm-printer`         |
+| `aie-multi-slot-pseudo` | `missing-memory-bank`    | Missed   | Load reached the multi-slot materializer without a DM bank annotation  | `-Rpass-missed=aie-multi-slot-pseudo`     |
 
-`-Rpass-missed` is the only way (besides the YAML record) to see
-`postpipeliner`'s "no schedule found" / "longest circuit does not
-fit II" remarks -- they are not emitted as warnings.
+A loop that was not software-pipelined still appears under
+`-Rpass=pipeliner` with `Pipeliner: loop-aware` and `NS: 1`. The
+`postpipeliner` Missed remark fires only when a versioned loop's
+runtime guard could not be patched after pipelining.
 
 For the YAML record (recommended for CI / postmortem analysis),
 clang exposes `-fsave-optimization-record`,
@@ -1670,7 +1646,7 @@ Recommended kernel-dev defaults:
 
 ```bash
 clang ... \
-  -Rpass=postpipeliner \
+  -Rpass=pipeliner \
   -Rpass-missed='postpipeliner|aie-multi-slot-pseudo' \
   -Rpass-analysis='aie-hardware-loops|aie-asm-printer'
 ```
@@ -1682,21 +1658,20 @@ Warnings reach the build log without any remark flag.
 - **`-Wpass-failed`** (on by default): emitted by the IR-level
   optimizer when an explicitly requested transformation cannot be
   applied. This is what fires when a `#pragma clang loop` directive
-  (or an `AIE_*` macro that expands to one) is dropped, e.g.
-  `loop not vectorized: the optimizer was unable to perform the
-  requested transformation; the transformation might be disabled or
-  specified as part of an unsupported transformation ordering`.
-  Treat any `-Wpass-failed` warning as evidence that a pragma was
-  silently ignored.
+  is dropped, e.g. `loop not vectorized: the optimizer was unable to
+  perform the requested transformation; the transformation might be
+  disabled or specified as part of an unsupported transformation
+  ordering`. Treat any `-Wpass-failed` warning as evidence that a
+  pragma was silently ignored.
 - **AIE backend warnings via `WithColor::warning`**: the AIE backend
   also writes warnings directly to stderr, independent of `-Rpass*`
   and of `-Wpass-failed`. The first such warning in tree is the
   multi-slot materializer's missing-memory-bank warning, covered in
   the next subsection.
 
-Note: `postpipeliner` missed schedules are **only** on the remarks
-channel -- they do not warn by default. Use
-`-Rpass-missed=postpipeliner` (or the YAML record) to see them.
+Note: the `postpipeliner` `VersionGuardUnpatched` Missed remark is
+**only** on the remarks channel -- it does not warn by default. Use
+`-Rpass-missed=postpipeliner` (or the YAML record) to see it.
 
 ### Missing memory bank annotations (`aie-multi-slot-pseudo`)
 
@@ -1747,8 +1722,8 @@ qualifiers).
 
 Ignoring the hint will not break the kernel, but the suboptimal slot
 choice typically shows up later as a higher achieved II in the
-`postpipeliner` remark, or as a `BundleCount` that exceeds the
-resource MII reported by `aie-asm-printer`.
+`pipeliner` remark, or as a `BundleCount` that exceeds the resource
+MII reported by `aie-asm-printer`.
 
 
 ## 16. Optimization Checklist
@@ -1758,14 +1733,14 @@ Use this checklist when writing or reviewing kernel code:
 1. All pointer parameters use `__restrict` where they don't alias
 2. No pointer casts strip `__restrict` or DM bank qualifiers
 3. Core loop function is `NOINLINE`; public wrapper is `INLINE`
-4. Innermost loop has `AIE_LOOP_RANGE` with accurate minimum trip
-   count
-5. `AIE_PREPARE_FOR_POSTPIPELINING` is present on pipelined inner
-   loops
+4. Innermost loop has `#pragma clang loop min_iteration_count(N)`
+   with an accurate minimum trip count
+5. `#pragma clang loop pipeline(disable)` is present on inner loops
+   that should use the post-RA pipeliner
 6. DM bank annotations match the data flow (inputs and outputs on
    different banks for parallel access)
-7. Variable trip count loops use `VERSIONED_LOOP` or manual
-   versioning
+7. Variable trip count loops use the `aie-loop-versioning` hint or
+   manual if/else versioning
 8. Post-increment addressing (`*ptr++`) preferred over indexed
    access (`ptr[i]`) in hot loops
 9. Accumulator structs use and proper `alignas`
@@ -1773,28 +1748,33 @@ Use this checklist when writing or reviewing kernel code:
     ZOL conversion confirmed for each pipelined inner loop; scan
     the build log for `-Wpass-failed` warnings and any
     `aie-multi-slot-pseudo` missing-memory-bank warnings, and review
-    `-Rpass-missed=postpipeliner` output for missed schedules
+    `-Rpass=pipeliner` output for each loop's `Pipeliner` field
 11. Parameter structs passed by `__restrict` reference
-12. `AIE_*` macros used instead of raw `#pragma clang loop`
+12. `#pragma clang loop` directives used for trip counts, pipelining,
+    unrolling, and per-loop hints
 13. `std::make_tuple` uses explicit template types where type
     deduction is ambiguous
-14. `AIE_LOOP_HINT` used for per-loop compiler tuning when global
-    defaults are suboptimal
+14. `#pragma clang loop hint(key, value)` used for per-loop compiler
+    tuning when global defaults are suboptimal
 15. Loop nests whose short inner loop waits on the outer loop's loads
-    tried with `AIE_LOOP_HINT(aie-enable-outer-loop-pipelining, 1)` and
-    `AIE_LOOP_RANGE(2,)` on the outer loop, with `steady.*` blocks
-    confirmed in the remarks
+    tried with `#pragma clang loop
+    hint(aie-enable-outer-loop-pipelining, 1)` and
+    `min_iteration_count(2)` on the outer loop, with `steady.*`
+    blocks confirmed in the remarks
 
 ## 17. Changes
 
-- A declared minimum trip count of 0 or 1 (`AIE_LOOP_RANGE(0,)`,
-  `AIE_LOOP_RANGE(1,)`) no longer keeps a loop out of hardware loops.
-  Use `AIE_LOOP_HINT(enable-aie-hardware-loops, 0)` for that instead; see
-  [Turning hardware loops off or on for one loop](#turning-hardware-loops-off-or-on-for-one-loop).
-- `AIE_LOOP_HINT(aie-outer-loop-pipelining-lean-stage0, 1)` no longer
-  turns on speculation of the last outer iteration: the last iteration is
-  now peeled, which costs program memory. Add
-  `AIE_LOOP_HINT(aie-outer-loop-pipelining-speculative, 1)` to keep the
+- A declared minimum trip count of 0 or 1
+  (`min_iteration_count(0)`, `min_iteration_count(1)`) no longer
+  keeps a loop out of hardware loops. Use `#pragma clang loop
+  hint(enable-aie-hardware-loops, 0)` for that instead; see
+  [Turning hardware loops off or on for one
+  loop](#turning-hardware-loops-off-or-on-for-one-loop).
+- `#pragma clang loop
+  hint(aie-outer-loop-pipelining-lean-stage0, 1)` no longer turns on
+  speculation of the last outer iteration: the last iteration is now
+  peeled, which costs program memory. Add `#pragma clang loop
+  hint(aie-outer-loop-pipelining-speculative, 1)` to keep the
   previous code; see [Speculating the last
   iteration](#speculating-the-last-iteration).
 - `AIE_LOOP_HINT(aie-outer-loop-pipelining-mode, first)` selects a new
