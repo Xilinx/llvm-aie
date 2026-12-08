@@ -31,20 +31,17 @@ define <16 x i32> @ups_load_mode_write_and_load_dbg_value_between(ptr %p, i32 %s
 ; CHECK-NEXT:  // %bb.0:
 ; CHECK-NEXT:    .file 1 "/" "load-fold-dbg-value.c"
 ; CHECK-NEXT:    .loc 1 1 0 prologue_end // load-fold-dbg-value.c:1
-; CHECK-NEXT:    nop ; nopa ; vldb wh0, [p0, #0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    nopx
+; CHECK-NEXT:    vlda.ups.2x x0, s0, upssign1, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp0:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- $wh0
 ; CHECK-NEXT:    ret lr
+; CHECK-NEXT:  .Ltmp0:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- undef
 ; CHECK-NEXT:    movx crsat, #1; mov s0, r0 // Delay Slot 5
-; CHECK-NEXT:    movx crupsmode, #0; vups.2x x0, wh0, s0, upssign1 // Delay Slot 4
-; CHECK-NEXT:  .Ltmp1:
-; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 // load-fold-dbg-value.c:0:0
+; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp2:
+; CHECK-NEXT:  .Ltmp1:
   call void @llvm.aie4.set.ctrl.reg(i32 45, i32 0), !dbg !8
   %l = load <16 x i16>, ptr %p, align 32, !dbg !8
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !9, metadata !DIExpression()), !dbg !8
@@ -75,21 +72,18 @@ define <16 x i32> @ups_load_store_and_load_dbg_value_between(ptr %p, ptr %q, <16
 ; CHECK-LABEL: ups_load_store_and_load_dbg_value_between:
 ; CHECK:       .Lfunc_begin3:
 ; CHECK-NEXT:  // %bb.0:
-; CHECK-NEXT:    .loc 1 2 0 prologue_end is_stmt 1 // load-fold-dbg-value.c:2
-; CHECK-NEXT:    vldb wh0, [p0, #0]
+; CHECK-NEXT:    .loc 1 2 0 prologue_end // load-fold-dbg-value.c:2
+; CHECK-NEXT:    vlda.ups.2x x0, s0, upssign1, [p0, #0]; nopx ; nopb
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp3:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- $wh0
+; CHECK-NEXT:  .Ltmp2:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- undef
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 5
-; CHECK-NEXT:    vst x2, [p1, #0]; movx crupsmode, #0; vups.2x x0, wh0, s0, upssign1 // Delay Slot 4
-; CHECK-NEXT:  .Ltmp4:
-; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 // load-fold-dbg-value.c:0:0
+; CHECK-NEXT:    vst x2, [p1, #0]; movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp5:
+; CHECK-NEXT:  .Ltmp3:
   %l = load <16 x i16>, ptr %p, align 32, !dbg !12
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !13, metadata !DIExpression()), !dbg !12
   store <16 x i32> %y, ptr %q, align 64, !dbg !12

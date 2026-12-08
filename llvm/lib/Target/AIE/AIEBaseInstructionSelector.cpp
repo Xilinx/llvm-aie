@@ -547,6 +547,32 @@ void AIEBaseInstructionSelector::carryCtrlRegs(MachineInstr &Reader,
     MIB.setInstr(*FirstRestore);
 }
 
+void AIEBaseInstructionSelector::fixDebugUsesOfFoldedLoad(
+    MachineInstr &LoadOp, Register LoadResult, MachineInstr &Dest, bool Delayed,
+    MachineRegisterInfo &MRI) {
+  if (Delayed) {
+    SmallVector<MachineInstr *, 4> DebugUses;
+    for (MachineInstr &MI :
+         make_range(std::next(LoadOp.getIterator()), Dest.getIterator()))
+      if (MI.isDebugInstr() &&
+          any_of(drop_begin(LoadOp.defs()), [&](const MachineOperand &Def) {
+            return MI.readsRegister(Def.getReg(), /*TRI=*/nullptr);
+          }))
+        DebugUses.push_back(&MI);
+    for (MachineInstr *MI : DebugUses)
+      MI->moveBefore(&Dest);
+  }
+  for (Register Reg = LoadResult;;) {
+    MRI.markUsesInDebugValueAsUndef(Reg);
+    const MachineInstr *Def = MRI.getVRegDef(Reg);
+    if (!Def || Def == &LoadOp ||
+        !(Def->isCopy() || Def->getOpcode() == TargetOpcode::G_BITCAST))
+      break;
+    Reg = Def->getOperand(1).getReg();
+  }
+  MRI.markUsesInDebugValueAsUndef(LoadOp.getOperand(0).getReg());
+}
+
 void AIEBaseInstructionSelector::addSplitMemOperands(
     MachineInstr &I, MachineInstrBuilder &Higher, MachineInstrBuilder &Lower,
     unsigned Offset, unsigned SplitFactor) {
@@ -1140,7 +1166,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
   MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
   assert(LoadOp && "Expected SSA.");
 
-  if (LoadOp->getParent() != CONVI.getParent() || !MRI.hasOneUse(LoadResult))
+  if (LoadOp->getParent() != CONVI.getParent() ||
+      !MRI.hasOneNonDBGUse(LoadResult))
     return false;
   const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
@@ -1154,7 +1181,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
   // instruction to the load's position.
   if (canAdvanceOp(*LoadOp, CONVI, MRI, TII.get(LSO->ISelOpcode))) {
     InsertionPoint = LoadOp;
-  } else if (!canDelayMemOp(*LoadOp, CONVI, MRI)) {
+  } else if (!canDelayMemOp(*LoadOp, CONVI, MRI, /*MovesDebugUses=*/true)) {
     // Do not try to combine if one of the load's defs is used by another
     // instruction between the load and the VCONV or if there is a store
     // between the load and the VCONV.
@@ -1190,6 +1217,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
 
   NewInstr.cloneMemRefs(AMInfo->MemI);
 
+  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, CONVI, InsertionPoint == &CONVI,
+                           MRI);
   CONVI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -1247,7 +1276,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUNPACK or if there is a store
   // between the load and the VUNPACK.
-  if (!canDelayMemOp(*LoadOp, UNPACKI, MRI)) {
+  if (!canDelayMemOp(*LoadOp, UNPACKI, MRI, /*MovesDebugUses=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (canAdvanceOp(*LoadOp, UNPACKI, MRI, TII.get(LSO->ISelOpcode)))
@@ -1292,6 +1321,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getUnpackSignCtrlReg(),
                          SignReg);
 
+  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UNPACKI, !ShouldAdvanceOp, MRI);
   UNPACKI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))

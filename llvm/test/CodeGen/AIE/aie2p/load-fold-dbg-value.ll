@@ -65,23 +65,20 @@ define <16 x i32> @ups_load_mode_write_and_load_dbg_value_between(ptr %p, i32 %s
 ; CHECK:       .Lfunc_begin2:
 ; CHECK-NEXT:  // %bb.0:
 ; CHECK-NEXT:    .loc 1 2 0 prologue_end // load-fold-dbg-value.c:2
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopxm ; nops
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp2:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- $wh0
-; CHECK-NEXT:    mov crsat, #1
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr; mov crupsmode, #0
-; CHECK-NEXT:    vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:  .Ltmp2:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- undef
+; CHECK-NEXT:    ret lr; mov crsat, #1
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
-; CHECK-NEXT:  .Ltmp3:
-; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 // load-fold-dbg-value.c:0:0
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp4:
+; CHECK-NEXT:  .Ltmp3:
   call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 0), !dbg !13
   %l = load <16 x i16>, ptr %p, align 32, !dbg !13
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !14, metadata !DIExpression()), !dbg !13
@@ -115,24 +112,21 @@ define <16 x i32> @ups_load_store_and_load_dbg_value_between(ptr %p, ptr %q, <16
 ; CHECK-LABEL: ups_load_store_and_load_dbg_value_between:
 ; CHECK:       .Lfunc_begin4:
 ; CHECK-NEXT:  // %bb.0:
-; CHECK-NEXT:    .loc 1 3 0 prologue_end is_stmt 1 // load-fold-dbg-value.c:3
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopxm
+; CHECK-NEXT:    .loc 1 3 0 prologue_end // load-fold-dbg-value.c:3
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp5:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- $wh0
+; CHECK-NEXT:  .Ltmp4:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- undef
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    ret lr; mov crupsmode, #0
-; CHECK-NEXT:    vups.2x bmll0, wh0, s0, upssign1 // Delay Slot 5
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    vst x2, [p1, #0]; vmov x0, bmll0 // Delay Slot 2
-; CHECK-NEXT:  .Ltmp6:
-; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 // load-fold-dbg-value.c:0:0
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp7:
+; CHECK-NEXT:  .Ltmp5:
   %l = load <16 x i16>, ptr %p, align 32, !dbg !16
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !17, metadata !DIExpression()), !dbg !16
   store <16 x i32> %y, ptr %q, align 64, !dbg !16
@@ -161,19 +155,16 @@ define <32 x i16> @unpack_load_mode_write_and_load_dbg_value_between(ptr %p) !db
 ; CHECK-LABEL: unpack_load_mode_write_and_load_dbg_value_between:
 ; CHECK:       .Lfunc_begin6:
 ; CHECK-NEXT:  // %bb.0:
-; CHECK-NEXT:    .loc 1 4 0 prologue_end is_stmt 1 // load-fold-dbg-value.c:4
-; CHECK-NEXT:    vldb wh0, [p0, #0]; nopxm
-; CHECK-NEXT:  .Ltmp8:
-; CHECK-NEXT:    //DEBUG_VALUE: unpack_load_mode_write_and_load_dbg_value_between:l <- $wh0
-; CHECK-NEXT:    vunpack x0, wh0, unpacksign1
-; CHECK-NEXT:  .Ltmp9:
+; CHECK-NEXT:    //DEBUG_VALUE: unpack_load_mode_write_and_load_dbg_value_between:l <- undef
+; CHECK-NEXT:    .loc 1 4 0 prologue_end // load-fold-dbg-value.c:4
+; CHECK-NEXT:    nopa ; vldb.unpack x0, unpacksign1, [p0, #0]; nopxm ; nops
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    mov crunpacksize, #1 // Delay Slot 2
 ; CHECK-NEXT:    mov crsat, #1 // Delay Slot 1
-; CHECK-NEXT:  .Ltmp10:
+; CHECK-NEXT:  .Ltmp6:
   %l = load <32 x i8>, ptr %p, align 32, !dbg !19
   call void @llvm.dbg.value(metadata <32 x i8> %l, metadata !20, metadata !DIExpression()), !dbg !19
   call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1), !dbg !19
@@ -204,22 +195,18 @@ define <16 x float> @conv_load_and_load_dbg_value(ptr %p) !dbg !21 {
 ; CHECK:       .Lfunc_begin8:
 ; CHECK-NEXT:  // %bb.0:
 ; CHECK-NEXT:    .loc 1 5 0 prologue_end // load-fold-dbg-value.c:5
-; CHECK-NEXT:    vldb wh0, [p0, #0]; nopx
+; CHECK-NEXT:    vlda.conv.fp32.bf16 bmll0, [p0, #0]; nopb ; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp11:
-; CHECK-NEXT:    //DEBUG_VALUE: conv_load_and_load_dbg_value:l <- $wh0
+; CHECK-NEXT:  .Ltmp7:
+; CHECK-NEXT:    //DEBUG_VALUE: conv_load_and_load_dbg_value:l <- undef
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    vconv.fp32.bf16 bmll0, wh0 // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
-; CHECK-NEXT:  .Ltmp12:
-; CHECK-NEXT:    .loc 1 0 0 is_stmt 0 // load-fold-dbg-value.c:0:0
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp13:
+; CHECK-NEXT:  .Ltmp8:
   %l = load <16 x bfloat>, ptr %p, align 32, !dbg !22
   call void @llvm.dbg.value(metadata <16 x bfloat> %l, metadata !23, metadata !DIExpression()), !dbg !22
   %c = call <16 x float> @llvm.aie2p.v16bf16.to.v16accfloat(<16 x bfloat> %l), !dbg !22

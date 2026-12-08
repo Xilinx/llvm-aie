@@ -6820,7 +6820,8 @@ bool AIE4InstructionSelector::canCombineUPS(MachineInstr &LoadOp,
                                             MachineInstr &UPSI,
                                             MachineRegisterInfo &MRI) {
   const Register LoadResult = (std::next(UPSI.uses().begin()))->getReg();
-  if (LoadOp.getParent() != UPSI.getParent() || !MRI.hasOneUse(LoadResult)) {
+  if (LoadOp.getParent() != UPSI.getParent() ||
+      !MRI.hasOneNonDBGUse(LoadResult)) {
     return false;
   }
   const std::optional<APInt> NoImmediate = {};
@@ -6862,7 +6863,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   MachineInstr *InsertionPoint = &UPSI;
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
@@ -6921,6 +6922,8 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE4::upsSign0, SignReg);
 
+  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
+                           MRI);
   UPSI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -8056,7 +8059,8 @@ bool AIE4InstructionSelector::canCombineUNPACKLoad(MachineInstr &MemOp,
                                                    MachineInstr &CombOp,
                                                    MachineRegisterInfo &MRI) {
   Register LoadResult = MemOp.defs().begin()->getReg();
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(LoadResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(LoadResult))
     return false;
 
   const std::optional<APInt> NoImmediate = {};

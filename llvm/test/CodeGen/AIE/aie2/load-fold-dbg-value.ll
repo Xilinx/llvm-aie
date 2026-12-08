@@ -30,21 +30,19 @@ define <8 x i64> @ups_load_mode_write_and_load_dbg_value_between(ptr %p, i32 %sh
 ; CHECK-LABEL: ups_load_mode_write_and_load_dbg_value_between:
 ; CHECK:       .Lfunc_begin1:
 ; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- undef
 ; CHECK-NEXT:    .file 1 "/" "load-fold-dbg-value.c"
 ; CHECK-NEXT:    .loc 1 1 0 prologue_end // load-fold-dbg-value.c:1
-; CHECK-NEXT:    vldb wh0, [p0, #0]; nopx
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp0:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- $wh0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    mov crSat, #1 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 4
-; CHECK-NEXT:    vups.s32.s16 bml0, wh0, s0 // Delay Slot 3
+; CHECK-NEXT:    mov crSat, #1 // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp1:
+; CHECK-NEXT:  .Ltmp0:
   call void @llvm.aie2.set.ctrl.reg(i32 9, i32 0), !dbg !8
   %l = load <16 x i16>, ptr %p, align 32, !dbg !8
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !9, metadata !DIExpression()), !dbg !8
@@ -77,19 +75,18 @@ define <8 x i64> @ups_load_store_and_load_dbg_value_between(ptr %p, ptr %q, <16 
 ; CHECK:       .Lfunc_begin3:
 ; CHECK-NEXT:  // %bb.0:
 ; CHECK-NEXT:    .loc 1 2 0 prologue_end // load-fold-dbg-value.c:2
-; CHECK-NEXT:    vldb wh2, [p0, #0]; nopa ; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp2:
-; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- $wh2
+; CHECK-NEXT:  .Ltmp1:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- undef
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 4
-; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vups.s32.s16 bml0, wh2, s0 // Delay Slot 3
+; CHECK-NEXT:    paddb [p1], #32; vst wl0, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst wh0, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
-; CHECK-NEXT:  .Ltmp3:
+; CHECK-NEXT:  .Ltmp2:
   %l = load <16 x i16>, ptr %p, align 32, !dbg !12
   call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !13, metadata !DIExpression()), !dbg !12
   store <16 x i32> %y, ptr %q, align 64, !dbg !12
