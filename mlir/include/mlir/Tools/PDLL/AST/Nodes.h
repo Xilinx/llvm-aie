@@ -77,6 +77,7 @@ public:
 
   /// Add a new decl to the scope.
   void add(Decl *decl);
+  void addAlias(StringRef name, Decl *decl);
 
   /// Lookup a decl with the given name starting from this scope. Returns
   /// nullptr if no decl could be found.

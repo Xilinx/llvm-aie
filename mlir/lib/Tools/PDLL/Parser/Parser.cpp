@@ -22,6 +22,7 @@
 #include "mlir/Tools/PDLL/ODS/Context.h"
 #include "mlir/Tools/PDLL/ODS/Operation.h"
 #include "mlir/Tools/PDLL/Parser/CodeComplete.h"
+#include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringSet.h"
 #include "llvm/ADT/TypeSwitch.h"
@@ -293,6 +294,40 @@ private:
                   bool expectTerminalSemicolon = true);
   FailureOr<ast::CompoundStmt *> parsePatternLambdaBody();
   FailureOr<ast::Decl *> parsePatternDecl();
+  FailureOr<ast::PatternDecl *>
+  parsePatternBody(SMRange loc, const ast::Name *name,
+                   const ParsedPatternMetadata &metadata);
+
+  struct PatternTemplate {
+    const ast::Name *name;
+    ast::DeclScope *definitionScope;
+    SmallVector<StringRef> parameters;
+    SmallVector<Token> body;
+  };
+  struct TemplateArgument {
+    StringRef label;
+    ast::CallableDecl *callable;
+  };
+  using TemplateArguments = SmallVector<TemplateArgument>;
+  struct TemplateArgumentList {
+    const ast::Name *name;
+    TemplateArguments arguments;
+  };
+
+  FailureOr<const ast::Name *> parseIdentifierName(const Twine &diagnostic);
+  LogicalResult parsePatternTemplate();
+  LogicalResult parseTemplateArgumentList();
+  LogicalResult parsePatternInstantiation(SmallVectorImpl<ast::Decl *> &decls);
+  LogicalResult expandPatternTemplate(const PatternTemplate &pattern,
+                                      const ast::Name &instance,
+                                      ArrayRef<TemplateArguments> arguments,
+                                      const ParsedPatternMetadata &metadata,
+                                      SmallVectorImpl<ast::Decl *> &decls);
+  FailureOr<ast::PatternDecl *>
+  parseInstantiatedPatternBody(const PatternTemplate &pattern,
+                               const ast::Name &name,
+                               ArrayRef<ast::CallableDecl *> bindings,
+                               const ParsedPatternMetadata &metadata);
   LogicalResult parsePatternDeclMetadata(ParsedPatternMetadata &metadata);
 
   /// Check to see if a decl has already been defined with the given name, if
@@ -541,7 +576,11 @@ private:
   void consumeToken() {
     assert(curToken.isNot(Token::eof, Token::error) &&
            "shouldn't advance past EOF or errors");
-    curToken = lexer.lexToken();
+    if (templateBody.empty()) {
+      curToken = lexer.lexToken();
+      return;
+    }
+    curToken = templateBody[++templateTokenIndex];
   }
 
   /// Advance the current lexer onto the next token, asserting what the expected
@@ -554,6 +593,18 @@ private:
 
   /// Reset the lexer to the location at the given position.
   void resetToken(SMRange tokLoc) {
+    if (!templateBody.empty()) {
+      auto it =
+          llvm::lower_bound(templateBody, tokLoc.Start.getPointer(),
+                            [](const Token &token, const char *loc) {
+                              return token.getStartLoc().getPointer() < loc;
+                            });
+      assert(it != templateBody.end() && it->getStartLoc() == tokLoc.Start &&
+             "token must be in the template body");
+      templateTokenIndex = it - templateBody.begin();
+      curToken = *it;
+      return;
+    }
     lexer.resetPointer(tokLoc.Start.getPointer());
     curToken = lexer.lexToken();
   }
@@ -592,8 +643,13 @@ private:
   /// The lexer of this parser.
   Lexer lexer;
 
-  /// The current token within the lexer.
+  /// The current token within the lexer or template body.
   Token curToken;
+
+  llvm::StringMap<PatternTemplate> patternTemplates;
+  llvm::StringMap<TemplateArgumentList> templateArgumentLists;
+  ArrayRef<Token> templateBody;
+  size_t templateTokenIndex = 0;
 
   /// A flag indicating if the parser should add documentation to AST nodes when
   /// viable.
@@ -757,6 +813,24 @@ LogicalResult Parser::parseModuleBody(SmallVectorImpl<ast::Decl *> &decls) {
   while (curToken.isNot(Token::eof)) {
     if (curToken.is(Token::directive)) {
       if (failed(parseDirective(decls)))
+        return failure();
+      continue;
+    }
+
+    if (curToken.is(Token::identifier) &&
+        curToken.getSpelling() == "template") {
+      if (failed(parsePatternTemplate()))
+        return failure();
+      continue;
+    }
+    if (curToken.is(Token::identifier) &&
+        curToken.getSpelling() == "instantiate") {
+      if (failed(parsePatternInstantiation(decls)))
+        return failure();
+      continue;
+    }
+    if (curToken.is(Token::kw_let)) {
+      if (failed(parseTemplateArgumentList()))
         return failure();
       continue;
     }
@@ -1689,7 +1763,6 @@ FailureOr<ast::CompoundStmt *> Parser::parsePatternLambdaBody() {
 FailureOr<ast::Decl *> Parser::parsePatternDecl() {
   SMRange loc = curToken.getLoc();
   consumeToken(Token::kw_Pattern);
-  llvm::SaveAndRestore saveCtx(parserContext, ParserContext::PatternMatch);
 
   // Check for an optional identifier for the pattern name.
   const ast::Name *name = nullptr;
@@ -1703,7 +1776,13 @@ FailureOr<ast::Decl *> Parser::parsePatternDecl() {
   if (consumeIf(Token::kw_with) && failed(parsePatternDeclMetadata(metadata)))
     return failure();
 
-  // Parse the pattern body.
+  return parsePatternBody(loc, name, metadata);
+}
+
+FailureOr<ast::PatternDecl *>
+Parser::parsePatternBody(SMRange loc, const ast::Name *name,
+                         const ParsedPatternMetadata &metadata) {
+  llvm::SaveAndRestore saveCtx(parserContext, ParserContext::PatternMatch);
   ast::CompoundStmt *body;
 
   // Handle a lambda body.
@@ -1745,6 +1824,262 @@ FailureOr<ast::Decl *> Parser::parsePatternDecl() {
   }
 
   return createPatternDecl(loc, name, metadata, body);
+}
+
+FailureOr<const ast::Name *>
+Parser::parseIdentifierName(const Twine &diagnostic) {
+  if (curToken.isNot(Token::identifier))
+    return emitError(diagnostic);
+  const auto &name =
+      ast::Name::create(ctx, curToken.getSpelling(), curToken.getLoc());
+  consumeToken(Token::identifier);
+  return &name;
+}
+
+LogicalResult Parser::parsePatternTemplate() {
+  consumeToken(Token::identifier);
+  if (failed(parseToken(Token::kw_Pattern, "expected Pattern after template")))
+    return failure();
+  auto name = parseIdentifierName("expected a pattern template name");
+  if (failed(name) || failed(checkDefineNamedDecl(**name)))
+    return failure();
+  if (failed(
+          parseToken(Token::less, "expected '<' before template parameters")))
+    return failure();
+
+  // Resolve free names in the definition's scope, including declarations from
+  // preceding includes. A later declaration must not change the template.
+  auto *definitionScope =
+      new (scopeAllocator.Allocate()) ast::DeclScope(*curDeclScope);
+  PatternTemplate pattern{*name, definitionScope, {}, {}};
+  llvm::StringMap<SMRange> parameterLocs;
+  do {
+    auto parameter = parseIdentifierName("expected a template parameter name");
+    if (failed(parameter))
+      return failure();
+    StringRef paramName = (*parameter)->getName();
+    SMRange paramLoc = (*parameter)->getLoc();
+    auto [it, inserted] = parameterLocs.try_emplace(paramName, paramLoc);
+    if (!inserted) {
+      return emitErrorAndNote(paramLoc, "duplicate template parameter",
+                              it->second, "see the previous parameter here");
+    }
+    pattern.parameters.push_back(paramName);
+  } while (consumeIf(Token::comma));
+  if (failed(
+          parseToken(Token::greater, "expected '>' after template parameters")))
+    return failure();
+  if (curToken.isNot(Token::l_brace))
+    return emitError("expected a braced pattern template body");
+
+  // Parse at instantiation, when the callable signatures are known.
+  unsigned depth = 0;
+  do {
+    if (curToken.is(Token::error))
+      return failure();
+    if (curToken.is(Token::eof))
+      return emitError("unterminated pattern template body");
+    if (curToken.is(Token::l_brace))
+      ++depth;
+    if (curToken.is(Token::r_brace))
+      --depth;
+    pattern.body.push_back(curToken);
+    consumeToken();
+  } while (depth);
+  pattern.body.emplace_back(
+      Token::eof, StringRef(pattern.body.back().getEndLoc().getPointer(), 0));
+  patternTemplates.try_emplace((*name)->getName(), std::move(pattern));
+  return success();
+}
+
+LogicalResult Parser::parseTemplateArgumentList() {
+  consumeToken(Token::kw_let);
+  auto name = parseIdentifierName("expected a template argument list name");
+  if (failed(name) || failed(checkDefineNamedDecl(**name)))
+    return failure();
+  if (failed(parseToken(Token::equal,
+                        "expected '=' after template argument list name")) ||
+      failed(parseToken(Token::l_square,
+                        "expected '[' before template arguments")))
+    return failure();
+  TemplateArguments choices;
+  llvm::StringMap<SMRange> labelLocs;
+  do {
+    auto label = parseIdentifierName("expected a callable name or label");
+    if (failed(label))
+      return failure();
+    FailureOr<const ast::Name *> callableName = *label;
+    if (consumeIf(Token::colon)) {
+      callableName = parseIdentifierName(
+          "expected a named constraint or rewrite after label");
+    }
+    if (failed(callableName))
+      return failure();
+    auto *callable =
+        curDeclScope->lookup<ast::CallableDecl>((*callableName)->getName());
+    if (!callable)
+      return emitError((*callableName)->getLoc(),
+                       "expected the name of a declared constraint or rewrite");
+    StringRef labelName = (*label)->getName();
+    SMRange labelLoc = (*label)->getLoc();
+    auto [it, inserted] = labelLocs.try_emplace(labelName, labelLoc);
+    if (!inserted)
+      return emitErrorAndNote(labelLoc,
+                              "duplicate template argument list label",
+                              it->second, "see the previous label here");
+    choices.push_back({labelName, callable});
+  } while (consumeIf(Token::comma));
+  if (failed(parseToken(Token::r_square,
+                        "expected ']' after template arguments")) ||
+      failed(parseToken(Token::semicolon,
+                        "expected ';' after template argument list")))
+    return failure();
+  templateArgumentLists.try_emplace(
+      (*name)->getName(), TemplateArgumentList{*name, std::move(choices)});
+  return success();
+}
+
+LogicalResult
+Parser::parsePatternInstantiation(SmallVectorImpl<ast::Decl *> &decls) {
+  consumeToken(Token::identifier);
+  auto name = parseIdentifierName("expected a name for the generated pattern");
+  if (failed(name) ||
+      failed(parseToken(Token::equal, "expected '=' after pattern name")))
+    return failure();
+  auto templateName = parseIdentifierName("expected a pattern template name");
+  if (failed(templateName))
+    return failure();
+  auto pattern = patternTemplates.find((*templateName)->getName());
+  if (pattern == patternTemplates.end())
+    return emitError((*templateName)->getLoc(), "unknown pattern template");
+  if (failed(parseToken(Token::less, "expected '<' before template arguments")))
+    return failure();
+
+  // Each argument is a sequence of alternatives, including singletons.
+  SmallVector<TemplateArguments> arguments;
+  do {
+    auto argument = parseIdentifierName("expected a callable or list name");
+    if (failed(argument))
+      return failure();
+    // 'each' is contextual. In a position with no following name it can still
+    // refer to a callable, as it could before pattern templates.
+    if ((*argument)->getName() == "each" && curToken.is(Token::identifier)) {
+      auto listName =
+          parseIdentifierName("expected a template argument list name");
+      if (failed(listName))
+        return failure();
+      auto list = templateArgumentLists.find((*listName)->getName());
+      if (list == templateArgumentLists.end())
+        return emitError((*listName)->getLoc(),
+                         "unknown template argument list");
+      arguments.push_back(list->second.arguments);
+      continue;
+    }
+    auto *callable =
+        curDeclScope->lookup<ast::CallableDecl>((*argument)->getName());
+    if (!callable)
+      return emitError((*argument)->getLoc(),
+                       "expected the name of a declared constraint or rewrite");
+    arguments.push_back({{StringRef(), callable}});
+  } while (consumeIf(Token::comma));
+  if (failed(
+          parseToken(Token::greater, "expected '>' after template arguments")))
+    return failure();
+  if (arguments.size() != pattern->second.parameters.size())
+    return emitErrorAndNote(
+        (*templateName)->getLoc(),
+        llvm::formatv(
+            "wrong number of pattern template arguments; expected {0}, "
+            "but got {1}",
+            pattern->second.parameters.size(), arguments.size()),
+        pattern->second.name->getLoc(),
+        "see the pattern template definition here");
+
+  ParsedPatternMetadata metadata;
+  if (consumeIf(Token::kw_with) && failed(parsePatternDeclMetadata(metadata)))
+    return failure();
+  if (failed(parseToken(Token::semicolon, "expected ';' after instantiation")))
+    return failure();
+
+  return expandPatternTemplate(pattern->second, **name, arguments, metadata,
+                               decls);
+}
+
+LogicalResult
+Parser::expandPatternTemplate(const PatternTemplate &pattern,
+                              const ast::Name &instance,
+                              ArrayRef<TemplateArguments> arguments,
+                              const ParsedPatternMetadata &metadata,
+                              SmallVectorImpl<ast::Decl *> &decls) {
+  SmallVector<size_t> indices(arguments.size(), 0);
+  SmallVector<ast::CallableDecl *> bindings(arguments.size());
+  for (;;) {
+    SmallString<64> name(instance.getName());
+    for (size_t i = 0; i != arguments.size(); ++i) {
+      const auto &choice = arguments[i][indices[i]];
+      bindings[i] = choice.callable;
+      if (!choice.label.empty()) {
+        name += '_';
+        name += choice.label;
+      }
+    }
+    if (auto *previous = curDeclScope->lookup<ast::PatternDecl>(name);
+        previous && previous->getLoc().Start == instance.getLoc().Start)
+      return emitError(
+          instance.getLoc(),
+          "template argument lists produce duplicate pattern name `" + name +
+              "`");
+
+    const auto &patternName = ast::Name::create(ctx, name, instance.getLoc());
+    if (failed(checkDefineNamedDecl(patternName)))
+      return failure();
+    auto decl =
+        parseInstantiatedPatternBody(pattern, patternName, bindings, metadata);
+    if (failed(decl))
+      return failure();
+    curDeclScope->add(*decl);
+    decls.push_back(*decl);
+
+    // Enumerate the Cartesian product in list order, changing the last choice
+    // first. Avoid recursion proportional to the number of arguments.
+    size_t remaining = arguments.size();
+    while (remaining) {
+      size_t i = --remaining;
+      if (++indices[i] < arguments[i].size())
+        break;
+      indices[i] = 0;
+    }
+    if (!remaining && !indices.front())
+      return success();
+  }
+}
+
+FailureOr<ast::PatternDecl *>
+Parser::parseInstantiatedPatternBody(const PatternTemplate &pattern,
+                                     const ast::Name &name,
+                                     ArrayRef<ast::CallableDecl *> bindings,
+                                     const ParsedPatternMetadata &metadata) {
+  auto &engine = ctx.getDiagEngine();
+  auto handler = engine.takeHandlerFn();
+  auto restoreHandler =
+      llvm::make_scope_exit([&] { engine.setHandlerFn(std::move(handler)); });
+  if (handler) {
+    engine.setHandlerFn([&](ast::Diagnostic &diag) {
+      diag.attachNote("while instantiating pattern `" + name.getName() + "`",
+                      name.getLoc());
+      handler(diag);
+    });
+  }
+
+  llvm::SaveAndRestore scope(curDeclScope, pattern.definitionScope);
+  pushDeclScope();
+  for (auto [parameter, callable] :
+       llvm::zip_equal(pattern.parameters, bindings))
+    curDeclScope->addAlias(parameter, callable);
+  llvm::SaveAndRestore tokens(templateBody, ArrayRef<Token>(pattern.body));
+  llvm::SaveAndRestore index(templateTokenIndex, size_t(0));
+  llvm::SaveAndRestore token(curToken, pattern.body.front());
+  return parsePatternBody(name.getLoc(), &name, metadata);
 }
 
 LogicalResult
@@ -1823,11 +2158,21 @@ FailureOr<ast::Expr *> Parser::parseTypeConstraintExpr() {
 
 LogicalResult Parser::checkDefineNamedDecl(const ast::Name &name) {
   assert(curDeclScope && "defining decl outside of a decl scope");
-  if (ast::Decl *lastDecl = curDeclScope->lookup(name.getName())) {
-    return emitErrorAndNote(
-        name.getLoc(), "`" + name.getName() + "` has already been defined",
-        lastDecl->getName()->getLoc(), "see previous definition here");
+  const ast::Name *previous = nullptr;
+  if (ast::Decl *lastDecl = curDeclScope->lookup(name.getName()))
+    previous = lastDecl->getName();
+  else if (!curDeclScope->getParentScope()) {
+    if (auto it = patternTemplates.find(name.getName());
+        it != patternTemplates.end())
+      previous = it->second.name;
+    else if (auto list = templateArgumentLists.find(name.getName());
+             list != templateArgumentLists.end())
+      previous = list->second.name;
   }
+  if (previous)
+    return emitErrorAndNote(name.getLoc(),
+                            "`" + name.getName() + "` has already been defined",
+                            previous->getLoc(), "see previous definition here");
   return success();
 }
 
