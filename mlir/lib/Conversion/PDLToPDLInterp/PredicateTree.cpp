@@ -287,7 +287,7 @@ static void getConstraintPredicates(pdl::ApplyNativeConstraintOp op,
   ResultRange results = op.getResults();
   PredicateBuilder::Predicate pred = builder.getConstraint(
       op.getName(), allPositions, SmallVector<Type>(results.getTypes()),
-      op.getIsNegated());
+      op.getIsNegated(), op.getLoc());
 
   // For each result register a position so it can be used later
   for (auto [i, result] : llvm::enumerate(results)) {

@@ -466,8 +466,9 @@ void PatternLowering::generate(BoolNode *boolNode, Block *&currentBlock,
   case Predicates::ConstraintQuestion: {
     auto *cstQuestion = cast<ConstraintQuestion>(question);
     auto applyConstraintOp = pdl_interp::ApplyConstraintOp::create(
-        builder, loc, cstQuestion->getResultTypes(), cstQuestion->getName(),
-        args, cstQuestion->getIsNegated(), success, failure);
+        builder, cstQuestion->getLocation(loc), cstQuestion->getResultTypes(),
+        cstQuestion->getName(), args, cstQuestion->getIsNegated(), success,
+        failure);
 
     constraintOpMap[cstQuestion] = applyConstraintOp;
     break;
