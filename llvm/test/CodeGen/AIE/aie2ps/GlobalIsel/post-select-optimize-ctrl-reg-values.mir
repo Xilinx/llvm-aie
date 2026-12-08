@@ -175,3 +175,80 @@ body:             |
     $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
     PseudoRET implicit $lr, implicit $crfpnlfmask
 ...
+
+# The same value is written again in the next block.
+---
+name:            same_value_next_block
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: same_value_next_block
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $r1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:er = COPY $r1
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
+  bb.0:
+    successors: %bb.1
+    liveins: $r1
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    $crsat = COPY %v
+    PseudoRET implicit $lr, implicit $crsat
+...
+
+# The loop writes the value that the preheader wrote, on every iteration.
+---
+name:            loop_invariant_write
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: loop_invariant_write
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $r0, $r1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   %v:er = COPY $r1
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
+  bb.0:
+    successors: %bb.1
+    liveins: $r0, $r1
+    %c:er = COPY $r0
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    $crsat = COPY %v
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr, implicit $crsat
+...
