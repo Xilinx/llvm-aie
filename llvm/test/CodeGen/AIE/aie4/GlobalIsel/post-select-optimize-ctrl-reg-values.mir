@@ -97,7 +97,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: $r0 = COPY %v
+    ; CHECK-NEXT: %d:er = COPY $crsat
+    ; CHECK-NEXT: $r0 = COPY %d
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
     %v:er = COPY $r1
     $crsat = COPY %v
@@ -133,6 +134,28 @@ body:             |
     PseudoRET implicit $lr, implicit $r0, implicit $crsat
 ...
 
+# A copy out of the saturation mode is replaced by an earlier one, whose kill
+# flags then no longer hold.
+---
+name:            reused_copy_killed_before
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: reused_copy_killed_before
+    ; CHECK: %a:er = COPY $crsat
+    ; CHECK-NEXT: $r0 = COPY %a
+    ; CHECK-NEXT: $r1 = COPY %a
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    %a:er = COPY $crsat
+    $r0 = COPY killed %a
+    %b:er = COPY $crsat
+    $r1 = COPY %b
+    PseudoRET implicit $lr, implicit $r0, implicit $r1
+...
+
 ---
 name:            write_back_to_other_ctrl_reg
 legalized:       true
@@ -147,7 +170,9 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: %a:er = COPY $crsat
     ; CHECK-NEXT: $crrnd = COPY %v
+    ; CHECK-NEXT: $crrnd = COPY %a
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crrnd
     %v:er = COPY $r1
     $crsat = COPY %v
@@ -167,8 +192,9 @@ body:             |
   bb.0:
     ; CHECK-LABEL: name: copy_out_other_class
     ; CHECK: %a:er = COPY $crsat
+    ; CHECK-NEXT: %b:mcrx = COPY $crsat
     ; CHECK-NEXT: $r0 = COPY %a
-    ; CHECK-NEXT: $r1 = COPY %a
+    ; CHECK-NEXT: $r1 = COPY %b
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
     %a:er = COPY $crsat
     %b:mcrx = COPY $crsat
@@ -187,6 +213,7 @@ body:             |
   bb.0:
     ; CHECK-LABEL: name: movx_then_mov_same_operand
     ; CHECK: $crfpnlfmask = MOVX_mvx_cr_imm 31
+    ; CHECK-NEXT: $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfpnlfmask
     $crfpnlfmask = MOVX_mvx_cr_imm 31
     $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31

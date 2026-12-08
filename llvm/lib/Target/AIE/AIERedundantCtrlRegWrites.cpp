@@ -21,200 +21,208 @@
 #include "AIERedundantCtrlRegWrites.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include "llvm/Support/Debug.h"
 #include <optional>
+#include <utility>
 #include <variant>
 
 using namespace llvm;
 
+#define DEBUG_TYPE "aie-redundant-ctrl-reg-writes"
+
+STATISTIC(NumRedundantWrites,
+          "Number of redundant writes of control and status registers");
+STATISTIC(NumReusedCopies, "Number of copies out of control and status "
+                           "registers replaced by earlier ones");
+
 namespace {
 
-/// Information about definitions of physical registers that can be tracked by
-/// PhysRegCopyTracker.
-struct TrackablePhysRegRedefinitions {
-  std::variant<Register, int64_t> VirtRegOrConstant;
-  MCRegister PhysReg;
-  bool IsPhysRegDef; // Whether PhysReg is being redefined.
+/// An opcode and the immediate that it moves. Opcodes extend immediates
+/// differently, e.g. MOVX sign-extends 5 bits.
+using MovedImm = std::pair<unsigned, int64_t>;
+
+/// Stands for the contents of a register: the immediate or virtual register
+/// last written into it, or the first copy out of it if that is unknown.
+/// - The same value means the same contents, but only in the same register:
+///   each keeps only some bits of what is written into it.
+/// - The def of a virtual register dominates the points where it is a value, so
+///   a loop does not redefine it in between.
+using RegValue = std::variant<Register, MovedImm>;
+
+/// What is known about a register at a point.
+struct RegFact {
+  RegValue Value;
+  /// A copy out of the register that still has its exact contents, if any. It
+  /// dominates the rest of the block, and replaces the later copies there.
+  Register Holder;
 };
 
-/// Track SSA copies and constant initializations of simple physical registers.
-/// Simple means they don't have sub or super registers.
-class PhysRegCopyTracker {
-  DenseMap<MCRegister, std::variant<Register, int64_t>> LastAssigns;
-  const TargetRegisterInfo &TRI;
+using RegFacts = SmallDenseMap<MCRegister, RegFact, 8>;
 
+class RedundantRegWriteRemover {
 public:
-  PhysRegCopyTracker(const MachineRegisterInfo &MRI)
-      : TRI(*MRI.getTargetRegisterInfo()) {
-    assert(MRI.isSSA() && "PhysRegCopyTracker can only track SSA copies");
+  RedundantRegWriteRemover(MachineFunction &MF)
+      : MF(MF), MRI(MF.getRegInfo()), TRI(*MRI.getTargetRegisterInfo()) {
+    assert(MRI.isSSA() && "Expected SSA");
   }
 
-  /// Invalidate the copies of \p Reg.
-  void invalidateCopies(MCRegister Reg) { LastAssigns.erase(Reg); }
+  bool run();
 
-  /// Invalidate copies for any reg defined by \p MI
-  void invalidateDefCopies(const MachineInstr &MI) {
-    // A callee may write the reserved registers, which are not callee-saved,
-    // and so may inline assembly.
-    if (MI.isCall() || MI.isInlineAsm()) {
-      LastAssigns.clear();
-      return;
-    }
-    for (const MachineOperand &MO : MI.all_defs()) {
-      if (MO.getReg().isPhysical()) {
-        invalidateCopies(MO.getReg());
-      }
-    }
+private:
+  bool isTracked(Register Reg) const {
+    return Reg.isPhysical() && TRI.isSimplifiableReservedReg(Reg) &&
+           range_size(TRI.regunits(Reg)) == 1;
   }
 
-  /// Track that \p VirtRegOrConstant represents the current value of
-  /// \p PhysReg.
-  void
-  trackPhysRegCurrentValue(MCRegister PhysReg,
-                           std::variant<Register, int64_t> VirtRegOrConstant) {
-    assert(range_size(TRI.regunits(PhysReg)) == 1 && "Phys reg has aliases.");
-    LastAssigns[PhysReg] = VirtRegOrConstant;
+  Register getFinalReg(Register Reg) const {
+    auto It = Reuse.find(Reg);
+    return It == Reuse.end() ? Reg : It->second;
   }
 
-  /// Return true if \p PhysReg currently contains \p VirtRegOrConstant
-  bool isDefinedBy(MCRegister PhysReg,
-                   std::variant<Register, int64_t> VirtRegOrConstant) const {
-    if (auto It = LastAssigns.find(PhysReg); It != LastAssigns.end())
-      return It->second == VirtRegOrConstant;
+  std::optional<RegFact> getWrite(const MachineInstr &MI) const;
+  bool visitWrite(MachineInstr &MI, RegFacts &Facts);
+  bool visitCopyOut(MachineInstr &MI, RegFacts &Facts);
+  void transfer(MachineInstr &MI, RegFacts &Facts);
+  bool rewrite();
 
-    return false;
-  }
-
-  /// If it exists, return a virtual register that holds a copy of \p PhysReg.
-  std::optional<Register> getVirtualCopy(MCRegister PhysReg) const {
-    if (auto It = LastAssigns.find(PhysReg); It != LastAssigns.end())
-      if (std::holds_alternative<Register>(It->second))
-        return std::get<Register>(It->second);
-
-    return {};
-  }
+  MachineFunction &MF;
+  MachineRegisterInfo &MRI;
+  const TargetRegisterInfo &TRI;
+  /// The register that each virtual register was copied out of, and the value
+  /// it had: writing the copy back restores that value.
+  DenseMap<Register, std::pair<MCRegister, RegValue>> ReadValues;
+  SmallVector<MachineInstr *, 16> RedundantWrites;
+  /// The redundant copies, and the holders that replace them.
+  DenseMap<Register, Register> Reuse;
 };
 
 } // end anonymous namespace
 
-/// Returns whether the operands of \p MI can be tracked by PhysRegCopyTracker
-std::optional<TrackablePhysRegRedefinitions>
-getTrackablePhysRegDefsAndCopies(const MachineInstr &MI,
-                                 const TargetRegisterInfo &TRI) {
-
-  if (MI.isMoveImmediate()) {
-    Register DstReg = MI.getOperand(0).getReg();
-    if (TRI.isSimplifiableReservedReg(DstReg)) {
-      const int64_t ImmValue = MI.getOperand(1).getImm();
-      return TrackablePhysRegRedefinitions{ImmValue, DstReg,
-                                           /*InvalidatePhysReg=*/true};
-    }
-    return {};
-  }
-
-  if (!MI.isCopy())
-    return {};
-  // TODO: A copy of a subregister holds another value than a copy of the
-  // register, but is tracked as one. Selection does not copy subregisters to
-  // these physical registers.
-
-  // We can track the operands of a copy if one is virtual and the other is a
-  // safe-to-simplify physical register. This is dictated by PhysRegCopyTracker.
-  auto CanTrackCopyOps = [&](Register Op1, Register Op2) {
-    return Op1.isVirtual() && Op2.isPhysical() &&
-           TRI.isSimplifiableReservedReg(Op2);
-  };
-
-  auto [DstReg, SrcReg] = MI.getFirst2Regs();
-  if (CanTrackCopyOps(DstReg, SrcReg)) {
-    return TrackablePhysRegRedefinitions{DstReg, SrcReg,
-                                         /*InvalidatePhysReg=*/false};
-  }
-  if (CanTrackCopyOps(SrcReg, DstReg)) {
-    // Here the phys reg is redefined. Notify PhysRegCopyTracker to invalidate
-    // its tracked copies.
-    return TrackablePhysRegRedefinitions{SrcReg, DstReg,
-                                         /*InvalidatePhysReg=*/true};
-  }
-  return {};
+static bool isPlainMove(const MachineInstr &MI) {
+  return (MI.isCopy() || MI.isMoveImmediate()) &&
+         MI.getNumExplicitDefs() == 1 && MI.getNumOperands() == 2;
 }
 
-/// Returns true if \p MI is a COPY that was eliminated.
-bool trySimplifyCopy(MachineInstr &MI, const PhysRegCopyTracker &CT) {
-
-  if (MI.isCopy()) {
-    auto [DstReg, SrcReg] = MI.getFirst2Regs();
-    if (DstReg.isPhysical() && CT.isDefinedBy(DstReg, SrcReg)) {
-      // Assigning to DstReg a copy of itself. Just remove MI.
-      MI.eraseFromParent();
-      return true;
-    }
-    if (std::optional<Register> EquivVirtSrc;
-        SrcReg.isPhysical() && (EquivVirtSrc = CT.getVirtualCopy(SrcReg))) {
-      // Avoid defining a new VReg if another available one has the same value.
-      // TODO: SrcReg may keep only some bits of the VReg that it was assigned
-      // from, e.g. crSat keeps 2. The replacement is exact only if DstReg is
-      // just written back, whole, to SrcReg.
-      MI.getMF()->getRegInfo().replaceRegWith(DstReg, *EquivVirtSrc);
-      MI.eraseFromParent();
-      return true;
-    }
-    return false;
-  }
-
-  if (MI.isMoveImmediate()) {
-    Register DstReg = MI.getOperand(0).getReg();
-    MachineOperand &SrcMO = MI.getOperand(1);
-    // Skip relocations.
-    if (!SrcMO.isImm())
-      return false;
-
-    const int64_t ImmValue = SrcMO.getImm();
-    if (DstReg.isPhysical() && CT.isDefinedBy(DstReg, ImmValue)) {
-      // Assigning to DstReg a previously assigned value. Just remove MI.
-      MI.eraseFromParent();
-      return true;
-    }
-    return false;
-  }
-
-  return false;
+/// \return the value that \p MI moves into a whole register, if that is all it
+/// does.
+static std::optional<RegValue> getMovedValue(const MachineInstr &MI) {
+  if (!isPlainMove(MI) || MI.getOperand(0).getSubReg())
+    return std::nullopt;
+  const MachineOperand &Src = MI.getOperand(1);
+  if (MI.isCopy() && Src.getReg().isVirtual() && !Src.getSubReg())
+    return Src.getReg();
+  if (MI.isMoveImmediate() && Src.isImm() && !MI.hasUnmodeledSideEffects())
+    return MovedImm(MI.getOpcode(), Src.getImm());
+  return std::nullopt;
 }
 
-/// Remove copies to phys regs that are redundant.
-bool removeRedundantCopies(MachineBasicBlock &MBB,
-                           const MachineRegisterInfo &MRI) {
-  const TargetRegisterInfo &TRI = *MRI.getTargetRegisterInfo();
-  bool Changed = false;
-  PhysRegCopyTracker CT(MRI);
+template <typename PredT>
+static void eraseFactsIf(RegFacts &Facts, PredT Pred) {
+  SmallVector<MCRegister, 8> Erased;
+  for (const auto &[Reg, Fact] : Facts)
+    if (Pred(Reg, Fact))
+      Erased.push_back(Reg);
+  for (const MCRegister Reg : Erased)
+    Facts.erase(Reg);
+}
 
-  /// Go through all instructions to collect copies and simplify redundant ones.
-  for (MachineInstr &MI : make_early_inc_range(MBB)) {
-    if (trySimplifyCopy(MI, CT)) {
-      Changed = true;
-    } else if (auto Ops = getTrackablePhysRegDefsAndCopies(MI, TRI)) {
-      if (Ops->IsPhysRegDef) {
-        // PhysReg is redefined: Track the copy but invalidate previous ones.
-        CT.invalidateCopies(Ops->PhysReg);
-      }
-      CT.trackPhysRegCurrentValue(Ops->PhysReg, Ops->VirtRegOrConstant);
-    } else {
-      // For any other instruction, be conservative and invalidate copies for
-      // the phys regs that MI defines.
-      CT.invalidateDefCopies(MI);
-    }
+std::optional<RegFact>
+RedundantRegWriteRemover::getWrite(const MachineInstr &MI) const {
+  const Register Dst = MI.getOperand(0).getReg();
+  const std::optional<RegValue> Value = getMovedValue(MI);
+  if (!Value || !isTracked(Dst))
+    return std::nullopt;
+  if (const Register *Src = std::get_if<Register>(&*Value))
+    if (auto It = ReadValues.find(*Src);
+        It != ReadValues.end() && It->second.first == Dst.asMCReg())
+      return RegFact{It->second.second, getFinalReg(*Src)};
+  return RegFact{*Value, Register()};
+}
+
+bool RedundantRegWriteRemover::visitWrite(MachineInstr &MI, RegFacts &Facts) {
+  const std::optional<RegFact> Write = getWrite(MI);
+  if (!Write)
+    return false;
+  auto [It, Inserted] = Facts.try_emplace(MI.getOperand(0).getReg(), *Write);
+  RegFact &Fact = It->second;
+  if (Inserted || Fact.Value != Write->Value) {
+    Fact = *Write;
+    return true;
   }
+  if (!Fact.Holder)
+    Fact.Holder = Write->Holder;
+  RedundantWrites.push_back(&MI);
+  return true;
+}
 
-  return Changed;
+bool RedundantRegWriteRemover::visitCopyOut(MachineInstr &MI, RegFacts &Facts) {
+  const MachineOperand &Dst = MI.getOperand(0);
+  const MachineOperand &Src = MI.getOperand(1);
+  if (!MI.isCopy() || !Dst.getReg().isVirtual() || Dst.getSubReg() ||
+      Src.getSubReg() || !isTracked(Src.getReg()))
+    return false;
+  const Register Copy = Dst.getReg();
+  const MCRegister Reg = Src.getReg();
+  RegFact &Fact =
+      Facts.try_emplace(Reg, RegFact{Copy, Register()}).first->second;
+  ReadValues[Copy] = {Reg, Fact.Value};
+  if (!Fact.Holder) {
+    Fact.Holder = Copy;
+  } else if (MRI.getRegClassOrNull(Fact.Holder) ==
+             MRI.getRegClassOrNull(Copy)) {
+    assert(!Reuse.contains(Fact.Holder) && "Expected the holder to be kept");
+    Reuse[Copy] = Fact.Holder;
+  }
+  return true;
+}
+
+void RedundantRegWriteRemover::transfer(MachineInstr &MI, RegFacts &Facts) {
+  if (MI.isDebugInstr())
+    return;
+  if (isPlainMove(MI) && (visitWrite(MI, Facts) || visitCopyOut(MI, Facts)))
+    return;
+  if (MI.isCall() || MI.isInlineAsm()) {
+    Facts.clear();
+    return;
+  }
+  eraseFactsIf(Facts, [&](MCRegister Reg, const RegFact &) {
+    return MI.modifiesRegister(Reg, &TRI);
+  });
+}
+
+bool RedundantRegWriteRemover::rewrite() {
+  for (MachineInstr *MI : RedundantWrites) {
+    LLVM_DEBUG(dbgs() << "Erasing redundant " << *MI);
+    MI->eraseFromParent();
+  }
+  for (const auto &[Copy, Holder] : Reuse) {
+    LLVM_DEBUG(dbgs() << "Replacing " << printReg(Copy, &TRI) << " by "
+                      << printReg(Holder, &TRI) << '\n');
+    MRI.getVRegDef(Copy)->eraseFromParent();
+    MRI.replaceRegWith(Copy, Holder);
+    MRI.clearKillFlags(Holder);
+  }
+  NumRedundantWrites += RedundantWrites.size();
+  NumReusedCopies += Reuse.size();
+  return !RedundantWrites.empty() || !Reuse.empty();
+}
+
+bool RedundantRegWriteRemover::run() {
+  for (MachineBasicBlock &MBB : MF) {
+    RegFacts Facts;
+    for (MachineInstr &MI : MBB)
+      transfer(MI, Facts);
+  }
+  return rewrite();
 }
 
 bool llvm::removeRedundantCtrlRegWrites(MachineFunction &MF) {
-  bool Changed = false;
-  for (MachineBasicBlock &MBB : MF)
-    Changed |= removeRedundantCopies(MBB, MF.getRegInfo());
-  return Changed;
+  return RedundantRegWriteRemover(MF).run();
 }
