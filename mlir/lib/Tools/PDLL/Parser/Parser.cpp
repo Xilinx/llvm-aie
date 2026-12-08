@@ -296,7 +296,8 @@ private:
   FailureOr<ast::Decl *> parsePatternDecl();
   FailureOr<ast::PatternDecl *>
   parsePatternBody(SMRange loc, const ast::Name *name,
-                   const ParsedPatternMetadata &metadata);
+                   const ParsedPatternMetadata &metadata,
+                   bool isTemplateInstantiation = false);
 
   struct PatternTemplate {
     const ast::Name *name;
@@ -431,7 +432,7 @@ private:
   FailureOr<ast::PatternDecl *>
   createPatternDecl(SMRange loc, const ast::Name *name,
                     const ParsedPatternMetadata &metadata,
-                    ast::CompoundStmt *body);
+                    ast::CompoundStmt *body, bool isTemplateInstantiation);
 
   /// Build the result type for a UserConstraintDecl/UserRewriteDecl given a set
   /// of results, defined as part of the signature.
@@ -1781,7 +1782,8 @@ FailureOr<ast::Decl *> Parser::parsePatternDecl() {
 
 FailureOr<ast::PatternDecl *>
 Parser::parsePatternBody(SMRange loc, const ast::Name *name,
-                         const ParsedPatternMetadata &metadata) {
+                         const ParsedPatternMetadata &metadata,
+                         bool isTemplateInstantiation) {
   llvm::SaveAndRestore saveCtx(parserContext, ParserContext::PatternMatch);
   ast::CompoundStmt *body;
 
@@ -1823,7 +1825,7 @@ Parser::parsePatternBody(SMRange loc, const ast::Name *name,
     }
   }
 
-  return createPatternDecl(loc, name, metadata, body);
+  return createPatternDecl(loc, name, metadata, body, isTemplateInstantiation);
 }
 
 FailureOr<const ast::Name *>
@@ -2079,7 +2081,8 @@ Parser::parseInstantiatedPatternBody(const PatternTemplate &pattern,
   llvm::SaveAndRestore tokens(templateBody, ArrayRef<Token>(pattern.body));
   llvm::SaveAndRestore index(templateTokenIndex, size_t(0));
   llvm::SaveAndRestore token(curToken, pattern.body.front());
-  return parsePatternBody(name.getLoc(), &name, metadata);
+  return parsePatternBody(name.getLoc(), &name, metadata,
+                          /*isTemplateInstantiation=*/true);
 }
 
 LogicalResult
@@ -3498,12 +3501,12 @@ ast::CallableDecl *Parser::tryExtractCallableDecl(ast::Node *node) {
   return dyn_cast<ast::CallableDecl>(node);
 }
 
-FailureOr<ast::PatternDecl *>
-Parser::createPatternDecl(SMRange loc, const ast::Name *name,
-                          const ParsedPatternMetadata &metadata,
-                          ast::CompoundStmt *body) {
+FailureOr<ast::PatternDecl *> Parser::createPatternDecl(
+    SMRange loc, const ast::Name *name, const ParsedPatternMetadata &metadata,
+    ast::CompoundStmt *body, bool isTemplateInstantiation) {
   return ast::PatternDecl::create(ctx, loc, name, metadata.benefit,
-                                  metadata.hasBoundedRecursion, body);
+                                  metadata.hasBoundedRecursion, body,
+                                  isTemplateInstantiation);
 }
 
 ast::Type Parser::createUserConstraintRewriteResultType(

@@ -519,9 +519,10 @@ OpNameDecl *OpNameDecl::create(Context &ctx, SMRange loc) {
 PatternDecl *PatternDecl::create(Context &ctx, SMRange loc, const Name *name,
                                  std::optional<uint16_t> benefit,
                                  bool hasBoundedRecursion,
-                                 const CompoundStmt *body) {
-  return new (ctx.getAllocator().Allocate<PatternDecl>())
-      PatternDecl(loc, name, benefit, hasBoundedRecursion, body);
+                                 const CompoundStmt *body,
+                                 bool templateInstantiation) {
+  return new (ctx.getAllocator().Allocate<PatternDecl>()) PatternDecl(
+      loc, name, benefit, hasBoundedRecursion, body, templateInstantiation);
 }
 
 //===----------------------------------------------------------------------===//
