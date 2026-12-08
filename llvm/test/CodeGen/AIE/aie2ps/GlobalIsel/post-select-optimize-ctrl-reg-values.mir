@@ -81,3 +81,93 @@ body:             |
     $r1 = COPY %b
     PseudoRET implicit $lr, implicit $r0, implicit $r1
 ...
+
+---
+name:            copy_out_after_vreg_write
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r1
+    ; CHECK-LABEL: name: copy_out_after_vreg_write
+    ; CHECK: liveins: $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: $r0 = COPY %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    %d:er = COPY $crsat
+    $r0 = COPY %d
+    PseudoRET implicit $lr, implicit $r0
+...
+
+---
+name:            copy_out_after_restore
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r1
+    ; CHECK-LABEL: name: copy_out_after_restore
+    ; CHECK: liveins: $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: %a:er = COPY $crsat
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: $crsat = COPY %a
+    ; CHECK-NEXT: $r0 = COPY %a
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $crsat
+    %v:er = COPY $r1
+    %a:er = COPY $crsat
+    $crsat = COPY %v
+    $crsat = COPY %a
+    %b:er = COPY $crsat
+    $r0 = COPY %b
+    PseudoRET implicit $lr, implicit $r0, implicit $crsat
+...
+
+---
+name:            write_back_to_other_ctrl_reg
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $r1
+    ; CHECK-LABEL: name: write_back_to_other_ctrl_reg
+    ; CHECK: liveins: $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %v:er = COPY $r1
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: $crrnd = COPY %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crrnd
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    %a:er = COPY $crsat
+    $crrnd = COPY %v
+    $crrnd = COPY %a
+    PseudoRET implicit $lr, implicit $crrnd
+...
+
+---
+name:            movx_then_mov_same_operand
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: movx_then_mov_same_operand
+    ; CHECK: $crfpnlfmask = MOVX_mvx_cr_imm 31
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfpnlfmask
+    $crfpnlfmask = MOVX_mvx_cr_imm 31
+    $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
+    PseudoRET implicit $lr, implicit $crfpnlfmask
+...
