@@ -87,14 +87,11 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %off:em = COPY [[COPY1]]
     ; CHECK-NEXT: %sh:er = COPY $r1
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $crsat
     ; CHECK-NEXT: $crsat = MOV_scalar_imm11_pseudo 1
     ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY %sh
-    ; CHECK-NEXT: %u:acc512, %next:ep = VLDA_UPS_2x_dmw_lda_ups_w2b_pstm_nrm_upsSign1 [[COPY3]], [[COPY]], %off, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
-    ; CHECK-NEXT: $crsat = COPY [[COPY2]]
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
+    ; CHECK-NEXT: %u:acc512, %next:ep = VLDA_UPS_2x_dmw_lda_ups_w2b_pstm_nrm_upsSign1 [[COPY2]], [[COPY]], %off, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
     ; CHECK-NEXT: DBG_VALUE %next, $noreg, !8, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
-    ; CHECK-NEXT: $crsat = MOV_scalar_imm11_pseudo 1
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u, implicit %next, implicit $crsat, implicit $crupsmode
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = COPY $r0
@@ -124,15 +121,12 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %off:em = COPY [[COPY1]]
     ; CHECK-NEXT: %sh:er = COPY $r1
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:er = COPY $crsat
-    ; CHECK-NEXT: $crsat = MOV_scalar_imm11_pseudo 1
-    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:es = COPY %sh
-    ; CHECK-NEXT: %u:acc512, %next:ep = VLDA_UPS_2x_dmw_lda_ups_w2b_pstm_nrm_upsSign1 [[COPY3]], [[COPY]], %off, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
-    ; CHECK-NEXT: $crsat = COPY [[COPY2]]
-    ; CHECK-NEXT: DBG_VALUE %next, $noreg, !12, !DIExpression(), debug-location !DILocation(line: 2, scope: !10)
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, !12, !DIExpression(), debug-location !DILocation(line: 2, scope: !10)
     ; CHECK-NEXT: DBG_VALUE [[COPY]], $noreg, !12, !DIExpression(), debug-location !DILocation(line: 2, scope: !10)
     ; CHECK-NEXT: $crsat = MOV_scalar_imm11_pseudo 1
+    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
+    ; CHECK-NEXT: %u:acc512, %next:ep = VLDA_UPS_2x_dmw_lda_ups_w2b_pstm_nrm_upsSign1 [[COPY2]], [[COPY]], %off, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u, implicit %next, implicit $crsat, implicit $crupsmode
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = COPY $r0
@@ -192,11 +186,10 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %off:em = COPY [[COPY1]]
     ; CHECK-NEXT: %sh:er = COPY $r1
-    ; CHECK-NEXT: %v:vec256, %next:ep = VLD_w_pstm_nrm_pseudo [[COPY]], %off :: (load (<16 x s16>))
-    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !15, !DIExpression(), debug-location !DILocation(line: 3, scope: !13)
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, !15, !DIExpression(), debug-location !DILocation(line: 3, scope: !13)
     ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
-    ; CHECK-NEXT: %u:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 %v, [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: %u:acc512, %next:ep = VLDA_UPS_2x_dmw_lda_ups_w2b_pstm_nrm_upsSign1 [[COPY2]], [[COPY]], %off, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u, implicit %next, implicit $crupsmode
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = COPY $r0

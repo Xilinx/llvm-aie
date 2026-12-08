@@ -75,7 +75,8 @@ public:
   bool select512BitG_AIE_LOAD_UPS(MachineInstr &UPSI, LoadStoreOpcodes &LSO,
                                   AddressingModeInfo &AMInfo, Register DstReg,
                                   Register ShftReg, Register SignReg,
-                                  bool ConstantSign, MachineRegisterInfo &MRI);
+                                  bool ConstantSign, bool Delayed,
+                                  MachineRegisterInfo &MRI);
   bool selectWriteTM(MachineInstr &I, MachineRegisterInfo &MRI);
   LoadStoreOpcodes getLoadStoreOpcode(const MachineInstr &I,
                                       const MachineRegisterInfo &MRI,
@@ -720,7 +721,8 @@ bool AIE2InstructionSelector::canCombineUNPACKLoad(MachineInstr &MemOp,
                                                    MachineInstr &CombOp,
                                                    MachineRegisterInfo &MRI) {
   Register LoadResult = MemOp.defs().begin()->getReg();
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(LoadResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(LoadResult))
     return false;
 
   const std::optional<APInt> NoImmediate = {};
@@ -1665,7 +1667,7 @@ AIE2InstructionSelector::getOrDefineAddressingRegister(
 bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
     MachineInstr &UPSI, LoadStoreOpcodes &LSO, AddressingModeInfo &AMInfo,
     Register DstReg, Register ShftReg, Register SignReg, bool ConstantSign,
-    MachineRegisterInfo &MRI) {
+    bool Delayed, MachineRegisterInfo &MRI) {
   assert(LSO.OffsetOpcode &&
          "Expected an offset opcode for 512-bit VLDA.UPS!?");
 
@@ -1716,6 +1718,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
         .addReg(High512)
         .addImm(AIE2::sub_512_hi);
 
+    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI.getOperand(2).getReg(), UPSI,
+                             Delayed, MRI);
     UPSI.eraseFromParent();
 
     if (!constrainSelectedInstRegOperands(*LoadLower, TII, TRI, RBI) ||
@@ -1774,6 +1778,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
         .addReg(High512)
         .addImm(AIE2::sub_512_hi);
 
+    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI.getOperand(2).getReg(), UPSI,
+                             Delayed, MRI);
     UPSI.eraseFromParent();
 
     if (!constrainSelectedInstRegOperands(*LoadLower, TII, TRI, RBI) ||
@@ -1801,7 +1807,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   assert(LoadOp && "Expected SSA.");
 
   if (!canCombineSRSUPS(*LoadOp, UPSI) ||
-      LoadOp->getParent() != UPSI.getParent() || !MRI.hasOneUse(LoadResult))
+      LoadOp->getParent() != UPSI.getParent() ||
+      !MRI.hasOneNonDBGUse(LoadResult))
     return false;
 
   Register DstReg = UPSI.getOperand(0).getReg();
@@ -1824,7 +1831,7 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   MachineInstr *InsertionPoint = &UPSI;
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
@@ -1849,7 +1856,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
 
   if (MRI.getType(LoadResult).getSizeInBits() == 512) {
     return select512BitG_AIE_LOAD_UPS(UPSI, *LSO, *AMInfo, DstReg, ShftReg,
-                                      SignReg, ConstantSign, MRI);
+                                      SignReg, ConstantSign,
+                                      InsertionPoint == &UPSI, MRI);
   }
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
@@ -1869,6 +1877,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2::crUPSSign, SignReg);
 
+  fixDebugUsesOfFoldedLoad(AMInfo->MemI, LoadResult, UPSI,
+                           InsertionPoint == &UPSI, MRI);
   UPSI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
