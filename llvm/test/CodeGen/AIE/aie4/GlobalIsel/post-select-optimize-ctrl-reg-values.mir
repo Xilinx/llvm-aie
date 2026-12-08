@@ -5,8 +5,21 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple aie4 -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - | FileCheck %s
-# RUN: llc -mtriple aie4a -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,GLOBAL
+# RUN: llc -mtriple aie4a -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,GLOBAL
+# RUN: llc -mtriple aie4 -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - \
+# RUN:   -aie-ctrl-reg-max-dataflow-iterations=0 | FileCheck %s --check-prefixes=CHECK,LOCAL
+# RUN: llc -mtriple aie4 -run-pass=aie-post-select-optimize -verify-machineinstrs %s -o - \
+# RUN:   -aie-ctrl-reg-max-dataflow-iterations=1 | FileCheck %s --check-prefixes=CHECK,LOCAL
+
+# AIEPostSelectOptimize removes the writes of control registers that write the
+# value the register already holds, and the copies out of a control register
+# when a virtual register already holds its value in the same block. The packs
+# read the saturation mode ($crsat). The values are tracked across blocks, or
+# only within blocks when tracking them across blocks takes more than
+# -aie-ctrl-reg-max-dataflow-iterations dataflow iterations.
 
 # A callee may change the saturation mode: it is not callee-saved.
 ---
@@ -228,21 +241,36 @@ regBankSelected: true
 selected:        true
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: same_value_next_block
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; GLOBAL-LABEL: name: same_value_next_block
+  ; GLOBAL: bb.0:
+  ; GLOBAL-NEXT:   successors: %bb.1(0x80000000)
+  ; GLOBAL-NEXT:   liveins: $x0, $p0
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   %v:mxs = COPY $x0
+  ; GLOBAL-NEXT:   %p:ep = COPY $p0
+  ; GLOBAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; GLOBAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.1:
+  ; GLOBAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; GLOBAL-NEXT:   PseudoRET implicit $lr
+  ;
+  ; LOCAL-LABEL: name: same_value_next_block
+  ; LOCAL: bb.0:
+  ; LOCAL-NEXT:   successors: %bb.1(0x80000000)
+  ; LOCAL-NEXT:   liveins: $x0, $p0
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   %v:mxs = COPY $x0
+  ; LOCAL-NEXT:   %p:ep = COPY $p0
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.1:
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; LOCAL-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0
@@ -266,34 +294,62 @@ regBankSelected: true
 selected:        true
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: same_value_both_paths
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; GLOBAL-LABEL: name: same_value_both_paths
+  ; GLOBAL: bb.0:
+  ; GLOBAL-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; GLOBAL-NEXT:   liveins: $x0, $p0, $r0
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   %v:mxs = COPY $x0
+  ; GLOBAL-NEXT:   %p:ep = COPY $p0
+  ; GLOBAL-NEXT:   %c:er = COPY $r0
+  ; GLOBAL-NEXT:   PseudoJNZ %c, %bb.2
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.1:
+  ; GLOBAL-NEXT:   successors: %bb.3(0x80000000)
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; GLOBAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.3
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.2:
+  ; GLOBAL-NEXT:   successors: %bb.3(0x80000000)
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.3
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.3:
+  ; GLOBAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; GLOBAL-NEXT:   PseudoRET implicit $lr
+  ;
+  ; LOCAL-LABEL: name: same_value_both_paths
+  ; LOCAL: bb.0:
+  ; LOCAL-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; LOCAL-NEXT:   liveins: $x0, $p0, $r0
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   %v:mxs = COPY $x0
+  ; LOCAL-NEXT:   %p:ep = COPY $p0
+  ; LOCAL-NEXT:   %c:er = COPY $r0
+  ; LOCAL-NEXT:   PseudoJNZ %c, %bb.2
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.1:
+  ; LOCAL-NEXT:   successors: %bb.3(0x80000000)
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.3
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.2:
+  ; LOCAL-NEXT:   successors: %bb.3(0x80000000)
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.3
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.3:
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; LOCAL-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1, %bb.2
     liveins: $x0, $p0, $r0
@@ -437,27 +493,48 @@ regBankSelected: true
 selected:        true
 tracksRegLiveness: true
 body:             |
-  ; CHECK-LABEL: name: loop_invariant_write
-  ; CHECK: bb.0:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   %v:mxs = COPY $x0
-  ; CHECK-NEXT:   %p:ep = COPY $p0
-  ; CHECK-NEXT:   %c:er = COPY $r0
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
-  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; GLOBAL-LABEL: name: loop_invariant_write
+  ; GLOBAL: bb.0:
+  ; GLOBAL-NEXT:   successors: %bb.1(0x80000000)
+  ; GLOBAL-NEXT:   liveins: $x0, $p0, $r0
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   %v:mxs = COPY $x0
+  ; GLOBAL-NEXT:   %p:ep = COPY $p0
+  ; GLOBAL-NEXT:   %c:er = COPY $r0
+  ; GLOBAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.1:
+  ; GLOBAL-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; GLOBAL-NEXT:   PseudoJNZ %c, %bb.1
+  ; GLOBAL-NEXT:   PseudoJ_jump_imm %bb.2
+  ; GLOBAL-NEXT: {{  $}}
+  ; GLOBAL-NEXT: bb.2:
+  ; GLOBAL-NEXT:   PseudoRET implicit $lr
+  ;
+  ; LOCAL-LABEL: name: loop_invariant_write
+  ; LOCAL: bb.0:
+  ; LOCAL-NEXT:   successors: %bb.1(0x80000000)
+  ; LOCAL-NEXT:   liveins: $x0, $p0, $r0
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   %v:mxs = COPY $x0
+  ; LOCAL-NEXT:   %p:ep = COPY $p0
+  ; LOCAL-NEXT:   %c:er = COPY $r0
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.1
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.1:
+  ; LOCAL-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; LOCAL-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; LOCAL-NEXT:   PseudoJNZ %c, %bb.1
+  ; LOCAL-NEXT:   PseudoJ_jump_imm %bb.2
+  ; LOCAL-NEXT: {{  $}}
+  ; LOCAL-NEXT: bb.2:
+  ; LOCAL-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1
     liveins: $x0, $p0, $r0
@@ -588,7 +665,8 @@ body:             |
 ...
 
 # A *_conf intrinsic in each block saves the saturation mode, sets its own and
-# restores it. The save in the second block is a copy of the save in the first.
+# restores it. The save in the second block is a copy of the save in the first,
+# but copies are only reused within a block.
 ---
 name:            save_restore_blocks
 legalized:       true
