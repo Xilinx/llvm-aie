@@ -609,8 +609,9 @@ CodeGen::genConstraintOrRewriteCall(const T *decl, Location loc,
   for (auto it : llvm::zip(inputs, decl->getInputs()))
     variables.insert(std::get<1>(it), {std::get<0>(it)});
 
-  // Visit the body of the call as normal.
-  gen(cstBody);
+  // Keep the local bindings available while generating the return values.
+  for (const ast::Stmt *stmt : cstBody->getChildren())
+    gen(stmt);
 
   // If the decl has no results, there is nothing to do.
   if (cstBody->getChildren().empty())
