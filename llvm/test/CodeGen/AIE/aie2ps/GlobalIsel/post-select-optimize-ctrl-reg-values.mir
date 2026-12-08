@@ -194,7 +194,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   $crsat = COPY %v
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
   bb.0:
     successors: %bb.1
@@ -229,7 +228,6 @@ body:             |
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY %v
   ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
@@ -424,7 +422,6 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   %p:ep = PHI %ptr, %bb.0, %p1, %bb.1
   ; CHECK-NEXT:   %accb:acc1024 = COPY %b
-  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   %shb:es = COPY %sh
   ; CHECK-NEXT:   %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
   ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
@@ -432,7 +429,6 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   %accc:acc1024 = COPY %b
-  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   %shc:es = COPY %sh
   ; CHECK-NEXT:   %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accc, %shc, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
   ; CHECK-NEXT:   PseudoRET implicit $lr

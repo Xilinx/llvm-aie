@@ -16,8 +16,8 @@ namespace llvm {
 class MachineFunction;
 
 /// Remove the selected writes of simplifiable reserved registers that write
-/// the value the register already holds, and the copies out of such a
-/// register when a virtual register already holds its value, in each block.
+/// the value the register already holds on every path, and the copies out of
+/// such a register that an earlier copy can replace.
 bool removeRedundantCtrlRegWrites(MachineFunction &MF);
 
 } // namespace llvm
