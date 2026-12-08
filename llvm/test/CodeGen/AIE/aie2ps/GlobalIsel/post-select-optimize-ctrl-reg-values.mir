@@ -175,3 +175,291 @@ body:             |
     $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
     PseudoRET implicit $lr, implicit $crfpnlfmask
 ...
+
+# The same value is written again in the next block.
+---
+name:            same_value_next_block
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: same_value_next_block
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $r1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:er = COPY $r1
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
+  bb.0:
+    successors: %bb.1
+    liveins: $r1
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    $crsat = COPY %v
+    PseudoRET implicit $lr, implicit $crsat
+...
+
+# The loop writes the value that the preheader wrote, on every iteration.
+---
+name:            loop_invariant_write
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: loop_invariant_write
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $r0, $r1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   %v:er = COPY $r1
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = COPY %v
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
+  bb.0:
+    successors: %bb.1
+    liveins: $r0, $r1
+    %c:er = COPY $r0
+    %v:er = COPY $r1
+    $crsat = COPY %v
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    $crsat = COPY %v
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr, implicit $crsat
+...
+
+# The SRS mode ($crsrsmode) is LocalScope: no value of it crosses an iteration
+# of a loop that writes it with more than one value, nor leaves that loop.
+---
+name:            srs_modes_loop
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: srs_modes_loop
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $p0, $r0, $r1, $y2, $y3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %ptr:ep = COPY $p0
+  ; CHECK-NEXT:   %a:vec1024 = COPY $y2
+  ; CHECK-NEXT:   %b:vec1024 = COPY $y3
+  ; CHECK-NEXT:   %sh:er = COPY $r0
+  ; CHECK-NEXT:   %c:er = COPY $r1
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %p:ep = PHI %ptr, %bb.0, %p2, %bb.1
+  ; CHECK-NEXT:   %acca:acc1024 = COPY %a
+  ; CHECK-NEXT:   %s0:er = COPY $crsrsmode
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   %sha:es = COPY %sh
+  ; CHECK-NEXT:   %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %acca, %sha, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<32 x s16>))
+  ; CHECK-NEXT:   $crsrsmode = COPY %s0
+  ; CHECK-NEXT:   %accb:acc1024 = COPY %b
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   %shb:es = COPY %sh
+  ; CHECK-NEXT:   %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+  ; CHECK-NEXT:   $crsrsmode = COPY %s0
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsrsmode
+  bb.0:
+    successors: %bb.1
+    liveins: $p0, $r0, $r1, $y2, $y3
+    %ptr:ep = COPY $p0
+    %a:vec1024 = COPY $y2
+    %b:vec1024 = COPY $y3
+    %sh:er = COPY $r0
+    %c:er = COPY $r1
+    $crsrsmode = MOVX_mvx_cr_imm 0
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    %p:ep = PHI %ptr, %bb.0, %p2, %bb.1
+    %acca:acc1024 = COPY %a
+    %s0:er = COPY $crsrsmode
+    $crsrsmode = MOVX_mvx_cr_imm 0
+    %sha:es = COPY %sh
+    %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %acca, %sha, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<32 x s16>))
+    $crsrsmode = COPY %s0
+    %accb:acc1024 = COPY %b
+    %s1:er = COPY $crsrsmode
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    %shb:es = COPY %sh
+    %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+    $crsrsmode = COPY %s1
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr, implicit $crsrsmode
+...
+
+---
+name:            srs_modes_loop_exit
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: srs_modes_loop_exit
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $p0, $r0, $r1, $y2, $y3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %ptr:ep = COPY $p0
+  ; CHECK-NEXT:   %a:vec1024 = COPY $y2
+  ; CHECK-NEXT:   %b:vec1024 = COPY $y3
+  ; CHECK-NEXT:   %sh:er = COPY $r0
+  ; CHECK-NEXT:   %c:er = COPY $r1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %p:ep = PHI %ptr, %bb.0, %p2, %bb.1
+  ; CHECK-NEXT:   %acca:acc1024 = COPY %a
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   %sha:es = COPY %sh
+  ; CHECK-NEXT:   %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %acca, %sha, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<32 x s16>))
+  ; CHECK-NEXT:   %accb:acc1024 = COPY %b
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   %shb:es = COPY %sh
+  ; CHECK-NEXT:   %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   %accc:acc1024 = COPY %b
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   %shc:es = COPY %sh
+  ; CHECK-NEXT:   %p3:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accc, %shc, %p2, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $p0, $r0, $r1, $y2, $y3
+    %ptr:ep = COPY $p0
+    %a:vec1024 = COPY $y2
+    %b:vec1024 = COPY $y3
+    %sh:er = COPY $r0
+    %c:er = COPY $r1
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    %p:ep = PHI %ptr, %bb.0, %p2, %bb.1
+    %acca:acc1024 = COPY %a
+    $crsrsmode = MOVX_mvx_cr_imm 0
+    %sha:es = COPY %sh
+    %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %acca, %sha, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<32 x s16>))
+    %accb:acc1024 = COPY %b
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    %shb:es = COPY %sh
+    %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    %accc:acc1024 = COPY %b
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    %shc:es = COPY %sh
+    %p3:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accc, %shc, %p2, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+    PseudoRET implicit $lr
+...
+
+---
+name:            srs_mode_invariant_loop
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: srs_mode_invariant_loop
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $p0, $r0, $r1, $y3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %ptr:ep = COPY $p0
+  ; CHECK-NEXT:   %b:vec1024 = COPY $y3
+  ; CHECK-NEXT:   %sh:er = COPY $r0
+  ; CHECK-NEXT:   %c:er = COPY $r1
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %p:ep = PHI %ptr, %bb.0, %p1, %bb.1
+  ; CHECK-NEXT:   %accb:acc1024 = COPY %b
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   %shb:es = COPY %sh
+  ; CHECK-NEXT:   %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   %accc:acc1024 = COPY %b
+  ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   %shc:es = COPY %sh
+  ; CHECK-NEXT:   %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accc, %shc, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $p0, $r0, $r1, $y3
+    %ptr:ep = COPY $p0
+    %b:vec1024 = COPY $y3
+    %sh:er = COPY $r0
+    %c:er = COPY $r1
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    %p:ep = PHI %ptr, %bb.0, %p1, %bb.1
+    %accb:acc1024 = COPY %b
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    %shb:es = COPY %sh
+    %p1:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accb, %shb, %p, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    %accc:acc1024 = COPY %b
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    %shc:es = COPY %sh
+    %p2:ep = VST_SRS_2x_dm_sts_srs_cm_pstm_nrm_imm_srsSign1 %accc, %shc, %p1, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s32>))
+    PseudoRET implicit $lr
+...
