@@ -140,7 +140,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   $crfporder = COPY [[COPY2]]
   ; CHECK-NEXT:   [[EQ5:%[0-9]+]]:mry = EQ [[EQ4]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   [[EQ6:%[0-9]+]]:mry = EQ [[EQ5]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   [[EQ7:%[0-9]+]]:mry = EQ [[EQ6]], [[COPY1]], implicit $crfporder
@@ -204,27 +203,21 @@ body:             |
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.3(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crfporder = COPY [[COPY2]]
   ; CHECK-NEXT:   [[EQ5:%[0-9]+]]:mry = EQ %10, [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   [[EQ6:%[0-9]+]]:mry = EQ [[EQ5]], [[COPY1]], implicit $crfporder
-  ; CHECK-NEXT:   $crfporder = COPY %12
   ; CHECK-NEXT:   [[EQ7:%[0-9]+]]:mry = EQ [[EQ6]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:mcrx = COPY $crfporder
   ; CHECK-NEXT:   [[EQ8:%[0-9]+]]:mry = EQ [[EQ4]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   [[EQ9:%[0-9]+]]:mry = EQ [[EQ8]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   $crfporder = COPY [[COPY4]]
   ; CHECK-NEXT:   [[EQ10:%[0-9]+]]:mry = EQ [[EQ7]], [[COPY1]], implicit $crfporder
-  ; CHECK-NEXT:   $crfporder = COPY [[COPY2]]
   ; CHECK-NEXT:   [[EQ11:%[0-9]+]]:mry = EQ [[EQ10]], [[COPY1]], implicit $crfporder
-  ; CHECK-NEXT:   $crfporder = COPY [[COPY4]]
   ; CHECK-NEXT:   [[EQ12:%[0-9]+]]:mry = EQ [[EQ11]], [[COPY1]], implicit $crfporder
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit [[EQ12]]
   bb.0.entry:
@@ -410,14 +403,13 @@ body:             |
   ; CHECK-NEXT:   liveins: $r1, $crsat, $p0, $r0, $d0, $s3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:mry = COPY $r1
-  ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:mcrx = COPY $crsat
   ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:ep = COPY $p0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_1:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_2:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_3:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_4:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_5:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:ep = COPY $p0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_1:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_2:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_3:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_4:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_5:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:mry = COPY $r0
-  ; CHECK-NEXT:   PseudoJNZ [[COPY3]], %bb.3
+  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mry = COPY $r0
+  ; CHECK-NEXT:   PseudoJNZ [[COPY2]], %bb.3
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
@@ -425,21 +417,20 @@ body:             |
   ; CHECK-NEXT:   liveins: $crsat, $d0, $s3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_6:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_7:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_8:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_6:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_7:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_8:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_9:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_10:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_11:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_9:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_10:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_11:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   PseudoJNZ [[COPY3]], %bb.1
+  ; CHECK-NEXT:   PseudoJNZ [[COPY2]], %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.4(0x80000000)
   ; CHECK-NEXT:   liveins: $crsat, $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_12:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_13:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_14:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_12:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_13:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_14:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_15:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_16:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_17:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_15:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_16:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_17:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
   ; CHECK-NEXT: {{  $}}
@@ -447,21 +438,19 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.4(0x80000000)
   ; CHECK-NEXT:   liveins: $crsat, $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY [[COPY1]]
   ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_18:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_19:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_20:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_18:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_19:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_20:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_21:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_22:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_23:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_21:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_22:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_23:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.4:
   ; CHECK-NEXT:   liveins: $crsat, $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY [[COPY1]]
   ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_24:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_25:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_26:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
-  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_27:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_28:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_29:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY2]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_24:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_25:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_26:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+  ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_27:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_28:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_29:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
   ; CHECK-NEXT:   PseudoRET implicit $lr
   bb.0.entry:
@@ -577,7 +566,6 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
   ; CHECK-NEXT:   liveins: $r0, $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_9:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_10:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_11:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_12:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_13:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_14:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
@@ -590,7 +578,6 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
   ; CHECK-NEXT:   liveins: $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_15:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_16:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_17:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_18:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_19:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_20:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
@@ -601,7 +588,6 @@ body:             |
   ; CHECK-NEXT: bb.4:
   ; CHECK-NEXT:   liveins: $d0, $s3
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $upssign0 = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_21:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_22:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_23:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_24:%[0-9]+]]:mxa, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_25:%[0-9]+]]:ep, [[VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0_26:%[0-9]+]]:edc = VLDA_2D_UPS_2x_dmw_lda_ups_w2b_upsSign0 $s3, [[COPY1]], $d0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
   ; CHECK-NEXT:   $upssign0 = MOVXM_lng_cg 0

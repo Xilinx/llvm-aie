@@ -195,9 +195,9 @@ define dso_local void @conv2d.for.body.i80(i32 %0, ptr %add.ptr.i.i48, ptr addrs
 ; ASM-NEXT:    vlda x4, [p7], #64; nopb ; nops ; nopx ; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; ASM-NEXT:    lda p7, [sp, #-60]; nopb ; nops ; nopxm ; vmac dm0, dm0, x9, x4, r8 // 4-byte Folded Reload
-; ASM-NEXT:    lda p6, [sp, #-64]; nopb ; add r30, r22, #1; vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8 // 4-byte Folded Reload
-; ASM-NEXT:    paddxm [sp], #-64; movx crsrsmode, #0; mov r12, r19; vmac dm1, dm1, x7, x4, r8
-; ASM-NEXT:    or r10, r17, r17; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
+; ASM-NEXT:    lda p6, [sp, #-64]; nopb ; nops ; add r30, r22, #1; vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8 // 4-byte Folded Reload
+; ASM-NEXT:    paddxm [sp], #-64; or r10, r17, r17; mov r12, r19; vmac dm1, dm1, x7, x4, r8
+; ASM-NEXT:    vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:    vmac dm0, dm0, x9, x4, r8
 ; ASM-NEXT:    vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8
 ; ASM-NEXT:    mov s0, r6; vmac dm1, dm1, x7, x4, r8

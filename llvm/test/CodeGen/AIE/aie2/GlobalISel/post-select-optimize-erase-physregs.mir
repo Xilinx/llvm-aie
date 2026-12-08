@@ -141,7 +141,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   $crfpmask = COPY [[COPY2]]
   ; CHECK-NEXT:   [[VNEGSUB_F5:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F4]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   [[VNEGSUB_F6:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F5]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   [[VNEGSUB_F7:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F6]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
@@ -206,27 +205,21 @@ body:             |
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.3(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crfpmask = COPY [[COPY2]]
   ; CHECK-NEXT:   [[VNEGSUB_F5:%[0-9]+]]:acc512 = VNEGSUB_F [[VNEGSUB_F4]], %11, [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   [[VNEGSUB_F6:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F5]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
-  ; CHECK-NEXT:   $crfpmask = COPY %13
   ; CHECK-NEXT:   [[VNEGSUB_F7:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F6]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:ercr = COPY $crfpmask
   ; CHECK-NEXT:   [[VNEGSUB_F8:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F4]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   [[VNEGSUB_F9:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F8]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   $crfpmask = COPY [[COPY3]]
   ; CHECK-NEXT:   [[VNEGSUB_F10:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F7]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
-  ; CHECK-NEXT:   $crfpmask = COPY [[COPY2]]
   ; CHECK-NEXT:   [[VNEGSUB_F11:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F10]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
-  ; CHECK-NEXT:   $crfpmask = COPY [[COPY3]]
   ; CHECK-NEXT:   [[VNEGSUB_F12:%[0-9]+]]:acc512 = VNEGSUB_F [[COPY]], [[VNEGSUB_F11]], [[MOV_RLC_imm10_pseudo]], implicit-def $srfpflags, implicit $crfpmask
   bb.0.entry:
     successors: %bb.2(0x80000000); %bb.2(100.00%)
@@ -446,7 +439,6 @@ body:             |
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.4(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crupssign = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm4:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY2]], [[COPY3]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   $crupssign = MOV_scalar_imm10_pseudo 0
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm5:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY2]], [[COPY3]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
@@ -457,7 +449,6 @@ body:             |
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.4(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = COPY [[COPY1]]
   ; CHECK-NEXT:   $crupssign = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm6:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY2]], [[COPY3]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   $crupssign = MOV_scalar_imm10_pseudo 0
@@ -590,7 +581,6 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
   ; CHECK-NEXT:   liveins: $r0
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crupssign = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm3:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   $crupssign = MOV_scalar_imm10_pseudo 0
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm4:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
@@ -602,7 +592,6 @@ body:             |
   ; CHECK-NEXT: bb.3:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crupssign = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm5:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   $crupssign = MOV_scalar_imm10_pseudo 0
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm6:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
@@ -611,7 +600,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   $crupssign = COPY [[COPY]]
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm7:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   [[VLDA_UPS_S32_D8_ag_idx_imm8:%[0-9]+]]:acc1024 = VLDA_UPS_S32_D8_ag_idx_imm [[COPY1]], [[COPY2]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupssign
   ; CHECK-NEXT:   $crupssign = MOV_scalar_imm10_pseudo 0

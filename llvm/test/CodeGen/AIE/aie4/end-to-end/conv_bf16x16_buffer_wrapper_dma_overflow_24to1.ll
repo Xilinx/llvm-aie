@@ -210,7 +210,7 @@ define void @test_conv_bf16x16_buffer_wrapper(ptr noalias %arg, ptr noalias %arg
 ; REMARKS-NEXT:   - NS:              '4'
 ; REMARKS-NEXT:   - Loop:            bb.16.steady.stage1.inner.bb531
 ; REMARKS-NEXT:   - Prologue:        bb.15.steady.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.17.steady.stage1.bottom.and.stage0.top
 ; REMARKS-NEXT:   - EpilogueBundles: '9'
 ; REMARKS-NEXT:   - VregMode:        Physical
@@ -227,7 +227,7 @@ define void @test_conv_bf16x16_buffer_wrapper(ptr noalias %arg, ptr noalias %arg
 ; REMARKS-NEXT:   - NS:              '4'
 ; REMARKS-NEXT:   - Loop:            bb.19.lastiter.stage1.inner.bb531
 ; REMARKS-NEXT:   - Prologue:        bb.18.lastiter.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.20.lastiter.stage1.bottom
 ; REMARKS-NEXT:   - EpilogueBundles: '9'
 ; REMARKS-NEXT:   - VregMode:        Physical
@@ -353,7 +353,7 @@ define void @test_conv_bf16x16_buffer_wrapper(ptr noalias %arg, ptr noalias %arg
 ; REMARKS-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_14_1_0_NodeNum
 ; REMARKS-NEXT: ...
 ; REMARKS:   - ByteCount:       '192'
-; REMARKS-NEXT:   - Offset:          '4192'
+; REMARKS-NEXT:   - Offset:          '4160'
 ; REMARKS-NEXT: ...
 bb:
   %getelementptr = getelementptr i8, ptr %arg4, i20 4
