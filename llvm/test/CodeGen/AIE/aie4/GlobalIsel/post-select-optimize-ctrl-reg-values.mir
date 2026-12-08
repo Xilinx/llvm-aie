@@ -219,3 +219,515 @@ body:             |
     $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
     PseudoRET implicit $lr, implicit $crfpnlfmask
 ...
+
+# The same value is written again in the next block.
+---
+name:            same_value_next_block
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: same_value_next_block
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $p0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoRET implicit $lr
+...
+
+# Both paths into the join write the value it writes.
+---
+name:            same_value_both_paths
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: same_value_both_paths
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.3:
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1, %bb.2
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    PseudoJNZ %c, %bb.2
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.3
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoJ_jump_imm %bb.3
+
+  bb.2:
+    successors: %bb.3
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.3
+
+  bb.3:
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoRET implicit $lr
+...
+
+# The paths into the join write different values.
+---
+name:            different_values_paths
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: different_values_paths
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   successors: %bb.3(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.3:
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1, %bb.2
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    PseudoJNZ %c, %bb.2
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.3
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.3
+
+  bb.2:
+    successors: %bb.3
+    $crsat = MOVX_mvx_cr_imm 0
+    PseudoJ_jump_imm %bb.3
+
+  bb.3:
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoRET implicit $lr
+...
+
+# Only one path into the join writes the value.
+---
+name:            one_path_writes
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: one_path_writes
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1, %bb.2
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    PseudoJNZ %c, %bb.2
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.2
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoRET implicit $lr
+...
+
+# The loop writes the value that the preheader wrote, on every iteration.
+---
+name:            loop_invariant_write
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: loop_invariant_write
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr
+...
+
+# The loop writes another value later in the iteration.
+---
+name:            loop_changing_write
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: loop_changing_write
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    $crsat = MOVX_mvx_cr_imm 0
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr
+...
+
+# Each iteration writes the value of a phi: the value of the previous
+# iteration differs.
+---
+name:            loop_phi_value
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: loop_phi_value
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0, $r1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   %x0:mrx = COPY $r1
+  ; CHECK-NEXT:   $crsat = COPY %x0
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %x:mrx = PHI %x0, %bb.0, %y, %bb.1
+  ; CHECK-NEXT:   $crsat = COPY %x
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   %y:mrx = ADD_add_r_ri %x, 1, implicit-def $srcarry
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $p0, $r0, $r1
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    %x0:mrx = COPY $r1
+    $crsat = COPY %x0
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    %x:mrx = PHI %x0, %bb.0, %y, %bb.1
+    $crsat = COPY %x
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    %y:mrx = ADD_add_r_ri %x, 1, implicit-def $srcarry
+    PseudoJNZ %c, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    PseudoRET implicit $lr
+...
+
+# A *_conf intrinsic in each block saves the saturation mode, sets its own and
+# restores it. The save in the second block is a copy of the save in the first.
+---
+name:            save_restore_blocks
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: save_restore_blocks
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %a:er = COPY $crsat
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   $crsat = COPY %a
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   %b:er = COPY $crsat
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   $crsat = COPY %b
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $p0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %a:er = COPY $crsat
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    $crsat = COPY %a
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    %b:er = COPY $crsat
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    $crsat = COPY %b
+    PseudoRET implicit $lr
+...
+
+# The threshold of a loop-versioning guard is patched after scheduling, so a
+# write of the threshold does not write the immediate it starts with.
+---
+name:            patched_threshold
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: patched_threshold
+    ; CHECK: %t:er = PseudoLoopVersionThreshold 1
+    ; CHECK-NEXT: $crsat = COPY %t
+    ; CHECK-NEXT: $crsat = MOVX_mvx_cr_imm 1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crsat
+    %t:er = PseudoLoopVersionThreshold 1
+    $crsat = COPY %t
+    $crsat = MOVX_mvx_cr_imm 1
+    PseudoRET implicit $lr, implicit $crsat
+...
+
+---
+name:            entry_block_loop
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: entry_block_loop
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.0(0x40000000), %bb.1(0x40000000)
+  ; CHECK-NEXT:   liveins: $x0, $p0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %v:mxs = COPY $x0
+  ; CHECK-NEXT:   %p:ep = COPY $p0
+  ; CHECK-NEXT:   %c:er = COPY $r0
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
+  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+  ; CHECK-NEXT:   PseudoJNZ %c, %bb.0
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   PseudoRET implicit $lr
+  bb.0:
+    successors: %bb.0, %bb.1
+    liveins: $x0, $p0, $r0
+    %v:mxs = COPY $x0
+    %p:ep = COPY $p0
+    %c:er = COPY $r0
+    $crsat = MOVX_mvx_cr_imm 1
+    VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
+    PseudoJNZ %c, %bb.0
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    PseudoRET implicit $lr
+...
+
+---
+name:            copy_reuse_across_loop
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+body:             |
+  ; CHECK-LABEL: name: copy_reuse_across_loop
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %a:er = COPY $crsat
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %b:er = COPY $crsat
+  ; CHECK-NEXT:   PseudoJNZ %b, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   $r0 = COPY %a
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $r0
+  bb.0:
+    successors: %bb.1
+    %a:er = COPY $crsat
+    PseudoJ_jump_imm %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+    %b:er = COPY $crsat
+    PseudoJNZ %b, %bb.1
+    PseudoJ_jump_imm %bb.2
+
+  bb.2:
+    $r0 = COPY %a
+    PseudoRET implicit $lr, implicit $r0
+...
