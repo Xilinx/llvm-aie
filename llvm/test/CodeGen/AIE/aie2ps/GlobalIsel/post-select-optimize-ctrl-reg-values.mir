@@ -96,7 +96,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: $r0 = COPY %v
+    ; CHECK-NEXT: %d:er = COPY $crsat
+    ; CHECK-NEXT: $r0 = COPY %d
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
     %v:er = COPY $r1
     $crsat = COPY %v
@@ -146,7 +147,9 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: %a:er = COPY $crsat
     ; CHECK-NEXT: $crrnd = COPY %v
+    ; CHECK-NEXT: $crrnd = COPY %a
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crrnd
     %v:er = COPY $r1
     $crsat = COPY %v
@@ -166,6 +169,7 @@ body:             |
   bb.0:
     ; CHECK-LABEL: name: movx_then_mov_same_operand
     ; CHECK: $crfpnlfmask = MOVX_mvx_cr_imm 31
+    ; CHECK-NEXT: $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfpnlfmask
     $crfpnlfmask = MOVX_mvx_cr_imm 31
     $crfpnlfmask = MOV_alu_mv_mv_mv_sc_cg 31
