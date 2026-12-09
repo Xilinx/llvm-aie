@@ -958,6 +958,59 @@ following hold:
   a stream write in the top block, for example, makes the compiler
   decline the loop.
 
+### What you promise when enabling it
+Enabling outer loop pipelining tells the compiler that **no outer
+iteration loads data that another outer iteration stores**. The compiler
+does not check this. It relies on it to overlap consecutive outer
+iterations: the next iteration's loads are moved above the current
+iteration's stores (in the peel-first mode, the current iteration's
+stores are moved below the next iteration's loads), and the scheduler
+then interleaves them freely. A load that depends on a store from
+another outer iteration would make the two iterations run in order and
+defeat the optimization, so the compiler ignores such dependences
+instead of honoring them. If your loop breaks the premise, it computes
+wrong results, and no diagnostic is emitted.
+
+In-place kernels are fine as long as each outer iteration works on its
+own part of the buffer:
+
+```cpp
+// OK: each outer iteration reads and writes its own tile of buf
+#pragma clang loop hint(aie-enable-outer-loop-pipelining, 1)
+#pragma clang loop min_iteration_count(2)
+for (int o = 0; o < param.outer_count; o++) {
+    v16int32 x = *buf;              // load tile o
+    // ... inner loop computes y from x ...
+    *buf = y;                       // store tile o
+    buf += TILE;
+}
+
+// WRONG: every outer iteration reads and writes the same tile
+#pragma clang loop hint(aie-enable-outer-loop-pipelining, 1)
+#pragma clang loop min_iteration_count(2)
+for (int o = 0; o < param.outer_count; o++) {
+    v16int32 acc = *out;            // reads what iteration o-1 stored
+    // ... inner loop accumulates into acc ...
+    *out = acc;
+}
+```
+
+Within one outer iteration, the store of a value computed from a load
+always stays after that load, since it needs the loaded value. A load
+and a store to the same address that are not connected that way are not
+protected: next to the outer loop's back edge, the compiler may reorder
+any load with any store. Keep such accesses out of the outer loop body,
+or do not enable outer loop pipelining on that loop.
+
+Stores are different: two stores that may write the same address keep
+their order, so the value that remains in memory is always the one
+stored last. That also holds for stores that never actually overlap but
+that the compiler cannot prove disjoint, which limits how much of the
+two iterations can overlap; use `__restrict` and separate DM banks on
+the output pointers (see [Section 2](#2-restrict-pointers) and
+[Section 3](#3-dm-bank-annotations)) so the compiler can tell them
+apart.
+
 ### Options
 Each key is set per loop with `#pragma clang loop hint(key, value)` on
 the outer loop, or for the whole compilation with `--key=value` (see
@@ -1086,6 +1139,9 @@ moves the deferred stores past the rest of the bottom block without
 alias information, so it only applies when either the deferred part or
 the part of the bottom block that stays in place neither accesses memory
 nor has other side effects; the usual pointer increments do not count.
+Moving the deferred stores below the next iteration's loads relies on
+the premise in [What you promise when enabling
+it](#what-you-promise-when-enabling-it).
 When peel-first does not apply, the compiler uses the default mode for
 that loop instead:
 - The bottom block has no stores or other users of the inner loop's
@@ -1761,6 +1817,9 @@ Use this checklist when writing or reviewing kernel code:
     hint(aie-enable-outer-loop-pipelining, 1)` and
     `min_iteration_count(2)` on the outer loop, with `steady.*`
     blocks confirmed in the remarks
+16. Outer loop pipelining enabled only where no outer iteration loads
+    data that another outer iteration stores (in-place kernels work on
+    a separate tile per outer iteration)
 
 ## 17. Changes
 
@@ -1781,3 +1840,8 @@ Use this checklist when writing or reviewing kernel code:
   outer loop pipelining mode that defers the bottom block's stores to the
   next iteration and peels the first iteration; see [Peeling the first
   iteration instead](#peeling-the-first-iteration-instead).
+- With outer loop pipelining, two stores that may write the same address
+  are no longer reordered. Kernels without alias information on their
+  output pointers may see less overlap between outer iterations; see
+  [What you promise when enabling
+  it](#what-you-promise-when-enabling-it).
