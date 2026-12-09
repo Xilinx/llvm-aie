@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // This file contains definitions for nodes of a tree structure for representing
@@ -16,6 +19,7 @@
 
 #include "Predicate.h"
 #include "mlir/Dialect/PDL/IR/PDLOps.h"
+#include "mlir/IR/Location.h"
 #include "llvm/ADT/MapVector.h"
 
 namespace mlir {
@@ -29,8 +33,10 @@ class MatcherNode;
 /// positional value.
 struct PositionalPredicate {
   PositionalPredicate(Position *pos,
-                      const PredicateBuilder::Predicate &predicate)
-      : position(pos), question(predicate.first), answer(predicate.second) {}
+                      const PredicateBuilder::Predicate &predicate,
+                      LocationAttr sourceLoc = {})
+      : position(pos), question(predicate.first), answer(predicate.second),
+        sourceLoc(sourceLoc) {}
 
   /// The position the predicate is applied to.
   Position *position;
@@ -40,6 +46,9 @@ struct PositionalPredicate {
 
   /// The expected answer of the predicate.
   Qualifier *answer;
+
+  /// The source location of a native constraint occurrence.
+  LocationAttr sourceLoc;
 };
 
 //===----------------------------------------------------------------------===//
@@ -110,7 +119,8 @@ private:
 struct BoolNode : public MatcherNode {
   BoolNode(Position *position, Qualifier *question, Qualifier *answer,
            std::unique_ptr<MatcherNode> successNode,
-           std::unique_ptr<MatcherNode> failureNode = nullptr);
+           std::unique_ptr<MatcherNode> failureNode,
+           LocationAttr constraintLoc);
 
   /// Returns if the given matcher node is an instance of this class, used to
   /// support type casting.
@@ -121,6 +131,11 @@ struct BoolNode : public MatcherNode {
   /// Returns the expected answer of this boolean node.
   Qualifier *getAnswer() const { return answer; }
 
+  /// Returns the native constraint location or the input position's location.
+  Location getConstraintLoc(Location fallback) const {
+    return constraintLoc ? Location(constraintLoc) : fallback;
+  }
+
   /// Returns the node that should be visited on success.
   std::unique_ptr<MatcherNode> &getSuccessNode() { return successNode; }
 
@@ -130,6 +145,7 @@ private:
 
   /// The next node if this node succeeds. Otherwise, go to the failure node.
   std::unique_ptr<MatcherNode> successNode;
+  LocationAttr constraintLoc;
 };
 
 //===----------------------------------------------------------------------===//
@@ -200,6 +216,13 @@ struct SwitchNode : public MatcherNode {
   using ChildMapT = llvm::MapVector<Qualifier *, std::unique_ptr<MatcherNode>>;
   ChildMapT &getChildren() { return children; }
 
+  void addConstraintLocations(ArrayRef<Location> locations) {
+    llvm::append_range(constraintLocations, locations);
+  }
+  ArrayRef<Location> getConstraintLocations() const {
+    return constraintLocations;
+  }
+
   /// Returns the child at the given index.
   std::pair<Qualifier *, std::unique_ptr<MatcherNode>> &getChild(unsigned i) {
     assert(i < children.size() && "invalid child index");
@@ -210,6 +233,9 @@ private:
   /// Switch predicate "answers" select the child. Answers that are not found
   /// default to the failure node.
   ChildMapT children;
+
+  /// Source locations from the patterns that use this matcher node.
+  SmallVector<Location, 0> constraintLocations;
 };
 
 } // namespace pdl_to_pdl_interp
