@@ -165,8 +165,8 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %cond, ptr %cond.i, ptr
 ; ASM-NEXT:    vlda x0, [p4], #64; nopb ; padds.3d [p0], d0; nopxm ; vmac dm0, dm0, x6, x0, r8
 ; ASM-NEXT:  // %bb.3: // %for.cond.cleanup158.i
 ; ASM-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; ASM-NEXT:    vlda x2, [p4], #64; nopb ; movs m6, r17; add r0, r0, #-1; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
-; ASM-NEXT:    vlda x0, [p4], #64; nopb ; movs dj1, r22; nopx ; mov srssign0, r4; vmac dm0, dm0, x6, x0, r8
+; ASM-NEXT:    vlda x2, [p4], #64; nopb ; movs dj1, r22; add r0, r0, #-1; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
+; ASM-NEXT:    vlda x0, [p4], #64; nopb ; movs m6, r17; nopx ; mov srssign0, r4; vmac dm0, dm0, x6, x0, r8
 ; ASM-NEXT:    movs p4, p2; nopx ; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
 ; ASM-NEXT:    movs dc5, r7; paddb [p4], m6; mov m6, r22; vmac dm0, dm0, x6, x0, r8
 ; ASM-NEXT:    movs dn5, r26; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
@@ -181,12 +181,12 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %cond, ptr %cond.i, ptr
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    vst.srs.4x cmh3, s1, srssign0, [p2, dj1]; mov dj1, r29
 ; ASM-NEXT:    vst.srs.4x cml3, s1, srssign0, [p2, #0]; mov p2, p4
-; ASM-NEXT:    vst.srs.4x cml2, s1, srssign0, [p4, #0]; paddb [p2], m6; mov m6, r19
-; ASM-NEXT:    vst.2d.srs.4x cmh2, s1, srssign0, [p2], d5; paddb [p1], m6; movx srssign0, #0; mov m6, r21
+; ASM-NEXT:    paddb [p2], m6; mov m6, r19
+; ASM-NEXT:    vst.2d.srs.4x cmh2, s1, srssign0, [p2], d5; paddb [p1], m6; mov m6, r21
 ; ASM-NEXT:    padds [p6], m6; paddb.3d [p1], d3; mov r7, dc5
 ; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p1], m7; paddb.3d [p6], d2; jnzd r16, r16, p3; movs dj5, r25
 ; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p1], m4; movs dc5, r5; mov dn5, r27 // Delay Slot 5
-; ASM-NEXT:    paddb [p1], m7; mov p4, p6 // Delay Slot 4
+; ASM-NEXT:    vst.srs.4x cml2, s1, srssign0, [p4, #0]; paddb [p1], m7; movx srssign0, #0; mov p4, p6 // Delay Slot 4
 ; ASM-NEXT:    paddb [p1], m1; mov m1, r23 // Delay Slot 3
 ; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p1, #0]; paddb [p1], m7; padds.3d [p0], d1 // Delay Slot 2
 ; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p1, #0]; vldb.popx x4, [p0, lf0, r24]; mov r5, dc5 // Delay Slot 1
