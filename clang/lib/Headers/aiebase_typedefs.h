@@ -561,10 +561,10 @@ __attribute__((aligned(8)));
 // Bidirectional casts for struct-wrapped vector types.
 #ifdef __cplusplus
 #define _AIE_VEC_STRUCT_CONV(STRUCT_NAME, DATA_T)                              \
-  template <typename _T> explicit operator _T() const {                        \
+  template <typename _T> explicit constexpr operator _T() const {              \
     return __builtin_bit_cast(_T, data);                                       \
   }                                                                            \
-  STRUCT_NAME(DATA_T v) : data(v) {}                                           \
+  constexpr STRUCT_NAME(DATA_T v) : data(v) {}                                 \
   STRUCT_NAME() = default;
 #else
 #define _AIE_VEC_STRUCT_CONV(STRUCT_NAME, DATA_T)
@@ -784,6 +784,7 @@ typedef struct float8 {
 /* Vector data types using 8-bit floating point (fp8) */
 struct v2float8 {
   v2int8 data;
+  _AIE_VEC_STRUCT_CONV(v2float8, v2int8)
 } __attribute__((return_in_regs));
 
 struct v4float8 {
@@ -792,32 +793,32 @@ struct v4float8 {
 
 struct v8float8 {
   v8int8 data;
+  _AIE_VEC_STRUCT_CONV(v8float8, v8int8)
 } __attribute__((return_in_regs));
 
 struct v16float8 {
   v16int8 data;
+  _AIE_VEC_STRUCT_CONV(v16float8, v16int8)
 } __attribute__((return_in_regs));
 
 struct v32float8 {
   v32int8 data;
+  _AIE_VEC_STRUCT_CONV(v32float8, v32int8)
 } __attribute__((return_in_regs));
 
 struct v64float8 {
-#if defined(__cplusplus) && (__AIEARCH__ == 40 || __AIEARCH__ == 42)
-  explicit operator v64int8() const { return data; }
-#endif
   v64int8 data;
+  _AIE_VEC_STRUCT_CONV(v64float8, v64int8)
 } __attribute__((return_in_regs));
 
 struct v128float8 {
-#if defined(__cplusplus) && (__AIEARCH__ == 40 || __AIEARCH__ == 42)
-  explicit operator v64int16() const { return data; }
-#endif
   v128int8 data;
+  _AIE_VEC_STRUCT_CONV(v128float8, v128int8)
 } __attribute__((return_in_regs));
 
 struct v256float8 {
   v64acc32 data;
+  _AIE_VEC_STRUCT_CONV(v256float8, v64acc32)
 } __attribute__((return_in_regs));
 
 /*  fp16 type */
@@ -850,6 +851,7 @@ typedef struct bfloat8 {
 /* Vector data types using 8-bit brain floating point (bfp8) */
 struct v2bfloat8 {
   v2int8 data;
+  _AIE_VEC_STRUCT_CONV(v2bfloat8, v2int8)
 } __attribute__((return_in_regs));
 
 struct v4bfloat8 {
@@ -858,26 +860,32 @@ struct v4bfloat8 {
 
 struct v8bfloat8 {
   v8int8 data;
+  _AIE_VEC_STRUCT_CONV(v8bfloat8, v8int8)
 } __attribute__((return_in_regs));
 
 struct v16bfloat8 {
   v16int8 data;
+  _AIE_VEC_STRUCT_CONV(v16bfloat8, v16int8)
 } __attribute__((return_in_regs));
 
 struct v32bfloat8 {
   v32int8 data;
+  _AIE_VEC_STRUCT_CONV(v32bfloat8, v32int8)
 } __attribute__((return_in_regs));
 
 struct v64bfloat8 {
   v64int8 data;
+  _AIE_VEC_STRUCT_CONV(v64bfloat8, v64int8)
 } __attribute__((return_in_regs));
 
 struct v128bfloat8 {
   v128int8 data;
+  _AIE_VEC_STRUCT_CONV(v128bfloat8, v128int8)
 } __attribute__((return_in_regs));
 
 struct v256bfloat8 {
   v64acc32 data;
+  _AIE_VEC_STRUCT_CONV(v256bfloat8, v64acc32)
 } __attribute__((return_in_regs));
 
 /*
