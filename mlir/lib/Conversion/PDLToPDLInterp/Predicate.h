@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // This file contains definitions for "predicates" used when converting PDL into
@@ -32,12 +35,10 @@
 #ifndef MLIR_LIB_CONVERSION_PDLTOPDLINTERP_PREDICATE_H_
 #define MLIR_LIB_CONVERSION_PDLTOPDLINTERP_PREDICATE_H_
 
-#include "mlir/IR/Location.h"
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/OperationSupport.h"
 #include "mlir/IR/PatternMatch.h"
 #include "mlir/IR/Types.h"
-#include "llvm/ADT/SetVector.h"
 
 namespace mlir {
 namespace pdl_to_pdl_interp {
@@ -507,19 +508,6 @@ struct ConstraintQuestion
   /// Return the negation status of the constraint.
   bool getIsNegated() const { return std::get<3>(key); }
 
-  /// Calls from several patterns can share this predicate. Keep their source
-  /// locations without affecting which calls are equivalent.
-  void addLocation(Location loc) {
-    if (!isa<UnknownLoc>(loc))
-      locations.insert(loc);
-  }
-
-  Location getLocation(Location fallback) const {
-    if (locations.empty())
-      return fallback;
-    return FusedLoc::get(fallback.getContext(), locations.getArrayRef());
-  }
-
   /// Construct an instance with the given storage allocator.
   static ConstraintQuestion *construct(StorageUniquer::StorageAllocator &alloc,
                                        KeyTy key) {
@@ -533,9 +521,6 @@ struct ConstraintQuestion
   static llvm::hash_code hashKey(const KeyTy &key) {
     return llvm::hash_value(key);
   }
-
-private:
-  llvm::SmallSetVector<Location, 1> locations;
 };
 
 /// Compare the equality of two values.
@@ -742,11 +727,9 @@ public:
 
   /// Create a predicate that applies a generic constraint.
   Predicate getConstraint(StringRef name, ArrayRef<Position *> args,
-                          ArrayRef<Type> resultTypes, bool isNegated,
-                          Location loc) {
+                          ArrayRef<Type> resultTypes, bool isNegated) {
     auto *question = ConstraintQuestion::get(
         uniquer, std::make_tuple(name, args, resultTypes, isNegated));
-    question->addLocation(loc);
     return {question, TrueAnswer::get(uniquer)};
   }
 
