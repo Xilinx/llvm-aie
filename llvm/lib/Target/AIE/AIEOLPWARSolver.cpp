@@ -14,6 +14,7 @@
 #include "AIEDataDependenceHelper.h"
 #include "AIEInterBlockScheduling.h"
 #include "AIERegDefUseTracker.h"
+#include "Utils/AIELoopOptionOverrides.h"
 #include "llvm/ADT/SmallPtrSet.h"
 #include "llvm/CodeGen/LiveRegUnits.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
@@ -26,8 +27,10 @@
 
 using namespace llvm;
 
+// Per-loop opt-in: only runs on an OLP structure whose outer loop carries this
+// hint (see AIE::LoopOptionOverrides).
 static cl::opt<bool> EnableOLPWARSolver(
-    "aie-enable-olp-war-solver", cl::Hidden, cl::init(true),
+    "aie-enable-olp-war-solver", cl::Hidden, cl::init(false),
     cl::desc("Rename the last-iteration def of recurrences in OLP epilogues "
              "to break WAR dependences in the inner loop exit"));
 
@@ -234,10 +237,12 @@ void OLPWARSolver::rename(Candidate &C, MCRegister NewReg) const {
 }
 
 MachineBasicBlock *OLPWARSolver::run(const BlockState &Loop) const {
-  if (!EnableOLPWARSolver)
-    return nullptr;
   const auto *OLP = Loop.getOLPMembership();
   if (!OLP || Loop.TheBlock != OLP->SteadyInner)
+    return nullptr;
+
+  // The outer loop ID lives on the terminator of its latch, SteadyBottom.
+  if (!AIE::LoopOptionOverrides(*OLP->SteadyBottom).get(EnableOLPWARSolver))
     return nullptr;
 
   // The OLP latch is the dedicated exit of the inner loop, so the epilogue and

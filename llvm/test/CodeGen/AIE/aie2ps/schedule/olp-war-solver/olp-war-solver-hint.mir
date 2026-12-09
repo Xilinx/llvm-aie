@@ -1,0 +1,229 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc -mtriple=aie2ps --start-before=postmisched -verify-machineinstrs \
+# RUN:     -debug-only=aie-olp-war-solver -o /dev/null %s 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=HINT
+# RUN: llc -mtriple=aie2ps --start-before=postmisched -verify-machineinstrs \
+# RUN:     -debug-only=aie-olp-war-solver -aie-enable-olp-war-solver=false \
+# RUN:     -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=OFF --allow-empty
+# RUN: llc -mtriple=aie2ps --start-before=postmisched -verify-machineinstrs \
+# RUN:     -debug-only=aie-olp-war-solver -aie-enable-olp-war-solver=true \
+# RUN:     -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=ON
+# REQUIRES: asserts
+#
+# OLPWARSolver is off by default and enabled per loop by the
+# llvm.loop.hint.aie-enable-olp-war-solver hint on the outer loop. An explicit
+# command-line setting overrides the hint in both directions.
+
+# HINT: OLPWARSolver: analyzing {{.*}} in outer_hint
+# HINT: OLPWARSolver: renaming $dm3
+# HINT-NOT: OLPWARSolver
+
+# OFF-NOT: OLPWARSolver
+
+# ON: OLPWARSolver: analyzing {{.*}} in outer_hint
+# ON: OLPWARSolver: renaming $dm3
+# ON: OLPWARSolver: analyzing {{.*}} in no_hint
+# ON: OLPWARSolver: renaming $dm3
+# ON: OLPWARSolver: analyzing {{.*}} in inner_hint
+# ON: OLPWARSolver: renaming $dm3
+
+--- |
+  define void @outer_hint() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !100
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !103
+  exit:
+    ret void
+  }
+
+  define void @no_hint() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !110
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !113
+  exit:
+    ret void
+  }
+
+  ; The hint on the inner loop is ignored: it belongs on the outer loop.
+  define void @inner_hint() {
+  outer_preheader:
+    br label %steady_top
+  steady_top:
+    br label %steady_inner
+  steady_inner:
+    br i1 true, label %steady_inner, label %steady_bottom, !llvm.loop !120
+  steady_bottom:
+    br i1 true, label %steady_top, label %exit, !llvm.loop !123
+  exit:
+    ret void
+  }
+
+  !100 = distinct !{!100, !101, !102}
+  !101 = !{!"llvm.loop.mustprogress"}
+  !102 = !{!"llvm.loop.itercount.range", i64 8}
+  !103 = distinct !{!103, !101, !104, !105, !106, !107}
+  !104 = !{!"llvm.loop.itercount.range", i32 1}
+  !105 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
+  !106 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !107 = !{!"llvm.loop.hint.aie-enable-olp-war-solver", i64 1}
+  !110 = distinct !{!110, !101, !102}
+  !113 = distinct !{!113, !101, !104, !105, !106}
+  !120 = distinct !{!120, !101, !102, !107}
+  !123 = distinct !{!123, !101, !104, !105, !106}
+...
+---
+name:            outer_hint
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $dm0 = VMUL_vmul_vmul_cm_core_X_X renamable $x0, renamable $x2, renamable $r10
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd0>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            no_hint
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $dm0 = VMUL_vmul_vmul_cm_core_X_X renamable $x0, renamable $x2, renamable $r10
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd1>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd1>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
+---
+name:            inner_hint
+alignment:       16
+legalized:       true
+regBankSelected: true
+selected:        true
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.outer_preheader:
+    successors: %bb.1(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+  bb.1.steady_top:
+    successors: %bb.2(0x80000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $dm0 = VMUL_vmul_vmul_cm_core_X_X renamable $x0, renamable $x2, renamable $r10
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    SET_LS_REL_pseudo %bb.2, implicit-def $ls, implicit $pc
+    SET_LE_REL_pseudo <mcsymbol .L_LEnd2>, implicit-def $le, implicit $pc
+
+  bb.2.steady_inner:
+    successors: %bb.2(0x7c000000), %bb.3(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $x8, renamable $p0 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p0, 64
+    renamable $x5, renamable $p1 = VLD_x_pstm_nrm_imm_pseudo killed renamable $p1, 64
+    renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
+    PseudoLoopEnd <mcsymbol .L_LEnd2>, %bb.2
+
+  bb.3.steady_bottom:
+    successors: %bb.1(0x7c000000), %bb.4(0x04000000)
+    liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $x0, $x2, $r10
+
+    renamable $p3 = VST_SRS_4x_dmx_sts_srs_dm_pstm_nrm_imm_srsSign0 killed renamable $dm3, renamable $s1, killed renamable $p3, 64, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    renamable $cml3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    renamable $cmh3, renamable $p6 = VLDA_UPS_2x_dmx_lda_ups_x2c_pstm_nrm_imm_upsSign1 renamable $s0, killed renamable $p6, 64, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $r3 = JNZD $r30, $p5, implicit-def $srcarry
+    DelayedSchedBarrier
+
+  bb.4.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
