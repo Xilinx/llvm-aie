@@ -175,10 +175,10 @@ void Node::walk(function_ref<void(const Node *)> walkFn) const {
 void DeclScope::add(Decl *decl) {
   const Name *name = decl->getName();
   assert(name && "expected a named decl");
-  addAlias(name->getName(), decl);
+  addUniqueName(name->getName(), decl);
 }
 
-void DeclScope::addAlias(StringRef name, Decl *decl) {
+void DeclScope::addUniqueName(StringRef name, Decl *decl) {
   assert(!decls.count(name) && "decl with this name already exists");
   decls.try_emplace(name, decl);
 }

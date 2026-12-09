@@ -818,6 +818,8 @@ LogicalResult Parser::parseModuleBody(SmallVectorImpl<ast::Decl *> &decls) {
       continue;
     }
 
+    // Recognize these only at the start of a declaration so existing
+    // identifiers keep their meaning elsewhere.
     if (curToken.is(Token::identifier) &&
         curToken.getSpelling() == "template") {
       if (failed(parsePatternTemplate()))
@@ -1877,7 +1879,10 @@ LogicalResult Parser::parsePatternTemplate() {
   // Parse at instantiation, when the callable signatures are known.
   unsigned depth = 0;
   do {
-    if (curToken.is(Token::error))
+    // The lexer does not advance past a completion token. Stop here because
+    // the template's callable parameters are still unbound.
+    if (curToken.isAny(Token::error, Token::code_complete,
+                       Token::code_complete_string))
       return failure();
     if (curToken.is(Token::eof))
       return emitError("unterminated pattern template body");
@@ -2077,7 +2082,7 @@ Parser::parseInstantiatedPatternBody(const PatternTemplate &pattern,
   pushDeclScope();
   for (auto [parameter, callable] :
        llvm::zip_equal(pattern.parameters, bindings))
-    curDeclScope->addAlias(parameter, callable);
+    curDeclScope->addUniqueName(parameter, callable);
   llvm::SaveAndRestore tokens(templateBody, ArrayRef<Token>(pattern.body));
   llvm::SaveAndRestore index(templateTokenIndex, size_t(0));
   llvm::SaveAndRestore token(curToken, pattern.body.front());
