@@ -558,6 +558,18 @@ __attribute__((aligned(8)));
 
 #endif // __AIEARCH__ == 21
 
+// Bidirectional casts for struct-wrapped vector types.
+#ifdef __cplusplus
+#define _AIE_VEC_STRUCT_CONV(STRUCT_NAME, DATA_T)                              \
+  template <typename _T> explicit operator _T() const {                        \
+    return __builtin_bit_cast(_T, data);                                       \
+  }                                                                            \
+  STRUCT_NAME(DATA_T v) : data(v) {}                                           \
+  STRUCT_NAME() = default;
+#else
+#define _AIE_VEC_STRUCT_CONV(STRUCT_NAME, DATA_T)
+#endif
+
 #if (__AIEARCH__ == 40) || (__AIEARCH__ == 42)
 /* Accumulator Matrix Types */
 typedef acc32 m32x64acc32_t __attribute__((__vector_size__(8192)))
@@ -662,85 +674,71 @@ struct fifo_state_t {
 
 typedef uint32_t mask512 __attribute__((__vector_size__(64)));
 
-// Bidirectional casts for struct-wrapped vector types.
-#ifdef __cplusplus
-#define _AIE_VEC_BITINT_CONV(STRUCT_NAME, DATA_T)                              \
-  template <typename _T> explicit operator _T() const {                        \
-    return __builtin_bit_cast(_T, data);                                       \
-  }                                                                            \
-  STRUCT_NAME(DATA_T v) : data(v) {}                                           \
-  STRUCT_NAME() = default;
-#else
-#define _AIE_VEC_BITINT_CONV(STRUCT_NAME, DATA_T)
-#endif
-
 struct v64int2 {
   v16int8 data;
-  _AIE_VEC_BITINT_CONV(v64int2, v16int8)
+  _AIE_VEC_STRUCT_CONV(v64int2, v16int8)
 } __attribute__((return_in_regs));
 struct v64uint2 {
   v16uint8 data;
-  _AIE_VEC_BITINT_CONV(v64uint2, v16uint8)
+  _AIE_VEC_STRUCT_CONV(v64uint2, v16uint8)
 } __attribute__((return_in_regs));
 struct v128int2 {
   v32int8 data;
-  _AIE_VEC_BITINT_CONV(v128int2, v32int8)
+  _AIE_VEC_STRUCT_CONV(v128int2, v32int8)
 } __attribute__((return_in_regs));
 struct v128uint2 {
   v32uint8 data;
-  _AIE_VEC_BITINT_CONV(v128uint2, v32uint8)
+  _AIE_VEC_STRUCT_CONV(v128uint2, v32uint8)
 } __attribute__((return_in_regs));
 struct v256int2 {
   v64int8 data;
-  _AIE_VEC_BITINT_CONV(v256int2, v64int8)
+  _AIE_VEC_STRUCT_CONV(v256int2, v64int8)
 } __attribute__((return_in_regs));
 struct v256uint2 {
   v64uint8 data;
-  _AIE_VEC_BITINT_CONV(v256uint2, v64uint8)
+  _AIE_VEC_STRUCT_CONV(v256uint2, v64uint8)
 } __attribute__((return_in_regs));
 struct v512int2 {
   v128int8 data;
-  _AIE_VEC_BITINT_CONV(v512int2, v128int8)
+  _AIE_VEC_STRUCT_CONV(v512int2, v128int8)
 } __attribute__((return_in_regs));
 struct v512uint2 {
   v128uint8 data;
-  _AIE_VEC_BITINT_CONV(v512uint2, v128uint8)
+  _AIE_VEC_STRUCT_CONV(v512uint2, v128uint8)
 } __attribute__((return_in_regs));
 
 struct v128int1 {
   v16int8 data;
-  _AIE_VEC_BITINT_CONV(v128int1, v16int8)
+  _AIE_VEC_STRUCT_CONV(v128int1, v16int8)
 } __attribute__((return_in_regs));
 struct v128uint1 {
   v16uint8 data;
-  _AIE_VEC_BITINT_CONV(v128uint1, v16uint8)
+  _AIE_VEC_STRUCT_CONV(v128uint1, v16uint8)
 } __attribute__((return_in_regs));
 struct v256int1 {
   v32int8 data;
-  _AIE_VEC_BITINT_CONV(v256int1, v32int8)
+  _AIE_VEC_STRUCT_CONV(v256int1, v32int8)
 } __attribute__((return_in_regs));
 struct v256uint1 {
   v32uint8 data;
-  _AIE_VEC_BITINT_CONV(v256uint1, v32uint8)
+  _AIE_VEC_STRUCT_CONV(v256uint1, v32uint8)
 } __attribute__((return_in_regs));
 struct v512int1 {
   v64int8 data;
-  _AIE_VEC_BITINT_CONV(v512int1, v64int8)
+  _AIE_VEC_STRUCT_CONV(v512int1, v64int8)
 } __attribute__((return_in_regs));
 struct v512uint1 {
   v64uint8 data;
-  _AIE_VEC_BITINT_CONV(v512uint1, v64uint8)
+  _AIE_VEC_STRUCT_CONV(v512uint1, v64uint8)
 } __attribute__((return_in_regs));
 struct v1024int1 {
   v128int8 data;
-  _AIE_VEC_BITINT_CONV(v1024int1, v128int8)
+  _AIE_VEC_STRUCT_CONV(v1024int1, v128int8)
 } __attribute__((return_in_regs));
 struct v1024uint1 {
   v128uint8 data;
-  _AIE_VEC_BITINT_CONV(v1024uint1, v128uint8)
+  _AIE_VEC_STRUCT_CONV(v1024uint1, v128uint8)
 } __attribute__((return_in_regs));
-
-#undef _AIE_VEC_BITINT_CONV
 
 struct v128int4_unaligned { int _d; };
 struct v128uint4_unaligned { int _d; };
@@ -1479,5 +1477,7 @@ typedef struct v128mxint8_ebs16_unaligned v128mxint8_ebs16_z_unaligned;
 typedef struct v128mxint8_ebs8_unaligned v128mxint8_ebs8_z_unaligned;
 
 #endif // __AIEARCH__ == 42
+
+#undef _AIE_VEC_STRUCT_CONV
 
 #endif /*  __AIEBASE_TYPEDEFS_H */
