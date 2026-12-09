@@ -29,11 +29,11 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   %x:mrx = PHI %x0, %bb.0, %y, %bb.1
   ; CHECK-NEXT:   %y:mrx = ADD_add_r_ri %x, 1, implicit-def $srcarry
-  ; CHECK-NEXT:   $crsat = COPY %y
   ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   $crsat = COPY %y
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
   bb.0:
     successors: %bb.1
@@ -131,11 +131,11 @@ body:             |
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.3(0x40000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoJNZ %c, %bb.2
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.3
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
+  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
   bb.0:
     successors: %bb.1, %bb.2
@@ -240,12 +240,12 @@ body:             |
   ; CHECK-NEXT:   %x:mrx = PHI %x0, %bb.0, %n, %bb.1
   ; CHECK-NEXT:   %y:mrx = ADD_add_r_ri %x, 1, implicit-def $srcarry
   ; CHECK-NEXT:   %n:mrx = ADD_add_r_ri %x, 2, implicit-def $srcarry
-  ; CHECK-NEXT:   $crsat = COPY %y
-  ; CHECK-NEXT:   %z:er = COPY killed %y
+  ; CHECK-NEXT:   %z:er = COPY %y
   ; CHECK-NEXT:   PseudoJNZ %z, %bb.1
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   $crsat = COPY %y
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
   bb.0:
     successors: %bb.1

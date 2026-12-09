@@ -82,9 +82,9 @@ private:
   void runOnLoop(MachineLoop &L);
 
   /// Sink the last write of \p Reg in the exiting block of \p L to the exit.
-  /// That is safe if the write is invariant and the loop does not read the
-  /// value it writes: no instruction after it in the exiting block and no
-  /// other successor of the exiting block in \p L reads \p Reg first.
+  /// That is safe if the loop does not read the value it writes: no
+  /// instruction after it in the exiting block and no other successor of the
+  /// exiting block in \p L reads \p Reg first.
   bool trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg);
 
   /// Replace the writes of \p Reg in \p L by a single write in the preheader.
@@ -93,9 +93,10 @@ private:
   /// is written on every path to the exits where it is live.
   bool tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg);
 
-  /// Whether \p MI, which only defines \p Reg, can move out of \p L.
-  bool isLoopInvariantInst(const MachineInstr &MI, MCRegister Reg,
-                           const MachineLoop &L) const;
+  /// Whether \p MI, which only defines \p Reg, can move out of \p L, to its
+  /// exit if \p ToExit.
+  bool canMoveOutOfLoop(const MachineInstr &MI, MCRegister Reg,
+                        const MachineLoop &L, bool ToExit) const;
 
   /// The blocks in which \p Reg is live on entry.
   const SmallPtrSet<const MachineBasicBlock *, 8> &getLiveIns(MCRegister Reg);
@@ -223,10 +224,6 @@ ReservedRegsLICM::getLiveIns(MCRegister Reg) {
 void ReservedRegsLICM::runOnLoop(MachineLoop &L) {
   if (L.getNumBlocks() != 1 && !MultiBlockLoops)
     return;
-  if (!L.getLoopPreheader()) {
-    LLVM_DEBUG(dbgs() << "  Loop has no preheader.\n");
-    return;
-  }
   SmallVector<MCRegister, 4> Regs;
   for (const MachineBasicBlock *MBB : L.blocks())
     for (const MachineInstr &MI : *MBB)
@@ -268,7 +265,7 @@ bool ReservedRegsLICM::trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg) {
       break;
     }
   }
-  if (!Last || !isLoopInvariantInst(*Last, Reg, L))
+  if (!Last || !canMoveOutOfLoop(*Last, Reg, L, /*ToExit=*/true))
     return false;
 
   for (const MachineBasicBlock *Succ : Exiting->successors())
@@ -288,11 +285,20 @@ bool ReservedRegsLICM::trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg) {
                       << "\n");
   }
   moveInstruction(*Last, *Exit, Exit->getFirstNonPHI());
+  for (const MachineOperand &MO : Last->all_uses())
+    if (MO.getReg().isVirtual())
+      MRI->clearKillFlags(MO.getReg());
   ++NumSunkWrites;
   return true;
 }
 
 bool ReservedRegsLICM::tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg) {
+  MachineBasicBlock *Preheader = L.getLoopPreheader();
+  if (!Preheader) {
+    LLVM_DEBUG(dbgs() << "  Loop has no preheader.\n");
+    return false;
+  }
+
   // The writes of Reg in L. Several writes must all write the same value.
   SmallSetVector<MachineInstr *, 4> Writes;
   for (MachineBasicBlock *MBB : L.blocks())
@@ -365,7 +371,7 @@ bool ReservedRegsLICM::tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg) {
 
   // Hoist an invariant write, and remove the others.
   auto ToHoist = find_if(Writes, [&](const MachineInstr *MI) {
-    return isLoopInvariantInst(*MI, Reg, L);
+    return canMoveOutOfLoop(*MI, Reg, L, /*ToExit=*/false);
   });
   if (ToHoist == Writes.end())
     return false;
@@ -373,16 +379,15 @@ bool ReservedRegsLICM::tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg) {
   for (MachineInstr *MI : Writes)
     if (MI != Hoisted)
       MI->eraseFromParent();
-  MachineBasicBlock *Preheader = L.getLoopPreheader();
   moveInstruction(*Hoisted, *Preheader, Preheader->getFirstTerminator());
   ++NumHoistedWrites;
   NumErasedWrites += Writes.size() - 1;
   return true;
 }
 
-bool ReservedRegsLICM::isLoopInvariantInst(const MachineInstr &MI,
-                                           MCRegister Reg,
-                                           const MachineLoop &L) const {
+bool ReservedRegsLICM::canMoveOutOfLoop(const MachineInstr &MI, MCRegister Reg,
+                                        const MachineLoop &L,
+                                        bool ToExit) const {
   // Check if it's safe to move the instruction.
   bool DontMoveAcrossStore = true;
   if (MI.mayLoadOrStore() || !MI.isSafeToMove(DontMoveAcrossStore)) {
@@ -390,7 +395,7 @@ bool ReservedRegsLICM::isLoopInvariantInst(const MachineInstr &MI,
     return false;
   }
 
-  // Then verify all operands are loop invariant
+  // Then verify all operands are loop invariant, unless sinking to the exit
   auto IsInvariantOperand = [&](const MachineOperand &MO) -> bool {
     if (MO.isImm())
       return true;
@@ -398,7 +403,7 @@ bool ReservedRegsLICM::isLoopInvariantInst(const MachineInstr &MI,
       if (MO.isDef())
         return MO.getReg() == Reg;
       return MO.getReg().isVirtual() &&
-             !L.contains(MRI->getUniqueVRegDef(MO.getReg()));
+             (ToExit || !L.contains(MRI->getUniqueVRegDef(MO.getReg())));
     }
     return false;
   };
