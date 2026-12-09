@@ -175,8 +175,12 @@ void Node::walk(function_ref<void(const Node *)> walkFn) const {
 void DeclScope::add(Decl *decl) {
   const Name *name = decl->getName();
   assert(name && "expected a named decl");
-  assert(!decls.count(name->getName()) && "decl with this name already exists");
-  decls.try_emplace(name->getName(), decl);
+  addUniqueName(name->getName(), decl);
+}
+
+void DeclScope::addUniqueName(StringRef name, Decl *decl) {
+  assert(!decls.count(name) && "decl with this name already exists");
+  decls.try_emplace(name, decl);
 }
 
 Decl *DeclScope::lookup(StringRef name) {
@@ -515,9 +519,10 @@ OpNameDecl *OpNameDecl::create(Context &ctx, SMRange loc) {
 PatternDecl *PatternDecl::create(Context &ctx, SMRange loc, const Name *name,
                                  std::optional<uint16_t> benefit,
                                  bool hasBoundedRecursion,
-                                 const CompoundStmt *body) {
-  return new (ctx.getAllocator().Allocate<PatternDecl>())
-      PatternDecl(loc, name, benefit, hasBoundedRecursion, body);
+                                 const CompoundStmt *body,
+                                 bool templateInstantiation) {
+  return new (ctx.getAllocator().Allocate<PatternDecl>()) PatternDecl(
+      loc, name, benefit, hasBoundedRecursion, body, templateInstantiation);
 }
 
 //===----------------------------------------------------------------------===//

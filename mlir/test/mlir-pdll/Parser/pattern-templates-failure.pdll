@@ -1,0 +1,72 @@
+// RUN: not mlir-pdll %s -split-input-file 2>&1 | FileCheck %s
+
+Constraint Match(x: Value) { return x; }
+
+template Pattern Lower<Find> {
+  let input = Find();
+  erase op<arith.negf>(input);
+}
+instantiate One = Lower<Match>;
+// CHECK: error: invalid number of arguments for constraint call; expected 1, but got 0
+// CHECK-NEXT: {{.*}}Find();
+// CHECK: note: see the definition of Match here
+// CHECK: note: while instantiating pattern `One`
+// CHECK-NEXT: instantiate One = Lower<Match>;
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+template Pattern Lower<Find, Other> { erase Find(); }
+
+instantiate TooFew = Lower<Match>;
+// CHECK: error: wrong number of pattern template arguments; expected 2, but got 1
+// CHECK-NEXT: instantiate TooFew = Lower<Match>;
+// CHECK: note: see the pattern template definition here
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+let Choices = [Choice: Match, Choice: Match];
+// CHECK: error: duplicate template argument list label
+// CHECK: note: see the previous label here
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+let Choices = [X: Match];
+template Pattern Lower<Find> { erase Find(); }
+instantiate Duplicate = Lower<each Choices>;
+Pattern Duplicate_X => erase op<arith.negf>;
+// CHECK: error: `Duplicate_X` has already been defined
+// CHECK-NEXT: Pattern Duplicate_X
+// CHECK: note: see previous definition here
+// CHECK-NEXT: instantiate Duplicate = Lower<each Choices>;
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+let Choices = [Match];
+Constraint Choices();
+// CHECK: error: `Choices` has already been defined
+// CHECK: note: see previous definition here
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+template Pattern Lower<Find> {
+  Late();
+  erase Find();
+}
+Constraint Late();
+instantiate CannotSeeLate = Lower<Match>;
+// CHECK: error: undefined reference to `Late`
+// CHECK: note: while instantiating pattern `CannotSeeLate`
+
+// -----
+
+Constraint Match() { return op<arith.addf>; }
+let Left = [A: Match, A_B: Match];
+let Right = [B_C: Match, C: Match];
+template Pattern Lower<Find, Unused> { erase Find(); }
+instantiate Ambiguous = Lower<each Left, each Right>;
+// CHECK: error: template argument lists produce duplicate pattern name `Ambiguous_A_B_C`

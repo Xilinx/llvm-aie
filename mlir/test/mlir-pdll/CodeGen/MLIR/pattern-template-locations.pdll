@@ -1,0 +1,51 @@
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+
+// RUN: mlir-pdll %s -I %S -x mlir | mlir-opt -mlir-print-debuginfo -mlir-print-local-scope | FileCheck %s --check-prefix=PDL
+// RUN: mlir-pdll %s -I %S -x mlir | mlir-opt -convert-pdl-to-pdl-interp -mlir-print-debuginfo -mlir-print-local-scope | FileCheck %s --check-prefix=INTERP
+
+#include "include/pattern-template-locations.pdll"
+
+Constraint Allowed(root: Op);
+Constraint Match() {
+  let root = op<arith.negf>(_: ValueRange);
+  Allowed(root);
+  return root;
+}
+Rewrite DropRoot(root: Op) {
+  erase root;
+}
+Rewrite Drop(root: Op) {
+  DropRoot(root);
+}
+instantiate First = Lower<Match, Drop> with benefit(12);
+instantiate Second = Lower<Match, Drop> with benefit(12);
+
+// The native constraint and nested rewrite keep their body and call sites.
+// The template body is in a different source buffer from the instantiations.
+
+// PDL-LABEL: pdl.pattern @First
+// PDL: apply_native_constraint "Allowed"
+// PDL-SAME: loc(callsite("[[$MAIN:[^"]+pattern-template-locations.pdll]]":16:3
+// PDL-SAME: at callsite("[[$INCLUDE:[^"]+include[/\\]pattern-template-locations.pdll]]":2:14 at "[[$MAIN]]":25:13)))
+// PDL: erase
+// PDL-SAME: loc(callsite("[[$MAIN]]":20:3 at callsite("[[$MAIN]]":23:3 at callsite("[[$INCLUDE]]":4:5 at "[[$MAIN]]":25:13))))
+// PDL-LABEL: pdl.pattern @Second
+// PDL: apply_native_constraint "Allowed"
+// PDL-SAME: loc(callsite("[[$MAIN]]":16:3 at callsite("[[$INCLUDE]]":2:14 at "[[$MAIN]]":26:13)))
+
+// The shared predicate retains both call sites.
+// INTERP: pdl_interp.apply_constraint "Allowed"
+// INTERP-SAME: loc(fused[callsite("[[$SOURCE:[^"]+pattern-template-locations.pdll]]":16:3
+// INTERP-SAME: at callsite("[[$TEMPLATE:[^"]+include[/\\]pattern-template-locations.pdll]]":2:14 at "[[$SOURCE]]":25:13))
+// INTERP-SAME: callsite("[[$SOURCE]]":16:3 at callsite("[[$TEMPLATE]]":2:14 at "[[$SOURCE]]":26:13))])
+// INTERP-DAG: pdl_interp.record_match @rewriters::@First{{.*}} loc("[[$SOURCE]]":25:13)
+// INTERP-DAG: pdl_interp.record_match @rewriters::@Second{{.*}} loc("[[$SOURCE]]":26:13)
+// INTERP-LABEL: pdl_interp.func @First
+// INTERP: pdl_interp.erase
+// INTERP-SAME: loc(callsite("[[$SOURCE]]":20:3 at callsite("[[$SOURCE]]":23:3
+// INTERP-SAME: at callsite("[[$TEMPLATE]]":4:5 at "[[$SOURCE]]":25:13))))
