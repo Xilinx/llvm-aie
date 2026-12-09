@@ -82,6 +82,12 @@ SmallVector<CarriedCtrlReg, 4> getCtrlRegsToCarry(const MachineInstr &Reader,
                                                   const MachineInstr &Dest,
                                                   const MCInstrDesc &FusedDesc);
 
+/// Remove the selected writes of simplifiable reserved registers that write
+/// the value the register already holds on every path, and the copies out of
+/// such a register when a virtual register in the same block already holds its
+/// value.
+bool removeRedundantCtrlRegWrites(MachineFunction &MF);
+
 } // namespace llvm
 
 #endif // LLVM_LIB_TARGET_AIE_AIECONTROLREGISTERVALUES_H

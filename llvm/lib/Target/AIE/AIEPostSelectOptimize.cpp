@@ -33,12 +33,11 @@
 #include "AIEBaseRegisterBankInfo.h"
 #include "AIEBaseRegisterInfo.h"
 #include "AIECombinerHelper.h"
+#include "AIEControlRegisterValues.h"
 #include "Utils/AIELoopUtils.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DepthFirstIterator.h"
-#include "llvm/ADT/PostOrderIterator.h"
 #include "llvm/ADT/SmallPtrSet.h"
-#include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/GlobalISel/Utils.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineDominators.h"
@@ -54,19 +53,10 @@
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <optional>
-#include <variant>
 
 using namespace llvm;
 
 #define DEBUG_TYPE "aie-post-select-optimize"
-
-STATISTIC(NumRedundantWrites,
-          "Number of redundant writes of control and status registers");
-STATISTIC(NumReusedCopies, "Number of copies out of control and status "
-                           "registers replaced by earlier ones");
-STATISTIC(NumBlockLocalFunctions,
-          "Number of functions whose control and status register values are "
-          "only tracked within blocks");
 
 static cl::opt<bool>
     EnablePostSelectOptimize("aie-post-select-opt", cl::Hidden, cl::init(true),
@@ -76,73 +66,7 @@ static cl::opt<bool> Assume4xLoadReadOnlyData(
     "assume-4xload-ro-data", cl::Hidden, cl::init(true),
     cl::desc("Assumes that the 4x load instructions access read-only data"));
 
-static cl::opt<unsigned> MaxCtrlRegDataflowIterations(
-    "aie-ctrl-reg-max-dataflow-iterations", cl::Hidden, cl::init(64),
-    cl::desc("Only track the values of control and status registers within "
-             "blocks if tracking them across blocks takes more dataflow "
-             "iterations"));
-
 namespace {
-
-struct MovedImm {
-  unsigned Opcode;
-  int64_t Imm;
-
-  bool operator==(const MovedImm &Other) const {
-    return Opcode == Other.Opcode && Imm == Other.Imm;
-  }
-  bool operator!=(const MovedImm &Other) const { return !(*this == Other); }
-};
-
-using RegValue = std::variant<Register, MovedImm>;
-
-struct RegFact {
-  RegValue Value;
-  Register Holder;
-
-  bool operator==(const RegFact &Other) const {
-    return Value == Other.Value && Holder == Other.Holder;
-  }
-  bool operator!=(const RegFact &Other) const { return !(*this == Other); }
-};
-
-using RegFacts = SmallDenseMap<MCRegister, RegFact, 8>;
-
-class RedundantRegWriteRemover {
-public:
-  RedundantRegWriteRemover(MachineFunction &MF)
-      : MF(MF), MRI(MF.getRegInfo()), TRI(*MRI.getTargetRegisterInfo()) {
-    assert(MRI.isSSA() && "Expected SSA");
-  }
-
-  bool run();
-
-private:
-  bool isTracked(Register Reg) const {
-    return Reg.isPhysical() && TRI.isSimplifiableReservedReg(Reg) &&
-           range_size(TRI.regunits(Reg)) == 1;
-  }
-
-  Register getFinalReg(Register Reg) const {
-    auto It = Reuse.find(Reg);
-    return It == Reuse.end() ? Reg : It->second;
-  }
-
-  std::optional<RegFact> getWrite(const MachineInstr &MI) const;
-  bool stepWrite(MachineInstr &MI, RegFacts &Facts);
-  bool stepCopyOut(MachineInstr &MI, RegFacts &Facts);
-  void step(MachineInstr &MI, RegFacts &Facts);
-  RegFacts getFactsIn(const MachineBasicBlock &MBB, bool Global) const;
-  bool walk(ReversePostOrderTraversal<MachineFunction *> &RPOT, bool Global);
-
-  MachineFunction &MF;
-  MachineRegisterInfo &MRI;
-  const TargetRegisterInfo &TRI;
-  DenseMap<const MachineBasicBlock *, RegFacts> Out;
-  DenseMap<Register, std::pair<MCRegister, RegValue>> ReadValues;
-  SmallVector<MachineInstr *, 16> ToErase;
-  DenseMap<Register, Register> Reuse;
-};
 
 class AIEPostSelectOptimize : public MachineFunctionPass {
 public:
@@ -153,184 +77,6 @@ public:
   void getAnalysisUsage(AnalysisUsage &AU) const override;
 };
 } // end anonymous namespace
-
-static bool isPlainMove(const MachineInstr &MI) {
-  return (MI.isCopy() || MI.isMoveImmediate()) &&
-         MI.getNumExplicitDefs() == 1 && MI.getNumOperands() == 2;
-}
-
-static std::optional<MovedImm> getMovedImm(const MachineInstr &MI) {
-  if (!MI.isMoveImmediate() || MI.hasUnmodeledSideEffects() ||
-      !MI.getOperand(1).isImm())
-    return std::nullopt;
-  return MovedImm{MI.getOpcode(), MI.getOperand(1).getImm()};
-}
-
-std::optional<RegFact>
-RedundantRegWriteRemover::getWrite(const MachineInstr &MI) const {
-  const MachineOperand &Dst = MI.getOperand(0);
-  if (Dst.getSubReg() || !isTracked(Dst.getReg()))
-    return std::nullopt;
-  if (std::optional<MovedImm> Imm = getMovedImm(MI))
-    return RegFact{*Imm, Register()};
-  const MachineOperand &Src = MI.getOperand(1);
-  if (!MI.isCopy() || !Src.getReg().isVirtual() || Src.getSubReg())
-    return std::nullopt;
-  if (auto It = ReadValues.find(Src.getReg());
-      It != ReadValues.end() && It->second.first == Dst.getReg().asMCReg())
-    return RegFact{It->second.second, getFinalReg(Src.getReg())};
-  return RegFact{Src.getReg(), Register()};
-}
-
-template <typename PredT>
-static void eraseFactsIf(RegFacts &Facts, PredT Pred) {
-  SmallVector<MCRegister, 8> Erased;
-  for (const auto &[Reg, Fact] : Facts)
-    if (Pred(Reg, Fact))
-      Erased.push_back(Reg);
-  for (const MCRegister Reg : Erased)
-    Facts.erase(Reg);
-}
-
-static void meetFacts(RegFacts &Facts, const RegFacts &Other) {
-  eraseFactsIf(Facts, [&](MCRegister Reg, const RegFact &Fact) {
-    auto It = Other.find(Reg);
-    return It == Other.end() || It->second.Value != Fact.Value;
-  });
-}
-
-static void killVRegDef(RegFacts &Facts, Register VReg) {
-  eraseFactsIf(Facts, [&](MCRegister, const RegFact &Fact) {
-    return Fact.Value == RegValue(VReg);
-  });
-}
-
-RegFacts RedundantRegWriteRemover::getFactsIn(const MachineBasicBlock &MBB,
-                                              bool Global) const {
-  RegFacts In;
-  if (!Global || &MBB == &MF.front())
-    return In;
-  bool First = true;
-  for (const MachineBasicBlock *Pred : MBB.predecessors()) {
-    auto It = Out.find(Pred);
-    if (It == Out.end())
-      continue;
-    if (First)
-      In = It->second;
-    else
-      meetFacts(In, It->second);
-    First = false;
-  }
-  return In;
-}
-
-bool RedundantRegWriteRemover::stepWrite(MachineInstr &MI, RegFacts &Facts) {
-  const std::optional<RegFact> Write = getWrite(MI);
-  if (!Write)
-    return false;
-  auto [It, Inserted] = Facts.try_emplace(MI.getOperand(0).getReg(), *Write);
-  if (Inserted)
-    return true;
-  RegFact &Fact = It->second;
-  if (Fact.Value != Write->Value) {
-    Fact = *Write;
-    return true;
-  }
-  if (!Fact.Holder)
-    Fact.Holder = Write->Holder;
-  ToErase.push_back(&MI);
-  return true;
-}
-
-bool RedundantRegWriteRemover::stepCopyOut(MachineInstr &MI, RegFacts &Facts) {
-  const MachineOperand &Dst = MI.getOperand(0);
-  const MachineOperand &Src = MI.getOperand(1);
-  if (!MI.isCopy() || !Dst.getReg().isVirtual() || Dst.getSubReg() ||
-      Src.getSubReg() || !isTracked(Src.getReg()))
-    return false;
-  const Register Copy = Dst.getReg();
-  const MCRegister Reg = Src.getReg();
-  RegFact &Fact =
-      Facts.try_emplace(Reg, RegFact{Copy, Register()}).first->second;
-  ReadValues[Copy] = {Reg, Fact.Value};
-  if (!Fact.Holder) {
-    Fact.Holder = Copy;
-    return true;
-  }
-  if (MRI.getRegClassOrNull(Fact.Holder) == MRI.getRegClassOrNull(Copy)) {
-    assert(!Reuse.contains(Fact.Holder) && "Expected the holder to be kept");
-    Reuse[Copy] = Fact.Holder;
-    ToErase.push_back(&MI);
-  }
-  return true;
-}
-
-void RedundantRegWriteRemover::step(MachineInstr &MI, RegFacts &Facts) {
-  if (MI.isDebugInstr())
-    return;
-  for (const MachineOperand &MO : MI.all_defs())
-    if (MO.getReg().isVirtual())
-      killVRegDef(Facts, MO.getReg());
-  if (isPlainMove(MI) && (stepWrite(MI, Facts) || stepCopyOut(MI, Facts)))
-    return;
-  if (MI.isCall() || MI.isInlineAsm()) {
-    Facts.clear();
-    return;
-  }
-  eraseFactsIf(Facts, [&](MCRegister Reg, const RegFact &) {
-    return MI.modifiesRegister(Reg, &TRI);
-  });
-}
-
-bool RedundantRegWriteRemover::walk(
-    ReversePostOrderTraversal<MachineFunction *> &RPOT, bool Global) {
-  ReadValues.clear();
-  ToErase.clear();
-  Reuse.clear();
-  bool Changed = false;
-  for (MachineBasicBlock *MBB : RPOT) {
-    RegFacts Facts = getFactsIn(*MBB, Global);
-    for (MachineInstr &MI : *MBB)
-      step(MI, Facts);
-    if (!Global)
-      continue;
-    for (auto &[Reg, Fact] : Facts)
-      Fact.Holder = Register();
-    auto [It, Inserted] = Out.try_emplace(MBB, Facts);
-    if (!Inserted && It->second == Facts)
-      continue;
-    It->second = std::move(Facts);
-    Changed = true;
-  }
-  return Changed;
-}
-
-bool RedundantRegWriteRemover::run() {
-  ReversePostOrderTraversal<MachineFunction *> RPOT(&MF);
-  unsigned Iterations = 0;
-  while (Iterations < MaxCtrlRegDataflowIterations &&
-         walk(RPOT, /*Global=*/true))
-    ++Iterations;
-  if (Iterations == MaxCtrlRegDataflowIterations) {
-    LLVM_DEBUG(dbgs() << "Tracking control and status register values within "
-                         "blocks only\n");
-    ++NumBlockLocalFunctions;
-    walk(RPOT, /*Global=*/false);
-  }
-  for (MachineInstr *MI : ToErase) {
-    LLVM_DEBUG(dbgs() << "Erasing redundant " << *MI);
-    MI->eraseFromParent();
-  }
-  for (const auto &[Copy, Holder] : Reuse) {
-    LLVM_DEBUG(dbgs() << "Replacing " << printReg(Copy, &TRI) << " by "
-                      << printReg(Holder, &TRI) << '\n');
-    MRI.replaceRegWith(Copy, Holder);
-    MRI.clearKillFlags(Holder);
-  }
-  NumReusedCopies += Reuse.size();
-  NumRedundantWrites += ToErase.size() - Reuse.size();
-  return !ToErase.empty();
-}
 
 void AIEPostSelectOptimize::getAnalysisUsage(AnalysisUsage &AU) const {
   AU.addRequired<TargetPassConfig>();
@@ -949,7 +695,7 @@ bool AIEPostSelectOptimize::runOnMachineFunction(MachineFunction &MF) {
   }
 
   // 2. Simplify reserved register assignments
-  Changed |= RedundantRegWriteRemover(MF).run();
+  Changed |= removeRedundantCtrlRegWrites(MF);
 
   // 3. Duplicate addressing registers.
   // As we use getPseudoMoveOpcode from TII, that is only available
