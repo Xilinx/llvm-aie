@@ -31,10 +31,11 @@
   !100 = distinct !{!100, !101, !102}
   !101 = !{!"llvm.loop.mustprogress"}
   !102 = !{!"llvm.loop.itercount.range", i64 8}
-  !103 = distinct !{!103, !101, !104, !105, !106}
+  !103 = distinct !{!103, !101, !104, !105, !106, !107}
   !104 = !{!"llvm.loop.itercount.range", i32 1}
   !105 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_speculative", i64 1}
   !106 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+  !107 = !{!"llvm.loop.hint.aie-enable-olp-war-solver", i64 1}
 ...
 ---
 name:            aie_tied_def

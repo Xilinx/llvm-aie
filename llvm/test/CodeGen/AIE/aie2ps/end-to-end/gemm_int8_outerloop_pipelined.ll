@@ -862,5 +862,6 @@ attributes #3 = { mustprogress noinline "no-builtin-memcpy" "no-builtin-memmove"
 !91 = distinct !{!91, !92, !93}
 !92 = !{!"llvm.loop.mustprogress"}
 !93 = !{!"llvm.loop.itercount.range", i64 4}
-!94 = distinct !{!94, !92, !95}
+!94 = distinct !{!94, !92, !95, !96}
 !95 = !{!"llvm.loop.hint.aie_outerloop_pipeliner_success", i64 1}
+!96 = !{!"llvm.loop.hint.aie-enable-olp-war-solver", i64 1}
