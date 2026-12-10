@@ -410,33 +410,38 @@ Two constraints gate whether the direct-store form is worth measuring:
   the statically known count and guard with a `static_assert` so a layout
   change fails loudly instead of silently regressing.
 
-### Fold a power-of-two output scale into the conversion shift
+### Fold a power-of-two divide into the conversion shift
 
-When results are scaled by a power of two on the way out, apply the scale
-as the shift of the accumulator->vector conversion (SRS) rather than as a
-separate multiply. `to_vector<T_out>(shift)` already performs a
-shift-round-saturate; passing `SCALE_SHIFT` there is equivalent to a
-trailing multiply by `1 << SCALE_SHIFT`, and removes the multiply
-entirely. On `int32` output each `aie::mul` otherwise expands to a
-`vmul`+`vmac` sequence per accumulator tile.
+When results are divided by a power of two on the way out, apply the
+divide as the shift of the accumulator->vector conversion (SRS) rather
+than as a separate operation. `to_vector<T_out>(shift)` already performs
+a shift-round-saturate that shifts right: passing `SCALE_SHIFT` there
+divides by `1 << SCALE_SHIFT` (with rounding and saturation), folding the
+power-of-two divide into the conversion.
 
 ```cpp
-// BAD: convert, then multiply by the scale
+// C is aie::accum<acc64, N>: see the narrowing constraint below
+// BAD: convert, then apply the power-of-two down-scale separately
 auto v = C.to_vector<int32_t>();
-v = aie::mul(v, scale).to_vector<int32_t>();   // scale == 1 << SCALE_SHIFT
+v = aie::downshift(v, SCALE_SHIFT);
 
-// GOOD: fold the power-of-two scale into the SRS shift, no multiply
+// GOOD: fold the power-of-two down-scale into the SRS shift, no separate shift
 auto v = C.to_vector<int32_t>(SCALE_SHIFT);
 ```
 
-**Constraint:** valid only when the scale is exactly a power of two
-(`scale == 1 << SCALE_SHIFT`); an arbitrary runtime scale still needs the
-multiply.
+**Constraint:** valid only when the scale is a power-of-two divide
+(`scale == 1 / (1 << SCALE_SHIFT)`); an arbitrary runtime scale still
+needs the multiply. A power-of-two multiply cannot be folded into this
+shift: it must be applied before the conversion (for example to the
+accumulator) or through a pre-scaled constant.
+The shift only applies when the conversion narrows (acc32->int8/int16,
+acc64->int32); acc32->int32 is a bit-cast that ignores the shift.
 
-Both techniques compose in the same write-out path. On a shuffle-bound
-kernel, folding the scale and dropping the shuffle each removed bundles from
-the write-out block with II unchanged; on a store-bound path the shuffle-drop
-may not help -- measure both.
+Both techniques compose in the same write-out path. Folding the
+down-scale into the SRS removes a separate shift step, which can lower
+II when the conversion is on the loop's critical path; the benefit of
+dropping a shuffle depends on whether the path is shuffle- or
+store-bound. Measure both on the target kernel.
 
 ## 5. Loop Pragmas Reference
 
