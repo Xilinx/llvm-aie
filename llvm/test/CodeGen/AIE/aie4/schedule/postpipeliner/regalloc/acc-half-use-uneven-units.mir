@@ -1,0 +1,72 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: not --crash llc -mtriple=aie4 -O2 --start-before=postmisched %s \
+# RUN:   --aie-postpipeliner-vreg-mode=1 --aie-postpipeliner-phys-mode=0 \
+# RUN:   --aie-add-unused-caller-saved-regs \
+# RUN:   -verify-machineinstrs -o /dev/null
+
+# A 1024-bit accumulator is written as two 512-bit halves and read in full in
+# the loop body. The high half is written later than the low half, so only the
+# low half is live in between. The accumulator registers carry alias RegUnits
+# that are not tied to a single lane, so the RegUnits that are live in that
+# window are not proportional to the live lanes. The post-pipeliner
+# virtualizes the accumulator and allocates it.
+# FIXME: This currently trips the "Occupied units must be proportional to
+# lanes" assertion in AIEPostRegAlloc::computeMetrics, which must not assume
+# that the occupied units are proportional to the live lanes.
+
+--- |
+  define void @f(ptr noalias %a, ptr noalias %b, ptr noalias %h, i32 %n) {
+  entry:
+    br label %preheader
+  preheader:
+    call void @llvm.set.loop.iterations.i32(i32 %n)
+    br label %loop
+  loop:
+    %dec = call i1 @llvm.loop.decrement.i32(i32 1)
+    br i1 %dec, label %loop, label %exit, !llvm.loop !0
+  exit:
+    ret void
+  }
+  declare void @llvm.set.loop.iterations.i32(i32)
+  declare i1 @llvm.loop.decrement.i32(i32)
+  !0 = distinct !{!0, !1}
+  !1 = !{!"llvm.loop.itercount.range", i64 32}
+...
+---
+name:            f
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $p0, $p1, $p7, $r0, $x2
+
+  bb.1.preheader:
+    successors: %bb.2
+    liveins: $p0, $p1, $p7, $r0, $x2
+
+    $lc = ADD_NC_add_lc_ri $r0, 0
+    MOVXM_lng_cg_ls_abs %bb.2, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.2.loop:
+    successors: %bb.2, %bb.3
+    liveins: $p0, $p1, $p7, $x2
+
+    renamable $x0 = VLD_x_idx_imm_pseudo renamable $p0, 0 :: (load (<32 x s16>) from %ir.a)
+    renamable $bmall0 = VMOV_alu_mv_mv_mv_512_mv_512_bm_x_imm_mBM_imm renamable $x0
+    renamable $x1 = VLD_x_idx_imm_pseudo renamable $p1, 0 :: (load (<32 x s16>) from %ir.b)
+    renamable $x1, dead renamable $r16 = VMAX_LT_bf16_vec_f16_min_max renamable $x2, renamable $x1, implicit $crfporder
+    renamable $x1, dead renamable $r16 = VMAX_LT_bf16_vec_f16_min_max renamable $x2, renamable $x1, implicit $crfporder
+    renamable $bmalh0 = VMOV_alu_mv_mv_mv_512_mv_512_bm_x_imm_mBM_imm renamable $x1
+    VST_dmy_sts_cm_st_idx_imm_mCM_imm renamable $cmal0, renamable $p7, 0 :: (store (<32 x s32>) into %ir.h)
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.2
+
+  bb.3.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...
