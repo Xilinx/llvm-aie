@@ -340,7 +340,7 @@ RegLiveRangeTracker::getLiveOutUnits(const MachineBasicBlock &MBB) const {
 
 PartSet
 RegLiveRangeTracker::getTopLiveUnits(const LivenessScanState &State) const {
-  PartSet Units = State.OutLive;
+  PartSet Units = State.UnownedUnits;
   for (const PartSet &LiveUnits : State.LiveUnits)
     Units |= LiveUnits;
   return Units;
@@ -514,6 +514,8 @@ bool RegLiveRangeTracker::absorbLiveRange(unsigned TargetIdx, unsigned SrcIdx,
   if (!LiveRanges[TargetIdx].mergeFrom(LiveRanges[SrcIdx], TRI))
     return false;
   LiveRanges[SrcIdx].clear();
+  assert(!State.LiveUnits[TargetIdx].overlap(State.LiveUnits[SrcIdx]) &&
+         "Live units of distinct live ranges must be disjoint");
   State.LiveUnits[TargetIdx] |= State.LiveUnits[SrcIdx];
   State.LiveUnits[SrcIdx].clear();
   return true;
@@ -540,7 +542,9 @@ void RegLiveRangeTracker::discardLiveRange(unsigned LRIdx,
   LLVM_DEBUG(dbgs() << "Discard LR#" << LiveRanges[LRIdx].getID()
                     << " (no common base register)\n");
 
-  State.OutLive |= State.LiveUnits[LRIdx];
+  const PartSet Live = State.LiveUnits[LRIdx];
+  State.UnownedUnits |= Live;
+  State.AllLive -= Live;
   State.LiveUnits[LRIdx].clear();
   LiveRanges[LRIdx].clear();
 }
@@ -549,17 +553,16 @@ bool RegLiveRangeTracker::areLiveUnitsDisjoint(
     const LivenessScanState &State) const {
   if (State.LiveUnits.size() != LiveRanges.size())
     return false;
+  PartSet Union;
   for (const auto &Entry : llvm::enumerate(State.LiveUnits)) {
     const PartSet &Units = Entry.value();
     if (!LiveRanges[Entry.index()].isValid() && Units.any())
       return false;
-    const ArrayRef<PartSet> Earlier =
-        ArrayRef(State.LiveUnits).take_front(Entry.index());
-    for (const PartSet &Other : Earlier)
-      if (Units.overlap(Other))
-        return false;
+    if (Units.overlap(Union))
+      return false;
+    Union |= Units;
   }
-  return true;
+  return Union.covers(State.AllLive) && State.AllLive.covers(Union);
 }
 
 void RegLiveRangeTracker::mergeAliasingLiveRanges(unsigned LRIdx,
@@ -570,11 +573,11 @@ void RegLiveRangeTracker::mergeAliasingLiveRanges(unsigned LRIdx,
 
   // Live-out units and units of discarded ranges that a def overlaps reserve
   // the range and widen its base register over the units that stay live. A
-  // read does not interact with the out-live units: without a covering def its
-  // units are live-in, and the def clashes with the out-live units.
-  if (MO.isDef() && State.OutLive.overlap(Units)) {
+  // read does not interact with the unowned units: without a covering def its
+  // units are live-in, and the def clashes with the unowned units.
+  if (MO.isDef() && State.UnownedUnits.overlap(Units)) {
     TargetLR.setIsReserved(true);
-    expandBaseWithin(TargetLR, State.OutLive);
+    expandBaseWithin(TargetLR, State.UnownedUnits);
   }
 
   // Overlapping ranges that observe the same value as the access are merged,
@@ -593,6 +596,7 @@ void RegLiveRangeTracker::mergeAliasingLiveRanges(unsigned LRIdx,
   // A read makes all units of its register live.
   if (!MO.isDef()) {
     State.LiveUnits[LRIdx] |= Units;
+    State.AllLive |= Units;
     return;
   }
 
@@ -600,7 +604,8 @@ void RegLiveRangeTracker::mergeAliasingLiveRanges(unsigned LRIdx,
   // after x10 is defined, any y5 (containing x10) should only have x11's
   // units live, and a subsequent x10 def should NOT merge into that y5 range.
   State.LiveUnits[LRIdx] -= Units;
-  State.OutLive -= Units;
+  State.AllLive -= Units;
+  State.UnownedUnits -= Units;
 }
 
 DenseSet<MCRegister> RegLiveRangeTracker::collectReservedBaseRegs() const {
@@ -807,9 +812,9 @@ void RegLiveRangeTracker::collectOperandsAndFirstDefs(
   }
 }
 
-void RegLiveRangeTracker::initOutLive(const MachineBasicBlock &MBB,
-                                      LivenessScanState &State) {
-  State.OutLive |= getLiveOutUnits(MBB);
+void RegLiveRangeTracker::initUnownedUnits(const MachineBasicBlock &MBB,
+                                           LivenessScanState &State) {
+  State.UnownedUnits |= getLiveOutUnits(MBB);
 }
 
 bool RegLiveRangeTracker::isJoinableAccess(
@@ -831,6 +836,8 @@ bool RegLiveRangeTracker::isJoinableAccess(
 std::optional<unsigned> RegLiveRangeTracker::selectLiveRangeToJoin(
     const PartSet &RegUnits, const MachineOperand &MO,
     const LivenessScanState &State) const {
+  if (!State.AllLive.overlap(RegUnits))
+    return std::nullopt;
   for (const auto &Entry : llvm::enumerate(State.LiveUnits))
     if (RegUnits.overlap(Entry.value()) &&
         isJoinableAccess(Entry.index(), RegUnits, MO, State))
@@ -842,6 +849,8 @@ SmallVector<unsigned, 4> RegLiveRangeTracker::findOverlappingLiveRanges(
     unsigned ExceptIdx, const PartSet &Units,
     const LivenessScanState &State) const {
   SmallVector<unsigned, 4> Overlapping;
+  if (!State.AllLive.overlap(Units))
+    return Overlapping;
   for (const auto &Entry : llvm::enumerate(State.LiveUnits))
     if (Entry.index() != ExceptIdx && Units.overlap(Entry.value()))
       Overlapping.push_back(static_cast<unsigned>(Entry.index()));
@@ -890,10 +899,10 @@ unsigned RegLiveRangeTracker::getOrCreateLiveRangeForOperand(
   // access should NOT merge into that y5 range.
   const PartSet RegUnits = getRegUnits(Reg);
 
-  // A def that overlaps the out-live units starts a fresh range. The merge of
+  // A def that overlaps the unowned units starts a fresh range. The merge of
   // the aliasing ranges then widens it before absorbing the overlapping ranges.
   std::optional<unsigned> Join;
-  if (!MO->isDef() || !State.OutLive.overlap(RegUnits))
+  if (!MO->isDef() || !State.UnownedUnits.overlap(RegUnits))
     Join = selectLiveRangeToJoin(RegUnits, *MO, State);
 
   if (!Join)
@@ -1350,8 +1359,8 @@ void RegLiveRangeTracker::analyze(MachineBasicBlock &MBB,
   // Collect the operands and the first def of each register unit.
   collectOperandsAndFirstDefs(SemanticOrder, State);
 
-  // Initialize the out-live units from live-outs.
-  initOutLive(MBB, State);
+  // Initialize the unowned units from live-outs.
+  initUnownedUnits(MBB, State);
 
   // Perform the liveness scan to build live ranges.
   performLivenessScan(SemanticOrder, State);
