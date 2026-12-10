@@ -8,6 +8,10 @@
 
 #include "mlir/Tools/PDLL/Parser/Parser.h"
 #include "Lexer.h"
+#include "mlir/AsmParser/AsmParser.h"
+#include "mlir/IR/Attributes.h"
+#include "mlir/IR/Diagnostics.h"
+#include "mlir/IR/MLIRContext.h"
 #include "mlir/Support/IndentedOstream.h"
 #include "mlir/TableGen/Argument.h"
 #include "mlir/TableGen/Attribute.h"
@@ -34,6 +38,7 @@
 #include "llvm/TableGen/Error.h"
 #include "llvm/TableGen/Parser.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -395,7 +400,7 @@ private:
   FailureOr<ast::Expr *> parseInlineRewriteLambdaExpr();
   FailureOr<ast::Expr *> parseMemberAccessExpr(ast::Expr *parentExpr);
   FailureOr<ast::Expr *> parseNegatedExpr();
-  FailureOr<ast::Expr *> parseIntegerExpr();
+  FailureOr<ast::Expr *> parseNumberExpr();
   FailureOr<ast::Expr *> parseStringExpr();
   FailureOr<ast::OpNameDecl *> parseOperationName(bool allowEmptyName = false);
   FailureOr<ast::OpNameDecl *> parseWrappedOperationName(bool allowEmptyName);
@@ -640,6 +645,9 @@ private:
 
   /// The owning AST context.
   ast::Context &ctx;
+
+  /// Lazily created context for validating numeric attribute literals.
+  std::unique_ptr<MLIRContext> literalContext;
 
   /// The lexer of this parser.
   Lexer lexer;
@@ -2657,8 +2665,10 @@ FailureOr<ast::Expr *> Parser::parseOtherExpr() {
   case Token::l_square:
     lhsExpr = parseArrayAttrExpr();
     break;
+  case Token::floatliteral:
   case Token::integer:
-    lhsExpr = parseIntegerExpr();
+  case Token::sub:
+    lhsExpr = parseNumberExpr();
     break;
   case Token::kw_true:
   case Token::kw_false:
@@ -2930,22 +2940,36 @@ FailureOr<ast::Expr *> Parser::parseNegatedExpr() {
 }
 
 /// Parse
-///   integer : identifier
+///   `-`? (integer | floatliteral) `:` identifier
 /// into an AttributeExpr.
-/// Examples: '4 : i32', '0 : si1'
-FailureOr<ast::Expr *> Parser::parseIntegerExpr() {
+FailureOr<ast::Expr *> Parser::parseNumberExpr() {
   SMRange loc = curToken.getLoc();
+  bool isNegative = consumeIf(Token::sub);
+  if (curToken.isNot(Token::integer, Token::floatliteral))
+    return emitError("expected integer or floating-point literal after `-`");
   StringRef value = curToken.getSpelling();
   consumeToken();
   if (!consumeIf(Token::colon))
-    return emitError("expected colon after integer literal");
+    return emitError("expected colon after numeric literal");
   if (!curToken.is(Token::identifier))
-    return emitError("expected integer type");
+    return emitError("expected numeric attribute type");
   StringRef type = curToken.getSpelling();
+  loc.End = curToken.getEndLoc();
   consumeToken();
 
-  auto allocated = copyStringWithNull(ctx, (Twine(value) + ":" + type).str());
-  return ast::AttributeExpr::create(ctx, loc, allocated);
+  std::string attr = (Twine(isNegative ? "-" : "") + value + ":" + type).str();
+  if (!literalContext)
+    literalContext = std::make_unique<MLIRContext>();
+  ScopedDiagnosticHandler handler(literalContext.get(), [&](Diagnostic &diag) {
+    auto diagnostic = ctx.getDiagEngine().emitError(loc, diag.str());
+    for (Diagnostic &note : diag.getNotes())
+      diagnostic->attachNote(note.str());
+    return success();
+  });
+  if (!mlir::parseAttribute(attr, literalContext.get()))
+    return failure();
+
+  return ast::AttributeExpr::create(ctx, loc, attr);
 }
 
 FailureOr<ast::Expr *> Parser::parseBooleanExpr() {

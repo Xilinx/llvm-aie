@@ -21,6 +21,54 @@ Pattern BoolAttrExpr => erase op<> { t = true, f = false };
 
 // -----
 
+// CHECK-LABEL: pdl.pattern @NumberAttrExpr
+// CHECK: %[[NEGATIVE:.*]] = attribute = -1 : i64
+// CHECK: %[[MINIMUM:.*]] = attribute = -9223372036854775808 : i64
+// CHECK: %[[FLOAT:.*]] = attribute = 1.200000e+00 : f32
+// CHECK: %[[NEGATIVE_FLOAT:.*]] = attribute = -1.200000e+00 : f32
+// CHECK: %[[NEGATIVE_ZERO:.*]] = attribute = -0.000000e+00 : f64
+// CHECK: %[[EXPONENT:.*]] = attribute = -1.250000e+02 : f64
+// CHECK: operation({{.*}}) {"negative" = %[[NEGATIVE]], "minimum" = %[[MINIMUM]], "float" = %[[FLOAT]], "negativeFloat" = %[[NEGATIVE_FLOAT]], "negativeZero" = %[[NEGATIVE_ZERO]], "exponent" = %[[EXPONENT]]}
+Pattern NumberAttrExpr => erase op<> {
+  negative = -1 : i64,
+  minimum = -9223372036854775808 : i64,
+  float = 1.2 : f32,
+  negativeFloat = -1.2 : f32,
+  negativeZero = -0.0 : f64,
+  exponent = -1.25E+2 : f64
+};
+
+// -----
+
+// CHECK-LABEL: pdl.pattern @RewriteNumberAttrExpr
+// CHECK: rewrite
+// CHECK: %[[NEGATIVE:.*]] = attribute = -1 : i64
+// CHECK: %[[FLOAT:.*]] = attribute = 1.200000e+00 : f32
+// CHECK: operation "test.op" {{.*}}{"negative" = %[[NEGATIVE]], "float" = %[[FLOAT]]}
+Pattern RewriteNumberAttrExpr {
+  replace root: Op with op<test.op>() {
+    negative = -1 : i64, float = 1.2 : f32
+  } -> ();
+}
+
+// -----
+
+// CHECK-LABEL: pdl.pattern @NumberAttrTypes
+// CHECK: attribute = 18446744073709551615 : ui64
+// CHECK: attribute = 18446744073709551616 : i128
+// CHECK: attribute = -1 : index
+// CHECK: attribute = 1.500000e+00 : f16
+// CHECK: attribute = 1.500000e+00 : bf16
+Pattern NumberAttrTypes => erase op<> {
+  unsigned = 18446744073709551615 : ui64,
+  wide = 18446744073709551616 : i128,
+  index = -1 : index,
+  half = 1.5 : f16,
+  bfloat = 1.5 : bf16
+};
+
+// -----
+
 //===----------------------------------------------------------------------===//
 // CallExpr
 //===----------------------------------------------------------------------===//

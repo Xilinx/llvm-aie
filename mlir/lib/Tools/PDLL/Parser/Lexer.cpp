@@ -178,6 +178,12 @@ bool Lexer::isLexingMainFile() const {
 }
 
 Token Lexer::lexToken() {
+  Token token = lexTokenImpl();
+  lastTokenWasDot = token.is(Token::dot);
+  return token;
+}
+
+Token Lexer::lexTokenImpl() {
   while (true) {
     const char *tokStart = curPtr;
 
@@ -278,7 +284,7 @@ Token Lexer::lexToken() {
     case ' ':
     case '\t':
     case '\n':
-      return lexToken();
+      continue;
 
     case '#':
       return lexDirective(tokStart);
@@ -415,7 +421,24 @@ Token Lexer::lexNumber(const char *tokStart) {
   while (isdigit(*curPtr))
     ++curPtr;
 
-  return formToken(Token::integer, tokStart);
+  // A number after a dot is a member name, as in `tuple.0.0`.
+  if (*curPtr != '.' || lastTokenWasDot)
+    return formToken(Token::integer, tokStart);
+  ++curPtr;
+
+  while (isdigit(*curPtr))
+    ++curPtr;
+
+  if (*curPtr == 'e' || *curPtr == 'E') {
+    ++curPtr;
+    if (*curPtr == '+' || *curPtr == '-')
+      ++curPtr;
+    if (!isdigit(*curPtr))
+      return emitError(tokStart, "expected digits in floating-point exponent");
+    while (isdigit(*curPtr))
+      ++curPtr;
+  }
+  return formToken(Token::floatliteral, tokStart);
 }
 
 Token Lexer::lexString(const char *tokStart, bool isStringBlock) {

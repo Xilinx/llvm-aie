@@ -11,6 +11,7 @@ llvm_add_library(MLIRPDLLParser STATIC
   TableGen
 
   LINK_LIBS PUBLIC
+  MLIRAsmParser
   MLIRPDLLAST
   MLIRSupport
   MLIRTableGen
