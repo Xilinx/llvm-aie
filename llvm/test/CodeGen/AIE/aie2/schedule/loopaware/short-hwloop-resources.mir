@@ -11,15 +11,8 @@
 # RUN: llc --mtriple=aie2 --run-pass=postmisched --aie-interblock-scoreboard=1 \
 # RUN:  %s -o - | FileCheck %s --check-prefix=LOOPAWARE-SCOREBOARD
 
-# Currently, the loop-aware scheduler only allows resources/FuncUnits to stick
-# out of the loop into the next iteration. It does not allow them to stick out
-# for more than one iteration.
-
-# This test here shows potential issues with epilogue scheduling if we were to
-# change the requirements stated above. In the NO-LOOPAWARE-SCOREBOARD checks,
-# we show that resource conflicts between the loop and the epilogue are not
-# correctly avoided for tiny loops. I.e. loops with less than
-# getConflictHorizon() cycles.
+# Tiny loops, i.e. loops with less than getConflictHorizon() cycles, can have
+# resources/FuncUnits sticking out of the loop for more than one iteration.
 
 
 # In the epilogue, CM_WM_PORT is booked by VLDA in cycle 6.
@@ -45,6 +38,8 @@ body:             |
   ; NO-LOOPAWARE-SCOREBOARD-NEXT: bb.2:
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   liveins: $p2, $s2
   ; NO-LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   $amlh5, $p2 = VLDA_dmw_lda_am_ag_pstm_nrm_imm killed $p2, 2016
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
@@ -67,15 +62,13 @@ body:             |
   ; LOOPAWARE-SCOREBOARD-NEXT:   liveins: $s1, $p2
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
   ; LOOPAWARE-SCOREBOARD-NEXT:   $cm2, $p2 = VLDA_UPS_S32_S8_ag_pstm_nrm_imm $s1, killed $p2, 32, implicit-def $srups_of, implicit $crsat
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   PseudoLoopEnd %bb.2, %bb.1
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
   ; LOOPAWARE-SCOREBOARD-NEXT: bb.2:
   ; LOOPAWARE-SCOREBOARD-NEXT:   liveins: $p2, $s2
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   $amlh5, $p2 = VLDA_dmw_lda_am_ag_pstm_nrm_imm killed $p2, 2016
   ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
@@ -127,6 +120,13 @@ body:             |
   ; NO-LOOPAWARE-SCOREBOARD-NEXT: bb.2:
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   liveins: $cm6, $s2
   ; NO-LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   $cm5 = VMOV_mv_cm killed $cm6
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; NO-LOOPAWARE-SCOREBOARD-NEXT:   BUNDLE implicit-def $wl4, implicit-def $srsrs_of, implicit $cm5, implicit $s2, implicit $crsat, implicit $crrnd, implicit $lr {
@@ -149,15 +149,18 @@ body:             |
   ; LOOPAWARE-SCOREBOARD-NEXT:   liveins: $s1, $p2
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
   ; LOOPAWARE-SCOREBOARD-NEXT:   $cm2, $p2 = VLDA_UPS_S32_S8_ag_pstm_nrm_imm $s1, killed $p2, 32, implicit-def $srups_of, implicit $crsat
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
-  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   PseudoLoopEnd %bb.2, %bb.1
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
   ; LOOPAWARE-SCOREBOARD-NEXT: bb.2:
   ; LOOPAWARE-SCOREBOARD-NEXT:   liveins: $cm6, $s2
   ; LOOPAWARE-SCOREBOARD-NEXT: {{  $}}
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
+  ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   $cm5 = VMOV_mv_cm killed $cm6
   ; LOOPAWARE-SCOREBOARD-NEXT:   NOP
   ; LOOPAWARE-SCOREBOARD-NEXT:   BUNDLE implicit-def $wl4, implicit-def $srsrs_of, implicit $cm5, implicit $s2, implicit $crsat, implicit $crrnd, implicit $lr {
