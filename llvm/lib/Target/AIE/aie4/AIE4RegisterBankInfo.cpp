@@ -353,6 +353,34 @@ static bool isRegisterInOperandList(const MachineInstr &MI, const Register Reg,
   return false;
 }
 
+static bool hasAccOrVecInOpNo(const MachineInstr &MI, unsigned OpNo) {
+  switch (cast<GIntrinsic>(MI).getIntrinsicID()) {
+  case Intrinsic::aie4_vadd32f_I1024_I1024:
+  case Intrinsic::aie4_vadd32f_ACC1024_ACC1024:
+  case Intrinsic::aie4_vadd32f_I1024_fp32:
+  case Intrinsic::aie4_vadd32f_ACC1024_fp32:
+  case Intrinsic::aie4_vsub32f_I1024_I1024:
+  case Intrinsic::aie4_vsub32f_ACC1024_ACC1024:
+  case Intrinsic::aie4_vsub32f_I1024_fp32:
+  case Intrinsic::aie4_vsub32f_ACC1024_fp32:
+  case Intrinsic::aie4_vadd32_I1024_I1024:
+  case Intrinsic::aie4_vadd32_ACC1024_ACC1024:
+  case Intrinsic::aie4_vadd32_I1024_I32:
+  case Intrinsic::aie4_vadd32_ACC1024_I32:
+  case Intrinsic::aie4_vsub32_I1024_I1024:
+  case Intrinsic::aie4_vsub32_ACC1024_ACC1024:
+  case Intrinsic::aie4_vsub32_I1024_I32:
+  case Intrinsic::aie4_vsub32_ACC1024_I32:
+  case Intrinsic::aie4_vadd64_I1024_I1024:
+  case Intrinsic::aie4_vadd64_ACC1024_ACC1024:
+  case Intrinsic::aie4_vsub64_I1024_I1024:
+  case Intrinsic::aie4_vsub64_ACC1024_ACC1024:
+    return OpNo == MI.getNumExplicitDefs() + 1;
+  default:
+    return false;
+  }
+}
+
 /// \returns true if the specified intrinsic has an accumulator
 /// vector as one of its operands.
 static bool isUsedAsAccRegInIntrinsic(const MachineRegisterInfo &MRI,
@@ -1159,6 +1187,11 @@ AIE4RegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
         continue;
       if (!(Ty.isVector() && Ty.getSizeInBits() >= 256)) {
         OpRegBankIdx[Idx] = getPartialMappingIdx(MRI.getType(MO.getReg()));
+        continue;
+      }
+      if (hasAccOrVecInOpNo(MI, Idx) &&
+          MRI.getRegBankOrNull(MO.getReg()) == &AIE4::AccRegBank) {
+        OpRegBankIdx[Idx] = getAccPartialMappingIdx(Ty);
         continue;
       }
       auto PreferredRegBank =
