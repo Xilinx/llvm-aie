@@ -561,6 +561,24 @@ def : PatMulVEC512<int_aie4_vsub64_ACC1024_ACC1024, VSUB_vsub_int_Y_Y, VEC1024>;
 def : PatMulVEC512Scalar<int_aie4_vadd64_ACC1024_I64, VADD_vadd_int_Y_L, VEC1024, eLS8>;
 def : PatMulVEC512Scalar<int_aie4_vsub64_ACC1024_I64, VSUB_vsub_int_Y_L, VEC1024, eLS8>;
 def : PatNegVEC<int_aie4_vneg64s_ACC1024, VNEG_vneg_int_Y, VEC1024>;
+foreach Intr = [int_aie4_vadd32f_I1024_I1024, int_aie4_vadd32f_ACC1024_ACC1024] in
+def : PatMulVEC512Scalar<Intr, VADD_f_vadd_f32_C_Y_mCM_imm, ACC1024, VEC1024>;
+foreach Intr = [int_aie4_vsub32f_I1024_I1024, int_aie4_vsub32f_ACC1024_ACC1024] in
+def : PatMulVEC512Scalar<Intr, VSUB_f_vsub_f32_C_Y_mCM_imm, ACC1024, VEC1024>;
+foreach Intr = [int_aie4_vadd32f_I1024_fp32, int_aie4_vadd32f_ACC1024_fp32] in
+def : PatMulVEC512Scalar<Intr, VADD_f_vadd_f32_C_R_mCM_imm, ACC1024, mRS8a>;
+foreach Intr = [int_aie4_vsub32f_I1024_fp32, int_aie4_vsub32f_ACC1024_fp32] in
+def : PatMulVEC512Scalar<Intr, VSUB_f_vsub_f32_C_R_mCM_imm, ACC1024, mRS8a>;
+foreach Intr = [int_aie4_vadd32_I1024_I1024, int_aie4_vadd32_ACC1024_ACC1024,
+                int_aie4_vadd64_I1024_I1024, int_aie4_vadd64_ACC1024_ACC1024] in
+def : PatMulVEC512Scalar<Intr, VADD_vadd_int_C_Y_mCM_imm, ACC1024, VEC1024>;
+foreach Intr = [int_aie4_vsub32_I1024_I1024, int_aie4_vsub32_ACC1024_ACC1024,
+                int_aie4_vsub64_I1024_I1024, int_aie4_vsub64_ACC1024_ACC1024] in
+def : PatMulVEC512Scalar<Intr, VSUB_vsub_int_C_Y_mCM_imm, ACC1024, VEC1024>;
+foreach Intr = [int_aie4_vadd32_I1024_I32, int_aie4_vadd32_ACC1024_I32] in
+def : PatMulVEC512Scalar<Intr, VADD_vadd_int_C_R_mCM_imm, ACC1024, mRS8a>;
+foreach Intr = [int_aie4_vsub32_I1024_I32, int_aie4_vsub32_ACC1024_I32] in
+def : PatMulVEC512Scalar<Intr, VSUB_vsub_int_C_R_mCM_imm, ACC1024, mRS8a>;
 def : PatAddMulFP32<int_aie4_add_fp32, ADD_f>;
 def : PatAddMulFP32<int_aie4_sub_fp32, SUB_f>;
 def : PatAddMulFP32<int_aie4_mul_fp32, MUL_f>;

@@ -35,6 +35,32 @@ body:             |
     PseudoRET implicit $lr, implicit $y0
 ...
 ---
+name:            vadd32f_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $y2, $r0
+
+    ; CHECK-LABEL: name: vadd32f_acc_src0
+    ; CHECK: liveins: $cmal0, $y2, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VADD_f_vadd_f32_C_Y_mCM_imm:%[0-9]+]]:vec1024 = VADD_f_vadd_f32_C_Y_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit-def dead $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    ; CHECK-NEXT: $y0 = COPY [[VADD_f_vadd_f32_C_Y_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
+    %1:vregbank(<32 x s32>) = COPY $y2
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vadd32f.ACC1024.ACC1024), %0(<32 x s32>), %1(<32 x s32>), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
 name:            vsub32f_i1024_vec_src0
 alignment:       16
 legalized:       true
@@ -54,6 +80,32 @@ body:             |
     ; CHECK-NEXT: $y0 = COPY [[VSUB_f_vsub_f32_Y_Y]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
     %0:vregbank(<32 x s32>) = COPY $y1
+    %1:vregbank(<32 x s32>) = COPY $y2
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32f.I1024.I1024), %0(<32 x s32>), %1(<32 x s32>), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
+name:            vsub32f_i1024_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $y2, $r0
+
+    ; CHECK-LABEL: name: vsub32f_i1024_acc_src0
+    ; CHECK: liveins: $cmal0, $y2, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VSUB_f_vsub_f32_C_Y_mCM_imm:%[0-9]+]]:vec1024 = VSUB_f_vsub_f32_C_Y_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit-def dead $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    ; CHECK-NEXT: $y0 = COPY [[VSUB_f_vsub_f32_C_Y_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
     %1:vregbank(<32 x s32>) = COPY $y2
     %2:gprregbank(s32) = COPY $r0
     %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32f.I1024.I1024), %0(<32 x s32>), %1(<32 x s32>), %2(s32)
@@ -87,6 +139,32 @@ body:             |
     PseudoRET implicit $lr, implicit $y0
 ...
 ---
+name:            vadd32f_scalar_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $r1, $r0
+
+    ; CHECK-LABEL: name: vadd32f_scalar_acc_src0
+    ; CHECK: liveins: $cmal0, $r1, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mrs8a = COPY $r1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VADD_f_vadd_f32_C_R_mCM_imm:%[0-9]+]]:vec1024 = VADD_f_vadd_f32_C_R_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit-def dead $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    ; CHECK-NEXT: $y0 = COPY [[VADD_f_vadd_f32_C_R_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
+    %1:gprregbank(s32) = COPY $r1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vadd32f.ACC1024.fp32), %0(<32 x s32>), %1(s32), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
 name:            vsub32f_i1024_scalar_vec_src0
 alignment:       16
 legalized:       true
@@ -106,6 +184,32 @@ body:             |
     ; CHECK-NEXT: $y0 = COPY [[VSUB_f_vsub_f32_Y_R]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
     %0:vregbank(<32 x s32>) = COPY $y1
+    %1:gprregbank(s32) = COPY $r1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32f.I1024.fp32), %0(<32 x s32>), %1(s32), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
+name:            vsub32f_i1024_scalar_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $r1, $r0
+
+    ; CHECK-LABEL: name: vsub32f_i1024_scalar_acc_src0
+    ; CHECK: liveins: $cmal0, $r1, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mrs8a = COPY $r1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VSUB_f_vsub_f32_C_R_mCM_imm:%[0-9]+]]:vec1024 = VSUB_f_vsub_f32_C_R_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit-def dead $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    ; CHECK-NEXT: $y0 = COPY [[VSUB_f_vsub_f32_C_R_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
     %1:gprregbank(s32) = COPY $r1
     %2:gprregbank(s32) = COPY $r0
     %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32f.I1024.fp32), %0(<32 x s32>), %1(s32), %2(s32)
@@ -139,6 +243,32 @@ body:             |
     PseudoRET implicit $lr, implicit $y0
 ...
 ---
+name:            vadd64_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $y2, $r0
+
+    ; CHECK-LABEL: name: vadd64_acc_src0
+    ; CHECK: liveins: $cmal0, $y2, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VADD_vadd_int_C_Y_mCM_imm:%[0-9]+]]:vec1024 = VADD_vadd_int_C_Y_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit $crvecsat
+    ; CHECK-NEXT: $y0 = COPY [[VADD_vadd_int_C_Y_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<16 x s64>) = COPY $cmal0
+    %1:vregbank(<16 x s64>) = COPY $y2
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<16 x s64>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vadd64.ACC1024.ACC1024), %0(<16 x s64>), %1(<16 x s64>), %2(s32)
+    $y0 = COPY %3(<16 x s64>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
 name:            vsub32_i1024_vec_src0
 alignment:       16
 legalized:       true
@@ -158,6 +288,32 @@ body:             |
     ; CHECK-NEXT: $y0 = COPY [[VSUB_vsub_int_Y_Y]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
     %0:vregbank(<32 x s32>) = COPY $y1
+    %1:vregbank(<32 x s32>) = COPY $y2
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32.I1024.I1024), %0(<32 x s32>), %1(<32 x s32>), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
+name:            vsub32_i1024_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $y2, $r0
+
+    ; CHECK-LABEL: name: vsub32_i1024_acc_src0
+    ; CHECK: liveins: $cmal0, $y2, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VSUB_vsub_int_C_Y_mCM_imm:%[0-9]+]]:vec1024 = VSUB_vsub_int_C_Y_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit $crvecsat
+    ; CHECK-NEXT: $y0 = COPY [[VSUB_vsub_int_C_Y_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
     %1:vregbank(<32 x s32>) = COPY $y2
     %2:gprregbank(s32) = COPY $r0
     %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32.I1024.I1024), %0(<32 x s32>), %1(<32 x s32>), %2(s32)
@@ -191,6 +347,32 @@ body:             |
     PseudoRET implicit $lr, implicit $y0
 ...
 ---
+name:            vadd32_scalar_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $r1, $r0
+
+    ; CHECK-LABEL: name: vadd32_scalar_acc_src0
+    ; CHECK: liveins: $cmal0, $r1, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mrs8a = COPY $r1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VADD_vadd_int_C_R_mCM_imm:%[0-9]+]]:vec1024 = VADD_vadd_int_C_R_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit $crvecsat
+    ; CHECK-NEXT: $y0 = COPY [[VADD_vadd_int_C_R_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
+    %1:gprregbank(s32) = COPY $r1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vadd32.ACC1024.I32), %0(<32 x s32>), %1(s32), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
 name:            vsub32_i1024_scalar_vec_src0
 alignment:       16
 legalized:       true
@@ -210,6 +392,32 @@ body:             |
     ; CHECK-NEXT: $y0 = COPY [[VSUB_vsub_int_Y_R]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
     %0:vregbank(<32 x s32>) = COPY $y1
+    %1:gprregbank(s32) = COPY $r1
+    %2:gprregbank(s32) = COPY $r0
+    %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32.I1024.I32), %0(<32 x s32>), %1(s32), %2(s32)
+    $y0 = COPY %3(<32 x s32>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
+name:            vsub32_i1024_scalar_acc_src0
+alignment:       16
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $cmal0, $r1, $r0
+
+    ; CHECK-LABEL: name: vsub32_i1024_scalar_acc_src0
+    ; CHECK: liveins: $cmal0, $r1, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:acc1024 = COPY $cmal0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mrs8a = COPY $r1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrc8 = COPY $r0
+    ; CHECK-NEXT: [[VSUB_vsub_int_C_R_mCM_imm:%[0-9]+]]:vec1024 = VSUB_vsub_int_C_R_mCM_imm [[COPY]], [[COPY1]], [[COPY2]], implicit $crvecsat
+    ; CHECK-NEXT: $y0 = COPY [[VSUB_vsub_int_C_R_mCM_imm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    %0:accregbank(<32 x s32>) = COPY $cmal0
     %1:gprregbank(s32) = COPY $r1
     %2:gprregbank(s32) = COPY $r0
     %3:vregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.vsub32.I1024.I32), %0(<32 x s32>), %1(s32), %2(s32)

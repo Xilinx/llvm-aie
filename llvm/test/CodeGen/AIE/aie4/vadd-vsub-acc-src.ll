@@ -10,14 +10,13 @@
 define <32 x float> @vadd32f_acc_halves(<64 x bfloat> %p, <32 x float> %b, i32 %c) {
 ; CHECK-LABEL: vadd32f_acc_halves:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nopa ; nopx ; vconv.fp32.bf16 dma0, y3; nops
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vconv.fp32.bf16 dma0, y3; nopv ; nopv2
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y1, cmal0
-; CHECK-NEXT:    vadd.f y1, y1, y4, r8; or r1, r8, r8; mov r8, r0
+; CHECK-NEXT:    vadd.f y0, cmal0, y4, r8; or r1, r8, r8; mov r8, r0
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y0, cmah0
-; CHECK-NEXT:    mova r8, #0; vadd.f y2, y0, y1, r8
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mova r8, #0; vadd.f y2, cmah0, y0, r8
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
@@ -39,12 +38,11 @@ entry:
 define <32 x float> @vsub32f_acc(<64 x bfloat> %p, <32 x float> %b, i32 %c) {
 ; CHECK-LABEL: vsub32f_acc:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    vconv.fp32.bf16 dma0, y3
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vconv.fp32.bf16 dma0, y3; nopv ; nopv2
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y0, cmal0
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r1, r8, r8; mov r8, r0; vsub.f y2, y0, y4, r8; nopv2
-; CHECK-NEXT:    nopa ; ret lr
+; CHECK-NEXT:    vsub.f y2, cmal0, y4, r8; or r1, r8, r8; mov r8, r0
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -62,12 +60,11 @@ entry:
 define <32 x float> @vadd32f_acc_scalar(<64 x bfloat> %p, float %s, i32 %c) {
 ; CHECK-LABEL: vadd32f_acc_scalar:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    vconv.fp32.bf16 dma0, y3
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vconv.fp32.bf16 dma0, y3; nopv ; nopv2
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y0, cmal0
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r2, r8, r8; mov r8, r1; vadd.f y2, y0, r0, r8; nopv2
-; CHECK-NEXT:    nopa ; ret lr
+; CHECK-NEXT:    vadd.f y2, cmal0, r0, r8; or r2, r8, r8; mov r8, r1
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -85,13 +82,12 @@ entry:
 define <32 x i32> @vadd32_acc(<64 x i16> %v, <32 x i32> %b, i32 %c) {
 ; CHECK-LABEL: vadd32_acc:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nopa ; nopx ; mov s0, #0; nops ; nopb ; nopv
+; CHECK-NEXT:    mov s0, #0
 ; CHECK-NEXT:    movx crupsmode, #0; vups.2x dma0, y3, s0, upssign0
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y0, cmal0
-; CHECK-NEXT:    vadd y2, y0, y4, r8; or r1, r8, r8; mov r8, r0
+; CHECK-NEXT:    vadd y2, cmal0, y4, r8; or r1, r8, r8; mov r8, r0
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
