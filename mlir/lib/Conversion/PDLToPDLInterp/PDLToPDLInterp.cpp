@@ -227,9 +227,8 @@ Block *PatternLowering::generateMatcher(MatcherNode &node, Region &region,
 
   // If this value corresponds to an operation, record that we are going to use
   // its location as part of a fused location.
-  bool isOperationValue = val && isa<pdl::OperationType>(val.getType());
-  if (isOperationValue)
-    locOps.insert(val);
+  const bool insertedLocOp =
+      val && isa<pdl::OperationType>(val.getType()) && locOps.insert(val);
 
   // Dispatch to the correct method based on derived node type.
   TypeSwitch<MatcherNode *>(&node)
@@ -251,7 +250,7 @@ Block *PatternLowering::generateMatcher(MatcherNode &node, Region &region,
   if (failureNode)
     failureBlockStack.pop_back();
 
-  if (isOperationValue)
+  if (insertedLocOp)
     locOps.remove(val);
 
   return block;
@@ -647,8 +646,7 @@ SymbolRefAttr PatternLowering::generateRewriter(
   if (auto symName = pattern.getSymName())
     rewriterName = symName.value();
   auto rewriterFunc = pdl_interp::FuncOp::create(
-      builder, pattern.getLoc(), rewriterName,
-      builder.getFunctionType({}, {}));
+      builder, pattern.getLoc(), rewriterName, builder.getFunctionType({}, {}));
   rewriterSymbolTable.insert(rewriterFunc);
 
   // Generate the rewriter function body.
