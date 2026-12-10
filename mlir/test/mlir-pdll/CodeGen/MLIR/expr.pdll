@@ -53,6 +53,22 @@ Pattern RewriteNumberAttrExpr {
 
 // -----
 
+// CHECK-LABEL: pdl.pattern @NumberAttrTypes
+// CHECK: attribute = 18446744073709551615 : ui64
+// CHECK: attribute = 18446744073709551616 : i128
+// CHECK: attribute = -1 : index
+// CHECK: attribute = 1.500000e+00 : f16
+// CHECK: attribute = 1.500000e+00 : bf16
+Pattern NumberAttrTypes => erase op<> {
+  unsigned = 18446744073709551615 : ui64,
+  wide = 18446744073709551616 : i128,
+  index = -1 : index,
+  half = 1.5 : f16,
+  bfloat = 1.5 : bf16
+};
+
+// -----
+
 //===----------------------------------------------------------------------===//
 // CallExpr
 //===----------------------------------------------------------------------===//

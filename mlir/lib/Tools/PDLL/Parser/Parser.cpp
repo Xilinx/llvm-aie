@@ -8,6 +8,10 @@
 
 #include "mlir/Tools/PDLL/Parser/Parser.h"
 #include "Lexer.h"
+#include "mlir/AsmParser/AsmParser.h"
+#include "mlir/IR/Attributes.h"
+#include "mlir/IR/Diagnostics.h"
+#include "mlir/IR/MLIRContext.h"
 #include "mlir/Support/IndentedOstream.h"
 #include "mlir/TableGen/Argument.h"
 #include "mlir/TableGen/Attribute.h"
@@ -34,6 +38,7 @@
 #include "llvm/TableGen/Error.h"
 #include "llvm/TableGen/Parser.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -640,6 +645,9 @@ private:
 
   /// The owning AST context.
   ast::Context &ctx;
+
+  /// Lazily created context for validating numeric attribute literals.
+  std::unique_ptr<MLIRContext> literalContext;
 
   /// The lexer of this parser.
   Lexer lexer;
@@ -2949,8 +2957,19 @@ FailureOr<ast::Expr *> Parser::parseNumberExpr() {
   loc.End = curToken.getEndLoc();
   consumeToken();
 
-  return ast::AttributeExpr::create(
-      ctx, loc, (Twine(isNegative ? "-" : "") + value + ":" + type).str());
+  std::string attr = (Twine(isNegative ? "-" : "") + value + ":" + type).str();
+  if (!literalContext)
+    literalContext = std::make_unique<MLIRContext>();
+  ScopedDiagnosticHandler handler(literalContext.get(), [&](Diagnostic &diag) {
+    auto diagnostic = ctx.getDiagEngine().emitError(loc, diag.str());
+    for (Diagnostic &note : diag.getNotes())
+      diagnostic->attachNote(note.str());
+    return success();
+  });
+  if (!mlir::parseAttribute(attr, literalContext.get()))
+    return failure();
+
+  return ast::AttributeExpr::create(ctx, loc, attr);
 }
 
 FailureOr<ast::Expr *> Parser::parseBooleanExpr() {
