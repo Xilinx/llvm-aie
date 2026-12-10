@@ -232,13 +232,28 @@ createBottomUpScoreboard(ArrayRef<MachineBundle> Bundles,
   return Scoreboard;
 }
 
+/// \returns \p Bundles repeated up to the conflict horizon if they form the
+/// whole body of \p LoopBS. Running fewer iterations is safe: they book a
+/// subset of the same resources in the same cycles, and the preheader only
+/// replays getGuaranteedIterations() (see initializeBotScoreBoard).
+static std::vector<MachineBundle>
+repeatLoopBody(const BlockState &LoopBS, ArrayRef<MachineBundle> Bundles,
+               const AIEHazardRecognizer &HR) {
+  if (LoopBS.getRegions().size() != 1 || Bundles.empty())
+    return Bundles.vec();
+  std::vector<MachineBundle> Iterations;
+  const size_t Horizon = HR.getConflictHorizon();
+  while (Iterations.size() < Horizon)
+    append_range(Iterations, Bundles);
+  return Iterations;
+}
+
 /// Replay the \p PredBundles bottom-up into \p ScoreBoard.
 /// If that causes a resource conflict, return the instruction
 /// from \p PredBundles that is responsible for it.
 MachineInstr *checkResourceConflictsBottomUp(
     const ResourceScoreboard<FuncUnitWrapper> &Scoreboard,
-    const std::vector<MachineBundle> &PredBundles,
-    const AIEHazardRecognizer &HR,
+    ArrayRef<MachineBundle> PredBundles, const AIEHazardRecognizer &HR,
     const AIEAlternateDescriptors &SelectedDescriptors) {
   DEBUG_LOOPAWARE(dbgs() << "Interblock Successor scoreboard:\n";
                   Scoreboard.dump());
@@ -819,8 +834,9 @@ InterBlockScheduling::resourcesConverged(BlockState &BS,
   // on the backedge, by overlaying top and bottom region
   if (FindInBottomRegion) {
     if (MachineInstr *MICausingConflict = checkResourceConflictsBottomUp(
-            createBottomUpScoreboard(BS.getTop().Bundles, *HR,
-                                     SelectedAltDescs),
+            createBottomUpScoreboard(
+                repeatLoopBody(BS, BS.getTop().Bundles, *HR), *HR,
+                SelectedAltDescs),
             BS.getBottom().Bundles, *HR, SelectedAltDescs))
       return MICausingConflict;
   }
@@ -828,8 +844,8 @@ InterBlockScheduling::resourcesConverged(BlockState &BS,
   // Bottom represents the resources that are sticking out of the block.
   // The last non-empty cycle is a safe upperbound for the resource
   // safety margin.
-  ResourceScoreboard<FuncUnitWrapper> Bottom =
-      createTopDownScoreboard(BS.getBottom().Bundles, *HR, SelectedAltDescs);
+  ResourceScoreboard<FuncUnitWrapper> Bottom = createTopDownScoreboard(
+      repeatLoopBody(BS, BS.getBottom().Bundles, *HR), *HR, SelectedAltDescs);
   BS.FixPoint.MaxResourceExtent = Bottom.lastOccupied();
 
   if (!FindInBottomRegion) {
@@ -1969,9 +1985,11 @@ int InterBlockScheduling::getCyclesToAvoidResourceConflicts(
   DEBUG_LOOPAWARE(dbgs() << "Epilogue scoreboard\n"; Scoreboard.dump());
 
   // Increment the number of intermediate nops until there are no resource
-  // conflicts between the last iteration of the loop and the epilogue.
-  while (checkResourceConflictsBottomUp(Scoreboard, LoopBS.getBottom().Bundles,
-                                        *HR, SelectedAltDescs)) {
+  // conflicts between the last iterations of the loop and the epilogue.
+  const std::vector<MachineBundle> LoopBundles =
+      repeatLoopBody(LoopBS, LoopBS.getBottom().Bundles, *HR);
+  while (checkResourceConflictsBottomUp(Scoreboard, LoopBundles, *HR,
+                                        SelectedAltDescs)) {
     Scoreboard.recede();
     ++NopCounter;
   }

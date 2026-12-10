@@ -22,17 +22,19 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
   ; CHECK-NEXT:   MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
-  ; CHECK-NEXT:   $crintmmode = MOVX_mvx_cr_imm 2
   ; CHECK-NEXT:   $lc = ADD_NC_add_lc_ri killed $r0, -1
+  ; CHECK-NEXT:   NOP
+  ; CHECK-NEXT:   NOP
+  ; CHECK-NEXT:   $crintmmode = MOVX_mvx_cr_imm 2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
   ; CHECK-NEXT:   liveins: $p0, $d3, $idx0, $idx3, $cmbh, $crintmmode
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $idx0, $p0, $dc3 = VLDB_2D_dmy_ldb_zz_idx_int_mI_idx_pm_E5 killed $idx0, killed $p0, $d3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
-  ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   $y1, $idx3 = VMOV_alu_mv_mv_mv_1024_mv_1024_y_cm_idx_mCM_idx_mI_idx_pm_ID killed $idx3, $cmbh
-  ; CHECK-NEXT:   NOP
+  ; CHECK-NEXT:   BUNDLE implicit-def $idx0, implicit-def $p0, implicit-def $dc3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit-def $y1, implicit-def $idx3, implicit killed $idx0, implicit killed $p0, implicit $d3, implicit $crintmmode, implicit killed $idx3, implicit $cmbh {
+  ; CHECK-NEXT:     $idx0, $p0, $dc3 = VLDB_2D_dmy_ldb_zz_idx_int_mI_idx_pm_E5 killed $idx0, killed $p0, $d3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+  ; CHECK-NEXT:     $y1, $idx3 = VMOV_alu_mv_mv_mv_1024_mv_1024_y_cm_idx_mCM_idx_mI_idx_pm_ID killed $idx3, $cmbh
+  ; CHECK-NEXT:   }
   ; CHECK-NEXT:   PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
