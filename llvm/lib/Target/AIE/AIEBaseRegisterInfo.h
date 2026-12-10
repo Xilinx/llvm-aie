@@ -107,6 +107,24 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     return false;
   }
 
+  /// Accumulator chains. A MAC may write another accumulator register than
+  /// the one it reads; with every accumulator register live (an
+  /// 8-accumulator GEMM block) a rotation chosen freely has to be undone at
+  /// the loop back edge through the stack. getRegAllocationHints therefore
+  /// hints a virtual register of a class for which isAccChainRegClass() holds
+  /// to the physical registers already assigned along its chain, and -- with
+  /// steerAccChainTails() -- steers an unhinted chain tail away from the
+  /// registers of chains still being allocated. Both default to false: a
+  /// target opts in and every other target keeps the generic hints.
+  virtual bool isAccChainRegClass(const TargetRegisterClass &RC) const {
+    return false;
+  }
+  virtual bool steerAccChainTails() const { return false; }
+  bool getRegAllocationHints(Register VirtReg, ArrayRef<MCPhysReg> Order,
+                             SmallVectorImpl<MCPhysReg> &Hints,
+                             const MachineFunction &MF, const VirtRegMap *VRM,
+                             const LiveRegMatrix *Matrix) const override;
+
   virtual bool isVecOrAccRegClass(const TargetRegisterClass &RC) const {
     llvm_unreachable("Target didn't implement isVecOrAccRegClass()");
   }
