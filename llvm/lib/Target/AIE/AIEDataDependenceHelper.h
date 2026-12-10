@@ -16,6 +16,7 @@
 #define LLVM_LIB_TARGET_AIE_AIEDATADEPENDENCEHELPER_H
 
 #include "AIEBaseAliasAnalysis.h"
+#include "AIEInstrEvents.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/ScheduleDAGInstrs.h"
@@ -79,7 +80,18 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // optimistic latencies.
   bool ExactLatencies;
 
+  // The events of the SUnits of the DAG that buildEdges() works on, indexed
+  // by NodeNum, and of the instruction of its exit node, if any. They only
+  // live during buildEdges().
+  std::vector<InstrEvents> NodeEvents;
+  std::optional<InstrEvents> ExitEvents;
+
   void schedule() override {};
+
+  // Compute NodeEvents and ExitEvents for the nodes of Target.
+  void computeNodeEvents(const ScheduleDAGInstrs &Target);
+  // The events of SU, null for an exit node without instruction.
+  const InstrEvents *getNodeEvents(const SUnit *SU) const;
 
   // Copies of ScheduleDAGInstrs register-dependency builders, now instance
   // methods so their call sites are visible in this class for future
@@ -90,17 +102,41 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   void addVRegUseDeps(SUnit *SU, unsigned OperIdx);
   bool handleRegEvents(SUnit *SU);
 
+  // Add Dep between two nodes of the DAG that buildEdges() works on, using
+  // their events from NodeEvents.
+  bool addNodeDep(SUnit *Src, int SrcOpIdx, SUnit *Dst, int DstOpIdx, SDep Dep);
+  // Compute the latency of Dep from the events of its ends and add it to Dst.
+  // DstEvents is null for an exit node without instruction.
+  bool addEventDep(SUnit *Src, const InstrEvents &SrcEvents, int SrcOpIdx,
+                   SUnit *Dst, const InstrEvents *DstEvents, int DstOpIdx,
+                   SDep Dep);
+
   // Set the latency of Dep: the base latency, replaced by the signed operand
   // latency of the itineraries where those describe both operands.
-  void setLatency(SUnit *Src, int SrcOpIdx, SUnit *Dst, int DstOpIdx,
+  void setLatency(const SUnit &Src, const InstrEvents &SrcEvents, int SrcOpIdx,
+                  const SUnit &Dst, const InstrEvents *DstEvents, int DstOpIdx,
                   SDep &Dep) const;
   // Latency of a def that the itineraries do not describe. This is similar to
   // TargetInstrInfo::defaultDefLatency, but uses the actual AIE load latency.
   int defaultDefLatency(const MachineInstr &DefMI) const;
-  // Compute the latency of a data dependence from AIE itinerary data.
-  // UseMI may be null for an unknown user.
-  int computeDataLatency(const MachineInstr &DefMI, unsigned DefOpIdx,
-                         const MachineInstr *UseMI, unsigned UseOpIdx) const;
+  // Latency of a data dependence that the itineraries do not describe.
+  int fallbackDataLatency(const MachineInstr &DefMI) const;
+  // Latency of a data dependence from operand DefOpIdx of Def to operand
+  // UseOpIdx of Use.
+  int computeDataLatency(const InstrEvents &Def, unsigned DefOpIdx,
+                         const InstrEvents &Use, unsigned UseOpIdx) const;
+  // Latency of a data dependence from operand DefOpIdx of DefMI to an unknown
+  // user.
+  int computeUnknownUseLatency(const MachineInstr &DefMI,
+                               unsigned DefOpIdx) const;
+  // True if both operands are described by the instruction descriptors, so
+  // that the itineraries may hold their cycles.
+  bool hasStaticOperands(const InstrEvents &Src, unsigned SrcOpIdx,
+                         const InstrEvents &Dst, unsigned DstOpIdx) const;
+  // True if the edge from the physical register operand SrcOpIdx of Src has
+  // no latency because one of its operands was added dynamically.
+  bool isImplicitPseudoEdge(const InstrEvents &Src, int SrcOpIdx,
+                            const InstrEvents *Dst, int DstOpIdx) const;
 
   // Model the uses of the region's exit instruction as uses by ExitSU.
   void addExitInstrUseDeps();
@@ -155,6 +191,9 @@ public:
   // going through TargetSchedModel.
   int computeLatency(const MachineInstr *MI) const;
 
+  // Compute the dependence events of MI.
+  InstrEvents computeEvents(const MachineInstr &MI) const;
+
   // Signed latency of a dependence of the given Kind from operand SrcOpIdx of
   // SrcMI to operand DstOpIdx of DstMI, as described by the itineraries. The
   // result can be negative, e.g. for anti-dependences. Returns std::nullopt
@@ -162,6 +201,12 @@ public:
   std::optional<int> getSignedOperandLatency(const MachineInstr &SrcMI,
                                              unsigned SrcOpIdx,
                                              const MachineInstr &DstMI,
+                                             unsigned DstOpIdx,
+                                             SDep::Kind Kind) const;
+  // As above, for the instructions of Src and Dst.
+  std::optional<int> getSignedOperandLatency(const InstrEvents &Src,
+                                             unsigned SrcOpIdx,
+                                             const InstrEvents &Dst,
                                              unsigned DstOpIdx,
                                              SDep::Kind Kind) const;
 

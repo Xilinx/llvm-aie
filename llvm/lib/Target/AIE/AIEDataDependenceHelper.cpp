@@ -74,7 +74,7 @@ void DataDependenceHelper::addPhysRegDataDeps(SUnit *SU, unsigned OperIdx) {
             UseSU->getInstr()->getOperand(UseOpIdx).getReg();
         Dep = SDep(SU, SDep::Data, UseReg);
       }
-      addDep(SU, OperIdx, UseSU, UseOpIdx, Dep);
+      addNodeDep(SU, OperIdx, UseSU, UseOpIdx, Dep);
     }
   }
 }
@@ -98,7 +98,7 @@ void DataDependenceHelper::addPhysRegDeps(SUnit *SU, unsigned OperIdx) {
       if (DefSU != SU &&
           (Kind != SDep::Output || !MO.isDead() || !DefMO.isDead())) {
         SDep Dep(SU, Kind, DefMO.getReg());
-        addDep(SU, OperIdx, DefSU, I->OpIdx, Dep);
+        addNodeDep(SU, OperIdx, DefSU, I->OpIdx, Dep);
       }
     }
   }
@@ -179,7 +179,7 @@ void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
       if ((LaneMask & DefLaneMask).any()) {
         SUnit *UseSU = I->SU;
         SDep Dep(SU, SDep::Data, Reg);
-        addDep(SU, OperIdx, UseSU, I->OperandIndex, Dep);
+        addNodeDep(SU, OperIdx, UseSU, I->OperandIndex, Dep);
       }
       LaneMask &= ~KillLaneMask;
       if (LaneMask.any()) {
@@ -204,7 +204,7 @@ void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
     if (DefSU == SU)
       continue;
     SDep Dep(SU, SDep::Output, Reg);
-    addDep(SU, OperIdx, DefSU, V2SU.OperandIndex, Dep);
+    addNodeDep(SU, OperIdx, DefSU, V2SU.OperandIndex, Dep);
     const LaneBitmask OverlapMask = V2SU.LaneMask & LaneMask;
     const LaneBitmask NonOverlapMask = V2SU.LaneMask & ~LaneMask;
     V2SU.SU = SU;
@@ -232,7 +232,7 @@ void DataDependenceHelper::addVRegUseDeps(SUnit *SU, unsigned OperIdx) {
     if (V2SU.SU == SU)
       continue;
     SDep Dep(SU, SDep::Anti, Reg);
-    addDep(SU, OperIdx, V2SU.SU, V2SU.OperandIndex, Dep);
+    addNodeDep(SU, OperIdx, V2SU.SU, V2SU.OperandIndex, Dep);
   }
 }
 
@@ -328,26 +328,39 @@ int DataDependenceHelper::defaultDefLatency(const MachineInstr &DefMI) const {
   return 1;
 }
 
-int DataDependenceHelper::computeDataLatency(const MachineInstr &DefMI,
-                                             unsigned DefOpIdx,
-                                             const MachineInstr *UseMI,
-                                             unsigned UseOpIdx) const {
-  // Mirror TargetSchedModel::computeOperandLatency for itineraries. Negative
-  // latencies are capped at 0 by getOperandLatency; setLatency restores the
-  // signed value for operands covered by the itinerary.
-  std::optional<unsigned> OperLatency;
-  if (UseMI) {
-    OperLatency =
-        AIETII->getOperandLatency(Itins, DefMI, DefOpIdx, *UseMI, UseOpIdx);
-  } else {
-    const unsigned DefClass = DefMI.getDesc().getSchedClass();
-    OperLatency = Itins->getOperandCycle(DefClass, DefOpIdx);
-  }
-  if (OperLatency)
-    return static_cast<int>(*OperLatency);
-
+int DataDependenceHelper::fallbackDataLatency(const MachineInstr &DefMI) const {
   assert(!ExactLatencies && "Exact latencies require complete itinerary data");
   return std::max(computeLatency(&DefMI), defaultDefLatency(DefMI));
+}
+
+int DataDependenceHelper::computeDataLatency(const InstrEvents &Def,
+                                             unsigned DefOpIdx,
+                                             const InstrEvents &Use,
+                                             unsigned UseOpIdx) const {
+  const bool Static = hasStaticOperands(Def, DefOpIdx, Use, UseOpIdx);
+  const std::optional<int> Lat = AIETII->getSignedOperandLatency(
+      Itins, Def.getInstr(), Def.getSchedClass(), DefOpIdx, Use.getInstr(),
+      Use.getSchedClass(), UseOpIdx, SDep::Data);
+  if (!Lat) {
+    assert(!MF.getProperties().hasProperty(
+               MachineFunctionProperties::Property::NoVRegs) &&
+           "Only pre-RA instructions may lack scheduling info");
+    return fallbackDataLatency(Def.getInstr());
+  }
+  // The latency is signed where the itineraries describe both operands.
+  // Elsewhere, negative latencies are capped at 0.
+  return Static ? *Lat : std::max(0, *Lat);
+}
+
+int DataDependenceHelper::computeUnknownUseLatency(const MachineInstr &DefMI,
+                                                   unsigned DefOpIdx) const {
+  // This uses the schedule class of the descriptor, without resolving it from
+  // the register classes of the operands.
+  const unsigned DefClass = DefMI.getDesc().getSchedClass();
+  if (const std::optional<unsigned> Cycle =
+          Itins->getOperandCycle(DefClass, DefOpIdx))
+    return static_cast<int>(*Cycle);
+  return fallbackDataLatency(DefMI);
 }
 
 // An operand that was added dynamically, i.e. it is not described by the
@@ -361,38 +374,83 @@ static bool isImplicitPseudoOperand(const MachineInstr &MI, unsigned OpIdx) {
   return OpIdx >= Desc.getNumOperands() && !Described;
 }
 
-void DataDependenceHelper::setLatency(SUnit *Src, int SrcOpIdx, SUnit *Dst,
+InstrEvents DataDependenceHelper::computeEvents(const MachineInstr &MI) const {
+  const MCInstrDesc &Desc = MI.getDesc();
+  const unsigned NumStaticOps =
+      Desc.NumOperands + Desc.NumImplicitDefs + Desc.NumImplicitUses;
+  SmallVector<Event, 4> Events;
+  for (const MachineOperand &MO : MI.operands()) {
+    if (!MO.isReg() || !MO.getReg().isValid())
+      continue;
+    const unsigned OpIdx = MO.getOperandNo();
+    Events.emplace_back(std::in_place_type<RegEvent>, MO.getReg(), OpIdx,
+                        MO.isDef(), MO.isDead(), MO.readsReg(),
+                        OpIdx < NumStaticOps,
+                        isImplicitPseudoOperand(MI, OpIdx));
+  }
+  const unsigned SchedClass = AIETII->getSchedClass(Desc, MI.operands(), MRI);
+  return InstrEvents(MI, SchedClass, std::move(Events));
+}
+
+void DataDependenceHelper::computeNodeEvents(const ScheduleDAGInstrs &Target) {
+  NodeEvents.clear();
+  NodeEvents.reserve(Target.SUnits.size());
+  for (const SUnit &SU : Target.SUnits) {
+    assert(SU.NodeNum == NodeEvents.size() && "NodeNum must index SUnits");
+    NodeEvents.push_back(computeEvents(*SU.getInstr()));
+  }
+  ExitEvents.reset();
+  if (const MachineInstr *ExitMI = Target.ExitSU.getInstr())
+    ExitEvents.emplace(computeEvents(*ExitMI));
+}
+
+const InstrEvents *DataDependenceHelper::getNodeEvents(const SUnit *SU) const {
+  if (SU == TargetExitSU)
+    return ExitEvents ? &*ExitEvents : nullptr;
+  assert(SU->NodeNum < NodeEvents.size() && "Node without events");
+  return &NodeEvents[SU->NodeNum];
+}
+
+bool DataDependenceHelper::isImplicitPseudoEdge(const InstrEvents &Src,
+                                                int SrcOpIdx,
+                                                const InstrEvents *Dst,
+                                                int DstOpIdx) const {
+  const RegEvent &SrcEvent = Src.getRegEvent(SrcOpIdx);
+  if (!SrcEvent.Reg.isPhysical())
+    return false;
+  if (SrcEvent.IsImplicitPseudo)
+    return true;
+  return DstOpIdx >= 0 && Dst->getRegEvent(DstOpIdx).IsImplicitPseudo;
+}
+
+void DataDependenceHelper::setLatency(const SUnit &Src,
+                                      const InstrEvents &SrcEvents,
+                                      int SrcOpIdx, const SUnit &Dst,
+                                      const InstrEvents *DstEvents,
                                       int DstOpIdx, SDep &Dep) const {
-  // Base latency. Only data edges and artificial edges to a physical register
-  // use carry one. The latency of WAW dependences is given by the signed
-  // operand latency below.
-  const MachineInstr &SrcMI = *Src->getInstr();
+  // Artificial edges go to a physical register use without use operand. Their
+  // latency is that of the def, and they are not needed for correctness.
+  const bool Pseudo =
+      isImplicitPseudoEdge(SrcEvents, SrcOpIdx, DstEvents, DstOpIdx);
+  if (Dep.isArtificial()) {
+    Dep.setSignedLatency(
+        Pseudo ? 0 : computeUnknownUseLatency(SrcEvents.getInstr(), SrcOpIdx));
+    return;
+  }
+  assert(DstEvents && SrcOpIdx >= 0 && DstOpIdx >= 0);
+
   const SDep::Kind Kind = Dep.getKind();
-  const bool HasBaseLatency =
-      Kind == SDep::Data || (Kind == SDep::Order && Dep.isArtificial());
-  if (Kind == SDep::Output) {
-    Dep.setSignedLatency(0);
-  } else if (HasBaseLatency) {
-    const bool Pseudo = SrcMI.getOperand(SrcOpIdx).getReg().isPhysical() &&
-                        (isImplicitPseudoOperand(SrcMI, SrcOpIdx) ||
-                         (DstOpIdx >= 0 &&
-                          isImplicitPseudoOperand(*Dst->getInstr(), DstOpIdx)));
-    if (Pseudo) {
-      Dep.setSignedLatency(0);
-    } else {
-      // Artificial edges to a physical register use have no use operand.
-      const MachineInstr *DstMI =
-          Dep.isArtificial() ? nullptr : Dst->getInstr();
-      Dep.setSignedLatency(
-          computeDataLatency(SrcMI, SrcOpIdx, DstMI, DstOpIdx));
-    }
+  if (Kind == SDep::Data && !Pseudo) {
+    Dep.setSignedLatency(
+        computeDataLatency(SrcEvents, SrcOpIdx, *DstEvents, DstOpIdx));
+    return;
   }
 
-  // Replace it by the signed operand latency of the itineraries, where those
-  // describe both operands. Artificial dependences are not needed for
-  // correctness.
-  if (Dep.isArtificial())
-    return;
+  // Pseudo data edges and output edges start at a zero latency, anti edges at
+  // the default latency of their kind. The signed operand latency of the
+  // itineraries replaces it where those describe both operands.
+  if (Kind == SDep::Data || Kind == SDep::Output)
+    Dep.setSignedLatency(0);
 
   // WAW dependences on virtual registers keep a zero latency in pre-RA
   // scheduling. In post-RA scheduling (exact latencies), a virtual register of
@@ -403,37 +461,68 @@ void DataDependenceHelper::setLatency(SUnit *Src, int SrcOpIdx, SUnit *Dst,
   if (Kind == SDep::Output && Dep.getReg().isVirtual() &&
       (!ExactLatencies ||
        (PipeliningNInstr > 0 &&
-        Src->NodeNum % PipeliningNInstr == Dst->NodeNum % PipeliningNInstr)))
+        Src.NodeNum % PipeliningNInstr == Dst.NodeNum % PipeliningNInstr)))
     return;
-  assert(SrcOpIdx >= 0 && DstOpIdx >= 0);
 
   if (const std::optional<int> Lat = getSignedOperandLatency(
-          SrcMI, SrcOpIdx, *Dst->getInstr(), DstOpIdx, Kind))
+          SrcEvents, SrcOpIdx, *DstEvents, DstOpIdx, Kind))
     Dep.setSignedLatency(*Lat);
+}
+
+bool DataDependenceHelper::hasStaticOperands(const InstrEvents &Src,
+                                             unsigned SrcOpIdx,
+                                             const InstrEvents &Dst,
+                                             unsigned DstOpIdx) const {
+  if (Src.getRegEvent(SrcOpIdx).IsStatic && Dst.getRegEvent(DstOpIdx).IsStatic)
+    return true;
+  LLVM_DEBUG(llvm::dbgs() << "Warning!: No latency for dynamic op #" << SrcOpIdx
+                          << " in " << Src.getInstr() << "Or op #" << DstOpIdx
+                          << " in " << Dst.getInstr() << "\n");
+  return false;
 }
 
 std::optional<int> DataDependenceHelper::getSignedOperandLatency(
     const MachineInstr &SrcMI, unsigned SrcOpIdx, const MachineInstr &DstMI,
     unsigned DstOpIdx, SDep::Kind Kind) const {
+  return getSignedOperandLatency(computeEvents(SrcMI), SrcOpIdx,
+                                 computeEvents(DstMI), DstOpIdx, Kind);
+}
+
+std::optional<int> DataDependenceHelper::getSignedOperandLatency(
+    const InstrEvents &Src, unsigned SrcOpIdx, const InstrEvents &Dst,
+    unsigned DstOpIdx, SDep::Kind Kind) const {
   // Itineraries do not describe implicit operands that were added dynamically,
   // i.e. those that are not part of the static MCInstrDesc.
-  auto NumStaticOps = [](const MCInstrDesc &D) -> unsigned {
-    return D.NumOperands + D.NumImplicitDefs + D.NumImplicitUses;
-  };
-  if (SrcOpIdx >= NumStaticOps(SrcMI.getDesc()) ||
-      DstOpIdx >= NumStaticOps(DstMI.getDesc())) {
-    LLVM_DEBUG(llvm::dbgs()
-               << "Warning!: No latency for dynamic op #" << SrcOpIdx << " in "
-               << SrcMI << "Or op #" << DstOpIdx << " in " << DstMI << "\n");
+  if (!hasStaticOperands(Src, SrcOpIdx, Dst, DstOpIdx))
     return std::nullopt;
-  }
 
-  return AIETII->getSignedOperandLatency(Itins, SrcMI, SrcOpIdx, DstMI,
-                                         DstOpIdx, Kind);
+  return AIETII->getSignedOperandLatency(
+      Itins, Src.getInstr(), Src.getSchedClass(), SrcOpIdx, Dst.getInstr(),
+      Dst.getSchedClass(), DstOpIdx, Kind);
 }
 
 bool DataDependenceHelper::addDep(SUnit *Src, int SrcOpIdx, SUnit *Dst,
                                   int DstOpIdx, SDep Dep) {
+  const InstrEvents SrcEvents = computeEvents(*Src->getInstr());
+  std::optional<InstrEvents> DstEvents;
+  if (const MachineInstr *DstMI = Dst->getInstr())
+    DstEvents.emplace(computeEvents(*DstMI));
+  return addEventDep(Src, SrcEvents, SrcOpIdx, Dst,
+                     DstEvents ? &*DstEvents : nullptr, DstOpIdx, Dep);
+}
+
+bool DataDependenceHelper::addNodeDep(SUnit *Src, int SrcOpIdx, SUnit *Dst,
+                                      int DstOpIdx, SDep Dep) {
+  const InstrEvents *SrcEvents = getNodeEvents(Src);
+  assert(SrcEvents && "The source of a dependence has an instruction");
+  return addEventDep(Src, *SrcEvents, SrcOpIdx, Dst, getNodeEvents(Dst),
+                     DstOpIdx, Dep);
+}
+
+bool DataDependenceHelper::addEventDep(SUnit *Src, const InstrEvents &SrcEvents,
+                                       int SrcOpIdx, SUnit *Dst,
+                                       const InstrEvents *DstEvents,
+                                       int DstOpIdx, SDep Dep) {
   // Edges to ExitSU carry no latency when latencies are exact, as
   // RegionEndEdges sets those afterwards.
   if (ExactLatencies && Dst == TargetExitSU) {
@@ -442,7 +531,7 @@ bool DataDependenceHelper::addDep(SUnit *Src, int SrcOpIdx, SUnit *Dst,
     return true;
   }
 
-  setLatency(Src, SrcOpIdx, Dst, DstOpIdx, Dep);
+  setLatency(*Src, SrcEvents, SrcOpIdx, *Dst, DstEvents, DstOpIdx, Dep);
   Dst->addPred(Dep);
   return true;
 }
@@ -492,6 +581,7 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   CurrentVRegDefs.setUniverse(NumVirtRegs);
   CurrentVRegUses.setUniverse(NumVirtRegs);
 
+  computeNodeEvents(Target);
   addSchedBarrierDeps();
 
   for (auto &SUR : llvm::reverse(Target.SUnits)) {
@@ -603,6 +693,8 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   Uses.clear();
   CurrentVRegDefs.clear();
   CurrentVRegUses.clear();
+  NodeEvents.clear();
+  ExitEvents.reset();
   TargetExitSU = nullptr;
   Target.markTopoDirty();
 }

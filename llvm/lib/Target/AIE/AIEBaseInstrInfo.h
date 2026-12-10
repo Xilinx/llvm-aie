@@ -1058,6 +1058,13 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
                                              unsigned UseIdx,
                                              SDep::Kind Kind) const;
 
+  /// As above, with the schedule classes of \p SrcMI and \p DstMI resolved by
+  /// the caller, see getSchedClass().
+  std::optional<int> getSignedOperandLatency(
+      const InstrItineraryData *ItinData, const MachineInstr &SrcMI,
+      unsigned SrcClass, unsigned SrcOpIdx, const MachineInstr &DstMI,
+      unsigned DstClass, unsigned DstOpIdx, SDep::Kind Kind) const;
+
   /// Returns the number of cycles that are saved if there is a bypass (pipeline
   /// forwarding) between \p DefMI (schedule class \p DefSchedClass) and
   /// \p UseMI (schedule class \p UseSchedClass) for the given operand indices.
