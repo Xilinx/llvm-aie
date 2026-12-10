@@ -175,6 +175,7 @@ add_llvm_target(AIECodeGen
    AIEPreISelCombiner.cpp
    AIEIndexExpr.cpp
    AIEIndexRegisterAnalysis.cpp
+   AIEInstrEvents.cpp
    AIEInterBlockScheduling.cpp
    AIESiblingLoopOptimizer.cpp
    AIEISelDAGToDAG.cpp
