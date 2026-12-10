@@ -6,26 +6,38 @@
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 #
-# Precommit: fneg(fabs x) is left unchanged by the prelegalizer combiner.
+# fneg(fabs x) -> or(x, splat(signmask)) for vectors on AIE2P/AIE2PS/AIE4.
+# AIE4 can VBCST a 1024-bit mask; AIE2P-2PS/AIE2PS broadcast 512-bit and concat.
 #
-# RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck %s
-# RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck %s
-# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck %s
-# RUN: llc -mtriple aie4a -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie2p -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck -check-prefix=AIE2P-2PS %s
+# RUN: llc -mtriple aie2ps -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck -check-prefix=AIE2P-2PS %s
+# RUN: llc -mtriple aie4 -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck -check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=aie-prelegalizer-combiner %s -verify-machineinstrs -o - | FileCheck -check-prefix=AIE4 %s
 
 ---
 name: fneg_fabs_v16s32
 body: |
   bb.0:
     liveins: $x2
-    ; CHECK-LABEL: name: fneg_fabs_v16s32
-    ; CHECK: liveins: $x2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
-    ; CHECK-NEXT: [[FABS:%[0-9]+]]:_(<16 x s32>) = G_FABS [[COPY]]
-    ; CHECK-NEXT: [[FNEG:%[0-9]+]]:_(<16 x s32>) = G_FNEG [[FABS]]
-    ; CHECK-NEXT: $x0 = COPY [[FNEG]](<16 x s32>)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; AIE2P-2PS-LABEL: name: fneg_fabs_v16s32
+    ; AIE2P-2PS: liveins: $x2
+    ; AIE2P-2PS-NEXT: {{  $}}
+    ; AIE2P-2PS-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
+    ; AIE2P-2PS-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+    ; AIE2P-2PS-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<16 x s32>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE2P-2PS-NEXT: [[OR:%[0-9]+]]:_(<16 x s32>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE2P-2PS-NEXT: $x0 = COPY [[OR]](<16 x s32>)
+    ; AIE2P-2PS-NEXT: PseudoRET implicit $lr, implicit $x0
+    ;
+    ; AIE4-LABEL: name: fneg_fabs_v16s32
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+    ; AIE4-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<16 x s32>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(<16 x s32>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE4-NEXT: $x0 = COPY [[OR]](<16 x s32>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:_(<16 x s32>) = COPY $x2
     %1:_(<16 x s32>) = G_FABS %0(<16 x s32>)
     %2:_(<16 x s32>) = G_FNEG %1(<16 x s32>)
@@ -38,14 +50,25 @@ name: fneg_fabs_v32s16
 body: |
   bb.0:
     liveins: $x2
-    ; CHECK-LABEL: name: fneg_fabs_v32s16
-    ; CHECK: liveins: $x2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<32 x s16>) = COPY $x2
-    ; CHECK-NEXT: [[FABS:%[0-9]+]]:_(<32 x s16>) = G_FABS [[COPY]]
-    ; CHECK-NEXT: [[FNEG:%[0-9]+]]:_(<32 x s16>) = G_FNEG [[FABS]]
-    ; CHECK-NEXT: $x0 = COPY [[FNEG]](<32 x s16>)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; AIE2P-2PS-LABEL: name: fneg_fabs_v32s16
+    ; AIE2P-2PS: liveins: $x2
+    ; AIE2P-2PS-NEXT: {{  $}}
+    ; AIE2P-2PS-NEXT: [[COPY:%[0-9]+]]:_(<32 x s16>) = COPY $x2
+    ; AIE2P-2PS-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 32768
+    ; AIE2P-2PS-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<32 x s16>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE2P-2PS-NEXT: [[OR:%[0-9]+]]:_(<32 x s16>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE2P-2PS-NEXT: $x0 = COPY [[OR]](<32 x s16>)
+    ; AIE2P-2PS-NEXT: PseudoRET implicit $lr, implicit $x0
+    ;
+    ; AIE4-LABEL: name: fneg_fabs_v32s16
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<32 x s16>) = COPY $x2
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 32768
+    ; AIE4-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<32 x s16>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(<32 x s16>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE4-NEXT: $x0 = COPY [[OR]](<32 x s16>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:_(<32 x s16>) = COPY $x2
     %1:_(<32 x s16>) = G_FABS %0(<32 x s16>)
     %2:_(<32 x s16>) = G_FNEG %1(<32 x s16>)
@@ -58,14 +81,26 @@ name: fneg_fabs_v64s16
 body: |
   bb.0:
     liveins: $y2
-    ; CHECK-LABEL: name: fneg_fabs_v64s16
-    ; CHECK: liveins: $y2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<64 x s16>) = COPY $y2
-    ; CHECK-NEXT: [[FABS:%[0-9]+]]:_(<64 x s16>) = G_FABS [[COPY]]
-    ; CHECK-NEXT: [[FNEG:%[0-9]+]]:_(<64 x s16>) = G_FNEG [[FABS]]
-    ; CHECK-NEXT: $y0 = COPY [[FNEG]](<64 x s16>)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y0
+    ; AIE2P-2PS-LABEL: name: fneg_fabs_v64s16
+    ; AIE2P-2PS: liveins: $y2
+    ; AIE2P-2PS-NEXT: {{  $}}
+    ; AIE2P-2PS-NEXT: [[COPY:%[0-9]+]]:_(<64 x s16>) = COPY $y2
+    ; AIE2P-2PS-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 32768
+    ; AIE2P-2PS-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<32 x s16>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE2P-2PS-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<64 x s16>) = G_CONCAT_VECTORS [[AIE_BROADCAST_VECTOR]](<32 x s16>), [[AIE_BROADCAST_VECTOR]](<32 x s16>)
+    ; AIE2P-2PS-NEXT: [[OR:%[0-9]+]]:_(<64 x s16>) = G_OR [[COPY]], [[CONCAT_VECTORS]]
+    ; AIE2P-2PS-NEXT: $y0 = COPY [[OR]](<64 x s16>)
+    ; AIE2P-2PS-NEXT: PseudoRET implicit $lr, implicit $y0
+    ;
+    ; AIE4-LABEL: name: fneg_fabs_v64s16
+    ; AIE4: liveins: $y2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<64 x s16>) = COPY $y2
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 32768
+    ; AIE4-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<64 x s16>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(<64 x s16>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE4-NEXT: $y0 = COPY [[OR]](<64 x s16>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $y0
     %0:_(<64 x s16>) = COPY $y2
     %1:_(<64 x s16>) = G_FABS %0(<64 x s16>)
     %2:_(<64 x s16>) = G_FNEG %1(<64 x s16>)
@@ -78,15 +113,29 @@ name: fneg_fabs_v16s32_fabs_multiuse
 body: |
   bb.0:
     liveins: $x2
-    ; CHECK-LABEL: name: fneg_fabs_v16s32_fabs_multiuse
-    ; CHECK: liveins: $x2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
-    ; CHECK-NEXT: [[FABS:%[0-9]+]]:_(<16 x s32>) = G_FABS [[COPY]]
-    ; CHECK-NEXT: [[FNEG:%[0-9]+]]:_(<16 x s32>) = G_FNEG [[FABS]]
-    ; CHECK-NEXT: $x0 = COPY [[FNEG]](<16 x s32>)
-    ; CHECK-NEXT: $x1 = COPY [[FABS]](<16 x s32>)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $x1
+    ; AIE2P-2PS-LABEL: name: fneg_fabs_v16s32_fabs_multiuse
+    ; AIE2P-2PS: liveins: $x2
+    ; AIE2P-2PS-NEXT: {{  $}}
+    ; AIE2P-2PS-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
+    ; AIE2P-2PS-NEXT: [[FABS:%[0-9]+]]:_(<16 x s32>) = G_FABS [[COPY]]
+    ; AIE2P-2PS-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+    ; AIE2P-2PS-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<16 x s32>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE2P-2PS-NEXT: [[OR:%[0-9]+]]:_(<16 x s32>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE2P-2PS-NEXT: $x0 = COPY [[OR]](<16 x s32>)
+    ; AIE2P-2PS-NEXT: $x1 = COPY [[FABS]](<16 x s32>)
+    ; AIE2P-2PS-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $x1
+    ;
+    ; AIE4-LABEL: name: fneg_fabs_v16s32_fabs_multiuse
+    ; AIE4: liveins: $x2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<16 x s32>) = COPY $x2
+    ; AIE4-NEXT: [[FABS:%[0-9]+]]:_(<16 x s32>) = G_FABS [[COPY]]
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+    ; AIE4-NEXT: [[AIE_BROADCAST_VECTOR:%[0-9]+]]:_(<16 x s32>) = G_AIE_BROADCAST_VECTOR [[C]](s32)
+    ; AIE4-NEXT: [[OR:%[0-9]+]]:_(<16 x s32>) = G_OR [[COPY]], [[AIE_BROADCAST_VECTOR]]
+    ; AIE4-NEXT: $x0 = COPY [[OR]](<16 x s32>)
+    ; AIE4-NEXT: $x1 = COPY [[FABS]](<16 x s32>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $x1
     %0:_(<16 x s32>) = COPY $x2
     %1:_(<16 x s32>) = G_FABS %0(<16 x s32>)
     %2:_(<16 x s32>) = G_FNEG %1(<16 x s32>)
@@ -100,14 +149,23 @@ name: fneg_fabs_s32
 body: |
   bb.0:
     liveins: $r1
-    ; CHECK-LABEL: name: fneg_fabs_s32
-    ; CHECK: liveins: $r1
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[FABS:%[0-9]+]]:_(s32) = G_FABS [[COPY]]
-    ; CHECK-NEXT: [[FNEG:%[0-9]+]]:_(s32) = G_FNEG [[FABS]]
-    ; CHECK-NEXT: $r0 = COPY [[FNEG]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; AIE2P-2PS-LABEL: name: fneg_fabs_s32
+    ; AIE2P-2PS: liveins: $r1
+    ; AIE2P-2PS-NEXT: {{  $}}
+    ; AIE2P-2PS-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2P-2PS-NEXT: [[FABS:%[0-9]+]]:_(s32) = G_FABS [[COPY]]
+    ; AIE2P-2PS-NEXT: [[FNEG:%[0-9]+]]:_(s32) = G_FNEG [[FABS]]
+    ; AIE2P-2PS-NEXT: $r0 = COPY [[FNEG]](s32)
+    ; AIE2P-2PS-NEXT: PseudoRET implicit $lr, implicit $r0
+    ;
+    ; AIE4-LABEL: name: fneg_fabs_s32
+    ; AIE4: liveins: $r1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[FABS:%[0-9]+]]:_(s32) = G_FABS [[COPY]]
+    ; AIE4-NEXT: [[FNEG:%[0-9]+]]:_(s32) = G_FNEG [[FABS]]
+    ; AIE4-NEXT: $r0 = COPY [[FNEG]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $r0
     %0:_(s32) = COPY $r1
     %1:_(s32) = G_FABS %0(s32)
     %2:_(s32) = G_FNEG %1(s32)

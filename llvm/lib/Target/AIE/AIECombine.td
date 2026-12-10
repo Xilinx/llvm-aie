@@ -286,6 +286,14 @@ def combine_xor_msb_broadcast_to_add : GICombineRule<
          [{ return matchMsbScalar(${scalar}.getReg(), ${bcst}.getReg(), MRI); }]),
   (apply (G_ADD $dst, $vec, $bcst))>;
 
+// fneg(fabs x) -> or(x, splat(signmask)). Vectors only; scalars keep the
+// generic LegalizerHelper lowering.
+def combine_fneg_fabs_to_or : GICombineRule<
+  (defs root:$root, build_fn_matchinfo:$matchinfo),
+  (match (wip_match_opcode G_FNEG):$root,
+         [{ return matchFnegFabsToOr(*${root}, MRI, ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }])>;
+
 def combine_narrow_phi_node_s20 : GICombineRule<
   (defs root:$root, build_fn_matchinfo:$matchinfo),
   (match (wip_match_opcode G_PHI): $root,
@@ -502,7 +510,8 @@ def aie2p_additional_combines : GICombineGroup<[
   combine_pad_unpad_fusion,
   combine_concat_unpad_fusion,
   combine_flatten_nested_concat,
-  combine_chained_ptradd_with_s20_nonconst
+  combine_chained_ptradd_with_s20_nonconst,
+  combine_fneg_fabs_to_or
 ]>;
 
 // AIE4-specific combines.
@@ -535,6 +544,7 @@ def aie4_additional_combines : GICombineGroup<[
   combine_bitcast_unmerge_swap,
   combine_phi_bitcast_swap,
   combine_vsel_to_unmerge_concat,
+  combine_fneg_fabs_to_or
 ]>;
 
 def AIE2PreLegalizerCombiner

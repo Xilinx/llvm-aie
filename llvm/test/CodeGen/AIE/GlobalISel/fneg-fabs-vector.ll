@@ -5,21 +5,21 @@
 ;
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
-; Vector fabs -> vband; fneg(fabs) -> vband+vbxor until the OR combine.
-; aie2p is omitted until the fneg(fabs) combine: it has no vector G_FNEG.
+; Vector fabs -> vband; fneg(fabs) -> vbor on AIE2P / AIE2PS / AIE4.
 ;
-; RUN: llc -mtriple=aie2ps -O2 < %s | FileCheck -check-prefix=AIE2PS %s
+; RUN: llc -mtriple=aie2p -O2 < %s | FileCheck -check-prefix=AIE2P-2PS %s
+; RUN: llc -mtriple=aie2ps -O2 < %s | FileCheck -check-prefix=AIE2P-2PS %s
 ; RUN: llc -mtriple=aie4 -O2 < %s | FileCheck -check-prefix=AIE4 %s
 
 define <32 x float> @fabs_v32f32(<32 x float> %x) {
-; AIE2PS-LABEL: fabs_v32f32:
-; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopb ; ret lr; nopm
-; AIE2PS-NEXT:    movxm r0, #2147483647 // Delay Slot 5
-; AIE2PS-NEXT:    vbcst.32 x0, r0 // Delay Slot 4
-; AIE2PS-NEXT:    vband x4, x6, x0 // Delay Slot 3
-; AIE2PS-NEXT:    vband x5, x7, x0 // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2P-2PS-LABEL: fabs_v32f32:
+; AIE2P-2PS:       // %bb.0:
+; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm
+; AIE2P-2PS-NEXT:    movxm r0, #2147483647 // Delay Slot 5
+; AIE2P-2PS-NEXT:    vbcst.32 x0, r0 // Delay Slot 4
+; AIE2P-2PS-NEXT:    vband x4, x6, x0 // Delay Slot 3
+; AIE2P-2PS-NEXT:    vband x5, x7, x0 // Delay Slot 2
+; AIE2P-2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: fabs_v32f32:
 ; AIE4:       // %bb.0:
@@ -35,32 +35,21 @@ define <32 x float> @fabs_v32f32(<32 x float> %x) {
 }
 
 define <32 x float> @fneg_fabs_v32f32(<32 x float> %x) {
-; AIE2PS-LABEL: fneg_fabs_v32f32:
-; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopb ; movxm r0, #2147483647; nops
-; AIE2PS-NEXT:    vbcst.32 x0, r0
-; AIE2PS-NEXT:    movxm r0, #-2147483648
-; AIE2PS-NEXT:    vband x2, x6, x0
-; AIE2PS-NEXT:    vbcst.32 x6, r0
-; AIE2PS-NEXT:    vband x0, x7, x0
-; AIE2PS-NEXT:    vband x4, x2, x6
-; AIE2PS-NEXT:    ret lr; vbor x2, x2, x6
-; AIE2PS-NEXT:    vsub.32 x4, x2, x4 // Delay Slot 5
-; AIE2PS-NEXT:    vband x2, x0, x6 // Delay Slot 4
-; AIE2PS-NEXT:    vbor x0, x0, x6 // Delay Slot 3
-; AIE2PS-NEXT:    vsub.32 x5, x0, x2 // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2P-2PS-LABEL: fneg_fabs_v32f32:
+; AIE2P-2PS:       // %bb.0:
+; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm
+; AIE2P-2PS-NEXT:    movxm r0, #-2147483648 // Delay Slot 5
+; AIE2P-2PS-NEXT:    vbcst.32 x0, r0 // Delay Slot 4
+; AIE2P-2PS-NEXT:    vbor x5, x7, x0 // Delay Slot 3
+; AIE2P-2PS-NEXT:    vbor x4, x6, x0 // Delay Slot 2
+; AIE2P-2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: fneg_fabs_v32f32:
 ; AIE4:       // %bb.0:
-; AIE4-NEXT:    movxm r0, #2147483647
-; AIE4-NEXT:    nopa ; nopb ; nops ; nopx ; vbcst.32 x0, r0; nopv ; nopv2
-; AIE4-NEXT:    movxm r0, #-2147483648
-; AIE4-NEXT:    vband x2, x6, x0
-; AIE4-NEXT:    ret lr; vband x0, x7, x0
-; AIE4-NEXT:    vbcst.32 x6, r0 // Delay Slot 5
-; AIE4-NEXT:    vbxor x4, x2, x6 // Delay Slot 4
-; AIE4-NEXT:    vbxor x5, x0, x6 // Delay Slot 3
+; AIE4-NEXT:    nopa ; nopb ; ret lr; nopm
+; AIE4-NEXT:    movxm r0, #-2147483648 // Delay Slot 5
+; AIE4-NEXT:    vbcst.32 y0, r0 // Delay Slot 4
+; AIE4-NEXT:    vbor y2, y3, y0 // Delay Slot 3
 ; AIE4-NEXT:    nop // Delay Slot 2
 ; AIE4-NEXT:    nop // Delay Slot 1
   %a = call <32 x float> @llvm.fabs.v32f32(<32 x float> %x)
@@ -69,14 +58,14 @@ define <32 x float> @fneg_fabs_v32f32(<32 x float> %x) {
 }
 
 define <32 x bfloat> @fabs_v32bf16(<32 x bfloat> %x) {
-; AIE2PS-LABEL: fabs_v32bf16:
-; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopb ; ret lr; nopm ; nops
-; AIE2PS-NEXT:    nop // Delay Slot 5
-; AIE2PS-NEXT:    movxm r0, #32767 // Delay Slot 4
-; AIE2PS-NEXT:    vbcst.16 x0, r0 // Delay Slot 3
-; AIE2PS-NEXT:    vband x0, x2, x0 // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2P-2PS-LABEL: fabs_v32bf16:
+; AIE2P-2PS:       // %bb.0:
+; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm ; nops
+; AIE2P-2PS-NEXT:    nop // Delay Slot 5
+; AIE2P-2PS-NEXT:    movxm r0, #32767 // Delay Slot 4
+; AIE2P-2PS-NEXT:    vbcst.16 x0, r0 // Delay Slot 3
+; AIE2P-2PS-NEXT:    vband x0, x2, x0 // Delay Slot 2
+; AIE2P-2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: fabs_v32bf16:
 ; AIE4:       // %bb.0:
@@ -91,27 +80,21 @@ define <32 x bfloat> @fabs_v32bf16(<32 x bfloat> %x) {
 }
 
 define <32 x bfloat> @fneg_fabs_v32bf16(<32 x bfloat> %x) {
-; AIE2PS-LABEL: fneg_fabs_v32bf16:
-; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopb ; movxm r0, #32767; nops
-; AIE2PS-NEXT:    vbcst.16 x0, r0
-; AIE2PS-NEXT:    movxm r0, #32768
-; AIE2PS-NEXT:    ret lr; vband x0, x2, x0
-; AIE2PS-NEXT:    vbcst.16 x2, r0 // Delay Slot 5
-; AIE2PS-NEXT:    vband x4, x0, x2 // Delay Slot 4
-; AIE2PS-NEXT:    vbor x0, x0, x2 // Delay Slot 3
-; AIE2PS-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2P-2PS-LABEL: fneg_fabs_v32bf16:
+; AIE2P-2PS:       // %bb.0:
+; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm ; nops
+; AIE2P-2PS-NEXT:    nop // Delay Slot 5
+; AIE2P-2PS-NEXT:    movxm r0, #32768 // Delay Slot 4
+; AIE2P-2PS-NEXT:    vbcst.16 x0, r0 // Delay Slot 3
+; AIE2P-2PS-NEXT:    vbor x0, x2, x0 // Delay Slot 2
+; AIE2P-2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: fneg_fabs_v32bf16:
 ; AIE4:       // %bb.0:
-; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; movxm r0, #32767; nopv ; nopv2
-; AIE4-NEXT:    vbcst.16 x0, r0
-; AIE4-NEXT:    movxm r0, #32768
-; AIE4-NEXT:    ret lr
-; AIE4-NEXT:    vband x0, x2, x0 // Delay Slot 5
-; AIE4-NEXT:    vbcst.16 x2, r0 // Delay Slot 4
-; AIE4-NEXT:    vbxor x0, x0, x2 // Delay Slot 3
+; AIE4-NEXT:    nopa ; nopb ; ret lr; nopm
+; AIE4-NEXT:    movxm r0, #32768 // Delay Slot 5
+; AIE4-NEXT:    vbcst.16 x0, r0 // Delay Slot 4
+; AIE4-NEXT:    vbor x0, x2, x0 // Delay Slot 3
 ; AIE4-NEXT:    nop // Delay Slot 2
 ; AIE4-NEXT:    nop // Delay Slot 1
   %a = call <32 x bfloat> @llvm.fabs.v32bf16(<32 x bfloat> %x)

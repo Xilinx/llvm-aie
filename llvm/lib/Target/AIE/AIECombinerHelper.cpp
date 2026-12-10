@@ -8924,6 +8924,37 @@ bool llvm::matchExtractBroadcastToScalar(MachineInstr &MI,
   return true;
 }
 
+/// Match vector fneg(fabs x) -> or(x, splat(signmask)).
+bool llvm::matchFnegFabsToOr(MachineInstr &MI, MachineRegisterInfo &MRI,
+                             BuildFnTy &MatchInfo) {
+  assert(MI.getOpcode() == TargetOpcode::G_FNEG && "Expected G_FNEG");
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const LLT DstTy = MRI.getType(DstReg);
+  if (!DstTy.isVector())
+    return false;
+
+  const unsigned EltSize = DstTy.getScalarSizeInBits();
+  if (EltSize != 16 && EltSize != 32)
+    return false;
+
+  const Register AbsReg = MI.getOperand(1).getReg();
+  MachineInstr *AbsMI = getOpcodeDef(TargetOpcode::G_FABS, AbsReg, MRI);
+  if (!AbsMI)
+    return false;
+
+  const Register SrcReg = AbsMI->getOperand(1).getReg();
+  const APInt SignMask = APInt::getSignMask(EltSize);
+  MatchInfo = [=, &MRI](MachineIRBuilder &B) {
+    const Register ScalarMask =
+        B.buildConstant(S32, SignMask.zext(32)).getReg(0);
+    const Register VecMask = MRI.createGenericVirtualRegister(DstTy);
+    buildBroadcastVector(B, MRI, ScalarMask, VecMask);
+    B.buildOr(DstReg, SrcReg, VecMask);
+  };
+  return true;
+}
+
 /// Check if a scalar register contains an MSB-only constant.
 /// This is used to optimize XOR operations with MSB-only constants into ADD.
 /// XOR with MSB toggles the sign bit, which is equivalent to ADD for these

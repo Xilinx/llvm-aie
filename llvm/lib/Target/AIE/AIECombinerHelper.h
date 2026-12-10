@@ -523,6 +523,10 @@ bool matchExtractBroadcastToScalar(MachineInstr &MI, MachineRegisterInfo &MRI,
 bool matchMsbScalar(Register ScalarReg, Register BroadcastReg,
                     MachineRegisterInfo &MRI);
 
+/// Match vector fneg(fabs x) and rewrite to or(x, splat(signmask)).
+bool matchFnegFabsToOr(MachineInstr &MI, MachineRegisterInfo &MRI,
+                       BuildFnTy &MatchInfo);
+
 bool matchInsertExtractVectorEltToCopy(MachineInstr &MI,
                                        MachineRegisterInfo &MRI,
                                        const AIEBaseInstrInfo &TII,
