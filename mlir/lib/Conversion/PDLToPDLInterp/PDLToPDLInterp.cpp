@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 
 #include "mlir/Conversion/PDLToPDLInterp/PDLToPDLInterp.h"
@@ -466,8 +469,9 @@ void PatternLowering::generate(BoolNode *boolNode, Block *&currentBlock,
   case Predicates::ConstraintQuestion: {
     auto *cstQuestion = cast<ConstraintQuestion>(question);
     auto applyConstraintOp = pdl_interp::ApplyConstraintOp::create(
-        builder, loc, cstQuestion->getResultTypes(), cstQuestion->getName(),
-        args, cstQuestion->getIsNegated(), success, failure);
+        builder, boolNode->getConstraintLoc(loc), cstQuestion->getResultTypes(),
+        cstQuestion->getName(), args, cstQuestion->getIsNegated(), success,
+        failure);
 
     constraintOpMap[cstQuestion] = applyConstraintOp;
     break;

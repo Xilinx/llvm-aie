@@ -105,7 +105,9 @@ static cl::opt<int> PostPipelinerMaxTryII(
 
 static cl::opt<bool> PostSchedIgnoreMemoryDeps(
     "aie-safe-to-ignore-memory-deps", cl::init(false),
-    cl::desc("Ignore memory deps when we know that it is safe."));
+    cl::desc("Ignore memory deps between loads and stores when we know that "
+             "it is safe. Stores that may write the same address keep their "
+             "order."));
 
 static cl::opt<bool> TestRegDefUseTracker(
     "aie-test-regdefuse-tracker", cl::Hidden, cl::init(false),

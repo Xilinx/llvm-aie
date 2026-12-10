@@ -18,6 +18,7 @@
 #include "AIE4RegisterInfo.h"
 #include "AIE4TargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
 #include "llvm/ADT/SetVector.h"
 #include "llvm/CodeGen/GlobalISel/GISelChangeObserver.h"
@@ -84,14 +85,6 @@ public:
   bool selectAccFloatToMXInt8(MachineInstr &I, MachineRegisterInfo &MRI);
 
   static const char *getName() { return DEBUG_TYPE; }
-
-  // Setup per-MF selector state.
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
 
   Register createDRegSequence(Register ModifierReg, Register IncrReg,
                               Register SizeReg, Register CountReg,
@@ -182,7 +175,8 @@ public:
       std::optional<APInt> Immediate, bool IsSigned) override;
   bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
                             MachineRegisterInfo &MRI) override;
-  bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                             MachineRegisterInfo &MRI,
                              Intrinsic::ID IntrinsicID) override;
   bool selectVPACK(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVUNPACK(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -270,7 +264,8 @@ private:
   bool selectMXStagingFifoLoad(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVMovToQRow(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_CONCAT_VECTORS(MachineInstr &I, MachineRegisterInfo &MRI);
-  bool setupIntModeCtrlRegister(Register ModeReg, MachineRegisterInfo &MRI);
+  bool setupIntModeCtrlRegister(MachineInstr &I, Register ModeReg,
+                                MachineRegisterInfo &MRI);
   StagingLoadOperands collectStagingLoadOperands(MachineInstr &I,
                                                  unsigned NumDefs, bool IsFP8);
   std::pair<bool, std::optional<APInt>>
@@ -2061,6 +2056,18 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
   const Intrinsic::ID IntrinsicID = static_cast<Intrinsic::ID>(
       ConvOp->getOperand(ConvOp->getNumExplicitDefs()).getIntrinsicID());
 
+  // The fused VST.CONV executes at the store. Check its modes before defining
+  // the addressing registers; all addressing variants read the same ones.
+  auto Probe = ConvIndexedStoreMap.find(
+      {ConvOpcode, IntrinsicID, StoreOpcode, /*FitsImm=*/true});
+  if (Probe == ConvIndexedStoreMap.end())
+    Probe = ConvIndexedStoreMap.find(
+        {ConvOpcode, IntrinsicID, StoreOpcode, /*FitsImm=*/false});
+  if (Probe == ConvIndexedStoreMap.end() ||
+      !canDelayCtrlRegReader(*ConvOp, StoreI,
+                             TII.get(Probe->second.ISelOpcode)))
+    return false;
+
   // Resolve the store addressing mode to determine if we can use an immediate.
   std::optional<AddressingModeInfo> AddrModeInfo =
       getOrDefineAddressingRegister(StoreI, MRI);
@@ -2086,7 +2093,7 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
   Register AccReg = ConvOp->getOperand(UseBase).getReg();
   Register IdxInReg = ConvOp->getOperand(UseBase + 1).getReg();
 
-  MIB.setInstr(StoreI);
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(Info.ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(Info.ISelOpcode);
 
   // Defs: [src_out, ][ptr_out]
@@ -3352,8 +3359,10 @@ bool AIE4InstructionSelector::select(MachineInstr &I) {
   MatrixStateDefKeeper KeepMatrixDefsLive(*AllObservers, I, TRI);
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
 
@@ -3922,7 +3931,7 @@ bool AIE4InstructionSelector::selectInsertStagingIndexed(
     assert(I.getNumOperands() > NumDefs + 3 &&
            "Expected mode operand for non-fp8 staging insert");
     Register ModeReg = I.getOperand(NumDefs + 3).getReg();
-    if (!setupIntModeCtrlRegister(ModeReg, MRI))
+    if (!setupIntModeCtrlRegister(I, ModeReg, MRI))
       return false;
   }
 
@@ -4078,8 +4087,9 @@ static StagingLoadInfo getStagingLoadOpcodes(unsigned GenericOpcode, bool IsFP8,
 }
 
 bool AIE4InstructionSelector::setupIntModeCtrlRegister(
-    Register ModeReg, MachineRegisterInfo &MRI) {
+    MachineInstr &I, Register ModeReg, MachineRegisterInfo &MRI) {
   Register CtrlReg(AIE4::crIntMMode);
+  const Register Saved = saveCtrlRegister(MIB, CtrlReg, MRI);
   if (auto Mode = getIConstantVRegValWithLookThrough(ModeReg, MRI)) {
     unsigned ModeConstVal =
         TRI.matchControlRegisterBitwidth(CtrlReg, Mode->Value.getZExtValue());
@@ -4090,6 +4100,7 @@ bool AIE4InstructionSelector::setupIntModeCtrlRegister(
     if (!selectCopy(*CopyInstr, MRI))
       return false;
   }
+  restoreCtrlRegister(I, CtrlReg, Saved, MRI);
   return true;
 }
 
@@ -4240,7 +4251,7 @@ bool AIE4InstructionSelector::selectStagingLoad(MachineInstr &I,
   MIB.setInstr(I);
 
   if (!IsFP8) {
-    if (!setupIntModeCtrlRegister(Operands.ModeReg, MRI))
+    if (!setupIntModeCtrlRegister(I, Operands.ModeReg, MRI))
       return false;
   }
 
@@ -5396,8 +5407,7 @@ bool AIE4InstructionSelector::selectIndexedSRS(MachineInstr &I,
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE4::crSRSMode, crSRSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE4::crSRSMode, crSRSModeVal);
 
   // Create an IndexedIntrinsicInfo with the appropriate opcode based on sign
   // value
@@ -5447,8 +5457,8 @@ bool AIE4InstructionSelector::selectIndexedUPS(MachineInstr &I,
   // Selects the mode of the accumulator for UPS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, TII.getUPSModeControlRegister(), crUPSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, TII.getUPSModeControlRegister(),
+                         crUPSModeVal);
 
   // Create an IndexedIntrinsicInfo with the appropriate opcode based on sign
   // value
@@ -5518,8 +5528,7 @@ bool AIE4InstructionSelector::selectVSRS(MachineInstr &I,
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE4::crSRSMode, CrSrsModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE4::crSRSMode, CrSrsModeVal);
 
   bool resetSignReg = true;
   unsigned OpCode = 0;
@@ -6822,23 +6831,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!LoadOp)
     return false;
 
-  // Do not try to combine if one of the load's defs is used by another
-  // instruction between the load and the VUPS or if there is a store
-  // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI))
-    return false;
-
-  if (!canCombineUPS(*LoadOp, UPSI, MRI))
-    return false;
-
-  const unsigned LoadStoreSize = getLoadStoreSize(*LoadOp);
-  assert(
-      (LoadStoreSize == 256 || LoadStoreSize == 512 || LoadStoreSize == 1024) &&
-      "Unexpected load size for VLDA.UPS combine");
-
-  std::optional<AddressingModeInfo> AddrModeInfo =
-      getOrDefineAddressingRegister(*LoadOp, MRI);
-  if (!AddrModeInfo)
+  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
     return false;
 
   const Register DstReg = UPSI.getOperand(0).getReg();
@@ -6850,9 +6843,42 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
   const bool ConstantSign = SignVal ? true : false;
   // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+  const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeUPS(*LoadOp, UPSI, AddrModeInfo->ImmediateOffset,
-                           ConstantSign && SignVal->Value == 0x1);
+      getCombinedOpcodeUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
+  // Do not try to combine if one of the load's defs is used by another
+  // instruction between the load and the VUPS or if there is a store
+  // between the load and the VUPS.
+  MachineInstr *InsertionPoint = &UPSI;
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+    // If we cannot delay the load, we can try to advance the combined
+    // instruction to the load's position.
+    if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                      /*SideEffectsAreChecked=*/true))
+      return false;
+    InsertionPoint = LoadOp;
+  }
+
+  const unsigned LoadStoreSize = getLoadStoreSize(*LoadOp);
+  assert(
+      (LoadStoreSize == 256 || LoadStoreSize == 512 || LoadStoreSize == 1024) &&
+      "Unexpected load size for VLDA.UPS combine");
+
+  // The addressing registers are defined at the fused instruction.
+  MIB.setInstr(*InsertionPoint);
+  std::optional<AddressingModeInfo> AddrModeInfo =
+      getOrDefineAddressingRegister(*LoadOp, MRI);
+  if (!AddrModeInfo) {
+    MIB.setInstr(UPSI);
+    return false;
+  }
+
+  LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AddrModeInfo->ImmediateOffset,
+                             IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 
@@ -6862,14 +6888,6 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
        (LoadStoreSize == 512 && (DstRegSize == 1024 || DstRegSize == 2048)) ||
        (LoadStoreSize == 1024 && DstRegSize == 2048)) &&
       "Unexpected VLDA.UPS size");
-
-  if (!crUPSModeVal.has_value())
-    return false;
-  // Selects the mode of the accumulator for UPS instructions
-  // 0 – 32-bit accumulator lane
-  // 1 – 64-bit accumulator lane
-  MIB.setInstr(UPSI);
-  setCtrlRegister(MIB, AIE4::crUPSMode, *crUPSModeVal);
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
@@ -6885,6 +6903,11 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
                     MRI);
 
   NewInstr.cloneMemRefs(*LoadOp);
+
+  // Selects the mode of the accumulator for UPS instructions
+  // 0 – 32-bit accumulator lane
+  // 1 – 64-bit accumulator lane
+  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE4::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE4::upsSign0, SignReg);
@@ -6915,7 +6938,7 @@ bool AIE4InstructionSelector::selectExp2AddReduce(MachineInstr &ReduceI,
   // Place at Exp2I's position so the exp2 result stays available for other
   // users. Bail out if the reduce can't be safely advanced to Exp2I's position
   // (e.g. the scalar accumulator is defined between exp2 and add_reduce).
-  if (!canAdvanceOp(*Exp2I, ReduceI, MRI))
+  if (!canAdvanceOp(*Exp2I, ReduceI, MRI, TII.get(AIE4::VEXP2_ADDR_f)))
     return false;
 
   const Register Exp2Result = Exp2I->getOperand(0).getReg();
@@ -6966,12 +6989,10 @@ bool AIE4InstructionSelector::selectVPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie4_pack_I512_I8_I16 ||
                 IntrinsicID == Intrinsic::aie4_pack_I1024_I8_I16;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the Pack instructions
   // 0 – Destination is 4 bits
   // 1 – Destination is 8 bits
-  setCtrlRegister(MIB, AIE4::crPackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::crPackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -7011,9 +7032,7 @@ bool AIE4InstructionSelector::selectVUNPACK(MachineInstr &I,
     llvm_unreachable("Unexpected unpack intrinsic");
   }
 
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
-  setCtrlRegister(MIB, AIE4::crUnpackSize, UnpackSize);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::crUnpackSize, UnpackSize);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -7083,7 +7102,7 @@ bool AIE4InstructionSelector::selectPutMSMx(MachineInstr &I,
 
   // For MXINT8, set EBS control register and normalize to OCP_MXINT8 (0)
   if (cast<GIntrinsic>(I).getIntrinsicID() == Intrinsic::aie4_put_ms_mxi) {
-    setCtrlRegister(MIB, AIE4::crF2BConvEBS, MXType);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE4::crF2BConvEBS, MXType);
     MXType = 0;
   }
 
@@ -7173,7 +7192,7 @@ bool AIE4InstructionSelector::selectFifoLdPopSSUnpack(MachineInstr &I,
   MIB.setInstr(I);
 
   if (SetCrUnpackSize)
-    setCtrlRegister(MIB, AIE4::crUnpackSize, 2);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE4::crUnpackSize, 2);
 
   MachineInstrBuilder MI =
       MIB.buildInstr(Opcode, {DataOut, SrWdPhysReg, FifoOut, PosOut},
@@ -7225,6 +7244,9 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushConvFP6(
   const Register ScaleReg = ConvOp->getOperand(3).getReg();
 
   const unsigned Opcode = TII.getOpCode(I);
+  // TODO: The conversion flags move to the push, past any access in between,
+  // e.g. a get_status_reg or a call.
+  carryCtrlRegs(*ConvOp, I, TII.get(Opcode), MRI);
 
   auto MI = MIB.buildInstr(Opcode, {FifoOut, PtrOut, AvailOut},
                            {FifoIn, AccSrc, ScaleReg, PtrIn, AvailIn});
@@ -7342,13 +7364,15 @@ bool AIE4InstructionSelector::selectVST_FIFO_PushMXINT8_288(
 
   const Register AccIn = ConvOp->getOperand(3).getReg();
   const Register ExpIn = ConvOp->getOperand(4).getReg();
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE4::crF2BConvEBS, *EBSEncoding);
+  // TODO: The conversion flags move to the push, past any access in between,
+  // e.g. a get_status_reg or a call.
+  carryCtrlRegs(*ConvOp, I, TII.get(AIE4::VST_PUSH_288_CONV_mxint8_fp32), MRI);
 
   auto MI = MIB.buildInstr(AIE4::VST_PUSH_288_CONV_mxint8_fp32,
                            {FifoOut, PtrOut, AvailOut},
                            {FifoIn, AccIn, ExpIn, PtrIn, AvailIn});
   MI.cloneMemRefs(I);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::crF2BConvEBS, *EBSEncoding);
   if (!constrainSelectedInstRegOperands(*MI, TII, TRI, RBI))
     return false;
 
@@ -7367,7 +7391,7 @@ bool AIE4InstructionSelector::selectAccFloatToMXInt8(MachineInstr &I,
     llvm_unreachable("Unexpected intrinsic in selectAccFloatToMXInt8");
   const bool IsV64 = isV64MXInt8Conv(IntrID);
 
-  setCtrlRegister(MIB, AIE4::crF2BConvEBS, *EBSEncoding);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE4::crF2BConvEBS, *EBSEncoding);
 
   if (!IsV64) {
     const Register ExpOutReg = I.getOperand(0).getReg();
@@ -7958,6 +7982,8 @@ AIE4InstructionSelector::getCombinedOpcodeUNPACKLoad(
 }
 
 bool AIE4InstructionSelector::setUnpackSizeRegister(MachineIRBuilder &MIB,
+                                                    MachineInstr &I,
+                                                    MachineRegisterInfo &MRI,
                                                     Intrinsic::ID IntrinsicID) {
   // Determine crUnpackSize based on destination (output) size
   // 0 – Destination is 8 bits
@@ -7984,7 +8010,7 @@ bool AIE4InstructionSelector::setUnpackSizeRegister(MachineIRBuilder &MIB,
     llvm_unreachable("Unexpected unpack intrinsic");
   }
 
-  setCtrlRegister(MIB, AIE4::crUnpackSize, UnpackSize);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE4::crUnpackSize, UnpackSize);
   return true;
 }
 

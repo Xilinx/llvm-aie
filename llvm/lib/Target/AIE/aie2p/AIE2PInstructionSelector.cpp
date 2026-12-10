@@ -17,6 +17,7 @@
 #include "AIE2PRegisterInfo.h"
 #include "AIE2PTargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie2p/AIE2PMCTargetDesc.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
@@ -55,17 +56,10 @@ public:
   bool selectCascadeStreamInsn(MachineInstr &I, MachineRegisterInfo &MRI,
                                bool isWrite);
   bool selectVST_FIFO_BFP16(MachineInstr &I, MachineRegisterInfo &MRI);
-  bool selectVST_FIFO_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
+  bool selectVST_FIFO_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI,
+                           unsigned PushOpcode);
 
   static const char *getName() { return DEBUG_TYPE; }
-
-  // Setup per-MF selector state.
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
 
   std::optional<AddressingModeInfo>
   getOrDefineAddressingRegister(MachineInstr &MemI,
@@ -157,7 +151,8 @@ private:
   bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
                      MachineRegisterInfo &MRI) override;
   std::optional<unsigned> getSRSModeForIntrinsic(Intrinsic::ID ID) override;
-  bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                             MachineRegisterInfo &MRI,
                              Intrinsic::ID IntrinsicID) override;
   bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
                             MachineRegisterInfo &MRI) override;
@@ -202,8 +197,10 @@ AIE2PInstructionSelector::AIE2PInstructionSelector(
 bool AIE2PInstructionSelector::select(MachineInstr &I) {
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
 
@@ -498,8 +495,7 @@ bool AIE2PInstructionSelector::selectVSRS(MachineInstr &I,
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE2P::crSRSMode, crSRSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crSRSMode, crSRSModeVal);
 
   if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
     // Handle constant sign through instruction patterns
@@ -526,20 +522,37 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
 
   assert(LoadOp && "Expected SSA.");
 
+  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
+    return false;
+
+  Register DstReg = UPSI.getOperand(0).getReg();
+  // In this case of G_INTRINSIC_W_SIDE_EFFECTS operand 1 is target intrinsic
+  // In this case the operand 2 is the source register which is the loaded value
+  Register ShftReg = UPSI.getOperand(3).getReg();
+  Register SignReg = UPSI.getOperand(4).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
-    if (canAdvanceOp(*LoadOp, UPSI, MRI, /*SideEffectsAreChecked=*/true))
+    if (canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                     /*SideEffectsAreChecked=*/true))
       InsertionPoint = LoadOp;
     else
       return false;
   }
-
-  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
-    return false;
 
   assert(getLoadStoreSize(*LoadOp) == 256 || getLoadStoreSize(*LoadOp) == 512);
 
@@ -551,18 +564,7 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
     return false;
   }
 
-  Register DstReg = UPSI.getOperand(0).getReg();
-  // In this case of G_INTRINSIC_W_SIDE_EFFECTS operand 1 is target intrinsic
-  // In this case the operand 2 is the source register which is the loaded value
-  Register ShftReg = UPSI.getOperand(3).getReg();
-  Register SignReg = UPSI.getOperand(4).getReg();
-
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset,
-                           ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 
@@ -573,11 +575,6 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
           (MemOpLoadStoreSize == 512 &&
            (DstRegSize != 1024 || DstRegSize != 2048))) &&
          "Unexpected VLDA.UPS size");
-
-  // Selects the mode of the accumulator for UPS instructions
-  // 0 – 32-bit accumulator lane
-  // 1 – 64-bit accumulator lane
-  setCtrlRegister(MIB, AIE2P::crUPSMode, *crUPSModeVal);
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
@@ -592,6 +589,11 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
   addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(*LoadOp);
+
+  // Selects the mode of the accumulator for UPS instructions
+  // 0 – 32-bit accumulator lane
+  // 1 – 64-bit accumulator lane
+  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2P::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2P::upsSign0, SignReg);
@@ -2603,12 +2605,10 @@ bool AIE2PInstructionSelector::selectVUNPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie2p_unpack_I1024_I16_I8 ||
                 IntrinsicID == Intrinsic::aie2p_unpack_I512_I16_I8;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the UNPACK instructions
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
-  setCtrlRegister(MIB, AIE2P::crUnpackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2P::crUnpackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2620,12 +2620,10 @@ bool AIE2PInstructionSelector::selectVPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie2p_pack_I512_I8_I16 ||
                 IntrinsicID == Intrinsic::aie2p_pack_I1024_I8_I16;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the Pack instructions
   // 0 – Destination is 4 bits
   // 1 – Destination is 8 bits
-  setCtrlRegister(MIB, AIE2P::crPackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2P::crPackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2942,18 +2940,19 @@ AIE2PInstructionSelector::getCombinedOpcodeUNPACKLoad(
 }
 
 bool AIE2PInstructionSelector::setUnpackSizeRegister(
-    MachineIRBuilder &MIB, Intrinsic::ID IntrinsicID) {
+    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
+    Intrinsic::ID IntrinsicID) {
   // Selects the size of the UNPACK instructions based on source size
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
   switch (IntrinsicID) {
   case Intrinsic::aie2p_unpack_I512_I8_I4:
   case Intrinsic::aie2p_unpack_I1024_I8_I4:
-    setCtrlRegister(MIB, AIE2P::crUnpackSize, 0);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crUnpackSize, 0);
     break;
   case Intrinsic::aie2p_unpack_I512_I16_I8:
   case Intrinsic::aie2p_unpack_I1024_I16_I8:
-    setCtrlRegister(MIB, AIE2P::crUnpackSize, 1);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2P::crUnpackSize, 1);
     break;
   default:
     return false;
@@ -3819,7 +3818,8 @@ bool AIE2PInstructionSelector ::selectVSHUFFLE_BFP(MachineInstr &I,
 }
 
 bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
-                                                   MachineRegisterInfo &MRI) {
+                                                   MachineRegisterInfo &MRI,
+                                                   unsigned PushOpcode) {
   Register ConvResult = StoreI.getOperand(5).getReg();
   MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
   assert(ConvOp && "Expected SSA.");
@@ -3832,6 +3832,12 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   std::optional<LoadStoreOpcodes> LSO =
       getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
   assert(LSO && "Unexpected VST.FIFO.CONV combine failure");
+
+  // The fused VST.PUSH.CONV executes at the push.
+  if (!canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode),
+                             &TII.get(PushOpcode)))
+    return false;
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   Register PtrOut = StoreI.getOperand(0).getReg();
   Register FifoOut = StoreI.getOperand(1).getReg();
@@ -3871,15 +3877,15 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
 
 bool AIE2PInstructionSelector::selectVST_FIFO_BFP16(MachineInstr &I,
                                                     MachineRegisterInfo &MRI) {
-  // First try to match CONV combine
-  if (selectVST_FIFO_CONV(I, MRI))
-    return true;
-
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   const unsigned Opcode =
       (IntrinsicID == Intrinsic::aie2p_fifo_st_push_576_bfp16)
           ? AIE2P::VST_PUSH_576
           : AIE2P::VST_PUSH_544;
+
+  // First try to match CONV combine
+  if (selectVST_FIFO_CONV(I, MRI, Opcode))
+    return true;
 
   const Register PtrOut = I.getOperand(0).getReg();
   const Register FifoOut = I.getOperand(1).getReg();

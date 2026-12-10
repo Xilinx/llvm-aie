@@ -311,24 +311,19 @@ bool matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
 bool matchShuffleToExtractBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
                                     const AIEBaseInstrInfo &TII,
                                     BuildFnTy &MatchInfo);
-/// \return true if \a MemI can be moved just before \a Dest in order to allow
-/// post-increment combining
+/// \return true if \a MemI and \a Dest can be combined into one instruction
+/// built at \a Dest's position.
 bool canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
                    const MachineRegisterInfo &MRI);
-/// \return true if \a Dest can be moved just after \a MemI in order to allow
-/// combining.
+/// \return true if \a MemI and \a Dest can be combined into one instruction
+/// built at \a MemI's position, which executes as \a FusedDesc.
 ///
 /// \param SideEffectsAreChecked When false (the default), asserts that \a Dest
-/// is not a G_INTRINSIC_W_SIDE_EFFECTS and does not load/store. This is the
-/// safe default for most combining scenarios.
-///
-/// WARNING: Setting \p SideEffectsAreChecked to true bypasses critical safety
-/// checks. Only use this in specialized combining flows (e.g., VLDA_UPS
-/// combining in instruction selection) where you have verified that moving
-/// \a Dest is safe despite its side effects. In almost all cases, this
-/// parameter should remain false.
+/// is not a G_INTRINSIC_W_SIDE_EFFECTS and does not load/store. Set it if the
+/// only side effects of \a Dest are the control and status register accesses
+/// of \a FusedDesc, which this checks.
 bool canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
-                  const MachineRegisterInfo &MRI,
+                  const MachineRegisterInfo &MRI, const MCInstrDesc &FusedDesc,
                   bool SideEffectsAreChecked = false);
 /// Find the def instruction for \p Reg, folding away any trivial copies and
 /// bitcasts. May return nullptr if \p Reg is not a generic virtual register.

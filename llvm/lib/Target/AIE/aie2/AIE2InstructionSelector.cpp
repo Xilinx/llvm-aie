@@ -17,6 +17,7 @@
 #include "AIE2RegisterInfo.h"
 #include "AIE2TargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "InstPrinter/AIE2InstPrinter.h"
 #include "MCTargetDesc/AIE2MCTargetDesc.h"
 #include "llvm/IR/IntrinsicsAIE2.h"
@@ -116,13 +117,6 @@ public:
 
   static const char *getName() { return DEBUG_TYPE; }
 
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
-
 private:
   bool selectImpl(MachineInstr &I,
                   CodeGenCoverage &CoverageInfo) const override;
@@ -189,9 +183,11 @@ bool AIE2InstructionSelector::select(MachineInstr &I) {
 
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
 
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
     return true;
@@ -1804,19 +1800,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
 
   assert(LoadOp && "Expected SSA.");
 
-  // Do not try to combine if one of the load's defs is used by another
-  // instruction between the load and the VUPS or if there is a store
-  // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI))
-    return false;
-
   if (!canCombineSRSUPS(*LoadOp, UPSI) ||
       LoadOp->getParent() != UPSI.getParent() || !MRI.hasOneUse(LoadResult))
-    return false;
-
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(*LoadOp, MRI);
-  if (!AMInfo)
     return false;
 
   Register DstReg = UPSI.getOperand(0).getReg();
@@ -1825,17 +1810,39 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   Register ShftReg = UPSI.getOperand(3).getReg();
   Register SignReg = UPSI.getOperand(4).getReg();
 
-  std::optional<LoadStoreOpcodes> LSO;
-  bool ConstantSign = false;
-  if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
-    // SignVal = 1 for signed and 0 for dynamically signed
-    LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
-                                  SignVal.value().Value == 0x1);
-    ConstantSign = true;
-  } else {
-    LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
-                                  false);
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  const bool ConstantSign = SignVal.has_value();
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeSRSUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
+  // Do not try to combine if one of the load's defs is used by another
+  // instruction between the load and the VUPS or if there is a store
+  // between the load and the VUPS.
+  MachineInstr *InsertionPoint = &UPSI;
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+    // If we cannot delay the load, we can try to advance the combined
+    // instruction to the load's position.
+    if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                      /*SideEffectsAreChecked=*/true))
+      return false;
+    InsertionPoint = LoadOp;
   }
+
+  MIB.setInstr(*InsertionPoint);
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(*LoadOp, MRI);
+  if (!AMInfo) {
+    MIB.setInstr(UPSI);
+    return false;
+  }
+
+  LSO = getCombinedOpcodeSRSUPS(AMInfo->MemI, UPSI, AMInfo->ImmediateOffset,
+                                IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 
@@ -2779,29 +2786,33 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_PACK(MachineInstr &StoreI,
       StoreI.getParent() != PackOp->getParent() || !MRI.hasOneUse(PackResult))
     return false;
 
+  // Note: Operand 1 is the ID of the intrinsic
+  Register SrcReg = PackOp->getOperand(2).getReg();
+  Register SignReg = PackOp->getOperand(3).getReg();
+
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  const bool ConstantSign = SignVal.has_value();
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+
+  // The fused VST.PACK executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*PackOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
   std::optional<AddressingModeInfo> AddrModeInfo =
       getOrDefineAddressingRegister(StoreI, MRI);
   if (!AddrModeInfo)
     return false;
 
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = PackOp->getOperand(2).getReg();
-  Register SignReg = PackOp->getOperand(3).getReg();
-
-  std::optional<LoadStoreOpcodes> LSO;
-  bool ConstantSign = false;
-  if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
-    // SignVal = 1 for signed and 0 for dynamically signed
-    LSO = getCombinedOpcodePACK(StoreI, *PackOp, AddrModeInfo->ImmediateOffset,
-                                SignVal.value().Value == 0x1);
-    ConstantSign = true;
-  } else {
-    LSO = getCombinedOpcodePACK(StoreI, *PackOp, AddrModeInfo->ImmediateOffset,
-                                false);
-  }
+  LSO = getCombinedOpcodePACK(StoreI, *PackOp, AddrModeInfo->ImmediateOffset,
+                              IsSigned);
 
   assert(LSO && "Unexpected VST.PACK combine failure");
 
+  carryCtrlRegs(*PackOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   for (auto Def : StoreI.defs())
@@ -2942,29 +2953,34 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_SRS(MachineInstr &StoreI,
       StoreI.getParent() != SrsOp->getParent() || !MRI.hasOneUse(SrsResult))
     return false;
 
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMInfo)
-    return false;
-
   // Note: Operand 1 is the ID of the intrinsic
   Register SrcReg = SrsOp->getOperand(2).getReg();
   Register ShftReg = SrsOp->getOperand(3).getReg();
   Register SignReg = SrsOp->getOperand(4).getReg();
 
-  std::optional<LoadStoreOpcodes> LSO;
-  bool ConstantSign = false;
-  if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
-    // SignVal = 1 for signed and 0 for dynamically signed
-    LSO = getCombinedOpcodeSRSUPS(StoreI, *SrsOp, AMInfo->ImmediateOffset,
-                                  SignVal.value().Value == 0x1);
-    ConstantSign = true;
-  } else {
-    LSO =
-        getCombinedOpcodeSRSUPS(StoreI, *SrsOp, AMInfo->ImmediateOffset, false);
-  }
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  const bool ConstantSign = SignVal.has_value();
+  const bool IsSigned = ConstantSign && SignVal->Value == 0x1;
+
+  // The fused VST.SRS executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeSRSUPS(StoreI, *SrsOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*SrsOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AMInfo)
+    return false;
+
+  LSO = getCombinedOpcodeSRSUPS(StoreI, *SrsOp, AMInfo->ImmediateOffset,
+                                IsSigned);
 
   assert(LSO && "Unexpected VST.SRS combine failure");
+
+  carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   if (MRI.getType(SrsResult).getSizeInBits() == 512) {
     makeDeadMI(*SrsOp, MRI);

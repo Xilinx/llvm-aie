@@ -607,11 +607,18 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   Target.markTopoDirty();
 }
 
+/// Memory deps may only be ignored for load/store pairs. Store/store pairs
+/// always go through the regular alias check, to preserve WAW ordering.
+static bool canIgnoreMemDep(const SUnit *SUa, const SUnit *SUb) {
+  return !(SUa->getInstr()->mayStore() && SUb->getInstr()->mayStore());
+}
+
 bool DataDependenceHelper::mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) {
   if (!MemDeps)
     return false;
-  // All memory accesses in the region are proved non-aliasing; skip chain deps.
-  if (SafeToIgnoreMemDeps)
+  // All memory accesses in the region are proved non-aliasing; skip chain deps,
+  // except between two stores.
+  if (SafeToIgnoreMemDeps && canIgnoreMemDep(SUa, SUb))
     return false;
   // When building a pipelined schedule, the DAG contains two copies of the
   // loop body. Instructions with NodeNum >= PipeliningNInstr belong to the
@@ -769,8 +776,9 @@ bool InterBlockEdges::isFixedNode(const SUnit &SU) const {
 }
 
 bool InterBlockEdges::mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) {
-  if (SafeToIgnoreMemDeps && Boundary) {
-    // Suppress memory edges that cross the pre/post boundary.
+  if (SafeToIgnoreMemDeps && Boundary && canIgnoreMemDep(SUa, SUb)) {
+    // Suppress memory edges that cross the pre/post boundary, except between
+    // two stores.
     const bool AIsPost = SUa->NodeNum >= *Boundary;
     const bool BIsPost = SUb->NodeNum >= *Boundary;
     if (AIsPost != BIsPost)

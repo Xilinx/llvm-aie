@@ -372,6 +372,64 @@ bodies. The lambda body of a Pattern expects a single
 Pattern => replace op<my_dialect.foo>(operands: ValueRange) with operands;
 ```
 
+#### Pattern templates
+
+A pattern template takes named constraints or rewrites as arguments. An
+instantiation substitutes those callables and emits an ordinary PDL pattern.
+Give each instantiation a name to identify the generated pattern in debug
+output. Set the benefit on each instantiation to control its priority among
+patterns that match the same root.
+
+```pdll
+Constraint AtProducer(compute: Op) { return compute; }
+Constraint AtConversion(compute: Op) {
+  return op<arith.fptosi>(compute.0);
+}
+
+template Pattern LowerProduct<SelectRoot> {
+  let compute = op<arith.mulf>(_: ValueRange);
+  let root = SelectRoot(compute);
+  erase root;
+}
+instantiate LowerProducer = LowerProduct<AtProducer> with benefit(8);
+instantiate LowerConversion = LowerProduct<AtConversion> with benefit(12);
+```
+
+These declarations generate `LowerProducer` rooted at `arith.mulf` and
+`LowerConversion` rooted at `arith.fptosi`. Each instantiation uses the
+operation passed to its rewrite statement as its root.
+
+To generate these two variants with the same metadata, replace the two
+instantiation declarations with a list and a single instantiation:
+
+```pdll
+let Roots = [Producer: AtProducer, Converted: AtConversion];
+instantiate Lower = LowerProduct<each Roots> with benefit(12);
+```
+
+A module-level `let` names a nonempty list of previously declared constraints
+or rewrites. Each entry can supply a label of the form `Label: Callable`. An
+unlabeled entry uses its callable name as its label. Labels must be unique
+within the list.
+
+An `each` argument instantiates the template once per list entry. Several
+`each` arguments produce the Cartesian product in list order, with the last
+argument varying fastest. Each generated pattern name consists of the
+instantiation name followed by the selected labels separated by underscores.
+Generated names must be unique among module declarations.
+
+`template`, `instantiate`, and `each` are contextual keywords. They
+remain available as identifiers, for example as the name of a constraint.
+
+The template body is checked separately for each instantiation, with the
+signatures of the selected callables. Template parameters bind those callables
+for the body only. Other references to named PDLL declarations resolve as of
+the template definition. An included file can supply templates and lists to later
+declarations in the including file.
+
+The list example emits `Lower_Producer` rooted at `arith.mulf` and
+`Lower_Converted` rooted at `arith.fptosi`, both with benefit 12.
+
 ### Variables
 
 Variables in PDLL represent specific instances of IR entities, such as `Value`s,

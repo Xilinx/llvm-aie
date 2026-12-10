@@ -459,6 +459,15 @@ AIE2PRegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2PRegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2P::mCRmRegClass.contains(PhysReg) ||
+         AIE2P::mCRFPRegClass.contains(PhysReg);
+}
+
+bool AIE2PRegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2P::mSRmRegClass.contains(PhysReg);
+}
+
 std::optional<MCRegister>
 AIE2PRegisterInfo::getStatusRegister(unsigned Idx) const {
   // Status Register Map. Keys based on encoding.
@@ -759,6 +768,28 @@ AIE2PRegisterInfo::matchStatusRegisterBitwidth(Register StatusReg,
 
 Register AIE2PRegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2P::unpackSign0;
+}
+
+std::optional<int64_t>
+AIE2PRegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE2P::srsSign0:
+  case AIE2P::upsSign0:
+  case AIE2P::packSign0:
+  case AIE2P::unpackSign0:
+  case AIE2P::vaddSign0:
+    return 0;
+  case AIE2P::srsSign1:
+  case AIE2P::upsSign1:
+  case AIE2P::packSign1:
+  case AIE2P::unpackSign1:
+  case AIE2P::vaddSign1:
+  case AIE2P::crMCDEn:
+  case AIE2P::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
 }
 
 Register AIE2PRegisterInfo::getPackSignCtrlReg() const {

@@ -53,6 +53,8 @@ public:
   unsigned getMvSclMultiSlotPseudoOpcode() const override;
   std::optional<int64_t> getMoveImmOperand(unsigned Opcode,
                                            int64_t Imm) const override;
+  bool isSetCtrlReg(const MachineInstr &MI) const override;
+  bool isGetCtrlReg(const MachineInstr &MI) const override;
   unsigned getAddSclOpcode() const override;
   unsigned getMoveToMSOpcode(MachineInstr &I,
                              unsigned ConstTLastVal) const override;

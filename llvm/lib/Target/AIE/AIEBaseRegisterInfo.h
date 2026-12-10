@@ -165,6 +165,13 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     llvm_unreachable("Target didn't implement getSRSModeCtrlReg!");
   }
 
+  /// \return the value of \p Reg that selected instructions assume and that it
+  /// holds across calls, if any, e.g. 0 for the sign register of an unsigned
+  /// srs.
+  virtual std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const {
+    return std::nullopt;
+  }
+
   /// Given a register bank and operand type, return the smallest register class
   /// that can hold a value on that bank.
   virtual const TargetRegisterClass &
@@ -207,10 +214,20 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
   virtual std::optional<MCRegister> getControlRegister(unsigned Idx) const {
     return std::nullopt;
   }
+  /// Whether \p PhysReg is a control register: a mode or sign that
+  /// instructions read implicitly.
+  virtual bool isControlRegister(MCRegister PhysReg) const {
+    llvm_unreachable("Target didn't implement isControlRegister!");
+  }
   /// \return the status register that index \p Idx of the set_status_reg and
   /// get_status_reg intrinsics selects, if any.
   virtual std::optional<MCRegister> getStatusRegister(unsigned Idx) const {
     return std::nullopt;
+  }
+  /// Whether \p PhysReg is a status register: flags that instructions set
+  /// implicitly.
+  virtual bool isStatusRegister(MCRegister PhysReg) const {
+    llvm_unreachable("Target didn't implement isStatusRegister!");
   }
   virtual unsigned matchStatusRegisterBitwidth(Register StatusReg,
                                                unsigned SrcConstVal) const {

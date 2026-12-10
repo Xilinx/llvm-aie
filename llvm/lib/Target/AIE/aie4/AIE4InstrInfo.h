@@ -39,6 +39,9 @@ public:
 
   unsigned getReturnOpcode() const override;
   unsigned getMvSclMultiSlotPseudoOpcode() const override;
+  bool isSetCtrlReg(const MachineInstr &MI) const override;
+  bool isGetCtrlReg(const MachineInstr &MI) const override;
+  bool accessesStatusReg(const MachineInstr &MI) const override;
   unsigned getSetStatusRegisterOpcode() const override;
   SmallVector<unsigned, 2>
   getMovesImmToCtrlReg(MCRegister CtrlReg) const override;

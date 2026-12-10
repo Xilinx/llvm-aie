@@ -13,6 +13,7 @@
 #include "mlir/Dialect/PDL/IR/PDLTypes.h"
 #include "mlir/IR/Builders.h"
 #include "mlir/IR/BuiltinOps.h"
+#include "mlir/IR/Location.h"
 #include "mlir/IR/Verifier.h"
 #include "mlir/Tools/PDLL/AST/Context.h"
 #include "mlir/Tools/PDLL/AST/Nodes.h"
@@ -22,6 +23,7 @@
 #include "llvm/ADT/ScopedHashTable.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/TypeSwitch.h"
+#include "llvm/Support/SaveAndRestore.h"
 #include <optional>
 
 using namespace mlir;
@@ -129,6 +131,9 @@ private:
 
   /// The source manager of the PDLL ast.
   const llvm::SourceMgr &sourceMgr;
+
+  /// The instantiation site or nested call site within a template expansion.
+  LocationAttr inlinedAt;
 };
 } // namespace
 
@@ -155,8 +160,11 @@ Location CodeGen::genLoc(llvm::SMLoc loc) {
       (loc.getPointer() - bufferInfo.getPointerForLineNumber(lineNo)) + 1;
   auto *buffer = sourceMgr.getMemoryBuffer(fileID);
 
-  return FileLineColLoc::get(builder.getContext(),
-                             buffer->getBufferIdentifier(), lineNo, column);
+  Location fileLoc = FileLineColLoc::get(
+      builder.getContext(), buffer->getBufferIdentifier(), lineNo, column);
+  if (inlinedAt)
+    return CallSiteLoc::get(fileLoc, inlinedAt);
+  return fileLoc;
 }
 
 Type CodeGen::genType(ast::Type type) {
@@ -290,6 +298,9 @@ void CodeGen::genImpl(const ast::PatternDecl *decl) {
 
   OpBuilder::InsertionGuard savedInsertPoint(builder);
   builder.setInsertionPointToStart(pattern.getBody());
+  llvm::SaveAndRestore caller(inlinedAt);
+  if (decl->isTemplateInstantiation())
+    inlinedAt = pattern.getLoc();
   gen(decl->getBody());
 }
 
@@ -600,7 +611,10 @@ CodeGen::genConstraintOrRewriteCall(const T *decl, Location loc,
     return pdlOp->getResults();
   }
 
-  // Otherwise, this is a PDLL decl.
+  // Keep the chain of calls that led to a body within a template expansion.
+  llvm::SaveAndRestore caller(inlinedAt);
+  if (inlinedAt)
+    inlinedAt = loc;
   VariableMapTy::ScopeTy varScope(variables);
 
   // Map the inputs of the call to the decl arguments.
@@ -609,8 +623,9 @@ CodeGen::genConstraintOrRewriteCall(const T *decl, Location loc,
   for (auto it : llvm::zip(inputs, decl->getInputs()))
     variables.insert(std::get<1>(it), {std::get<0>(it)});
 
-  // Visit the body of the call as normal.
-  gen(cstBody);
+  // Keep the local bindings available while generating the return values.
+  for (const ast::Stmt *stmt : cstBody->getChildren())
+    gen(stmt);
 
   // If the decl has no results, there is nothing to do.
   if (cstBody->getChildren().empty())

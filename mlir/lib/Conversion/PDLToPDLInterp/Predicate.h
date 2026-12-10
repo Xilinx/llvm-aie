@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // This file contains definitions for "predicates" used when converting PDL into
@@ -725,9 +728,9 @@ public:
   /// Create a predicate that applies a generic constraint.
   Predicate getConstraint(StringRef name, ArrayRef<Position *> args,
                           ArrayRef<Type> resultTypes, bool isNegated) {
-    return {ConstraintQuestion::get(
-                uniquer, std::make_tuple(name, args, resultTypes, isNegated)),
-            TrueAnswer::get(uniquer)};
+    auto *question = ConstraintQuestion::get(
+        uniquer, std::make_tuple(name, args, resultTypes, isNegated));
+    return {question, TrueAnswer::get(uniquer)};
   }
 
   /// Create a predicate comparing a value with null.

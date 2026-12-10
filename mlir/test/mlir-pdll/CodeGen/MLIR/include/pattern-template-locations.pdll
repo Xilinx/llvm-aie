@@ -1,0 +1,6 @@
+template Pattern Lower<Find, Erase> {
+  let root = Find();
+  rewrite root with {
+    Erase(root);
+  };
+}

@@ -60,6 +60,8 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
   const TargetRegisterClass *
   getGPRRegClass(const MachineFunction &MF) const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
+  bool isControlRegister(MCRegister PhysReg) const override;
+  bool isStatusRegister(MCRegister PhysReg) const override;
   std::optional<MCRegister> getStatusRegister(unsigned Idx) const override;
 
   /// Given a register bank and operand type, return the smallest register class
@@ -83,6 +85,7 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
                                        unsigned SrcConstVal) const override;
 
   Register getUnpackSignCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 
   void getTargetSubRegs(std::vector<unsigned> &, unsigned Size,
                         const RegisterBank &RB) const override;
