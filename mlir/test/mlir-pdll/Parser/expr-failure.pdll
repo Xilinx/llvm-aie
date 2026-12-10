@@ -249,7 +249,7 @@ Pattern {
 // -----
 
 Pattern {
-  // CHECK: expected colon after integer literal
+  // CHECK: expected colon after numeric literal
   let tuple = (10 = _: Value);
   erase op<>;
 }
@@ -297,7 +297,7 @@ Pattern {
 Pattern {
   let root = op<func.func> -> ();
   3;
-  // CHECK: expected colon after integer literal
+  // CHECK: expected colon after numeric literal
   replace root with root;
 }
 
@@ -306,8 +306,72 @@ Pattern {
 Pattern {
   let root = op<func.func> -> ();
   3 :;
-  // CHECK: expected integer type
+  // CHECK: expected numeric attribute type
   replace root with root;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected integer or floating-point literal after `-`
+  let attr = -;
+}
+
+// -----
+
+Pattern {
+  let attr: Attr;
+  // CHECK: expected integer or floating-point literal after `-`
+  let negative = -attr;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected colon after numeric literal
+  let attr = -1;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected numeric attribute type
+  let attr = -1 :;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected colon after numeric literal
+  let attr = 1.2;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected numeric attribute type
+  let attr = -1.2 :;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected digits in floating-point exponent
+  let attr = 1.2e : f32;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected digits in floating-point exponent
+  let attr = 1.2e+ : f32;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected digits in floating-point exponent
+  let attr = 1.2E- : f32;
 }
 
 // -----

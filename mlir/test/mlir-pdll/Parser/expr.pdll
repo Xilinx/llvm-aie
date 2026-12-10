@@ -24,6 +24,62 @@ Pattern {
 // -----
 
 // CHECK-LABEL: Module
+// CHECK: VariableDecl {{.*}} Name<negative> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-1:i64">
+// CHECK: VariableDecl {{.*}} Name<spacedNegative> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-2:si32">
+// CHECK: VariableDecl {{.*}} Name<minimum> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-9223372036854775808:i64">
+// CHECK: VariableDecl {{.*}} Name<positiveFloat> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"1.2:f32">
+// CHECK: VariableDecl {{.*}} Name<negativeFloat> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-1.2:f32">
+// CHECK: VariableDecl {{.*}} Name<negativeZero> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-0.0:f64">
+// CHECK: VariableDecl {{.*}} Name<exponent> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"1.25e2:f64">
+// CHECK: VariableDecl {{.*}} Name<negativeExponent> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"1.25e-2:f64">
+// CHECK: VariableDecl {{.*}} Name<positiveExponent> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"-1.25E+2:f64">
+// CHECK: VariableDecl {{.*}} Name<emptyFraction> Type<Attr>
+// CHECK-NEXT: {{.*}}AttributeExpr {{.*}} Value<"1.:f32">
+Pattern {
+  let negative = -1 : i64;
+  let spacedNegative = - /* sign */ 2 : si32;
+  let minimum = -9223372036854775808 : i64;
+  let positiveFloat = 1.2 : f32;
+  let negativeFloat = -1.2 : f32;
+  let negativeZero = -0.0 : f64;
+  let exponent = 1.25e2 : f64;
+  let negativeExponent = 1.25e-2 : f64;
+  let positiveExponent = -1.25E+2 : f64;
+  let emptyFraction = 1. : f32;
+  erase _: Op;
+}
+
+// -----
+
+// CHECK-LABEL: Module
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_subConstraint>
+// CHECK: AttributeExpr {{.*}} Value<"1:i64">
+// CHECK: AttributeExpr {{.*}} Value<"1:i64">
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_subConstraint>
+// CHECK: AttributeExpr {{.*}} Value<"1:i64">
+// CHECK: AttributeExpr {{.*}} Value<"-1:i64">
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_subConstraint>
+// CHECK: AttributeExpr {{.*}} Value<"1.2:f32">
+// CHECK: AttributeExpr {{.*}} Value<"0.2:f32">
+Pattern {
+  let difference = 1:i64-1:i64;
+  let subtractNegative = 1:i64--1:i64;
+  let floatDifference = 1.2:f32-0.2:f32;
+  erase _: Op;
+}
+
+// -----
+
+// CHECK-LABEL: Module
 // CHECK: `-AttributeExpr {{.*}} Value<""value"">
 Pattern {
   let attr = "value";
@@ -256,6 +312,23 @@ Pattern {
   let firstEltIndex = tuple.0;
   let firstEltName = tuple.firstElt;
 
+  erase _: Op;
+}
+
+// -----
+
+// Numeric member chains must not be lexed as floating-point literals.
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<result> Type<Value>
+// CHECK: MemberAccessExpr {{.*}} Member<0> Type<Value>
+// CHECK: MemberAccessExpr {{.*}} Member<0> Type<Op<test.foo>>
+// CHECK: VariableDecl {{.*}} Name<spacedResult> Type<Value>
+// CHECK: MemberAccessExpr {{.*}} Member<0> Type<Value>
+// CHECK: MemberAccessExpr {{.*}} Member<0> Type<Op<test.foo>>
+Pattern {
+  let tuple = (op<test.foo>);
+  let result = tuple.0.0;
+  let spacedResult = tuple. /* member */ 0 . 0;
   erase _: Op;
 }
 

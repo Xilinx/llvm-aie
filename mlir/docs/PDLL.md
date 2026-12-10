@@ -886,6 +886,19 @@ let trueConstant = op<arith.constant> {value = true};
 let falseConstant = op<arith.constant> {value = false};
 ```
 
+Integer and floating-point attributes can be written as a numeric literal
+followed by `:` and a type, without the `attr<"...">` wrapper. Numeric literals
+may have a leading `-`. Floating-point literals contain a decimal point and may
+include an exponent:
+
+```pdll
+let integerConstant = op<arith.constant> {value = -1 : i64};
+
+let floatConstant = op<arith.constant> {value = 1.2 : f32};
+
+let negativeFloatConstant = op<arith.constant> {value = -1.25e-2 : f64};
+```
+
 ### Type Expression
 
 A type expression represents a literal MLIR type. It allows for statically
