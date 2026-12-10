@@ -345,11 +345,16 @@ class RegLiveRangeTracker {
     /// pairwise disjoint.
     SmallVector<PartSet, 16> LiveUnits;
 
-    /// Live units that belong to no live range: the live-out units and the
-    /// units of discarded ranges. They are only ever killed by defs, never
-    /// merged, and make the ranges they overlap reserved. They may overlap
-    /// the units of live ranges.
-    PartSet OutLive;
+    /// The union of the live units of all live ranges. It is a summary that
+    /// lets an access that overlaps no live range skip the scan over all
+    /// ranges.
+    PartSet AllLive;
+
+    /// Live units that no live range owns. Only a def removes units from
+    /// here, and no range ever takes them over. A def whose units overlap
+    /// them makes the range of that def reserved. Units enter through
+    /// initUnownedUnits (live-outs) and discardLiveRange.
+    PartSet UnownedUnits;
 
     /// Register units of the registers used implicitly.
     PartSet ImplicitUnits;
@@ -412,11 +417,12 @@ class RegLiveRangeTracker {
   void collectOperandsAndFirstDefs(ArrayRef<MachineInstr *> SemanticOrder,
                                    LivenessScanState &State);
 
-  /// Initialize the out-live units from the live-out registers.
-  void initOutLive(const MachineBasicBlock &MBB, LivenessScanState &State);
+  /// Initialize the unowned units from the live-out registers.
+  void initUnownedUnits(const MachineBasicBlock &MBB, LivenessScanState &State);
 
-  /// Return true if the live units of all live ranges are pairwise disjoint
-  /// and discarded or absorbed ranges hold no units.
+  /// Return true if the live units of all live ranges are pairwise disjoint,
+  /// discarded or absorbed ranges hold no live units, and AllLive is exactly
+  /// their union.
   bool areLiveUnitsDisjoint(const LivenessScanState &State) const;
 
   /// Return true if the access \p MO to the registers with units \p RegUnits
@@ -444,7 +450,7 @@ class RegLiveRangeTracker {
   bool absorbLiveRanges(unsigned TargetIdx, ArrayRef<unsigned> SrcIdxs,
                         LivenessScanState &State);
 
-  /// Return the units that are still live, in any live range or the out-live
+  /// Return the units that are still live, in any live range or the unowned
   /// units, at the top of the block once the scan is complete.
   PartSet getTopLiveUnits(const LivenessScanState &State) const;
 
@@ -486,7 +492,7 @@ class RegLiveRangeTracker {
                        LivenessScanState &State);
 
   /// Drop a live range that could not be merged with an overlapping one. Its
-  /// live units join the out-live units.
+  /// live units join the unowned units.
   void discardLiveRange(unsigned LRIdx, LivenessScanState &State);
 
   /// Merge the per-sub-register live ranges of a composite physical register
