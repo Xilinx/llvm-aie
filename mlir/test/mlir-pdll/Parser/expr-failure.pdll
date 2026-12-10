@@ -822,3 +822,86 @@ Pattern {
   // CHECK: expected ')' after abs operand
   let result = math_abs(true ? 1 : i64 : 2 : i64;
 }
+
+// -----
+
+Pattern {
+  // CHECK: undefined reference to `missing`
+  let dictionary = {missing = "value"};
+}
+
+// -----
+
+Pattern {
+  // CHECK: undefined reference to `missing`
+  let dictionary = {missing};
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Type` to the expected type of `Attr`
+  let dictionary = {type<"i32"> = "value"};
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Value` to the expected type of `Attr`
+  let dictionary = {_: Value = "value"};
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let dictionary = {"key" = };
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let dictionary = { = "value"};
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected `}` to close dictionary attribute
+  let dictionary = {"key" "value"};
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected `}` to close dictionary attribute
+  let dictionary = {"key" = true "other" = false};
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let dictionary = {"key",};
+}
+
+// -----
+
+Rewrite DictionaryKey() -> Attr => "key";
+Pattern {
+  // CHECK: unable to invoke `Rewrite` within a match section
+  let dictionary = {DictionaryKey() = true};
+}
+
+// -----
+
+Constraint DictionaryKey() -> Attr => "key";
+Pattern {
+  let root = op<test.root>;
+  rewrite root with {
+    // CHECK: unable to invoke `Constraint` within a rewrite section
+    let dictionary = {DictionaryKey() = true};
+    erase root;
+  };
+}

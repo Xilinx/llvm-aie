@@ -45,24 +45,110 @@ TEST_F(BuiltinTest, addEntryToDictionaryAttr) {
   TestPDLResultList results(1);
 
   auto dictAttr = rewriter.getDictionaryAttr({});
-  EXPECT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
+  auto firstValue = rewriter.getI16IntegerAttr(1);
+  auto secondValue = rewriter.getI16IntegerAttr(2);
+  auto replacementValue = rewriter.getI16IntegerAttr(3);
+  ASSERT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
       rewriter, results,
-      {dictAttr, rewriter.getStringAttr("testAttr"),
-       rewriter.getI16IntegerAttr(0)})));
-  ASSERT_TRUE(results.getResults().size() == 1);
-  mlir::Attribute updated = results.getResults().front().cast<Attribute>();
-  EXPECT_TRUE(cast<DictionaryAttr>(updated).contains("testAttr"));
+      {dictAttr, rewriter.getStringAttr("testAttr"), firstValue})));
+  ASSERT_EQ(results.getResults().size(), 1u);
+  auto updated =
+      cast<DictionaryAttr>(results.getResults().front().cast<Attribute>());
+  EXPECT_EQ(updated.size(), 1u);
+  EXPECT_EQ(updated.get("testAttr"), firstValue);
 
   results = TestPDLResultList(1);
-  EXPECT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
+  ASSERT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
       rewriter, results,
-      {updated, rewriter.getStringAttr("testAttr2"),
-       rewriter.getI16IntegerAttr(0)})));
-  ASSERT_TRUE(results.getResults().size() == 1);
-  mlir::Attribute second = results.getResults().front().cast<Attribute>();
+      {updated, rewriter.getStringAttr("testAttr2"), secondValue})));
+  ASSERT_EQ(results.getResults().size(), 1u);
+  auto second =
+      cast<DictionaryAttr>(results.getResults().front().cast<Attribute>());
+  EXPECT_EQ(second.size(), 2u);
+  EXPECT_EQ(second.get("testAttr"), firstValue);
+  EXPECT_EQ(second.get("testAttr2"), secondValue);
 
-  EXPECT_TRUE(cast<DictionaryAttr>(second).contains("testAttr"));
-  EXPECT_TRUE(cast<DictionaryAttr>(second).contains("testAttr2"));
+  results = TestPDLResultList(1);
+  ASSERT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
+      rewriter, results,
+      {second, rewriter.getStringAttr("testAttr"), replacementValue})));
+  ASSERT_EQ(results.getResults().size(), 1u);
+  auto replaced =
+      cast<DictionaryAttr>(results.getResults().front().cast<Attribute>());
+  EXPECT_EQ(replaced.size(), 2u);
+  EXPECT_EQ(replaced.get("testAttr"), replacementValue);
+  EXPECT_EQ(replaced.get("testAttr2"), secondValue);
+}
+
+TEST_F(BuiltinTest, addEntryToDictionaryAttrTypedKey) {
+  auto key = StringAttr::get("key", rewriter.getI32Type());
+  auto firstValue = rewriter.getI32IntegerAttr(1);
+  auto replacementValue = rewriter.getI32IntegerAttr(2);
+  auto dict = rewriter.getDictionaryAttr({});
+
+  for (Attribute value : {firstValue, replacementValue}) {
+    TestPDLResultList results(1);
+    ASSERT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
+        rewriter, results, {dict, key, value})));
+    ASSERT_EQ(results.getResults().size(), 1u);
+    dict = cast<DictionaryAttr>(results.getResults().front().cast<Attribute>());
+    ASSERT_EQ(dict.size(), 1u);
+    EXPECT_EQ(dict.get("key"), value);
+    EXPECT_EQ(dict.getValue().front().getName(), rewriter.getStringAttr("key"));
+  }
+}
+
+TEST_F(BuiltinTest, addEntryToDictionaryAttrEscapedKeys) {
+  StringRef keys[] = {"with spaces", "quote\"slash\\line\n",
+                      StringRef("a\0b", 3), StringRef("\0", 1)};
+  auto firstValue = rewriter.getI32IntegerAttr(1);
+  auto replacementValue = rewriter.getI32IntegerAttr(2);
+  for (StringRef key : keys) {
+    auto dict = rewriter.getDictionaryAttr({});
+    for (Attribute value : {firstValue, replacementValue}) {
+      TestPDLResultList results(1);
+      ASSERT_TRUE(succeeded(builtin::addEntryToDictionaryAttr(
+          rewriter, results, {dict, rewriter.getStringAttr(key), value})));
+      ASSERT_EQ(results.getResults().size(), 1u);
+      dict =
+          cast<DictionaryAttr>(results.getResults().front().cast<Attribute>());
+      ASSERT_EQ(dict.size(), 1u);
+      EXPECT_EQ(dict.get(key), value);
+      EXPECT_EQ(dict.getValue().front().getName().getValue(), key);
+    }
+  }
+}
+
+TEST_F(BuiltinTest, addEntryToDictionaryAttrInvalidArguments) {
+  auto dict = rewriter.getDictionaryAttr({});
+  auto key = rewriter.getStringAttr("key");
+  auto value = rewriter.getI32IntegerAttr(1);
+  Attribute invalidDicts[] = {value, key, rewriter.getArrayAttr({}),
+                              Attribute()};
+  for (Attribute invalidDict : invalidDicts) {
+    TestPDLResultList results(1);
+    EXPECT_TRUE(failed(builtin::addEntryToDictionaryAttr(
+        rewriter, results, {invalidDict, key, value})));
+    EXPECT_TRUE(results.getResults().empty());
+  }
+
+  Attribute invalidKeys[] = {value,
+                             dict,
+                             rewriter.getArrayAttr({}),
+                             rewriter.getStringAttr(""),
+                             StringAttr::get("", rewriter.getI32Type()),
+                             Attribute()};
+  for (Attribute invalidKey : invalidKeys) {
+    TestPDLResultList results(1);
+    EXPECT_TRUE(failed(builtin::addEntryToDictionaryAttr(
+        rewriter, results, {dict, invalidKey, value})));
+    EXPECT_TRUE(results.getResults().empty());
+  }
+
+  TestPDLResultList results(1);
+  EXPECT_TRUE(failed(builtin::addEntryToDictionaryAttr(
+      rewriter, results, {dict, key, Attribute()})));
+  EXPECT_TRUE(results.getResults().empty());
 }
 
 TEST_F(BuiltinTest, addElemToArrayAttr) {
