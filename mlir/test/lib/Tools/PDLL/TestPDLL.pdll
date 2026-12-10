@@ -113,3 +113,31 @@ Pattern TestSelectInvalidMatchCondition {
   let selected = condition ? attr<"1 : i32"> : attr<"\"fallback\"">;
   replace root with op<test.success> {value = selected};
 }
+
+Pattern TestStringConcatLiteral {
+  let helloWorld = "Hello " + "world!";
+  replace op<test.concat_literal> with op<test.success> {value = helloWorld};
+}
+
+Constraint ConcatStrings(lhs: Attr, rhs: Attr) -> Attr {
+  return lhs + rhs;
+}
+
+Pattern TestStringConcatMatch {
+  let root = op<test.concat_match> {lhs = lhs: Attr, rhs = rhs: Attr};
+  let concatenated = ConcatStrings(lhs, rhs);
+  replace root with op<test.success> {value = concatenated};
+}
+
+Rewrite ConcatStringsRewrite(lhs: Attr, rhs: Attr) -> Attr {
+  let concatenated = lhs + rhs + "";
+  return concatenated;
+}
+
+Pattern TestStringConcatRewrite {
+  let root = op<test.concat_rewrite> {lhs = lhs: Attr, rhs = rhs: Attr};
+  rewrite root with {
+    let concatenated = ConcatStringsRewrite(lhs, rhs);
+    replace root with op<test.success> {value = concatenated};
+  };
+}

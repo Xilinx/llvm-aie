@@ -899,6 +899,18 @@ let floatConstant = op<arith.constant> {value = 1.2 : f32};
 let negativeFloatConstant = op<arith.constant> {value = -1.25e-2 : f64};
 ```
 
+The `+` operator also concatenates string attributes:
+
+```pdll
+let helloWorld = "Hello " + "world!";
+```
+
+Both operands must be ordinary string attributes (`NoneType`); explicitly typed
+strings are not supported. Strings are not implicitly converted to or from
+numeric attributes. Concatenation is available in both match and rewrite
+contexts; in an explicit rewrite section, assign the result using `let`, as with
+numeric arithmetic.
+
 ### Conditional Expression
 
 A conditional expression `condition ? trueValue : falseValue` selects one of two

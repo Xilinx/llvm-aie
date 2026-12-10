@@ -135,3 +135,31 @@ func.func @select_invalid_match_condition() {
   // CHECK-NEXT: return
   return
 }
+
+// CHECK-LABEL: func @concat_strings
+func.func @concat_strings() {
+  // CHECK-NEXT: "test.success"() {value = "Hello world!"}
+  "test.concat_literal"() : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "Hello world!"}
+  "test.concat_match"() {lhs = "Hello ", rhs = "world!"} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "suffix"}
+  "test.concat_match"() {lhs = "", rhs = "suffix"} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "Hello world!"}
+  "test.concat_rewrite"() {lhs = "Hello ", rhs = "world!"} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "prefix"}
+  "test.concat_rewrite"() {lhs = "prefix", rhs = ""} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = ""}
+  "test.concat_rewrite"() {lhs = "", rhs = ""} : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// CHECK-LABEL: func @concat_mixed_types
+func.func @concat_mixed_types() {
+  // CHECK-NEXT: "test.concat_match"() {lhs = "value", rhs = 1 : i32}
+  "test.concat_match"() {lhs = "value", rhs = 1 : i32} : () -> ()
+  // CHECK-NEXT: "test.concat_match"() {lhs = 1 : i32, rhs = "value"}
+  "test.concat_match"() {lhs = 1 : i32, rhs = "value"} : () -> ()
+  // CHECK-NEXT: return
+  return
+}

@@ -282,6 +282,19 @@ LogicalResult static binaryOp(PatternRewriter &rewriter, PDLResultList &results,
     results.push_back(rewriter.getFloatAttr(floatType, resultVal));
     return success();
   }
+
+  if (auto lhsStringAttr = dyn_cast_or_null<StringAttr>(lhsAttr)) {
+    auto rhsStringAttr = dyn_cast_or_null<StringAttr>(rhsAttr);
+    if (!rhsStringAttr || !isa<NoneType>(lhsStringAttr.getType()) ||
+        !isa<NoneType>(rhsStringAttr.getType()))
+      return failure();
+
+    if constexpr (T == BinaryOpKind::add) {
+      results.push_back(rewriter.getStringAttr(lhsStringAttr.getValue() +
+                                               rhsStringAttr.getValue()));
+      return success();
+    }
+  }
   return failure();
 }
 
