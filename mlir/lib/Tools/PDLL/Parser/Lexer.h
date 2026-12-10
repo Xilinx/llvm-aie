@@ -81,6 +81,7 @@ public:
     equal,
     equal_arrow,
     equal_equal,
+    question,
     semicolon,
 
     /// Arithmetic.

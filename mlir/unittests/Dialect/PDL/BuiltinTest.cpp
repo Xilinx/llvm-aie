@@ -782,6 +782,73 @@ TEST_F(BuiltinTest, abs) {
   }
 }
 
+TEST_F(BuiltinTest, select) {
+  auto trueAttr = rewriter.getStringAttr("selected");
+  auto falseAttr = rewriter.getI32IntegerAttr(42);
+
+  for (bool condition : {true, false}) {
+    TestPDLResultList results(1);
+    ASSERT_TRUE(succeeded(builtin::select(
+        rewriter, results,
+        {rewriter.getBoolAttr(condition), trueAttr, falseAttr})));
+    ASSERT_EQ(results.getResults().size(), 1u);
+    EXPECT_EQ(results.getResults().front().cast<Attribute>(),
+              condition ? Attribute(trueAttr) : Attribute(falseAttr));
+  }
+}
+
+TEST_F(BuiltinTest, selectBoolAttrs) {
+  auto trueAttr = rewriter.getBoolAttr(false);
+  auto falseAttr = rewriter.getBoolAttr(true);
+
+  for (bool condition : {true, false}) {
+    TestPDLResultList results(1);
+    ASSERT_TRUE(succeeded(builtin::select(
+        rewriter, results,
+        {rewriter.getBoolAttr(condition), trueAttr, falseAttr})));
+    ASSERT_EQ(results.getResults().size(), 1u);
+    EXPECT_EQ(results.getResults().front().cast<Attribute>(),
+              condition ? trueAttr : falseAttr);
+  }
+}
+
+TEST_F(BuiltinTest, selectIntegerCondition) {
+  auto wideType = rewriter.getIntegerType(128, /*isSigned=*/false);
+  IntegerAttr conditions[] = {
+      rewriter.getI32IntegerAttr(0),
+      rewriter.getI32IntegerAttr(42),
+      rewriter.getI32IntegerAttr(-3),
+      rewriter.getIntegerAttr(rewriter.getIntegerType(32, /*isSigned=*/true),
+                              -3),
+      rewriter.getIndexAttr(0),
+      rewriter.getIndexAttr(-1),
+      rewriter.getIntegerAttr(wideType, APInt(128, 0)),
+      rewriter.getIntegerAttr(wideType, APInt::getOneBitSet(128, 100))};
+  auto trueAttr = rewriter.getStringAttr("true");
+  auto falseAttr = rewriter.getStringAttr("false");
+  for (IntegerAttr condition : conditions) {
+    TestPDLResultList results(1);
+    ASSERT_TRUE(succeeded(
+        builtin::select(rewriter, results, {condition, trueAttr, falseAttr})));
+    ASSERT_EQ(results.getResults().size(), 1u);
+    EXPECT_EQ(results.getResults().front().cast<Attribute>(),
+              condition.getValue().isZero() ? falseAttr : trueAttr);
+  }
+}
+
+TEST_F(BuiltinTest, selectInvalidCondition) {
+  Attribute conditions[] = {rewriter.getF32FloatAttr(1.0),
+                            rewriter.getStringAttr("true"), Attribute()};
+  for (Attribute condition : conditions) {
+    TestPDLResultList results(1);
+    EXPECT_TRUE(
+        failed(builtin::select(rewriter, results,
+                               {condition, rewriter.getStringAttr("true"),
+                                rewriter.getStringAttr("false")})));
+    EXPECT_TRUE(results.getResults().empty());
+  }
+}
+
 TEST_F(BuiltinTest, equals) {
   auto onei16 = rewriter.getI16IntegerAttr(1);
   auto onei32 = rewriter.getI32IntegerAttr(1);

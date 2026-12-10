@@ -92,3 +92,19 @@ Pattern TestCstAndRewrite {
     erase root;
   };
 }
+
+// -----
+
+// CHECK: struct SelectAttributes : ::mlir::PDLPatternModule {
+// CHECK: apply_native_constraint "__builtin_selectConstraint"
+// CHECK: apply_native_rewrite "__builtin_selectRewrite"
+// CHECK-NOT: registerConstraintFunction("__builtin_selectConstraint"
+// CHECK-NOT: registerRewriteFunction("__builtin_selectRewrite"
+Pattern SelectAttributes {
+  let root = op<test.root>;
+  let matched = true ? "first" : "second";
+  rewrite root with {
+    let selected = false ? matched : 1 : i64;
+    replace root with op<test.selected> {value = selected};
+  };
+}

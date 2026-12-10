@@ -1,4 +1,4 @@
-// RUN: mlir-opt %s -test-dialect-conversion-pdll | FileCheck %s
+// RUN: mlir-opt %s -test-dialect-conversion-pdll -verify-diagnostics | FileCheck %s
 
 // CHECK-LABEL: @TestSingleConversion
 func.func @TestSingleConversion() {
@@ -15,4 +15,15 @@ func.func @TestLingeringConversion() -> i64 {
   // CHECK-NEXT: return %[[MATERIALIZE_CAST]] : i64
   %result = "test.cast"() : () -> (i64)
   return %result : i64
+}
+
+// CHECK-LABEL: @TestConditionalRewriteFailure
+func.func @TestConditionalRewriteFailure() {
+  // CHECK: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %float = "test.select_recovery"() {condition = 1.0 : f32} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %string = "test.select_recovery"() {condition = "not a bool"} : () -> i64
+  return
 }

@@ -1,4 +1,17 @@
-// RUN: mlir-opt %s -test-pdll-pass | FileCheck %s
+// RUN: mlir-opt %s -test-pdll-pass 2> %t | FileCheck %s
+// RUN: FileCheck %s --check-prefix=EAGER < %t
+
+// Both alternatives must run on successful matches and rewrites. The matcher
+// may reschedule native constraints, so only check presence, not callback order
+// or the number of invocations.
+// EAGER-DAG: eager match alternative "match-true": 7 : i32
+// EAGER-DAG: eager match alternative "match-true": "fallback"
+// EAGER-DAG: eager match alternative "match-false": 7 : i32
+// EAGER-DAG: eager match alternative "match-false": "fallback"
+// EAGER-DAG: eager rewrite alternative "rewrite-true": 7 : i32
+// EAGER-DAG: eager rewrite alternative "rewrite-true": "fallback"
+// EAGER-DAG: eager rewrite alternative "rewrite-false": 7 : i32
+// EAGER-DAG: eager rewrite alternative "rewrite-false": "fallback"
 
 // CHECK-LABEL: func @simpleTest
 func.func @simpleTest() {
@@ -22,5 +35,103 @@ func.func @test_builtin() {
   // CHECK: test.equals_neg
   "test.equals"() { val = 4 : i32 }: () -> ()
   "test.equals_neg"() { val = 4 : i32 }: () -> ()
+  return
+}
+
+// The alternatives intentionally have different MLIR attribute types.
+// CHECK-LABEL: func @select_match
+func.func @select_match() {
+  // CHECK-NEXT: "test.success"() {value = 7 : i32}
+  "test.select_match"() {
+    case = "match-true", condition = true, true_value = 7 : i32,
+    false_value = "fallback", expected = 7 : i32
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "fallback"}
+  "test.select_match"() {
+    case = "match-false", condition = false, true_value = 7 : i32,
+    false_value = "fallback", expected = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// CHECK-LABEL: func @select_rewrite
+func.func @select_rewrite() {
+  // CHECK-NEXT: "test.success"() {value = 7 : i32}
+  "test.select_rewrite"() {
+    case = "rewrite-true", condition = true, true_value = 7 : i32,
+    false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "fallback"}
+  "test.select_rewrite"() {
+    case = "rewrite-false", condition = false, true_value = 7 : i32,
+    false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "fallback"}
+  "test.select_rewrite"() {
+    case = "rewrite-zero", condition = 0 : i32, true_value = 7 : i32,
+    false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 7 : i32}
+  "test.select_rewrite"() {
+    case = "rewrite-positive", condition = 42 : ui64, true_value = 7 : i32,
+    false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 7 : i32}
+  "test.select_rewrite"() {
+    case = "rewrite-negative", condition = -3 : si32, true_value = 7 : i32,
+    false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 7 : i32}
+  "test.select_rewrite"() {
+    case = "rewrite-wide", condition = 1267650600228229401496703205376 : i128,
+    true_value = 7 : i32, false_value = "fallback"
+  } : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// CHECK-LABEL: func @select_unselected_match_failure
+func.func @select_unselected_match_failure() {
+  // CHECK-NEXT: "test.select_unselected_false_failure"()
+  "test.select_unselected_false_failure"() : () -> ()
+  // CHECK-NEXT: "test.select_unselected_true_failure"()
+  "test.select_unselected_true_failure"() : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// Exercise right-associative nesting and three different result types.
+// CHECK-LABEL: func @select_nested
+func.func @select_nested() {
+  // CHECK-NEXT: "test.success"() {value = 1 : i32}
+  "test.select_nested"() {outer = true, inner = false} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "nested"}
+  "test.select_nested"() {outer = false, inner = true} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 2 : i64}
+  "test.select_nested"() {outer = false, inner = false} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 1 : i32}
+  "test.select_nested"() {outer = 42 : ui64, inner = 0 : i32} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = "nested"}
+  "test.select_nested"() {outer = 0 : i32, inner = -3 : si32} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 2 : i64}
+  "test.select_nested"() {outer = 0 : i32, inner = 0 : i32} : () -> ()
+  // CHECK-NEXT: "test.success"() {value = 1 : i32}
+  "test.select_nested"() {
+    outer = 1267650600228229401496703205376 : i128, inner = 0 : i32
+  } : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// Non-integer attributes must fail the constraint without asserting or
+// replacing the operation.
+// CHECK-LABEL: func @select_invalid_match_condition
+func.func @select_invalid_match_condition() {
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = 1.000000e+00 : f32}
+  "test.select_invalid_match"() {condition = 1.0 : f32} : () -> ()
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = "not a bool"}
+  "test.select_invalid_match"() {condition = "not a bool"} : () -> ()
+  // CHECK-NEXT: return
   return
 }

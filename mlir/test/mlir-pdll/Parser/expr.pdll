@@ -804,3 +804,71 @@ Pattern {
   a == a;
   erase _: Op;
 }
+
+// -----
+
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<selected> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint> ResultType<Attr>
+// CHECK: VariableDecl {{.*}} Name<nestedTrue> Type<Attr>
+// CHECK-COUNT-2: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint> ResultType<Attr>
+// CHECK: VariableDecl {{.*}} Name<nestedFalse> Type<Attr>
+// CHECK-COUNT-2: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint> ResultType<Attr>
+// CHECK: VariableDecl {{.*}} Name<nestedBoth> Type<Attr>
+// CHECK-COUNT-3: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint> ResultType<Attr>
+Pattern {
+  let condition = true;
+  let a = "a";
+  let b = "b";
+  let c = "c";
+  let selected = condition ? a : b;
+  let nestedTrue = condition ? false ? a : b : c;
+  let nestedFalse = condition ? a : false ? b : c;
+  let nestedBoth = condition ? false ? a : true ? b : c : a;
+  erase _: Op;
+}
+
+// -----
+
+Constraint Identity(input: Attr) -> Attr;
+
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<numbers> Type<Attr>
+// CHECK: AttributeExpr {{.*}} Value<"-1:i64">
+// CHECK: AttributeExpr {{.*}} Value<"1.2:f32">
+// CHECK: VariableDecl {{.*}} Name<arithmetic> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_addConstraint>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_mulConstraint>
+// CHECK: VariableDecl {{.*}} Name<call> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<tuple> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<array> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<dictionary> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<unary> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<after> Type<Attr>
+Pattern {
+  let a = 1 : i64;
+  let b = 2 : i64;
+  let numbers = true ? -1 : i64 : 1.2 : f32;
+  let arithmetic = true ? a + b : a * b;
+  let call = true ? Identity(inCall: Attr) : a;
+  let tuple = true ? (inTuple: Attr) : (false ? a : b);
+  let array = true ? [inArray: Attr, false ? a : b] : [];
+  let dictionary = true ? {value = inDictionary: Attr} : {};
+  let unary = true ? math_abs(false ? a : b) : exp2(true ? a : b);
+  let after = inAfter: Attr;
+  erase _: Op;
+}
+
+// -----
+
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<selected> Type<Attr>
+// CHECK: UserRewriteDecl {{.*}} Name<__builtin_selectRewrite> ResultType<Attr>
+Pattern {
+  let root = op<test.root>;
+  rewrite root with {
+    let selected = false ? "a" : "b";
+    erase root;
+  };
+}

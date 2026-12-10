@@ -376,7 +376,8 @@ private:
   //===--------------------------------------------------------------------===//
   // Exprs
 
-  FailureOr<ast::Expr *> parseExpr();
+  FailureOr<ast::Expr *> parseExpr(bool stopAtColon = false);
+  FailureOr<ast::Expr *> parseConditionalExpr();
   FailureOr<ast::Expr *> parseLogicalOrExpr();
   FailureOr<ast::Expr *> parseLogicalAndExpr();
   FailureOr<ast::Expr *> parseEqualityExpr();
@@ -678,6 +679,9 @@ private:
   /// The default PDLL native operator context
   NativeOperatorContext nativeOperatorContext = NativeOperatorContext::Generic;
 
+  /// Whether an optional inline declaration colon belongs to a conditional.
+  bool stopAtConditionalColon = false;
+
   /// Cached types to simplify verification and expression creation.
   ast::Type typeTy, valueTy;
   ast::RangeType typeRangeTy, valueRangeTy;
@@ -702,6 +706,8 @@ private:
     ast::UserRewriteDecl *log2Rewrite;
     ast::UserRewriteDecl *exp2Rewrite;
     ast::UserRewriteDecl *absRewrite;
+    ast::UserRewriteDecl *selectRewrite;
+    ast::UserConstraintDecl *selectConstraint;
     ast::UserConstraintDecl *mulConstraint;
     ast::UserConstraintDecl *divConstraint;
     ast::UserConstraintDecl *modConstraint;
@@ -801,6 +807,12 @@ void Parser::declareBuiltins() {
   builtins.equals = declareBuiltin<ast::UserConstraintDecl>(
       "__builtin_equals", {"lhs", "rhs"},
       /*returnsAttr=*/false);
+  builtins.selectConstraint = declareBuiltin<ast::UserConstraintDecl>(
+      "__builtin_selectConstraint", {"condition", "trueValue", "falseValue"},
+      /*returnsAttr=*/true);
+  builtins.selectRewrite = declareBuiltin<ast::UserRewriteDecl>(
+      "__builtin_selectRewrite", {"condition", "trueValue", "falseValue"},
+      /*returnsAttr=*/true);
 }
 
 FailureOr<ast::Module *> Parser::parseModule() {
@@ -2379,7 +2391,8 @@ FailureOr<ast::ConstraintRef> Parser::parseArgOrResultConstraint() {
 // with a precedence will be bound tighter (as if by parentheses) to its
 // arguments than any operator that is listed on a row further below it with a
 // lower precedence. Operators that have the same precedence are bound to their
-// arguments left-to-right. Highest precedence first:
+// arguments left-to-right, except for the right-associative conditional
+// operator. Highest precedence first:
 // - call, member access
 // - logical not
 // - multipication, division, remainder
@@ -2388,6 +2401,7 @@ FailureOr<ast::ConstraintRef> Parser::parseArgOrResultConstraint() {
 // - equality operators
 // - logical and
 // - logical or
+// - conditional
 
 // MSVC 2022 (v14.40) miscompiles the switch/loop patterns in the expression
 // parsing functions under /O2, causing arithmetic operators and tuple syntax
@@ -2397,7 +2411,43 @@ FailureOr<ast::ConstraintRef> Parser::parseArgOrResultConstraint() {
 #pragma optimize("", off)
 #endif
 
-FailureOr<ast::Expr *> Parser::parseExpr() { return parseLogicalOrExpr(); }
+FailureOr<ast::Expr *> Parser::parseExpr(bool stopAtColon) {
+  llvm::SaveAndRestore saveColon(stopAtConditionalColon, stopAtColon);
+  return parseConditionalExpr();
+}
+
+FailureOr<ast::Expr *> Parser::parseConditionalExpr() {
+  auto condition = parseLogicalOrExpr();
+  if (failed(condition) || curToken.isNot(Token::question))
+    return condition;
+
+  SMRange questionLoc = curToken.getLoc();
+  consumeToken();
+  auto trueValue = parseExpr(/*stopAtColon=*/true);
+  if (failed(trueValue))
+    return failure();
+  if (!consumeIf(Token::colon))
+    return emitErrorAndNote(curToken.getLoc(),
+                            "expected ':' in conditional expression",
+                            questionLoc, "conditional expression starts here");
+
+  // Preserve any enclosing conditional's separator in the false operand.
+  auto falseValue = parseConditionalExpr();
+  if (failed(falseValue))
+    return failure();
+
+  bool inRewriteSection = parserContext == ParserContext::Rewrite;
+  if (inRewriteSection && nativeOperatorContext != NativeOperatorContext::Let)
+    return emitError(questionLoc,
+                     "cannot evaluate conditional operator in rewrite section. "
+                     "Assign to a variable with `let`");
+
+  SMRange loc((*condition)->getLoc().Start, (*falseValue)->getLoc().End);
+  SmallVector<ast::Expr *> args{*condition, *trueValue, *falseValue};
+  return inRewriteSection
+             ? createBuiltinCall(loc, builtins.selectRewrite, args)
+             : createBuiltinCall(loc, builtins.selectConstraint, args);
+}
 
 FailureOr<ast::Expr *> Parser::parseLogicalOrExpr() {
   return parseLogicalAndExpr();
@@ -2559,7 +2609,7 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
   case Token::log2: {
     consumeToken();
     consumeToken(Token::l_paren);
-    expr = parseAddSubExpr();
+    expr = parseExpr();
     if (failed(expr))
       return failure();
 
@@ -2569,7 +2619,8 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
       return emitError("cannot evaluate log2 operator in rewrite section. "
                        "Assign to a variable with `let`");
 
-    consumeToken(Token::r_paren);
+    if (failed(parseToken(Token::r_paren, "expected ')' after log2 operand")))
+      return failure();
     return inRewriteSection
                ? createBuiltinCall(curToken.getLoc(), builtins.log2Rewrite,
                                    {*expr})
@@ -2579,7 +2630,7 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
   case Token::exp2: {
     consumeToken();
     consumeToken(Token::l_paren);
-    expr = parseAddSubExpr();
+    expr = parseExpr();
     if (failed(expr))
       return failure();
 
@@ -2589,7 +2640,8 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
       return emitError("cannot evaluate exp2 operator in rewrite section. "
                        "Assign to a variable with `let`");
 
-    consumeToken(Token::r_paren);
+    if (failed(parseToken(Token::r_paren, "expected ')' after exp2 operand")))
+      return failure();
     return inRewriteSection
                ? createBuiltinCall(curToken.getLoc(), builtins.exp2Rewrite,
                                    {*expr})
@@ -2599,7 +2651,7 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
   case Token::abs: {
     consumeToken();
     consumeToken(Token::l_paren);
-    expr = parseAddSubExpr();
+    expr = parseExpr();
     if (failed(expr))
       return failure();
 
@@ -2609,7 +2661,8 @@ FailureOr<ast::Expr *> Parser::parseExp2Log2AbsExpr() {
       return emitError("cannot evaluate abs operator in rewrite section. "
                        "Assign to a variable with `let`");
 
-    consumeToken(Token::r_paren);
+    if (failed(parseToken(Token::r_paren, "expected ')' after abs operand")))
+      return failure();
     return inRewriteSection
                ? createBuiltinCall(curToken.getLoc(), builtins.absRewrite,
                                    {*expr})
@@ -2875,7 +2928,7 @@ FailureOr<ast::Expr *> Parser::parseIdentifierExpr() {
 
   // Check to see if this is a decl ref expression that defines a variable
   // inline.
-  if (consumeIf(Token::colon)) {
+  if (!stopAtConditionalColon && consumeIf(Token::colon)) {
     SmallVector<ast::ConstraintRef> constraints;
     if (failed(parseVariableDeclConstraintList(constraints)))
       return failure();

@@ -899,6 +899,49 @@ let floatConstant = op<arith.constant> {value = 1.2 : f32};
 let negativeFloatConstant = op<arith.constant> {value = -1.25e-2 : f64};
 ```
 
+### Conditional Expression
+
+A conditional expression `condition ? trueValue : falseValue` selects one of two
+attributes. The condition must be an integer attribute (`IntegerAttr`), including
+boolean attributes (`BoolAttr`). Zero selects `falseValue`; any nonzero value
+selects `trueValue`, regardless of integer width or signedness. Both alternatives
+must have PDLL type `Attr`. The alternatives may have different MLIR attribute
+types; selection returns the chosen attribute without conversion.
+
+```pdll
+let selected = condition ? firstAttribute : secondAttribute;
+let number = condition ? -1 : i64 : 1.2 : f32;
+```
+
+Like callable arguments, both alternatives are evaluated eagerly. An unselected
+alternative can still cause matching or rewriting to fail or perform rewrite
+effects. The expression does not introduce conditional execution or guarantee
+left-to-right evaluation. A non-integer condition causes execution to fail.
+
+The conditional operator has lower precedence than the other expression
+operators and associates to the right:
+
+```pdll
+let arithmetic = condition ? a + b : a * b;
+// Equivalent to: first ? a : (second ? b : c).
+let nested = first ? a : second ? b : c;
+let nestedTrue = first ? second ? a : b : c;
+```
+
+In the middle operand, a `:` after an identifier separates the alternatives
+rather than introducing an inline variable declaration. Use an explicit delimiter
+to introduce such a declaration, for example `condition ? (value: Attr) : other`.
+Numeric literals always consume their required `: type` annotation first.
+
+Conditional expressions are available in both match and rewrite contexts. In an
+explicit rewrite section, assign the result using `let`, as with arithmetic
+operators. Existing equality constraints do not produce boolean attributes and
+cannot be used directly as conditions.
+
+As with other fallible native rewrites, failure during rewriting requires a
+pattern rewriter that supports recovery, such as dialect conversion. The greedy
+rewrite driver does not support recovery.
+
 ### Type Expression
 
 A type expression represents a literal MLIR type. It allows for statically

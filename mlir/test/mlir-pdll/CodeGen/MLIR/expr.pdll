@@ -465,3 +465,55 @@ Pattern TestEquals {
     val == attr<"4 : i32">;
     replace op with op<test.success>;
 }
+
+// -----
+
+Constraint First() -> Attr;
+Constraint Second() -> Attr;
+
+// CHECK-LABEL: pdl.pattern @SelectConstraint
+// CHECK: %[[COND:.*]] = attribute = true
+// CHECK: %[[FIRST:.*]] = apply_native_constraint "First"
+// CHECK: %[[SECOND:.*]] = apply_native_constraint "Second"
+// CHECK: %[[RESULT:.*]] = apply_native_constraint "__builtin_selectConstraint"(%[[COND]], %[[FIRST]], %[[SECOND]] : !pdl.attribute, !pdl.attribute, !pdl.attribute) : !pdl.attribute
+// CHECK: operation "test.selected"{{.*}}{"value" = %[[RESULT]]}
+Pattern SelectConstraint {
+  let selected = true ? First() : Second();
+  replace op<test.root> with op<test.selected> {value = selected};
+}
+
+// -----
+
+Rewrite First() -> Attr;
+Rewrite Second() -> Attr;
+
+// CHECK-LABEL: pdl.pattern @SelectRewrite
+// CHECK: rewrite
+// CHECK: %[[COND:.*]] = attribute = false
+// CHECK: %[[FIRST:.*]] = apply_native_rewrite "First"
+// CHECK: %[[SECOND:.*]] = apply_native_rewrite "Second"
+// CHECK: %[[RESULT:.*]] = apply_native_rewrite "__builtin_selectRewrite"(%[[COND]], %[[FIRST]], %[[SECOND]] : !pdl.attribute, !pdl.attribute, !pdl.attribute) : !pdl.attribute
+// CHECK: operation "test.selected"{{.*}}{"value" = %[[RESULT]]}
+Pattern SelectRewrite {
+  let root = op<test.root>;
+  rewrite root with {
+    let selected = false ? First() : Second();
+    replace root with op<test.selected> {value = selected};
+  };
+}
+
+// -----
+
+// CHECK-LABEL: pdl.pattern @SelectNested
+// CHECK-DAG: %[[TRUE:.*]] = attribute = true
+// CHECK-DAG: %[[FALSE:.*]] = attribute = false
+// CHECK-DAG: %[[A:.*]] = attribute = "a"
+// CHECK-DAG: %[[B:.*]] = attribute = "b"
+// CHECK-DAG: %[[C:.*]] = attribute = "c"
+// CHECK: %[[INNER:.*]] = apply_native_constraint "__builtin_selectConstraint"(%[[FALSE]], %[[B]], %[[C]]
+// CHECK: %[[OUTER:.*]] = apply_native_constraint "__builtin_selectConstraint"(%[[TRUE]], %[[A]], %[[INNER]]
+// CHECK: operation "test.selected"{{.*}}{"value" = %[[OUTER]]}
+Pattern SelectNested {
+  let selected = true ? "a" : false ? "b" : "c";
+  replace op<test.root> with op<test.selected> {value = selected};
+}
