@@ -390,21 +390,12 @@ AIEPostRegAlloc::VRegMetrics AIEPostRegAlloc::computeMetrics(
   const unsigned LRIndex = LR.getIndex();
   const TargetRegisterClass *RC = LR.getRegisterClass();
 
-  // Lane counts are derived from the occupied RegUnits: a full register
-  // occupies all admissible RegUnits and has as many lanes as its class.
-  const unsigned ClassLanes = RC->getLaneMask().getNumLanes();
-  const unsigned AdmissibleUnits = LR.getAdmissibleRegUnits().count();
-  assert(AdmissibleUnits > 0 && "Virtualized range must have RegUnits");
-
   // Compute basic metrics.
   for (const auto &Live : LRLiveness.getElements()) {
     if (Live.any()) {
       const unsigned UnitsInCycle = Live.getUnits().count();
-      assert((UnitsInCycle * ClassLanes) % AdmissibleUnits == 0 &&
-             "Occupied units must be proportional to lanes");
-      const unsigned LanesInCycle = UnitsInCycle * ClassLanes / AdmissibleUnits;
-      Metrics.TotalLanes += LanesInCycle;
-      Metrics.MaxWidth = std::max(Metrics.MaxWidth, LanesInCycle);
+      Metrics.TotalUnits += UnitsInCycle;
+      Metrics.MaxWidth = std::max(Metrics.MaxWidth, UnitsInCycle);
       Metrics.Duration++;
     }
   }
@@ -636,7 +627,7 @@ void AIEPostRegAlloc::dumpVRegMetrics(
 
   // Print header.
   dbgs() << "LRIdx     RegClass                 Avail  Pure  Alias  "
-            "TotalLanes  MaxWidth  Duration\n";
+            "TotalUnits  MaxWidth  Duration\n";
   dbgs() << "--------  -----------------------  -----  ----  -----  "
             "----------  --------  --------\n";
 
@@ -649,14 +640,14 @@ void AIEPostRegAlloc::dumpVRegMetrics(
     dbgs() << format("LR#%-5u   %-23s  %5u  %4u  %5u  %10u  %8u  %8u\n",
                      LRIndex, RCName, Metrics.NumAvailableRegs,
                      Metrics.PureInterferenceDegree,
-                     Metrics.AliasingInterferenceDegree, Metrics.TotalLanes,
+                     Metrics.AliasingInterferenceDegree, Metrics.TotalUnits,
                      Metrics.MaxWidth, Metrics.Duration);
   }
 
   // Print summary statistics.
   dbgs() << "\n=== Summary Statistics ===\n";
 
-  unsigned TotalLanesSum = 0;
+  unsigned TotalUnitsSum = 0;
   unsigned MaxWidthMax = 0;
   unsigned MaxDuration = 0;
   unsigned MaxPureInterferenceDegree = 0;
@@ -665,7 +656,7 @@ void AIEPostRegAlloc::dumpVRegMetrics(
   double AvgAliasingInterferenceDegree = 0.0;
 
   for (const auto &[_, Metrics] : MetricsList) {
-    TotalLanesSum += Metrics.TotalLanes;
+    TotalUnitsSum += Metrics.TotalUnits;
     MaxWidthMax = std::max(MaxWidthMax, Metrics.MaxWidth);
     MaxDuration = std::max(MaxDuration, Metrics.Duration);
     MaxPureInterferenceDegree =
@@ -681,7 +672,7 @@ void AIEPostRegAlloc::dumpVRegMetrics(
     AvgAliasingInterferenceDegree /= MetricsList.size();
   }
 
-  dbgs() << "Total Lanes (sum):              " << TotalLanesSum << "\n";
+  dbgs() << "Total Units (sum):              " << TotalUnitsSum << "\n";
   dbgs() << "Max Width (max):                " << MaxWidthMax << "\n";
   dbgs() << "Max Duration:                   " << MaxDuration << "\n";
   dbgs() << "Max Pure Interference Degree:   " << MaxPureInterferenceDegree

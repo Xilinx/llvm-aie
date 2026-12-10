@@ -139,9 +139,9 @@ private:
 
   /// Pre-computed metrics for a virtual register.
   struct VRegMetrics {
-    // Sum of lanes across all cycles, derived from the occupied RegUnits.
-    unsigned TotalLanes;
-    // Maximum lanes in any single cycle.
+    // Sum of the occupied RegUnits across all cycles.
+    unsigned TotalUnits;
+    // Maximum number of occupied RegUnits in any single cycle.
     unsigned MaxWidth;
     // Number of cycles where register is live.
     unsigned Duration;
@@ -365,7 +365,7 @@ private:
   /// Predefined ordering comparators.
   /// Each returns true if A should be allocated before B.
   static bool orderByArea(const VRegMetrics &A, const VRegMetrics &B) {
-    return A.TotalLanes > B.TotalLanes;
+    return A.TotalUnits > B.TotalUnits;
   }
   static bool orderByWidth(const VRegMetrics &A, const VRegMetrics &B) {
     return A.MaxWidth > B.MaxWidth;
@@ -375,8 +375,8 @@ private:
   }
   // Area, then width.
   static bool orderByAreaPlusWidth(const VRegMetrics &A, const VRegMetrics &B) {
-    if (A.TotalLanes != B.TotalLanes)
-      return A.TotalLanes > B.TotalLanes;
+    if (A.TotalUnits != B.TotalUnits)
+      return A.TotalUnits > B.TotalUnits;
     return A.MaxWidth > B.MaxWidth;
   }
   // Most-interfering range first: pure degree, then aliasing degree, then area.
@@ -385,7 +385,7 @@ private:
       return A.PureInterferenceDegree > B.PureInterferenceDegree;
     if (A.AliasingInterferenceDegree != B.AliasingInterferenceDegree)
       return A.AliasingInterferenceDegree > B.AliasingInterferenceDegree;
-    return A.TotalLanes > B.TotalLanes;
+    return A.TotalUnits > B.TotalUnits;
   }
   // Fewer available registers first. Within the same scarceness, the
   // most-interfering range goes first.
@@ -395,7 +395,7 @@ private:
       return A.NumAvailableRegs < B.NumAvailableRegs;
     return orderByInterference(A, B);
   }
-  // Widest register class first (e.g. eEYs, MaxWidth=12, before MaxWidth=6),
+  // Widest register class first (e.g. eEYs before a narrower class),
   // then pure interference degree, then aliasing interference degree.
   // Within a width tier the most interfering range goes first, mirroring the
   // graph-coloring heuristic of colouring high-degree nodes first.
