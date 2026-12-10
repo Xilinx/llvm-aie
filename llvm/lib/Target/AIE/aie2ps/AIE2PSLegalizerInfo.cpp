@@ -232,7 +232,10 @@ AIE2PSLegalizerInfo::AIE2PSLegalizerInfo(const AIE2PSSubtarget &ST)
       .widenScalarToNextPow2(0)
       .clampScalar(1, S32, S64);
 
-  getActionDefinitionsBuilder(G_FABS).customFor({S16, S32, S64}).scalarize(0);
+  getActionDefinitionsBuilder(G_FABS)
+      .customFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S16})
+      .scalarize(0);
 
   // Scalars: lower to G_XOR + sign mask (LegalizerHelper G_FNEG case).
   // Vectors: custom lowering via G_AIE_BROADCAST_VECTOR + G_XOR.

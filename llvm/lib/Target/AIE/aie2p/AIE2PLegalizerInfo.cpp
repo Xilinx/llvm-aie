@@ -232,7 +232,10 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .widenScalarToNextPow2(0)
       .clampScalar(1, S32, S64);
 
-  getActionDefinitionsBuilder(G_FABS).customFor({S16, S32, S64}).scalarize(0);
+  getActionDefinitionsBuilder(G_FABS)
+      .customFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S16})
+      .scalarize(0);
 
   getActionDefinitionsBuilder(G_FMUL)
       .legalFor({V64S16, V32S16})
