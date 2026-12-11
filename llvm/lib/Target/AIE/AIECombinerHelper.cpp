@@ -1856,6 +1856,133 @@ void llvm::applyStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
   MI.eraseFromParent();
 }
 
+static bool isStreamReadIntrinsic(Intrinsic::ID IntrinsicID) {
+  switch (IntrinsicID) {
+  case Intrinsic::aie4_get_ss:
+  case Intrinsic::aie4_get_ss_weight:
+  case Intrinsic::aie4_get_ss_activation:
+    return true;
+  default:
+    return false;
+  }
+}
+
+bool llvm::matchStagingInsertStream(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                    const TargetInstrInfo &TII,
+                                    StagingInsertStreamMatch &MatchInfo) {
+  // Match a pattern like:
+  //   %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS
+  //       intrinsic(@llvm.aie4.get.ss), %port
+  //   %val:_(<128 x s8>) = G_BITCAST %ss
+  //   (%idxout =) G_AIE_INSERT_STAGING_INDEXED/AUTOINC intrinsic(...), %val,
+  //       %idx [, %mode]
+  //
+  // The MI parameter is the staging insert.
+  const AIEBaseInstrInfo &AIETII = static_cast<const AIEBaseInstrInfo &>(TII);
+  const bool IsAutoInc =
+      MI.getOpcode() == AIETII.getGenericPostIncStagingInsertOpcode();
+  if (!AIETII.getGenericStagingStreamLoadOpcode(IsAutoInc))
+    return false;
+
+  std::optional<unsigned> ValIdx =
+      AIETII.getUpdateValueOperandIdx(MI.getOpcode());
+  assert(ValIdx && "Expected a staging insert");
+
+  // Walk up to the stream read through bitcasts. Every value on the way must
+  // only feed the insert, as the read is moved into the insert.
+  StagingInsertStreamMatch Match;
+  Register ValReg = MI.getOperand(*ValIdx).getReg();
+  MachineInstr *DefMI = nullptr;
+  while (true) {
+    if (!MRI.hasOneNonDBGUse(ValReg))
+      return false;
+    DefMI = MRI.getVRegDef(ValReg);
+    if (!DefMI || DefMI->getOpcode() != TargetOpcode::G_BITCAST)
+      break;
+    Match.Casts.push_back(DefMI);
+    ValReg = DefMI->getOperand(1).getReg();
+  }
+
+  auto *StreamRead = dyn_cast_or_null<GIntrinsic>(DefMI);
+  if (!StreamRead || !isStreamReadIntrinsic(StreamRead->getIntrinsicID()))
+    return false;
+
+  // The fused instruction is built at the insert, so the staging write stays
+  // where it is and only the stream read moves, down over everything in
+  // between. It must not cross another stream access, which would reorder the
+  // stream. Staging inserts do not access the stream and are crossed. Anything
+  // else that accesses memory or has side effects is conservatively treated as
+  // a stream access.
+  if (StreamRead->getParent() != MI.getParent())
+    return false;
+  const unsigned IndexedInsertOpcode =
+      AIETII.getGenericIndexedStagingInsertOpcode();
+  const unsigned PostIncInsertOpcode =
+      AIETII.getGenericPostIncStagingInsertOpcode();
+  for (MachineBasicBlock::iterator It = std::next(StreamRead->getIterator()),
+                                   End = MI.getIterator();
+       It != End; ++It) {
+    const unsigned Opcode = It->getOpcode();
+    if (Opcode == IndexedInsertOpcode || Opcode == PostIncInsertOpcode)
+      continue;
+    if (It->mayLoadOrStore() || It->hasUnmodeledSideEffects())
+      return false;
+  }
+
+  Match.StreamRead = StreamRead;
+  Match.IsAutoInc = IsAutoInc;
+  MatchInfo = std::move(Match);
+  return true;
+}
+
+void llvm::applyStagingInsertStream(MachineInstr &MI, MachineRegisterInfo &MRI,
+                                    MachineIRBuilder &B,
+                                    GISelChangeObserver &Observer,
+                                    const TargetInstrInfo &TII,
+                                    StagingInsertStreamMatch &MatchInfo) {
+  LLVM_DEBUG(dbgs() << "Applying Staging Stream Load Combiner "; MI.dump());
+  MachineInstr &StreamRead = *MatchInfo.StreamRead;
+  LLVM_DEBUG(dbgs() << "and "; StreamRead.dump());
+  const AIEBaseInstrInfo &AIETII = static_cast<const AIEBaseInstrInfo &>(TII);
+  const bool IsAutoInc = MatchInfo.IsAutoInc;
+  const unsigned ValIdx = *AIETII.getUpdateValueOperandIdx(MI.getOpcode());
+  const unsigned NumDefs = MI.getNumExplicitDefs();
+
+  // G_AIE_INSERT_STAGING_INDEXED/AUTOINC: ([idxDst,] intrin, val, idx [, mode])
+  // G_AIE_(AUTOINC_)INDEXED_STAGING_SS_LOAD: ([idxDst,] intrin, stream, idx
+  //                                          [, mode])
+  B.setInstrAndDebugLoc(MI);
+  auto NewMI =
+      B.buildInstr(*AIETII.getGenericStagingStreamLoadOpcode(IsAutoInc));
+  if (IsAutoInc)
+    NewMI.addDef(MI.getOperand(0).getReg());
+  NewMI.addIntrinsicID(MI.getOperand(NumDefs).getIntrinsicID());
+  const Register PortReg =
+      StreamRead.getOperand(StreamRead.getNumExplicitDefs() + 1).getReg();
+  NewMI.addUse(PortReg);
+  for (unsigned Idx = ValIdx + 1; Idx < MI.getNumExplicitOperands(); ++Idx)
+    NewMI.add(MI.getOperand(Idx));
+  // Keep the stream memory operand, it orders the read with other stream
+  // accesses.
+  NewMI.cloneMemRefs(StreamRead);
+  LLVM_DEBUG(dbgs() << "Into "; NewMI->dump());
+
+  // Erase from the insert upwards, so that every erased value is unused. The
+  // stream value and its bitcasts no longer exist, so debug uses of them
+  // become undef.
+  auto EraseWithUndefDebugUses = [&](MachineInstr &Dead) {
+    for (MachineOperand &Def : Dead.defs())
+      MRI.markUsesInDebugValueAsUndef(Def.getReg());
+    Observer.erasingInstr(Dead);
+    Dead.eraseFromParent();
+  };
+  Observer.erasingInstr(MI);
+  MI.eraseFromParent();
+  for (MachineInstr *Cast : MatchInfo.Casts)
+    EraseWithUndefDebugUses(*Cast);
+  EraseWithUndefDebugUses(StreamRead);
+}
+
 // The staging insert an MX fifo pop must feed to be fusable. The pairing is
 // per-family, not per-format: every MXFP pop hands out i264 words and feeds
 // insert_staging_MXFP_1056, regardless of the bit count in its name.
