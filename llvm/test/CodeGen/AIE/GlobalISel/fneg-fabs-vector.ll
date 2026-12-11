@@ -6,12 +6,84 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
 ; Vector fabs -> vband; fneg(fabs) -> vbor on AIE2P / AIE2PS / AIE4.
+; AIE2 currently scalarizes fabs (precommit baseline).
 ;
+; RUN: llc -mtriple=aie2 -O2 < %s | FileCheck -check-prefix=AIE2 %s
 ; RUN: llc -mtriple=aie2p -O2 < %s | FileCheck -check-prefix=AIE2P-2PS %s
 ; RUN: llc -mtriple=aie2ps -O2 < %s | FileCheck -check-prefix=AIE2P-2PS %s
 ; RUN: llc -mtriple=aie4 -O2 < %s | FileCheck -check-prefix=AIE4 %s
 
 define <32 x float> @fabs_v32f32(<32 x float> %x) {
+; AIE2-LABEL: fabs_v32f32:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    paddb [sp], #32; nopx
+; AIE2-NEXT:    mova r16, #0; st r16, [sp, #-32]; movxm r14, #2147483647 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r27, x6, r16
+; AIE2-NEXT:    mova r17, #8; st r17, [sp, #-28]; vextract.s32 r0, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    st r18, [sp, #-24]; vextract.s32 r23, x6, r17 // 4-byte Folded Spill
+; AIE2-NEXT:    mova r18, #9; st r23, [sp, #-4]; vextract.s32 r8, x7, r17 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r17, x6, r18
+; AIE2-NEXT:    mova r19, #10; st r19, [sp, #-20]; vextract.s32 r9, x7, r18 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r18, x6, r19
+; AIE2-NEXT:    mova r16, #1; vextract.s32 r10, x7, r19
+; AIE2-NEXT:    vextract.s32 r24, x6, r16
+; AIE2-NEXT:    mova r16, #2; vextract.s32 r1, x7, r16
+; AIE2-NEXT:    vextract.s32 r25, x6, r16
+; AIE2-NEXT:    mova r16, #3; vextract.s32 r2, x7, r16
+; AIE2-NEXT:    vextract.s32 r26, x6, r16
+; AIE2-NEXT:    and r27, r27, r14; vextract.s32 r3, x7, r16
+; AIE2-NEXT:    and r24, r24, r14; vpush.hi.32 x0, x0, r27
+; AIE2-NEXT:    mova r16, #4; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    vextract.s32 r28, x6, r16
+; AIE2-NEXT:    mova r16, #5; vextract.s32 r4, x7, r16
+; AIE2-NEXT:    vextract.s32 r29, x6, r16
+; AIE2-NEXT:    and r24, r25, r14; vextract.s32 r5, x7, r16
+; AIE2-NEXT:    and r24, r26, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    mova r16, #6; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    vextract.s32 r30, x6, r16
+; AIE2-NEXT:    mova r16, #7; vextract.s32 r6, x7, r16
+; AIE2-NEXT:    vextract.s32 r31, x6, r16
+; AIE2-NEXT:    and r24, r28, r14; vextract.s32 r7, x7, r16
+; AIE2-NEXT:    and r24, r29, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    mova r16, #11; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    vextract.s32 r19, x6, r16
+; AIE2-NEXT:    mova r16, #12; vextract.s32 r11, x7, r16
+; AIE2-NEXT:    vextract.s32 r20, x6, r16
+; AIE2-NEXT:    st r20, [sp, #-16]; and r24, r30, r14; vextract.s32 r12, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    and r24, r31, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    mova r16, #13; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    vextract.s32 r21, x6, r16
+; AIE2-NEXT:    st r21, [sp, #-12]; and r24, r23, r14; vextract.s32 r13, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    mova r16, #14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    vextract.s32 r22, x6, r16
+; AIE2-NEXT:    mova r16, #15; st r22, [sp, #-8]; vextract.s32 r15, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    and r24, r17, r14; vextract.s32 r27, x6, r16
+; AIE2-NEXT:    and r24, r18, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r24, r19, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r24, r20, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r24, r21, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r24, r22, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r24, r27, r14; vpush.hi.32 x0, x0, r24
+; AIE2-NEXT:    and r0, r0, r14; vpush.hi.32 x4, x0, r24
+; AIE2-NEXT:    and r0, r1, r14; vpush.hi.32 x0, x0, r0
+; AIE2-NEXT:    and r0, r2, r14; vpush.hi.32 x0, x0, r0
+; AIE2-NEXT:    and r0, r3, r14; vpush.hi.32 x0, x0, r0
+; AIE2-NEXT:    and r0, r4, r14; vpush.hi.32 x0, x0, r0
+; AIE2-NEXT:    lda r23, [sp, #-4]; and r0, r5, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r17, [sp, #-28]; and r0, r6, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r18, [sp, #-24]; and r0, r7, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r19, [sp, #-20]; and r0, r8, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r20, [sp, #-16]; and r0, r9, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r21, [sp, #-12]; and r0, r10, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r22, [sp, #-8]; and r0, r11, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r16, [sp, #-32]; and r0, r12, r14; vpush.hi.32 x0, x0, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    ret lr ; vextract.s32 r16, x7, r16
+; AIE2-NEXT:    and r0, r13, r14; vpush.hi.32 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    and r0, r15, r14; vpush.hi.32 x0, x0, r0 // Delay Slot 4
+; AIE2-NEXT:    and r1, r16, r14; vpush.hi.32 x0, x0, r0 // Delay Slot 3
+; AIE2-NEXT:    vpush.hi.32 x5, x0, r1 // Delay Slot 2
+; AIE2-NEXT:    paddb [sp], #-32 // Delay Slot 1
+;
 ; AIE2P-2PS-LABEL: fabs_v32f32:
 ; AIE2P-2PS:       // %bb.0:
 ; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm
@@ -35,6 +107,82 @@ define <32 x float> @fabs_v32f32(<32 x float> %x) {
 }
 
 define <32 x float> @fneg_fabs_v32f32(<32 x float> %x) {
+; AIE2-LABEL: fneg_fabs_v32f32:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopa ; paddb [sp], #32; nopxm ; nops
+; AIE2-NEXT:    mova r16, #0; st r16, [sp, #-32]; movxm r24, #2147483647 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r5, x6, r16
+; AIE2-NEXT:    mova r17, #8; st r17, [sp, #-28]; vextract.s32 r0, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    st r18, [sp, #-24]; vextract.s32 r23, x6, r17 // 4-byte Folded Spill
+; AIE2-NEXT:    mova r18, #9; st r23, [sp, #-4]; vextract.s32 r9, x7, r17 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r17, x6, r18
+; AIE2-NEXT:    mova r19, #10; st r19, [sp, #-20]; vextract.s32 r10, x7, r18 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r18, x6, r19
+; AIE2-NEXT:    mova r16, #1; vextract.s32 r11, x7, r19
+; AIE2-NEXT:    vextract.s32 r25, x6, r16
+; AIE2-NEXT:    mova r16, #2; vextract.s32 r1, x7, r16
+; AIE2-NEXT:    vextract.s32 r26, x6, r16
+; AIE2-NEXT:    mova r16, #3; vextract.s32 r2, x7, r16
+; AIE2-NEXT:    vextract.s32 r27, x6, r16
+; AIE2-NEXT:    mova r16, #4; vextract.s32 r3, x7, r16
+; AIE2-NEXT:    vextract.s32 r28, x6, r16
+; AIE2-NEXT:    mova r16, #5; vextract.s32 r4, x7, r16
+; AIE2-NEXT:    vextract.s32 r29, x6, r16
+; AIE2-NEXT:    mova r16, #6; vextract.s32 r6, x7, r16
+; AIE2-NEXT:    vextract.s32 r30, x6, r16
+; AIE2-NEXT:    mova r16, #7; vextract.s32 r7, x7, r16
+; AIE2-NEXT:    vextract.s32 r31, x6, r16
+; AIE2-NEXT:    mova r16, #11; vextract.s32 r8, x7, r16
+; AIE2-NEXT:    vextract.s32 r19, x6, r16
+; AIE2-NEXT:    mova r16, #12; vextract.s32 r12, x7, r16
+; AIE2-NEXT:    vextract.s32 r20, x6, r16
+; AIE2-NEXT:    mova r16, #13; st r20, [sp, #-16]; vextract.s32 r13, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r21, x6, r16
+; AIE2-NEXT:    mova r16, #14; st r21, [sp, #-12]; vextract.s32 r14, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    vextract.s32 r22, x6, r16
+; AIE2-NEXT:    st r22, [sp, #-8]; vextract.s32 r15, x7, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    nop
+; AIE2-NEXT:    movxm r16, #-2147483648
+; AIE2-NEXT:    and r0, r0, r24; vbcst.32 x0, r16
+; AIE2-NEXT:    and r5, r5, r24; vpush.hi.32 x4, x0, r0
+; AIE2-NEXT:    mova r16, #15; vpush.hi.32 x2, x0, r5
+; AIE2-NEXT:    and r25, r25, r24; vextract.s32 r5, x6, r16
+; AIE2-NEXT:    and r0, r1, r24; vextract.s32 r16, x7, r16
+; AIE2-NEXT:    and r25, r26, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r2, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r1, r16, r24
+; AIE2-NEXT:    and r5, r5, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r25, r27, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r3, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r4, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r25, r28, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r25, r29, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r6, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r7, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r25, r30, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r25, r31, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r0, r8, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r25, r23, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r0, r9, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r25, r17, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r0, r10, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    and r25, r18, r24; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    and r0, r11, r24; vpush.hi.32 x2, x2, r25
+; AIE2-NEXT:    lda r16, [sp, #-32]; and r25, r19, r24; vpush.hi.32 x4, x4, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r23, [sp, #-4]; and r0, r12, r24; vpush.hi.32 x2, x2, r25 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r17, [sp, #-28]; and r25, r20, r24; vpush.hi.32 x4, x4, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r18, [sp, #-24]; and r0, r13, r24; vpush.hi.32 x2, x2, r25 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r19, [sp, #-20]; and r25, r21, r24; vpush.hi.32 x4, x4, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r20, [sp, #-16]; and r0, r14, r24; vpush.hi.32 x2, x2, r25 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r21, [sp, #-12]; and r25, r22, r24; vpush.hi.32 x4, x4, r0 // 4-byte Folded Reload
+; AIE2-NEXT:    lda r22, [sp, #-8]; and r0, r15, r24; vpush.hi.32 x2, x2, r25 // 4-byte Folded Reload
+; AIE2-NEXT:    ret lr ; vpush.hi.32 x4, x4, r0
+; AIE2-NEXT:    vpush.hi.32 x2, x2, r5 // Delay Slot 5
+; AIE2-NEXT:    vpush.hi.32 x6, x4, r1 // Delay Slot 4
+; AIE2-NEXT:    vadd.32 x4, x2, x0 // Delay Slot 3
+; AIE2-NEXT:    vadd.32 x5, x6, x0 // Delay Slot 2
+; AIE2-NEXT:    paddb [sp], #-32 // Delay Slot 1
+;
 ; AIE2P-2PS-LABEL: fneg_fabs_v32f32:
 ; AIE2P-2PS:       // %bb.0:
 ; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm
@@ -58,6 +206,76 @@ define <32 x float> @fneg_fabs_v32f32(<32 x float> %x) {
 }
 
 define <32 x bfloat> @fabs_v32bf16(<32 x bfloat> %x) {
+; AIE2-LABEL: fabs_v32bf16:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopb ; nopa ; nops ; nopx ; mov r4, r16; nopv
+; AIE2-NEXT:    mova r16, #0; movxm r0, #32767
+; AIE2-NEXT:    mova r16, #1; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #2; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #3; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #4; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #5; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #6; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #7; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #8; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #9; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #10; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #11; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #12; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #13; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #14; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #15; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #16; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #17; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #18; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #19; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #20; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #21; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #22; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #23; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #24; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #25; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #26; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #27; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #28; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #29; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #30; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #31; ret lr ; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16 // Delay Slot 5
+; AIE2-NEXT:    and r2, r2, r0; vpush.hi.16 x0, x0, r3 // Delay Slot 4
+; AIE2-NEXT:    and r0, r1, r0; vpush.hi.16 x0, x0, r2 // Delay Slot 3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 2
+; AIE2-NEXT:    or r16, r4, r4 // Delay Slot 1
+;
 ; AIE2P-2PS-LABEL: fabs_v32bf16:
 ; AIE2P-2PS:       // %bb.0:
 ; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm ; nops
@@ -80,6 +298,79 @@ define <32 x bfloat> @fabs_v32bf16(<32 x bfloat> %x) {
 }
 
 define <32 x bfloat> @fneg_fabs_v32bf16(<32 x bfloat> %x) {
+; AIE2-LABEL: fneg_fabs_v32bf16:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopb ; nopa ; nops ; nopx ; mov r4, r16; nopv
+; AIE2-NEXT:    mova r16, #0; nopb ; movxm r0, #32767
+; AIE2-NEXT:    mova r16, #1; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #2; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #3; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #4; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #5; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #6; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #7; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #8; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #9; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #10; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #11; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #12; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #13; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #14; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #15; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #16; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #17; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #18; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #19; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #20; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #21; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #22; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #23; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #24; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #25; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #26; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #27; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    mova r16, #28; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    mova r16, #29; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    and r2, r2, r0; vextract.s16 r3, x2, r16
+; AIE2-NEXT:    mova r16, #30; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    mova r16, #31; and r1, r1, r0; vextract.s16 r2, x2, r16
+; AIE2-NEXT:    and r3, r3, r0; vextract.s16 r1, x2, r16
+; AIE2-NEXT:    and r2, r2, r0; vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    and r0, r1, r0; vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    ret lr ; vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    movxm r0, #32768 // Delay Slot 4
+; AIE2-NEXT:    vbcst.16 x2, r0 // Delay Slot 3
+; AIE2-NEXT:    vadd.16 x0, x0, x2 // Delay Slot 2
+; AIE2-NEXT:    or r16, r4, r4 // Delay Slot 1
+;
 ; AIE2P-2PS-LABEL: fneg_fabs_v32bf16:
 ; AIE2P-2PS:       // %bb.0:
 ; AIE2P-2PS-NEXT:    nopa ; nopb ; ret lr; nopm ; nops
