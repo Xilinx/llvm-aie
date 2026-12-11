@@ -125,6 +125,19 @@ RegLiveRangeTracker::RegLiveRangeTracker(MachineFunction &MF)
   assert(TII && "TargetInstrInfo cannot be null");
 }
 
+RegOperandInfo::RegOperandInfo(MachineOperand *Op, unsigned SubIdx)
+    : Operand(Op), SubRegIdx(SubIdx), OrigOperand(*Op) {
+  assert(Op->isReg() && Op->getReg().isPhysical() &&
+         "Operand info must be created while the operand is physical");
+}
+
+void RegOperandInfo::restoreFlags() const {
+  assert(Operand->getReg() == OrigOperand.getReg() &&
+         "Operand must be back on its original register");
+  Operand->setIsRenamable(OrigOperand.isRenamable());
+  Operand->setIsUndef(OrigOperand.isUndef());
+}
+
 void RegLiveRange::addDef(MachineOperand *DefOp, unsigned SubRegIdx) {
   Defs.emplace_back(DefOp, SubRegIdx);
 }
@@ -1752,6 +1765,13 @@ void RegLiveRangeTracker::restoreOriginalPhysRegs() {
 
   // Use the general rewrite method
   rewriteToPhysRegs(VRegToPhysMap);
+
+  // The operands are back on their original registers, so they also get back
+  // the flags that setReg dropped.
+  for (const RegLiveRange &LR : LiveRanges)
+    if (LR.getVReg().isValid())
+      for (const RegOperandInfo &OpInfo : LR.operands())
+        OpInfo.restoreFlags();
   LLVM_DEBUG(dbgs() << "Restored original physical registers\n");
 }
 

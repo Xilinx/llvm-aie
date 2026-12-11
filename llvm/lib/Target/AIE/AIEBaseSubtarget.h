@@ -28,6 +28,9 @@
 namespace llvm {
 
 class CallBase;
+namespace AIE {
+class InterBlockScheduling;
+} // namespace AIE
 class TargetRegisterInfo;
 class TargetFrameLowering;
 class TargetInstrInfo;
@@ -57,20 +60,37 @@ public:
                            &Mutations) const override {
     Mutations = AIEBaseSubtarget::getSMSMutationsImpl(getTargetTriple());
   }
+  /// Hook for the generic post-RA list scheduler. The AIE post-RA machine
+  /// scheduler gets its mutations from getPostRAMutationsImpl instead, since
+  /// those need the inter-block state.
   void getPostRAMutations(std::vector<std::unique_ptr<ScheduleDAGMutation>>
                               &Mutations) const override {
-    Mutations =
-        AIEBaseSubtarget::getPostRAMutationsImpl(getTargetTriple(), nullptr);
+    Mutations = AIEBaseSubtarget::getListSchedMutationsImpl(getTargetTriple());
   }
 
   void overrideSchedPolicy(MachineSchedPolicy &Policy,
                            const SchedRegion &Region) const override;
 
-  /// Required DAG mutations during Post-RA scheduling.
+  /// DAG mutations for the post-RA list scheduler (AIE1 only). It has no
+  /// inter-block state.
   static std::vector<std::unique_ptr<ScheduleDAGMutation>>
-  getPostRAMutationsImpl(const Triple &TT, AAResults *AA);
+  getListSchedMutationsImpl(const Triple &TT);
 
-  /// Required DAG mutations for InterBlock dependence analysis
+  /// Required DAG mutations during Post-RA scheduling. \p IB is the inter-block
+  /// state of the function being scheduled.
+  static std::vector<std::unique_ptr<ScheduleDAGMutation>>
+  getPostRAMutationsImpl(const Triple &TT, AAResults *AA,
+                         AIE::InterBlockScheduling &IB);
+
+  /// DAG mutations for pre-built pipeliner graphs. \p IB is the inter-block
+  /// state of the function being scheduled.
+  static std::vector<std::unique_ptr<ScheduleDAGMutation>>
+  getPostPipelinerDAGMutationsImpl(const Triple &TT, AAResults *AA,
+                                   const AIE::InterBlockScheduling &IB);
+
+  /// Required DAG mutations for InterBlock dependence analysis. These graphs
+  /// span two regions and have no block of their own, so there is no
+  /// inter-block state for the mutations to consult.
   static std::vector<std::unique_ptr<ScheduleDAGMutation>>
   getDDGMutationsImpl(const Triple &TT, bool ExactLatencies,
                       AAResults *AA = nullptr);
