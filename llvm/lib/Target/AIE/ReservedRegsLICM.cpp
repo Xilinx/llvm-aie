@@ -4,20 +4,34 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 //
-// This pass performs loop invariant code motion on machine instructions that
-// define reserved physical registers. It can move those to the preheader or
-// the exit block. This is based on the LivePhysRegs analysis and tracking of
-// regs that are altered within loops.
+// This pass moves the writes of simplifiable reserved registers, e.g. the
+// modes, out of loops. For every such register a loop writes, it sinks the
+// last write of the exiting block to the exit if the loop does not read the
+// value it writes, and then hoists the writes to the preheader if they all
+// write the same invariant value and nothing reads the register before such a
+// write, in the loop or after it.
+//
+// TODO: A loop may also save a register, write it and restore it in every
+// iteration, e.g. for a scoped mode change. The save and the write could move
+// to the preheader and the restore to the exit if they are the only writes of
+// the register in the loop, only the instructions between them read it, and
+// the loop has no calls or inline assembly. That needs a profitability check:
+// in gemm_a16w8_hybrid, it lets the pipeliner use 23 stages instead of 12,
+// which adds spills around the loops.
 //
 //===----------------------------------------------------------------------===//
 
 #include "AIE.h"
-#include "llvm/ADT/BitVector.h"
-#include "llvm/CodeGen/LivePhysRegs.h"
+#include "AIEControlRegisterValues.h"
+#include "llvm/ADT/DenseMap.h"
+#include "llvm/ADT/PostOrderIterator.h"
+#include "llvm/ADT/SetVector.h"
+#include "llvm/ADT/SmallPtrSet.h"
+#include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineLoopInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
@@ -28,100 +42,20 @@ using namespace llvm;
 
 #define DEBUG_TYPE "reserved-reg-licm"
 
+STATISTIC(NumSunkWrites, "Number of writes of reserved registers sunk out of "
+                         "loops");
+STATISTIC(NumHoistedWrites, "Number of writes of reserved registers hoisted "
+                            "out of loops");
+STATISTIC(NumErasedWrites, "Number of writes of reserved registers erased "
+                           "with an identical hoisted one");
+
+static cl::opt<bool>
+    MultiBlockLoops("aie-reserved-regs-licm-multi-block", cl::Hidden,
+                    cl::init(true),
+                    cl::desc("Move the writes of reserved registers out of "
+                             "loops of several blocks"));
+
 namespace {
-
-/// Track registers that have been defined/changed
-class RegDefMap {
-  const TargetRegisterInfo &TRI;
-  DenseMap<MCRegister, MachineInstr *> UniqueDefs;
-  BitVector PhysRegChanged;
-
-public:
-  RegDefMap(const TargetRegisterInfo &TRI)
-      : TRI(TRI), PhysRegChanged(TRI.getNumRegs()) {}
-
-  /// Track every register that was changed by \p MI
-  void addChangedRegs(MachineInstr &MI);
-
-  /// Whether \p Reg or any of its aliases has been changed.
-  bool hasChanged(MCRegister Reg) const;
-
-  /// Whether \p Reg has been defined a single time.
-  MachineInstr *getUniqueDef(MCRegister Reg) const;
-};
-
-void RegDefMap::addChangedRegs(MachineInstr &MI) {
-  for (const MachineOperand &MO : MI.operands()) {
-    if (MO.isRegMask()) {
-      PhysRegChanged.setBitsNotInMask(MO.getRegMask());
-      UniqueDefs.clear();
-    } else if (MO.isReg() && MO.isDef() && MO.getReg().isPhysical()) {
-      MCRegister Reg = MO.getReg();
-      if (!PhysRegChanged.test(Reg)) {
-        assert(!UniqueDefs.contains(Reg));
-        UniqueDefs[Reg] = &MI;
-      } else {
-        UniqueDefs.erase(Reg);
-      }
-      PhysRegChanged.set(Reg);
-    }
-  }
-}
-
-bool RegDefMap::hasChanged(MCRegister Reg) const {
-  assert(range_size(TRI.regunits(Reg)) == 1 && "Phys reg has aliases.");
-  return PhysRegChanged.test(Reg);
-}
-
-MachineInstr *RegDefMap::getUniqueDef(MCRegister Reg) const {
-  assert(range_size(TRI.regunits(Reg)) == 1 && "Phys reg has aliases.");
-  if (auto It = UniqueDefs.find(Reg); It != UniqueDefs.end())
-    return It->second;
-  return nullptr;
-}
-
-/// Information about a register and its defining instruction that is
-/// a candidate for hoisting/sinking.
-struct CandidateInfo {
-  CandidateInfo(MCPhysReg DefinedReg) : DefinedReg(DefinedReg) {}
-  MCPhysReg DefinedReg = MCRegister::NoRegister;
-  MachineInstr *HoistCandidate = nullptr;
-};
-
-/// Used to collect candidates for hoisting/sinking
-class Candidates {
-  DenseMap<MCPhysReg, CandidateInfo> Candidates;
-  using CandidateIt = DenseMap<MCPhysReg, CandidateInfo>::iterator;
-
-public:
-  CandidateInfo *getInfo(const MachineInstr &MI);
-  CandidateIt begin() { return Candidates.begin(); }
-  CandidateIt end() { return Candidates.end(); }
-};
-
-static MCRegister getSinglePhysRegDef(const MachineInstr &MI) {
-  if (MI.getNumDefs() == 1 && MI.getNumExplicitDefs() == 1) {
-    const MachineOperand &MO = MI.getOperand(0);
-    if (MO.getReg().isPhysical())
-      return MO.getReg().asMCReg();
-  }
-  return MCRegister();
-}
-
-CandidateInfo *Candidates::getInfo(const MachineInstr &MI) {
-  const TargetRegisterInfo &TRI = *MI.getMF()->getSubtarget().getRegisterInfo();
-  if (MCRegister Reg = getSinglePhysRegDef(MI)) {
-    auto It = Candidates.find(Reg);
-    if (It != Candidates.end()) {
-      return &It->second;
-    }
-    if (TRI.isSimplifiableReservedReg(Reg)) {
-      // Only consider "simplifiable" reserved regs in this pass.
-      return &Candidates.try_emplace(Reg, Reg).first->second;
-    }
-  }
-  return nullptr;
-}
 
 class ReservedRegsLICM : public MachineFunctionPass {
   const TargetRegisterInfo *TRI;
@@ -143,30 +77,32 @@ public:
   }
 
 private:
-  /// Collect all simplifiable reserved registers that all livein for \p L.
-  BitVector collectLoopReservedLiveins(const MachineLoop &L);
-
-  /// Go through \p L to look for instructions to hoist into the preheader or
-  /// sink into the exit block.
+  /// Move the writes of reserved registers out of \p L, see
+  /// trySinkLastWriteOfReg() and tryHoistWritesOfReg().
   void runOnLoop(MachineLoop &L);
 
-  /// Find instructions to sink into the exit block
-  void processForExitSink(MachineLoop &L, const BitVector &ReservedLiveins);
+  /// Sink the last write of \p Reg in the exiting block of \p L to the exit.
+  /// That is safe if the loop does not read the value it writes: no
+  /// instruction after it in the exiting block and no other successor of the
+  /// exiting block in \p L reads \p Reg first.
+  bool trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg);
 
-  /// Sink \p Cand to \p L's exit block if it is safe to do so.
-  bool trySinkToExitBlock(const CandidateInfo &Cand, MachineLoop &L);
+  /// Replace the writes of \p Reg in \p L by a single write in the preheader.
+  /// That is safe if they all write the same invariant value, if no reader in
+  /// \p L can observe \p Reg before such a write in an iteration, and if \p Reg
+  /// is written on every path to the exits where it is live.
+  bool tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg);
 
-  /// Find instructions to hoist to the preheader
-  void processForPreheaderHoist(MachineLoop &L,
-                                const BitVector &ReservedLiveins);
+  /// Whether \p MI, which only defines \p Reg, can move out of \p L, to its
+  /// exit if \p ToExit.
+  bool canMoveOutOfLoop(const MachineInstr &MI, MCRegister Reg,
+                        const MachineLoop &L, bool ToExit) const;
 
-  /// Hoist \p Cand to \p L's preheader if it is safe to do so.
-  bool tryHoistToPreHeader(const CandidateInfo &Cand, MachineLoop &L);
+  /// The blocks in which \p Reg is live on entry.
+  const SmallPtrSet<const MachineBasicBlock *, 8> &getLiveIns(MCRegister Reg);
 
-  /// Verify if \p Cand is loop invariant and can be safely hoisted.
-  /// \pre Cand->DefinedReg has a unique live value within the loop. This is
-  /// verified by processForExitSink() or processForPreheaderHoist().
-  bool isLoopInvariantInst(const CandidateInfo &Cand, const MachineLoop &L);
+  MachineFunction *MF = nullptr;
+  DenseMap<MCRegister, SmallPtrSet<const MachineBasicBlock *, 8>> LiveIns;
 };
 
 } // end anonymous namespace
@@ -185,6 +121,70 @@ llvm::FunctionPass *llvm::createReservedRegsLICMPass() {
   return new ReservedRegsLICM();
 }
 
+static MCRegister getSinglePhysRegDef(const MachineInstr &MI) {
+  if (MI.getNumDefs() == 1 && MI.getNumExplicitDefs() == 1) {
+    const MachineOperand &MO = MI.getOperand(0);
+    if (MO.getReg().isPhysical())
+      return MO.getReg().asMCReg();
+  }
+  return MCRegister();
+}
+
+/// Move \p MI before \p Pos in \p MBB.
+static void moveInstruction(MachineInstr &MI, MachineBasicBlock &MBB,
+                            MachineBasicBlock::iterator Pos) {
+  LLVM_DEBUG(dbgs() << "Moving to " << printMBBReference(MBB) << " from "
+                    << printMBBReference(*MI.getParent()) << ": " << MI);
+  MBB.splice(Pos, MI.getParent(), MI);
+  // Out of its block, the location of MI would mislead debuggers and
+  // profiles.
+  MI.setDebugLoc(DebugLoc());
+}
+
+/// \return the blocks in which the reserved register \p Reg is live on entry.
+/// Calls, returns and inline assembly read it.
+static SmallPtrSet<const MachineBasicBlock *, 8>
+computeRegLiveIns(const MachineFunction &MF, MCRegister Reg) {
+  const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
+  // A callee and the caller work with the control registers, and inline
+  // assembly may read them.
+  auto Reads = [&](const MachineInstr &MI) {
+    return MI.isCall() || MI.isReturn() || MI.isInlineAsm() ||
+           MI.readsRegister(Reg, &TRI);
+  };
+  // Upward-exposed reads and whether the block writes Reg.
+  DenseMap<const MachineBasicBlock *, std::pair<bool, bool>> UseDef;
+  for (const MachineBasicBlock &MBB : MF) {
+    bool Use = false;
+    bool Def = false;
+    for (const MachineInstr &MI : MBB) {
+      if (MI.isDebugInstr())
+        continue;
+      if (!Def && Reads(MI))
+        Use = true;
+      if (MI.modifiesRegister(Reg, &TRI))
+        Def = true;
+    }
+    UseDef[&MBB] = {Use, Def};
+  }
+  SmallPtrSet<const MachineBasicBlock *, 8> Live;
+  for (bool Changed = true; Changed;) {
+    Changed = false;
+    for (const MachineBasicBlock *MBB : post_order(&MF)) {
+      if (Live.contains(MBB))
+        continue;
+      auto [Use, Def] = UseDef[MBB];
+      const bool LiveOut = any_of(
+          MBB->successors(), [&](auto *Succ) { return Live.contains(Succ); });
+      if (Use || (LiveOut && !Def)) {
+        Live.insert(MBB);
+        Changed = true;
+      }
+    }
+  }
+  return Live;
+}
+
 bool ReservedRegsLICM::runOnMachineFunction(MachineFunction &MF) {
   if (skipFunction(MF.getFunction()))
     return false;
@@ -198,198 +198,212 @@ bool ReservedRegsLICM::runOnMachineFunction(MachineFunction &MF) {
                     << " ********\n");
 
   MachineLoopInfo &MLI = getAnalysis<MachineLoopInfoWrapperPass>().getLI();
+  this->MF = &MF;
+  LiveIns.clear();
+  Changed = false;
 
   SmallVector<MachineLoop *, 4> Loops = MLI.getLoopsInPreorder();
   for (MachineLoop *L : reverse(Loops)) {
     runOnLoop(*L);
   }
 
+  // A hoisted write may now write the value of a write before the loop.
+  if (Changed)
+    removeRedundantCtrlRegWrites(MF);
   return Changed;
 }
 
-BitVector ReservedRegsLICM::collectLoopReservedLiveins(const MachineLoop &L) {
-  const MachineBasicBlock &Header = *L.getHeader();
-  LivePhysRegs LiveRegs(*TRI);
-
-  // Conservativaly assume reserved reserved regs are all liveouts
-  for (MCPhysReg PhysReg : MRI->getReservedRegs().set_bits()) {
-    if (MRI->canSimplifyPhysReg(PhysReg)) {
-      LiveRegs.addReg(PhysReg);
-    }
-  }
-
-  // Traverse instructions to remove defs
-  for (const MachineInstr &MI : reverse(Header))
-    LiveRegs.stepBackward(MI);
-
-  BitVector ReservedLiveins(TRI->getNumRegs());
-  for (MCRegister Reg : LiveRegs) {
-    if (MRI->isReserved(Reg)) {
-      ReservedLiveins.set(Reg);
-    }
-  }
-  return ReservedLiveins;
+const SmallPtrSet<const MachineBasicBlock *, 8> &
+ReservedRegsLICM::getLiveIns(MCRegister Reg) {
+  auto It = LiveIns.find(Reg);
+  if (It == LiveIns.end())
+    It = LiveIns.try_emplace(Reg, computeRegLiveIns(*MF, Reg)).first;
+  return It->second;
 }
 
-/// Walk the specified region of the CFG and hoist loop invariants out to the
-/// preheader.
 void ReservedRegsLICM::runOnLoop(MachineLoop &L) {
-  const MachineBasicBlock *Preheader = L.getLoopPreheader();
-  const MachineBasicBlock *ExitBlock = L.getExitBlock();
-  if (!Preheader || !ExitBlock) {
-    LLVM_DEBUG(dbgs() << "  Loop has no preheader or single exit block.\n");
+  if (L.getNumBlocks() != 1 && !MultiBlockLoops)
     return;
-  }
-
-  // TODO: Handle simple multi-BB loops.
-  if (L.getNumBlocks() != 1) {
-    LLVM_DEBUG(dbgs() << "  Loop has multiple blocks.\n");
-    return;
-  }
-  const MachineBasicBlock *LoopBlock = L.getExitingBlock();
-
-  if (!ExitBlock->getSinglePredecessor() &&
-      !LoopBlock->canSplitCriticalEdge(ExitBlock)) {
-    LLVM_DEBUG(dbgs() << "  Loop has no dedicated exit.\n");
-    return;
-  }
-
-  BitVector ReservedLiveins = collectLoopReservedLiveins(L);
-  processForExitSink(L, ReservedLiveins);
-  processForPreheaderHoist(L, ReservedLiveins);
-}
-
-void ReservedRegsLICM::processForExitSink(MachineLoop &L,
-                                          const BitVector &ReservedLiveins) {
-  RegDefMap PhysRegChanged(*TRI);
-  LivePhysRegs LiveRegs(*TRI);
-  Candidates SinkCandidates;
-
-  // Walk the entire region, track defs for each register, and
-  // collect potential LICM candidates.
-  assert(L.getNumBlocks() == 1 && L.getLoopLatch());
-  for (MachineInstr &MI : reverse(*L.getLoopLatch())) {
-    CandidateInfo *CandInfo = SinkCandidates.getInfo(MI);
-
-    // First time we meet a reserved reg definition while iterating upwards.
-    // If that def is not a loop livein and it isn't used in this block either,
-    // then one can move the instruction to the exit BB of the loop.
-    if (CandInfo && !PhysRegChanged.hasChanged(CandInfo->DefinedReg) &&
-        !ReservedLiveins.test(CandInfo->DefinedReg) &&
-        !LiveRegs.contains(CandInfo->DefinedReg)) {
-      assert(!CandInfo->HoistCandidate);
-      CandInfo->HoistCandidate = &MI;
+  SmallVector<MCRegister, 4> Regs;
+  for (const MachineBasicBlock *MBB : L.blocks())
+    for (const MachineInstr &MI : *MBB)
+      if (MCRegister Reg = getSinglePhysRegDef(MI);
+          Reg && TRI->isSimplifiableReservedReg(Reg) &&
+          !is_contained(Regs, Reg))
+        Regs.push_back(Reg);
+  for (MCRegister Reg : Regs) {
+    // Both change where the register is live, and a sunk write may leave
+    // writes of a single value to hoist.
+    if (trySinkLastWriteOfReg(L, Reg)) {
+      LiveIns.erase(Reg);
+      Changed = true;
     }
-
-    // Track physregs that were changed/used by MI, and what's now live.
-    PhysRegChanged.addChangedRegs(MI);
-    LiveRegs.stepBackward(MI);
-  }
-
-  for (auto &[Reg, CandInfo] : SinkCandidates) {
-    Changed |= trySinkToExitBlock(CandInfo, L);
-  }
-}
-
-void ReservedRegsLICM::processForPreheaderHoist(
-    MachineLoop &L, const BitVector &ReservedLiveins) {
-  Candidates HoistCandidates;
-
-  // Walk the entire loop to find unique defs and LICM candidates
-  assert(L.getNumBlocks() == 1 && L.getHeader());
-  RegDefMap PhysRegChanged(*TRI);
-  for (MachineInstr &MI : *L.getHeader()) {
-    PhysRegChanged.addChangedRegs(MI);
-    HoistCandidates.getInfo(MI);
-  }
-
-  for (auto &[Reg, CandInfo] : HoistCandidates) {
-    // Reg is defined a single time in the loop and is not loop-livein.
-    // Try to hoist it to the pre-header
-    if (PhysRegChanged.getUniqueDef(Reg) && !ReservedLiveins.test(Reg)) {
-      CandInfo.HoistCandidate = PhysRegChanged.getUniqueDef(Reg);
-      Changed |= tryHoistToPreHeader(CandInfo, L);
+    if (tryHoistWritesOfReg(L, Reg)) {
+      LiveIns.erase(Reg);
+      Changed = true;
     }
   }
 }
 
-/// When an instruction is found to only use loop invariant operands that is
-/// safe to hoist/sink, this function is called to actually move the MI out of
-/// the loop.
-void moveInstruction(const CandidateInfo &Cand,
-                     MachineBasicBlock::iterator InsertBefore,
-                     MachineBasicBlock &InsertMBB) {
-  MachineInstr &MI = *Cand.HoistCandidate;
-  LLVM_DEBUG(dbgs() << "Moving to " << printMBBReference(InsertMBB) << " from "
-                    << printMBBReference(*MI.getParent()) << ": " << MI);
+bool ReservedRegsLICM::trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg) {
+  MachineBasicBlock *Exiting = L.getExitingBlock();
+  MachineBasicBlock *Exit = L.getExitBlock();
+  if (!Exiting || !Exit ||
+      (!Exit->getSinglePredecessor() && !Exiting->canSplitCriticalEdge(Exit)))
+    return false;
 
-  // Splice the instruction to the preheader.
-  // Note we do not need to extend the liveins of the loops BBs with the
-  // newly-hoisted def, because reserved regs are always considered live.
-  InsertMBB.splice(InsertBefore, MI.getParent(), MI);
-
-  // Since we are moving the instruction out of its basic block, we do not
-  // retain its debug location. Doing so would degrade the debugging
-  // experience and adversely affect the accuracy of profiling information.
-  assert(!MI.isDebugInstr() && "Should not hoist/sink debug inst");
-  MI.setDebugLoc(DebugLoc());
-}
-
-bool ReservedRegsLICM::trySinkToExitBlock(const CandidateInfo &Cand,
-                                          MachineLoop &L) {
-  if (isLoopInvariantInst(Cand, L)) {
-    MachineBasicBlock *InsertMBB = L.getExitBlock();
-    assert(InsertMBB);
-    if (!InsertMBB->getSinglePredecessor()) {
-      MachineBasicBlock *ExitingBlock = L.getExitingBlock();
-      // Note SplitCriticalEdge will also update MachineLoopInfo.
-      InsertMBB = ExitingBlock->SplitCriticalEdge(InsertMBB, *this);
-      assert(InsertMBB);
-      LLVM_DEBUG(dbgs() << "Created dedicated exit: "
-                        << printMBBReference(*InsertMBB) << "\n");
+  MachineInstr *Last = nullptr;
+  for (MachineInstr &MI : reverse(*Exiting)) {
+    if (MI.isDebugInstr())
+      continue;
+    if (MI.isCall() || MI.isInlineAsm() || MI.readsRegister(Reg, TRI))
+      return false;
+    if (MI.modifiesRegister(Reg, TRI)) {
+      if (getSinglePhysRegDef(MI) != Reg)
+        return false;
+      Last = &MI;
+      break;
     }
-    moveInstruction(Cand, InsertMBB->getFirstNonPHI(), *InsertMBB);
-    return true;
   }
-  return false;
+  if (!Last || !canMoveOutOfLoop(*Last, Reg, L, /*ToExit=*/true))
+    return false;
+
+  for (const MachineBasicBlock *Succ : Exiting->successors())
+    if (L.contains(Succ) && getLiveIns(Reg).contains(Succ)) {
+      LLVM_DEBUG(dbgs() << "  " << printReg(Reg, TRI) << " is live in "
+                        << printMBBReference(*Succ) << "\n");
+      return false;
+    }
+
+  if (!Exit->getSinglePredecessor()) {
+    // Note SplitCriticalEdge will also update MachineLoopInfo.
+    Exit = Exiting->SplitCriticalEdge(Exit, *this);
+    assert(Exit);
+    // The live-in sets do not know the new block.
+    LiveIns.clear();
+    LLVM_DEBUG(dbgs() << "Created dedicated exit: " << printMBBReference(*Exit)
+                      << "\n");
+  }
+  moveInstruction(*Last, *Exit, Exit->getFirstNonPHI());
+  for (const MachineOperand &MO : Last->all_uses())
+    if (MO.getReg().isVirtual())
+      MRI->clearKillFlags(MO.getReg());
+  ++NumSunkWrites;
+  return true;
 }
 
-bool ReservedRegsLICM::tryHoistToPreHeader(const CandidateInfo &Cand,
-                                           MachineLoop &L) {
-  if (isLoopInvariantInst(Cand, L)) {
-    MachineBasicBlock *InsertMBB = L.getLoopPreheader();
-    assert(InsertMBB);
-    moveInstruction(Cand, InsertMBB->getFirstTerminator(), *InsertMBB);
-    return true;
-  }
-  return false;
-}
-
-/// Returns true if the instruction is loop invariant.
-bool ReservedRegsLICM::isLoopInvariantInst(const CandidateInfo &Cand,
-                                           const MachineLoop &L) {
-  if (!Cand.HoistCandidate) {
+bool ReservedRegsLICM::tryHoistWritesOfReg(MachineLoop &L, MCRegister Reg) {
+  MachineBasicBlock *Preheader = L.getLoopPreheader();
+  if (!Preheader) {
+    LLVM_DEBUG(dbgs() << "  Loop has no preheader.\n");
     return false;
   }
-  MachineInstr &MI = *Cand.HoistCandidate;
 
+  // The writes of Reg in L. Several writes must all write the same value.
+  SmallSetVector<MachineInstr *, 4> Writes;
+  for (MachineBasicBlock *MBB : L.blocks())
+    for (MachineInstr &MI : *MBB) {
+      if (MI.isCall() || MI.isInlineAsm())
+        return false;
+      if (MI.modifiesRegister(Reg, TRI))
+        Writes.insert(&MI);
+    }
+  if (Writes.empty())
+    return false;
+  if (!all_of(Writes, [&](const MachineInstr *MI) {
+        return MI->isIdenticalTo(*Writes.front());
+      }))
+    return false;
+
+  // Whether Reg was written on every path from the header to the end of each
+  // block, in the current iteration.
+  const MachineBasicBlock *Header = L.getHeader();
+  DenseMap<const MachineBasicBlock *, bool> WrittenOut;
+  auto WrittenIn = [&](const MachineBasicBlock *MBB) {
+    if (MBB == Header)
+      return false;
+    bool Written = true;
+    for (const MachineBasicBlock *Pred : MBB->predecessors())
+      if (auto It = WrittenOut.find(Pred); It != WrittenOut.end())
+        Written &= It->second;
+    return Written;
+  };
+  for (bool Iterate = true; Iterate;) {
+    Iterate = false;
+    for (MachineBasicBlock *MBB : L.blocks()) {
+      const bool Written =
+          WrittenIn(MBB) ||
+          any_of(*MBB, [&](MachineInstr &MI) { return Writes.contains(&MI); });
+      auto [It, Inserted] = WrittenOut.try_emplace(MBB, Written);
+      if (Inserted || It->second != Written) {
+        It->second = Written;
+        Iterate = true;
+      }
+    }
+  }
+
+  // No reader in the loop may observe the value Reg has on entry to the loop.
+  for (MachineBasicBlock *MBB : L.blocks()) {
+    bool Written = WrittenIn(MBB);
+    for (MachineInstr &MI : *MBB) {
+      if (Writes.contains(&MI)) {
+        Written = true;
+        continue;
+      }
+      if (!Written && !MI.isDebugInstr() && MI.readsRegister(Reg, TRI)) {
+        LLVM_DEBUG(dbgs() << "  " << printReg(Reg, TRI)
+                          << " is read before it is written: " << MI);
+        return false;
+      }
+    }
+  }
+
+  // Nor may a reader after the loop.
+  SmallVector<std::pair<MachineBasicBlock *, MachineBasicBlock *>, 4> ExitEdges;
+  L.getExitEdges(ExitEdges);
+  for (auto [Exiting, Exit] : ExitEdges)
+    if (!WrittenOut.lookup(Exiting) && getLiveIns(Reg).contains(Exit)) {
+      LLVM_DEBUG(dbgs() << "  " << printReg(Reg, TRI)
+                        << " may be live out unwritten to "
+                        << printMBBReference(*Exit) << "\n");
+      return false;
+    }
+
+  // Hoist an invariant write, and remove the others.
+  auto ToHoist = find_if(Writes, [&](const MachineInstr *MI) {
+    return canMoveOutOfLoop(*MI, Reg, L, /*ToExit=*/false);
+  });
+  if (ToHoist == Writes.end())
+    return false;
+  MachineInstr *Hoisted = *ToHoist;
+  for (MachineInstr *MI : Writes)
+    if (MI != Hoisted)
+      MI->eraseFromParent();
+  moveInstruction(*Hoisted, *Preheader, Preheader->getFirstTerminator());
+  ++NumHoistedWrites;
+  NumErasedWrites += Writes.size() - 1;
+  return true;
+}
+
+bool ReservedRegsLICM::canMoveOutOfLoop(const MachineInstr &MI, MCRegister Reg,
+                                        const MachineLoop &L,
+                                        bool ToExit) const {
   // Check if it's safe to move the instruction.
   bool DontMoveAcrossStore = true;
-  if (MI.mayLoadOrStore() ||
-      !MI.isSafeToMove(DontMoveAcrossStore)) {
+  if (MI.mayLoadOrStore() || !MI.isSafeToMove(DontMoveAcrossStore)) {
     LLVM_DEBUG(dbgs() << "LICM: Instruction not safe to move: " << MI);
     return false;
   }
 
-  // Then verify all operands are loop invariant
+  // Then verify all operands are loop invariant, unless sinking to the exit
   auto IsInvariantOperand = [&](const MachineOperand &MO) -> bool {
     if (MO.isImm())
       return true;
     if (MO.isReg()) {
-      Register Reg = MO.getReg();
       if (MO.isDef())
-        return Reg == Cand.DefinedReg;
-      return Reg.isVirtual() && !L.contains(MRI->getUniqueVRegDef(Reg));
+        return MO.getReg() == Reg;
+      return MO.getReg().isVirtual() &&
+             (ToExit || !L.contains(MRI->getUniqueVRegDef(MO.getReg())));
     }
     return false;
   };
@@ -397,6 +411,5 @@ bool ReservedRegsLICM::isLoopInvariantInst(const CandidateInfo &Cand,
     LLVM_DEBUG(dbgs() << "LICM: Operands not loop invariant: " << MI);
     return false;
   }
-
   return true;
 }

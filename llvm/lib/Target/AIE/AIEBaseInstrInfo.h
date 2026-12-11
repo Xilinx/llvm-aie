@@ -1273,6 +1273,9 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
 
   bool canHoistCheapInst(const MachineInstr &MI) const override;
 
+  bool shouldHoist(const MachineInstr &MI,
+                   const MachineLoop *FromLoop) const override;
+
   static bool regClassMatches(const TargetRegisterClass &TRC,
                               const TargetRegisterClass *RC, unsigned Reg);
 
