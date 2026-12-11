@@ -240,6 +240,8 @@ Token Lexer::lexTokenImpl() {
         return formToken(Token::equal_equal, tokStart);
       }
       return formToken(Token::equal, tokStart);
+    case '?':
+      return formToken(Token::question, tokStart);
     case ';':
       return formToken(Token::semicolon, tokStart);
     case '[':

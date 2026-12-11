@@ -724,3 +724,101 @@ Pattern {
   attr<"4 : i32"> ==
   erase _: Op;
 }
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let result = true ? : false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let result = true ? false : ;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected ':' in conditional expression
+  // CHECK: conditional expression starts here
+  let result = true ? false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected expression
+  let result = ? true : false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Type` to the expected type of `Attr`
+  let result = type<"i32"> ? true : false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Type` to the expected type of `Attr`
+  let result = true ? type<"i32"> : false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Value` to the expected type of `Attr`
+  let result = true ? false : _: Value;
+}
+
+// -----
+
+Pattern {
+  // CHECK: unable to convert expression of type `Tuple<>` to the expected type of `Attr`
+  let result = true == false ? true : false;
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected numeric attribute type
+  let result = true ? 1 : 2;
+}
+
+// -----
+
+Pattern {
+  // CHECK: floating point value not valid for specified type
+  let result = true ? 1.2 : i64 : false;
+}
+
+// -----
+
+Pattern {
+  let root = op<test.root>;
+  rewrite root with {
+    let result = true ? "a" : "b";
+    // CHECK: cannot evaluate conditional operator in rewrite section. Assign to a variable with `let`
+    false ? "a" : "b";
+    erase root;
+  };
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected ':' in conditional expression
+  // CHECK: conditional expression starts here
+  let result = true ? false ? "a" : "b";
+}
+
+// -----
+
+Pattern {
+  // CHECK: expected ')' after abs operand
+  let result = math_abs(true ? 1 : i64 : 2 : i64;
+}
