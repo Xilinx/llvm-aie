@@ -68,10 +68,6 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // When true, singly defined virtual registers get no output or anti
   // dependences.
   bool AbandonSingleDefDeps = false;
-  // When true, a physical register def in a fixed node does not erase the
-  // earlier defs and uses it would otherwise stand in for by transitivity.
-  // This produces redundant edges, so it is off by default.
-  bool RetainFixedPhysRegDeps = false;
   // When true, all instructions must have complete schedule data and the
   // latencies are exact, as required for a final schedule. When false,
   // instructions without schedule data, such as generic opcodes, get
@@ -207,7 +203,6 @@ public:
   void setPipeliningNInstr(unsigned N) { PipeliningNInstr = N; }
   void setSafeToIgnoreMemDeps(bool V) { SafeToIgnoreMemDeps = V; }
   void setAbandonSingleDefDeps(bool V) { AbandonSingleDefDeps = V; }
-  void setRetainFixedPhysRegDeps(bool V) { RetainFixedPhysRegDeps = V; }
   bool hasExactLatencies() const { return ExactLatencies; }
 
   // Compute the instruction latency of MI from the AIE itineraries, without
@@ -425,18 +420,12 @@ private:
   void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) override;
 
 public:
-  /// Pruning by transitivity assumes that a def issues and lands no earlier
-  /// than the earlier-listed defs it stands in for. Fixed nodes have their
-  /// cycles set by the pipeliner, which need not follow that order, so the
-  /// physical register edges of fixed nodes are retained.
   InterBlockEdges(const MachineSchedContext &Context,
                   bool SafeToIgnoreMemDeps = false,
                   MachineBasicBlock *Pred = nullptr,
                   MachineBasicBlock *Succ = nullptr)
       : DataDependenceHelper(Context, true, true), Pred(Pred), Succ(Succ),
-        SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {
-    setRetainFixedPhysRegDeps(true);
-  }
+        SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {}
 
   MachineBasicBlock *getPred() const { return Pred; }
   MachineBasicBlock *getSucc() const { return Succ; }
