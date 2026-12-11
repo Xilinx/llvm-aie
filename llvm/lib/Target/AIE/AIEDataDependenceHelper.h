@@ -220,15 +220,10 @@ public:
                     bool TrackLaneMasks = false);
 
   // Signed latency of a dependence of the given Kind from operand SrcOpIdx of
-  // SrcMI to operand DstOpIdx of DstMI, as described by the itineraries. The
-  // result can be negative, e.g. for anti-dependences. Returns std::nullopt
-  // when the itineraries do not describe the operands.
-  std::optional<int> getSignedOperandLatency(const MachineInstr &SrcMI,
-                                             unsigned SrcOpIdx,
-                                             const MachineInstr &DstMI,
-                                             unsigned DstOpIdx,
-                                             SDep::Kind Kind) const;
-  // As above, for the instructions of Src and Dst.
+  // the instruction of Src to operand DstOpIdx of the instruction of Dst, as
+  // described by the itineraries. The result can be negative, e.g. for
+  // anti-dependences. Returns std::nullopt when the itineraries do not
+  // describe the operands.
   std::optional<int> getSignedOperandLatency(const InstrEvents &Src,
                                              unsigned SrcOpIdx,
                                              const InstrEvents &Dst,

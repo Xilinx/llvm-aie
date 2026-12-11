@@ -544,13 +544,6 @@ bool DataDependenceHelper::hasStaticOperands(const InstrEvents &Src,
 }
 
 std::optional<int> DataDependenceHelper::getSignedOperandLatency(
-    const MachineInstr &SrcMI, unsigned SrcOpIdx, const MachineInstr &DstMI,
-    unsigned DstOpIdx, SDep::Kind Kind) const {
-  return getSignedOperandLatency(computeEvents(SrcMI), SrcOpIdx,
-                                 computeEvents(DstMI), DstOpIdx, Kind);
-}
-
-std::optional<int> DataDependenceHelper::getSignedOperandLatency(
     const InstrEvents &Src, unsigned SrcOpIdx, const InstrEvents &Dst,
     unsigned DstOpIdx, SDep::Kind Kind) const {
   // Itineraries do not describe implicit operands that were added dynamically,
