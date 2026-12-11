@@ -23,23 +23,26 @@
   ; CHECK-LABEL: f:
   ; CHECK:       // %bb.0: // %entry
   ; CHECK-NEXT:  .LBB0_1:
-  ; CHECK-NEXT:    nop ; nopa ; vldb.popx.2d x1, [p1, lf1, r25, r30, d3]; vconv.bf16.fp32 y0, dmb[i0]; nopxm ; nopv ; nopv2
-  ; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i0++]
-  ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movxm ls, #.LBB0_2; nopv ; nopv2
-  ; CHECK-NEXT:    vconv.bf16.fp32 y0, dmb[i0]; vldb.popx.2d x1, [p1, lf1, r25, r30, d3]; movxm le, #.L_LEnd0
-  ; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i0++]; nopb ; add.nc lc, r28, #-2; vmov x9, x15
-  ; CHECK-NEXT:    vmax_lt.bf16 x8, r16, x15, x8
+  ; CHECK-NEXT:    vldb.popx.2d x0, [p1, lf1, r25, r30, d3]; vconv.bf16.fp32 y0, dmb[i0]
+  ; CHECK-NEXT:    nopa ; nopxm ; vconv.bf16.fp32 y4, dma[i0++]; nopb ; nopv
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    movxm ls, #.LBB0_2
+  ; CHECK-NEXT:    vconv.bf16.fp32 y0, dmb[i0]; vldb.popx.2d x0, [p1, lf1, r25, r30, d3]; movxm le, #.L_LEnd0
+  ; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i0++]; vmax_lt.bf16 x1, r16, x15, x8
+  ; CHECK-NEXT:    add.nc lc, r28, #-2; vmov x9, x15
   ; CHECK-NEXT:  .LBB0_2: // %loop
   ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-  ; CHECK-NEXT:    nop ; nopa ; vldb.popx.2d x1, [p1, lf1, r25, r30, d3]; vconv.bf16.fp32 y0, dmb[i0]; nopx ; vsel.16 x1, x8, x8, r22; nopv ; nopv2
-  ; CHECK-NEXT:    nop ; nopa ; nopb ; vconv.bf16.fp32 y4, dma[i0++]; nopx ; vmov x9, x15; nopv ; nopv2
+  ; CHECK-NEXT:    nopa ; nopx ; vsel.16 x1, x8, x1, r22; nopb ; nops
+  ; CHECK-NEXT:    vldb.popx.2d x0, [p1, lf1, r25, r30, d3]; vconv.bf16.fp32 y0, dmb[i0]
+  ; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i0++]; vmax_lt.bf16 x1, r16, x15, x8
   ; CHECK-NEXT:  .L_LEnd0:
-  ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmax_lt.bf16 x8, r16, x15, x8; nopv ; nopv2
+  ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov x9, x15; nopv ; nopv2
   ; CHECK-NEXT:  // %bb.3:
-  ; CHECK-NEXT:    nopa ; nopx ; vsel.16 x1, x8, x8, r22; nopb ; nops
+  ; CHECK-NEXT:    nopa ; nopx ; vsel.16 x1, x8, x1, r22; nops
+  ; CHECK-NEXT:    nop
+  ; CHECK-NEXT:    vmax_lt.bf16 x1, r16, x15, x8
   ; CHECK-NEXT:    vmov x9, x15
-  ; CHECK-NEXT:    vmax_lt.bf16 x8, r16, x15, x8
-  ; CHECK-NEXT:    vsel.16 x1, x8, x8, r22
+  ; CHECK-NEXT:    vsel.16 x1, x8, x1, r22
   ; CHECK-NEXT:    nop
   ; CHECK-NEXT:    nop
   entry:

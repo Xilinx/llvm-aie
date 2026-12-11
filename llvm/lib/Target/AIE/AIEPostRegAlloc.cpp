@@ -135,12 +135,13 @@ void AIEPostRegAlloc::AllocState::unplace(
 bool AIEPostRegAlloc::AllocState::pinFixedRanges(
     const DenseMap<unsigned, AIE::LivenessVector> &LivenessByLRIndex,
     const RegLiveRangeTracker &RegTracker) {
-  // A virtualizable range without a VReg was left physical because it is
-  // RESERVED or overlaps a RESERVED base. That register is not in the pool,
-  // so the range constrains nothing. Non-virtualizable ranges are fixed
-  // physical constraints: pin their base into occupancy.
+  // A RESERVED range keeps its base out of the pool, so it constrains nothing.
+  // Every other range without a VReg is a fixed physical constraint: either it
+  // is non-virtualizable, or it was left physical because its base overlaps a
+  // RESERVED base. In the latter case, sub-registers of its base can still
+  // enter the pool through other ranges, so its base must be pinned too.
   for (const RegLiveRange &LR : RegTracker.getLiveRanges()) {
-    if (LR.getVReg().isValid() || LR.isVirtualizable())
+    if (LR.getVReg().isValid() || (LR.isVirtualizable() && LR.isReserved()))
       continue;
     auto It = LivenessByLRIndex.find(LR.getIndex());
     if (It == LivenessByLRIndex.end())
