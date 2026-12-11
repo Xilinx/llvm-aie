@@ -13,12 +13,12 @@
 define void @get_ss_insert_staging_int(i32 %port, i32 %idx) {
 ; CHECK-LABEL: get_ss_insert_staging_int:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; nopa ; vmovb y0, ss[p0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    nopx
-; CHECK-NEXT:    movs p0, r0
-; CHECK-NEXT:    ret lr; mov i0, r1
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crintmmode, #3; vmov za[i0], y0 // Delay Slot 4
+; CHECK-NEXT:    nopx ; mov i0, r1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vmovx za[i0], ss[p0]
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov p0, r0 // Delay Slot 5
+; CHECK-NEXT:    movx crintmmode, #3 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -32,12 +32,12 @@ entry:
 define void @get_ss_insert_staging_bf16(i32 %port, i32 %idx) {
 ; CHECK-LABEL: get_ss_insert_staging_bf16:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; nopa ; vmovb y0, ss[p0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    nopx
-; CHECK-NEXT:    movs p0, r0
-; CHECK-NEXT:    ret lr; mov i0, r1
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crintmmode, #2; vmov za[i0], y0 // Delay Slot 4
+; CHECK-NEXT:    nopx ; mov i0, r1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vmovx za[i0], ss[p0]
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov p0, r0 // Delay Slot 5
+; CHECK-NEXT:    movx crintmmode, #2 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -51,12 +51,12 @@ entry:
 define void @get_ss_insert_staging_fp8(i32 %port, i32 %idx) {
 ; CHECK-LABEL: get_ss_insert_staging_fp8:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    vmovb y0, ss[p0]; nopx
+; CHECK-NEXT:    nopa ; nopx ; mov i0, r1
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    movs p0, r0
-; CHECK-NEXT:    ret lr; mov i0, r1
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    vmov f_za[i0], y0 // Delay Slot 4
+; CHECK-NEXT:    vmovx f_za[i0], ss[p0]
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov p0, r0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -70,12 +70,12 @@ entry:
 define void @get_ss_insert_staging_const_port(i32 %idx) {
 ; CHECK-LABEL: get_ss_insert_staging_const_port:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; nopa ; vmovb y0, ss[p0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    nopx
-; CHECK-NEXT:    mova p0, #1
-; CHECK-NEXT:    ret lr; mov i0, r0
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    movx crintmmode, #3; vmov za[i0], y0 // Delay Slot 4
+; CHECK-NEXT:    nopx ; mov i0, r0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vmovx za[i0], ss[p0]
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mova p0, #1 // Delay Slot 5
+; CHECK-NEXT:    movx crintmmode, #3 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -91,13 +91,12 @@ entry:
 define void @get_ss_insert_staging_reorder(i32 %port, i32 %idx0, i32 %idx1) {
 ; CHECK-LABEL: get_ss_insert_staging_reorder:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; nopa ; vmovb y0, ss[p0]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    vmovb y1, ss[p0]
-; CHECK-NEXT:    movs p0, r0
-; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mov i0, r1
+; CHECK-NEXT:    vmovb y0, ss[p0]
+; CHECK-NEXT:    vmovx za[i0], ss[p0]
+; CHECK-NEXT:    mov p0, r0
 ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; ret lr; mov i0, r2; nopv ; nopv2
-; CHECK-NEXT:    movx crintmmode, #3; vmov za[i0], y1 // Delay Slot 5
+; CHECK-NEXT:    nopb ; movx crintmmode, #3 // Delay Slot 5
 ; CHECK-NEXT:    vmov za[i0], y0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
@@ -117,23 +116,25 @@ entry:
 define void @get_ss_insert_staging_mac_loop(ptr %pa, ptr %pb, i32 %port, i32 %conf, ptr %out) {
 ; CHECK-LABEL: get_ss_insert_staging_mac_loop:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; vlda x2, [p1], #64; vldb x4, [p0], #64; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    movs i1, #0; vmovb y0, ss[p3]; or r3, r8, r8; mov r8, r1
-; CHECK-NEXT:    mova r2, #28; movxm ls, #.LBB5_1; nopb ; movs i2, #0
-; CHECK-NEXT:    vlda x2, [p1], #64; movxm le, #.L_LEnd0; vldb x4, [p0], #64; movs p3, r0
-; CHECK-NEXT:    movs i3, #0; vmovb y0, ss[p3]; add.nc lc, r2, #-2
-; CHECK-NEXT:    movs i0, #0; movx crintmmode, #3; mmac.i dmb[i2++], dmb[i2], x4, zb, r8
+; CHECK-NEXT:    movs i1, #0; movxm ls, #.LBB5_1
+; CHECK-NEXT:    movxm le, #.L_LEnd0
+; CHECK-NEXT:    vlda x0, [p1], #64; vmovx za[i1++], ss[p3]; vldb x2, [p0], #64
+; CHECK-NEXT:    movx crintmmode, #3; mov r3, r8
+; CHECK-NEXT:    vlda x0, [p1], #64; vmovx za[i1++], ss[p3]; mov r2, #28; vldb x2, [p0], #64; movs p3, r0
+; CHECK-NEXT:    nopa ; nopb ; movs i2, #0; add.nc lc, r2, #-3; nopm ; nopv ; nopv2
+; CHECK-NEXT:    vlda x0, [p1], #64; vmovx za[i1++], ss[p3]; mov r8, r1; vldb x2, [p0], #64; movs i3, #0
+; CHECK-NEXT:    movs i0, #0; mmac.i dmb[i2++], dmb[i2], x2, zb, r8
 ; CHECK-NEXT:  .LBB5_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vlda x2, [p1], #64; vldb x4, [p0], #64; vmov za[i1++], y0; mmac.i dma[i3++], dma[i3], x2, zb, r8
-; CHECK-NEXT:    nopa ; vmovb y0, ss[p3]; nops ; nopxm ; nopv ; nopv2
+; CHECK-NEXT:    nop ; vlda x0, [p1], #64; vldb x2, [p0], #64; nops ; vmovx za[i1++], ss[p3]; nopm ; nopv ; mmac.i dma[i3++], dma[i3], x0, zb, r8
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.i dmb[i2++], dmb[i2], x4, zb, r8
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.i dmb[i2++], dmb[i2], x2, zb, r8
 ; CHECK-NEXT:  // %bb.2: // %exit
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov za[i1++], y0; nopv ; mmac.i dma[i3++], dma[i3], x2, zb, r8
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    mmac.i dmb[i2++], dmb[i2], x4, zb, r8
-; CHECK-NEXT:    mmac.i dma[i3++], dma[i3], x2, zb, r8; or r8, r3, r3; vmov za[i1++], y0
+; CHECK-NEXT:    nopa ; nopxm ; nopb ; mmac.i dma[i3++], dma[i3], x0, zb, r8
+; CHECK-NEXT:    mmac.i dmb[i2++], dmb[i2], x2, zb, r8
+; CHECK-NEXT:    mmac.i dma[i3++], dma[i3], x0, zb, r8
+; CHECK-NEXT:    mmac.i dmb[i2++], dmb[i2], x2, zb, r8
+; CHECK-NEXT:    or r8, r3, r3; mmac.i dma[i3++], dma[i3], x0, zb, r8
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    vmov y0, cmbl[i0]

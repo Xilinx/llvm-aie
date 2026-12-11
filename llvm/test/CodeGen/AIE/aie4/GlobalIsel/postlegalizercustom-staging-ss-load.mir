@@ -26,9 +26,7 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_0:_(s5) = G_TRUNC [[COPY]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %val(<128 x s8>), %idx5_0(s5), %mode(s32)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_0(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -55,9 +53,7 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_1:_(s5) = G_TRUNC [[COPY]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_INSERT_STAGING_AUTOINC intrinsic(@llvm.aie4.insert.staging.int.I1024), %val(<128 x s8>), %idx5_1(s5), %mode(s32)
+    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_1(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %idxout(s5)
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -85,9 +81,7 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_2:_(s5) = G_TRUNC [[COPY]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_INSERT_STAGING_AUTOINC intrinsic(@llvm.aie4.insert.staging.int.I1024), %val(<128 x s8>), %idx5_2(s5), %mode(s32)
+    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_2(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %idxout(s5)
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -115,9 +109,7 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_3:_(s5) = G_TRUNC [[COPY]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 2
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<64 x s16>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.bf16.I1024), %val(<64 x s16>), %idx5_3(s5), %mode(s32)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.bf16.I1024), %port(s32), %idx5_3(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -143,9 +135,7 @@ body:             |
     ; CHECK-NEXT: %port:_(s32) = COPY $r0
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_4:_(s5) = G_TRUNC [[COPY]](s32)
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_INSERT_STAGING_AUTOINC intrinsic(@llvm.aie4.insert.staging.fp8.I1024), %val(<128 x s8>), %idx5_4(s5)
+    ; CHECK-NEXT: %idxout:_(s5) = G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.fp8.I1024), %port(s32), %idx5_4(s5) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %idxout(s5)
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -173,12 +163,8 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
     ; CHECK-NEXT: %idx5_6:_(s5) = G_TRUNC [[COPY1]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
-    ; CHECK-NEXT: %ssw:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss.weight), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %valw:_(<128 x s8>) = G_BITCAST %ssw(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %valw(<128 x s8>), %idx5_5(s5), %mode(s32)
-    ; CHECK-NEXT: %ssa:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss.activation), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %vala:_(<128 x s8>) = G_BITCAST %ssa(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %vala(<128 x s8>), %idx5_6(s5), %mode(s32)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_5(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_6(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
@@ -210,9 +196,7 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
     ; CHECK-NEXT: %idx5_7:_(s5) = G_TRUNC [[COPY]](s32)
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
-    ; CHECK-NEXT: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %val(<128 x s8>), %idx5_7(s5), %mode(s32)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_7(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = G_CONSTANT i32 1
     %0:_(s32) = COPY $r1
@@ -303,9 +287,7 @@ body:             |
     ; CHECK-NEXT: %mode:_(s32) = G_CONSTANT i32 3
     ; CHECK-NEXT: %ssa:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: %vala:_(<128 x s8>) = G_BITCAST %ssa(<32 x s32>)
-    ; CHECK-NEXT: %ssb:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32) :: (load store unknown-size on custom "Stream", align 1)
-    ; CHECK-NEXT: %valb:_(<128 x s8>) = G_BITCAST %ssb(<32 x s32>)
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %valb(<128 x s8>), %idx5_10(s5), %mode(s32)
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_10(s5), %mode(s32) :: (load store unknown-size on custom "Stream", align 1)
     ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %vala(<128 x s8>), %idx5_11(s5), %mode(s32)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = COPY $r0

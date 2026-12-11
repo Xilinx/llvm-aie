@@ -208,6 +208,8 @@ public:
   std::optional<unsigned>
   getGenericMXStagingFifoLoadOpcode(unsigned NumDims, bool IsStreaming,
                                     bool IsAutoInc) const override;
+  std::optional<unsigned>
+  getGenericStagingStreamLoadOpcode(bool IsAutoInc) const override;
   bool isPostincIndexedLoadStoreOpcode(unsigned Opcode) const override;
   virtual bool isNonIndexedModeLoadOpcode(unsigned Opcode) const override;
   unsigned getMoveToMSOpcode(MachineInstr &I,

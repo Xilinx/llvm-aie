@@ -3520,6 +3520,12 @@ std::optional<unsigned> AIE4InstrInfo::getGenericMXStagingFifoLoadOpcode(
   }
 }
 
+std::optional<unsigned>
+AIE4InstrInfo::getGenericStagingStreamLoadOpcode(bool IsAutoInc) const {
+  return IsAutoInc ? AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD
+                   : AIE4::G_AIE_INDEXED_STAGING_SS_LOAD;
+}
+
 unsigned
 AIE4InstrInfo::getGenericIndexedStagingLoadOpcode(unsigned Opc,
                                                   bool IsPostInc) const {

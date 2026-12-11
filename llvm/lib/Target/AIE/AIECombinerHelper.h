@@ -238,6 +238,22 @@ void applyStagingUpdLoad(MachineInstr &MI, MachineRegisterInfo &MRI,
                          CombinerHelper &Helper, MachineIRBuilder &B,
                          GISelChangeObserver &Observer,
                          std::pair<bool, MachineInstr *> &MatchInfo);
+/// The stream read feeding a staging insert, and the bitcasts in between.
+struct StagingInsertStreamMatch {
+  MachineInstr *StreamRead = nullptr;
+  SmallVector<MachineInstr *, 2> Casts;
+};
+/// Match a G_AIE_INSERT_STAGING_INDEXED/AUTOINC \p MI that inserts the value of
+/// a stream read that has no other use, for fusion into
+/// G_AIE_(AUTOINC_)INDEXED_STAGING_SS_LOAD.
+bool matchStagingInsertStream(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              const TargetInstrInfo &TII,
+                              StagingInsertStreamMatch &MatchInfo);
+void applyStagingInsertStream(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              MachineIRBuilder &B,
+                              GISelChangeObserver &Observer,
+                              const TargetInstrInfo &TII,
+                              StagingInsertStreamMatch &MatchInfo);
 /// Match MX fifo_ld_pop followed by insert_staging for fusion into
 /// G_AIE_MX_INDEXED_STAGING_FIFO_LOAD. Absorbing a following idx + 1 into the
 /// autoinc form is left to combine_indexed_to_autoinc.
