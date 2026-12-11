@@ -325,6 +325,12 @@ bool canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
 bool canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
                   const MachineRegisterInfo &MRI, const MCInstrDesc &FusedDesc,
                   bool SideEffectsAreChecked = false);
+/// \return true if the memory write \a MemI, executing as \a MemDesc, can move
+/// up to just before \a Pos with \a Operands: nothing in between defines one of
+/// them, accesses memory or has side effects other than control and status
+/// register accesses, and canAdvanceCtrlRegReader allows it.
+bool canAdvanceMemOp(MachineInstr &MemI, MachineInstr &Pos,
+                     const MCInstrDesc &MemDesc, ArrayRef<Register> Operands);
 /// Find the def instruction for \p Reg, folding away any trivial copies and
 /// bitcasts. May return nullptr if \p Reg is not a generic virtual register.
 MachineInstr *getDefIgnoringCopiesAndBitcasts(Register Reg,
