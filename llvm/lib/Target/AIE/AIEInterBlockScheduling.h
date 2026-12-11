@@ -247,6 +247,8 @@ struct InsertDescriptor {
 
   /// SWP clones present at this end. Membership is what matters; list order
   /// is not a schedule order (depths come from CycleMap).
+  /// These are the first-iteration copies of a prologue and the last-iteration
+  /// copies of an epilogue, one per loop body instruction.
   std::vector<MachineInstr *> Clones;
 
   /// Cycle of each instruction in Bundles. Epilogue: bundle index from the
@@ -255,6 +257,9 @@ struct InsertDescriptor {
 
   bool empty() const { return Bundles.empty(); }
   size_t size() const { return Bundles.size(); }
+
+  /// All instructions in Bundles, of every stage and iteration.
+  std::vector<MachineInstr *> getInstrs() const;
 
   void clear() {
     Bundles.clear();

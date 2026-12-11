@@ -16,6 +16,8 @@
 #define LLVM_LIB_TARGET_AIE_AIEDATADEPENDENCEHELPER_H
 
 #include "AIEBaseAliasAnalysis.h"
+#include "AIEInstrEvents.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/ScheduleDAGInstrs.h"
@@ -43,20 +45,17 @@ namespace AIE {
 /// scheduler.
 
 class DataDependenceHelper : public ScheduleDAGInstrs {
+  // The state of one buildEdges() call. Helpers are kept alive long after
+  // edge construction, so this state lives on the stack of buildEdges().
+  class BuildState;
+
   /// Ordered list of DAG postprocessing steps.
   std::vector<std::unique_ptr<ScheduleDAGMutation>> Mutations;
   const MachineSchedContext &Context;
 
-  // The exit node that edge building attaches its dependences to. Each call
-  // of buildEdges() sets it to the ExitSU of the DAG it builds edges for.
-  SUnit *TargetExitSU = nullptr;
-
   // The AIE instruction info and itineraries of the function.
   const AIEBaseInstrInfo *AIETII;
   const InstrItineraryData *Itins;
-
-  // Set at the start of buildEdges() and consulted by the reg-dep helpers.
-  bool TrackLaneMasks = false;
 
   // When non-zero, the DAG contains two virtual copies of the loop body with
   // PipeliningNInstr instructions each. mayAlias() uses this to detect
@@ -69,10 +68,6 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // When true, singly defined virtual registers get no output or anti
   // dependences.
   bool AbandonSingleDefDeps = false;
-  // When true, a physical register def in a fixed node does not erase the
-  // earlier defs and uses it would otherwise stand in for by transitivity.
-  // This produces redundant edges, so it is off by default.
-  bool RetainFixedPhysRegDeps = false;
   // When true, all instructions must have complete schedule data and the
   // latencies are exact, as required for a final schedule. When false,
   // instructions without schedule data, such as generic opcodes, get
@@ -84,36 +79,88 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // Copies of ScheduleDAGInstrs register-dependency builders, now instance
   // methods so their call sites are visible in this class for future
   // latency centralization.
-  void addPhysRegDataDeps(SUnit *SU, unsigned OperIdx);
-  void addPhysRegDeps(SUnit *SU, unsigned OperIdx);
-  void addVRegDefDeps(SUnit *SU, unsigned OperIdx);
-  void addVRegUseDeps(SUnit *SU, unsigned OperIdx);
-  bool handleRegEvents(SUnit *SU);
+  void addPhysRegDataDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addPhysRegDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addVRegDefDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addVRegUseDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  bool handleRegEvents(const BuildState &S, SUnit *SU);
+
+  // Add Dep between two nodes of the DAG that buildEdges() works on, using
+  // their events from S.
+  bool addNodeDep(const BuildState &S, SUnit *Src, int SrcOpIdx, SUnit *Dst,
+                  int DstOpIdx, SDep Dep);
+  // Compute the latency of Dep from the events of its ends and add it to Dst.
+  // DstEvents is null for an exit node without instruction. ExitSU is the
+  // exit node of the DAG, if any.
+  bool addEventDep(SUnit *Src, const InstrEvents &SrcEvents, int SrcOpIdx,
+                   SUnit *Dst, const InstrEvents *DstEvents, int DstOpIdx,
+                   SDep Dep, const SUnit *ExitSU);
 
   // Set the latency of Dep: the base latency, replaced by the signed operand
   // latency of the itineraries where those describe both operands.
-  void setLatency(SUnit *Src, int SrcOpIdx, SUnit *Dst, int DstOpIdx,
+  void setLatency(const SUnit &Src, const InstrEvents &SrcEvents, int SrcOpIdx,
+                  const SUnit &Dst, const InstrEvents *DstEvents, int DstOpIdx,
                   SDep &Dep) const;
   // Latency of a def that the itineraries do not describe. This is similar to
   // TargetInstrInfo::defaultDefLatency, but uses the actual AIE load latency.
   int defaultDefLatency(const MachineInstr &DefMI) const;
-  // Compute the latency of a data dependence from AIE itinerary data.
-  // UseMI may be null for an unknown user.
-  int computeDataLatency(const MachineInstr &DefMI, unsigned DefOpIdx,
-                         const MachineInstr *UseMI, unsigned UseOpIdx) const;
+  // Latency of a data dependence that the itineraries do not describe.
+  int fallbackDataLatency(const MachineInstr &DefMI) const;
+  // Latency of a data dependence from operand DefOpIdx of Def to operand
+  // UseOpIdx of Use.
+  int computeDataLatency(const InstrEvents &Def, unsigned DefOpIdx,
+                         const InstrEvents &Use, unsigned UseOpIdx) const;
+  // Latency of a data dependence from operand DefOpIdx of DefMI to an unknown
+  // user.
+  int computeUnknownUseLatency(const MachineInstr &DefMI,
+                               unsigned DefOpIdx) const;
+  // True if both operands are described by the instruction descriptors, so
+  // that the itineraries may hold their cycles.
+  bool hasStaticOperands(const InstrEvents &Src, unsigned SrcOpIdx,
+                         const InstrEvents &Dst, unsigned DstOpIdx) const;
+  // True if the edge from the physical register operand SrcOpIdx of Src has
+  // no latency because one of its operands was added dynamically.
+  bool isImplicitPseudoEdge(const InstrEvents &Src, int SrcOpIdx,
+                            const InstrEvents *Dst, int DstOpIdx) const;
+
+  // Compute the dependence events of MI, bound to SU if not null.
+  InstrEvents buildEvents(const MachineInstr &MI, SUnit *SU) const;
+  // Append the memory and barrier events of MI to Events, and the underlying
+  // objects of its memory event to Objects.
+  void appendMemoryEvents(const MachineInstr &MI,
+                          SmallVectorImpl<Event> &Events,
+                          UnderlyingObjectsVector &Objects) const;
+
+  // Pair rules of addPairEdges(), one per pair of event kinds. Src precedes
+  // Dst in program order, and both are bound to their nodes.
+  void addRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                      const InstrEvents &Dst, const RegEvent &DstReg,
+                      bool TrackLaneMasks);
+  void addPhysRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                          const InstrEvents &Dst, const RegEvent &DstReg);
+  void addVRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                       const InstrEvents &Dst, const RegEvent &DstReg,
+                       bool TrackLaneMasks);
+  void addMemPairEdge(const InstrEvents &Src, const MemEvent &SrcMem,
+                      const InstrEvents &Dst, const MemEvent &DstMem);
+
+  // Check that every edge that the walk of buildEdges() added between two
+  // nodes of Target is also derived by addPairEdges() from their events,
+  // with at least the same latency.
+  void verifyPairEdges(const ScheduleDAGInstrs &Target, bool TrackLaneMasks);
 
   // Model the uses of the region's exit instruction as uses by ExitSU.
-  void addExitInstrUseDeps();
+  void addExitInstrUseDeps(const BuildState &S);
 
   // Treat the registers that are live into the successor blocks as used by
   // ExitSU.
-  void addSuccessorLiveInDeps();
+  void addSuccessorLiveInDeps(const BuildState &S);
 
   // Add dependencies from the instructions in the region to the scheduling
   // barrier at its end. Instructions that define registers used by the exit
   // instruction, or live into a successor, must be scheduled early enough for
   // their latency to be hidden by the exit.
-  void addSchedBarrierDeps();
+  void addSchedBarrierDeps(const BuildState &S);
 
   // Add a chain edge between SUa and SUb if mayAlias() does not deny it.
   void addChainDependency(SUnit *SUa, SUnit *SUb, unsigned Latency = 0);
@@ -131,7 +178,15 @@ protected:
   virtual bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA);
 
   /// True when the cycle of \p SU is set externally, e.g. by the pipeliner.
+  /// The walk of buildEdges() skips fixed nodes, as pruning by transitivity
+  /// assumes an order of the nodes that fixed cycles need not follow. Their
+  /// edges are added by addFixedNodeEdges().
   virtual bool isFixedNode(const SUnit &SU) const { return false; }
+
+  /// Add the edges of the fixed nodes, before the walk of buildEdges() adds
+  /// those between the other nodes. \p NodeEvents holds the events of all
+  /// nodes, indexed by NodeNum.
+  virtual void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) {}
 
 public:
   // Compute the latency of Dep according to the configuration of this helper
@@ -148,20 +203,40 @@ public:
   void setPipeliningNInstr(unsigned N) { PipeliningNInstr = N; }
   void setSafeToIgnoreMemDeps(bool V) { SafeToIgnoreMemDeps = V; }
   void setAbandonSingleDefDeps(bool V) { AbandonSingleDefDeps = V; }
-  void setRetainFixedPhysRegDeps(bool V) { RetainFixedPhysRegDeps = V; }
   bool hasExactLatencies() const { return ExactLatencies; }
 
   // Compute the instruction latency of MI from the AIE itineraries, without
   // going through TargetSchedModel.
   int computeLatency(const MachineInstr *MI) const;
 
+  // Compute the dependence events of MI, not bound to a node.
+  InstrEvents computeEvents(const MachineInstr &MI) const;
+  // Compute the dependence events of the instruction of SU, bound to SU.
+  InstrEvents computeEvents(SUnit &SU) const;
+
+  // Selects the pairs of register events of addPairEdges() that get an edge.
+  using RegPairFilter =
+      function_ref<bool(const RegEvent &SrcReg, const RegEvent &DstReg)>;
+
+  // Add all edges between the nodes of Src and Dst that follow from their
+  // events, Src preceding Dst in program order. Both must be bound to their
+  // nodes. Unlike buildEdges(), this does not omit edges that are implied
+  // through other instructions, unless Filter rejects the pair of register
+  // events. Lane masks of virtual registers are compared only when
+  // TrackLaneMasks is set. Memory edges use the alias analysis of the last
+  // buildEdges() call, if any.
+  void addPairEdges(const InstrEvents &Src, const InstrEvents &Dst,
+                    bool TrackLaneMasks = false,
+                    RegPairFilter Filter = nullptr);
+
   // Signed latency of a dependence of the given Kind from operand SrcOpIdx of
-  // SrcMI to operand DstOpIdx of DstMI, as described by the itineraries. The
-  // result can be negative, e.g. for anti-dependences. Returns std::nullopt
-  // when the itineraries do not describe the operands.
-  std::optional<int> getSignedOperandLatency(const MachineInstr &SrcMI,
+  // the instruction of Src to operand DstOpIdx of the instruction of Dst, as
+  // described by the itineraries. The result can be negative, e.g. for
+  // anti-dependences. Returns std::nullopt when the itineraries do not
+  // describe the operands.
+  std::optional<int> getSignedOperandLatency(const InstrEvents &Src,
                                              unsigned SrcOpIdx,
-                                             const MachineInstr &DstMI,
+                                             const InstrEvents &Dst,
                                              unsigned DstOpIdx,
                                              SDep::Kind Kind) const;
 
@@ -340,19 +415,17 @@ private:
 
   bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) override;
 
+  /// Add the edges between every fixed node and every free node. Fixed nodes
+  /// get no edges among themselves, as their cycles are set.
+  void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) override;
+
 public:
-  /// Pruning by transitivity assumes that a def issues and lands no earlier
-  /// than the earlier-listed defs it stands in for. Fixed nodes have their
-  /// cycles set by the pipeliner, which need not follow that order, so the
-  /// physical register edges of fixed nodes are retained.
   InterBlockEdges(const MachineSchedContext &Context,
                   bool SafeToIgnoreMemDeps = false,
                   MachineBasicBlock *Pred = nullptr,
                   MachineBasicBlock *Succ = nullptr)
       : DataDependenceHelper(Context, true, true), Pred(Pred), Succ(Succ),
-        SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {
-    setRetainFixedPhysRegDeps(true);
-  }
+        SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {}
 
   MachineBasicBlock *getPred() const { return Pred; }
   MachineBasicBlock *getSucc() const { return Succ; }

@@ -1,0 +1,24 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# Every edge that DataDependenceHelper builds between two nodes must also be
+# derived pairwise from the dependence events of their instructions. The
+# inputs cover pre-RA and post-RA scheduling, software pipelining, inter-block
+# edges, locks and memory accesses.
+
+# RUN: llc -O2 -mtriple=aie2 --enable-pipeliner=1 \
+# RUN:   %S/aie2/end-to-end/Conv2D-red-swp.ll \
+# RUN:   -aie-dep-helper-verify-pair-edges -o /dev/null
+# RUN: llc -O2 -mtriple=aie2p %S/aie2p/aie2p-lock-ptr-alias.ll \
+# RUN:   -aie-dep-helper-verify-pair-edges -o /dev/null
+# RUN: llc -mtriple=aie2p --aie-reg-rewrite-mode=latencyaware \
+# RUN:   %S/aie2p/end-to-end/gemm-bfp16.ll \
+# RUN:   -aie-dep-helper-verify-pair-edges -o /dev/null
+# RUN: llc -O2 -mtriple=aie2ps %S/aie2ps/end-to-end/conv2d_loop1.ll \
+# RUN:   -aie-dep-helper-verify-pair-edges -o /dev/null
+# RUN: llc -O2 -mtriple=aie4 \
+# RUN:   %S/aie4/end-to-end/gemm_bf16xb16_bias_inner_loop.ll \
+# RUN:   -aie-dep-helper-verify-pair-edges -o /dev/null

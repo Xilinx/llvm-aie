@@ -977,10 +977,6 @@ std::optional<int> AIEBaseInstrInfo::getSignedOperandLatency(
     const InstrItineraryData *ItinData, const MachineInstr &SrcMI,
     unsigned SrcOpIdx, const MachineInstr &DstMI, unsigned DstOpIdx,
     SDep::Kind Kind) const {
-  // We mostly copy the default implementation of getOperandLatency, but we
-  // support WAR and WAW dependencies as well.
-  // We also look a bit closer at zero-cost instructions to help pre-RA sched.
-
   // Use resolved schedule classes based on register classes to get correct
   // bypass information and operand latencies.
   const MachineRegisterInfo &MRI = SrcMI.getMF()->getRegInfo();
@@ -990,6 +986,17 @@ std::optional<int> AIEBaseInstrInfo::getSignedOperandLatency(
   const unsigned DstClass = getSchedClass(
       DstMI.getDesc(), make_range(DstMI.operands_begin(), DstMI.operands_end()),
       MRI);
+  return getSignedOperandLatency(ItinData, SrcMI, SrcClass, SrcOpIdx, DstMI,
+                                 DstClass, DstOpIdx, Kind);
+}
+
+std::optional<int> AIEBaseInstrInfo::getSignedOperandLatency(
+    const InstrItineraryData *ItinData, const MachineInstr &SrcMI,
+    unsigned SrcClass, unsigned SrcOpIdx, const MachineInstr &DstMI,
+    unsigned DstClass, unsigned DstOpIdx, SDep::Kind Kind) const {
+  // We mostly copy the default implementation of getOperandLatency, but we
+  // support WAR and WAW dependencies as well.
+  // We also look a bit closer at zero-cost instructions to help pre-RA sched.
   std::optional<unsigned> SrcCycle =
       ItinData->getOperandCycle(SrcClass, SrcOpIdx);
   std::optional<unsigned> DstCycle =

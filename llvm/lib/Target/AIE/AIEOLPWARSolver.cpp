@@ -59,10 +59,11 @@ bool OLPWARSolver::collectReaderUses(
     const SUnit &DefSU, const SUnit &Reader, MCRegister DefReg,
     SmallVectorImpl<MachineOperand *> &Uses) const {
   // Every unit of DefReg that the reader takes must come from DefSU, so that
-  // renaming its operands cannot mix the old and the new register.
+  // renaming its operands cannot mix the old and the new register. Earlier
+  // copies of DefSU write before it, so their values do not reach the reader.
   for (const SDep &Dep : Reader.Preds)
     if (Dep.getKind() == SDep::Data && isRegDepOn(Dep, DefReg, TRI) &&
-        Dep.getSUnit() != &DefSU)
+        !isCopyOfSame(*Dep.getSUnit(), DefSU))
       return false;
 
   for (MachineOperand &MO : Reader.getInstr()->all_uses()) {
@@ -78,6 +79,23 @@ bool OLPWARSolver::collectReaderUses(
     Uses.push_back(&MO);
   }
   return true;
+}
+
+bool OLPWARSolver::isCopyOfSame(const SUnit &SU, const SUnit &Other) const {
+  const MaterializationTracker &MatTracker = IBS.getMatTracker();
+  return MatTracker.getUltimateOriginal(SU.getInstr()) ==
+         MatTracker.getUltimateOriginal(Other.getInstr());
+}
+
+bool OLPWARSolver::otherCloneTouches(const InterBlockEdges &DDG,
+                                     const SUnit &DefSU, MCRegister Reg) const {
+  return any_of(DDG, [&](const SUnit &SU) {
+    return DDG.isFixedPostBoundaryNode(&SU) && !isCopyOfSame(SU, DefSU) &&
+           any_of(SU.getInstr()->operands(), [&](const MachineOperand &MO) {
+             return MO.isReg() && MO.getReg().isPhysical() &&
+                    TRI.regsOverlap(MO.getReg(), Reg);
+           });
+  });
 }
 
 bool OLPWARSolver::isProfitable(const SmallPtrSetImpl<const SUnit *> &Readers,
@@ -118,9 +136,9 @@ OLPWARSolver::analyzeDef(const InterBlockEdges &DDG, const SUnit &DefSU,
   const MCRegister DefReg = DefMO->getReg().asMCReg();
 
   // Only the recurrence is renamed: DefMI reads all of DefReg. The epilogue
-  // also holds earlier-iteration clones of DefMI, which the DDG does not model
-  // and which keep writing DefReg. Their writes land before this read, and
-  // the read stays ordered before the redefinitions through anti edges.
+  // also holds earlier-iteration clones of DefMI, which keep writing DefReg.
+  // Their writes land before this read, and the DDG orders them before the
+  // redefinitions in the exit through their own edges.
   SmallDenseSet<MCRegUnit, 8> ReadUnits;
   for (const MachineOperand &MO : DefMI.all_uses()) {
     if (!MO.getReg())
@@ -133,12 +151,11 @@ OLPWARSolver::analyzeDef(const InterBlockEdges &DDG, const SUnit &DefSU,
               [&](MCRegUnit Unit) { return ReadUnits.contains(Unit); }))
     return Reject("not a recurrence");
 
-  // The edges between two epilogue clones are kept regardless of their issue
-  // order. Rename only when no other clone touches DefReg.
-  for (const SDep &Dep : concat<const SDep>(DefSU.Preds, DefSU.Succs))
-    if (isRegDepOn(Dep, DefReg, TRI) &&
-        DDG.isFixedPostBoundaryNode(Dep.getSUnit()))
-      return Reject("another epilogue clone uses the register");
+  // The epilogue clones have no order among each other, so the DDG has no
+  // edges between them. Rename only when no clone of another instruction
+  // touches DefReg.
+  if (otherCloneTouches(DDG, DefSU, DefReg))
+    return Reject("another epilogue clone uses the register");
 
   // Data successors are the readers of the value, output successors the
   // first redefinitions of each unit.
@@ -257,8 +274,11 @@ MachineBasicBlock *OLPWARSolver::run(const BlockState &Loop) const {
   assert(EdgeIt != Loop.getPerSuccEdges().end() && "Missing loop exit edge");
   const InterBlockEdges &DDG = **EdgeIt;
 
-  // Follow the data edges of the free instructions back into the epilogue.
+  // Follow the data edges of the free instructions back into the
+  // last-iteration clones of the epilogue, whose values reach the exit.
   // Candidates are collected in the program order of their first reader.
+  const SmallPtrSet<const MachineInstr *, 16> LastIterClones(
+      Exit.TopInsert.Clones.begin(), Exit.TopInsert.Clones.end());
   SmallVector<Candidate, 4> Candidates;
   SmallPtrSet<const MachineOperand *, 8> SeenDefs;
   for (MachineInstr *MI : Exit.getTop().getFreeInstructions()) {
@@ -268,7 +288,8 @@ MachineBasicBlock *OLPWARSolver::run(const BlockState &Loop) const {
       continue;
     for (const SDep &Dep : SU->Preds) {
       if (Dep.getKind() != SDep::Data ||
-          !DDG.isFixedPostBoundaryNode(Dep.getSUnit()))
+          !DDG.isFixedPostBoundaryNode(Dep.getSUnit()) ||
+          !LastIterClones.contains(Dep.getSUnit()->getInstr()))
         continue;
       std::optional<Candidate> C =
           analyzeDef(DDG, *Dep.getSUnit(), Dep.getReg().asMCReg());

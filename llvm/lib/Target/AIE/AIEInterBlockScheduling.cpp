@@ -1302,14 +1302,15 @@ BlockState &InterBlockScheduling::getBlockState(MachineBasicBlock *BB) {
 
 namespace {
 
-// Add fixed SWP prologue or epilogue instructions to the edge. Unparented
-// clones are temporarily placed in BB so dependence queries can see the
-// subtarget; emit removes them before the real insertion. Position does not
-// matter: edges follow DAG order. Depths are recorded after allocateDepths().
+// Add all fixed SWP prologue or epilogue instructions to the edge, of every
+// stage and iteration. Unparented clones are temporarily placed in BB so
+// dependence queries can see the subtarget; emit removes them before the real
+// insertion. Position does not matter: fixed nodes get their edges pairwise,
+// without relying on their order. Depths are recorded after allocateDepths().
 void addFixedInstrs(const InsertDescriptor &Fixed, InterBlockEdges &DAG,
                     MachineBasicBlock *BB) {
-  for (MachineInstr *MI : Fixed.Clones) {
-    assert(MI && "Fixed clones contain a null instruction");
+  for (MachineInstr *MI : Fixed.getInstrs()) {
+    assert(MI && "Fixed bundles contain a null instruction");
     if (!MI->getParent())
       BB->push_back(MI);
     DAG.addNode(MI);
@@ -1372,8 +1373,8 @@ void recordLoopBundleDepths(InterBlockEdges &DAG,
 
 void recordFixedDepths(const InsertDescriptor &Fixed,
                        InterBlockEdges::BoundaryDistances &Depths) {
-  for (MachineInstr *MI : Fixed.Clones) {
-    assert(MI && "Fixed clones contain a null instruction");
+  for (MachineInstr *MI : Fixed.getInstrs()) {
+    assert(MI && "Fixed bundles contain a null instruction");
     Depths.record(MI, Fixed.CycleMap.lookup(MI));
   }
 }
@@ -1388,11 +1389,11 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
 
   // Each side is TopFixed, Free, BotFixed. A pipelined loop never contributes
   // free nodes: as predecessor its kernel is BotFixed; as successor its
-  // kernel is TopFixed. Fixed nodes keep all physreg deps. Only the uncloned
-  // stage within ConflictHorizon is added: first-stage on the way out (no
-  // epilogue clone), last-stage on the way in (no prologue clone). Clones on
-  // BottomInsert / TopInsert already cover the other stages with earlier or
-  // later issue times.
+  // kernel is TopFixed. Fixed nodes get edges to the free nodes only. Of the
+  // kernel, only the uncloned stage within ConflictHorizon is added:
+  // first-stage on the way out (no epilogue clone), last-stage on the way in
+  // (no prologue clone). BottomInsert / TopInsert contribute all their
+  // instructions, of every stage and iteration.
   //
   // Before the boundary this edge meets the predecessor's bottom region. A
   // single-region pipelined predecessor contributes that first-stage kernel
@@ -1813,7 +1814,7 @@ void InterBlockScheduling::emitInterBlockTop(BlockState &BS) {
   // buildGraph may have inserted drain clones here so dependency
   // queries can reach the subtarget. Remove them before emitBundles, or
   // before this region is transferred to a new dedicated exit.
-  for (MachineInstr *MI : BS.TopInsert.Clones) {
+  for (MachineInstr *MI : BS.TopInsert.getInstrs()) {
     if (MI && MI->getParent() == EpilogueBB)
       EpilogueBB->remove_instr(MI);
   }
@@ -1852,7 +1853,7 @@ void InterBlockScheduling::emitInterBlockBottom(const BlockState &BS) const {
   // BottomInsert instructions may have been temporarily placed in the block
   // by buildPerSuccEdges to enable dependency analysis. Remove them before
   // emitBundles re-inserts all BottomInsert instructions properly.
-  for (MachineInstr *MI : BS.BottomInsert.Clones) {
+  for (MachineInstr *MI : BS.BottomInsert.getInstrs()) {
     if (MI->getParent() == PreHeader)
       PreHeader->remove_instr(MI);
   }
@@ -2028,6 +2029,13 @@ void Region::setBotFixedBundles(ArrayRef<MachineBundle> Bundles) {
 
 BlockState::BlockState(MachineBasicBlock *Block) : TheBlock(Block) {
   setBlockProperties();
+}
+
+std::vector<MachineInstr *> InsertDescriptor::getInstrs() const {
+  std::vector<MachineInstr *> Instrs;
+  for (const MachineBundle &Bundle : Bundles)
+    append_range(Instrs, Bundle.getInstrs());
+  return Instrs;
 }
 
 void InsertDescriptor::rebuildCycleMapFromStart() {

@@ -14,6 +14,7 @@
 #ifndef LLVM_LIB_TARGET_AIE_AIESCARCEREGSCHEDULING_H
 #define LLVM_LIB_TARGET_AIE_AIESCARCEREGSCHEDULING_H
 
+#include "AIEInstrEvents.h"
 #include "AIEPostPipeliner.h"
 #include "llvm/ADT/SmallVector.h"
 #include <vector>
@@ -74,6 +75,10 @@ class BurstMostUrgentStrategy : public PostPipelinerStrategy {
   // Provides the signed operand latencies for anti-dependence simulation.
   // Owned by the caller, which must keep it alive for the strategy's lifetime.
   DataDependenceHelper &LatencyHelper;
+
+  // The dependence events of the instructions of the first iteration, indexed
+  // by NodeNum. The anti-dependence latencies are queried from them.
+  std::vector<InstrEvents> NodeEvents;
 
 public:
   BurstMostUrgentStrategy(ScheduleDAGInstrs &DAG, ScheduleInfo &Info,

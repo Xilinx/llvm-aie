@@ -174,12 +174,12 @@ define dso_local void @conv2d.for.body.i136(i32 %0, ptr %add.ptr4, ptr %1, ptr %
 ; ASM-NEXT:    vlda x4, [p7], #64; paddb.3d [p0], d2; nopx ; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vlda x2, [p7], #64; mov r0, dc6; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    movs p7, p0; vldb.popx x10, [p1, lf1, r25]; lshl r0, r0, r16; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; vldb.pop.3d x1, [p1, lf1, r25, d0]; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x2, [p7], #64; vldb.pop.3d x1, [p1, lf1, r25, d0]; or r22, r0, r18; mov dj7, r0; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vlda.128 wl6, [p5, dj7]; movs dj7, r22; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb x2, [p7], #64; mov srssign0, r7; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb.128 wl8, [p5, dj7]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p2], #64; mov srssign0, r7; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p3], #64; vldb.128 wl8, [p5, dj7]; vshuffle x10, x8, x6, r2; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p2], #64; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    vldb x4, [p7], #64; vmac dm5, dm1, x10, x4, r8
+; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p3], #64; vldb x4, [p7], #64; vmac dm5, dm1, x10, x4, r8
 ; ASM-NEXT:    vmac dm4, dm0, x10, x2, r8
 ; ASM-NEXT:    jnzd r20, r20, p4
 ; ASM-NEXT:    vldb.popx x8, [p1, lf1, r25]; vshuffle x10, x10, x1, r2 // Delay Slot 5
