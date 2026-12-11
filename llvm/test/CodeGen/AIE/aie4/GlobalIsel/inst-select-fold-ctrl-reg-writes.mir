@@ -971,7 +971,8 @@ body:             |
     %7:vregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %6:gprregbank(s32)
     PseudoRET implicit $lr, implicit %7
 ...
-# A store and a change of crSat between the load and the ups: no fold.
+# A store and a change of crSat between the load and the ups: the ups moves up
+# to the load, with crSat carried.
 ---
 name:            ups_load_store_and_mode_change_between
 alignment:       16
@@ -990,13 +991,14 @@ body:             |
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], %p, 0 :: (store (s32))
     ; CHECK-NEXT: $crsat = COPY %w
     ; CHECK-NEXT: $crupsmode = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:vec512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:vec512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], %p, 0 :: (store (s32))
+    ; CHECK-NEXT: $crsat = COPY %w
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %1:ptrregbank(p0) = COPY $p0
     %p:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -1011,7 +1013,7 @@ body:             |
     %7:vregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.acc32.v16.I256.ups), %5:vregbank(<16 x s16>), %2:gprregbank(s32), %6:gprregbank(s32)
     PseudoRET implicit $lr, implicit %7
 ...
-# The same with a write that keeps crSat: no fold.
+# The same with a write that keeps crSat: the ups moves up to the load.
 ---
 name:            ups_load_store_and_same_mode_between
 alignment:       16
@@ -1029,13 +1031,14 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], %p, 0 :: (store (s32))
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crupsmode = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY [[COPY1]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:vec512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:vec512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY2]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], %p, 0 :: (store (s32))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %1:ptrregbank(p0) = COPY $p0
     %p:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -1228,8 +1231,9 @@ body:             |
     PseudoRET implicit $lr, implicit $x0
 ...
 
-# A store and a write of crUnpackSize between the load and the unpack: no
-# fold.
+# A store and a write of crUnpackSize between the load and the unpack: the
+# unpack moves up to the load. Selection then overwrites the carried
+# crUnpackSize for VLDB.UNPACK.
 ---
 name:            unpack_load_store_and_write_between
 alignment:       16
@@ -1247,14 +1251,15 @@ body:             |
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crunpacksize = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<32 x s8>))
-    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm %s, %p, 0 :: (store (s32))
     ; CHECK-NEXT: $crunpacksize = COPY %w
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $crunpacksize
     ; CHECK-NEXT: $crunpacksize = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1_:%[0-9]+]]:vec512 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 [[VLD_w_idx_imm_pseudo]], implicit $crunpacksize, implicit $unpacksign1
+    ; CHECK-NEXT: [[VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1_:%[0-9]+]]:vec512 = VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1 [[COPY]], 0, implicit $crunpacksize, implicit $unpacksign1 :: (load (<32 x s8>))
     ; CHECK-NEXT: $crunpacksize = COPY [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1_]]
+    ; CHECK-NEXT: $crunpacksize = COPY %v
+    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm %s, %p, 0 :: (store (s32))
+    ; CHECK-NEXT: $crunpacksize = COPY %w
+    ; CHECK-NEXT: $x0 = COPY [[VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1_]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %1:ptrregbank(p0) = COPY $p0
     %p:ptrregbank(p0) = COPY $p1
@@ -1272,7 +1277,8 @@ body:             |
     PseudoRET implicit $lr, implicit $x0
 ...
 
-# The same with a write that keeps crUnpackSize: no fold.
+# The same with a write that keeps crUnpackSize: the unpack moves up to the
+# load.
 ---
 name:            unpack_load_store_and_same_write_between
 alignment:       16
@@ -1289,14 +1295,15 @@ body:             |
     ; CHECK-NEXT: %s:er = COPY $r0
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crunpacksize = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<32 x s8>))
-    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm %s, %p, 0 :: (store (s32))
     ; CHECK-NEXT: $crunpacksize = COPY %v
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $crunpacksize
     ; CHECK-NEXT: $crunpacksize = MOVX_mvx_cr_imm 0
-    ; CHECK-NEXT: [[VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1_:%[0-9]+]]:vec512 = VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1 [[VLD_w_idx_imm_pseudo]], implicit $crunpacksize, implicit $unpacksign1
+    ; CHECK-NEXT: [[VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1_:%[0-9]+]]:vec512 = VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1 [[COPY]], 0, implicit $crunpacksize, implicit $unpacksign1 :: (load (<32 x s8>))
     ; CHECK-NEXT: $crunpacksize = COPY [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VUNPACK_2x_ldb_or1_mv_unpack_w_unpackSign1_]]
+    ; CHECK-NEXT: $crunpacksize = COPY %v
+    ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm %s, %p, 0 :: (store (s32))
+    ; CHECK-NEXT: $crunpacksize = COPY %v
+    ; CHECK-NEXT: $x0 = COPY [[VLDB_UNPACK_2x_dmw_ldb_unpack_idx_imm_unpackSign1_]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %1:ptrregbank(p0) = COPY $p0
     %p:ptrregbank(p0) = COPY $p1
