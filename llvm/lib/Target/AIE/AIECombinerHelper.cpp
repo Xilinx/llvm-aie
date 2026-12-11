@@ -644,26 +644,25 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
 }
 
 /// Find the def instruction for \p Reg, folding away any trivial copies and
-/// bitcasts. May return nullptr if \p Reg is not a generic virtual register.
-MachineInstr *
-llvm::getDefIgnoringCopiesAndBitcasts(Register Reg,
-                                      const MachineRegisterInfo &MRI) {
+/// bitcasts. If \p OnlySingleUse is set, a copy or bitcast is only folded away
+/// if it has no other non-debug use. May return nullptr if \p Reg is not a
+/// generic virtual register.
+MachineInstr *llvm::getDefIgnoringCopiesAndBitcasts(
+    Register Reg, const MachineRegisterInfo &MRI, bool OnlySingleUse) {
 
   MachineInstr *DefInstr = MRI.getVRegDef(Reg);
 
-  auto IsSingleUseCopyOrBitcast = [&](const MachineInstr *MI) {
-    return (MI->isCopy() ||
-            (DefInstr->getOpcode() == TargetOpcode::G_BITCAST)) &&
-           MRI.hasOneNonDBGUse(MI->getOperand(0).getReg());
+  auto IsFoldableCopyOrBitcast = [&](const MachineInstr *MI) {
+    return (MI->isCopy() || MI->getOpcode() == TargetOpcode::G_BITCAST) &&
+           (!OnlySingleUse || MRI.hasOneNonDBGUse(MI->getOperand(0).getReg()));
   };
 
   auto UseVirtReg = [&](const MachineInstr *MI) {
     return MI->getOperand(1).getReg().isVirtual();
   };
 
-  // No other use for this copy/bitcast.
-  // Stop if we reach an use of a physical register.
-  while (DefInstr && IsSingleUseCopyOrBitcast(DefInstr) && UseVirtReg(DefInstr))
+  // Stop if we reach a use of a physical register.
+  while (DefInstr && IsFoldableCopyOrBitcast(DefInstr) && UseVirtReg(DefInstr))
     DefInstr = MRI.getVRegDef(DefInstr->getOperand(1).getReg());
 
   return DefInstr;
@@ -2683,15 +2682,6 @@ void llvm::applyExtractAfterInsert(MachineInstr &MI, MachineRegisterInfo &MRI,
   MI.eraseFromParent();
 }
 
-/// Peel single-def G_BITCAST chains to reach the underlying instruction.
-static MachineInstr *getDefThroughBitcasts(Register Reg,
-                                           const MachineRegisterInfo &MRI) {
-  MachineInstr *Def = MRI.getVRegDef(Reg);
-  while (Def && Def->getOpcode() == TargetOpcode::G_BITCAST)
-    Def = MRI.getVRegDef(Def->getOperand(1).getReg());
-  return Def;
-}
-
 /// Return true if \p Reg is \p Expected or a G_BITCAST of \p Expected.
 static bool regIsOrBitcastsFrom(Register Reg, Register Expected,
                                 const MachineRegisterInfo &MRI) {
@@ -2702,10 +2692,12 @@ static bool regIsOrBitcastsFrom(Register Reg, Register Expected,
          Def->getOperand(1).getReg() == Expected;
 }
 
-/// Return the def of a 2-source G_CONCAT_VECTORS, peeling G_BITCAST chains.
+/// Return the def of a 2-source G_CONCAT_VECTORS, peeling G_BITCAST/COPY
+/// chains.
 static MachineInstr *getBinaryConcatDef(Register Reg,
                                         const MachineRegisterInfo &MRI) {
-  MachineInstr *Concat = getDefThroughBitcasts(Reg, MRI);
+  MachineInstr *Concat =
+      getDefIgnoringCopiesAndBitcasts(Reg, MRI, /*OnlySingleUse=*/false);
   if (!Concat || Concat->getOpcode() != TargetOpcode::G_CONCAT_VECTORS ||
       Concat->getNumOperands() != 3)
     return nullptr;
@@ -2811,7 +2803,11 @@ bool llvm::matchPairedConcatMatrixInsert(
   MachineInstr *HiConcat = getBinaryConcatDef(HiValReg, MRI);
   if (!HiConcat)
     return false;
-  if (!matchPreservedLoUnmerge(HiConcat->getOperand(1).getReg(), LoValReg, MRI))
+  // The preserved lo half is either unmerge_lo of LoVal or, once unmerge_merge
+  // has folded that unmerge away, the lo concat operand itself.
+  const Register HiLoReg = HiConcat->getOperand(1).getReg();
+  if (HiLoReg != LoConcat->getOperand(1).getReg() &&
+      !matchPreservedLoUnmerge(HiLoReg, LoValReg, MRI))
     return false;
 
   MatchData.LoInsert = LoInsert;
@@ -2866,8 +2862,11 @@ void llvm::applyPairedConcatMatrixInsert(
   Observer.erasingInstr(*MatchData.LoInsert);
   MatchData.LoInsert->eraseFromParent();
 
-  Observer.erasingInstr(*MatchData.ExtractMI);
-  MatchData.ExtractMI->eraseFromParent();
+  // The lo value may have other users that still read the extracted half.
+  if (MRI.use_nodbg_empty(MatchData.ExtractMI->getOperand(0).getReg())) {
+    Observer.erasingInstr(*MatchData.ExtractMI);
+    MatchData.ExtractMI->eraseFromParent();
+  }
 }
 
 // Narrow-matrix-extract combine: rewrite unmerge(extract(acc65536, idx)) so the
