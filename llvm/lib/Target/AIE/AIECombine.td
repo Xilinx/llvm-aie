@@ -486,7 +486,8 @@ def aie_additional_combines : GICombineGroup<[
   combine_peel_memset,
   combine_pack_stores_into_memset,
   combine_trunc_load,
-  combine_load_inttoptr_fold
+  combine_load_inttoptr_fold,
+  combine_fneg_fabs_to_or
 ]>;
 
 // AIE2P-specific combines.
@@ -510,8 +511,7 @@ def aie2p_additional_combines : GICombineGroup<[
   combine_pad_unpad_fusion,
   combine_concat_unpad_fusion,
   combine_flatten_nested_concat,
-  combine_chained_ptradd_with_s20_nonconst,
-  combine_fneg_fabs_to_or
+  combine_chained_ptradd_with_s20_nonconst
 ]>;
 
 // AIE4-specific combines.
@@ -543,8 +543,7 @@ def aie4_additional_combines : GICombineGroup<[
   combine_widen_fmul,
   combine_bitcast_unmerge_swap,
   combine_phi_bitcast_swap,
-  combine_vsel_to_unmerge_concat,
-  combine_fneg_fabs_to_or
+  combine_vsel_to_unmerge_concat
 ]>;
 
 def AIE2PreLegalizerCombiner
