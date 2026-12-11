@@ -54,7 +54,48 @@ DataDependenceHelper::DataDependenceHelper(const MachineSchedContext &Context,
   }
 }
 
-void DataDependenceHelper::addPhysRegDataDeps(SUnit *SU, unsigned OperIdx) {
+class DataDependenceHelper::BuildState {
+  SUnit *ExitSU;
+  bool TrackLaneMasks;
+  // The events of the SUnits of the DAG, indexed by NodeNum, and of the
+  // instruction of its exit node, if any.
+  std::vector<InstrEvents> NodeEvents;
+  std::optional<InstrEvents> ExitEvents;
+
+public:
+  BuildState(const DataDependenceHelper &DDH, ScheduleDAGInstrs &Target,
+             bool TrackLanes);
+
+  // The exit node that edges are attached to.
+  SUnit *getExitSU() const { return ExitSU; }
+  bool trackLaneMasks() const { return TrackLaneMasks; }
+  // The events of SU, null for an exit node without instruction.
+  const InstrEvents *getEvents(const SUnit *SU) const;
+};
+
+DataDependenceHelper::BuildState::BuildState(const DataDependenceHelper &DDH,
+                                             ScheduleDAGInstrs &Target,
+                                             bool TrackLanes)
+    : ExitSU(&Target.ExitSU), TrackLaneMasks(TrackLanes) {
+  NodeEvents.reserve(Target.SUnits.size());
+  for (const SUnit &SU : Target.SUnits) {
+    assert(SU.NodeNum == NodeEvents.size() && "NodeNum must index SUnits");
+    NodeEvents.push_back(DDH.computeEvents(*SU.getInstr()));
+  }
+  if (const MachineInstr *ExitMI = Target.ExitSU.getInstr())
+    ExitEvents.emplace(DDH.computeEvents(*ExitMI));
+}
+
+const InstrEvents *
+DataDependenceHelper::BuildState::getEvents(const SUnit *SU) const {
+  if (SU == ExitSU)
+    return ExitEvents ? &*ExitEvents : nullptr;
+  assert(SU->NodeNum < NodeEvents.size() && "Node without events");
+  return &NodeEvents[SU->NodeNum];
+}
+
+void DataDependenceHelper::addPhysRegDataDeps(const BuildState &S, SUnit *SU,
+                                              unsigned OperIdx) {
   const MachineOperand &MO = SU->getInstr()->getOperand(OperIdx);
   assert(MO.isDef() && "expect physreg def");
   const Register Reg = MO.getReg();
@@ -74,12 +115,13 @@ void DataDependenceHelper::addPhysRegDataDeps(SUnit *SU, unsigned OperIdx) {
             UseSU->getInstr()->getOperand(UseOpIdx).getReg();
         Dep = SDep(SU, SDep::Data, UseReg);
       }
-      addNodeDep(SU, OperIdx, UseSU, UseOpIdx, Dep);
+      addNodeDep(S, SU, OperIdx, UseSU, UseOpIdx, Dep);
     }
   }
 }
 
-void DataDependenceHelper::addPhysRegDeps(SUnit *SU, unsigned OperIdx) {
+void DataDependenceHelper::addPhysRegDeps(const BuildState &S, SUnit *SU,
+                                          unsigned OperIdx) {
   MachineInstr *MI = SU->getInstr();
   MachineOperand &MO = MI->getOperand(OperIdx);
   const Register Reg = MO.getReg();
@@ -91,14 +133,14 @@ void DataDependenceHelper::addPhysRegDeps(SUnit *SU, unsigned OperIdx) {
     for (RegUnit2SUnitsMap::iterator I = Defs.find(Unit); I != Defs.end();
          ++I) {
       SUnit *DefSU = I->SU;
-      if (DefSU == TargetExitSU)
+      if (DefSU == S.getExitSU())
         continue;
       MachineInstr *DefInstr = DefSU->getInstr();
       MachineOperand &DefMO = DefInstr->getOperand(I->OpIdx);
       if (DefSU != SU &&
           (Kind != SDep::Output || !MO.isDead() || !DefMO.isDead())) {
         SDep Dep(SU, Kind, DefMO.getReg());
-        addNodeDep(SU, OperIdx, DefSU, I->OpIdx, Dep);
+        addNodeDep(S, SU, OperIdx, DefSU, I->OpIdx, Dep);
       }
     }
   }
@@ -110,7 +152,7 @@ void DataDependenceHelper::addPhysRegDeps(SUnit *SU, unsigned OperIdx) {
     if (RemoveKillFlags)
       MO.setIsKill(false);
   } else {
-    addPhysRegDataDeps(SU, OperIdx);
+    addPhysRegDataDeps(S, SU, OperIdx);
     // Clear previous uses and defs of this register and its subregisters,
     // unless the def is in a fixed node: its cycle is set externally and need
     // not respect the order that transitive pruning relies on. Targets can
@@ -142,14 +184,15 @@ void DataDependenceHelper::addPhysRegDeps(SUnit *SU, unsigned OperIdx) {
   }
 }
 
-void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
+void DataDependenceHelper::addVRegDefDeps(const BuildState &S, SUnit *SU,
+                                          unsigned OperIdx) {
   MachineInstr *MI = SU->getInstr();
   MachineOperand &MO = MI->getOperand(OperIdx);
   const Register Reg = MO.getReg();
 
   LaneBitmask DefLaneMask;
   LaneBitmask KillLaneMask;
-  if (TrackLaneMasks) {
+  if (S.trackLaneMasks()) {
     const bool IsKill = MO.getSubReg() == 0 || MO.isUndef();
     DefLaneMask = getLaneMaskForMO(MO);
     KillLaneMask = IsKill ? LaneBitmask::getAll() : DefLaneMask;
@@ -179,7 +222,7 @@ void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
       if ((LaneMask & DefLaneMask).any()) {
         SUnit *UseSU = I->SU;
         SDep Dep(SU, SDep::Data, Reg);
-        addNodeDep(SU, OperIdx, UseSU, I->OperandIndex, Dep);
+        addNodeDep(S, SU, OperIdx, UseSU, I->OperandIndex, Dep);
       }
       LaneMask &= ~KillLaneMask;
       if (LaneMask.any()) {
@@ -204,7 +247,7 @@ void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
     if (DefSU == SU)
       continue;
     SDep Dep(SU, SDep::Output, Reg);
-    addNodeDep(SU, OperIdx, DefSU, V2SU.OperandIndex, Dep);
+    addNodeDep(S, SU, OperIdx, DefSU, V2SU.OperandIndex, Dep);
     const LaneBitmask OverlapMask = V2SU.LaneMask & LaneMask;
     const LaneBitmask NonOverlapMask = V2SU.LaneMask & ~LaneMask;
     V2SU.SU = SU;
@@ -218,12 +261,13 @@ void DataDependenceHelper::addVRegDefDeps(SUnit *SU, unsigned OperIdx) {
     CurrentVRegDefs.insert(VReg2SUnitOperIdx(Reg, LaneMask, OperIdx, SU));
 }
 
-void DataDependenceHelper::addVRegUseDeps(SUnit *SU, unsigned OperIdx) {
+void DataDependenceHelper::addVRegUseDeps(const BuildState &S, SUnit *SU,
+                                          unsigned OperIdx) {
   const MachineInstr *MI = SU->getInstr();
   const MachineOperand &MO = MI->getOperand(OperIdx);
   const Register Reg = MO.getReg();
   const LaneBitmask LaneMask =
-      TrackLaneMasks ? getLaneMaskForMO(MO) : LaneBitmask::getAll();
+      S.trackLaneMasks() ? getLaneMaskForMO(MO) : LaneBitmask::getAll();
   CurrentVRegUses.insert(VReg2SUnitOperIdx(Reg, LaneMask, OperIdx, SU));
   for (VReg2SUnitOperIdx &V2SU :
        make_range(CurrentVRegDefs.find(Reg), CurrentVRegDefs.end())) {
@@ -232,12 +276,12 @@ void DataDependenceHelper::addVRegUseDeps(SUnit *SU, unsigned OperIdx) {
     if (V2SU.SU == SU)
       continue;
     SDep Dep(SU, SDep::Anti, Reg);
-    addNodeDep(SU, OperIdx, V2SU.SU, V2SU.OperandIndex, Dep);
+    addNodeDep(S, SU, OperIdx, V2SU.SU, V2SU.OperandIndex, Dep);
   }
 }
 
-void DataDependenceHelper::addExitInstrUseDeps() {
-  const MachineInstr *ExitMI = TargetExitSU->getInstr();
+void DataDependenceHelper::addExitInstrUseDeps(const BuildState &S) {
+  const MachineInstr *ExitMI = S.getExitSU()->getInstr();
   if (!ExitMI)
     return;
 
@@ -253,16 +297,16 @@ void DataDependenceHelper::addExitInstrUseDeps() {
       const bool IsRealUse = OpIdx < MIDesc.getNumOperands() ||
                              MIDesc.hasImplicitUseOfPhysReg(Reg);
       for (const MCRegUnit Unit : TRI->regunits(Reg))
-        Uses.insert(PhysRegSUOper(TargetExitSU, IsRealUse ? OpIdx : -1, Unit));
+        Uses.insert(PhysRegSUOper(S.getExitSU(), IsRealUse ? OpIdx : -1, Unit));
     } else if (Reg.isVirtual() && MO.readsReg()) {
-      addVRegUseDeps(TargetExitSU, OpIdx);
+      addVRegUseDeps(S, S.getExitSU(), OpIdx);
     }
   }
 }
 
-void DataDependenceHelper::addSuccessorLiveInDeps() {
+void DataDependenceHelper::addSuccessorLiveInDeps(const BuildState &S) {
   // A call or barrier uses only its explicit operands.
-  const MachineInstr *ExitMI = TargetExitSU->getInstr();
+  const MachineInstr *ExitMI = S.getExitSU()->getInstr();
   if (ExitMI && (ExitMI->isCall() || ExitMI->isBarrier()))
     return;
 
@@ -273,24 +317,24 @@ void DataDependenceHelper::addSuccessorLiveInDeps() {
       for (MCRegUnitMaskIterator U(LI.PhysReg, TRI); U.isValid(); ++U) {
         const auto [Unit, Mask] = *U;
         if ((Mask & LI.LaneMask).any() && !Uses.contains(Unit))
-          Uses.insert(PhysRegSUOper(TargetExitSU, -1, Unit));
+          Uses.insert(PhysRegSUOper(S.getExitSU(), -1, Unit));
       }
     }
   }
 }
 
-void DataDependenceHelper::addSchedBarrierDeps() {
-  addExitInstrUseDeps();
+void DataDependenceHelper::addSchedBarrierDeps(const BuildState &S) {
+  addExitInstrUseDeps(S);
 
   // DAG construction can run with BB = nullptr. In that mode, the region is
   // fully defined by its SUnits, ExitSU and EntrySU, and the caller does not
   // rely on BB or region iterators.
   if (!BB)
     return;
-  addSuccessorLiveInDeps();
+  addSuccessorLiveInDeps(S);
 }
 
-bool DataDependenceHelper::handleRegEvents(SUnit *SU) {
+bool DataDependenceHelper::handleRegEvents(const BuildState &S, SUnit *SU) {
   MachineInstr &MI = *SU->getInstr();
   bool HasVRegDef = false;
   const unsigned N = MI.getNumOperands();
@@ -300,10 +344,10 @@ bool DataDependenceHelper::handleRegEvents(SUnit *SU) {
       continue;
     const Register Reg = MO.getReg();
     if (Reg.isPhysical()) {
-      addPhysRegDeps(SU, OpIdx);
+      addPhysRegDeps(S, SU, OpIdx);
     } else if (Reg.isVirtual()) {
       HasVRegDef = true;
-      addVRegDefDeps(SU, OpIdx);
+      addVRegDefDeps(S, SU, OpIdx);
     }
   }
   for (unsigned OpIdx = 0; OpIdx != N; ++OpIdx) {
@@ -312,9 +356,9 @@ bool DataDependenceHelper::handleRegEvents(SUnit *SU) {
       continue;
     const Register Reg = MO.getReg();
     if (Reg.isPhysical()) {
-      addPhysRegDeps(SU, OpIdx);
+      addPhysRegDeps(S, SU, OpIdx);
     } else if (Reg.isVirtual() && MO.readsReg()) {
-      addVRegUseDeps(SU, OpIdx);
+      addVRegUseDeps(S, SU, OpIdx);
     }
   }
   return HasVRegDef;
@@ -390,25 +434,6 @@ InstrEvents DataDependenceHelper::computeEvents(const MachineInstr &MI) const {
   }
   const unsigned SchedClass = AIETII->getSchedClass(Desc, MI.operands(), MRI);
   return InstrEvents(MI, SchedClass, std::move(Events));
-}
-
-void DataDependenceHelper::computeNodeEvents(const ScheduleDAGInstrs &Target) {
-  NodeEvents.clear();
-  NodeEvents.reserve(Target.SUnits.size());
-  for (const SUnit &SU : Target.SUnits) {
-    assert(SU.NodeNum == NodeEvents.size() && "NodeNum must index SUnits");
-    NodeEvents.push_back(computeEvents(*SU.getInstr()));
-  }
-  ExitEvents.reset();
-  if (const MachineInstr *ExitMI = Target.ExitSU.getInstr())
-    ExitEvents.emplace(computeEvents(*ExitMI));
-}
-
-const InstrEvents *DataDependenceHelper::getNodeEvents(const SUnit *SU) const {
-  if (SU == TargetExitSU)
-    return ExitEvents ? &*ExitEvents : nullptr;
-  assert(SU->NodeNum < NodeEvents.size() && "Node without events");
-  return &NodeEvents[SU->NodeNum];
 }
 
 bool DataDependenceHelper::isImplicitPseudoEdge(const InstrEvents &Src,
@@ -508,24 +533,27 @@ bool DataDependenceHelper::addDep(SUnit *Src, int SrcOpIdx, SUnit *Dst,
   if (const MachineInstr *DstMI = Dst->getInstr())
     DstEvents.emplace(computeEvents(*DstMI));
   return addEventDep(Src, SrcEvents, SrcOpIdx, Dst,
-                     DstEvents ? &*DstEvents : nullptr, DstOpIdx, Dep);
+                     DstEvents ? &*DstEvents : nullptr, DstOpIdx, Dep,
+                     /*ExitSU=*/nullptr);
 }
 
-bool DataDependenceHelper::addNodeDep(SUnit *Src, int SrcOpIdx, SUnit *Dst,
-                                      int DstOpIdx, SDep Dep) {
-  const InstrEvents *SrcEvents = getNodeEvents(Src);
+bool DataDependenceHelper::addNodeDep(const BuildState &S, SUnit *Src,
+                                      int SrcOpIdx, SUnit *Dst, int DstOpIdx,
+                                      SDep Dep) {
+  const InstrEvents *SrcEvents = S.getEvents(Src);
   assert(SrcEvents && "The source of a dependence has an instruction");
-  return addEventDep(Src, *SrcEvents, SrcOpIdx, Dst, getNodeEvents(Dst),
-                     DstOpIdx, Dep);
+  return addEventDep(Src, *SrcEvents, SrcOpIdx, Dst, S.getEvents(Dst), DstOpIdx,
+                     Dep, S.getExitSU());
 }
 
 bool DataDependenceHelper::addEventDep(SUnit *Src, const InstrEvents &SrcEvents,
                                        int SrcOpIdx, SUnit *Dst,
                                        const InstrEvents *DstEvents,
-                                       int DstOpIdx, SDep Dep) {
+                                       int DstOpIdx, SDep Dep,
+                                       const SUnit *ExitSU) {
   // Edges to ExitSU carry no latency when latencies are exact, as
   // RegionEndEdges sets those afterwards.
-  if (ExactLatencies && Dst == TargetExitSU) {
+  if (ExactLatencies && Dst == ExitSU) {
     Dep.setSignedLatency(0);
     Dst->addPred(Dep);
     return true;
@@ -550,15 +578,11 @@ void DataDependenceHelper::buildEdges() {
 void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
                                       bool TrackLaneMasks) {
   // AIE-specific edge-building. Operates on Target using *this for context.
-  // TrackLaneMasks is propagated to the member so the reg-dep helpers can use
-  // it.
-  this->TrackLaneMasks = TrackLaneMasks;
   // Propagate scheduling settings from Target so helper methods can use them.
   RemoveKillFlags = Target.getRemoveKillFlags();
-  // Sync BB and the exit node so addSchedBarrierDeps() operates on the right
-  // region. All edges to the exit are added to Target's ExitSU directly.
+  // Sync BB so addSchedBarrierDeps() operates on the right region. All edges
+  // to the exit are added to Target's ExitSU directly.
   BB = Target.getBB();
-  TargetExitSU = &Target.ExitSU;
 
   // Initialize DDH's alias analysis. DDH's own addChainDependencies() uses
   // DDH's mayAlias() which in turn uses this AAForDep.
@@ -581,8 +605,8 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   CurrentVRegDefs.setUniverse(NumVirtRegs);
   CurrentVRegUses.setUniverse(NumVirtRegs);
 
-  computeNodeEvents(Target);
-  addSchedBarrierDeps();
+  const BuildState S(*this, Target, TrackLaneMasks);
+  addSchedBarrierDeps(S);
 
   for (auto &SUR : llvm::reverse(Target.SUnits)) {
     auto *SU = &SUR;
@@ -591,7 +615,7 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
     assert(!MI.isTerminator() && !MI.isPosition() &&
            "AIE does not schedule terminators or labels!");
 
-    const bool HasVRegDef = handleRegEvents(SU);
+    const bool HasVRegDef = handleRegEvents(S, SU);
 
     // Model the live-out latency of vreg defs and loads without in-region
     // successors. Mutations such as RegionEndEdges may later replace these
@@ -601,7 +625,7 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
       if (ExitLatency > 0) {
         SDep Dep(SU, SDep::Artificial);
         Dep.setSignedLatency(ExitLatency);
-        TargetExitSU->addPred(Dep);
+        S.getExitSU()->addPred(Dep);
       }
     }
 
@@ -693,9 +717,6 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   Uses.clear();
   CurrentVRegDefs.clear();
   CurrentVRegUses.clear();
-  NodeEvents.clear();
-  ExitEvents.reset();
-  TargetExitSU = nullptr;
   Target.markTopoDirty();
 }
 

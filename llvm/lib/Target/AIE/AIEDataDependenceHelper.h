@@ -44,20 +44,17 @@ namespace AIE {
 /// scheduler.
 
 class DataDependenceHelper : public ScheduleDAGInstrs {
+  // The state of one buildEdges() call. Helpers are kept alive long after
+  // edge construction, so this state lives on the stack of buildEdges().
+  class BuildState;
+
   /// Ordered list of DAG postprocessing steps.
   std::vector<std::unique_ptr<ScheduleDAGMutation>> Mutations;
   const MachineSchedContext &Context;
 
-  // The exit node that edge building attaches its dependences to. Each call
-  // of buildEdges() sets it to the ExitSU of the DAG it builds edges for.
-  SUnit *TargetExitSU = nullptr;
-
   // The AIE instruction info and itineraries of the function.
   const AIEBaseInstrInfo *AIETII;
   const InstrItineraryData *Itins;
-
-  // Set at the start of buildEdges() and consulted by the reg-dep helpers.
-  bool TrackLaneMasks = false;
 
   // When non-zero, the DAG contains two virtual copies of the loop body with
   // PipeliningNInstr instructions each. mayAlias() uses this to detect
@@ -80,36 +77,27 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // optimistic latencies.
   bool ExactLatencies;
 
-  // The events of the SUnits of the DAG that buildEdges() works on, indexed
-  // by NodeNum, and of the instruction of its exit node, if any. They only
-  // live during buildEdges().
-  std::vector<InstrEvents> NodeEvents;
-  std::optional<InstrEvents> ExitEvents;
-
   void schedule() override {};
-
-  // Compute NodeEvents and ExitEvents for the nodes of Target.
-  void computeNodeEvents(const ScheduleDAGInstrs &Target);
-  // The events of SU, null for an exit node without instruction.
-  const InstrEvents *getNodeEvents(const SUnit *SU) const;
 
   // Copies of ScheduleDAGInstrs register-dependency builders, now instance
   // methods so their call sites are visible in this class for future
   // latency centralization.
-  void addPhysRegDataDeps(SUnit *SU, unsigned OperIdx);
-  void addPhysRegDeps(SUnit *SU, unsigned OperIdx);
-  void addVRegDefDeps(SUnit *SU, unsigned OperIdx);
-  void addVRegUseDeps(SUnit *SU, unsigned OperIdx);
-  bool handleRegEvents(SUnit *SU);
+  void addPhysRegDataDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addPhysRegDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addVRegDefDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  void addVRegUseDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
+  bool handleRegEvents(const BuildState &S, SUnit *SU);
 
   // Add Dep between two nodes of the DAG that buildEdges() works on, using
-  // their events from NodeEvents.
-  bool addNodeDep(SUnit *Src, int SrcOpIdx, SUnit *Dst, int DstOpIdx, SDep Dep);
+  // their events from S.
+  bool addNodeDep(const BuildState &S, SUnit *Src, int SrcOpIdx, SUnit *Dst,
+                  int DstOpIdx, SDep Dep);
   // Compute the latency of Dep from the events of its ends and add it to Dst.
-  // DstEvents is null for an exit node without instruction.
+  // DstEvents is null for an exit node without instruction. ExitSU is the
+  // exit node of the DAG, if any.
   bool addEventDep(SUnit *Src, const InstrEvents &SrcEvents, int SrcOpIdx,
                    SUnit *Dst, const InstrEvents *DstEvents, int DstOpIdx,
-                   SDep Dep);
+                   SDep Dep, const SUnit *ExitSU);
 
   // Set the latency of Dep: the base latency, replaced by the signed operand
   // latency of the itineraries where those describe both operands.
@@ -139,17 +127,17 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
                             const InstrEvents *Dst, int DstOpIdx) const;
 
   // Model the uses of the region's exit instruction as uses by ExitSU.
-  void addExitInstrUseDeps();
+  void addExitInstrUseDeps(const BuildState &S);
 
   // Treat the registers that are live into the successor blocks as used by
   // ExitSU.
-  void addSuccessorLiveInDeps();
+  void addSuccessorLiveInDeps(const BuildState &S);
 
   // Add dependencies from the instructions in the region to the scheduling
   // barrier at its end. Instructions that define registers used by the exit
   // instruction, or live into a successor, must be scheduled early enough for
   // their latency to be hidden by the exit.
-  void addSchedBarrierDeps();
+  void addSchedBarrierDeps(const BuildState &S);
 
   // Add a chain edge between SUa and SUb if mayAlias() does not deny it.
   void addChainDependency(SUnit *SUa, SUnit *SUb, unsigned Latency = 0);
