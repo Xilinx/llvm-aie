@@ -56,7 +56,9 @@ extern cl::opt<bool> SimplifyCRSRRegs;
 
 AIE2RegisterInfo::AIE2RegisterInfo(unsigned HwMode)
     : AIE2GenRegisterInfo(AIE2::SP, /*DwarfFlavour*/ 0, /*EHFlavor*/ 0,
-                          /*PC*/ 0, HwMode) {}
+                          /*PC*/ 0, HwMode) {
+  rankPressureSets();
+}
 
 const MCPhysReg *
 AIE2RegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {

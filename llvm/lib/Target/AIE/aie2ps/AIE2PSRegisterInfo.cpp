@@ -45,7 +45,9 @@ extern llvm::cl::opt<unsigned> ReservedGPRs;
 
 AIE2PSRegisterInfo::AIE2PSRegisterInfo(unsigned HwMode)
     : AIE2PSGenRegisterInfo(AIE2PS::sp, /*DwarfFlavour*/ 0, /*EHFlavor*/ 0,
-                            /*PC*/ 0, HwMode) {}
+                            /*PC*/ 0, HwMode) {
+  rankPressureSets();
+}
 const MCPhysReg *
 AIE2PSRegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
   return CSR_AIE2PS_SaveList;
@@ -690,6 +692,11 @@ unsigned AIE2PSRegisterInfo::getPTRRegBankID() const {
 bool AIE2PSRegisterInfo::isFifoPhysReg(const Register Reg) const {
   return Reg.isPhysical() && (AIE2PS::FIFO512RegClass.contains(Reg) ||
                               AIE2PS::FIFO1024RegClass.contains(Reg));
+}
+
+bool AIE2PSRegisterInfo::isFifoRegClass(const TargetRegisterClass &RC) const {
+  return AIE2PS::FIFO512RegClass.hasSubClassEq(&RC) ||
+         AIE2PS::FIFO1024RegClass.hasSubClassEq(&RC);
 }
 
 bool AIE2PSRegisterInfo::shouldCoalesce(

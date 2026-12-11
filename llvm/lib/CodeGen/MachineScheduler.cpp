@@ -1661,6 +1661,7 @@ updateScheduledPressure(const SUnit *SU,
     if (!PC.isValid())
       break;
     unsigned ID = PC.getPSet();
+    CritIdx = 0;
     while (CritIdx != CritEnd && RegionCriticalPSets[CritIdx].getPSet() < ID)
       ++CritIdx;
     if (CritIdx != CritEnd && RegionCriticalPSets[CritIdx].getPSet() == ID) {

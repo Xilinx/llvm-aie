@@ -1,0 +1,52 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: asserts
+# RUN: llc -march=aie2 -debug-only=aie-reginfo -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=RANK --implicit-check-not="Priority PSet eR rank"
+# RUN: llc -march=aie2 -debug-only=machine-scheduler -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=PDIFF
+
+# PressureDiff keeps at most 16 pressure sets per instruction. Make sure the
+# first pressure set of each vector/accumulator class is ranked ahead of all
+# other sets, even when its PSet ID is high.
+
+# The priority sets come first, in ID order.
+# RANK:      Priority PSet eQQEs rank=0
+# RANK-NEXT: Priority PSet eQQOs rank=1
+# RANK-NEXT: Priority PSet eWHE rank=2
+# RANK-NEXT: Priority PSet eWHO rank=3
+# RANK-NEXT: Priority PSet eWLE rank=4
+# RANK-NEXT: Priority PSet eWLO rank=5
+# RANK-NEXT: Priority PSet VEC128 rank=6
+# RANK-NEXT: Priority PSet eAMHH rank=7
+# RANK-NEXT: Priority PSet eAMHL rank=8
+# RANK-NEXT: Priority PSet eAMLH rank=9
+# RANK-NEXT: Priority PSet eAMLL rank=10
+# RANK-NEXT: Priority PSet eWH rank=11
+# RANK-NEXT: Priority PSet eWL rank=12
+# RANK-NEXT: Priority PSet eXE rank=13
+# RANK-NEXT: Priority PSet eXO rank=14
+# RANK-NEXT: Priority PSet eBMH rank=15
+# RANK-NEXT: Priority PSet eBML rank=16
+# RANK-NEXT: Priority PSet VEC1024 rank=17
+# RANK-NEXT: Priority PSet VEC256 rank=18
+# RANK-NEXT: Priority PSet mBMSm rank=19
+
+# PDIFF:      SU(0):   %0:vec512 = IMPLICIT_DEF
+# PDIFF:      Pressure Diff{{ +}}: VEC256 -2{{$}}
+
+---
+name: vec_copy_chain
+tracksRegLiveness: true
+body: |
+  bb.0:
+    %0:vec512 = IMPLICIT_DEF
+    %1:vec512 = COPY %0
+    %2:vec512 = COPY %1
+    $x0 = COPY %2
+    PseudoRET implicit $lr, implicit $x0
+...
