@@ -721,6 +721,10 @@ llvm::getAIE4IdxOperandIndices(const MachineInstr &MI) {
     return {2};
   case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_LOAD:
     return {0, 3};
+  case AIE4::G_AIE_INDEXED_STAGING_SS_LOAD:
+    return {2};
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD:
+    return {0, 3};
   case AIE4::G_AIE_INDEXED_STAGING_OFFSET_LOAD:
     return {3};
   case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_OFFSET_LOAD:

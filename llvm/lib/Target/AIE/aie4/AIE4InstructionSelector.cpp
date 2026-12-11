@@ -259,6 +259,7 @@ private:
   bool selectImpl(MachineInstr &I,
                   CodeGenCoverage &CoverageInfo) const override;
   bool selectInsertStagingIndexed(MachineInstr &I, MachineRegisterInfo &MRI);
+  bool selectStagingStreamLoad(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_AIE_ADD_IDX(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectStagingLoad(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectMXStagingFifoLoad(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -3425,6 +3426,9 @@ bool AIE4InstructionSelector::select(MachineInstr &I) {
   case AIE4::G_AIE_INSERT_STAGING_INDEXED:
   case AIE4::G_AIE_INSERT_STAGING_AUTOINC:
     return selectInsertStagingIndexed(I, MRI);
+  case AIE4::G_AIE_INDEXED_STAGING_SS_LOAD:
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD:
+    return selectStagingStreamLoad(I, MRI);
   case G_INTRINSIC:
     switch (cast<GIntrinsic>(I).getIntrinsicID()) {
     case Intrinsic::aie4_get_coreid:
@@ -3960,6 +3964,70 @@ bool AIE4InstructionSelector::selectInsertStagingIndexed(
         MIB.buildInstr(TargetOpcode::COPY, {I.getOperand(0).getReg()},
                        {MI->getOperand(0).getReg()});
     if (!selectCopy(*CopyInstr, MRI))
+      return false;
+  }
+
+  I.eraseFromParent();
+  return true;
+}
+
+bool AIE4InstructionSelector::selectStagingStreamLoad(
+    MachineInstr &I, MachineRegisterInfo &MRI) {
+  const bool IsAutoInc =
+      I.getOpcode() == AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD;
+  const unsigned NumDefs = I.getNumExplicitDefs();
+  const Intrinsic::ID IntrinsicID = I.getOperand(NumDefs).getIntrinsicID();
+  const Register StreamReg = I.getOperand(NumDefs + 1).getReg();
+  const Register IdxReg = I.getOperand(NumDefs + 2).getReg();
+  const bool IsFP8 = IntrinsicID == Intrinsic::aie4_insert_staging_fp8_I1024;
+  MIB.setInstr(I);
+
+  if (!IsFP8) {
+    assert(I.getNumOperands() == NumDefs + 4 &&
+           "Expected mode operand for non-fp8 staging stream load");
+    if (!setupIntModeCtrlRegister(I, I.getOperand(NumDefs + 3).getReg(), MRI))
+      return false;
+  }
+
+  // Select the X-slot form. The equivalent load-B slot form (VMOVB) competes
+  // for its slot with the vector loads that typically feed the MACs consuming
+  // the staging register.
+  unsigned Opcode;
+  if (IsFP8)
+    Opcode = IsAutoInc ? AIE4::VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5
+                       : AIE4::VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5;
+  else
+    Opcode = IsAutoInc ? AIE4::VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5
+                       : AIE4::VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5;
+
+  // Like the get_ss patterns, materialize a small constant stream port
+  // directly into the pointer register.
+  Register PortReg = StreamReg;
+  if (const auto Port = getIConstantVRegSExtVal(StreamReg, MRI);
+      Port && isInt<11>(*Port)) {
+    PortReg = MRI.createVirtualRegister(&AIE4::ePRegClass);
+    auto MovPort =
+        MIB.buildInstr(AIE4::MOV_PD_imm11_pseudo, {PortReg}, {}).addImm(*Port);
+    if (!constrainSelectedInstRegOperands(*MovPort, TII, TRI, RBI))
+      return false;
+  }
+
+  auto MI = MIB.buildInstr(Opcode, {}, {});
+  Register IdxDstReg;
+  if (IsAutoInc) {
+    IdxDstReg = MRI.createVirtualRegister(&AIE4::eIRegClass);
+    MI.addDef(IdxDstReg);
+  }
+  MI.addUse(IdxReg);
+  MI.addUse(PortReg);
+  MI.cloneMemRefs(I);
+  if (!constrainSelectedInstRegOperands(*MI, TII, TRI, RBI))
+    return false;
+
+  if (IsAutoInc) {
+    auto CopyIdx = MIB.buildInstr(TargetOpcode::COPY,
+                                  {I.getOperand(0).getReg()}, {IdxDstReg});
+    if (!selectCopy(*CopyIdx, MRI))
       return false;
   }
 
