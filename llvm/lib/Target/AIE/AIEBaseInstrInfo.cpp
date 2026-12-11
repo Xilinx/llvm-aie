@@ -1829,6 +1829,67 @@ bool AIEBaseInstrInfo::canHoistCheapInst(const MachineInstr &MI) const {
   return !NoCheapInstHoisting;
 }
 
+using BlockSet = SmallPtrSet<const MachineBasicBlock *, 16>;
+
+/// \return the blocks of \p L that a path from its header reaches without
+/// passing \p DefMBB, i.e. those that \p DefMBB does not dominate within \p L.
+static BlockSet getBlocksNotDominatedInLoop(const MachineBasicBlock &DefMBB,
+                                            const MachineLoop &L) {
+  BlockSet Reached;
+  SmallVector<const MachineBasicBlock *, 16> Worklist;
+  auto Visit = [&](const MachineBasicBlock *MBB) {
+    if (MBB != &DefMBB && L.contains(MBB) && Reached.insert(MBB).second)
+      Worklist.push_back(MBB);
+  };
+  Visit(L.getHeader());
+  while (!Worklist.empty())
+    for (const MachineBasicBlock *Succ : Worklist.pop_back_val()->successors())
+      Visit(Succ);
+  return Reached;
+}
+
+static bool containsInlineAsm(const MachineLoop &L) {
+  return any_of(L.blocks(), [](const MachineBasicBlock *MBB) {
+    return any_of(*MBB,
+                  [](const MachineInstr &MI) { return MI.isInlineAsm(); });
+  });
+}
+
+/// \return true if \p MI may read the reserved register \p Reg. A callee may
+/// read any of them.
+static bool mayReadReservedReg(const MachineInstr &MI, Register Reg,
+                               const TargetRegisterInfo &TRI) {
+  return !MI.isDebugInstr() && (MI.isCall() || MI.readsRegister(Reg, &TRI));
+}
+
+/// \return true if the def's block dominates every exiting block of \p L, i.e.
+/// none is among the \p NotDominated blocks.
+static bool executesBeforeExits(const BlockSet &NotDominated,
+                                const MachineLoop &L) {
+  SmallVector<MachineBasicBlock *, 4> ExitingBlocks;
+  L.getExitingBlocks(ExitingBlocks);
+  return none_of(ExitingBlocks, [&](const MachineBasicBlock *MBB) {
+    return NotDominated.contains(MBB);
+  });
+}
+
+/// \return true if \p MI executes before every instruction of \p L that may
+/// read \p Reg, given the \p NotDominated blocks of \p L.
+static bool executesBeforeReaders(const MachineInstr &MI, Register Reg,
+                                  const BlockSet &NotDominated) {
+  const TargetRegisterInfo &TRI = *MI.getMF()->getSubtarget().getRegisterInfo();
+  auto Reads = [&](const MachineInstr &I) {
+    return mayReadReservedReg(I, Reg, TRI);
+  };
+  const MachineBasicBlock &DefMBB = *MI.getParent();
+  if (any_of(make_range(DefMBB.begin(), MachineBasicBlock::const_iterator(MI)),
+             Reads))
+    return false;
+  return none_of(NotDominated, [&](const MachineBasicBlock *MBB) {
+    return any_of(*MBB, Reads);
+  });
+}
+
 /// Liveness does not track reserved registers, so post-RA MachineLICM does not
 /// see that \p L reads the one \p Def before \p MI writes it, or that it is
 /// live out when \p MI does not always execute. \p MI is only hoistable if it
@@ -1837,62 +1898,35 @@ bool AIEBaseInstrInfo::canHoistCheapInst(const MachineInstr &MI) const {
 /// also write it.
 static bool isHoistableReservedRegDef(const MachineInstr &MI, Register Def,
                                       const MachineLoop &L) {
-  const TargetRegisterInfo &TRI = *MI.getMF()->getSubtarget().getRegisterInfo();
-  // The blocks of L that a path from its header reaches without passing the
-  // block of MI, which that block does not dominate.
-  const MachineBasicBlock *DefMBB = MI.getParent();
-  SmallPtrSet<const MachineBasicBlock *, 16> NotDominated;
-  if (DefMBB != L.getHeader()) {
-    SmallVector<const MachineBasicBlock *, 16> Worklist = {L.getHeader()};
-    NotDominated.insert(L.getHeader());
-    while (!Worklist.empty())
-      for (const MachineBasicBlock *Succ :
-           Worklist.pop_back_val()->successors())
-        if (Succ != DefMBB && L.contains(Succ) &&
-            NotDominated.insert(Succ).second)
-          Worklist.push_back(Succ);
-  }
-  SmallVector<MachineBasicBlock *, 4> ExitingBlocks;
-  L.getExitingBlocks(ExitingBlocks);
-  if (any_of(ExitingBlocks, [&](const MachineBasicBlock *MBB) {
-        return NotDominated.contains(MBB);
-      }))
+  if (containsInlineAsm(L))
     return false;
-  for (const MachineBasicBlock *MBB : L.blocks()) {
-    bool SeenDef = false;
-    for (const MachineInstr &UseMI : *MBB) {
-      if (&UseMI == &MI) {
-        SeenDef = true;
-        continue;
-      }
-      if (UseMI.isDebugInstr())
-        continue;
-      if (UseMI.isInlineAsm())
-        return false;
-      if (!UseMI.isCall() && !UseMI.readsRegister(Def, &TRI))
-        continue;
-      if (MBB == DefMBB ? !SeenDef : NotDominated.contains(MBB))
-        return false;
-    }
-  }
-  return true;
+  const BlockSet NotDominated = getBlocksNotDominatedInLoop(*MI.getParent(), L);
+  return executesBeforeExits(NotDominated, L) &&
+         executesBeforeReaders(MI, Def, NotDominated);
+}
+
+/// \return true if liveness misses the defs of \p Reg: a reserved register
+/// whose value can change.
+static bool isUntrackedReservedReg(Register Reg,
+                                   const MachineRegisterInfo &MRI) {
+  return Reg.isPhysical() && MRI.isReserved(Reg) && !MRI.isConstantPhysReg(Reg);
 }
 
 bool AIEBaseInstrInfo::shouldHoist(const MachineInstr &MI,
                                    const MachineLoop *FromLoop) const {
+  if (!CheckReservedRegDefs)
+    return true;
   // Before register allocation, MachineLICM does not hoist a def of a physical
   // register that is not dead.
   const MachineFunction &MF = *MI.getMF();
-  if (!CheckReservedRegDefs ||
-      !MF.getProperties().hasProperty(
+  if (!MF.getProperties().hasProperty(
           MachineFunctionProperties::Property::NoVRegs))
     return true;
+  assert(FromLoop && "Expected a loop to hoist from");
   const MachineRegisterInfo &MRI = MF.getRegInfo();
   return all_of(MI.all_defs(), [&](const MachineOperand &MO) {
-    Register Def = MO.getReg();
-    return !Def.isPhysical() || !MRI.isReserved(Def) ||
-           MRI.isConstantPhysReg(Def) ||
-           isHoistableReservedRegDef(MI, Def, *FromLoop);
+    return !isUntrackedReservedReg(MO.getReg(), MRI) ||
+           isHoistableReservedRegDef(MI, MO.getReg(), *FromLoop);
   });
 }
 
