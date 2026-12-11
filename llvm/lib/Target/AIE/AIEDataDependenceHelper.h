@@ -17,6 +17,7 @@
 
 #include "AIEBaseAliasAnalysis.h"
 #include "AIEInstrEvents.h"
+#include "llvm/ADT/STLFunctionalExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/ScheduleDAGInstrs.h"
@@ -181,7 +182,15 @@ protected:
   virtual bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA);
 
   /// True when the cycle of \p SU is set externally, e.g. by the pipeliner.
+  /// The walk of buildEdges() skips fixed nodes, as pruning by transitivity
+  /// assumes an order of the nodes that fixed cycles need not follow. Their
+  /// edges are added by addFixedNodeEdges().
   virtual bool isFixedNode(const SUnit &SU) const { return false; }
+
+  /// Add the edges of the fixed nodes, before the walk of buildEdges() adds
+  /// those between the other nodes. \p NodeEvents holds the events of all
+  /// nodes, indexed by NodeNum.
+  virtual void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) {}
 
 public:
   // Compute the latency of Dep according to the configuration of this helper
@@ -210,14 +219,20 @@ public:
   // Compute the dependence events of the instruction of SU, bound to SU.
   InstrEvents computeEvents(SUnit &SU) const;
 
+  // Selects the pairs of register events of addPairEdges() that get an edge.
+  using RegPairFilter =
+      function_ref<bool(const RegEvent &SrcReg, const RegEvent &DstReg)>;
+
   // Add all edges between the nodes of Src and Dst that follow from their
   // events, Src preceding Dst in program order. Both must be bound to their
   // nodes. Unlike buildEdges(), this does not omit edges that are implied
-  // through other instructions. Lane masks of virtual registers are compared
-  // only when TrackLaneMasks is set. Memory edges use the alias analysis of
-  // the last buildEdges() call, if any.
+  // through other instructions, unless Filter rejects the pair of register
+  // events. Lane masks of virtual registers are compared only when
+  // TrackLaneMasks is set. Memory edges use the alias analysis of the last
+  // buildEdges() call, if any.
   void addPairEdges(const InstrEvents &Src, const InstrEvents &Dst,
-                    bool TrackLaneMasks = false);
+                    bool TrackLaneMasks = false,
+                    RegPairFilter Filter = nullptr);
 
   // Signed latency of a dependence of the given Kind from operand SrcOpIdx of
   // the instruction of Src to operand DstOpIdx of the instruction of Dst, as
@@ -404,6 +419,10 @@ private:
   BoundaryDistances PostDepths{SuccMap};
 
   bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) override;
+
+  /// Add the edges between every fixed node and every free node. Fixed nodes
+  /// get no edges among themselves, as their cycles are set.
+  void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) override;
 
 public:
   /// Pruning by transitivity assumes that a def issues and lands no earlier

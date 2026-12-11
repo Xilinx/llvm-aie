@@ -43,6 +43,19 @@ static bool isRegDepOn(const SDep &Dep, MCRegister Reg,
   return Dep.getKind() != SDep::Order && TRI.regsOverlap(Dep.getReg(), Reg);
 }
 
+/// True if an epilogue clone in \p DDG other than \p DefSU has an operand
+/// overlapping \p Reg.
+static bool otherCloneTouches(const InterBlockEdges &DDG, const SUnit &DefSU,
+                              MCRegister Reg, const TargetRegisterInfo &TRI) {
+  return any_of(DDG, [&](const SUnit &SU) {
+    return &SU != &DefSU && DDG.isFixedPostBoundaryNode(&SU) &&
+           any_of(SU.getInstr()->operands(), [&](const MachineOperand &MO) {
+             return MO.isReg() && MO.getReg().isPhysical() &&
+                    TRI.regsOverlap(MO.getReg(), Reg);
+           });
+  });
+}
+
 /// Map \p OpReg, which is \p OldReg or one of its sub-registers, to the
 /// matching register of \p NewReg. Returns an invalid register if there is
 /// none.
@@ -133,12 +146,10 @@ OLPWARSolver::analyzeDef(const InterBlockEdges &DDG, const SUnit &DefSU,
               [&](MCRegUnit Unit) { return ReadUnits.contains(Unit); }))
     return Reject("not a recurrence");
 
-  // The edges between two epilogue clones are kept regardless of their issue
-  // order. Rename only when no other clone touches DefReg.
-  for (const SDep &Dep : concat<const SDep>(DefSU.Preds, DefSU.Succs))
-    if (isRegDepOn(Dep, DefReg, TRI) &&
-        DDG.isFixedPostBoundaryNode(Dep.getSUnit()))
-      return Reject("another epilogue clone uses the register");
+  // The epilogue clones have no order among each other, so the DDG has no
+  // edges between them. Rename only when no other clone touches DefReg.
+  if (otherCloneTouches(DDG, DefSU, DefReg, TRI))
+    return Reject("another epilogue clone uses the register");
 
   // Data successors are the readers of the value, output successors the
   // first redefinitions of each unit.

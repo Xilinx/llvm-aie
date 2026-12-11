@@ -74,6 +74,7 @@ public:
   // The exit node that edges are attached to.
   SUnit *getExitSU() const { return ExitSU; }
   bool trackLaneMasks() const { return TrackLaneMasks; }
+  ArrayRef<InstrEvents> getNodeEvents() const { return NodeEvents; }
   // The events of SU, null for an exit node without instruction.
   const InstrEvents *getEvents(const SUnit *SU) const;
 };
@@ -600,7 +601,8 @@ int DataDependenceHelper::computeLatency(const MachineInstr *MI) const {
 
 void DataDependenceHelper::addPairEdges(const InstrEvents &Src,
                                         const InstrEvents &Dst,
-                                        bool TrackLaneMasks) {
+                                        bool TrackLaneMasks,
+                                        RegPairFilter Filter) {
   assert(Src.getNode() && Dst.getNode() &&
          "Pair edges need events that are bound to nodes");
   assert(Src.getNode() != Dst.getNode() && "No edges from a node to itself");
@@ -609,7 +611,8 @@ void DataDependenceHelper::addPairEdges(const InstrEvents &Src,
   };
   const auto Rules = makeVisitor(
       [&](const RegEvent &S, const RegEvent &D) {
-        addRegPairEdge(Src, S, Dst, D, TrackLaneMasks);
+        if (!Filter || Filter(S, D))
+          addRegPairEdge(Src, S, Dst, D, TrackLaneMasks);
       },
       [&](const MemEvent &S, const MemEvent &D) {
         addMemPairEdge(Src, S, Dst, D);
@@ -760,10 +763,13 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   CurrentVRegUses.setUniverse(NumVirtRegs);
 
   const BuildState S(*this, Target, TrackLaneMasks);
+  addFixedNodeEdges(S.getNodeEvents());
   addSchedBarrierDeps(S);
 
   for (auto &SUR : llvm::reverse(Target.SUnits)) {
     auto *SU = &SUR;
+    if (isFixedNode(*SU))
+      continue;
     MachineInstr &MI = *SU->getInstr();
 
     assert(!MI.isTerminator() && !MI.isPosition() &&
@@ -1081,6 +1087,139 @@ void InterBlockEdges::markFreeEnd() {
 
 bool InterBlockEdges::isFixedNode(const SUnit &SU) const {
   return freeRangeOf(SU).isFixed(SU.NodeNum);
+}
+
+namespace {
+// A range of NodeNums [Begin, End) whose nodes are all fixed or all free.
+class NodeRange {
+public:
+  unsigned Begin;
+  unsigned End;
+  bool IsFixed;
+};
+
+// The free nodes that define each register unit, by NodeNum in program order.
+// Defs of fixed nodes are not included: their cycles need not follow the
+// order of the nodes, so they do not hide the earlier accesses.
+class FreeDefIndex {
+  // All defs, and the defs that are not dead, per register unit.
+  DenseMap<unsigned, SmallVector<unsigned, 4>> AnyDefs;
+  DenseMap<unsigned, SmallVector<unsigned, 4>> LiveDefs;
+
+public:
+  FreeDefIndex(ArrayRef<InstrEvents> NodeEvents, ArrayRef<NodeRange> Ranges,
+               const TargetRegisterInfo &TRI);
+
+  // True if a free node in [From, To) defines Unit. Dead defs count only if
+  // IncludeDead is set.
+  bool hasDef(MCRegUnit Unit, unsigned From, unsigned To,
+              bool IncludeDead) const;
+};
+} // namespace
+
+FreeDefIndex::FreeDefIndex(ArrayRef<InstrEvents> NodeEvents,
+                           ArrayRef<NodeRange> Ranges,
+                           const TargetRegisterInfo &TRI) {
+  for (const NodeRange &Range : Ranges) {
+    if (Range.IsFixed)
+      continue;
+    for (unsigned N = Range.Begin; N != Range.End; ++N) {
+      for (const Event &E : NodeEvents[N].getEvents()) {
+        const RegEvent *Def = std::get_if<RegEvent>(&E);
+        // Defs of registers whose dependences are all retained hide nothing.
+        if (!Def || !Def->IsDef || !Def->Reg.isPhysical() ||
+            TRI.shouldRetainAllPhysRegDeps(Def->Reg.asMCReg()))
+          continue;
+        for (const MCRegUnit Unit : TRI.regunits(Def->Reg)) {
+          AnyDefs[static_cast<unsigned>(Unit)].push_back(N);
+          if (!Def->IsDead)
+            LiveDefs[static_cast<unsigned>(Unit)].push_back(N);
+        }
+      }
+    }
+  }
+}
+
+bool FreeDefIndex::hasDef(MCRegUnit Unit, unsigned From, unsigned To,
+                          bool IncludeDead) const {
+  const auto &Defs = IncludeDead ? AnyDefs : LiveDefs;
+  const auto It = Defs.find(static_cast<unsigned>(Unit));
+  if (It == Defs.end())
+    return false;
+  const auto *const First = lower_bound(It->second, From);
+  return First != It->second.end() && *First < To;
+}
+
+// True if the access SrcReg reaches the later access DstReg: they share a
+// register unit that no free node in [From, To) redefines. A value is hidden
+// by any def, an access by a def that is not dead. Virtual registers are not
+// pruned.
+static bool reaches(const FreeDefIndex &Defs, const TargetRegisterInfo &TRI,
+                    const RegEvent &SrcReg, const RegEvent &DstReg,
+                    unsigned From, unsigned To) {
+  if (!SrcReg.Reg.isPhysical() || !DstReg.Reg.isPhysical())
+    return true;
+  const bool IsValue = SrcReg.IsDef && !DstReg.IsDef;
+  for (const MCRegUnit Unit : TRI.regunits(SrcReg.Reg))
+    if (is_contained(TRI.regunits(DstReg.Reg), Unit) &&
+        !Defs.hasDef(Unit, From, To, /*IncludeDead=*/IsValue))
+      return true;
+  return false;
+}
+
+// Add the edges from every node of Src to every node of the later range Dst,
+// one of which is fixed and the other free. Register edges are limited to the
+// accesses that reach each other through the free nodes in between.
+static void addRangePairEdges(DataDependenceHelper &DDH,
+                              const TargetRegisterInfo &TRI,
+                              ArrayRef<InstrEvents> NodeEvents,
+                              const FreeDefIndex &Defs, const NodeRange &Src,
+                              const NodeRange &Dst) {
+  for (unsigned S = Src.Begin; S != Src.End; ++S) {
+    for (unsigned D = Dst.Begin; D != Dst.End; ++D) {
+      // The free nodes after the source and before the destination. A use of a
+      // free source reads before the defs of its own node write.
+      const unsigned To = Src.IsFixed ? D : Dst.Begin;
+      const auto Filter = [&](const RegEvent &SrcReg, const RegEvent &DstReg) {
+        const bool OwnDefHides = !Src.IsFixed && !SrcReg.IsDef;
+        const unsigned From = Src.IsFixed ? Src.End : (OwnDefHides ? S : S + 1);
+        return reaches(Defs, TRI, SrcReg, DstReg, From, To);
+      };
+      DDH.addPairEdges(NodeEvents[S], NodeEvents[D], /*TrackLaneMasks=*/false,
+                       Filter);
+    }
+  }
+}
+
+// Append the TopFixed, Free and BotFixed ranges of the side [Begin, End),
+// whose free range is [FreeBegin, FreeEnd). An unset end of the free range
+// leaves it open at that end.
+static void appendSideRanges(SmallVectorImpl<NodeRange> &Ranges, unsigned Begin,
+                             unsigned End, std::optional<unsigned> FreeBegin,
+                             std::optional<unsigned> FreeEnd) {
+  const unsigned FreeFrom = FreeBegin.value_or(Begin);
+  const unsigned FreeTo = FreeEnd.value_or(End);
+  assert(Begin <= FreeFrom && FreeFrom <= FreeTo && FreeTo <= End &&
+         "Free range must lie within its side");
+  Ranges.push_back({Begin, FreeFrom, /*IsFixed=*/true});
+  Ranges.push_back({FreeFrom, FreeTo, /*IsFixed=*/false});
+  Ranges.push_back({FreeTo, End, /*IsFixed=*/true});
+}
+
+void InterBlockEdges::addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) {
+  // The ranges of both sides in program order.
+  SmallVector<NodeRange, 6> Ranges;
+  const unsigned NumNodes = NodeEvents.size();
+  const unsigned PostBegin = Boundary.value_or(NumNodes);
+  appendSideRanges(Ranges, 0, PostBegin, PreFree.Begin, PreFree.End);
+  appendSideRanges(Ranges, PostBegin, NumNodes, PostFree.Begin, PostFree.End);
+  const FreeDefIndex Defs(NodeEvents, Ranges, *TRI);
+
+  // Every node of the earlier range precedes every node of the later one.
+  for (unsigned I = 0, E = Ranges.size(); I != E; ++I)
+    for (unsigned J = I + 1; J != E; ++J)
+      if (Ranges[I].IsFixed != Ranges[J].IsFixed)
+        addRangePairEdges(*this, *TRI, NodeEvents, Defs, Ranges[I], Ranges[J]);
 }
 
 bool InterBlockEdges::mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) {
