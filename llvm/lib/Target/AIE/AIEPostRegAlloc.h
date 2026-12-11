@@ -218,9 +218,9 @@ private:
     /// Undo place(): clear the RegUnits place() occupied for VRegLiveness.
     void unplace(Register PhysReg, const AIE::LivenessVector &VRegLiveness);
 
-    /// Pin non-virtualizable live ranges into CycleOccupancy. Returns false
-    /// when two fixed ranges conflict. Virtualizable ranges left physical
-    /// (RESERVED / reserved-overlap) are skipped: they constrain nothing.
+    /// Pin all physical live ranges except RESERVED ones into CycleOccupancy.
+    /// Returns false when two fixed ranges conflict. RESERVED ranges are
+    /// skipped: their base is not in the pool, so they constrain nothing.
     bool pinFixedRanges(
         const DenseMap<unsigned, AIE::LivenessVector> &LivenessByLRIndex,
         const RegLiveRangeTracker &RegTracker);
