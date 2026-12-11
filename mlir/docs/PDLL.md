@@ -914,9 +914,8 @@ numeric arithmetic.
 ### Conditional Expression
 
 A conditional expression `condition ? trueValue : falseValue` selects one of two
-attributes. The condition must be an integer attribute (`IntegerAttr`), including
-boolean attributes (`BoolAttr`). Zero selects `falseValue`; any nonzero value
-selects `trueValue`, regardless of integer width or signedness. Both alternatives
+attributes. The condition must be a boolean attribute (`BoolAttr`).
+`true` selects `trueValue`, and `false` selects `falseValue`. Both alternatives
 must have PDLL type `Attr`. The alternatives may have different MLIR attribute
 types; selection returns the chosen attribute without conversion.
 
@@ -928,7 +927,7 @@ let number = condition ? -1 : i64 : 1.2 : f32;
 Like callable arguments, both alternatives are evaluated eagerly. An unselected
 alternative can still cause matching or rewriting to fail or perform rewrite
 effects. The expression does not introduce conditional execution or guarantee
-left-to-right evaluation. A non-integer condition causes execution to fail.
+left-to-right evaluation. A non-boolean condition causes execution to fail.
 
 The conditional operator has lower precedence than the other expression
 operators and associates to the right:

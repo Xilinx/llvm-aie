@@ -25,5 +25,17 @@ func.func @TestConditionalRewriteFailure() {
   // CHECK-NEXT: "test.cast"() : () -> f64
   // expected-remark @+1 {{attempting conditional rewrite}}
   %string = "test.select_recovery"() {condition = "not a bool"} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %zero = "test.select_recovery"() {condition = 0 : i32} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %positive = "test.select_recovery"() {condition = 42 : ui64} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %negative = "test.select_recovery"() {condition = -3 : si32} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting conditional rewrite}}
+  %wide = "test.select_recovery"() {condition = 1267650600228229401496703205376 : i128} : () -> i64
   return
 }

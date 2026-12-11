@@ -67,26 +67,6 @@ func.func @select_rewrite() {
     case = "rewrite-false", condition = false, true_value = 7 : i32,
     false_value = "fallback"
   } : () -> ()
-  // CHECK-NEXT: "test.success"() {value = "fallback"}
-  "test.select_rewrite"() {
-    case = "rewrite-zero", condition = 0 : i32, true_value = 7 : i32,
-    false_value = "fallback"
-  } : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 7 : i32}
-  "test.select_rewrite"() {
-    case = "rewrite-positive", condition = 42 : ui64, true_value = 7 : i32,
-    false_value = "fallback"
-  } : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 7 : i32}
-  "test.select_rewrite"() {
-    case = "rewrite-negative", condition = -3 : si32, true_value = 7 : i32,
-    false_value = "fallback"
-  } : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 7 : i32}
-  "test.select_rewrite"() {
-    case = "rewrite-wide", condition = 1267650600228229401496703205376 : i128,
-    true_value = 7 : i32, false_value = "fallback"
-  } : () -> ()
   // CHECK-NEXT: return
   return
 }
@@ -110,21 +90,11 @@ func.func @select_nested() {
   "test.select_nested"() {outer = false, inner = true} : () -> ()
   // CHECK-NEXT: "test.success"() {value = 2 : i64}
   "test.select_nested"() {outer = false, inner = false} : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 1 : i32}
-  "test.select_nested"() {outer = 42 : ui64, inner = 0 : i32} : () -> ()
-  // CHECK-NEXT: "test.success"() {value = "nested"}
-  "test.select_nested"() {outer = 0 : i32, inner = -3 : si32} : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 2 : i64}
-  "test.select_nested"() {outer = 0 : i32, inner = 0 : i32} : () -> ()
-  // CHECK-NEXT: "test.success"() {value = 1 : i32}
-  "test.select_nested"() {
-    outer = 1267650600228229401496703205376 : i128, inner = 0 : i32
-  } : () -> ()
   // CHECK-NEXT: return
   return
 }
 
-// Non-integer attributes must fail the constraint without asserting or
+// Non-boolean attributes must fail the constraint without asserting or
 // replacing the operation.
 // CHECK-LABEL: func @select_invalid_match_condition
 func.func @select_invalid_match_condition() {
@@ -132,6 +102,16 @@ func.func @select_invalid_match_condition() {
   "test.select_invalid_match"() {condition = 1.0 : f32} : () -> ()
   // CHECK-NEXT: "test.select_invalid_match"() {condition = "not a bool"}
   "test.select_invalid_match"() {condition = "not a bool"} : () -> ()
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = 0 : i32}
+  "test.select_invalid_match"() {condition = 0 : i32} : () -> ()
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = 42 : ui64}
+  "test.select_invalid_match"() {condition = 42 : ui64} : () -> ()
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = -3 : si32}
+  "test.select_invalid_match"() {condition = -3 : si32} : () -> ()
+  // CHECK-NEXT: "test.select_invalid_match"() {condition = 1267650600228229401496703205376 : i128}
+  "test.select_invalid_match"() {
+    condition = 1267650600228229401496703205376 : i128
+  } : () -> ()
   // CHECK-NEXT: return
   return
 }

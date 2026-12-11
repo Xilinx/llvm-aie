@@ -340,12 +340,11 @@ LogicalResult abs(PatternRewriter &rewriter, PDLResultList &results,
 LogicalResult select(PatternRewriter &, PDLResultList &results,
                      ArrayRef<PDLValue> args) {
   assert(args.size() == 3 && "Expected three operands for select operation");
-  auto condition = dyn_cast_or_null<IntegerAttr>(args[0].cast<Attribute>());
+  auto condition = dyn_cast_or_null<BoolAttr>(args[0].cast<Attribute>());
   if (!condition)
     return failure();
 
-  results.push_back(
-      args[condition.getValue().isZero() ? 2 : 1].cast<Attribute>());
+  results.push_back(args[condition.getValue() ? 1 : 2].cast<Attribute>());
   return success();
 }
 
