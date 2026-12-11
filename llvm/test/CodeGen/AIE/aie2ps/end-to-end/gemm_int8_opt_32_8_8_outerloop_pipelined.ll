@@ -314,7 +314,7 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:  .L_LEnd0:
 ; ASM-NEXT:    nopa ; vldb x6, [p3], m4; nops ; nopx ; vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:  // %bb.7: // %lastiter.stage1.bottom
-; ASM-NEXT:    nopa ; nopb ; nops ; movx crsrsmode, #0; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
+; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
 ; ASM-NEXT:    vmac dm0, dm0, x6, x5, r10
 ; ASM-NEXT:    nopx ; mov s0, r4; vmac dm3, dm3, x1, x5, r10
 ; ASM-NEXT:    vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
@@ -422,7 +422,7 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:  .L_LEnd2:
 ; ASM-NEXT:    nopa ; vldb x6, [p7], m3; nops ; nopx ; vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:  // %bb.14: // %lastiter.stage1.bottom431
-; ASM-NEXT:    nopa ; movx crsrsmode, #0; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
+; ASM-NEXT:    nopa ; nopx ; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
 ; ASM-NEXT:    mov s0, r1; vmac dm0, dm0, x6, x5, r10
 ; ASM-NEXT:    vmac dm3, dm3, x1, x5, r10
 ; ASM-NEXT:    vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10

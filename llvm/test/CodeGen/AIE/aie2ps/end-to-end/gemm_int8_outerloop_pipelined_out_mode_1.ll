@@ -187,9 +187,9 @@ define dso_local void @gemm_int8_1(ptr noalias %p_a, ptr noalias %p_b, ptr noali
 ; ASM-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
 ; ASM-NEXT:  // %bb.6: // %cooldown.exit
 ; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r4; vmac dm1, dm1, x8, x9, r8
-; ASM-NEXT:    nopa ; movx crsrsmode, #0; vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
-; ASM-NEXT:    or r12, r23, r23; vshuffle x9, x7, x7, r24; vmac dm3, dm3, x8, x5, r8
-; ASM-NEXT:    or r10, r21, r21; vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
+; ASM-NEXT:    nopa ; nopb ; or r12, r23, r23; vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
+; ASM-NEXT:    or r10, r21, r21; vshuffle x9, x7, x7, r24; vmac dm3, dm3, x8, x5, r8
+; ASM-NEXT:    vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
 ; ASM-NEXT:    vshuffle x5, x3, x3, r4; vmac dm1, dm1, x8, x9, r8
 ; ASM-NEXT:    vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
 ; ASM-NEXT:    vshuffle x9, x7, x7, r24; vmac dm3, dm3, x8, x5, r8
