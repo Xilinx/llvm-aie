@@ -314,7 +314,7 @@ bool matchShuffleToExtractBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
 bool canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                   const MachineRegisterInfo &MRI);
+                   const MachineRegisterInfo &MRI, bool MovesDebugUses = false);
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a MemI's position, which executes as \a FusedDesc.
 ///

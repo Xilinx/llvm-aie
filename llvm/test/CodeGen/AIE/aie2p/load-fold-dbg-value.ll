@@ -60,9 +60,164 @@ define <16 x i32> @ups_load_mode_write_and_dbg_value_between(ptr %p, i32 %sh, i3
   ret <16 x i32> %u, !dbg !8
 }
 
+define <16 x i32> @ups_load_mode_write_and_load_dbg_value_between(ptr %p, i32 %sh) !dbg !12 {
+; CHECK-LABEL: ups_load_mode_write_and_load_dbg_value_between:
+; CHECK:       .Lfunc_begin2:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    .loc 1 2 0 prologue_end // load-fold-dbg-value.c:2
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopx
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:  .Ltmp2:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_mode_write_and_load_dbg_value_between:l <- undef
+; CHECK-NEXT:    ret lr; mov crsat, #1
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:  .Ltmp3:
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 0), !dbg !13
+  %l = load <16 x i16>, ptr %p, align 32, !dbg !13
+  call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !14, metadata !DIExpression()), !dbg !13
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1), !dbg !13
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1), !dbg !13
+  ret <16 x i32> %u, !dbg !13
+}
+
+define <16 x i32> @ups_load_store_between(ptr %p, ptr %q, <16 x i32> %y, i32 %sh) {
+; CHECK-LABEL: ups_load_store_between:
+; CHECK:       .Lfunc_begin3:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vst x2, [p1, #0]; vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %l = load <16 x i16>, ptr %p, align 32
+  store <16 x i32> %y, ptr %q, align 64
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1)
+  ret <16 x i32> %u
+}
+
+define <16 x i32> @ups_load_store_and_load_dbg_value_between(ptr %p, ptr %q, <16 x i32> %y, i32 %sh) !dbg !15 {
+; CHECK-LABEL: ups_load_store_and_load_dbg_value_between:
+; CHECK:       .Lfunc_begin4:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    .loc 1 3 0 prologue_end // load-fold-dbg-value.c:3
+; CHECK-NEXT:    vlda.ups.2x bmll0, s0, upssign1, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp4:
+; CHECK-NEXT:    //DEBUG_VALUE: ups_load_store_and_load_dbg_value_between:l <- undef
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    mov crupsmode, #0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vst x2, [p1, #0]; vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:  .Ltmp5:
+  %l = load <16 x i16>, ptr %p, align 32, !dbg !16
+  call void @llvm.dbg.value(metadata <16 x i16> %l, metadata !17, metadata !DIExpression()), !dbg !16
+  store <16 x i32> %y, ptr %q, align 64, !dbg !16
+  %u = call <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16> %l, i32 %sh, i32 1), !dbg !16
+  ret <16 x i32> %u, !dbg !16
+}
+
+define <32 x i16> @unpack_load_mode_write_between(ptr %p) {
+; CHECK-LABEL: unpack_load_mode_write_between:
+; CHECK:       .Lfunc_begin5:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    nopa ; vldb.unpack x0, unpacksign1, [p0, #0]; nopxm ; nops
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    mov crunpacksize, #1 // Delay Slot 2
+; CHECK-NEXT:    mov crsat, #1 // Delay Slot 1
+  %l = load <32 x i8>, ptr %p, align 32
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1)
+  %u = call <32 x i16> @llvm.aie2p.unpack.I512.I16.I8(<32 x i8> %l, i32 1)
+  ret <32 x i16> %u
+}
+
+define <32 x i16> @unpack_load_mode_write_and_load_dbg_value_between(ptr %p) !dbg !18 {
+; CHECK-LABEL: unpack_load_mode_write_and_load_dbg_value_between:
+; CHECK:       .Lfunc_begin6:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    //DEBUG_VALUE: unpack_load_mode_write_and_load_dbg_value_between:l <- undef
+; CHECK-NEXT:    .loc 1 4 0 prologue_end // load-fold-dbg-value.c:4
+; CHECK-NEXT:    nopa ; vldb.unpack x0, unpacksign1, [p0, #0]; nopxm ; nops
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    mov crunpacksize, #1 // Delay Slot 2
+; CHECK-NEXT:    mov crsat, #1 // Delay Slot 1
+; CHECK-NEXT:  .Ltmp6:
+  %l = load <32 x i8>, ptr %p, align 32, !dbg !19
+  call void @llvm.dbg.value(metadata <32 x i8> %l, metadata !20, metadata !DIExpression()), !dbg !19
+  call void @llvm.aie2p.set.ctrl.reg(i32 0, i32 1), !dbg !19
+  %u = call <32 x i16> @llvm.aie2p.unpack.I512.I16.I8(<32 x i8> %l, i32 1), !dbg !19
+  ret <32 x i16> %u, !dbg !19
+}
+
+define <16 x float> @conv_load(ptr %p) {
+; CHECK-LABEL: conv_load:
+; CHECK:       .Lfunc_begin7:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    vlda.conv.fp32.bf16 bmll0, [p0, #0]; nopb ; nopxm
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %l = load <16 x bfloat>, ptr %p, align 32
+  %c = call <16 x float> @llvm.aie2p.v16bf16.to.v16accfloat(<16 x bfloat> %l)
+  ret <16 x float> %c
+}
+
+define <16 x float> @conv_load_and_load_dbg_value(ptr %p) !dbg !21 {
+; CHECK-LABEL: conv_load_and_load_dbg_value:
+; CHECK:       .Lfunc_begin8:
+; CHECK-NEXT:  // %bb.0:
+; CHECK-NEXT:    .loc 1 5 0 prologue_end // load-fold-dbg-value.c:5
+; CHECK-NEXT:    vlda.conv.fp32.bf16 bmll0, [p0, #0]; nopb ; nopxm
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp7:
+; CHECK-NEXT:    //DEBUG_VALUE: conv_load_and_load_dbg_value:l <- undef
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    vmov x0, bmll0 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:  .Ltmp8:
+  %l = load <16 x bfloat>, ptr %p, align 32, !dbg !22
+  call void @llvm.dbg.value(metadata <16 x bfloat> %l, metadata !23, metadata !DIExpression()), !dbg !22
+  %c = call <16 x float> @llvm.aie2p.v16bf16.to.v16accfloat(<16 x bfloat> %l), !dbg !22
+  ret <16 x float> %c, !dbg !22
+}
+
 declare void @llvm.dbg.value(metadata, metadata, metadata)
 declare void @llvm.aie2p.set.ctrl.reg(i32, i32)
 declare <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16>, i32, i32)
+declare <32 x i16> @llvm.aie2p.unpack.I512.I16.I8(<32 x i8>, i32)
+declare <16 x float> @llvm.aie2p.v16bf16.to.v16accfloat(<16 x bfloat>)
 
 !llvm.dbg.cu = !{!0}
 !llvm.module.flags = !{!3, !4}
@@ -77,3 +232,16 @@ declare <16 x i32> @llvm.aie2p.acc32.v16.I256.ups(<16 x i16>, i32, i32)
 !8 = !DILocation(line: 1, scope: !5)
 !9 = !DILocalVariable(name: "x", scope: !5, file: !1, line: 1, type: !10)
 !10 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+!11 = !DIBasicType(name: "v256", size: 256, encoding: DW_ATE_signed)
+!12 = distinct !DISubprogram(name: "ups_load_mode_write_and_load_dbg_value_between", scope: !1, file: !1, line: 2, type: !6, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!13 = !DILocation(line: 2, scope: !12)
+!14 = !DILocalVariable(name: "l", scope: !12, file: !1, line: 2, type: !11)
+!15 = distinct !DISubprogram(name: "ups_load_store_and_load_dbg_value_between", scope: !1, file: !1, line: 3, type: !6, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!16 = !DILocation(line: 3, scope: !15)
+!17 = !DILocalVariable(name: "l", scope: !15, file: !1, line: 3, type: !11)
+!18 = distinct !DISubprogram(name: "unpack_load_mode_write_and_load_dbg_value_between", scope: !1, file: !1, line: 4, type: !6, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!19 = !DILocation(line: 4, scope: !18)
+!20 = !DILocalVariable(name: "l", scope: !18, file: !1, line: 4, type: !11)
+!21 = distinct !DISubprogram(name: "conv_load_and_load_dbg_value", scope: !1, file: !1, line: 5, type: !6, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!22 = !DILocation(line: 5, scope: !21)
+!23 = !DILocalVariable(name: "l", scope: !21, file: !1, line: 5, type: !11)

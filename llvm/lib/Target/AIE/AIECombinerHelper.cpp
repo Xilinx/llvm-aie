@@ -594,7 +594,7 @@ bool isNonCoalesceableUseOf(const MachineInstr &MemI,
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
 bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                         const MachineRegisterInfo &MRI) {
+                         const MachineRegisterInfo &MRI, bool MovesDebugUses) {
   if (MemI.getParent() != Dest.getParent())
     return false;
   auto MII = std::next(MemI.getIterator());
@@ -610,9 +610,10 @@ bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
   const bool IsPlainLoad =
       TII.isGenericMemOpcode(MemI.getOpcode()) && !MemI.mayStore();
   auto UnsafeToMovePast = [&](const MachineInstr &MI) {
-    // A debug instruction does not order MemI, unless it uses its result.
+    // A debug instruction does not order MemI, unless it uses its result and
+    // the caller does not move it.
     if (MI.isDebugInstr())
-      return isUseOf(MI, MemI);
+      return !MovesDebugUses && isUseOf(MI, MemI);
     return isNonCoalesceableUseOf(MemI, MI, Dest, MRI) ||
            (!(IsPlainLoad && isCtrlRegAccess(MI)) &&
             !MI.isSafeToMove(SawStore));
