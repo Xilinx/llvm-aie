@@ -33,6 +33,11 @@ static cl::opt<bool>
     MemDeps("aie-dep-helper-memdeps", cl::Hidden, cl::init(true),
             cl::desc("Allow memory dependences in DataDependenceHelper "));
 
+static cl::opt<bool> VerifyPairEdges(
+    "aie-dep-helper-verify-pair-edges", cl::Hidden, cl::init(false),
+    cl::desc("Check that the edges built by DataDependenceHelper are also "
+             "derived pairwise from the instruction events"));
+
 DataDependenceHelper::DataDependenceHelper(const MachineSchedContext &Context,
                                            bool AddMutators,
                                            bool ExactLatencies)
@@ -78,12 +83,12 @@ DataDependenceHelper::BuildState::BuildState(const DataDependenceHelper &DDH,
                                              bool TrackLanes)
     : ExitSU(&Target.ExitSU), TrackLaneMasks(TrackLanes) {
   NodeEvents.reserve(Target.SUnits.size());
-  for (const SUnit &SU : Target.SUnits) {
+  for (SUnit &SU : Target.SUnits) {
     assert(SU.NodeNum == NodeEvents.size() && "NodeNum must index SUnits");
-    NodeEvents.push_back(DDH.computeEvents(*SU.getInstr()));
+    NodeEvents.push_back(DDH.computeEvents(SU));
   }
-  if (const MachineInstr *ExitMI = Target.ExitSU.getInstr())
-    ExitEvents.emplace(DDH.computeEvents(*ExitMI));
+  if (Target.ExitSU.getInstr())
+    ExitEvents.emplace(DDH.computeEvents(Target.ExitSU));
 }
 
 const InstrEvents *
@@ -419,6 +424,15 @@ static bool isImplicitPseudoOperand(const MachineInstr &MI, unsigned OpIdx) {
 }
 
 InstrEvents DataDependenceHelper::computeEvents(const MachineInstr &MI) const {
+  return buildEvents(MI, /*SU=*/nullptr);
+}
+
+InstrEvents DataDependenceHelper::computeEvents(SUnit &SU) const {
+  return buildEvents(*SU.getInstr(), &SU);
+}
+
+InstrEvents DataDependenceHelper::buildEvents(const MachineInstr &MI,
+                                              SUnit *SU) const {
   const MCInstrDesc &Desc = MI.getDesc();
   const unsigned NumStaticOps =
       Desc.NumOperands + Desc.NumImplicitDefs + Desc.NumImplicitUses;
@@ -432,8 +446,31 @@ InstrEvents DataDependenceHelper::computeEvents(const MachineInstr &MI) const {
                         OpIdx < NumStaticOps,
                         isImplicitPseudoOperand(MI, OpIdx));
   }
+  UnderlyingObjectsVector Objects;
+  appendMemoryEvents(MI, Events, Objects);
   const unsigned SchedClass = AIETII->getSchedClass(Desc, MI.operands(), MRI);
-  return InstrEvents(MI, SchedClass, std::move(Events));
+  return InstrEvents(MI, SU, SchedClass, std::move(Events), std::move(Objects));
+}
+
+void DataDependenceHelper::appendMemoryEvents(
+    const MachineInstr &MI, SmallVectorImpl<Event> &Events,
+    UnderlyingObjectsVector &Objects) const {
+  // A global memory object is ordered as a whole, so its accesses need no
+  // events of their own.
+  if (AIETII->isGlobalMemoryObject(&MI)) {
+    Events.emplace_back(std::in_place_type<BarrierEvent>);
+    return;
+  }
+  // Only generic strict FP opcodes may raise FP exceptions. They have
+  // unmodeled side effects, which makes them global memory objects.
+  assert(!MI.mayRaiseFPException() &&
+         "FP exceptions are only raised by global memory objects");
+  const bool IsStore = MI.mayStore();
+  if (!IsStore && !(MI.mayLoad() && !MI.isDereferenceableInvariantLoad()))
+    return;
+  const bool ObjectsKnown = getUnderlyingObjectsForInstr(
+      &MI, MF.getFrameInfo(), Objects, MF.getDataLayout());
+  Events.emplace_back(std::in_place_type<MemEvent>, IsStore, ObjectsKnown);
 }
 
 bool DataDependenceHelper::isImplicitPseudoEdge(const InstrEvents &Src,
@@ -566,6 +603,130 @@ bool DataDependenceHelper::addEventDep(SUnit *Src, const InstrEvents &SrcEvents,
 
 int DataDependenceHelper::computeLatency(const MachineInstr *MI) const {
   return static_cast<int>(AIETII->getInstrLatency(Itins, *MI));
+}
+
+void DataDependenceHelper::addPairEdges(const InstrEvents &Src,
+                                        const InstrEvents &Dst,
+                                        bool TrackLaneMasks) {
+  assert(Src.getNode() && Dst.getNode() &&
+         "Pair edges need events that are bound to nodes");
+  assert(Src.getNode() != Dst.getNode() && "No edges from a node to itself");
+  const auto AddBarrier = [&]() {
+    Dst.getNode()->addPredBarrier(Src.getNode());
+  };
+  const auto Rules = makeVisitor(
+      [&](const RegEvent &S, const RegEvent &D) {
+        addRegPairEdge(Src, S, Dst, D, TrackLaneMasks);
+      },
+      [&](const MemEvent &S, const MemEvent &D) {
+        addMemPairEdge(Src, S, Dst, D);
+      },
+      [&](const BarrierEvent &, const BarrierEvent &) { AddBarrier(); },
+      [&](const BarrierEvent &, const MemEvent &) { AddBarrier(); },
+      [&](const MemEvent &, const BarrierEvent &) { AddBarrier(); },
+      [](const auto &, const auto &) {});
+  for (const Event &S : Src.getEvents())
+    for (const Event &D : Dst.getEvents())
+      std::visit(Rules, S, D);
+}
+
+void DataDependenceHelper::addRegPairEdge(const InstrEvents &Src,
+                                          const RegEvent &SrcReg,
+                                          const InstrEvents &Dst,
+                                          const RegEvent &DstReg,
+                                          bool TrackLaneMasks) {
+  if (!SrcReg.IsDef && !DstReg.IsDef)
+    return;
+  if (SrcReg.Reg.isPhysical() && DstReg.Reg.isPhysical())
+    addPhysRegPairEdge(Src, SrcReg, Dst, DstReg);
+  else if (SrcReg.Reg.isVirtual() && DstReg.Reg.isVirtual())
+    addVRegPairEdge(Src, SrcReg, Dst, DstReg, TrackLaneMasks);
+}
+
+// The kind of a register dependence from an access to a later one, at least
+// one of which is a def.
+static SDep::Kind getRegDepKind(const RegEvent &Src, const RegEvent &Dst) {
+  if (Src.IsDef && Dst.IsDef)
+    return SDep::Output;
+  return Src.IsDef ? SDep::Data : SDep::Anti;
+}
+
+void DataDependenceHelper::addPhysRegPairEdge(const InstrEvents &Src,
+                                              const RegEvent &SrcReg,
+                                              const InstrEvents &Dst,
+                                              const RegEvent &DstReg) {
+  if (!TRI->regsOverlap(SrcReg.Reg, DstReg.Reg) ||
+      MRI.isConstantPhysReg(SrcReg.Reg) || MRI.isConstantPhysReg(DstReg.Reg))
+    return;
+  const SDep::Kind Kind = getRegDepKind(SrcReg, DstReg);
+  // Two dead writes need no order.
+  if (Kind == SDep::Output && SrcReg.IsDead && DstReg.IsDead)
+    return;
+  SUnit *const SrcSU = Src.getNode();
+  if (Kind == SDep::Data)
+    SrcSU->hasPhysRegDefs = true;
+  addEventDep(SrcSU, Src, SrcReg.OpIdx, Dst.getNode(), &Dst, DstReg.OpIdx,
+              SDep(SrcSU, Kind, DstReg.Reg), /*ExitSU=*/nullptr);
+}
+
+void DataDependenceHelper::addVRegPairEdge(const InstrEvents &Src,
+                                           const RegEvent &SrcReg,
+                                           const InstrEvents &Dst,
+                                           const RegEvent &DstReg,
+                                           bool TrackLaneMasks) {
+  const Register Reg = SrcReg.Reg;
+  if (Reg != DstReg.Reg)
+    return;
+  // Only uses that read the register are ordered with defs.
+  if ((!SrcReg.IsDef && !SrcReg.ReadsReg) ||
+      (!DstReg.IsDef && !DstReg.ReadsReg))
+    return;
+  if (TrackLaneMasks) {
+    const LaneBitmask SrcLanes =
+        getLaneMaskForMO(Src.getInstr().getOperand(SrcReg.OpIdx));
+    const LaneBitmask DstLanes =
+        getLaneMaskForMO(Dst.getInstr().getOperand(DstReg.OpIdx));
+    if ((SrcLanes & DstLanes).none())
+      return;
+  }
+  const SDep::Kind Kind = getRegDepKind(SrcReg, DstReg);
+  // A dead def has no readers. Singly defined registers may be configured to
+  // need no ordering of their def with other accesses than its readers.
+  if (Kind == SDep::Data && SrcReg.IsDead)
+    return;
+  if (Kind != SDep::Data && AbandonSingleDefDeps && MRI.hasOneDef(Reg))
+    return;
+  SUnit *const SrcSU = Src.getNode();
+  addEventDep(SrcSU, Src, SrcReg.OpIdx, Dst.getNode(), &Dst, DstReg.OpIdx,
+              SDep(SrcSU, Kind, Reg), /*ExitSU=*/nullptr);
+}
+
+// True if the memory accesses of A and B may touch a common underlying
+// object. Unknown objects may be any object. Known objects are compared by
+// value and by whether they may alias other objects.
+static bool mayShareObject(const InstrEvents &A, const MemEvent &AMem,
+                           const InstrEvents &B, const MemEvent &BMem) {
+  if (!AMem.ObjectsKnown || !BMem.ObjectsKnown)
+    return true;
+  for (const UnderlyingObject &AObj : A.getUnderlyingObjects())
+    for (const UnderlyingObject &BObj : B.getUnderlyingObjects())
+      if (AObj.getValue() == BObj.getValue() &&
+          AObj.mayAlias() == BObj.mayAlias())
+        return true;
+  return false;
+}
+
+void DataDependenceHelper::addMemPairEdge(const InstrEvents &Src,
+                                          const MemEvent &SrcMem,
+                                          const InstrEvents &Dst,
+                                          const MemEvent &DstMem) {
+  if (!SrcMem.IsStore && !DstMem.IsStore)
+    return;
+  if (!mayShareObject(Src, SrcMem, Dst, DstMem))
+    return;
+  // A load waits one cycle for an earlier store.
+  const unsigned Latency = DstMem.IsStore ? 0 : 1;
+  addChainDependency(Src.getNode(), Dst.getNode(), Latency);
 }
 
 void DataDependenceHelper::buildEdges() {
@@ -717,7 +878,48 @@ void DataDependenceHelper::buildEdges(ScheduleDAGInstrs &Target,
   Uses.clear();
   CurrentVRegDefs.clear();
   CurrentVRegUses.clear();
+  if (VerifyPairEdges)
+    verifyPairEdges(Target, S.trackLaneMasks());
   Target.markTopoDirty();
+}
+
+void DataDependenceHelper::verifyPairEdges(const ScheduleDAGInstrs &Target,
+                                           bool TrackLaneMasks) {
+  // Derive the pairwise edges on a copy of the nodes without edges.
+  std::vector<SUnit> Pairwise;
+  Pairwise.reserve(Target.SUnits.size());
+  for (const SUnit &SU : Target.SUnits)
+    Pairwise.emplace_back(SU.getInstr(), SU.NodeNum);
+  std::vector<InstrEvents> PairwiseEvents;
+  PairwiseEvents.reserve(Pairwise.size());
+  for (SUnit &SU : Pairwise)
+    PairwiseEvents.push_back(computeEvents(SU));
+  for (unsigned I = 0, E = Pairwise.size(); I != E; ++I)
+    for (unsigned J = I + 1; J != E; ++J)
+      addPairEdges(PairwiseEvents[I], PairwiseEvents[J], TrackLaneMasks);
+
+  for (const SUnit &SU : Target.SUnits) {
+    for (const SDep &Dep : SU.Preds) {
+      if (Dep.getSUnit()->isBoundaryNode())
+        continue;
+      SDep Mapped = Dep;
+      Mapped.setSUnit(&Pairwise[Dep.getSUnit()->NodeNum]);
+      const auto Found =
+          find_if(Pairwise[SU.NodeNum].Preds,
+                  [&](const SDep &P) { return P.overlaps(Mapped); });
+      if (Found != Pairwise[SU.NodeNum].Preds.end() &&
+          Found->getSignedLatency() >= Dep.getSignedLatency())
+        continue;
+      dbgs() << "Edge SU(" << Dep.getSUnit()->NodeNum << ") -> SU("
+             << SU.NodeNum << ") latency " << Dep.getSignedLatency() << " ";
+      Dep.dump(TRI);
+      dbgs() << "\n  from " << *Dep.getSUnit()->getInstr() << "  to "
+             << *SU.getInstr();
+      if (Found != Pairwise[SU.NodeNum].Preds.end())
+        dbgs() << "  pairwise latency " << Found->getSignedLatency() << "\n";
+      report_fatal_error("Walk edge not derived pairwise from events");
+    }
+  }
 }
 
 /// Memory deps may only be ignored for load/store pairs. Store/store pairs

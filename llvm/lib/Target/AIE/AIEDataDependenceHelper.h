@@ -126,6 +126,32 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   bool isImplicitPseudoEdge(const InstrEvents &Src, int SrcOpIdx,
                             const InstrEvents *Dst, int DstOpIdx) const;
 
+  // Compute the dependence events of MI, bound to SU if not null.
+  InstrEvents buildEvents(const MachineInstr &MI, SUnit *SU) const;
+  // Append the memory and barrier events of MI to Events, and the underlying
+  // objects of its memory event to Objects.
+  void appendMemoryEvents(const MachineInstr &MI,
+                          SmallVectorImpl<Event> &Events,
+                          UnderlyingObjectsVector &Objects) const;
+
+  // Pair rules of addPairEdges(), one per pair of event kinds. Src precedes
+  // Dst in program order, and both are bound to their nodes.
+  void addRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                      const InstrEvents &Dst, const RegEvent &DstReg,
+                      bool TrackLaneMasks);
+  void addPhysRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                          const InstrEvents &Dst, const RegEvent &DstReg);
+  void addVRegPairEdge(const InstrEvents &Src, const RegEvent &SrcReg,
+                       const InstrEvents &Dst, const RegEvent &DstReg,
+                       bool TrackLaneMasks);
+  void addMemPairEdge(const InstrEvents &Src, const MemEvent &SrcMem,
+                      const InstrEvents &Dst, const MemEvent &DstMem);
+
+  // Check that every edge that the walk of buildEdges() added between two
+  // nodes of Target is also derived by addPairEdges() from their events,
+  // with at least the same latency.
+  void verifyPairEdges(const ScheduleDAGInstrs &Target, bool TrackLaneMasks);
+
   // Model the uses of the region's exit instruction as uses by ExitSU.
   void addExitInstrUseDeps(const BuildState &S);
 
@@ -179,8 +205,19 @@ public:
   // going through TargetSchedModel.
   int computeLatency(const MachineInstr *MI) const;
 
-  // Compute the dependence events of MI.
+  // Compute the dependence events of MI, not bound to a node.
   InstrEvents computeEvents(const MachineInstr &MI) const;
+  // Compute the dependence events of the instruction of SU, bound to SU.
+  InstrEvents computeEvents(SUnit &SU) const;
+
+  // Add all edges between the nodes of Src and Dst that follow from their
+  // events, Src preceding Dst in program order. Both must be bound to their
+  // nodes. Unlike buildEdges(), this does not omit edges that are implied
+  // through other instructions. Lane masks of virtual registers are compared
+  // only when TrackLaneMasks is set. Memory edges use the alias analysis of
+  // the last buildEdges() call, if any.
+  void addPairEdges(const InstrEvents &Src, const InstrEvents &Dst,
+                    bool TrackLaneMasks = false);
 
   // Signed latency of a dependence of the given Kind from operand SrcOpIdx of
   // SrcMI to operand DstOpIdx of DstMI, as described by the itineraries. The
