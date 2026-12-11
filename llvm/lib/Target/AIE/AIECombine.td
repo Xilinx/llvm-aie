@@ -638,6 +638,7 @@ def combine_indexed_to_autoinc : GICombineRule <
                            G_AIE_MX_INDEXED_STAGING_FIFO_LOAD, G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_LOAD,
                            G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_2D_LOAD, G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_3D_LOAD,
                            G_AIE_MX_INDEXED_STAGING_FIFO_SS_LOAD,
+                           G_AIE_INDEXED_STAGING_SS_LOAD,
                            G_AIE_INTRINSIC_SRC_INDEXED, G_AIE_INTRINSIC_DST_INDEXED, G_AIE_INTRINSIC_DST_SRC_INDEXED,
                            G_AIE_INTRINSIC_DST_AUTOINC_SRC_INDEXED, G_AIE_INTRINSIC_DST_INDEXED_SRC_AUTOINC,
                            G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_INDEXED, G_AIE_INTRINSIC_W_SIDE_EFFECTS_DST_INDEXED,
@@ -746,6 +747,13 @@ def combine_staging_upd_load : GICombineRule <
           [{ return matchStagingUpdLoad(*${root}, MRI, Helper, B.getTII(), ${matchinfo}); }]),
   (apply [{ applyStagingUpdLoad(*${root}, MRI, Helper, B, Observer, ${matchinfo}); }] )>;
 
+def combine_staging_insert_stream_matchdata: GIDefMatchData<"StagingInsertStreamMatch">;
+def combine_staging_insert_stream : GICombineRule <
+  (defs root:$root, combine_staging_insert_stream_matchdata:$matchinfo),
+  (match (wip_match_opcode G_AIE_INSERT_STAGING_INDEXED, G_AIE_INSERT_STAGING_AUTOINC):$root,
+          [{ return matchStagingInsertStream(*${root}, MRI, B.getTII(), ${matchinfo}); }]),
+  (apply [{ applyStagingInsertStream(*${root}, MRI, B, Observer, B.getTII(), ${matchinfo}); }] )>;
+
 def combine_matrix_intrinsic_indexed_matchdata: GIDefMatchData<"std::pair<std::optional<SmallVector<MachineInstr *, 4>>, MachineInstr *>">;
 def combine_matrix_intrinsic_indexed : GICombineRule <
   (defs root:$root, combine_matrix_intrinsic_indexed_matchdata:$matchinfo),
@@ -840,6 +848,7 @@ def aie4_postlegalizer_custom_combines : GICombineGroup<[
   combine_matrix_ext_store_indexed,
   combine_matrix_intrinsic_indexed,
   combine_staging_upd_load,
+  combine_staging_insert_stream,
   combine_mx_staging_upd_load,
   combine_indexed_to_autoinc
 ]>;

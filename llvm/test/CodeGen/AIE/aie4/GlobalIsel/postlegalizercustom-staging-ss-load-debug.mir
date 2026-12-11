@@ -5,6 +5,7 @@
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 
 # RUN: llc --mtriple=aie4 -verify-machineinstrs --run-pass=aie-postlegalizer-custom-combiner -o - %s | FileCheck %s
+# RUN: llc --mtriple=aie4 -O2 -verify-machineinstrs -start-before=aie-postlegalizer-custom-combiner -o /dev/null %s
 
 # Debug values of the stream value and of its bitcast must not prevent the
 # stream read from being fused into the staging insert: the code generated must
@@ -36,11 +37,10 @@ body:             |
   bb.0:
     liveins: $r0, $r1
     ; CHECK-LABEL: name: debug_values_of_stream_read
-    ; CHECK: %ss:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.get.ss), %port(s32)
-    ; CHECK-NEXT: DBG_VALUE %ss(<32 x s32>), $noreg, {{.*}}
-    ; CHECK-NEXT: %val:_(<128 x s8>) = G_BITCAST %ss(<32 x s32>)
-    ; CHECK-NEXT: DBG_VALUE %val(<128 x s8>), $noreg, {{.*}}
-    ; CHECK-NEXT: G_AIE_INSERT_STAGING_INDEXED intrinsic(@llvm.aie4.insert.staging.int.I1024), %val(<128 x s8>), %idx5_0(s5), %mode(s32)
+    ; CHECK: %mode:_(s32) = G_CONSTANT i32 3
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, {{.*}}
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, {{.*}}
+    ; CHECK-NEXT: G_AIE_INDEXED_STAGING_SS_LOAD intrinsic(@llvm.aie4.insert.staging.int.I1024), %port(s32), %idx5_0(s5), %mode(s32)
     ; CHECK-NEXT: PseudoRET implicit $lr
     %port:_(s32) = COPY $r0
     %0:_(s32) = COPY $r1
