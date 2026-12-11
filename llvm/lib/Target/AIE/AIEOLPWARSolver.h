@@ -75,11 +75,19 @@ class OLPWARSolver {
                                       MCRegister UseReg) const;
 
   /// Append the operands of \p Reader that read \p DefReg to \p Uses. Fails if
-  /// the reader takes any unit of \p DefReg from a def other than \p DefSU, or
-  /// if an operand cannot be renamed.
+  /// the reader takes any unit of \p DefReg from a def other than \p DefSU or
+  /// its earlier copies, or if an operand cannot be renamed.
   bool collectReaderUses(const SUnit &DefSU, const SUnit &Reader,
                          MCRegister DefReg,
                          SmallVectorImpl<MachineOperand *> &Uses) const;
+
+  /// True if \p SU and \p Other are copies of the same loop instruction.
+  bool isCopyOfSame(const SUnit &SU, const SUnit &Other) const;
+
+  /// True if an epilogue clone in \p DDG that is not a copy of the instruction
+  /// of \p DefSU has an operand overlapping \p Reg.
+  bool otherCloneTouches(const InterBlockEdges &DDG, const SUnit &DefSU,
+                         MCRegister Reg) const;
 
   /// True if renaming \p DefReg pays off: one of \p Readers has a WAR
   /// dependence on a redefinition of it.
