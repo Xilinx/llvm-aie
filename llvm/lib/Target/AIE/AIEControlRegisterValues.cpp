@@ -325,6 +325,14 @@ llvm::getCtrlRegsToCarry(const MachineInstr &Reader, const MachineInstr &Dest,
 //===----------------------------------------------------------------------===//
 // Redundant writes
 //===----------------------------------------------------------------------===//
+//
+// A forward dataflow analysis computes, at each point, the value that each
+// tracked register holds on every path: an immediate moved into it, or a
+// virtual register copied into it. A write of the value that the register
+// already holds is redundant. So is a copy out of the register when an earlier
+// copy out of it in the same block still holds that value.
+//
+//===----------------------------------------------------------------------===//
 
 STATISTIC(NumRedundantWrites,
           "Number of redundant writes of control and status registers");
@@ -342,6 +350,7 @@ static cl::opt<unsigned> MaxCtrlRegDataflowIterations(
 
 namespace {
 
+/// An immediate that an instruction of opcode \p Opcode moves into a register.
 struct MovedImm {
   unsigned Opcode;
   int64_t Imm;
@@ -352,54 +361,141 @@ struct MovedImm {
   bool operator!=(const MovedImm &Other) const { return !(*this == Other); }
 };
 
-using RegValue = std::variant<Register, MovedImm>;
+/// The value that a write gives a register: the virtual register copied into
+/// it, or the immediate moved into it.
+using WrittenValue = std::variant<Register, MovedImm>;
 
-struct RegFact {
-  RegValue Value;
-  Register Holder;
+/// What is known about a tracked register at a program point.
+struct KnownValue {
+  WrittenValue Value;
+  /// A virtual register defined in the current block that holds Value, if any.
+  /// It may replace a later copy out of the register in the block.
+  Register CopyInBlock;
 
-  bool operator==(const RegFact &Other) const {
-    return Value == Other.Value && Holder == Other.Holder;
+  bool operator==(const KnownValue &Other) const {
+    return Value == Other.Value && CopyInBlock == Other.CopyInBlock;
   }
-  bool operator!=(const RegFact &Other) const { return !(*this == Other); }
+  bool operator!=(const KnownValue &Other) const { return !(*this == Other); }
 };
 
-using RegFacts = SmallDenseMap<MCRegister, RegFact, 8>;
-
-class RedundantRegWriteRemover {
+/// The values that the tracked registers hold at a program point.
+class KnownValues {
 public:
-  RedundantRegWriteRemover(MachineFunction &MF)
-      : MF(MF), MRI(MF.getRegInfo()), TRI(*MRI.getTargetRegisterInfo()) {
+  /// \return the value known for \p Reg, or null.
+  KnownValue *find(MCRegister Reg) {
+    auto It = Values.find(Reg);
+    return It == Values.end() ? nullptr : &It->second;
+  }
+
+  /// \return the value known for \p Reg, which is \p V if none was.
+  KnownValue &findOrInsert(MCRegister Reg, const KnownValue &V) {
+    return Values.try_emplace(Reg, V).first->second;
+  }
+
+  void set(MCRegister Reg, const KnownValue &V) {
+    Values.insert_or_assign(Reg, V);
+  }
+
+  /// Keep the values that \p Other also knows, at a merge of paths.
+  void meet(const KnownValues &Other) {
+    forgetIf([&](MCRegister Reg, const KnownValue &V) {
+      auto It = Other.Values.find(Reg);
+      return It == Other.Values.end() || It->second.Value != V.Value;
+    });
+  }
+
+  /// Forget the values copied from \p VReg, which gets a new value.
+  void forgetValue(Register VReg) {
+    forgetIf([&](MCRegister, const KnownValue &V) {
+      return V.Value == WrittenValue(VReg);
+    });
+  }
+
+  /// Forget the values of the registers that \p MI modifies.
+  void forgetModifiedBy(const MachineInstr &MI, const TargetRegisterInfo &TRI) {
+    forgetIf([&](MCRegister Reg, const KnownValue &) {
+      return MI.modifiesRegister(Reg, &TRI);
+    });
+  }
+
+  void forgetAll() { Values.clear(); }
+
+  /// Forget the copies at the end of a block: they do not dominate the blocks
+  /// where paths merge.
+  void forgetCopiesInBlock() {
+    for (auto &[Reg, V] : Values)
+      V.CopyInBlock = Register();
+  }
+
+  bool operator==(const KnownValues &Other) const {
+    return Values == Other.Values;
+  }
+
+private:
+  template <typename PredT> void forgetIf(PredT Pred) {
+    SmallVector<MCRegister, 8> Forgotten;
+    for (const auto &[Reg, V] : Values)
+      if (Pred(Reg, V))
+        Forgotten.push_back(Reg);
+    for (const MCRegister Reg : Forgotten)
+      Values.erase(Reg);
+  }
+
+  SmallDenseMap<MCRegister, KnownValue, 8> Values;
+};
+
+class RedundantWriteRemover {
+public:
+  RedundantWriteRemover(MachineFunction &MF)
+      : MF(MF), MRI(MF.getRegInfo()), TRI(*MRI.getTargetRegisterInfo()),
+        RPOT(&MF) {
     assert(MRI.isSSA() && "Expected SSA");
   }
 
   bool run();
 
 private:
+  /// Whether the values of \p Reg are tracked: a simplifiable reserved
+  /// register of one register unit, which a write of it replaces entirely.
   bool isTracked(Register Reg) const {
     return Reg.isPhysical() && TRI.isSimplifiableReservedReg(Reg) &&
            range_size(TRI.regunits(Reg)) == 1;
   }
 
-  Register getFinalReg(Register Reg) const {
-    auto It = Reuse.find(Reg);
-    return It == Reuse.end() ? Reg : It->second;
+  /// \return the copy that replaces \p Copy, or \p Copy if it stays.
+  Register getReplacement(Register Copy) const {
+    auto It = ReplacedCopies.find(Copy);
+    return It == ReplacedCopies.end() ? Copy : It->second;
   }
 
-  std::optional<RegFact> getWrite(const MachineInstr &MI) const;
-  bool stepWrite(MachineInstr &MI, RegFacts &Facts);
-  bool stepCopyOut(MachineInstr &MI, RegFacts &Facts);
-  void step(MachineInstr &MI, RegFacts &Facts);
-  RegFacts getFactsIn(const MachineBasicBlock &MBB, bool Global) const;
-  bool walk(ReversePostOrderTraversal<MachineFunction *> &RPOT, bool Global);
+  std::optional<KnownValue> getPlainWrite(const MachineInstr &MI) const;
+  bool isCopyOut(const MachineInstr &MI) const;
+  void visitWrite(MachineInstr &MI, const KnownValue &Write,
+                  KnownValues &Known);
+  void visitCopyOut(MachineInstr &MI, KnownValues &Known);
+  void transfer(MachineInstr &MI, KnownValues &Known);
+  KnownValues transferBlock(MachineBasicBlock &MBB);
+  KnownValues getKnownAtEntry(const MachineBasicBlock &MBB) const;
+  bool solve();
+  void collectRedundant();
+  bool rewrite();
 
   MachineFunction &MF;
   MachineRegisterInfo &MRI;
   const TargetRegisterInfo &TRI;
-  DenseMap<const MachineBasicBlock *, RegFacts> Out;
-  DenseMap<Register, std::pair<MCRegister, RegValue>> ReadValues;
-  SmallVector<MachineInstr *, 16> ToErase;
-  DenseMap<Register, Register> Reuse;
+  ReversePostOrderTraversal<MachineFunction *> RPOT;
+  /// The values known at the end of each block walked.
+  DenseMap<const MachineBasicBlock *, KnownValues> KnownAtExit;
+  /// For a virtual register copied out of a tracked register, that register
+  /// and the value it held. Writing it back writes that value.
+  DenseMap<Register, std::pair<MCRegister, WrittenValue>> CopiedOutValues;
+  /// Whether the walk records the redundant instructions. Only the final walk
+  /// does, over the solution of the dataflow.
+  bool Recording = false;
+  SmallVector<MachineInstr *, 16> RedundantWrites;
+  SmallVector<MachineInstr *, 16> RedundantCopies;
+  /// The copies out of tracked registers and the earlier ones replacing them.
+  DenseMap<Register, Register> ReplacedCopies;
 };
 
 } // namespace
@@ -416,172 +512,193 @@ static std::optional<MovedImm> getMovedImm(const MachineInstr &MI) {
   return MovedImm{MI.getOpcode(), MI.getOperand(1).getImm()};
 }
 
-std::optional<RegFact>
-RedundantRegWriteRemover::getWrite(const MachineInstr &MI) const {
+/// \return the value that \p MI writes into a tracked register, if it is a
+/// plain move into one.
+std::optional<KnownValue>
+RedundantWriteRemover::getPlainWrite(const MachineInstr &MI) const {
+  if (!isPlainMove(MI))
+    return std::nullopt;
   const MachineOperand &Dst = MI.getOperand(0);
   if (Dst.getSubReg() || !isTracked(Dst.getReg()))
     return std::nullopt;
   if (std::optional<MovedImm> Imm = getMovedImm(MI))
-    return RegFact{*Imm, Register()};
+    return KnownValue{*Imm, Register()};
   const MachineOperand &Src = MI.getOperand(1);
   if (!MI.isCopy() || !Src.getReg().isVirtual() || Src.getSubReg())
     return std::nullopt;
-  if (auto It = ReadValues.find(Src.getReg());
-      It != ReadValues.end() && It->second.first == Dst.getReg().asMCReg())
-    return RegFact{It->second.second, getFinalReg(Src.getReg())};
-  return RegFact{Src.getReg(), Register()};
+  // Writing back a copy out of the register writes the value it held then.
+  if (auto It = CopiedOutValues.find(Src.getReg());
+      It != CopiedOutValues.end() && It->second.first == Dst.getReg().asMCReg())
+    return KnownValue{It->second.second, getReplacement(Src.getReg())};
+  return KnownValue{Src.getReg(), Register()};
 }
 
-template <typename PredT>
-static void eraseFactsIf(RegFacts &Facts, PredT Pred) {
-  SmallVector<MCRegister, 8> Erased;
-  for (const auto &[Reg, Fact] : Facts)
-    if (Pred(Reg, Fact))
-      Erased.push_back(Reg);
-  for (const MCRegister Reg : Erased)
-    Facts.erase(Reg);
-}
-
-static void meetFacts(RegFacts &Facts, const RegFacts &Other) {
-  eraseFactsIf(Facts, [&](MCRegister Reg, const RegFact &Fact) {
-    auto It = Other.find(Reg);
-    return It == Other.end() || It->second.Value != Fact.Value;
-  });
-}
-
-static void killVRegDef(RegFacts &Facts, Register VReg) {
-  eraseFactsIf(Facts, [&](MCRegister, const RegFact &Fact) {
-    return Fact.Value == RegValue(VReg);
-  });
-}
-
-RegFacts RedundantRegWriteRemover::getFactsIn(const MachineBasicBlock &MBB,
-                                              bool Global) const {
-  RegFacts In;
-  if (!Global || &MBB == &MF.front())
-    return In;
-  bool First = true;
-  for (const MachineBasicBlock *Pred : MBB.predecessors()) {
-    auto It = Out.find(Pred);
-    if (It == Out.end())
-      continue;
-    if (First)
-      In = It->second;
-    else
-      meetFacts(In, It->second);
-    First = false;
-  }
-  return In;
-}
-
-bool RedundantRegWriteRemover::stepWrite(MachineInstr &MI, RegFacts &Facts) {
-  const std::optional<RegFact> Write = getWrite(MI);
-  if (!Write)
+/// \return true if \p MI is a plain copy of a tracked register into a virtual
+/// register.
+bool RedundantWriteRemover::isCopyOut(const MachineInstr &MI) const {
+  if (!isPlainMove(MI) || !MI.isCopy())
     return false;
-  auto [It, Inserted] = Facts.try_emplace(MI.getOperand(0).getReg(), *Write);
-  if (Inserted)
-    return true;
-  RegFact &Fact = It->second;
-  if (Fact.Value != Write->Value) {
-    Fact = *Write;
-    return true;
-  }
-  if (!Fact.Holder)
-    Fact.Holder = Write->Holder;
-  ToErase.push_back(&MI);
-  return true;
-}
-
-bool RedundantRegWriteRemover::stepCopyOut(MachineInstr &MI, RegFacts &Facts) {
   const MachineOperand &Dst = MI.getOperand(0);
   const MachineOperand &Src = MI.getOperand(1);
-  if (!MI.isCopy() || !Dst.getReg().isVirtual() || Dst.getSubReg() ||
-      Src.getSubReg() || !isTracked(Src.getReg()))
-    return false;
-  const Register Copy = Dst.getReg();
-  const MCRegister Reg = Src.getReg();
-  RegFact &Fact =
-      Facts.try_emplace(Reg, RegFact{Copy, Register()}).first->second;
-  ReadValues[Copy] = {Reg, Fact.Value};
-  if (!Fact.Holder) {
-    Fact.Holder = Copy;
-    return true;
-  }
-  if (MRI.getRegClassOrNull(Fact.Holder) == MRI.getRegClassOrNull(Copy)) {
-    assert(!Reuse.contains(Fact.Holder) && "Expected the holder to be kept");
-    Reuse[Copy] = Fact.Holder;
-    ToErase.push_back(&MI);
-  }
-  return true;
+  return Dst.getReg().isVirtual() && !Dst.getSubReg() && !Src.getSubReg() &&
+         isTracked(Src.getReg());
 }
 
-void RedundantRegWriteRemover::step(MachineInstr &MI, RegFacts &Facts) {
+/// \p MI writes \p Write into a tracked register. It is redundant if the
+/// register already holds that value.
+void RedundantWriteRemover::visitWrite(MachineInstr &MI,
+                                       const KnownValue &Write,
+                                       KnownValues &Known) {
+  const MCRegister Reg = MI.getOperand(0).getReg().asMCReg();
+  KnownValue *Current = Known.find(Reg);
+  if (!Current || Current->Value != Write.Value) {
+    Known.set(Reg, Write);
+    return;
+  }
+  // The value stays, and the copy written back may now hold it in the block.
+  if (!Current->CopyInBlock)
+    Current->CopyInBlock = Write.CopyInBlock;
+  if (Recording)
+    RedundantWrites.push_back(&MI);
+}
+
+/// \p MI copies a tracked register into a virtual register. It is redundant if
+/// an earlier copy of the same class in the block holds that value.
+void RedundantWriteRemover::visitCopyOut(MachineInstr &MI, KnownValues &Known) {
+  const Register Copy = MI.getOperand(0).getReg();
+  const MCRegister Reg = MI.getOperand(1).getReg().asMCReg();
+  // An unknown value is from now on the one that Copy holds.
+  KnownValue &Current = Known.findOrInsert(Reg, KnownValue{Copy, Register()});
+  CopiedOutValues[Copy] = {Reg, Current.Value};
+  if (!Current.CopyInBlock) {
+    Current.CopyInBlock = Copy;
+    return;
+  }
+  if (!Recording ||
+      MRI.getRegClassOrNull(Current.CopyInBlock) != MRI.getRegClassOrNull(Copy))
+    return;
+  assert(!ReplacedCopies.contains(Current.CopyInBlock) &&
+         "Expected the earlier copy to be kept");
+  ReplacedCopies[Copy] = Current.CopyInBlock;
+  RedundantCopies.push_back(&MI);
+}
+
+/// Update \p Known with the effect of \p MI.
+void RedundantWriteRemover::transfer(MachineInstr &MI, KnownValues &Known) {
   if (MI.isDebugInstr())
     return;
   for (const MachineOperand &MO : MI.all_defs())
     if (MO.getReg().isVirtual())
-      killVRegDef(Facts, MO.getReg());
-  if (isPlainMove(MI) && (stepWrite(MI, Facts) || stepCopyOut(MI, Facts)))
+      Known.forgetValue(MO.getReg());
+  if (std::optional<KnownValue> Write = getPlainWrite(MI)) {
+    visitWrite(MI, *Write, Known);
     return;
+  }
+  if (isCopyOut(MI)) {
+    visitCopyOut(MI, Known);
+    return;
+  }
   if (MI.isCall() || MI.isInlineAsm()) {
-    Facts.clear();
+    Known.forgetAll();
     return;
   }
-  eraseFactsIf(Facts, [&](MCRegister Reg, const RegFact &) {
-    return MI.modifiesRegister(Reg, &TRI);
-  });
+  Known.forgetModifiedBy(MI, TRI);
 }
 
-bool RedundantRegWriteRemover::walk(
-    ReversePostOrderTraversal<MachineFunction *> &RPOT, bool Global) {
-  ReadValues.clear();
-  ToErase.clear();
-  Reuse.clear();
-  bool Changed = false;
-  for (MachineBasicBlock *MBB : RPOT) {
-    RegFacts Facts = getFactsIn(*MBB, Global);
-    for (MachineInstr &MI : *MBB)
-      step(MI, Facts);
-    if (!Global)
-      continue;
-    for (auto &[Reg, Fact] : Facts)
-      Fact.Holder = Register();
-    auto [It, Inserted] = Out.try_emplace(MBB, Facts);
-    if (!Inserted && It->second == Facts)
-      continue;
-    It->second = std::move(Facts);
-    Changed = true;
-  }
-  return Changed;
+/// \return the values known at the end of \p MBB.
+KnownValues RedundantWriteRemover::transferBlock(MachineBasicBlock &MBB) {
+  KnownValues Known = getKnownAtEntry(MBB);
+  for (MachineInstr &MI : MBB)
+    transfer(MI, Known);
+  Known.forgetCopiesInBlock();
+  return Known;
 }
 
-bool RedundantRegWriteRemover::run() {
-  ReversePostOrderTraversal<MachineFunction *> RPOT(&MF);
-  unsigned Iterations = 0;
-  while (Iterations < MaxCtrlRegDataflowIterations &&
-         walk(RPOT, /*Global=*/true))
-    ++Iterations;
-  if (Iterations == MaxCtrlRegDataflowIterations) {
-    LLVM_DEBUG(dbgs() << "Tracking control and status register values within "
-                         "blocks only\n");
-    ++NumBlockLocalFunctions;
-    walk(RPOT, /*Global=*/false);
+/// \return the values known on entry to \p MBB: those known at the end of all
+/// its predecessors walked so far.
+KnownValues
+RedundantWriteRemover::getKnownAtEntry(const MachineBasicBlock &MBB) const {
+  KnownValues Known;
+  // Nothing is known on entry to the function.
+  if (&MBB == &MF.front())
+    return Known;
+  bool First = true;
+  for (const MachineBasicBlock *Pred : MBB.predecessors()) {
+    // A predecessor not walked yet, through a back edge, is ignored. The
+    // solver walks again until nothing changes.
+    auto It = KnownAtExit.find(Pred);
+    if (It == KnownAtExit.end())
+      continue;
+    if (First)
+      Known = It->second;
+    else
+      Known.meet(It->second);
+    First = false;
   }
-  for (MachineInstr *MI : ToErase) {
+  return Known;
+}
+
+/// Walk the blocks until the values known at their ends do not change.
+/// \return false if that takes more than MaxCtrlRegDataflowIterations walks.
+bool RedundantWriteRemover::solve() {
+  for (unsigned Walk = 0; Walk < MaxCtrlRegDataflowIterations; ++Walk) {
+    bool Changed = false;
+    for (MachineBasicBlock *MBB : RPOT) {
+      KnownValues Known = transferBlock(*MBB);
+      auto [It, Inserted] = KnownAtExit.try_emplace(MBB, Known);
+      if (!Inserted && It->second == Known)
+        continue;
+      It->second = std::move(Known);
+      Changed = true;
+    }
+    if (!Changed)
+      return true;
+  }
+  return false;
+}
+
+/// Walk the blocks once more, from the values known at their entries, and
+/// record the redundant writes and copies.
+void RedundantWriteRemover::collectRedundant() {
+  Recording = true;
+  for (MachineBasicBlock *MBB : RPOT)
+    transferBlock(*MBB);
+}
+
+/// Erase the redundant writes and copies.
+bool RedundantWriteRemover::rewrite() {
+  for (MachineInstr *MI : RedundantWrites) {
     LLVM_DEBUG(dbgs() << "Erasing redundant " << *MI);
     MI->eraseFromParent();
   }
-  for (const auto &[Copy, Holder] : Reuse) {
-    LLVM_DEBUG(dbgs() << "Replacing " << printReg(Copy, &TRI) << " by "
-                      << printReg(Holder, &TRI) << '\n');
-    MRI.replaceRegWith(Copy, Holder);
-    MRI.clearKillFlags(Holder);
+  for (MachineInstr *MI : RedundantCopies) {
+    LLVM_DEBUG(dbgs() << "Erasing redundant " << *MI);
+    MI->eraseFromParent();
   }
-  NumReusedCopies += Reuse.size();
-  NumRedundantWrites += ToErase.size() - Reuse.size();
-  return !ToErase.empty();
+  for (const auto &[Copy, Earlier] : ReplacedCopies) {
+    LLVM_DEBUG(dbgs() << "Replacing " << printReg(Copy, &TRI) << " by "
+                      << printReg(Earlier, &TRI) << '\n');
+    MRI.replaceRegWith(Copy, Earlier);
+    MRI.clearKillFlags(Earlier);
+  }
+  NumRedundantWrites += RedundantWrites.size();
+  NumReusedCopies += ReplacedCopies.size();
+  return !RedundantWrites.empty() || !RedundantCopies.empty();
+}
+
+bool RedundantWriteRemover::run() {
+  if (!solve()) {
+    LLVM_DEBUG(dbgs() << "Tracking control and status register values within "
+                         "blocks only\n");
+    ++NumBlockLocalFunctions;
+    // With nothing known at the end of any block, nothing is known at the
+    // entry of any block either.
+    KnownAtExit.clear();
+  }
+  collectRedundant();
+  return rewrite();
 }
 
 bool llvm::removeRedundantCtrlRegWrites(MachineFunction &MF) {
-  return RedundantRegWriteRemover(MF).run();
+  return RedundantWriteRemover(MF).run();
 }
