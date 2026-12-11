@@ -106,7 +106,7 @@ Pattern {
 
 // -----
 
-// `true`/`false` keywords are still usable as attribute names in a dictionary.
+// `true`/`false` keywords remain static names in an operation attribute list.
 // CHECK-LABEL: Module
 // CHECK: NamedAttributeDecl {{.*}} Name<true>
 // CHECK: NamedAttributeDecl {{.*}} Name<false>
@@ -160,14 +160,12 @@ Constraint getEmptyDict() -> Attr {
 //CHECK-NEXT:      `-UserConstraintDecl {{.*}} Name<__builtin_addEntryToDictionaryAttr_constraint> ResultType<Attr>
 //     CHECK:    `Arguments`
 //CHECK-NEXT:      |-AttributeExpr {{.*}} Value<"{}">
-//CHECK-NEXT:      |-DeclRefExpr {{.*}} Type<Attr>
-//CHECK-NEXT:      | `-VariableDecl {{.*}} Name<dict0> Type<Attr>
-//CHECK-NEXT:      |   `-AttributeExpr {{.*}} Value<""test"">
+//CHECK-NEXT:      |-AttributeExpr {{.*}} Value<""test"">
 //CHECK-NEXT:      `-AttributeExpr {{.*}} Value<""String"">
 //CHECK-NEXT:ReturnStmt {{.*}}
 
 Constraint getPopulatedDict() -> Attr {
-  let dictionary = { test = "String" };
+  let dictionary = { "test" = "String" };
   return dictionary;
 }
 
@@ -854,7 +852,7 @@ Pattern {
   let call = true ? Identity(inCall: Attr) : a;
   let tuple = true ? (inTuple: Attr) : (false ? a : b);
   let array = true ? [inArray: Attr, false ? a : b] : [];
-  let dictionary = true ? {value = inDictionary: Attr} : {};
+  let dictionary = true ? {"value" = inDictionary: Attr} : {};
   let unary = true ? math_abs(false ? a : b) : exp2(true ? a : b);
   let after = inAfter: Attr;
   erase _: Op;
@@ -870,5 +868,58 @@ Pattern {
   rewrite root with {
     let selected = false ? "a" : "b";
     erase root;
+  };
+}
+
+// -----
+
+Constraint DictionaryKey(key: Attr) -> Attr => key;
+
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<variable> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_addEntryToDictionaryAttr_constraint>
+// CHECK: VariableDecl {{.*}} Name<key> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<call> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<DictionaryKey>
+// CHECK: VariableDecl {{.*}} Name<concatenated> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_addConstraint>
+// CHECK: VariableDecl {{.*}} Name<conditional> Type<Attr>
+// CHECK: UserConstraintDecl {{.*}} Name<__builtin_selectConstraint>
+// CHECK: VariableDecl {{.*}} Name<unit> Type<Attr>
+// CHECK: AttributeExpr {{.*}} Value<"unit">
+// CHECK: VariableDecl {{.*}} Name<nested> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<escaped> Type<Attr>
+// CHECK: VariableDecl {{.*}} Name<block> Type<Attr>
+// CHECK: NamedAttributeDecl {{.*}} Name<key>
+// CHECK: NamedAttributeDecl {{.*}} Name<quoted>
+// CHECK: NamedAttributeDecl {{.*}} Name<flag>
+// CHECK: NamedAttributeDecl {{.*}} Name<true>
+Pattern {
+  let key = "computed";
+  let variable = {key = 1 : i32};
+  let call = {DictionaryKey(key) = true};
+  let concatenated = {"prefix_" + key = "value"};
+  let conditional = {true ? key : "other" = {}};
+  let unit = {key, "literal", DictionaryKey(key)};
+  let nested = {"inner" = {key = false}};
+  let escaped = {"quote\"slash\\\00" = true};
+  let block = { [{literal "key"
+line}] = true};
+  erase op<test.static> {key = true, "quoted" = false, flag, true = 1 : i32};
+}
+
+// -----
+
+Rewrite DictionaryKey(key: Attr) -> Attr => key;
+
+// CHECK: Module
+// CHECK: VariableDecl {{.*}} Name<dictionary> Type<Attr>
+// CHECK: UserRewriteDecl {{.*}} Name<__builtin_addEntryToDictionaryAttr_rewrite>
+// CHECK: UserRewriteDecl {{.*}} Name<DictionaryKey>
+Pattern {
+  let root = op<test.root>;
+  rewrite root with {
+    let dictionary = {DictionaryKey("name") = true};
+    replace root with op<test.result> {value = dictionary};
   };
 }
