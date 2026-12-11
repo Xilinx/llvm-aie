@@ -1773,9 +1773,11 @@ bool AIELegalizerHelper::legalizeG_FNEG(LegalizerHelper &Helper,
   MachineRegisterInfo &MRI = *Helper.MIRBuilder.getMRI();
   const LLT DstTy = MRI.getType(MI.getOperand(0).getReg());
   assert(DstTy.isVector() && "Expected vector type for custom G_FNEG");
+  // AIE2 has no vector XOR; adding the sign mask flips only the MSB, so
+  // x + signmask is bit-identical to x ^ signmask.
+  const unsigned Opc = ST.isAIE2() ? TargetOpcode::G_ADD : TargetOpcode::G_XOR;
   return legalizeVectorOpWithSplatMask(
-      ST, Helper, MI, APInt::getSignMask(DstTy.getScalarSizeInBits()),
-      TargetOpcode::G_XOR);
+      ST, Helper, MI, APInt::getSignMask(DstTy.getScalarSizeInBits()), Opc);
 }
 
 bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(LegalizerHelper &Helper,

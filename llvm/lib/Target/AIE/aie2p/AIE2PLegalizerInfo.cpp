@@ -237,6 +237,12 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .customFor({V16S32, V32S32, V32S16, V64S16})
       .scalarize(0);
 
+  // Scalars: lower to G_XOR + sign mask (LegalizerHelper G_FNEG case).
+  // Vectors: custom lowering via G_AIE_BROADCAST_VECTOR + G_XOR.
+  getActionDefinitionsBuilder(G_FNEG)
+      .lowerFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S8, V64S16, V128S8});
+
   getActionDefinitionsBuilder(G_FMUL)
       .legalFor({V64S16, V32S16})
       // We don't have an instruction to multiply bf16 scalars, so instead of
@@ -872,6 +878,8 @@ bool AIE2PLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FPEXT(Helper, MI);
   case TargetOpcode::G_FABS:
     return AIEHelper.legalizeG_FABS(Helper, MI);
+  case TargetOpcode::G_FNEG:
+    return AIEHelper.legalizeG_FNEG(Helper, MI);
   case TargetOpcode::G_FADD:
   case TargetOpcode::G_FSUB:
     return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
