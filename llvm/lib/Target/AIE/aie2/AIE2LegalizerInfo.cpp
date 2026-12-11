@@ -203,6 +203,13 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
 
   getActionDefinitionsBuilder(G_FABS).customFor({S16, S32, S64}).scalarize(0);
 
+  // Scalars: lower to G_XOR + sign mask (LegalizerHelper G_FNEG case).
+  // Vectors: custom lowering via G_AIE_BROADCAST_VECTOR + G_ADD (AIE2 has no
+  // vector XOR; adding the sign mask is bit-identical).
+  getActionDefinitionsBuilder(G_FNEG)
+      .lowerFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S8, V64S16, V128S8});
+
   getActionDefinitionsBuilder({G_FADD, G_FSUB})
       .legalFor({V16S32})
       .clampScalar(0, S32, S64)
@@ -595,6 +602,8 @@ bool AIE2LegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FPEXT(Helper, MI);
   case TargetOpcode::G_FABS:
     return AIEHelper.legalizeG_FABS(Helper, MI);
+  case TargetOpcode::G_FNEG:
+    return AIEHelper.legalizeG_FNEG(Helper, MI);
   case TargetOpcode::G_FADD:
   case TargetOpcode::G_FSUB:
     return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
