@@ -5,7 +5,7 @@
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 
-# RUN: llc -mtriple=aie2ps -verify-machineinstrs --start-before=greedy --stop-after=virtregrewriter %s -o - | FileCheck %s
+# RUN: llc -mtriple=aie2ps -aie2ps-acc-chain-hints-1024=false -verify-machineinstrs --start-before=greedy --stop-after=virtregrewriter %s -o - | FileCheck %s
 
 ---
 # 10 live eCML: 4 park in cmh via COPY (cml2/cml3 held as scratch), no mem spill.

@@ -26,6 +26,7 @@
 #include "llvm/CodeGen/TargetFrameLowering.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
 #include "llvm/IR/CallingConv.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/ErrorHandling.h"
 
 #define GET_REGINFO_TARGET_DESC
@@ -1034,3 +1035,25 @@ AIE2PSRegisterInfo::matchStatusRegisterBitwidth(Register StatusReg,
     llvm_unreachable("Unknown status register.");
   }
 }
+
+static cl::opt<bool>
+    AccChainHints("aie2ps-acc-chain-hints", cl::Hidden, cl::init(true),
+                  cl::desc("Hint accumulator chains to stay in one register"));
+
+static cl::opt<bool> AccChainHints1024(
+    "aie2ps-acc-chain-hints-1024", cl::Hidden, cl::init(true),
+    cl::desc("Also hint 1024-bit accumulator chains (fp32 accumulation)"));
+
+static cl::opt<bool> AccTailSteer(
+    "aie2ps-acc-tail-steer", cl::Hidden, cl::init(true),
+    cl::desc("Steer an unhinted accumulator chain tail away from registers "
+             "of chains still being allocated"));
+
+bool AIE2PSRegisterInfo::isAccChainRegClass(
+    const TargetRegisterClass &RC) const {
+  return AccChainHints &&
+         (AIE2PS::ACC2048RegClass.hasSubClassEq(&RC) ||
+          (AccChainHints1024 && AIE2PS::ACC1024RegClass.hasSubClassEq(&RC)));
+}
+
+bool AIE2PSRegisterInfo::steerAccChainTails() const { return AccTailSteer; }

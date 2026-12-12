@@ -106,6 +106,9 @@ extern char &AIESpillSlotOptimizationID;
 void initializeAIESpillSlotOptimizationPass(PassRegistry &);
 extern char &AIEOutlineMemoryGEPID;
 void initializeAIEOutlineMemoryGEPPass(PassRegistry &);
+extern char &AIESinkPreheaderLoadsID;
+void initializeAIESinkPreheaderLoadsPass(PassRegistry &);
+FunctionPass *createAIESinkPreheaderLoads();
 
 ImmutablePass *createAIEBaseAAWrapperPass();
 void initializeAIEBaseAAWrapperPassPass(PassRegistry &);
