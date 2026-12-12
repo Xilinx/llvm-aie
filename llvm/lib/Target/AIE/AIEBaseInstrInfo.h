@@ -559,6 +559,14 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     return std::nullopt;
   }
 
+  /// Return the opcode of a stream read written directly into the staging
+  /// register, with a post-incremented index if \p IsAutoInc, or std::nullopt
+  /// on targets without such an instruction.
+  virtual std::optional<unsigned>
+  getGenericStagingStreamLoadOpcode(bool IsAutoInc) const {
+    return std::nullopt;
+  }
+
   virtual bool isPostincIndexedLoadStoreOpcode(unsigned Opcode) const {
     return false;
   }

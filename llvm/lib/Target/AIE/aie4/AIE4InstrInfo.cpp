@@ -424,6 +424,8 @@ AIE4InstrInfo::getAutoIncIdxPrePostPairs(const MachineInstr &MI) const {
     return {{3, 0}};
   case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_LOAD:
     return {{3, 0}};
+  case AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD:
+    return {{3, 0}};
   // numDefs=1, uses: intrin, val, idxSrc
   case AIE4::G_AIE_INSERT_STAGING_AUTOINC:
     return {{3, 0}};
@@ -547,6 +549,8 @@ AIE4InstrInfo::getIndexedAutoIncChannels(const MachineInstr &MI) const {
     return {{2, AIE4::G_AIE_INSERT_STAGING_AUTOINC, 0}};
   case AIE4::G_AIE_INDEXED_STAGING_LOAD:
     return {{2, AIE4::G_AIE_AUTOINC_INDEXED_STAGING_LOAD, 0}};
+  case AIE4::G_AIE_INDEXED_STAGING_SS_LOAD:
+    return {{2, AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD, 0}};
   case AIE4::G_AIE_INDEXED_STAGING_OFFSET_LOAD:
     return {{3, AIE4::G_AIE_AUTOINC_INDEXED_STAGING_OFFSET_LOAD, 0}};
   case AIE4::G_AIE_INDEXED_STAGING_POSTINC_LOAD:
@@ -3514,6 +3518,12 @@ std::optional<unsigned> AIE4InstrInfo::getGenericMXStagingFifoLoadOpcode(
   default:
     return std::nullopt;
   }
+}
+
+std::optional<unsigned>
+AIE4InstrInfo::getGenericStagingStreamLoadOpcode(bool IsAutoInc) const {
+  return IsAutoInc ? AIE4::G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD
+                   : AIE4::G_AIE_INDEXED_STAGING_SS_LOAD;
 }
 
 unsigned

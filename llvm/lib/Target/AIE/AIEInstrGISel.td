@@ -383,6 +383,24 @@ let OutOperandList = (outs), InOperandList = (ins unknown:$intrin, variable_ops)
   def G_AIE_INSERT_STAGING_AUTOINC : AIEGenericInstruction;
 }
 
+// Stream staging loads - a stream read written directly into the staging
+// register (za) at a given index, i.e. get_ss fused with insert_staging. The
+// intrinsic ID is the staging insert intrinsic, which specifies the staging
+// format (bf16/int/fp8). Mode is only present for formats that need crIntMMode.
+// A stream read pops the stream FIFO, hence mayLoad and mayStore.
+//
+// Operand contracts:
+// - G_AIE_INDEXED_STAGING_SS_LOAD
+//     Defs: ()
+//     Uses: (intrin, streamSrc, idxSrc [, mode])
+// - G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD
+//     Defs: (idxDst)
+//     Uses: (intrin, streamSrc, idxSrc [, mode])
+let OutOperandList = (outs), InOperandList = (ins unknown:$intrin, variable_ops), hasSideEffects = 1, mayLoad = 1, mayStore = 1 in {
+  def G_AIE_INDEXED_STAGING_SS_LOAD : AIEGenericInstruction;
+  def G_AIE_AUTOINC_INDEXED_STAGING_SS_LOAD : AIEGenericInstruction;
+}
+
 // Post-increment matrix insert and extract instructions with index update.
 def G_AIE_INSERT_MATRIX_AUTOINC : AIEGenericInstruction {
   let OutOperandList = (outs type0:$MatDst, type1:$IdxDst);
