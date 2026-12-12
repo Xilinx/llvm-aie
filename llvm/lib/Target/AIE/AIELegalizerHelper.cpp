@@ -2029,9 +2029,10 @@ bool AIELegalizerHelper::legalizeG_CONCAT_VECTORS(LegalizerHelper &Helper,
          "Vectors < 128-bit should be lowered to insert vector elt");
 
   // Handle the special case of concatenating two 128-bit vectors into 256-bit
-  // for AIE2P (128-bit vectors are not sub-registers of 256-bit vectors)
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && DstTy.getSizeInBits() == 256 &&
-      SrcTy.getSizeInBits() == 128 && MI.getNumOperands() == 3) {
+  // (128-bit vectors are not sub-registers of 256-bit vectors)
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
+      DstTy.getSizeInBits() == 256 && SrcTy.getSizeInBits() == 128 &&
+      MI.getNumOperands() == 3) {
     return legalizeG_CONCAT_VECTORS_128bit(Helper, MI);
   }
 

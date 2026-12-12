@@ -12,18 +12,25 @@
 define void @fcn(i1 %cond) {
 ; CHECK-LABEL: fcn:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; mova r2, #1; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-NEXT:    mova r2, #1; nopb ; nopxm
 ; CHECK-NEXT:    xor r0, r0, r2
 ; CHECK-NEXT:    and r0, r0, r2
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; jnz r0, #.LBB0_2; nopv ; nopv2
-; CHECK-NEXT:    nopb ; mova r4, #0 // Delay Slot 5
-; CHECK-NEXT:    vbcst.32 x2, r4 // Delay Slot 4
-; CHECK-NEXT:    vmov wh0, wl2 // Delay Slot 3
-; CHECK-NEXT:    vmov wl4, wl2 // Delay Slot 2
+; CHECK-NEXT:    jnz r0, #.LBB0_2
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    mova r4, #0 // Delay Slot 4
+; CHECK-NEXT:    vbcst.32 x2, r4 // Delay Slot 3
+; CHECK-NEXT:    vmov wh0, wl2 // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
 ; CHECK-NEXT:  // %bb.1: // %lb2
-; CHECK-NEXT:    vbcst.32 x4, r2
-; CHECK-NEXT:  .LBB0_2: // %lb1
+; CHECK-NEXT:    j #.LBB0_3
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 2
+; CHECK-NEXT:    vbcst.32 x4, r2 // Delay Slot 1
+; CHECK-NEXT:  .LBB0_2:
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov wl4, wl2; nopv ; nopv2
+; CHECK-NEXT:  .LBB0_3: // %lb1
 ; CHECK-NEXT:    nop ; mova r0, #48; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    mova r16, #15; nopx ; vshift x2, x0, x2, r0
 ; CHECK-NEXT:    ret lr; vsel.32 x2, x2, x4, r16
