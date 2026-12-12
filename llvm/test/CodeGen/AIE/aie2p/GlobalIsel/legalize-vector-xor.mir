@@ -478,3 +478,142 @@ body:             |
     $wl0 = COPY %5(<32 x s8>)
     PseudoRET implicit $lr, implicit $wl0
 ...
+---
+name:            test_xor_v4s64
+body:             |
+  bb.1:
+    liveins: $wl2, $wl4
+    ; AIE2P-LABEL: name: test_xor_v4s64
+    ; AIE2P: liveins: $wl2, $wl4
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(<4 x s64>) = COPY $wl2
+    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:_(<4 x s64>) = COPY $wl4
+    ; AIE2P-NEXT: [[BITCAST:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[COPY]](<4 x s64>)
+    ; AIE2P-NEXT: [[BITCAST1:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[COPY1]](<4 x s64>)
+    ; AIE2P-NEXT: [[AIE_PAD_VECTOR_UNDEF:%[0-9]+]]:_(<16 x s32>) = G_AIE_PAD_VECTOR_UNDEF [[BITCAST]](<8 x s32>)
+    ; AIE2P-NEXT: [[AIE_PAD_VECTOR_UNDEF1:%[0-9]+]]:_(<16 x s32>) = G_AIE_PAD_VECTOR_UNDEF [[BITCAST1]](<8 x s32>)
+    ; AIE2P-NEXT: [[XOR:%[0-9]+]]:_(<16 x s32>) = G_XOR [[AIE_PAD_VECTOR_UNDEF]], [[AIE_PAD_VECTOR_UNDEF1]]
+    ; AIE2P-NEXT: [[AIE_UNPAD_VECTOR:%[0-9]+]]:_(<8 x s32>) = G_AIE_UNPAD_VECTOR [[XOR]](<16 x s32>)
+    ; AIE2P-NEXT: [[BITCAST2:%[0-9]+]]:_(<4 x s64>) = G_BITCAST [[AIE_UNPAD_VECTOR]](<8 x s32>)
+    ; AIE2P-NEXT: $wl0 = COPY [[BITCAST2]](<4 x s64>)
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit $wl0
+    ;
+    ; AIE4-LABEL: name: test_xor_v4s64
+    ; AIE4: liveins: $wl2, $wl4
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<4 x s64>) = COPY $wl2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(<4 x s64>) = COPY $wl4
+    ; AIE4-NEXT: [[BITCAST:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[COPY]](<4 x s64>)
+    ; AIE4-NEXT: [[BITCAST1:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[COPY1]](<4 x s64>)
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:_(<8 x s32>) = G_XOR [[BITCAST]], [[BITCAST1]]
+    ; AIE4-NEXT: [[BITCAST2:%[0-9]+]]:_(<4 x s64>) = G_BITCAST [[XOR]](<8 x s32>)
+    ; AIE4-NEXT: $wl0 = COPY [[BITCAST2]](<4 x s64>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $wl0
+    %1:_(<4 x s64>) = COPY $wl2
+    %2:_(<4 x s64>) = COPY $wl4
+    %0:_(<4 x s64>) = G_XOR %1, %2
+    $wl0 = COPY %0(<4 x s64>)
+    PseudoRET implicit $lr, implicit $wl0
+...
+---
+name:            test_xor_v8s64
+body:             |
+  bb.1:
+    liveins: $x2, $x4
+    ; CHECK-LABEL: name: test_xor_v8s64
+    ; CHECK: liveins: $x2, $x4
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(<8 x s64>) = COPY $x2
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(<8 x s64>) = COPY $x4
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<16 x s32>) = G_BITCAST [[COPY]](<8 x s64>)
+    ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<16 x s32>) = G_BITCAST [[COPY1]](<8 x s64>)
+    ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(<16 x s32>) = G_XOR [[BITCAST]], [[BITCAST1]]
+    ; CHECK-NEXT: [[BITCAST2:%[0-9]+]]:_(<8 x s64>) = G_BITCAST [[XOR]](<16 x s32>)
+    ; CHECK-NEXT: $x0 = COPY [[BITCAST2]](<8 x s64>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    %1:_(<8 x s64>) = COPY $x2
+    %2:_(<8 x s64>) = COPY $x4
+    %0:_(<8 x s64>) = G_XOR %1, %2
+    $x0 = COPY %0(<8 x s64>)
+    PseudoRET implicit $lr, implicit $x0
+...
+---
+name:            test_xor_v16s64
+body:             |
+  bb.1:
+    liveins: $y2, $y3
+    ; AIE2P-LABEL: name: test_xor_v16s64
+    ; AIE2P: liveins: $y2, $y3
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(<16 x s64>) = COPY $y2
+    ; AIE2P-NEXT: [[COPY1:%[0-9]+]]:_(<16 x s64>) = COPY $y3
+    ; AIE2P-NEXT: [[BITCAST:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[COPY]](<16 x s64>)
+    ; AIE2P-NEXT: [[BITCAST1:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[COPY1]](<16 x s64>)
+    ; AIE2P-NEXT: [[UV:%[0-9]+]]:_(<16 x s32>), [[UV1:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[BITCAST]](<32 x s32>)
+    ; AIE2P-NEXT: [[UV2:%[0-9]+]]:_(<16 x s32>), [[UV3:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[BITCAST1]](<32 x s32>)
+    ; AIE2P-NEXT: [[XOR:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV]], [[UV2]]
+    ; AIE2P-NEXT: [[XOR1:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV1]], [[UV3]]
+    ; AIE2P-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s32>) = G_CONCAT_VECTORS [[XOR]](<16 x s32>), [[XOR1]](<16 x s32>)
+    ; AIE2P-NEXT: [[BITCAST2:%[0-9]+]]:_(<16 x s64>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s32>)
+    ; AIE2P-NEXT: $y0 = COPY [[BITCAST2]](<16 x s64>)
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit $y0
+    ;
+    ; AIE4-LABEL: name: test_xor_v16s64
+    ; AIE4: liveins: $y2, $y3
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(<16 x s64>) = COPY $y2
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(<16 x s64>) = COPY $y3
+    ; AIE4-NEXT: [[BITCAST:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[COPY]](<16 x s64>)
+    ; AIE4-NEXT: [[BITCAST1:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[COPY1]](<16 x s64>)
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:_(<32 x s32>) = G_XOR [[BITCAST]], [[BITCAST1]]
+    ; AIE4-NEXT: [[BITCAST2:%[0-9]+]]:_(<16 x s64>) = G_BITCAST [[XOR]](<32 x s32>)
+    ; AIE4-NEXT: $y0 = COPY [[BITCAST2]](<16 x s64>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $y0
+    %1:_(<16 x s64>) = COPY $y2
+    %2:_(<16 x s64>) = COPY $y3
+    %0:_(<16 x s64>) = G_XOR %1, %2
+    $y0 = COPY %0(<16 x s64>)
+    PseudoRET implicit $lr, implicit $y0
+...
+---
+name:            test_xor_v32s64
+body:             |
+  bb.1:
+    ; AIE2P-LABEL: name: test_xor_v32s64
+    ; AIE2P: [[DEF:%[0-9]+]]:_(<32 x s64>) = G_IMPLICIT_DEF
+    ; AIE2P-NEXT: [[DEF1:%[0-9]+]]:_(<32 x s64>) = G_IMPLICIT_DEF
+    ; AIE2P-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[DEF]](<32 x s64>)
+    ; AIE2P-NEXT: [[BITCAST1:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[DEF1]](<32 x s64>)
+    ; AIE2P-NEXT: [[UV:%[0-9]+]]:_(<32 x s32>), [[UV1:%[0-9]+]]:_(<32 x s32>) = G_UNMERGE_VALUES [[BITCAST]](<64 x s32>)
+    ; AIE2P-NEXT: [[UV2:%[0-9]+]]:_(<16 x s32>), [[UV3:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[UV]](<32 x s32>)
+    ; AIE2P-NEXT: [[UV4:%[0-9]+]]:_(<16 x s32>), [[UV5:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[UV1]](<32 x s32>)
+    ; AIE2P-NEXT: [[UV6:%[0-9]+]]:_(<32 x s32>), [[UV7:%[0-9]+]]:_(<32 x s32>) = G_UNMERGE_VALUES [[BITCAST1]](<64 x s32>)
+    ; AIE2P-NEXT: [[UV8:%[0-9]+]]:_(<16 x s32>), [[UV9:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[UV6]](<32 x s32>)
+    ; AIE2P-NEXT: [[UV10:%[0-9]+]]:_(<16 x s32>), [[UV11:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[UV7]](<32 x s32>)
+    ; AIE2P-NEXT: [[XOR:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV2]], [[UV8]]
+    ; AIE2P-NEXT: [[XOR1:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV3]], [[UV9]]
+    ; AIE2P-NEXT: [[XOR2:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV4]], [[UV10]]
+    ; AIE2P-NEXT: [[XOR3:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV5]], [[UV11]]
+    ; AIE2P-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s32>) = G_CONCAT_VECTORS [[XOR]](<16 x s32>), [[XOR1]](<16 x s32>)
+    ; AIE2P-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:_(<32 x s32>) = G_CONCAT_VECTORS [[XOR2]](<16 x s32>), [[XOR3]](<16 x s32>)
+    ; AIE2P-NEXT: [[CONCAT_VECTORS2:%[0-9]+]]:_(<64 x s32>) = G_CONCAT_VECTORS [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>)
+    ; AIE2P-NEXT: [[BITCAST2:%[0-9]+]]:_(<32 x s64>) = G_BITCAST [[CONCAT_VECTORS2]](<64 x s32>)
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<32 x s64>)
+    ;
+    ; AIE4-LABEL: name: test_xor_v32s64
+    ; AIE4: [[DEF:%[0-9]+]]:_(<32 x s64>) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[DEF1:%[0-9]+]]:_(<32 x s64>) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: [[BITCAST:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[DEF]](<32 x s64>)
+    ; AIE4-NEXT: [[BITCAST1:%[0-9]+]]:_(<64 x s32>) = G_BITCAST [[DEF1]](<32 x s64>)
+    ; AIE4-NEXT: [[UV:%[0-9]+]]:_(<32 x s32>), [[UV1:%[0-9]+]]:_(<32 x s32>) = G_UNMERGE_VALUES [[BITCAST]](<64 x s32>)
+    ; AIE4-NEXT: [[UV2:%[0-9]+]]:_(<32 x s32>), [[UV3:%[0-9]+]]:_(<32 x s32>) = G_UNMERGE_VALUES [[BITCAST1]](<64 x s32>)
+    ; AIE4-NEXT: [[XOR:%[0-9]+]]:_(<32 x s32>) = G_XOR [[UV]], [[UV2]]
+    ; AIE4-NEXT: [[XOR1:%[0-9]+]]:_(<32 x s32>) = G_XOR [[UV1]], [[UV3]]
+    ; AIE4-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<64 x s32>) = G_CONCAT_VECTORS [[XOR]](<32 x s32>), [[XOR1]](<32 x s32>)
+    ; AIE4-NEXT: [[BITCAST2:%[0-9]+]]:_(<32 x s64>) = G_BITCAST [[CONCAT_VECTORS]](<64 x s32>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<32 x s64>)
+    %1:_(<32 x s64>) = G_IMPLICIT_DEF
+    %2:_(<32 x s64>) = G_IMPLICIT_DEF
+    %0:_(<32 x s64>) = G_XOR %1, %2
+    PseudoRET implicit $lr, implicit %0
+...
