@@ -27,10 +27,10 @@ define <8 x i32> @concat2(<4 x i32> noundef %a, <4 x i32> noundef %b) {
 define <8 x i32> @vshift_concat2(<4 x i32> noundef %a, <4 x i32> noundef %b) {
 ; CHECK-LABEL: vshift_concat2:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; ret lr; nopm
-; CHECK-NEXT:    mova r0, #16 // Delay Slot 5
-; CHECK-NEXT:    mova r0, #48; vshift x0, x0, x2, r0 // Delay Slot 4
-; CHECK-NEXT:    vshift x0, x0, x4, r0 // Delay Slot 3
+; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    mova r0, #34 // Delay Slot 4
+; CHECK-NEXT:    vshuffle x0, x2, x4, r0 // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %pa = shufflevector <4 x i32> %a, <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
