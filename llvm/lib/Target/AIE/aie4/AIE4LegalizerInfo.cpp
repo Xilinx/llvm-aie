@@ -341,6 +341,10 @@ AIE4LegalizerInfo::AIE4LegalizerInfo(const AIE4Subtarget &ST) : AIEHelper(ST) {
       .fewerElementsIf(typeInSet(0, {V4S16, V8S8}), HalveElements)
       // 128-bit vectors are computed in a 512-bit vector, see legalizeBinOp.
       .customFor({V16S8, V8S16, V4S32})
+      // Bitwise operations do not depend on the element size: compute vectors
+      // of 64-bit elements on 32-bit elements.
+      .bitcastIf(typeInSet(0, {AccV4S64, AccV8S64, AccV16S64, AccV32S64}),
+                 bitcastAccToVectorType(0))
       .clampMaxNumElements(0, S8, 128)
       .clampMaxNumElements(0, S16, 64)
       .clampMaxNumElements(0, S32, 32);
