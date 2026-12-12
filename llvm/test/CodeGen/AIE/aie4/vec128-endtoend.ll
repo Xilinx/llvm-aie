@@ -31,9 +31,8 @@ define void @fcn(i1 %cond) {
 ; CHECK-NEXT:  .LBB0_2:
 ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov wl4, wl2; nopv ; nopv2
 ; CHECK-NEXT:  .LBB0_3: // %lb1
-; CHECK-NEXT:    nop ; mova r0, #48; nopb ; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    mova r16, #15; nopx ; vshift x2, x0, x2, r0
-; CHECK-NEXT:    ret lr; vsel.32 x2, x2, x4, r16
+; CHECK-NEXT:    mova r0, #34; nopx ; nopb
+; CHECK-NEXT:    ret lr; vshuffle x2, x4, x2, r0
 ; CHECK-NEXT:    vmov wh2, wh0 // Delay Slot 5
 ; CHECK-NEXT:    vmov ms, x2 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3

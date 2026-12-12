@@ -1680,6 +1680,9 @@ unsigned AIE4InstrInfo::getGenericShuffleVectorOpcode() const {
   return AIE4::G_AIE_SHUFFLE_VECTOR;
 }
 
+// T128_2x4_lo
+unsigned AIE4InstrInfo::getShuffleModeInterleave128() const { return 34; }
+
 bool AIE4InstrInfo::isVShuffle(unsigned Opcode) const {
   switch (Opcode) {
   case AIE4::VSHUFFLE_vec_shuffle_x:
