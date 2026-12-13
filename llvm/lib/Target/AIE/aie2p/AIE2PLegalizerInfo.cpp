@@ -205,7 +205,12 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .legalFor({{S32, S32}, {S32, P0}})
       .clampScalar(0, S32, S32)
       .clampScalar(1, S32, S32)
-      .customFor({{V32S1, V32S16}, {V64S1, V64S8}, {V16S1, V16S32}});
+      .customFor({{V32S1, V32S16}, {V64S1, V64S8}, {V16S1, V16S32}})
+      // The vector unit compares 512-bit vectors only.
+      .fewerElementsIf(
+          typeIs(1, V32S32),
+          [=](const LegalityQuery &Query) { return std::make_pair(0, V16S1); })
+      .scalarize(0);
 
   getActionDefinitionsBuilder(G_FCMP)
       .clampScalar(0, S32, S32)
@@ -347,7 +352,15 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
                                                     SrcTy.getElementType()));
           });
 
+  // A select with a vector condition picks each lane on its own. At 512 bits
+  // it is a VSEL; narrower vectors, whose compares have no vector form either,
+  // are scalarized.
+  const LegalityPredicate HasLaneMask = [=](const LegalityQuery &Query) {
+    return Query.Types[0].isVector() && Query.Types[1].isVector();
+  };
   getActionDefinitionsBuilder(G_SELECT)
+      .customIf(all(HasLaneMask, typeInSet(0, {V16S32, V32S16, V64S8})))
+      .scalarizeIf(all(HasLaneMask, vectorSmallerThan(0, 512)), 0)
       .bitcastIf(
           [=](const LegalityQuery &Query) {
             const LLT &ResTy = Query.Types[0];
