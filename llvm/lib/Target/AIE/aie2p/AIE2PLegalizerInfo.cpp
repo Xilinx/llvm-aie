@@ -217,6 +217,7 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
 
   getActionDefinitionsBuilder({G_SITOFP, G_UITOFP})
       .libcallForCartesianProduct({S32, S64})
+      .scalarize(0)
       .clampScalar(1, S32, S64)
       .widenScalarToNextPow2(1)
       .clampScalar(0, S32, S64);
@@ -433,8 +434,10 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
   // FIXME: G_SMULO, G_UMULO support
   getActionDefinitionsBuilder({G_UMULH, G_SMULH}).lower();
 
+  // The vector unit has no division: divide the lanes one by one.
   getActionDefinitionsBuilder({G_SDIV, G_UDIV, G_SREM, G_UREM})
       .libcallFor({S32, S64})
+      .scalarize(0)
       .widenScalarToNextPow2(0)
       .clampScalar(0, S32, S64);
 
