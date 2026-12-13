@@ -17,8 +17,13 @@
 #include "llvm/CodeGen/GlobalISel/LegalizerHelper.h"
 #include "llvm/CodeGen/GlobalISel/LegalizerInfo.h"
 #include "llvm/IR/InstrTypes.h"
+#include "llvm/Support/CommandLine.h"
 
 namespace llvm {
+
+// Lower scalar f32 G_FADD / G_FSUB to libcalls (--aie-ieee-scalar-fadd).
+extern cl::opt<bool> AIEIEEEScalarFAdd;
+
 struct AIEBaseInstrInfo;
 class AIEBaseSubtarget;
 class LegalizerHelper;
@@ -89,7 +94,8 @@ public:
   bool legalizeG_FPEXT(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FABS(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FNEG(LegalizerHelper &Helper, MachineInstr &MI) const;
-  bool legalizeG_FADD_G_FSUB(LegalizerHelper &Helper, MachineInstr &MI) const;
+  bool legalizeG_FADD_G_FSUB(LegalizerHelper &Helper, MachineInstr &MI,
+                             LostDebugLocObserver &LocObserver) const;
   bool legalizeG_FMUL(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_SELECT(LegalizerHelper &Helper, MachineInstr &MI,
                         const unsigned MaxBitSize = 512) const;

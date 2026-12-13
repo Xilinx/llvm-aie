@@ -887,7 +887,7 @@ bool AIE2PSLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FNEG(Helper, MI);
   case TargetOpcode::G_FADD:
   case TargetOpcode::G_FSUB:
-    return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
+    return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI, LocObserver);
   case TargetOpcode::G_FMUL:
     return AIEHelper.legalizeG_FMUL(Helper, MI);
   case TargetOpcode::G_BUILD_VECTOR:
