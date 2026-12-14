@@ -185,8 +185,8 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:    add r22, r0, #1
 ; ASM-NEXT:    extend.u8 r0, r0
 ; ASM-NEXT:    extend.u8 r2, r2
-; ASM-NEXT:    eqz r0, r0
-; ASM-NEXT:    extend.u8 r16, r22; mov r4, #1
+; ASM-NEXT:    extend.u8 r16, r22
+; ASM-NEXT:    eqz r0, r0; mov r4, #1
 ; ASM-NEXT:    ltu r20, r4, r16
 ; ASM-NEXT:    mova r18, #0; ltu r24, r16, r2
 ; ASM-NEXT:    paddxm [sp], #64; eq r1, r16, r2; mov r6, #3

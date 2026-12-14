@@ -80,35 +80,35 @@ define void @conv2d_opt_outerloop_out_mode_1(
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: conv2d_opt_outerloop_out_mode_1:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    mova dj0, #92; nopxm
+; ASM-NEXT:    mova dj0, #92; nopb ; nopx
 ; ASM-NEXT:    lda r6, [p3, dj0]
-; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    mova dj1, #18
 ; ASM-NEXT:    lda.u8 r16, [p3, dj1]
+; ASM-NEXT:    nop
 ; ASM-NEXT:    movxm r0, #16777216
-; ASM-NEXT:    movxm r4, #33554431
-; ASM-NEXT:    mova r18, #-24; add r0, r6, r0
-; ASM-NEXT:    lshl r18, r0, r18
-; ASM-NEXT:    mova r2, #1; ltu r4, r4, r0
-; ASM-NEXT:    eq r20, r18, r2
-; ASM-NEXT:    eq r22, r18, r16
-; ASM-NEXT:    ltu r28, r18, r16
-; ASM-NEXT:    lda.u8 r26, [p3, #7]; lshl r24, r22, r2
-; ASM-NEXT:    and r27, r4, r28
-; ASM-NEXT:    mova r24, #0; or r26, r24, r20; mov r20, #3
-; ASM-NEXT:    paddxm [sp], #64; sel.nez r4, r20, r24, r27
-; ASM-NEXT:    st p6, [sp, #-64]; ltu r27, r2, r16 // 4-byte Folded Spill
-; ASM-NEXT:    mova m0, #96; st p7, [sp, #-60]; add r4, r26, r4 // 4-byte Folded Spill
+; ASM-NEXT:    movxm r2, #33554431
+; ASM-NEXT:    mova r4, #-24; add r0, r6, r0
+; ASM-NEXT:    lshl r18, r0, r4
+; ASM-NEXT:    ltu r2, r2, r0
+; ASM-NEXT:    ltu r4, r18, r16
+; ASM-NEXT:    eq r26, r18, r16
+; ASM-NEXT:    mova r24, #0; and r27, r2, r4; mov r20, #3
+; ASM-NEXT:    lda.u8 r22, [p3, #7]; sel.nez r4, r20, r24, r27; mov r2, #1
+; ASM-NEXT:    eq r22, r18, r2
+; ASM-NEXT:    lshl r28, r26, r2
+; ASM-NEXT:    paddxm [sp], #64; ltu r27, r2, r16
+; ASM-NEXT:    st p6, [sp, #-64]; or r22, r28, r22 // 4-byte Folded Spill
+; ASM-NEXT:    mova m0, #96; st p7, [sp, #-60]; add r4, r22, r4 // 4-byte Folded Spill
 ; ASM-NEXT:    st r0, [p3, dj0]; paddb [p3], m0; sel.nez r0, r4, r24, r27; mov m0, #-20
-; ASM-NEXT:    st.s8 r0, [p3], m0; eq r4, r26, r2
-; ASM-NEXT:    and r26, r4, r22
+; ASM-NEXT:    st.s8 r0, [p3], m0; eq r4, r22, r2
+; ASM-NEXT:    and r26, r4, r26
 ; ASM-NEXT:    jnz r26, #.LBB0_2
 ; ASM-NEXT:    nop // Delay Slot 5
 ; ASM-NEXT:    nop // Delay Slot 4
 ; ASM-NEXT:    mov r17, r8 // Delay Slot 3
 ; ASM-NEXT:    ltu r28, r2, r0; mov r19, r10 // Delay Slot 2
-; ASM-NEXT:    mova r4, #5; st r28, [p3, #0]; or r21, r12, r12; mov r22, #1 // Delay Slot 1
+; ASM-NEXT:    mova r22, #1; st r28, [p3, #0]; or r21, r12, r12; mov r4, #5 // Delay Slot 1
 ; ASM-NEXT:  // %bb.1: // %if.else.i
 ; ASM-NEXT:    mova dj0, #-48
 ; ASM-NEXT:    lda.s8 r20, [p3, dj0]
@@ -119,17 +119,17 @@ define void @conv2d_opt_outerloop_out_mode_1(
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    add r22, r20, #-4
-; ASM-NEXT:    mova r30, #4; extend.u8 r28, r20
-; ASM-NEXT:    lshl r20, r20, r30
+; ASM-NEXT:    extend.u8 r28, r20
 ; ASM-NEXT:    mova r26, #254; extend.u8 r22, r22
 ; ASM-NEXT:    ltu r22, r22, r26; mov r26, #8
 ; ASM-NEXT:    ne r26, r28, r26
 ; ASM-NEXT:    ne r28, r28, r4
-; ASM-NEXT:    and r26, r26, r22
+; ASM-NEXT:    and r22, r26, r22; mov r26, #4
+; ASM-NEXT:    lshl r20, r20, r26
+; ASM-NEXT:    and r27, r28, r22
 ; ASM-NEXT:    and r22, r0, r4
-; ASM-NEXT:    nez r22, r22
-; ASM-NEXT:    and r27, r28, r26
 ; ASM-NEXT:    sel.nez r20, r20, r24, r27
+; ASM-NEXT:    nez r22, r22
 ; ASM-NEXT:    or r20, r20, r0
 ; ASM-NEXT:  .LBB0_2: // %if.end.i
 ; ASM-NEXT:    mova m0, #4; nopb ; nopxm

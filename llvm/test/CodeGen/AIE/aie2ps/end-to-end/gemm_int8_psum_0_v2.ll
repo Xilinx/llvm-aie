@@ -86,7 +86,7 @@ define dso_local void @gemm_int8_psum_0_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    paddxm [sp], #64; nopb ; nopx
 ; CHECK-NEXT:    vlda bmll5, [p4], #64; mov dj0, #37
-; CHECK-NEXT:    lda.u8 r2, [p5, dj0]
+; CHECK-NEXT:    lda.u8 r4, [p5, dj0]
 ; CHECK-NEXT:    vlda bmlh5, [p4], #64; mov m0, #48
 ; CHECK-NEXT:    vlda.ups.2x bmll3, s0, upssign1, [p3, #0]; paddb [p5], m0; mov m2, #-44
 ; CHECK-NEXT:    lda.u8 r0, [p5], m2
@@ -100,16 +100,16 @@ define dso_local void @gemm_int8_psum_0_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    lda dj0, [p5], #12
 ; CHECK-NEXT:    lda dn4, [p5], #-8; mov m1, #-48
 ; CHECK-NEXT:    lda dj4, [p5], m1; mov m1, #80
-; CHECK-NEXT:    lda m4, [p5], m1; sub r6, r3, r2
-; CHECK-NEXT:    vlda bmlh2, [p4], #64; and r27, r2, r6
-; CHECK-NEXT:    vlda bmhl2, [p4], #64; clz r2, r27; mov r5, #32
-; CHECK-NEXT:    lda m1, [p5], #-8; sel.eqz r2, r5, r2, r27; mov r6, #31
-; CHECK-NEXT:    vlda bmhh2, [p4], #64; sub r2, r6, r2
+; CHECK-NEXT:    lda m4, [p5], m1; sub r6, r3, r4
+; CHECK-NEXT:    vlda bmlh2, [p4], #64; and r27, r4, r6
+; CHECK-NEXT:    vlda bmhl2, [p4], #64; clz r4, r27; mov r5, #32
+; CHECK-NEXT:    lda m1, [p5], #-8; sel.eqz r4, r5, r4, r27; mov r6, #31
+; CHECK-NEXT:    vlda bmhh2, [p4], #64; sub r4, r6, r4
 ; CHECK-NEXT:    lda dn1, [p5], #-8; movx r6, #3
-; CHECK-NEXT:    lda dj1, [p5], #12; st p6, [sp, #-64]; lshl r2, r2, r6 // 4-byte Folded Spill
-; CHECK-NEXT:    lda dn5, [p5], #-8; movs m6, r2; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
+; CHECK-NEXT:    lda dj1, [p5], #12; st p6, [sp, #-64]; lshl r4, r4, r6 // 4-byte Folded Spill
+; CHECK-NEXT:    lda dn5, [p5], #-8; movs m6, r4; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
 ; CHECK-NEXT:    lda dj5, [p5], m2; mov m2, #14
-; CHECK-NEXT:    lda.u8 r4, [p5], m2; paddb [p6], m6
+; CHECK-NEXT:    lda.u8 r2, [p5], m2; paddb [p6], m6
 ; CHECK-NEXT:    lda r20, [p6, #0]; mov m2, #-46
 ; CHECK-NEXT:    lda r22, [p6, #4]; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
 ; CHECK-NEXT:    lda.s16 r18, [p5], m2; paddb [p6], m6
@@ -118,14 +118,14 @@ define dso_local void @gemm_int8_psum_0_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    lda r28, [p5], #16; movx crsrsmode, #0; mov m2, #84
 ; CHECK-NEXT:    lda m5, [p5], m2; add r1, r1, #-1; mov r23, r10
 ; CHECK-NEXT:    lda m2, [p5], #-4; eqz r5, r0; mov dc2, #0
-; CHECK-NEXT:    lda dn2, [p5], #-4; movx r6, #-8; mov m3, #32
-; CHECK-NEXT:    lda dj2, [p5], m3; lshl r7, r16, r6; mov r19, #768
+; CHECK-NEXT:    lda dn2, [p5], #-4; movx r4, #-8; mov m3, #32
+; CHECK-NEXT:    lda dj2, [p5], m3; lshl r7, r16, r4; mov r19, #768
 ; CHECK-NEXT:    lda m3, [p5], #-4; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
-; CHECK-NEXT:    lda dn3, [p5, #0]; vldb x6, [p1], m4; lshl r30, r18, r6; mov dc0, #0
+; CHECK-NEXT:    lda dn3, [p5, #0]; vldb x6, [p1], m4; lshl r30, r18, r4; mov dc0, #0
 ; CHECK-NEXT:    lda dj3, [p5, #-4]; movxm p5, #.LBB0_1
 ; CHECK-NEXT:    vlda bmll1, [p4], #64; extend.u8 r27, r30; vbcst.32 x2, r3
-; CHECK-NEXT:    vlda bmlh1, [p4], #64; movs dc1, dc0; extend.s8 r30, r16; mov r2, #1
-; CHECK-NEXT:    vlda bmhl1, [p4], #64; movs dc5, dc0; ne r17, r4, r2; mov s1, r30
+; CHECK-NEXT:    vlda bmlh1, [p4], #64; movs dc1, dc0; extend.s8 r30, r16; mov r6, #1
+; CHECK-NEXT:    vlda bmhl1, [p4], #64; movs dc5, dc0; ne r17, r2, r6; mov s1, r30
 ; CHECK-NEXT:    vlda bmhh1, [p4], #64; vsrs.2x wl4, bmll3, s1, srssign1; extend.u8 r16, r18; addm.nc r1, r1, #-1
 ; CHECK-NEXT:    vlda bmll0, [p4], #64; vldb.3d x8, [p1], d1; extend.u8 r18, r7; vbcst.16 x0, r5
 ; CHECK-NEXT:    vlda bmlh0, [p4], #64; sel.eqz r8, r3, r19, r27; vshuffle x6, x6, x6, r20
@@ -134,8 +134,8 @@ define dso_local void @gemm_int8_psum_0_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    vlda bmhh0, [p4], #64; vldb x6, [p0], #64; padds [p6], m6; vsel.32 x4, x2, x4, r17
 ; CHECK-NEXT:    lda r0, [p6, #0]; movs dc4, dc0; or r25, r12, r12; vsel.32 x2, x2, x10, r17
 ; CHECK-NEXT:    lda r2, [p6, #4]; vldb.3d x8, [p0], d0; movx r12, #776; vshuffle x10, x6, x6, r22; padds [p7], m6
-; CHECK-NEXT:    lda r4, [p7, #0]; add r28, r28, #-1; vshuffle x8, x8, x8, r24
-; CHECK-NEXT:    lda r6, [p7, #4]; movs dc3, dc2; nez r16, r16; vshuffle x1, x8, x8, r26
+; CHECK-NEXT:    lda r6, [p7, #4]; add r28, r28, #-1; vshuffle x8, x8, x8, r24
+; CHECK-NEXT:    lda r4, [p7, #0]; movs dc3, dc2; nez r16, r16; vshuffle x1, x8, x8, r26
 ; CHECK-NEXT:    vldb x1, [p1], m4; vmul dm4, x0, x4, r12
 ; CHECK-NEXT:  .LBB0_1: // Block address taken
 ; CHECK-NEXT:    // %steady.stage1.top

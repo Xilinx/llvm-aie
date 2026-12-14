@@ -4,7 +4,7 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -O2 -mtriple=aie2 --issue-limit=1 %s -o - | FileCheck %s --check-prefix=AIE2
 ; RUN: llc -O2 -mtriple=aie2p --issue-limit=1 %s -o - | FileCheck %s --check-prefix=AIE2P
 
@@ -827,8 +827,8 @@ define i32 @extract_v32i32_dyn(<32 x i32> %v, i32 %idx) nounwind {
 ; AIE2-NEXT:    mova r0, #16
 ; AIE2-NEXT:    mova r2, #0
 ; AIE2-NEXT:    lt r27, r1, r0
-; AIE2-NEXT:    add r16, r27, #-1
 ; AIE2-NEXT:    sel.nez r0, r2, r0, r27
+; AIE2-NEXT:    add r16, r27, #-1
 ; AIE2-NEXT:    ret lr
 ; AIE2-NEXT:    vsel.32 x0, x4, x5, r16 // Delay Slot 5
 ; AIE2-NEXT:    sub r16, r1, r0 // Delay Slot 4

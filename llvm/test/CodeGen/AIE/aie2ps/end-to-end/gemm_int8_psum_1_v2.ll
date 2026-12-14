@@ -103,9 +103,9 @@ define dso_local void @gemm_int8_psum_1_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    lda dj1, [p5], #12; clz r0, r27; mov m4, #124
 ; CHECK-NEXT:    lda dn5, [p5], #-8; sel.eqz r0, r1, r0, r27; mov r2, #31
 ; CHECK-NEXT:    lda dj5, [p5], m2; sub r0, r2, r0; mov m2, #15
-; CHECK-NEXT:    lda.u8 r3, [p5], m2; movx r2, #3; mov m2, #-47
+; CHECK-NEXT:    lda.u8 r1, [p5], m2; movx r2, #3; mov m2, #-47
 ; CHECK-NEXT:    lda.u8 r27, [p5], m2; lshl r0, r0, r2
-; CHECK-NEXT:    lda r1, [p5], m4; movs m4, r0; movxm p2, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
+; CHECK-NEXT:    lda r3, [p5], m4; movs m4, r0; movxm p2, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
 ; CHECK-NEXT:    vlda.ups.2x bmll3, s0, upssign1, [p3, #0]; paddb [p2], m4
 ; CHECK-NEXT:    lda r16, [p2, #0]
 ; CHECK-NEXT:    lda r18, [p2, #4]; movxm p2, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE
@@ -131,9 +131,9 @@ define dso_local void @gemm_int8_psum_1_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    vlda bmhl1, [p2], #64; or r19, r12, r12; vsel.32 x4, x2, x4, r28
 ; CHECK-NEXT:    vlda bmhh1, [p2], #64; vldb x6, [p0], #64; movx r12, #776; vsel.32 x2, x2, x10, r28
 ; CHECK-NEXT:    vlda bmll0, [p2], #64; movs dc4, dc0; movx r5, #1; vshuffle x6, x6, x6, r16
-; CHECK-NEXT:    vlda bmlh0, [p2], #64; vldb.3d x8, [p0], d0; ne r3, r3, r5; vshuffle x10, x6, x6, r18
-; CHECK-NEXT:    vlda bmhl0, [p2], #64; add r24, r1, #-1; vshuffle x8, x8, x8, r20
-; CHECK-NEXT:    vlda bmhh0, [p2], #64; or r10, r8, r3; vshuffle x1, x8, x8, r22
+; CHECK-NEXT:    vlda bmlh0, [p2], #64; vldb.3d x8, [p0], d0; ne r1, r1, r5; vshuffle x10, x6, x6, r18
+; CHECK-NEXT:    vlda bmhl0, [p2], #64; add r24, r3, #-1; vshuffle x8, x8, x8, r20
+; CHECK-NEXT:    vlda bmhh0, [p2], #64; or r10, r8, r1; vshuffle x1, x8, x8, r22
 ; CHECK-NEXT:    vldb x1, [p1], m3; vmul dm4, x0, x4, r12
 ; CHECK-NEXT:    vlda.3d x10, [p1], d1
 ; CHECK-NEXT:    vldb x8, [p0], #64; vaddmac dm5, dm5, dm4, x6, x10, r10

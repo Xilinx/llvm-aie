@@ -1602,13 +1602,18 @@ PressureDiff estimatePressureDiff(const SUnit &SU,
 /// Return the worst (or best if \p FindMin is false) pressure change
 /// within \p PD.
 PressureChange getPressureChange(const PressureDiff &PD, bool FindMin = true) {
-  if (PD.begin() == PD.end())
+  // PressureDiff always iterates over its fixed capacity; the unused trailing
+  // entries are invalid with a zero increment and must not be selected.
+  const PressureChange *ValidEnd =
+      std::find_if(PD.begin(), PD.end(),
+                   [](const PressureChange &PC) { return !PC.isValid(); });
+  if (PD.begin() == ValidEnd)
     return {};
   auto Cmp = [](const PressureChange &Lhs, const PressureChange &Rhs) {
     return Lhs.getUnitInc() < Rhs.getUnitInc();
   };
-  return FindMin ? *std::min_element(PD.begin(), PD.end(), Cmp)
-                 : *std::max_element(PD.begin(), PD.end(), Cmp);
+  return FindMin ? *std::min_element(PD.begin(), ValidEnd, Cmp)
+                 : *std::max_element(PD.begin(), ValidEnd, Cmp);
 }
 
 /// Try and find a SUnit within \p Nodes that can help reduce the pressure
