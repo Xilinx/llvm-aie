@@ -77,9 +77,9 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT:   - NS:              '4'
 ; REMARKS-NEXT:   - Loop:            bb.2.steady.stage1.inner.
 ; REMARKS-NEXT:   - Prologue:        bb.1.steady.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.3.steady.stage1.bottom.and.stage0.top
-; REMARKS-NEXT:   - EpilogueBundles: '8'
+; REMARKS-NEXT:   - EpilogueBundles: '9'
 ; REMARKS-NEXT:   - VregMode:        Physical
 ; REMARKS-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_8_1_0_NodeNum
 ; REMARKS-NEXT: ...
@@ -94,7 +94,7 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT:   - NS:              '4'
 ; REMARKS-NEXT:   - Loop:            bb.5.lastiter.stage1.inner.
 ; REMARKS-NEXT:   - Prologue:        bb.4.lastiter.stage1.top
-; REMARKS-NEXT:   - PrologueBundles: '7'
+; REMARKS-NEXT:   - PrologueBundles: '6'
 ; REMARKS-NEXT:   - Epilogue:        bb.6.lastiter.stage1.bottom
 ; REMARKS-NEXT:   - EpilogueBundles: '10'
 ; REMARKS-NEXT:   - VregMode:        Physical
@@ -118,7 +118,7 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - BasicBlock:      steady.stage1.top
 ; REMARKS-NEXT:   - RegionIndex:     '0'
-; REMARKS-NEXT:   - BundleCount:     '7'
+; REMARKS-NEXT:   - BundleCount:     '6'
 ; REMARKS-NEXT:   - ByteCount:       '64'
 ; REMARKS-NEXT:   - Offset:          '64'
 ; REMARKS-NEXT: ...
@@ -142,8 +142,8 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - BasicBlock:      steady.stage1.bottom.and.stage0.top
 ; REMARKS-NEXT:   - RegionIndex:     '0'
-; REMARKS-NEXT:   - BundleCount:     '8'
-; REMARKS-NEXT:   - ByteCount:       '134'
+; REMARKS-NEXT:   - BundleCount:     '9'
+; REMARKS-NEXT:   - ByteCount:       '138'
 ; REMARKS-NEXT:   - Offset:          '192'
 ; REMARKS-NEXT: ...
 ; REMARKS: --- !Analysis
@@ -153,9 +153,9 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - BasicBlock:      lastiter.stage1.top
 ; REMARKS-NEXT:   - RegionIndex:     '0'
-; REMARKS-NEXT:   - BundleCount:     '7'
-; REMARKS-NEXT:   - ByteCount:       '58'
-; REMARKS-NEXT:   - Offset:          '326'
+; REMARKS-NEXT:   - BundleCount:     '6'
+; REMARKS-NEXT:   - ByteCount:       '54'
+; REMARKS-NEXT:   - Offset:          '330'
 ; REMARKS-NEXT: ...
 ; REMARKS: --- !Analysis
 ; REMARKS-NEXT: Pass:            aie-asm-printer
@@ -183,20 +183,19 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: test_outerloop_pipeliner:
 ; ASM:       // %bb.0:
-; ASM-NEXT:    nop ; nopa ; vldb y0, [p1], #128; nops ; nopxm ; nopv ; nopv2
-; ASM-NEXT:    vldb y2, [p0], #128
+; ASM-NEXT:    vldb y1, [p0], #128
 ; ASM-NEXT:    movs i1, #0
-; ASM-NEXT:    vldb y1, [p0], #128; movs i0, #0; mov r1, r8
-; ASM-NEXT:    mova r2, #4; movx r8, #1; mov r0, #29; movs i2, #0
+; ASM-NEXT:    nop ; nopa ; vldb y0, [p0], #128; movs i0, #1; nopxm ; nopv ; nopv2
+; ASM-NEXT:    mova r0, #29; vldb za[i1], [p1], #128; mov r1, r8; movs i2, #0
+; ASM-NEXT:    mova r2, #4; nopb ; movx crintmmode, #2; mov r8, #1
 ; ASM-NEXT:  .LBB0_1: // Block address taken
 ; ASM-NEXT:    // %steady.stage1.top
 ; ASM-NEXT:    // =>This Loop Header: Depth=1
 ; ASM-NEXT:    // Child Loop BB0_2 Depth 2
-; ASM-NEXT:    nopa ; movx crintmmode, #2; vmov za[i0++], y0
-; ASM-NEXT:    vlda y0, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x4, zb, r8
-; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x5, zb, r8; movxm ls, #.LBB0_2
-; ASM-NEXT:    vlda y0, [p0], #128; movxm le, #.L_LEnd1; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x2, zb, r8
-; ASM-NEXT:    add.nc lc, r0, #-3; mmac.f dma[i1++], dma[i1], x3, zb, r8
+; ASM-NEXT:    vlda y0, [p0], #128; movxm ls, #.LBB0_2; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x2, zb, r8
+; ASM-NEXT:    nopa ; movxm le, #.L_LEnd1; mmac.f dma[i1++], dma[i1], x3, zb, r8; nopb ; nops
+; ASM-NEXT:    vlda y0, [p0], #128; vldb za[i0++], [p1], #128; movx crintmmode, #2; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
+; ASM-NEXT:    add.nc lc, r0, #-3; mmac.f dma[i1++], dma[i1], x1, zb, r8
 ; ASM-NEXT:    vldb za[i0++], [p1], #128; vlda y0, [p0], #128
 ; ASM-NEXT:    mmac.f dmb[i2++], dmb[i2], x0, zb, r8
 ; ASM-NEXT:  .LBB0_2: // %steady.stage1.inner.
@@ -207,20 +206,20 @@ define dso_local void @test_outerloop_pipeliner(ptr %0, ptr %1) #3 personality p
 ; ASM-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
 ; ASM-NEXT:  // %bb.3: // %steady.stage1.bottom.and.stage0.top
 ; ASM-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; ASM-NEXT:    vlda y1, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dma[i1++], dma[i1], x1, zb, r8
-; ASM-NEXT:    vlda y2, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
-; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x1, zb, r8; vldb y0, [p1], #128; jnzd r2, r2, pc[#.LBB0_1]
-; ASM-NEXT:    nop ; nopa ; vldb y1, [p0], #128; nops ; movx crintmmode, #2; vmov zb, za; nopv ; mmac.f dmb[i2++], dmb[i2], x0, zb, r8 // Delay Slot 5
-; ASM-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.f dma[i1++], dma[i1], x1, zb, r8 // Delay Slot 4
-; ASM-NEXT:    nop // Delay Slot 3
-; ASM-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.f dmb[i2++], dmb[i2], x2, zb, r8 // Delay Slot 2
-; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x3, zb, r8 // Delay Slot 1
+; ASM-NEXT:    vlda y0, [p0], #128; vldb za[i0++], [p1], #128; nopx ; mmac.f dma[i1++], dma[i1], x1, zb, r8
+; ASM-NEXT:    vlda y1, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
+; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x1, zb, r8; movx crintmmode, #2; vmov zb, za
+; ASM-NEXT:    nop ; vlda y0, [p0], #128; vldb za[i0++], [p1], #128; nops ; jnzd r2, r2, pc[#.LBB0_1]; nopv ; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
+; ASM-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; mmac.f dma[i1++], dma[i1], x1, zb, r8 // Delay Slot 5
+; ASM-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 4
+; ASM-NEXT:    mmac.f dmb[i2++], dmb[i2], x0, zb, r8 // Delay Slot 3
+; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x1, zb, r8 // Delay Slot 2
+; ASM-NEXT:    nop // Delay Slot 1
 ; ASM-NEXT:  // %bb.4: // %lastiter.stage1.top
-; ASM-NEXT:    vmov za[i0++], y0
-; ASM-NEXT:    vlda y0, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x4, zb, r8
-; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x5, zb, r8; movxm ls, #.LBB0_5
-; ASM-NEXT:    vlda y0, [p0], #128; movxm le, #.L_LEnd0; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x2, zb, r8
-; ASM-NEXT:    add.nc lc, r0, #-3; mmac.f dma[i1++], dma[i1], x3, zb, r8
+; ASM-NEXT:    vlda y0, [p0], #128; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x2, zb, r8
+; ASM-NEXT:    mmac.f dma[i1++], dma[i1], x3, zb, r8; movxm ls, #.LBB0_5
+; ASM-NEXT:    vlda y0, [p0], #128; movxm le, #.L_LEnd0; vldb za[i0++], [p1], #128; mmac.f dmb[i2++], dmb[i2], x0, zb, r8
+; ASM-NEXT:    add.nc lc, r0, #-3; mmac.f dma[i1++], dma[i1], x1, zb, r8
 ; ASM-NEXT:    vldb za[i0++], [p1], #128; vlda y0, [p0], #128
 ; ASM-NEXT:    mmac.f dmb[i2++], dmb[i2], x0, zb, r8
 ; ASM-NEXT:  .LBB0_5: // %lastiter.stage1.inner.

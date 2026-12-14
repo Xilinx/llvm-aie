@@ -24,6 +24,10 @@ public:
   using AIEOLPTargetConfig::AIEOLPTargetConfig;
 
   bool isLeanStage0LoadIntrinsic(const Instruction &I) const override;
+  bool isLeanStage0Intrinsic(const Instruction &I) const override;
+  void getLeanStage0Companions(
+      const Instruction &I,
+      SmallVectorImpl<Instruction *> &Companions) const override;
 };
 
 } // namespace llvm
