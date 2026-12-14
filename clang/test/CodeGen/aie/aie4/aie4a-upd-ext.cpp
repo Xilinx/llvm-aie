@@ -194,6 +194,7 @@ v128mx6b test_insert(v128mx6b ex, int idx, v64mx6b x) { return insert(ex, idx, x
 // CHECK-NEXT:    ret [[STRUCT_V128MX6B]] [[DOTFCA_7_INSERT_I]]
 //
 v128mx6b test_set_v128mx6b(int idx, v64mx6b x) { return set_v128mx6b(idx, x); }
+//
 // CHECK-LABEL: define dso_local %struct.v64mx6b @_Z20test_extract_v64mx6b8v128mx6bi(
 // CHECK-SAME: [[STRUCT_V128MX6B:%.*]] [[EY_COERCE:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
@@ -225,6 +226,7 @@ v128mx6b test_set_v128mx6b(int idx, v64mx6b x) { return set_v128mx6b(idx, x); }
 // CHECK-NEXT:    ret [[STRUCT_V64MX6B]] [[DOTFCA_3_INSERT_I]]
 //
 v64mx6b test_extract_v64mx6b(v128mx6b ey, int idx) { return extract_v64mx6b(ey, idx); }
+//
 // CHECK-LABEL: define dso_local %struct.v256mx6 @_Z11test_insert7v256mx6i7v128mx6(
 // CHECK-SAME: [[STRUCT_V256MX6:%.*]] [[EX_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128MX6:%.*]] [[X_COERCE:%.*]]) local_unnamed_addr #[[ATTR1:[0-9]+]] {
 // CHECK-NEXT:  [[ENTRY:.*]]:
@@ -261,22 +263,22 @@ v64mx6b test_extract_v64mx6b(v128mx6b ey, int idx) { return extract_v64mx6b(ey, 
 // CHECK:       [[IF_END19_FOLD_SPLIT_I]]:
 // CHECK-NEXT:    br label %[[_ZL6INSERT7V256MX6I7V128MX6_EXIT]]
 // CHECK:       [[_ZL6INSERT7V256MX6I7V128MX6_EXIT]]:
-// CHECK-NEXT:    [[EX_SROA_13_0_I:%.*]] = phi i32 [ [[TMP6]], %[[IF_THEN10_I]] ], [ [[TMP22]], %[[ENTRY]] ], [ [[TMP6]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP5]], %[[IF_THEN10_I]] ], [ [[TMP21]], %[[ENTRY]] ], [ [[TMP5]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP4]], %[[IF_THEN10_I]] ], [ [[TMP20]], %[[ENTRY]] ], [ [[TMP4]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_THEN10_I]] ], [ [[TMP19]], %[[ENTRY]] ], [ [[TMP3]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_THEN10_I]] ], [ [[TMP18]], %[[ENTRY]] ], [ [[TMP2]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_THEN10_I]] ], [ [[TMP17]], %[[ENTRY]] ], [ [[TMP1]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_THEN10_I]] ], [ [[TMP16]], %[[ENTRY]] ], [ [[TMP0]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_15_0_I:%.*]] = phi i32 [ [[TMP7]], %[[IF_THEN10_I]] ], [ [[TMP23]], %[[ENTRY]] ], [ [[TMP7]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_THEN10_I]] ], [ [[TMP8]], %[[ENTRY]] ], [ [[TMP8]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_THEN10_I]] ], [ [[TMP9]], %[[ENTRY]] ], [ [[TMP9]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_21_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_THEN10_I]] ], [ [[TMP10]], %[[ENTRY]] ], [ [[TMP10]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_23_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_THEN10_I]] ], [ [[TMP11]], %[[ENTRY]] ], [ [[TMP11]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP20]], %[[IF_THEN10_I]] ], [ [[TMP12]], %[[ENTRY]] ], [ [[TMP12]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP21]], %[[IF_THEN10_I]] ], [ [[TMP13]], %[[ENTRY]] ], [ [[TMP13]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_29_0_I:%.*]] = phi i32 [ [[TMP22]], %[[IF_THEN10_I]] ], [ [[TMP14]], %[[ENTRY]] ], [ [[TMP14]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_31_0_I:%.*]] = phi i32 [ [[TMP23]], %[[IF_THEN10_I]] ], [ [[TMP15]], %[[ENTRY]] ], [ [[TMP15]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_13_0_I:%.*]] = phi i32 [ [[TMP22]], %[[ENTRY]] ], [ [[TMP6]], %[[IF_THEN10_I]] ], [ [[TMP6]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP21]], %[[ENTRY]] ], [ [[TMP5]], %[[IF_THEN10_I]] ], [ [[TMP5]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP20]], %[[ENTRY]] ], [ [[TMP4]], %[[IF_THEN10_I]] ], [ [[TMP4]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_7_0_I:%.*]] = phi i32 [ [[TMP19]], %[[ENTRY]] ], [ [[TMP3]], %[[IF_THEN10_I]] ], [ [[TMP3]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_5_0_I:%.*]] = phi i32 [ [[TMP18]], %[[ENTRY]] ], [ [[TMP2]], %[[IF_THEN10_I]] ], [ [[TMP2]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[ENTRY]] ], [ [[TMP1]], %[[IF_THEN10_I]] ], [ [[TMP1]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[ENTRY]] ], [ [[TMP0]], %[[IF_THEN10_I]] ], [ [[TMP0]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_15_0_I:%.*]] = phi i32 [ [[TMP23]], %[[ENTRY]] ], [ [[TMP7]], %[[IF_THEN10_I]] ], [ [[TMP7]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[ENTRY]] ], [ [[TMP16]], %[[IF_THEN10_I]] ], [ [[TMP8]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[ENTRY]] ], [ [[TMP17]], %[[IF_THEN10_I]] ], [ [[TMP9]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[ENTRY]] ], [ [[TMP18]], %[[IF_THEN10_I]] ], [ [[TMP10]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[ENTRY]] ], [ [[TMP19]], %[[IF_THEN10_I]] ], [ [[TMP11]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP12]], %[[ENTRY]] ], [ [[TMP20]], %[[IF_THEN10_I]] ], [ [[TMP12]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP13]], %[[ENTRY]] ], [ [[TMP21]], %[[IF_THEN10_I]] ], [ [[TMP13]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_29_0_I:%.*]] = phi i32 [ [[TMP14]], %[[ENTRY]] ], [ [[TMP22]], %[[IF_THEN10_I]] ], [ [[TMP14]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_31_0_I:%.*]] = phi i32 [ [[TMP15]], %[[ENTRY]] ], [ [[TMP23]], %[[IF_THEN10_I]] ], [ [[TMP15]], %[[IF_END19_FOLD_SPLIT_I]] ]
 // CHECK-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] poison, <8 x i32> [[EX_SROA_0_0_I]], 0
 // CHECK-NEXT:    [[DOTFCA_1_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] [[DOTFCA_0_INSERT_I]], <2 x i32> [[EX_SROA_3_0_I]], 1
 // CHECK-NEXT:    [[DOTFCA_2_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] [[DOTFCA_1_INSERT_I]], i32 [[EX_SROA_5_0_I]], 2
@@ -331,22 +333,22 @@ v256mx6 test_insert(v256mx6 ex, int idx, v128mx6 x) { return insert(ex, idx, x);
 // CHECK:       [[IF_ELSE14_I]]:
 // CHECK-NEXT:    br label %[[_ZL6INSERT7V256MX6I6V64MX6_EXIT]]
 // CHECK:       [[_ZL6INSERT7V256MX6I6V64MX6_EXIT]]:
-// CHECK-NEXT:    [[X_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[IF_THEN2_I]] ], [ [[TMP18]], %[[IF_THEN9_I]] ], [ [[TMP10]], %[[IF_ELSE14_I]] ], [ [[TMP10]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[IF_THEN2_I]] ], [ [[TMP17]], %[[IF_THEN9_I]] ], [ [[TMP9]], %[[IF_ELSE14_I]] ], [ [[TMP9]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[IF_THEN2_I]] ], [ [[TMP16]], %[[IF_THEN9_I]] ], [ [[TMP8]], %[[IF_ELSE14_I]] ], [ [[TMP8]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_15_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_THEN2_I]] ], [ [[TMP7]], %[[IF_THEN9_I]] ], [ [[TMP7]], %[[IF_ELSE14_I]] ], [ [[TMP7]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_13_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_THEN2_I]] ], [ [[TMP6]], %[[IF_THEN9_I]] ], [ [[TMP6]], %[[IF_ELSE14_I]] ], [ [[TMP6]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_THEN2_I]] ], [ [[TMP5]], %[[IF_THEN9_I]] ], [ [[TMP5]], %[[IF_ELSE14_I]] ], [ [[TMP5]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_THEN2_I]] ], [ [[TMP4]], %[[IF_THEN9_I]] ], [ [[TMP4]], %[[IF_ELSE14_I]] ], [ [[TMP4]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_THEN2_I]] ], [ [[TMP3]], %[[IF_THEN9_I]] ], [ [[TMP3]], %[[IF_ELSE14_I]] ], [ [[TMP19]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_THEN2_I]] ], [ [[TMP2]], %[[IF_THEN9_I]] ], [ [[TMP2]], %[[IF_ELSE14_I]] ], [ [[TMP18]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_THEN2_I]] ], [ [[TMP1]], %[[IF_THEN9_I]] ], [ [[TMP1]], %[[IF_ELSE14_I]] ], [ [[TMP17]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_THEN2_I]] ], [ [[TMP0]], %[[IF_THEN9_I]] ], [ [[TMP0]], %[[IF_ELSE14_I]] ], [ [[TMP16]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[IF_THEN2_I]] ], [ [[TMP19]], %[[IF_THEN9_I]] ], [ [[TMP11]], %[[IF_ELSE14_I]] ], [ [[TMP11]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP12]], %[[IF_THEN2_I]] ], [ [[TMP12]], %[[IF_THEN9_I]] ], [ [[TMP16]], %[[IF_ELSE14_I]] ], [ [[TMP12]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP13]], %[[IF_THEN2_I]] ], [ [[TMP13]], %[[IF_THEN9_I]] ], [ [[TMP17]], %[[IF_ELSE14_I]] ], [ [[TMP13]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_29_0_I:%.*]] = phi i32 [ [[TMP14]], %[[IF_THEN2_I]] ], [ [[TMP14]], %[[IF_THEN9_I]] ], [ [[TMP18]], %[[IF_ELSE14_I]] ], [ [[TMP14]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_31_0_I:%.*]] = phi i32 [ [[TMP15]], %[[IF_THEN2_I]] ], [ [[TMP15]], %[[IF_THEN9_I]] ], [ [[TMP19]], %[[IF_ELSE14_I]] ], [ [[TMP15]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[IF_ELSE14_I]] ], [ [[TMP10]], %[[IF_THEN2_I]] ], [ [[TMP18]], %[[IF_THEN9_I]] ], [ [[TMP10]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[IF_ELSE14_I]] ], [ [[TMP9]], %[[IF_THEN2_I]] ], [ [[TMP17]], %[[IF_THEN9_I]] ], [ [[TMP9]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[IF_ELSE14_I]] ], [ [[TMP8]], %[[IF_THEN2_I]] ], [ [[TMP16]], %[[IF_THEN9_I]] ], [ [[TMP8]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_15_0_I:%.*]] = phi i32 [ [[TMP7]], %[[IF_ELSE14_I]] ], [ [[TMP19]], %[[IF_THEN2_I]] ], [ [[TMP7]], %[[IF_THEN9_I]] ], [ [[TMP7]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_13_0_I:%.*]] = phi i32 [ [[TMP6]], %[[IF_ELSE14_I]] ], [ [[TMP18]], %[[IF_THEN2_I]] ], [ [[TMP6]], %[[IF_THEN9_I]] ], [ [[TMP6]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP5]], %[[IF_ELSE14_I]] ], [ [[TMP17]], %[[IF_THEN2_I]] ], [ [[TMP5]], %[[IF_THEN9_I]] ], [ [[TMP5]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP4]], %[[IF_ELSE14_I]] ], [ [[TMP16]], %[[IF_THEN2_I]] ], [ [[TMP4]], %[[IF_THEN9_I]] ], [ [[TMP4]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_ELSE14_I]] ], [ [[TMP3]], %[[IF_THEN2_I]] ], [ [[TMP3]], %[[IF_THEN9_I]] ], [ [[TMP19]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_ELSE14_I]] ], [ [[TMP2]], %[[IF_THEN2_I]] ], [ [[TMP2]], %[[IF_THEN9_I]] ], [ [[TMP18]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_ELSE14_I]] ], [ [[TMP1]], %[[IF_THEN2_I]] ], [ [[TMP1]], %[[IF_THEN9_I]] ], [ [[TMP17]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_ELSE14_I]] ], [ [[TMP0]], %[[IF_THEN2_I]] ], [ [[TMP0]], %[[IF_THEN9_I]] ], [ [[TMP16]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[IF_ELSE14_I]] ], [ [[TMP11]], %[[IF_THEN2_I]] ], [ [[TMP19]], %[[IF_THEN9_I]] ], [ [[TMP11]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_ELSE14_I]] ], [ [[TMP12]], %[[IF_THEN2_I]] ], [ [[TMP12]], %[[IF_THEN9_I]] ], [ [[TMP12]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_ELSE14_I]] ], [ [[TMP13]], %[[IF_THEN2_I]] ], [ [[TMP13]], %[[IF_THEN9_I]] ], [ [[TMP13]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_29_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_ELSE14_I]] ], [ [[TMP14]], %[[IF_THEN2_I]] ], [ [[TMP14]], %[[IF_THEN9_I]] ], [ [[TMP14]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_31_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_ELSE14_I]] ], [ [[TMP15]], %[[IF_THEN2_I]] ], [ [[TMP15]], %[[IF_THEN9_I]] ], [ [[TMP15]], %[[ENTRY]] ]
 // CHECK-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] poison, <8 x i32> [[X_SROA_0_0_I]], 0
 // CHECK-NEXT:    [[DOTFCA_1_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] [[DOTFCA_0_INSERT_I]], <2 x i32> [[X_SROA_3_0_I]], 1
 // CHECK-NEXT:    [[DOTFCA_2_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6]] [[DOTFCA_1_INSERT_I]], i32 [[X_SROA_5_0_I]], 2
@@ -480,22 +482,22 @@ v128mx6 test_extract_v128mx6(v256mx6 ey, int idx) { return extract_v128mx6(ey, i
 // CHECK:       [[IF_END19_FOLD_SPLIT_I]]:
 // CHECK-NEXT:    br label %[[_ZL6INSERT8V256MX6BI8V128MX6B_EXIT]]
 // CHECK:       [[_ZL6INSERT8V256MX6BI8V128MX6B_EXIT]]:
-// CHECK-NEXT:    [[EX_SROA_13_0_I:%.*]] = phi i32 [ [[TMP6]], %[[IF_THEN10_I]] ], [ [[TMP22]], %[[ENTRY]] ], [ [[TMP6]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP5]], %[[IF_THEN10_I]] ], [ [[TMP21]], %[[ENTRY]] ], [ [[TMP5]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP4]], %[[IF_THEN10_I]] ], [ [[TMP20]], %[[ENTRY]] ], [ [[TMP4]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_THEN10_I]] ], [ [[TMP19]], %[[ENTRY]] ], [ [[TMP3]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_THEN10_I]] ], [ [[TMP18]], %[[ENTRY]] ], [ [[TMP2]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_THEN10_I]] ], [ [[TMP17]], %[[ENTRY]] ], [ [[TMP1]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_THEN10_I]] ], [ [[TMP16]], %[[ENTRY]] ], [ [[TMP0]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_15_0_I:%.*]] = phi i32 [ [[TMP7]], %[[IF_THEN10_I]] ], [ [[TMP23]], %[[ENTRY]] ], [ [[TMP7]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_THEN10_I]] ], [ [[TMP8]], %[[ENTRY]] ], [ [[TMP8]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_THEN10_I]] ], [ [[TMP9]], %[[ENTRY]] ], [ [[TMP9]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_21_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_THEN10_I]] ], [ [[TMP10]], %[[ENTRY]] ], [ [[TMP10]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_23_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_THEN10_I]] ], [ [[TMP11]], %[[ENTRY]] ], [ [[TMP11]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP20]], %[[IF_THEN10_I]] ], [ [[TMP12]], %[[ENTRY]] ], [ [[TMP12]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP21]], %[[IF_THEN10_I]] ], [ [[TMP13]], %[[ENTRY]] ], [ [[TMP13]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_29_0_I:%.*]] = phi i32 [ [[TMP22]], %[[IF_THEN10_I]] ], [ [[TMP14]], %[[ENTRY]] ], [ [[TMP14]], %[[IF_END19_FOLD_SPLIT_I]] ]
-// CHECK-NEXT:    [[EX_SROA_31_0_I:%.*]] = phi i32 [ [[TMP23]], %[[IF_THEN10_I]] ], [ [[TMP15]], %[[ENTRY]] ], [ [[TMP15]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_13_0_I:%.*]] = phi i32 [ [[TMP22]], %[[ENTRY]] ], [ [[TMP6]], %[[IF_THEN10_I]] ], [ [[TMP6]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP21]], %[[ENTRY]] ], [ [[TMP5]], %[[IF_THEN10_I]] ], [ [[TMP5]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP20]], %[[ENTRY]] ], [ [[TMP4]], %[[IF_THEN10_I]] ], [ [[TMP4]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_7_0_I:%.*]] = phi i32 [ [[TMP19]], %[[ENTRY]] ], [ [[TMP3]], %[[IF_THEN10_I]] ], [ [[TMP3]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_5_0_I:%.*]] = phi i32 [ [[TMP18]], %[[ENTRY]] ], [ [[TMP2]], %[[IF_THEN10_I]] ], [ [[TMP2]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[ENTRY]] ], [ [[TMP1]], %[[IF_THEN10_I]] ], [ [[TMP1]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[ENTRY]] ], [ [[TMP0]], %[[IF_THEN10_I]] ], [ [[TMP0]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_15_0_I:%.*]] = phi i32 [ [[TMP23]], %[[ENTRY]] ], [ [[TMP7]], %[[IF_THEN10_I]] ], [ [[TMP7]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[ENTRY]] ], [ [[TMP16]], %[[IF_THEN10_I]] ], [ [[TMP8]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[ENTRY]] ], [ [[TMP17]], %[[IF_THEN10_I]] ], [ [[TMP9]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[ENTRY]] ], [ [[TMP18]], %[[IF_THEN10_I]] ], [ [[TMP10]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[ENTRY]] ], [ [[TMP19]], %[[IF_THEN10_I]] ], [ [[TMP11]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP12]], %[[ENTRY]] ], [ [[TMP20]], %[[IF_THEN10_I]] ], [ [[TMP12]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP13]], %[[ENTRY]] ], [ [[TMP21]], %[[IF_THEN10_I]] ], [ [[TMP13]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_29_0_I:%.*]] = phi i32 [ [[TMP14]], %[[ENTRY]] ], [ [[TMP22]], %[[IF_THEN10_I]] ], [ [[TMP14]], %[[IF_END19_FOLD_SPLIT_I]] ]
+// CHECK-NEXT:    [[EX_SROA_31_0_I:%.*]] = phi i32 [ [[TMP15]], %[[ENTRY]] ], [ [[TMP23]], %[[IF_THEN10_I]] ], [ [[TMP15]], %[[IF_END19_FOLD_SPLIT_I]] ]
 // CHECK-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] poison, <8 x i32> [[EX_SROA_0_0_I]], 0
 // CHECK-NEXT:    [[DOTFCA_1_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] [[DOTFCA_0_INSERT_I]], <2 x i32> [[EX_SROA_3_0_I]], 1
 // CHECK-NEXT:    [[DOTFCA_2_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] [[DOTFCA_1_INSERT_I]], i32 [[EX_SROA_5_0_I]], 2
@@ -550,22 +552,22 @@ v256mx6b test_insert(v256mx6b ex, int idx, v128mx6b x) { return insert(ex, idx, 
 // CHECK:       [[IF_ELSE14_I]]:
 // CHECK-NEXT:    br label %[[_ZL6INSERT8V256MX6BI7V64MX6B_EXIT]]
 // CHECK:       [[_ZL6INSERT8V256MX6BI7V64MX6B_EXIT]]:
-// CHECK-NEXT:    [[X_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[IF_THEN2_I]] ], [ [[TMP18]], %[[IF_THEN9_I]] ], [ [[TMP10]], %[[IF_ELSE14_I]] ], [ [[TMP10]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[IF_THEN2_I]] ], [ [[TMP17]], %[[IF_THEN9_I]] ], [ [[TMP9]], %[[IF_ELSE14_I]] ], [ [[TMP9]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[IF_THEN2_I]] ], [ [[TMP16]], %[[IF_THEN9_I]] ], [ [[TMP8]], %[[IF_ELSE14_I]] ], [ [[TMP8]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_15_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_THEN2_I]] ], [ [[TMP7]], %[[IF_THEN9_I]] ], [ [[TMP7]], %[[IF_ELSE14_I]] ], [ [[TMP7]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_13_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_THEN2_I]] ], [ [[TMP6]], %[[IF_THEN9_I]] ], [ [[TMP6]], %[[IF_ELSE14_I]] ], [ [[TMP6]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_THEN2_I]] ], [ [[TMP5]], %[[IF_THEN9_I]] ], [ [[TMP5]], %[[IF_ELSE14_I]] ], [ [[TMP5]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_THEN2_I]] ], [ [[TMP4]], %[[IF_THEN9_I]] ], [ [[TMP4]], %[[IF_ELSE14_I]] ], [ [[TMP4]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_THEN2_I]] ], [ [[TMP3]], %[[IF_THEN9_I]] ], [ [[TMP3]], %[[IF_ELSE14_I]] ], [ [[TMP19]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_THEN2_I]] ], [ [[TMP2]], %[[IF_THEN9_I]] ], [ [[TMP2]], %[[IF_ELSE14_I]] ], [ [[TMP18]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_THEN2_I]] ], [ [[TMP1]], %[[IF_THEN9_I]] ], [ [[TMP1]], %[[IF_ELSE14_I]] ], [ [[TMP17]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_THEN2_I]] ], [ [[TMP0]], %[[IF_THEN9_I]] ], [ [[TMP0]], %[[IF_ELSE14_I]] ], [ [[TMP16]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[IF_THEN2_I]] ], [ [[TMP19]], %[[IF_THEN9_I]] ], [ [[TMP11]], %[[IF_ELSE14_I]] ], [ [[TMP11]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP12]], %[[IF_THEN2_I]] ], [ [[TMP12]], %[[IF_THEN9_I]] ], [ [[TMP16]], %[[IF_ELSE14_I]] ], [ [[TMP12]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP13]], %[[IF_THEN2_I]] ], [ [[TMP13]], %[[IF_THEN9_I]] ], [ [[TMP17]], %[[IF_ELSE14_I]] ], [ [[TMP13]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_29_0_I:%.*]] = phi i32 [ [[TMP14]], %[[IF_THEN2_I]] ], [ [[TMP14]], %[[IF_THEN9_I]] ], [ [[TMP18]], %[[IF_ELSE14_I]] ], [ [[TMP14]], %[[ENTRY]] ]
-// CHECK-NEXT:    [[X_SROA_31_0_I:%.*]] = phi i32 [ [[TMP15]], %[[IF_THEN2_I]] ], [ [[TMP15]], %[[IF_THEN9_I]] ], [ [[TMP19]], %[[IF_ELSE14_I]] ], [ [[TMP15]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_21_0_I:%.*]] = phi i32 [ [[TMP10]], %[[IF_ELSE14_I]] ], [ [[TMP10]], %[[IF_THEN2_I]] ], [ [[TMP18]], %[[IF_THEN9_I]] ], [ [[TMP10]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_19_0_I:%.*]] = phi <2 x i32> [ [[TMP9]], %[[IF_ELSE14_I]] ], [ [[TMP9]], %[[IF_THEN2_I]] ], [ [[TMP17]], %[[IF_THEN9_I]] ], [ [[TMP9]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_17_0_I:%.*]] = phi <8 x i32> [ [[TMP8]], %[[IF_ELSE14_I]] ], [ [[TMP8]], %[[IF_THEN2_I]] ], [ [[TMP16]], %[[IF_THEN9_I]] ], [ [[TMP8]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_15_0_I:%.*]] = phi i32 [ [[TMP7]], %[[IF_ELSE14_I]] ], [ [[TMP19]], %[[IF_THEN2_I]] ], [ [[TMP7]], %[[IF_THEN9_I]] ], [ [[TMP7]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_13_0_I:%.*]] = phi i32 [ [[TMP6]], %[[IF_ELSE14_I]] ], [ [[TMP18]], %[[IF_THEN2_I]] ], [ [[TMP6]], %[[IF_THEN9_I]] ], [ [[TMP6]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_11_0_I:%.*]] = phi <2 x i32> [ [[TMP5]], %[[IF_ELSE14_I]] ], [ [[TMP17]], %[[IF_THEN2_I]] ], [ [[TMP5]], %[[IF_THEN9_I]] ], [ [[TMP5]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_9_0_I:%.*]] = phi <8 x i32> [ [[TMP4]], %[[IF_ELSE14_I]] ], [ [[TMP16]], %[[IF_THEN2_I]] ], [ [[TMP4]], %[[IF_THEN9_I]] ], [ [[TMP4]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_7_0_I:%.*]] = phi i32 [ [[TMP3]], %[[IF_ELSE14_I]] ], [ [[TMP3]], %[[IF_THEN2_I]] ], [ [[TMP3]], %[[IF_THEN9_I]] ], [ [[TMP19]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_5_0_I:%.*]] = phi i32 [ [[TMP2]], %[[IF_ELSE14_I]] ], [ [[TMP2]], %[[IF_THEN2_I]] ], [ [[TMP2]], %[[IF_THEN9_I]] ], [ [[TMP18]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_3_0_I:%.*]] = phi <2 x i32> [ [[TMP1]], %[[IF_ELSE14_I]] ], [ [[TMP1]], %[[IF_THEN2_I]] ], [ [[TMP1]], %[[IF_THEN9_I]] ], [ [[TMP17]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_0_0_I:%.*]] = phi <8 x i32> [ [[TMP0]], %[[IF_ELSE14_I]] ], [ [[TMP0]], %[[IF_THEN2_I]] ], [ [[TMP0]], %[[IF_THEN9_I]] ], [ [[TMP16]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_23_0_I:%.*]] = phi i32 [ [[TMP11]], %[[IF_ELSE14_I]] ], [ [[TMP11]], %[[IF_THEN2_I]] ], [ [[TMP19]], %[[IF_THEN9_I]] ], [ [[TMP11]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_25_0_I:%.*]] = phi <8 x i32> [ [[TMP16]], %[[IF_ELSE14_I]] ], [ [[TMP12]], %[[IF_THEN2_I]] ], [ [[TMP12]], %[[IF_THEN9_I]] ], [ [[TMP12]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_27_0_I:%.*]] = phi <2 x i32> [ [[TMP17]], %[[IF_ELSE14_I]] ], [ [[TMP13]], %[[IF_THEN2_I]] ], [ [[TMP13]], %[[IF_THEN9_I]] ], [ [[TMP13]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_29_0_I:%.*]] = phi i32 [ [[TMP18]], %[[IF_ELSE14_I]] ], [ [[TMP14]], %[[IF_THEN2_I]] ], [ [[TMP14]], %[[IF_THEN9_I]] ], [ [[TMP14]], %[[ENTRY]] ]
+// CHECK-NEXT:    [[X_SROA_31_0_I:%.*]] = phi i32 [ [[TMP19]], %[[IF_ELSE14_I]] ], [ [[TMP15]], %[[IF_THEN2_I]] ], [ [[TMP15]], %[[IF_THEN9_I]] ], [ [[TMP15]], %[[ENTRY]] ]
 // CHECK-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] poison, <8 x i32> [[X_SROA_0_0_I]], 0
 // CHECK-NEXT:    [[DOTFCA_1_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] [[DOTFCA_0_INSERT_I]], <2 x i32> [[X_SROA_3_0_I]], 1
 // CHECK-NEXT:    [[DOTFCA_2_INSERT_I:%.*]] = insertvalue [[STRUCT_V256MX6B]] [[DOTFCA_1_INSERT_I]], i32 [[X_SROA_5_0_I]], 2
