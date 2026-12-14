@@ -14,6 +14,7 @@
 
 #include "AIEBaseInstructionSelector.h"
 #include "AIEControlRegisterValues.h"
+#include "Utils/AIELoopUtils.h"
 #include "llvm/ADT/bit.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
@@ -211,6 +212,23 @@ bool AIEBaseInstructionSelector::selectBrCondLoopDecrement(
   return false;
 }
 
+/// Return where to put the address of the JNZD target of the loop whose latch
+/// is \p Latch: the latch itself, or, for the steady loop of an OLP peel-first
+/// structure, the top of the peeled first iteration. That is ahead of the
+/// peeled inner loop, which keeps the epilogue of the first iteration free of
+/// it. Machine LICM would otherwise hoist the address there, just before the
+/// steady loop.
+static MachineBasicBlock &getJNZDTargetBlock(MachineBasicBlock &Latch) {
+  // tryBuildFrom requires the latch to follow a single-block inner loop.
+  if (Latch.pred_size() != 1 ||
+      !AIELoopUtils::isSingleMBBLoop(*Latch.pred_begin()))
+    return Latch;
+  const auto OLS = AIELoopUtils::OuterLoopStructure::tryBuildFrom(Latch);
+  if (!OLS || !OLS->isFirstIterationPeeled() || !OLS->PeeledIterTop)
+    return Latch;
+  return *OLS->PeeledIterTop;
+}
+
 // Try to match BRCOND(Intrinsic::loop_decrement)
 bool AIEBaseInstructionSelector::selectBrCondLoopDecrementReg(
     MachineInstr &BrCond, MachineRegisterInfo &MRI) {
@@ -286,7 +304,12 @@ bool AIEBaseInstructionSelector::selectBrCondLoopDecrementReg(
     if (!UsePCRelTarget) {
       BlockAddrReg =
           MRI.createVirtualRegister(JNZDSupport->PointerRegisterClass);
-      MIB.buildInstr(JNZDSupport->MovBlockAddrOpcode, {BlockAddrReg}, {})
+      MachineBasicBlock &AddrMBB = getJNZDTargetBlock(*BrCond.getParent());
+      const bool InLatch = &AddrMBB == BrCond.getParent();
+      BuildMI(AddrMBB,
+              InLatch ? BrCond.getIterator() : AddrMBB.getFirstTerminator(),
+              InLatch ? BrCond.getDebugLoc() : DebugLoc(),
+              TII.get(JNZDSupport->MovBlockAddrOpcode), BlockAddrReg)
           .addMBB(DestMBB);
     }
     // Stop branch folding from deleting DestMBB when it is empty. Deleting it

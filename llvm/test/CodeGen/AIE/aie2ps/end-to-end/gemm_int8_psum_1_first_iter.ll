@@ -88,8 +88,8 @@ define weak_odr dso_local void @gemm_int8_psum_1(ptr noalias %p_a, ptr noalias %
 ; REMARKS-NEXT: ...
 ; CHECK-LABEL: gemm_int8_psum_1:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    mova m0, #48; nopb ; nops ; nopx ; mov dj0, #37; nopv
-; CHECK-NEXT:    lda.u8 r0, [p5, dj0]; paddb [p5], m0; nopm
+; CHECK-NEXT:    mova m0, #48; nopb ; nopx ; mov dj0, #37; nops
+; CHECK-NEXT:    lda.u8 r0, [p5, dj0]; paddb [p5], m0
 ; CHECK-NEXT:    lda.u8 r5, [p5], #4; mov m0, #-48
 ; CHECK-NEXT:    lda.u8 r24, [p5], m0
 ; CHECK-NEXT:    mova m0, #68
@@ -119,7 +119,7 @@ define weak_odr dso_local void @gemm_int8_psum_1(ptr noalias %p_a, ptr noalias %
 ; CHECK-NEXT:    padds [p2], m4
 ; CHECK-NEXT:    lda r16, [p2, #0]
 ; CHECK-NEXT:    lda r18, [p2, #4]; movxm p2, ##_ShuffleMode
-; CHECK-NEXT:    padds [p2], m4
+; CHECK-NEXT:    lda m2, [p5], #-4; padds [p2], m4
 ; CHECK-NEXT:    lda r20, [p2, #0]
 ; CHECK-NEXT:    lda r22, [p2, #4]; movs p2, p4
 ; CHECK-NEXT:    vlda bmll3, [p2], #64
@@ -131,8 +131,8 @@ define weak_odr dso_local void @gemm_int8_psum_1(ptr noalias %p_a, ptr noalias %
 ; CHECK-NEXT:    vlda bmhl2, [p2], #64
 ; CHECK-NEXT:    vlda bmhh2, [p2], #64; vldb.128 wl7, [p3, #0]; movx r3, #1; mov r19, r10
 ; CHECK-NEXT:    vlda bmll1, [p2], #64; vldb x5, [p1], m3; lshl r24, r3, r24; mov r17, r8
-; CHECK-NEXT:    vlda bmlh1, [p2], #64; vldb x8, [p0], #64; or r27, r5, r5; mov dc1, #0
-; CHECK-NEXT:    vlda bmhl1, [p2], #64; vldb.128 wl4, [p3, #16]; sel.eqz r5, r24, r28, r27; vbcst.32 x6, r28; movs dc5, dc1
+; CHECK-NEXT:    vlda bmlh1, [p2], #64; vldb.128 wl4, [p3, #16]; or r27, r5, r5; mov dc1, #0
+; CHECK-NEXT:    vlda bmhl1, [p2], #64; vldb x8, [p0], #64; sel.eqz r5, r24, r28, r27; vbcst.32 x6, r28; movs dc5, dc1
 ; CHECK-NEXT:    vlda bmhh1, [p2], #64; vldb.3d x3, [p1], d1; movx r24, #768; mov dc0, dc1; movs dc4, dc1
 ; CHECK-NEXT:    vlda bmll0, [p2], #64; or r27, r7, r7; vbcst.16 x0, r5
 ; CHECK-NEXT:    vlda bmlh0, [p2], #64; vldb.3d x10, [p0], d0; sel.eqz r8, r28, r24, r27; mov r28, #15
@@ -140,11 +140,11 @@ define weak_odr dso_local void @gemm_int8_psum_1(ptr noalias %p_a, ptr noalias %
 ; CHECK-NEXT:    vlda.3d x10, [p1], d1; movx r10, #776; vshuffle x5, x5, x5, r0
 ; CHECK-NEXT:    vlda bmhh0, [p2], #64; vldb x8, [p0], #64; ne r30, r30, r3; vshuffle x5, x5, x5, r2; vmul dm4, x0, x2, r10
 ; CHECK-NEXT:    vlda.3d x6, [p0], d0; or r12, r8, r30; vsel.32 x4, x6, x4, r28
-; CHECK-NEXT:    lda m2, [p5], #-4; vldb x1, [p1], m3; vshuffle x6, x3, x3, r4; vaddmac dm3, dm3, dm4, x8, x5, r12
-; CHECK-NEXT:    vlda.3d x10, [p1], d1; vshuffle x6, x6, x6, r6; vmul dm4, x0, x4, r10
-; CHECK-NEXT:    lda dn2, [p5, #0]; vldb x8, [p0], #64; add.nc le, pc, #.L_LEnd1; addm.nc ls, pc, #.LBB0_1; vaddmac dm2, dm2, dm4, x10, x5, r12
+; CHECK-NEXT:    lda dn2, [p5, #0]; vldb x1, [p1], m3; add.nc ls, pc, #.LBB0_1; vshuffle x6, x3, x3, r4; vaddmac dm3, dm3, dm4, x8, x5, r12
+; CHECK-NEXT:    vlda.3d x10, [p1], d1; add.nc le, pc, #.L_LEnd1; vshuffle x6, x6, x6, r6; vmul dm4, x0, x4, r10
+; CHECK-NEXT:    lda dj2, [p5, #-4]; vldb x8, [p0], #64; movxm p5, #.LBB0_3; vaddmac dm2, dm2, dm4, x10, x5, r12
 ; CHECK-NEXT:    vlda.3d x6, [p0], d0; add r24, r1, #-1; vshuffle x3, x1, x1, r16; vaddmac dm0, dm0, dm4, x10, x6, r12
-; CHECK-NEXT:    lda dj2, [p5, #-4]; vldb x1, [p1], m3; nops ; add.nc lc, r24, #-3; vshuffle x5, x3, x3, r18; vaddmac dm1, dm1, dm4, x8, x6, r12
+; CHECK-NEXT:    nopa ; vldb x1, [p1], m3; nops ; add.nc lc, r24, #-3; vshuffle x5, x3, x3, r18; vaddmac dm1, dm1, dm4, x8, x6, r12
 ; CHECK-NEXT:    vlda.3d x10, [p1], d1; nopb ; nops ; nopx ; vshuffle x7, x10, x10, r20; nopv
 ; CHECK-NEXT:    nopa ; vldb x8, [p0], #64; nops ; nopx ; vshuffle x9, x7, x7, r22; vmac dm3, dm3, x8, x5, r8
 ; CHECK-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r16; vmac dm2, dm2, x6, x5, r8
@@ -156,15 +156,15 @@ define weak_odr dso_local void @gemm_int8_psum_1(ptr noalias %p_a, ptr noalias %
 ; CHECK-NEXT:  .L_LEnd1:
 ; CHECK-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r16; vmac dm2, dm2, x6, x5, r8
 ; CHECK-NEXT:  // %bb.2: // %firstiter.stage0.bottom
-; CHECK-NEXT:    mova dc2, #0; nopb ; nops ; add r26, r26, #-1; vshuffle x5, x3, x3, r18; vmac dm1, dm1, x8, x9, r8
-; CHECK-NEXT:    mova r28, #15; paddb.2d [p3], d2; nops ; nopx ; vshuffle x7, x10, x10, r20; vmac dm0, dm0, x6, x9, r8
-; CHECK-NEXT:    nopx ; vshuffle x9, x7, x7, r22; vmac dm3, dm3, x8, x5, r8
+; CHECK-NEXT:    mova dc2, #0; add r26, r26, #-1; vshuffle x5, x3, x3, r18; vmac dm1, dm1, x8, x9, r8
+; CHECK-NEXT:    mova r28, #15; paddb.2d [p3], d2; vshuffle x7, x10, x10, r20; vmac dm0, dm0, x6, x9, r8
+; CHECK-NEXT:    vshuffle x9, x7, x7, r22; vmac dm3, dm3, x8, x5, r8
 ; CHECK-NEXT:    vshuffle x3, x1, x1, r16; vmac dm2, dm2, x6, x5, r8
 ; CHECK-NEXT:    vshuffle x5, x3, x3, r18; vmac dm1, dm1, x8, x9, r8
 ; CHECK-NEXT:    vshuffle x7, x10, x10, r20; vmac dm0, dm0, x6, x9, r8
 ; CHECK-NEXT:    vshuffle x9, x7, x7, r22; vmac dm3, dm3, x8, x5, r8
 ; CHECK-NEXT:    addm.nc r26, r26, #-1; vmac dm2, dm2, x6, x5, r8
-; CHECK-NEXT:    movxm p5, #.LBB0_3; vmac dm1, dm1, x8, x9, r8
+; CHECK-NEXT:    vmac dm1, dm1, x8, x9, r8
 ; CHECK-NEXT:    vmac dm0, dm0, x6, x9, r8
 ; CHECK-NEXT:  .LBB0_3: // Block address taken
 ; CHECK-NEXT:    // %steady.stage1.bottom.and.stage0.top
