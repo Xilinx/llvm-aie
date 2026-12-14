@@ -502,8 +502,25 @@ class OrigLoopStructure : public LoopStructure {
 
   // Seed helpers for different collection modes (backward closure seeding).
   void seedFromInnerLoop(SmallVectorImpl<Instruction *> &Seeds);
+  // Lean stage-0 seeds: the top-block loads and target load intrinsics go to
+  // Seeds. The lean stage-0 intrinsic users of single-user loads go to
+  // Candidates, in program order; collectLeanStage0 decides which of them
+  // join stage 0.
   void seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
+                     SmallVectorImpl<Instruction *> &Candidates,
                      const AIEOLPTargetConfig &Config);
+
+  // The instructions that moving the lean stage-0 intrinsic Candidate to
+  // stage 0 adds to Stage0Set: Candidate and its operand chain.
+  SmallPtrSet<Instruction *, 32>
+  collectLeanStage0Pull(Instruction *Candidate,
+                        const SmallPtrSetImpl<Instruction *> &Stage0Set) const;
+
+  // Whether moving Added to stage 0, next to the current Stage0Set, would let
+  // one of its side-effecting instructions run before a side-effecting
+  // instruction that precedes it in the top region and stays in stage 1.
+  bool reordersSideEffects(const SmallPtrSetImpl<Instruction *> &Stage0Set,
+                           const SmallPtrSetImpl<Instruction *> &Added) const;
 
   // Append the pipeline candidates of Region to the stage lists in program
   // order: to Stage1Insts if IsStage1 holds, otherwise to Stage0Insts. Stage-1
@@ -520,6 +537,11 @@ class OrigLoopStructure : public LoopStructure {
   void collectStage0(
       function_ref<void(SmallVectorImpl<Instruction *> &)> SeedCollector,
       bool PopulateStage1);
+
+  // Fill the stage lists from the top region: Stage0Set goes to stage 0, the
+  // remaining candidates go to stage 1 if PopulateStage1.
+  void partitionTopRegion(const SmallPtrSetImpl<Instruction *> &Stage0Set,
+                          bool PopulateStage1);
 
   // Promote \p PtrUpdateInst and the pointer-update chain under it into
   // \p ToPromote when that chain is rooted at a stage-0 value.
@@ -588,7 +610,14 @@ public:
   // Stage 0 contains each top-block load, its backward address-computation
   // chain, and its sole direct target-selected intrinsic user with the user's
   // required operand chains. All other pipeline candidates form stage 1.
-  void collectLeanStage0(const AIEOLPTargetConfig &Config);
+  //
+  // Such an intrinsic stays in stage 1, with its operand chains, when they
+  // would bring a side-effecting instruction into stage 0 and either
+  // - an earlier side-effecting instruction of the top region stays in stage
+  //   1, since stage 0 of an iteration runs before all of its stage 1, or
+  // - Speculate: a speculated stage 0 also runs when no iteration follows,
+  //   which would perform the side effect once too often.
+  void collectLeanStage0(const AIEOLPTargetConfig &Config, bool Speculate);
 
   // Extend stage-0 with pointer update instructions (GEPs and add.2d/add.3d
   // intrinsics) in the top block that derive from stage-0 values and feed
@@ -1213,8 +1242,10 @@ void OrigLoopStructure::seedFromInnerLoop(
         Seed(PHI.getIncomingValue(I));
 }
 
-void OrigLoopStructure::seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
-                                      const AIEOLPTargetConfig &Config) {
+void OrigLoopStructure::seedFromLoads(
+    SmallVectorImpl<Instruction *> &Seeds,
+    SmallVectorImpl<Instruction *> &Candidates,
+    const AIEOLPTargetConfig &Config) {
   topRegion().forEachInstruction([&](Instruction *I) {
     // Target load intrinsics seed the chain the way a plain load does.
     if (Config.isLeanStage0LoadIntrinsic(*I)) {
@@ -1229,9 +1260,35 @@ void OrigLoopStructure::seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
     if (I->hasOneUser()) {
       auto *User = cast<Instruction>(*I->user_begin());
       if (Config.isLeanStage0Intrinsic(*User))
-        Seeds.push_back(User);
+        Candidates.push_back(User);
     }
   });
+}
+
+SmallPtrSet<Instruction *, 32> OrigLoopStructure::collectLeanStage0Pull(
+    Instruction *Candidate,
+    const SmallPtrSetImpl<Instruction *> &Stage0Set) const {
+  SmallPtrSet<Instruction *, 32> Added;
+  for (Instruction *I : collectClosure(Candidate, /*TraverseUsers=*/false))
+    if (!Stage0Set.count(I))
+      Added.insert(I);
+  return Added;
+}
+
+bool OrigLoopStructure::reordersSideEffects(
+    const SmallPtrSetImpl<Instruction *> &Stage0Set,
+    const SmallPtrSetImpl<Instruction *> &Added) const {
+  bool SawStage1SideEffect = false;
+  bool Reorders = false;
+  topRegion().forEachInstruction([&](Instruction *I) {
+    if (Reorders || !isPipelineCandidate(I) || !I->mayHaveSideEffects())
+      return;
+    if (Added.count(I))
+      Reorders = SawStage1SideEffect;
+    else if (!Stage0Set.count(I))
+      SawStage1SideEffect = true;
+  });
+  return Reorders;
 }
 
 void OrigLoopStructure::appendStagesInProgramOrder(
@@ -1256,6 +1313,11 @@ void OrigLoopStructure::collectStage0(
   const SmallPtrSet<Instruction *, 32> Stage0Set =
       collectClosure(Seeds, /*TraverseUsers=*/false);
 
+  partitionTopRegion(Stage0Set, PopulateStage1);
+}
+
+void OrigLoopStructure::partitionTopRegion(
+    const SmallPtrSetImpl<Instruction *> &Stage0Set, bool PopulateStage1) {
   // Emit stage-0 and (optionally) stage-1 candidates in region program order.
   appendStagesInProgramOrder(
       topRegion(), [&](const Instruction *I) { return !Stage0Set.count(I); },
@@ -1393,9 +1455,37 @@ void OrigLoopStructure::collectStages(
                     << stage1Insts().size() << " stage-1 instructions\n");
 }
 
-void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config) {
-  collectStage0([this, &Config](auto &S) { seedFromLoads(S, Config); },
-                /*PopulateStage1=*/true);
+void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config,
+                                          bool Speculate) {
+  SmallVector<Instruction *, 16> Seeds;
+  SmallVector<Instruction *, 8> Candidates;
+  seedFromLoads(Seeds, Candidates, Config);
+
+  SmallPtrSet<Instruction *, 32> Stage0Set =
+      collectClosure(Seeds, /*TraverseUsers=*/false);
+
+  // Accept the candidates in program order. Accepting one only shrinks stage
+  // 1, so the candidates accepted before it stay valid.
+  for (Instruction *Candidate : Candidates) {
+    const SmallPtrSet<Instruction *, 32> Added =
+        collectLeanStage0Pull(Candidate, Stage0Set);
+    const bool HasSideEffects = llvm::any_of(
+        Added, [](const Instruction *I) { return I->mayHaveSideEffects(); });
+    if (HasSideEffects && Speculate) {
+      LLVM_DEBUG(dbgs() << "    Lean stage 0: keeping " << *Candidate
+                        << " in stage 1: stage 0 is speculated\n");
+      continue;
+    }
+    if (HasSideEffects && reordersSideEffects(Stage0Set, Added)) {
+      LLVM_DEBUG(dbgs() << "    Lean stage 0: keeping " << *Candidate
+                        << " in stage 1: it would run before an earlier "
+                           "stage-1 side effect\n");
+      continue;
+    }
+    Stage0Set.insert(Added.begin(), Added.end());
+  }
+
+  partitionTopRegion(Stage0Set, /*PopulateStage1=*/true);
 }
 
 SmallPtrSet<Instruction *, 32> OrigLoopStructure::computeStage0Pinned() const {
@@ -2607,7 +2697,10 @@ bool AIEOuterLoopPipeliner::performTransformation(OrigLoopStructure &OrigLS,
   };
 
   if (Opts.UseLeanStage0)
-    OrigLS.collectLeanStage0(*TargetConfig);
+    // Lean stage 0 is speculated exactly when requested (see
+    // UseSpeculativeLastIteration below).
+    OrigLS.collectLeanStage0(*TargetConfig,
+                             /*Speculate=*/Opts.EnableSpeculativeLastIteration);
   else
     OrigLS.collectStages(IsSplitPoint);
 
@@ -2621,8 +2714,9 @@ bool AIEOuterLoopPipeliner::performTransformation(OrigLoopStructure &OrigLS,
     return false;
   }
 
-  // Lean stage-0 speculates regardless of side effects in that stage.
-  // Non-lean speculation requires a side-effect-free stage-0 chain.
+  // Lean stage 0 speculates whenever requested: collectLeanStage0 then keeps
+  // the side effects of lean stage-0 intrinsics out of it. Non-lean
+  // speculation requires a side-effect-free stage-0 chain.
   const bool Stage0IsSideEffectFree = !hasSideEffects(OrigLS.stage0Insts());
   const bool UseSpeculativeLastIteration =
       Opts.EnableSpeculativeLastIteration &&

@@ -29,12 +29,17 @@ using namespace llvm;
 
 namespace {
 
+bool isCallTo(const Instruction &I, StringRef Callee) {
+  const auto *Call = dyn_cast<CallInst>(&I);
+  return Call && Call->getCalledFunction() &&
+         Call->getCalledFunction()->getName() == Callee;
+}
+
+// Calls to @marker are lean stage-0 intrinsics.
 class TestOLPConfig : public AIEOLPTargetConfig {
 public:
   bool isLeanStage0Intrinsic(const Instruction &I) const override {
-    const auto *Call = dyn_cast<CallInst>(&I);
-    return Call && Call->getCalledFunction() &&
-           Call->getCalledFunction()->getName() == "marker";
+    return isCallTo(I, "marker");
   }
 };
 
@@ -50,6 +55,21 @@ std::unique_ptr<TargetMachine> createAIE2PTargetMachine() {
       CodeGenOptLevel::Default));
 }
 
+bool hasInstructionNamed(const BasicBlock &BB, StringRef Name) {
+  return any_of(BB, [Name](const Instruction &I) {
+    return I.getName().starts_with(Name);
+  });
+}
+
+unsigned countCallsTo(const BasicBlock &BB, StringRef Callee) {
+  return count_if(
+      BB, [Callee](const Instruction &I) { return isCallTo(I, Callee); });
+}
+
+bool hasCallTo(const BasicBlock &BB, StringRef Callee) {
+  return countCallsTo(BB, Callee) != 0;
+}
+
 class AIEOuterLoopPipelinerTest : public testing::Test {
 protected:
   static void SetUpTestSuite() {
@@ -57,17 +77,21 @@ protected:
     LLVMInitializeAIETarget();
     LLVMInitializeAIETargetMC();
   }
-};
 
-TEST_F(AIEOuterLoopPipelinerTest,
-       CollectLeanStage0SpeculatesWithSideEffectingIntrinsics) {
-  LLVMContext Context;
-  SMDiagnostic Error;
-  std::unique_ptr<Module> M = parseAssemblyString(R"IR(
+  // Build @test, an outer loop around a hardware inner loop, with \p Decls as
+  // extra declarations and \p Top as the body of the outer header. \p Top can
+  // use %i, %a.ptr and %c.ptr and must define %not.a.load, which the inner
+  // loop uses. Run lean stage-0 outer-loop pipelining on it with
+  // TestOLPConfig, speculating stage 0 if \p Speculative, and look up the
+  // pipelined blocks.
+  void runPipeliner(StringRef Decls, StringRef Top, bool Speculative) {
+    const StringRef OuterLoopID =
+        Speculative ? "!0 = distinct !{!0, !2, !3, !4, !5, !6}"
+                    : "!0 = distinct !{!0, !2, !3, !4, !5}";
+    const std::string IR = (Twine(R"IR(
     declare void @llvm.set.loop.iterations.i32(i32)
     declare i1 @llvm.loop.decrement.i32(i32)
-    declare i32 @marker2(i32)
-    declare void @marker(i32, i32)
+)IR") + Decls + R"IR(
 
     define void @test(ptr %a, ptr %c, i32 %n, i32 %m) {
     entry:
@@ -78,11 +102,7 @@ TEST_F(AIEOuterLoopPipelinerTest,
       %i = phi i32 [ 0, %entry ], [ %i.next, %outer.latch ]
       %a.ptr = phi ptr [ %a, %entry ], [ %a.ptr.next, %outer.latch ]
       %c.ptr = phi ptr [ %c, %entry ], [ %c.ptr.next, %outer.latch ]
-      %address = getelementptr inbounds i32, ptr %a.ptr, i32 1
-      %loaded = load i32, ptr %address, align 4
-      %not.a.load = add i32 %i, 1
-      %marker.input = call i32 @marker2(i32 %i)
-      call void @marker(i32 %loaded, i32 %marker.input)
+)IR" + Top + R"IR(
       call void @llvm.set.loop.iterations.i32(i32 %m)
       br label %inner.header
 
@@ -104,64 +124,188 @@ TEST_F(AIEOuterLoopPipelinerTest,
       ret void
     }
 
-    !0 = distinct !{!0, !2, !3, !4, !5, !6}
+)IR" + OuterLoopID + R"IR(
     !1 = distinct !{!1, !2}
     !2 = !{!"llvm.loop.mustprogress"}
     !3 = !{!"llvm.loop.itercount.range", i32 2}
     !4 = !{!"llvm.loop.hint.aie-enable-outer-loop-pipelining", i64 1}
     !5 = !{!"llvm.loop.hint.aie-outer-loop-pipelining-lean-stage0", i64 1}
     !6 = !{!"llvm.loop.hint.aie-outer-loop-pipelining-speculative", i64 1}
-  )IR",
-                                                  Error, Context);
-  ASSERT_TRUE(M) << Error.getMessage().str();
+  )IR")
+                               .str();
+    SMDiagnostic Error;
+    M = parseAssemblyString(IR, Error, Context);
+    ASSERT_TRUE(M) << Error.getMessage().str();
 
-  std::unique_ptr<TargetMachine> TM = createAIE2PTargetMachine();
-  ASSERT_TRUE(TM);
-  M->setTargetTriple(TM->getTargetTriple());
-  M->setDataLayout(TM->createDataLayout());
+    TM = createAIE2PTargetMachine();
+    ASSERT_TRUE(TM);
+    M->setTargetTriple(TM->getTargetTriple());
+    M->setDataLayout(TM->createDataLayout());
 
-  legacy::PassManager PM;
-  PM.add(TM->createPassConfig(PM));
-  PM.add(createLoopSimplifyPass());
-  PM.add(createHardwareLoopsLegacyPass());
-  PM.add(createAIEOuterLoopPipelinerPass(std::make_unique<TestOLPConfig>()));
-  PM.run(*M);
+    legacy::PassManager PM;
+    PM.add(TM->createPassConfig(PM));
+    PM.add(createLoopSimplifyPass());
+    PM.add(createHardwareLoopsLegacyPass());
+    PM.add(createAIEOuterLoopPipelinerPass(std::make_unique<TestOLPConfig>()));
+    PM.run(*M);
 
+    for (BasicBlock &BB : *M->getFunction("test")) {
+      if (BB.getName() == "stage0.top")
+        Stage0 = &BB;
+      else if (BB.getName() == "steady.stage1.top")
+        Stage1 = &BB;
+      else if (BB.getName() == "lastiter.stage1.top")
+        LastIteration = &BB;
+    }
+    ASSERT_NE(Stage0, nullptr);
+    ASSERT_NE(Stage1, nullptr);
+    if (Speculative)
+      EXPECT_EQ(LastIteration, nullptr);
+    else
+      EXPECT_NE(LastIteration, nullptr);
+  }
+
+  LLVMContext Context;
+  std::unique_ptr<TargetMachine> TM;
+  std::unique_ptr<Module> M;
   BasicBlock *Stage0 = nullptr;
   BasicBlock *Stage1 = nullptr;
   BasicBlock *LastIteration = nullptr;
-  for (BasicBlock &BB : *M->getFunction("test")) {
-    if (BB.getName() == "stage0.top")
-      Stage0 = &BB;
-    else if (BB.getName() == "steady.stage1.top")
-      Stage1 = &BB;
-    else if (BB.getName() == "lastiter.stage1.top")
-      LastIteration = &BB;
-  }
-  ASSERT_NE(Stage0, nullptr);
-  ASSERT_NE(Stage1, nullptr);
-  EXPECT_EQ(LastIteration, nullptr);
+};
 
-  const auto HasInstructionNamed = [](const BasicBlock &BB, StringRef Name) {
-    return any_of(BB, [Name](const Instruction &I) {
-      return I.getName().starts_with(Name);
-    });
-  };
-  const auto HasCallTo = [](const BasicBlock &BB, StringRef Callee) {
-    return any_of(BB, [Callee](const Instruction &I) {
-      const auto *Call = dyn_cast<CallInst>(&I);
-      return Call && Call->getCalledFunction() &&
-             Call->getCalledFunction()->getName() == Callee;
-    });
-  };
-  EXPECT_TRUE(HasInstructionNamed(*Stage0, "address"));
-  EXPECT_TRUE(HasInstructionNamed(*Stage0, "loaded"));
-  EXPECT_TRUE(HasCallTo(*Stage0, "marker2"));
-  EXPECT_TRUE(HasCallTo(*Stage0, "marker"));
-  EXPECT_FALSE(HasInstructionNamed(*Stage0, "not.a.load"));
-  EXPECT_FALSE(HasCallTo(*Stage1, "marker2"));
-  EXPECT_FALSE(HasCallTo(*Stage1, "marker"));
-  EXPECT_TRUE(HasInstructionNamed(*Stage1, "not.a.load"));
+// A load whose single user is a lean stage-0 intrinsic. The intrinsic also
+// uses the result of a side-effecting call.
+constexpr StringLiteral MarkerDecls = R"IR(
+    declare i32 @marker2(i32)
+    declare void @marker(i32, i32)
+)IR";
+constexpr StringLiteral MarkerTop = R"IR(
+      %address = getelementptr inbounds i32, ptr %a.ptr, i32 1
+      %loaded = load i32, ptr %address, align 4
+      %not.a.load = add i32 %i, 1
+      %marker.input = call i32 @marker2(i32 %i)
+      call void @marker(i32 %loaded, i32 %marker.input)
+)IR";
+
+TEST_F(AIEOuterLoopPipelinerTest, CollectLeanStage0PullsSideEffectingChains) {
+  // The side-effecting operand chain of the intrinsic moves to stage 0 with
+  // it.
+  ASSERT_NO_FATAL_FAILURE(
+      runPipeliner(MarkerDecls, MarkerTop, /*Speculative=*/false));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "address"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "loaded"));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker2"));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasInstructionNamed(*Stage0, "not.a.load"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker2"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage1, "not.a.load"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0KeepsSideEffectsOutOfSpeculativeStage0) {
+  // A speculated stage 0 also runs when no iteration follows, which would
+  // repeat the side effects of the intrinsic and its operand chain, so both
+  // stay in stage 1. The load is still prefetched.
+  ASSERT_NO_FATAL_FAILURE(
+      runPipeliner(MarkerDecls, MarkerTop, /*Speculative=*/true));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "address"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "loaded"));
+  EXPECT_FALSE(hasCallTo(*Stage0, "marker2"));
+  EXPECT_FALSE(hasCallTo(*Stage0, "marker"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "marker2"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "marker"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0SpeculatesSideEffectFreeIntrinsics) {
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32) nounwind willreturn memory(none)
+)IR",
+                                       R"IR(
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 0)
+)IR",
+                                       /*Speculative=*/true));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0KeepsIntrinsicAfterStage1SideEffect) {
+  // Pulling the intrinsic would run it before the store of its own
+  // iteration.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32)
+)IR",
+                                       R"IR(
+      store i32 %i, ptr %c.ptr, align 4
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 0)
+)IR",
+                                       /*Speculative=*/false));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "loaded"));
+  EXPECT_FALSE(hasCallTo(*Stage0, "marker"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "marker"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0KeepsIntrinsicAfterUnseededIntrinsic) {
+  // The first intrinsic is not fed by a load, so it stays in stage 1, and so
+  // does the second one, which would otherwise overtake it.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32)
+)IR",
+                                       R"IR(
+      call void @marker(i32 %i, i32 0)
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 1)
+)IR",
+                                       /*Speculative=*/false));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "loaded"));
+  EXPECT_EQ(countCallsTo(*Stage0, "marker"), 0u);
+  EXPECT_EQ(countCallsTo(*Stage1, "marker"), 2u);
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0PullsIntrinsicPastStage1Read) {
+  // Only side effects order the intrinsic; an earlier read-only call does
+  // not.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare i32 @reader(i32) nounwind willreturn memory(inaccessiblemem: read)
+    declare void @marker(i32, i32)
+)IR",
+                                       R"IR(
+      %read = call i32 @reader(i32 %i)
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, %read
+      call void @marker(i32 %loaded, i32 0)
+)IR",
+                                       /*Speculative=*/false));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasCallTo(*Stage0, "reader"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "reader"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0PullsIntrinsicBeforeStage1SideEffect) {
+  // A side effect after the intrinsic keeps its order with it.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32)
+)IR",
+                                       R"IR(
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 0)
+      store i32 %i, ptr %c.ptr, align 4
+)IR",
+                                       /*Speculative=*/false));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
 }
 
 } // namespace
