@@ -246,6 +246,12 @@ let OutOperandList = (outs), InOperandList = (ins unknown:$intrin, variable_ops)
   def G_AIE_MX_AUTOINC_INDEXED_STAGING_FIFO_POSTINC_2D_LOAD : AIEGenericInstruction;
   def G_AIE_MX_INDEXED_STAGING_FIFO_POSTINC_3D_LOAD : AIEGenericInstruction;
   def G_AIE_MX_AUTOINC_INDEXED_STAGING_FIFO_POSTINC_3D_LOAD : AIEGenericInstruction;
+}
+
+// The stream pops also have a store flag, matching the selected VLDA/VLDB_POP
+// ss instructions: their memory operand is on the Stream pseudo source value,
+// which is both read and written.
+let OutOperandList = (outs), InOperandList = (ins unknown:$intrin, variable_ops), hasSideEffects = 1, mayLoad = 1, mayStore = 1 in {
   def G_AIE_MX_INDEXED_STAGING_FIFO_SS_LOAD : AIEGenericInstruction;
   def G_AIE_MX_AUTOINC_INDEXED_STAGING_FIFO_SS_LOAD : AIEGenericInstruction;
 }

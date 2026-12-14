@@ -24,7 +24,7 @@ define void @pop_MXINT8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos)
   ret void
@@ -39,7 +39,7 @@ define void @pop_1d_MXINT8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.1d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0)
   ret void
@@ -54,7 +54,7 @@ define void @pop_2d_MXINT8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.2d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -69,7 +69,7 @@ define void @pop_3d_MXINT8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288), [[INT8:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288), [[INT8:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXINT8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.3d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -84,7 +84,7 @@ define void @pop_ss_MXINT8_1152(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r1
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXINT8.1152), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXINT8.1152), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32) :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { <64 x i32>, i32, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.ss.MXINT8.1152(i32 %sidx, <64 x i32> %fifo, i32 %pos, i32 0)
   ret void
@@ -98,7 +98,7 @@ define void @pop_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos)
   ret void
@@ -113,7 +113,7 @@ define void @pop_1d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.1d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0)
   ret void
@@ -128,7 +128,7 @@ define void @pop_2d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.2d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -143,7 +143,7 @@ define void @pop_3d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288), [[INT8:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288), [[INT7:%[0-9]+]]:_(s288), [[INT8:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXINT8.EBS8.1152), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.3d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -158,7 +158,7 @@ define void @pop_ss_MXINT8_EBS8_1152(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r1
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXINT8.EBS8.1152), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s288), [[INT4:%[0-9]+]]:_(s288), [[INT5:%[0-9]+]]:_(s288), [[INT6:%[0-9]+]]:_(s288) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXINT8.EBS8.1152), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32) :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { <64 x i32>, i32, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.ss.MXINT8.EBS8.1152(i32 %sidx, <64 x i32> %fifo, i32 %pos, i32 0)
   ret void
@@ -172,7 +172,7 @@ define void @pop_MXFP8_1056(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos)
   ret void
@@ -187,7 +187,7 @@ define void @pop_1d_MXFP8_1056(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0)
   ret void
@@ -202,7 +202,7 @@ define void @pop_2d_MXFP8_1056(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -217,7 +217,7 @@ define void @pop_3d_MXFP8_1056(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP8.1056), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -232,7 +232,7 @@ define void @pop_ss_MXFP8_1056(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r1
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP8.1056), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP8.1056), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32) :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { <64 x i32>, i32, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.ss.MXFP8.1056(i32 %sidx, <64 x i32> %fifo, i32 %pos, i32 0)
   ret void
@@ -246,7 +246,7 @@ define void @pop_MXFP6_800(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos)
   ret void
@@ -261,7 +261,7 @@ define void @pop_1d_MXFP6_800(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0)
   ret void
@@ -276,7 +276,7 @@ define void @pop_2d_MXFP6_800(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -291,7 +291,7 @@ define void @pop_3d_MXFP6_800(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP6.800), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -306,7 +306,7 @@ define void @pop_ss_MXFP6_800(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r1
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP6.800), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP6.800), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32) :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { <64 x i32>, i32, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.ss.MXFP6.800(i32 %sidx, <64 x i32> %fifo, i32 %pos, i32 0)
   ret void
@@ -320,7 +320,7 @@ define void @pop_MXFP4_544(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:_(p0) = COPY $p0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos)
   ret void
@@ -335,7 +335,7 @@ define void @pop_1d_MXFP4_544(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.1d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0)
   ret void
@@ -350,7 +350,7 @@ define void @pop_2d_MXFP4_544(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.2d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -365,7 +365,7 @@ define void @pop_3d_MXFP4_544(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(p0), [[INT1:%[0-9]+]]:_(<64 x s32>), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s20), [[INT4:%[0-9]+]]:_(s20), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264), [[INT7:%[0-9]+]]:_(s264), [[INT8:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.3d.MXFP4.544), [[COPY]](p0), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20), [[C]](s20) :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0, i20 0)
   ret void
@@ -380,7 +380,7 @@ define void @pop_ss_MXFP4_544(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:_(<64 x s32>) = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:_(s32) = COPY $r1
   ; CHECK-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP4.544), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32)
+  ; CHECK-NEXT:   [[INT:%[0-9]+]]:_(<64 x s32>), [[INT1:%[0-9]+]]:_(s32), [[INT2:%[0-9]+]]:_(s32), [[INT3:%[0-9]+]]:_(s264), [[INT4:%[0-9]+]]:_(s264), [[INT5:%[0-9]+]]:_(s264), [[INT6:%[0-9]+]]:_(s264) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie4.fifo.ld.pop.ss.MXFP4.544), [[COPY]](s32), [[COPY1]](<64 x s32>), [[COPY2]](s32), [[C]](s32) :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { <64 x i32>, i32, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.ss.MXFP4.544(i32 %sidx, <64 x i32> %fifo, i32 %pos, i32 0)
   ret void

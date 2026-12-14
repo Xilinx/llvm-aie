@@ -30,7 +30,7 @@ define void @pop_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:acc2048 = COPY $dma0
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mrf2a = COPY $r0
   ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:eldfiforeg = COPY [[COPY1]]
-  ; CHECK-NEXT:   [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop3:%[0-9]+]]:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop [[COPY]], [[COPY3]], [[COPY2]], implicit-def $srfifo_uf
+  ; CHECK-NEXT:   [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop3:%[0-9]+]]:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop [[COPY]], [[COPY3]], [[COPY2]], implicit-def $srfifo_uf :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop]].sub_mxi_y_lo
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_pop]].sub_mxi_y_hi
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:mmxi_wsa = COPY [[COPY4]].sub_mxi_x_lo
@@ -52,7 +52,7 @@ define void @pop_1d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mrf2a = COPY $r0
   ; CHECK-NEXT:   [[MOV_PD_imm11_pseudo:%[0-9]+]]:em = MOV_PD_imm11_pseudo 0
   ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:eldfiforeg = COPY [[COPY1]]
-  ; CHECK-NEXT:   [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop3:%[0-9]+]]:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop [[COPY]], [[COPY3]], [[COPY2]], [[MOV_PD_imm11_pseudo]], implicit-def $srfifo_uf
+  ; CHECK-NEXT:   [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop3:%[0-9]+]]:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop [[COPY]], [[COPY3]], [[COPY2]], [[MOV_PD_imm11_pseudo]], implicit-def $srfifo_uf :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop]].sub_mxi_y_lo
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop]].sub_mxi_y_hi
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:mmxi_wsa = COPY [[COPY4]].sub_mxi_x_lo
@@ -78,7 +78,7 @@ define void @pop_2d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY5]], %subreg.sub_dim_size, [[COPY4]], %subreg.sub_dim_stride, [[COPY6]], %subreg.sub_dim_count
-  ; CHECK-NEXT:   [[VLDA_POP_ebs8_2D:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_2D1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_2D2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_2D3:%[0-9]+]]:mrf2a, [[VLDA_POP_ebs8_2D4:%[0-9]+]]:edc = VLDA_POP_ebs8_2D [[COPY]], [[COPY3]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf
+  ; CHECK-NEXT:   [[VLDA_POP_ebs8_2D:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_2D1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_2D2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_2D3:%[0-9]+]]:mrf2a, [[VLDA_POP_ebs8_2D4:%[0-9]+]]:edc = VLDA_POP_ebs8_2D [[COPY]], [[COPY3]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_2D]].sub_mxi_y_lo
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_2D]].sub_mxi_y_hi
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:mmxi_wsa = COPY [[COPY7]].sub_mxi_x_lo
@@ -107,7 +107,7 @@ define void @pop_3d_MXINT8_EBS8_1152(ptr %p, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:edn = COPY [[MOV_PD_imm11_pseudo]]
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:edc = COPY [[MOV_PD_imm11_pseudo]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[MOV_PD_imm11_pseudo]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY4]], %subreg.sub_dim_stride, [[COPY7]], %subreg.sub_dim_count, [[COPY8]], %subreg.sub_hi_dim_then_sub_dim_size, [[COPY5]], %subreg.sub_hi_dim_then_sub_dim_stride, [[COPY9]], %subreg.sub_hi_dim_then_sub_dim_count
-  ; CHECK-NEXT:   [[VLDA_POP_ebs8_3D:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_3D1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_3D2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_3D3:%[0-9]+]]:mrf2a, [[VLDA_POP_ebs8_3D4:%[0-9]+]]:edcl, [[VLDA_POP_ebs8_3D5:%[0-9]+]]:edch = VLDA_POP_ebs8_3D [[COPY]], [[COPY3]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf
+  ; CHECK-NEXT:   [[VLDA_POP_ebs8_3D:%[0-9]+]]:emxi_ys, [[VLDA_POP_ebs8_3D1:%[0-9]+]]:eps, [[VLDA_POP_ebs8_3D2:%[0-9]+]]:eldfiforeg, [[VLDA_POP_ebs8_3D3:%[0-9]+]]:mrf2a, [[VLDA_POP_ebs8_3D4:%[0-9]+]]:edcl, [[VLDA_POP_ebs8_3D5:%[0-9]+]]:edch = VLDA_POP_ebs8_3D [[COPY]], [[COPY3]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY10:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_3D]].sub_mxi_y_lo
   ; CHECK-NEXT:   [[COPY11:%[0-9]+]]:mmxi_xss = COPY [[VLDA_POP_ebs8_3D]].sub_mxi_y_hi
   ; CHECK-NEXT:   [[COPY12:%[0-9]+]]:mmxi_wsa = COPY [[COPY10]].sub_mxi_x_lo
@@ -129,7 +129,7 @@ define void @pop_ss_MXINT8_EBS8_1152(i32 %sidx, <64 x i32> %fifo, i32 %pos) {
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mrf2a = COPY $r1
   ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:eldfiforeg = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   %12:emxi_ys, $srfifoa_wd, %3:eldfiforeg, %4:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_ss_pop [[COPY4]], [[COPY3]], [[COPY2]], implicit-def $srfifo_uf
+  ; CHECK-NEXT:   %12:emxi_ys, $srfifoa_wd, %3:eldfiforeg, %4:mrf2a = VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_ss_pop [[COPY4]], [[COPY3]], [[COPY2]], implicit-def $srfifo_uf :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:mmxi_xss = COPY %12.sub_mxi_y_lo
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:mmxi_xss = COPY %12.sub_mxi_y_hi
@@ -154,7 +154,7 @@ define void @pop_MXINT8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i32 %id
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -180,7 +180,7 @@ define void @pop_1d_MXINT8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:ei = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_1d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.1d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %mod)
@@ -213,7 +213,7 @@ define void @pop_2d_MXINT8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count
   ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:eldfiforeg = COPY [[COPY13]]
-  ; CHECK-NEXT:   [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_2d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.2d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size, i20 %count, i20 %incr)
@@ -251,7 +251,7 @@ define void @pop_3d_MXINT8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count, [[COPY12]], %subreg.sub_hi_dim_then_sub_dim_size, [[LDA_dms_lda_scalar_ld_idx_imm1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[LDA_dms_lda_scalar_ld_idx_imm]], %subreg.sub_hi_dim_then_sub_dim_count
   ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:eldfiforeg = COPY [[COPY15]]
-  ; CHECK-NEXT:   [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_fifo_3d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.3d.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size1, i20 %count1, i20 %incr1, i20 %size2, i20 %count2, i20 %incr2)
@@ -276,7 +276,7 @@ define void @pop_ss_MXINT8_1152_staging(i32 %stream, <64 x i32> %fifo, i32 %pos,
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %14
   ; CHECK-NEXT:   PseudoRET implicit $lr
@@ -301,7 +301,7 @@ define void @pop_MXINT8_EBS8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i3
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -327,7 +327,7 @@ define void @pop_1d_MXINT8_EBS8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos,
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:ei = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_1d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.1d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %mod)
@@ -360,7 +360,7 @@ define void @pop_2d_MXINT8_EBS8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos,
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count
   ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:eldfiforeg = COPY [[COPY13]]
-  ; CHECK-NEXT:   [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_ebs8_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_2d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.2d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size, i20 %count, i20 %incr)
@@ -398,7 +398,7 @@ define void @pop_3d_MXINT8_EBS8_1152_staging(ptr %p, <64 x i32> %fifo, i32 %pos,
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count, [[COPY12]], %subreg.sub_hi_dim_then_sub_dim_size, [[LDA_dms_lda_scalar_ld_idx_imm1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[LDA_dms_lda_scalar_ld_idx_imm]], %subreg.sub_hi_dim_then_sub_dim_count
   ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:eldfiforeg = COPY [[COPY15]]
-  ; CHECK-NEXT:   [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_ebs8_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_fifo_3d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.3d.MXINT8.EBS8.1152(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size1, i20 %count1, i20 %incr1, i20 %size2, i20 %count2, i20 %incr2)
@@ -423,7 +423,7 @@ define void @pop_ss_MXINT8_EBS8_1152_staging(i32 %stream, <64 x i32> %fifo, i32 
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %14
   ; CHECK-NEXT:   PseudoRET implicit $lr
@@ -448,7 +448,7 @@ define void @pop_MXFP8_1056_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i32 %idx
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -474,7 +474,7 @@ define void @pop_1d_MXFP8_1056_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:ei = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_1d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %mod)
@@ -507,7 +507,7 @@ define void @pop_2d_MXFP8_1056_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count
   ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:eldfiforeg = COPY [[COPY13]]
-  ; CHECK-NEXT:   [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_2D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_2d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size, i20 %count, i20 %incr)
@@ -545,7 +545,7 @@ define void @pop_3d_MXFP8_1056_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count, [[COPY12]], %subreg.sub_hi_dim_then_sub_dim_size, [[LDA_dms_lda_scalar_ld_idx_imm1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[LDA_dms_lda_scalar_ld_idx_imm]], %subreg.sub_hi_dim_then_sub_dim_count
   ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:eldfiforeg = COPY [[COPY15]]
-  ; CHECK-NEXT:   [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP8.1056(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size1, i20 %count1, i20 %incr1, i20 %size2, i20 %count2, i20 %incr2)
@@ -570,7 +570,7 @@ define void @pop_ss_MXFP8_1056_staging(i32 %stream, <64 x i32> %fifo, i32 %pos, 
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %14
   ; CHECK-NEXT:   PseudoRET implicit $lr
@@ -595,7 +595,7 @@ define void @pop_MXFP6_800_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i32 %idx)
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -621,7 +621,7 @@ define void @pop_1d_MXFP6_800_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %m
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:ei = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %mod)
@@ -654,7 +654,7 @@ define void @pop_2d_MXFP6_800_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %o
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count
   ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:eldfiforeg = COPY [[COPY13]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp6_2D_dmy_ldb_fifo_mxfp6z_idx_fifo_2d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size, i20 %count, i20 %incr)
@@ -692,7 +692,7 @@ define void @pop_3d_MXFP6_800_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %o
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count, [[COPY12]], %subreg.sub_hi_dim_then_sub_dim_size, [[LDA_dms_lda_scalar_ld_idx_imm1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[LDA_dms_lda_scalar_ld_idx_imm]], %subreg.sub_hi_dim_then_sub_dim_count
   ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:eldfiforeg = COPY [[COPY15]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp6_3D_dmy_ldb_fifo_mxfp6z_idx_fifo_3d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP6.800(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size1, i20 %count1, i20 %incr1, i20 %size2, i20 %count2, i20 %incr2)
@@ -717,7 +717,7 @@ define void @pop_ss_MXFP6_800_staging(i32 %stream, <64 x i32> %fifo, i32 %pos, i
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %14
   ; CHECK-NEXT:   PseudoRET implicit $lr
@@ -742,7 +742,7 @@ define void @pop_MXFP4_544_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i32 %idx)
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -768,7 +768,7 @@ define void @pop_1d_MXFP4_544_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %m
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:ei = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6 [[COPY6]], [[COPY]], [[COPY8]], [[COPY2]], [[COPY4]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.1d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %mod)
@@ -801,7 +801,7 @@ define void @pop_2d_MXFP4_544_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %o
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:ed = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count
   ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:eldfiforeg = COPY [[COPY13]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edc = VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6 [[COPY12]], [[COPY]], [[COPY14]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp4_2D_dmy_ldb_fifo_mxfp4z_idx_fifo_2d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.2d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size, i20 %count, i20 %incr)
@@ -839,7 +839,7 @@ define void @pop_3d_MXFP4_544_staging(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %o
   ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[REG_SEQUENCE:%[0-9]+]]:eds = REG_SEQUENCE [[COPY4]], %subreg.sub_mod, [[COPY6]], %subreg.sub_dim_size, [[COPY10]], %subreg.sub_dim_stride, [[COPY8]], %subreg.sub_dim_count, [[COPY12]], %subreg.sub_hi_dim_then_sub_dim_size, [[LDA_dms_lda_scalar_ld_idx_imm1]], %subreg.sub_hi_dim_then_sub_dim_stride, [[LDA_dms_lda_scalar_ld_idx_imm]], %subreg.sub_hi_dim_then_sub_dim_count
   ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:eldfiforeg = COPY [[COPY15]]
-  ; CHECK-NEXT:   [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_3:%[0-9]+]]:edcl, [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_4:%[0-9]+]]:edch = VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6 [[COPY14]], [[COPY]], [[COPY16]], [[COPY2]], [[REG_SEQUENCE]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_fp4_3D_dmy_ldb_fifo_mxfp4z_idx_fifo_3d_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i20, i20, i264, i264, i264, i264 } @llvm.aie4.fifo.ld.pop.3d.MXFP4.544(ptr %p, <64 x i32> %fifo, i32 %pos, i20 %offset, i20 %size1, i20 %count1, i20 %incr1, i20 %size2, i20 %count2, i20 %incr2)
@@ -864,7 +864,7 @@ define void @pop_ss_MXFP4_544_staging(i32 %stream, <64 x i32> %fifo, i32 %pos, i
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+  ; CHECK-NEXT:   $srfifoa_wd, %14:eldfiforeg, %6:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_raw_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %14
   ; CHECK-NEXT:   PseudoRET implicit $lr
@@ -889,10 +889,10 @@ define void @pop_MXINT8_1152_staging_autoinc(ptr %p, <64 x i32> %fifo, i32 %pos,
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:ei = COPY [[COPY3]]
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_:%[0-9]+]]:ei, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_1:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_2:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_3:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_:%[0-9]+]]:ei, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_1:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_2:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_3:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6 [[COPY4]], [[COPY]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p, align 1)
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_2]]
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:eldfiforeg = COPY [[COPY7]]
-  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6 [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_]], [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_1]], [[COPY8]], [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_3]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6 [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_]], [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_1]], [[COPY8]], [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6_3]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load unknown-size from %ir.p1, align 1)
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %r = call { ptr, <64 x i32>, i32, i288, i288, i288, i288 } @llvm.aie4.fifo.ld.pop.MXINT8.1152(ptr %p, <64 x i32> %fifo, i32 %pos)
@@ -927,12 +927,12 @@ define void @pop_ss_MXINT8_1152_staging_autoinc(i32 %stream, <64 x i32> %fifo, i
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:fifo2048 = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:eldfiforeg = COPY [[COPY5]]
   ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %23:ei, %28:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_pm_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   $srfifoa_wd, %23:ei, %28:eldfiforeg, %6:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_pm_E6 [[COPY4]], [[COPY7]], [[COPY6]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:fifo2048 = COPY %28
   ; CHECK-NEXT:   [[COPY10:%[0-9]+]]:eldfiforeg = COPY [[COPY9]]
   ; CHECK-NEXT:   [[COPY11:%[0-9]+]]:eps = COPY [[COPY]]
-  ; CHECK-NEXT:   $srfifoa_wd, %25:eldfiforeg, %15:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_raw_E6 %23, [[COPY11]], [[COPY10]], %6, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+  ; CHECK-NEXT:   $srfifoa_wd, %25:eldfiforeg, %15:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_raw_E6 %23, [[COPY11]], [[COPY10]], %6, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga :: (load store unknown-size on custom "Stream", align 1)
   ; CHECK-NEXT:   [[COPY12:%[0-9]+]]:er = COPY $srfifoa_wd
   ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:fifo2048 = COPY %25
   ; CHECK-NEXT:   PseudoRET implicit $lr

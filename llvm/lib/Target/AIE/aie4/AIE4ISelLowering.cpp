@@ -206,10 +206,31 @@ bool AIE4TargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
   case Intrinsic::aie4_fifo_ld_pop_1d_1024_unaligned:
   case Intrinsic::aie4_fifo_ld_pop_2d_1024_unaligned:
   case Intrinsic::aie4_fifo_ld_pop_3d_1024_unaligned:
-    // The HW does a 512/1024-bit load from somewhere between addr-63 and
-    // addr+128 depending on the FIFO availability and the input alignment. A
-    // conservative access range would be [addr-64, addr+192) To be safe, we
-    // prefer "unknown-size".
+  case Intrinsic::aie4_fifo_ld_pop_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_1d_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_2d_MXFP4_544:
+  case Intrinsic::aie4_fifo_ld_pop_3d_MXFP4_544:
+    // The HW loads from an address near addr that depends on the FIFO
+    // availability and the input alignment. For the 512/1024-bit pops, the
+    // load is somewhere between addr-63 and addr+128, so a conservative access
+    // range would be [addr-64, addr+192). The MX pops load blocks of other
+    // sizes. To be safe, we prefer "unknown-size" for all of them.
     Info.memVT = MVT::Other;
     Info.ptrVal = I.getArgOperand(0);
     Info.align = Align(1); // Can we somehow recover the original alignment?
@@ -238,6 +259,13 @@ bool AIE4TargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
   case Intrinsic::aie4_get_ss_weight:
   case Intrinsic::aie4_get_ss_activation:
   case Intrinsic::aie4_getl_wss:
+  // The MX stream FIFO pops have no pointer operand: they pop the FIFO from
+  // the stream, hence they are ordered like the stream reads above.
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP8_1056:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP6_800:
+  case Intrinsic::aie4_fifo_ld_pop_ss_MXFP4_544:
     Info.ptrVal = MF.getInfo<AIEMachineFunctionInfo>()->getStream();
     Info.memVT = MVT::Other;
     Info.flags = MachineMemOperand::MOLoad | MachineMemOperand::MOStore;
