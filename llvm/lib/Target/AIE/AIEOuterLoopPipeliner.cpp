@@ -88,6 +88,7 @@
 #include "Utils/AIELoopUtils.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
+#include "llvm/ADT/SetVector.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Analysis/DependenceAnalysis.h"
@@ -178,6 +179,13 @@ static cl::opt<PipeliningMode> PipeliningModeOpt(
                           "split-prologue, speculative and lean-stage0 "
                           "options")),
     cl::init(PipeliningMode::PeelLast), cl::Hidden);
+
+static cl::opt<bool> PeelFirstStage1Recurrences(
+    "aie-olp-peel-first-stage1-recurrences",
+    cl::desc("Peel-first: keep outer header PHI recurrences used only by "
+             "stage-1 (e.g. store pointers) entirely in stage-1, shifted one "
+             "iteration behind"),
+    cl::init(true), cl::Hidden);
 
 namespace llvm {
 cl::opt<OuterLoopType> OuterLoopTypeOpt(
@@ -440,6 +448,12 @@ class OrigLoopStructure : public LoopStructure {
   // by collectFirstIterStages().
   SmallPtrSet<const Instruction *, 32> Stage1Lookup;
 
+  // Peel-first: outer header PHIs whose whole recurrence (all PHI users and
+  // the back-edge chain) is stage-1, e.g. output pointers used only by the
+  // deferred stores. The steady PHI is shifted one iteration behind instead of
+  // being carried through a .prev PHI. Filled by collectFirstIterStages().
+  SmallSetVector<PHINode *, 4> Stage1Recurrences;
+
   explicit OrigLoopStructure(Loop *L) : OuterLoop(L) {}
 
   // Populate the inner-loop fields and top/bottom regions from
@@ -532,15 +546,48 @@ class OrigLoopStructure : public LoopStructure {
                              SmallPtrSetImpl<Instruction *> &ToPromote) const;
 
   // Peel-first: the bottom-block instructions that stay in stage-0, the values
-  // the next iteration needs and everything they are computed from.
-  SmallPtrSet<Instruction *, 32> computeStage0Pinned() const;
+  // the next iteration needs and everything they are computed from. The
+  // back-edge values of \p Stage1Recs are not roots: those recurrences carry
+  // their own back-edge value in stage-1.
+  SmallPtrSet<Instruction *, 32>
+  computeStage0Pinned(const SmallSetVector<PHINode *, 4> &Stage1Recs) const;
+
+  // The back-edge value of the header PHI \p PHI if it is a non-PHI
+  // bottom-block instruction, otherwise nullptr.
+  Instruction *getBottomBackEdge(const PHINode &PHI) const;
+
+  // Peel-first: true if \p PHI may become a stage-1 recurrence: it is not the
+  // latch counter, it has a bottom back-edge value, and all its users are
+  // non-PHI bottom-block instructions.
+  bool isStage1RecurrenceCandidate(const PHINode &PHI) const;
+
+  // Peel-first: true if the back-edge value and all users of \p PHI are in
+  // \p Stage1Set.
+  bool
+  isRecurrenceInStage1(const PHINode &PHI,
+                       const SmallPtrSetImpl<Instruction *> &Stage1Set) const;
 
   // Peel-first: the stage-1 set, grown from the users of the inner-loop
   // results outside Stage0Pinned. Sets IsClosed to false if it reaches a
   // bottom-block instruction that cannot move.
   SmallPtrSet<Instruction *, 32>
   growStage1Set(const SmallPtrSetImpl<Instruction *> &Stage0Pinned,
-                bool &IsClosed) const;
+                bool &IsClosed, ArrayRef<Instruction *> ExtraSeeds = {}) const;
+
+  // Peel-first: the stage-1 set when the recurrences in \p Stage1Recs are not
+  // pinned to stage-0. Grown from the inner-loop results plus the users of
+  // each recurrence that stage-1 already reads, so a store pointer pulls its
+  // own update into stage-1.
+  SmallPtrSet<Instruction *, 32>
+  growStage1SetWith(const SmallSetVector<PHINode *, 4> &Stage1Recs,
+                    bool &IsClosed) const;
+
+  // Peel-first: the header PHIs whose recurrence lands entirely in stage-1,
+  // with the resulting \p Stage1Set. Falls back to no recurrence when stage-1
+  // cannot be closed with them.
+  SmallSetVector<PHINode *, 4>
+  selectStage1Recurrences(SmallPtrSet<Instruction *, 32> &Stage1Set,
+                          bool &IsClosed) const;
 
 public:
   // Peel-first: partition the bottom-block pipeline candidates into stage-1
@@ -567,6 +614,7 @@ public:
     Stage0Insts.clear();
     Stage1Insts.clear();
     Stage1Lookup.clear();
+    Stage1Recurrences.clear();
   }
 
   // True if rotating pays off: hardware inner loop, outer trip count (from SE)
@@ -599,6 +647,15 @@ public:
   // Returns true if I is in the stage-1 (displaced) set. Peel-first only:
   // valid after collectFirstIterStages().
   bool isInStage1(const Instruction *I) const;
+
+  // Peel-first: the header PHIs whose recurrence runs entirely in stage-1.
+  // Valid after collectFirstIterStages().
+  ArrayRef<PHINode *> stage1Recurrences() const {
+    return Stage1Recurrences.getArrayRef();
+  }
+  bool isStage1Recurrence(PHINode *PHI) const {
+    return Stage1Recurrences.contains(PHI);
+  }
 
   // Delete this (now unreachable) LS's blocks.
   void removeFromCFG() const;
@@ -1398,18 +1455,22 @@ void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config) {
                 /*PopulateStage1=*/true);
 }
 
-SmallPtrSet<Instruction *, 32> OrigLoopStructure::computeStage0Pinned() const {
+SmallPtrSet<Instruction *, 32> OrigLoopStructure::computeStage0Pinned(
+    const SmallSetVector<PHINode *, 4> &Stage1Recs) const {
   // Values the next iteration needs from this bottom block stay in stage-0
   // with everything they are computed from: the header PHIs' back-edge values
   // and the latch counter and compare. Stage-1 reads them through its input
   // PHIs.
   const LatchConditionInfo &Bound = latchCondition();
   SmallVector<Instruction *, 8> Stage0Roots;
-  for (PHINode &PHI : getTop()->phis())
+  for (PHINode &PHI : getTop()->phis()) {
+    if (Stage1Recs.contains(&PHI))
+      continue;
     if (auto *I =
             dyn_cast<Instruction>(PHI.getIncomingValueForBlock(getBottom()));
         I && isInBottom(I))
       Stage0Roots.push_back(I);
+  }
   for (Instruction *I :
        {cast_or_null<Instruction>(Bound.Counter), cast<Instruction>(Bound.Cmp),
         cast_or_null<Instruction>(Bound.LoopDecInReg)})
@@ -1419,14 +1480,47 @@ SmallPtrSet<Instruction *, 32> OrigLoopStructure::computeStage0Pinned() const {
                         /*IncludeBottom=*/true);
 }
 
+Instruction *OrigLoopStructure::getBottomBackEdge(const PHINode &PHI) const {
+  const int Idx = PHI.getBasicBlockIndex(getBottom());
+  if (Idx < 0)
+    return nullptr;
+  auto *BackEdge = dyn_cast<Instruction>(PHI.getIncomingValue(Idx));
+  if (!BackEdge || !isInBottom(BackEdge) || isa<PHINode>(BackEdge))
+    return nullptr;
+  return BackEdge;
+}
+
+bool OrigLoopStructure::isStage1RecurrenceCandidate(const PHINode &PHI) const {
+  const LatchConditionInfo &Bound = latchCondition();
+  if (&PHI == Bound.IV || &PHI == Bound.JNZDCounterPhiNode ||
+      !getBottomBackEdge(PHI) || PHI.use_empty())
+    return false;
+  // Only non-PHI bottom-block users: the steady top would see the shifted
+  // (previous-iteration) value.
+  return all_of(PHI.users(), [&](const User *U) {
+    auto *UI = cast<Instruction>(U);
+    return isInBottom(UI) && !isa<PHINode>(UI);
+  });
+}
+
+bool OrigLoopStructure::isRecurrenceInStage1(
+    const PHINode &PHI, const SmallPtrSetImpl<Instruction *> &Stage1Set) const {
+  return Stage1Set.contains(getBottomBackEdge(PHI)) &&
+         all_of(PHI.users(), [&](const User *U) {
+           return Stage1Set.contains(cast<Instruction>(U));
+         });
+}
+
 SmallPtrSet<Instruction *, 32> OrigLoopStructure::growStage1Set(
-    const SmallPtrSetImpl<Instruction *> &Stage0Pinned, bool &IsClosed) const {
+    const SmallPtrSetImpl<Instruction *> &Stage0Pinned, bool &IsClosed,
+    ArrayRef<Instruction *> ExtraSeeds) const {
   // Stage-1 starts from the bottom-block instructions computed from the
   // inner-loop results (LCSSA PHIs), possibly through stage-0 values, and is
   // closed under bottom-block users and operands outside stage-0: the stores,
   // their address computations, and anything else computed from what they
   // store. Being closed under users means that no instruction left in the
-  // bottom block reads a stage-1 value.
+  // bottom block reads a stage-1 value. ExtraSeeds are added to the start set
+  // (the users of stage-1 recurrence PHIs).
   SmallVector<Instruction *, 32> Worklist;
   SmallPtrSet<Instruction *, 32> FromInnerResults;
   for (PHINode &PHI : getBottom()->phis())
@@ -1456,6 +1550,8 @@ SmallPtrSet<Instruction *, 32> OrigLoopStructure::growStage1Set(
   };
   for (Instruction *I : FromInnerResults)
     Enqueue(I);
+  for (Instruction *I : ExtraSeeds)
+    Enqueue(I);
   while (!Worklist.empty()) {
     Instruction *I = Worklist.pop_back_val();
     for (User *U : I->users())
@@ -1466,11 +1562,57 @@ SmallPtrSet<Instruction *, 32> OrigLoopStructure::growStage1Set(
   return Stage1Set;
 }
 
-void OrigLoopStructure::collectFirstIterStages() {
-  const SmallPtrSet<Instruction *, 32> Stage0Pinned = computeStage0Pinned();
-  bool IsClosed = true;
-  const SmallPtrSet<Instruction *, 32> Stage1Set =
+SmallPtrSet<Instruction *, 32> OrigLoopStructure::growStage1SetWith(
+    const SmallSetVector<PHINode *, 4> &Stage1Recs, bool &IsClosed) const {
+  const SmallPtrSet<Instruction *, 32> Stage0Pinned =
+      computeStage0Pinned(Stage1Recs);
+  SmallPtrSet<Instruction *, 32> Stage1Set =
       growStage1Set(Stage0Pinned, IsClosed);
+  if (!IsClosed)
+    return Stage1Set;
+
+  SmallVector<Instruction *, 8> RecurrenceUsers;
+  for (PHINode *PHI : Stage1Recs) {
+    const bool ReadByStage1 = any_of(PHI->users(), [&](User *U) {
+      return Stage1Set.contains(cast<Instruction>(U));
+    });
+    if (ReadByStage1)
+      for (User *U : PHI->users())
+        RecurrenceUsers.push_back(cast<Instruction>(U));
+  }
+  if (RecurrenceUsers.empty())
+    return Stage1Set;
+  return growStage1Set(Stage0Pinned, IsClosed, RecurrenceUsers);
+}
+
+SmallSetVector<PHINode *, 4> OrigLoopStructure::selectStage1Recurrences(
+    SmallPtrSet<Instruction *, 32> &Stage1Set, bool &IsClosed) const {
+  SmallSetVector<PHINode *, 4> Stage1Recs;
+  if (PeelFirstStage1Recurrences)
+    for (PHINode &PHI : getTop()->phis())
+      if (isStage1RecurrenceCandidate(PHI))
+        Stage1Recs.insert(&PHI);
+
+  // Drop the candidates whose recurrence does not land fully in stage-1 until
+  // the set is stable. Each round only removes candidates, so this terminates.
+  while (true) {
+    Stage1Set = growStage1SetWith(Stage1Recs, IsClosed);
+    if (!IsClosed && !Stage1Recs.empty()) {
+      // Retry with every back-edge value pinned to stage-0.
+      Stage1Recs.clear();
+      continue;
+    }
+    if (!Stage1Recs.remove_if([&](PHINode *PHI) {
+          return !isRecurrenceInStage1(*PHI, Stage1Set);
+        }))
+      return Stage1Recs;
+  }
+}
+
+void OrigLoopStructure::collectFirstIterStages() {
+  SmallPtrSet<Instruction *, 32> Stage1Set;
+  bool IsClosed = true;
+  Stage1Recurrences = selectStage1Recurrences(Stage1Set, IsClosed);
   if (!IsClosed) {
     LLVM_DEBUG(dbgs() << "    Peel-first: stage-1 reaches a bottom-block "
                          "instruction that cannot move\n");
@@ -1495,6 +1637,8 @@ void OrigLoopStructure::collectFirstIterStages() {
       dbgs() << "      [stage-1/deferred] " << *I << "\n";
     for (Instruction *I : stage0Insts())
       dbgs() << "      [stage-0/stationary] " << *I << "\n";
+    for (PHINode *PHI : stage1Recurrences())
+      dbgs() << "      [stage-1/recurrence] " << *PHI << "\n";
   });
 }
 
@@ -2799,12 +2943,17 @@ void AIEOuterLoopPipeliner::convertOuterLoopToHardwareLoop(
 // first), then bottom values outside stage-1.
 static SmallVector<Instruction *, 16>
 collectStage1Inputs(const OrigLoopStructure &OrigLS) {
+  auto IsInput = [&](Instruction *OpI) {
+    if (!OrigLS.getOuterLoop()->contains(OpI) || OrigLS.isInStage1(OpI))
+      return false;
+    // A stage-1 recurrence is read through its shifted steady PHI.
+    auto *PHI = dyn_cast<PHINode>(OpI);
+    return !PHI || !OrigLS.isStage1Recurrence(PHI);
+  };
   SmallPtrSet<Instruction *, 16> Inputs;
   for (Instruction *I : OrigLS.stage1Insts())
     for (Value *Op : I->operands())
-      if (auto *OpI = dyn_cast<Instruction>(Op);
-          OpI && OrigLS.getOuterLoop()->contains(OpI) &&
-          !OrigLS.isInStage1(OpI))
+      if (auto *OpI = dyn_cast<Instruction>(Op); OpI && IsInput(OpI))
         Inputs.insert(OpI);
 
   SmallVector<Instruction *, 16> Ordered;
@@ -2873,14 +3022,18 @@ void AIEOuterLoopPipeliner::peelFirstIteration(
   // firstiter.bottom, carrying the value the first iteration produced for the
   // next one. This includes the IV, so the steady loop runs iterations 1..N-1
   // against the unchanged loop bound. A hardware-loop counter instead keeps its
-  // start.loop.iterations value, which performPeelFirst lowers to N-1.
+  // start.loop.iterations value, which performPeelFirst lowers to N-1. A
+  // stage-1 recurrence also keeps its entry value: the first iteration's
+  // stage-1 runs in the first steady top.
   const PHINode *JNZDCounter = OrigLS.latchCondition().JNZDCounterPhiNode;
   for (PHINode &OrigPHI : OrigLS.getTop()->phis()) {
     auto *SteadyPHI = cast<PHINode>(SteadyLS.cloneOf(&OrigPHI));
     int PreIdx = SteadyPHI->getBasicBlockIndex(Preheader);
     if (PreIdx < 0)
       continue;
-    if (&OrigPHI != JNZDCounter) {
+    const bool KeepsEntryValue =
+        &OrigPHI == JNZDCounter || OrigLS.isStage1Recurrence(&OrigPHI);
+    if (!KeepsEntryValue) {
       Value *OrigBackEdge =
           OrigPHI.getIncomingValueForBlock(OrigLS.getBottom());
       SteadyPHI->setIncomingValue(PreIdx, FirstIterLS.cloneOf(OrigBackEdge));
@@ -2924,6 +3077,11 @@ void AIEOuterLoopPipeliner::cloneStage1IntoTop(
     LLVM_DEBUG(dbgs() << "    Created stage-1 input PHI: " << *PrevPHI << "\n");
   }
 
+  // Stage-1 recurrences run one iteration behind: the steady header PHI holds
+  // the value of the iteration whose stage-1 runs in this top.
+  for (PHINode *PHI : OrigLS.stage1Recurrences())
+    TopVMap[PHI] = SteadyLS.cloneOf(PHI);
+
   // Clone stage-1 instructions into the beginning of the steady top,
   // after the PHI nodes (including the new input PHIs) and before
   // the existing top instructions (loads, address computations, etc.).
@@ -2934,6 +3092,19 @@ void AIEOuterLoopPipeliner::cloneStage1IntoTop(
 
   LLVM_DEBUG(dbgs() << "    Cloned " << Clones.size()
                     << " stage-1 instructions into steady top\n");
+
+  // Close each stage-1 recurrence on the stage-1 clone of its back-edge value,
+  // before the steady-bottom clone it still reads is erased.
+  for (PHINode *PHI : OrigLS.stage1Recurrences()) {
+    auto *SteadyPHI = cast<PHINode>(SteadyLS.cloneOf(PHI));
+    Value *OrigBackEdge = PHI->getIncomingValueForBlock(OrigLS.getBottom());
+    Value *TopBackEdge = TopVMap.lookup(OrigBackEdge);
+    assert(TopBackEdge && "stage-1 recurrence back-edge was not cloned");
+    SteadyPHI->setIncomingValue(SteadyPHI->getBasicBlockIndex(SteadyBottom),
+                                TopBackEdge);
+    LLVM_DEBUG(dbgs() << "    Shifted stage-1 recurrence: " << *SteadyPHI
+                      << "\n");
+  }
 
   // Erase stage-1 clones from steady.stage0.bottom. These are now
   // dead — their role is taken by the clones in the steady top.
@@ -2963,6 +3134,17 @@ void AIEOuterLoopPipeliner::createStage1Epilogue(
   RemapTable EpilogueVMap;
   for (Instruction *Input : Stage1Inputs)
     EpilogueVMap[Input] = SteadyLS.cloneOf(Input);
+  // The last iteration's value of a stage-1 recurrence is the one the last
+  // steady top computed on its back edge, which cloneStage1IntoTop already
+  // rewired to the stage-1 clone in the steady top.
+  for (PHINode *PHI : OrigLS.stage1Recurrences()) {
+    auto *SteadyPHI = cast<PHINode>(SteadyLS.cloneOf(PHI));
+    auto *LastValue =
+        cast<Instruction>(SteadyPHI->getIncomingValueForBlock(SteadyBottom));
+    assert(LastValue->getParent() == SteadyLS.getTop() &&
+           "stage-1 recurrence must be closed in the steady top");
+    EpilogueVMap[PHI] = LastValue;
+  }
 
   // Clone stage-1 instructions into the epilogue block (in program
   // order), remapping via EpilogueVMap. Stage-1 operands that are themselves
