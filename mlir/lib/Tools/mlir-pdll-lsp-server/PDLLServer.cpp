@@ -203,6 +203,10 @@ void PDLIndex::initialize(const ast::Module &module,
   };
   auto insertDeclRef = [&](PDLIndexSymbol *sym, SMRange refLoc,
                            bool isDef = false) {
+    // Builtin declarations have no source definition to navigate to.
+    if (!sym->getDefLoc().isValid() || !refLoc.isValid() ||
+        refLoc.Start == refLoc.End)
+      return;
     const char *startLoc = refLoc.Start.getPointer();
     const char *endLoc = refLoc.End.getPointer();
     if (!intervalMap.overlaps(startLoc, endLoc)) {

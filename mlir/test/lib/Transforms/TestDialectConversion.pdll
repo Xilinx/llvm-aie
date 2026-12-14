@@ -38,3 +38,25 @@ Pattern SelectFallback with benefit(1) {
   let root = op<test.select_recovery> -> (results: TypeRange);
   replace root with op<test.cast> -> (convertTypes(results));
 }
+
+Rewrite TraceDictionaryFailure(root: Op) [{
+  root->emitRemark("attempting dictionary rewrite");
+}];
+
+// Invalid computed keys must fail the rewrite without producing a dictionary,
+// allowing conversion to recover with the lower-benefit pattern.
+Pattern DictionaryFailure with benefit(2) {
+  let root = op<test.dictionary_recovery> {key = key: Attr}
+    -> (results: TypeRange);
+  rewrite root with {
+    TraceDictionaryFailure(root);
+    let dictionary = {key = attr<"1 : i32">};
+    replace root with op<test.cast> {value = dictionary}
+      -> (convertTypes(results));
+  };
+}
+
+Pattern DictionaryFallback with benefit(1) {
+  let root = op<test.dictionary_recovery> -> (results: TypeRange);
+  replace root with op<test.cast> -> (convertTypes(results));
+}

@@ -234,7 +234,7 @@ Pattern RewriteOneEntryDictionary {
   let root = op<test.op> -> ();
   let attr1 = attr<"\"test\"">;
   rewrite root with {
-      let newRoot = op<test.success>() { some_dictionary = {firstAttr=attr1} } -> ();
+      let newRoot = op<test.success>() { some_dictionary = {"firstAttr"=attr1} } -> ();
       replace root with newRoot;
   };
 }
@@ -261,7 +261,7 @@ Pattern RewriteMultipleEntriesDictionary {
   let attr2 = attr<"\"test2\"">;
   let attr3 = attr<"\"test3\"">;
   rewrite root with {
-      let newRoot = op<test.success>() { some_dictionary = {"firstAttr" = attr<"\"test1\"">, secondAttr = attr2, thirdAttr = attr3} } -> ();
+      let newRoot = op<test.success>() { some_dictionary = {"firstAttr" = attr<"\"test1\"">, "secondAttr" = attr2, "thirdAttr" = attr3} } -> ();
       replace root with newRoot;
   };
 }
@@ -516,4 +516,59 @@ Pattern SelectRewrite {
 Pattern SelectNested {
   let selected = true ? "a" : false ? "b" : "c";
   replace op<test.root> with op<test.selected> {value = selected};
+}
+
+// -----
+
+Constraint DictionaryKey() -> Attr;
+
+// CHECK-LABEL: pdl.pattern @ComputedDictionaryKeys
+// CHECK: %[[KEY:.*]] = apply_native_constraint "DictionaryKey"
+// CHECK: %[[EMPTY:.*]] = attribute = {}
+// CHECK: %[[VALUE:.*]] = attribute = 1 : i32
+// CHECK: %[[FIRST:.*]] = apply_native_constraint "__builtin_addEntryToDictionaryAttr_constraint"(%[[EMPTY]], %[[KEY]], %[[VALUE]]
+// CHECK: %[[PREFIX:.*]] = attribute = "prefix_"
+// CHECK: %[[CONCAT:.*]] = apply_native_constraint "__builtin_addConstraint"(%[[PREFIX]], %[[KEY]]
+// CHECK: %[[UNIT:.*]] = attribute = unit
+// CHECK: %[[SECOND:.*]] = apply_native_constraint "__builtin_addEntryToDictionaryAttr_constraint"(%[[FIRST]], %[[CONCAT]], %[[UNIT]]
+// CHECK: %[[SELECTED:.*]] = apply_native_constraint "__builtin_selectConstraint"
+// CHECK: %[[DICT:.*]] = apply_native_constraint "__builtin_addEntryToDictionaryAttr_constraint"(%[[SECOND]], %[[SELECTED]], %[[EMPTY]]
+// CHECK: operation "test.result"{{.*}}{"value" = %[[DICT]]}
+Pattern ComputedDictionaryKeys {
+  let key = DictionaryKey();
+  let dictionary = {key = 1 : i32, "prefix_" + key, true ? key : "other" = {}};
+  replace op<test.root> with op<test.result> {value = dictionary};
+}
+
+// -----
+
+Rewrite DictionaryKey(key: Attr) -> Attr;
+
+// CHECK-LABEL: pdl.pattern @RewriteComputedDictionaryKey
+// CHECK: %[[KEY:.*]] = attribute
+// CHECK: rewrite
+// CHECK: %[[EMPTY:.*]] = attribute = {}
+// CHECK: %[[COMPUTED:.*]] = apply_native_rewrite "DictionaryKey"(%[[KEY]]
+// CHECK: %[[VALUE:.*]] = attribute = true
+// CHECK: %[[DICT:.*]] = apply_native_rewrite "__builtin_addEntryToDictionaryAttr_rewrite"(%[[EMPTY]], %[[COMPUTED]], %[[VALUE]]
+// CHECK: operation "test.result"{{.*}}{"value" = %[[DICT]]}
+Pattern RewriteComputedDictionaryKey {
+  let root = op<test.root> {key = key: Attr};
+  rewrite root with {
+    let dictionary = {DictionaryKey(key) = true};
+    replace root with op<test.result> {value = dictionary};
+  };
+}
+
+// -----
+
+// CHECK-LABEL: pdl.pattern @EscapedDictionaryKeys
+// CHECK: attribute = "quote\22slash\\\00"
+// CHECK: apply_native_constraint "__builtin_addEntryToDictionaryAttr_constraint"
+// CHECK: attribute = "block\0A\22key\22"
+// CHECK: apply_native_constraint "__builtin_addEntryToDictionaryAttr_constraint"
+Pattern EscapedDictionaryKeys {
+  let dictionary = {"quote\"slash\\\00" = true, [{block
+"key"}] = false};
+  replace op<test.root> with op<test.result> {value = dictionary};
 }

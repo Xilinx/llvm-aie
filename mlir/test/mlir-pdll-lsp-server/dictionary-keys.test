@@ -1,0 +1,162 @@
+// RUN: mlir-pdll-lsp-server -lit-test < %s | FileCheck -strict-whitespace %s
+{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"processId":123,"rootPath":"pdll","capabilities":{},"trace":"off"}}
+// -----
+// Standalone dictionary keys are expressions, including variable references,
+// Constraint calls, and quoted literals. Operation attribute names remain
+// literal names: `unbound` below deliberately has no variable declaration.
+{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{
+  "uri":"test:///dictionary-keys.pdll",
+  "languageId":"pdll",
+  "version":1,
+  "text":"Constraint MakeKey(input: Attr) -> Attr;\nPattern {\nlet key = \"dynamic\";\nlet value = \"value\";\nlet dict = {key = value, MakeKey(value) = value, \"literal\" = value};\nlet root = op<test.op> {unbound = dict};\nerase root;\n}"
+}}}
+// CHECK: "method": "textDocument/publishDiagnostics",
+// CHECK-NEXT: "params": {
+// CHECK-NEXT:     "diagnostics": [],
+// CHECK-NEXT:     "uri": "test:///dictionary-keys.pdll",
+// CHECK-NEXT:     "version": 1
+// CHECK-NEXT:   }
+// -----
+// The key use occupies [12, 15) on line 4; its declaration is [4, 7)
+// on line 2. All positions are zero-based in the decoded document.
+{"jsonrpc":"2.0","id":1,"method":"textDocument/definition","params":{
+  "textDocument":{"uri":"test:///dictionary-keys.pdll"},
+  "position":{"line":4,"character":13}
+}}
+//      CHECK:  "id": 1
+// CHECK-NEXT:  "jsonrpc": "2.0",
+// CHECK-NEXT:  "result": [
+// CHECK-NEXT:    {
+// CHECK-NEXT:      "range": {
+// CHECK-NEXT:        "end": {
+// CHECK-NEXT:          "character": 7,
+// CHECK-NEXT:          "line": 2
+// CHECK-NEXT:        },
+// CHECK-NEXT:        "start": {
+// CHECK-NEXT:          "character": 4,
+// CHECK-NEXT:          "line": 2
+// CHECK-NEXT:        }
+// CHECK-NEXT:      },
+// CHECK-NEXT:      "uri": "{{.*}}/dictionary-keys.pdll"
+// CHECK-NEXT:    }
+// CHECK-NEXT:  ]
+// -----
+{"jsonrpc":"2.0","id":2,"method":"textDocument/references","params":{
+  "textDocument":{"uri":"test:///dictionary-keys.pdll"},
+  "position":{"line":2,"character":5},
+  "context":{"includeDeclaration":true}
+}}
+//      CHECK:  "id": 2
+// CHECK-NEXT:  "jsonrpc": "2.0",
+// CHECK-NEXT:  "result": [
+// CHECK-NEXT:    {
+// CHECK-NEXT:      "range": {
+// CHECK-NEXT:        "end": {
+// CHECK-NEXT:          "character": 7,
+// CHECK-NEXT:          "line": 2
+// CHECK-NEXT:        },
+// CHECK-NEXT:        "start": {
+// CHECK-NEXT:          "character": 4,
+// CHECK-NEXT:          "line": 2
+// CHECK-NEXT:        }
+// CHECK-NEXT:      },
+// CHECK-NEXT:      "uri": "{{.*}}/dictionary-keys.pdll"
+// CHECK-NEXT:    },
+// CHECK-NEXT:    {
+// CHECK-NEXT:      "range": {
+// CHECK-NEXT:        "end": {
+// CHECK-NEXT:          "character": 15,
+// CHECK-NEXT:          "line": 4
+// CHECK-NEXT:        },
+// CHECK-NEXT:        "start": {
+// CHECK-NEXT:          "character": 12,
+// CHECK-NEXT:          "line": 4
+// CHECK-NEXT:        }
+// CHECK-NEXT:      },
+// CHECK-NEXT:      "uri": "{{.*}}/dictionary-keys.pdll"
+// CHECK-NEXT:    }
+// CHECK-NEXT:  ]
+// -----
+// MakeKey occupies [25, 32); character 33 is just after its opening `(`.
+// Parameter label offsets are relative to the signature label, not the source.
+{"jsonrpc":"2.0","id":3,"method":"textDocument/signatureHelp","params":{
+  "textDocument":{"uri":"test:///dictionary-keys.pdll"},
+  "position":{"line":4,"character":33}
+}}
+//      CHECK:  "id": 3
+// CHECK-NEXT:  "jsonrpc": "2.0",
+// CHECK-NEXT:  "result": {
+// CHECK-NEXT:    "activeParameter": 0,
+// CHECK-NEXT:    "activeSignature": 0,
+// CHECK-NEXT:    "signatures": [
+// CHECK-NEXT:      {
+// CHECK-NEXT:        "label": "MakeKey(input: Attr) -> Attr",
+// CHECK-NEXT:        "parameters": [
+// CHECK-NEXT:          {
+// CHECK-NEXT:            "label": [
+// CHECK-NEXT:              8,
+// CHECK-NEXT:              19
+// CHECK-NEXT:            ]
+// CHECK-NEXT:          }
+// CHECK-NEXT:        ]
+// CHECK-NEXT:      }
+// CHECK-NEXT:    ]
+// CHECK-NEXT:  }
+// -----
+// An undefined bare key must not silently become a string attribute.
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{
+  "uri":"test:///dictionary-keys.pdll",
+  "version":2
+}, "contentChanges":[{
+  "range":{
+    "start":{"line":4,"character":12},
+    "end":{"line":4,"character":15}
+  },
+  "text":"missing"
+}]}}
+// CHECK: "method": "textDocument/publishDiagnostics",
+// CHECK-NEXT: "params": {
+// CHECK-NEXT:     "diagnostics": [
+// CHECK-NEXT:       {
+// CHECK-NEXT:         "category": "Parse Error",
+// CHECK-NEXT:         "message": "undefined reference to `missing`",
+// CHECK-NEXT:         "range": {
+// CHECK-NEXT:           "end": {
+// CHECK-NEXT:             "character": 19,
+// CHECK-NEXT:             "line": 4
+// CHECK-NEXT:           },
+// CHECK-NEXT:           "start": {
+// CHECK-NEXT:             "character": 12,
+// CHECK-NEXT:             "line": 4
+// CHECK-NEXT:           }
+// CHECK-NEXT:         },
+// CHECK-NEXT:         "severity": 1,
+// CHECK-NEXT:         "source": "pdll"
+// CHECK-NEXT:       }
+// CHECK-NEXT:     ],
+// CHECK-NEXT:     "uri": "test:///dictionary-keys.pdll",
+// CHECK-NEXT:     "version": 2
+// CHECK-NEXT:   }
+// -----
+// The replacement expanded the key to [12, 19). Restore the reference and
+// check that reparsing publishes an empty diagnostic list for the new version.
+{"jsonrpc":"2.0","method":"textDocument/didChange","params":{"textDocument":{
+  "uri":"test:///dictionary-keys.pdll",
+  "version":3
+}, "contentChanges":[{
+  "range":{
+    "start":{"line":4,"character":12},
+    "end":{"line":4,"character":19}
+  },
+  "text":"key"
+}]}}
+// CHECK: "method": "textDocument/publishDiagnostics",
+// CHECK-NEXT: "params": {
+// CHECK-NEXT:     "diagnostics": [],
+// CHECK-NEXT:     "uri": "test:///dictionary-keys.pdll",
+// CHECK-NEXT:     "version": 3
+// CHECK-NEXT:   }
+// -----
+{"jsonrpc":"2.0","id":4,"method":"shutdown"}
+// -----
+{"jsonrpc":"2.0","method":"exit"}
