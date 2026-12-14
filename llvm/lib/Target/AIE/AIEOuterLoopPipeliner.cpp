@@ -511,9 +511,11 @@ class OrigLoopStructure : public LoopStructure {
                      const AIEOLPTargetConfig &Config);
 
   // The instructions that moving the lean stage-0 intrinsic Candidate to
-  // stage 0 adds to Stage0Set: Candidate and its operand chain.
+  // stage 0 adds to Stage0Set: Candidate, the side-effect-free top-region
+  // companions the target requests for it, and their operand chains.
   SmallPtrSet<Instruction *, 32>
   collectLeanStage0Pull(Instruction *Candidate,
+                        const AIEOLPTargetConfig &Config,
                         const SmallPtrSetImpl<Instruction *> &Stage0Set) const;
 
   // Whether moving Added to stage 0, next to the current Stage0Set, would let
@@ -609,10 +611,12 @@ public:
 
   // Stage 0 contains each top-block load, its backward address-computation
   // chain, and its sole direct target-selected intrinsic user with the user's
-  // required operand chains. All other pipeline candidates form stage 1.
+  // companions (AIEOLPTargetConfig::getLeanStage0Companions) and the required
+  // operand chains. All other pipeline candidates form stage 1.
   //
-  // Such an intrinsic stays in stage 1, with its operand chains, when they
-  // would bring a side-effecting instruction into stage 0 and either
+  // Such an intrinsic stays in stage 1, with its companions and operand
+  // chains, when they would bring a side-effecting instruction into stage 0
+  // and either
   // - an earlier side-effecting instruction of the top region stays in stage
   //   1, since stage 0 of an iteration runs before all of its stage 1, or
   // - Speculate: a speculated stage 0 also runs when no iteration follows,
@@ -1266,10 +1270,24 @@ void OrigLoopStructure::seedFromLoads(
 }
 
 SmallPtrSet<Instruction *, 32> OrigLoopStructure::collectLeanStage0Pull(
-    Instruction *Candidate,
+    Instruction *Candidate, const AIEOLPTargetConfig &Config,
     const SmallPtrSetImpl<Instruction *> &Stage0Set) const {
+  SmallVector<Instruction *, 8> Roots = {Candidate};
+  SmallVector<Instruction *, 4> Companions;
+  Config.getLeanStage0Companions(*Candidate, Companions);
+  for (Instruction *Companion : Companions) {
+    // A companion only rides along: it must be movable and must not bring
+    // side effects of its own.
+    if (!isPipelineCandidate(Companion) || Companion->mayHaveSideEffects()) {
+      LLVM_DEBUG(dbgs() << "    Lean stage 0: ignoring companion " << *Companion
+                        << "\n");
+      continue;
+    }
+    Roots.push_back(Companion);
+  }
+
   SmallPtrSet<Instruction *, 32> Added;
-  for (Instruction *I : collectClosure(Candidate, /*TraverseUsers=*/false))
+  for (Instruction *I : collectClosure(Roots, /*TraverseUsers=*/false))
     if (!Stage0Set.count(I))
       Added.insert(I);
   return Added;
@@ -1468,7 +1486,7 @@ void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config,
   // 1, so the candidates accepted before it stay valid.
   for (Instruction *Candidate : Candidates) {
     const SmallPtrSet<Instruction *, 32> Added =
-        collectLeanStage0Pull(Candidate, Stage0Set);
+        collectLeanStage0Pull(Candidate, Config, Stage0Set);
     const bool HasSideEffects = llvm::any_of(
         Added, [](const Instruction *I) { return I->mayHaveSideEffects(); });
     if (HasSideEffects && Speculate) {

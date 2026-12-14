@@ -19,6 +19,7 @@
 #define LLVM_LIB_TARGET_AIE_AIEOUTERLOOPPIPELINERCONFIG_H
 
 #include "AIEBaseInstrInfo.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/IR/Intrinsics.h"
 
 namespace llvm {
@@ -40,6 +41,16 @@ public:
   virtual bool isLeanStage0Intrinsic(const Instruction &I) const {
     return false;
   }
+
+  /// For an intrinsic \p I accepted by isLeanStage0Intrinsic, append to
+  /// \p Companions the instructions beyond its operand chain that move to
+  /// stage 0 together with it, e.g. an index step that instruction selection
+  /// folds into \p I as a post-increment. Their operand chains move as well.
+  /// The pipeliner ignores companions outside the outer-loop header region and
+  /// companions with side effects.
+  virtual void
+  getLeanStage0Companions(const Instruction &I,
+                          SmallVectorImpl<Instruction *> &Companions) const {}
 
   /// Returns true when \p I is a target load intrinsic that seeds a lean
   /// stage-0 prefetch chain on its own, the way a plain load does.

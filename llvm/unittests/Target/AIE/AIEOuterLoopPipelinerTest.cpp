@@ -35,11 +35,20 @@ bool isCallTo(const Instruction &I, StringRef Callee) {
          Call->getCalledFunction()->getName() == Callee;
 }
 
-// Calls to @marker are lean stage-0 intrinsics.
+// Calls to @marker are lean stage-0 intrinsics. Their companions are the
+// instructions of their block named "companion*".
 class TestOLPConfig : public AIEOLPTargetConfig {
 public:
   bool isLeanStage0Intrinsic(const Instruction &I) const override {
     return isCallTo(I, "marker");
+  }
+
+  void getLeanStage0Companions(
+      const Instruction &I,
+      SmallVectorImpl<Instruction *> &Companions) const override {
+    for (Instruction &BBI : *const_cast<BasicBlock *>(I.getParent()))
+      if (BBI.getName().starts_with("companion"))
+        Companions.push_back(&BBI);
   }
 };
 
@@ -306,6 +315,66 @@ TEST_F(AIEOuterLoopPipelinerTest,
                                        /*Speculative=*/false));
   EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
   EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
+}
+
+// The intrinsic consumes an index that the top region then steps, the way a
+// staging insert and its post-incremented index do.
+constexpr StringLiteral CompanionTop = R"IR(
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 %i)
+      %narrow = trunc i32 %i to i5
+      %companion.inc = add i5 %narrow, 1
+      %companion.next = zext i5 %companion.inc to i32
+)IR";
+
+TEST_F(AIEOuterLoopPipelinerTest, CollectLeanStage0PullsCompanions) {
+  // The companions move to stage 0 with the intrinsic, and so does their
+  // operand chain (%narrow).
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32)
+)IR",
+                                       CompanionTop, /*Speculative=*/false));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "narrow"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "companion.inc"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage0, "companion.next"));
+  EXPECT_FALSE(hasCallTo(*Stage1, "marker"));
+  EXPECT_FALSE(hasInstructionNamed(*Stage1, "narrow"));
+  EXPECT_FALSE(hasInstructionNamed(*Stage1, "companion"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0KeepsCompanionsWithIntrinsic) {
+  // When the intrinsic stays in stage 1, so do its companions.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare void @marker(i32, i32)
+)IR",
+                                       CompanionTop, /*Speculative=*/true));
+  EXPECT_FALSE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasInstructionNamed(*Stage0, "companion"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "marker"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage1, "companion.inc"));
+  EXPECT_TRUE(hasInstructionNamed(*Stage1, "companion.next"));
+}
+
+TEST_F(AIEOuterLoopPipelinerTest,
+       CollectLeanStage0IgnoresSideEffectingCompanions) {
+  // A side-effecting companion stays in stage 1; the intrinsic still moves.
+  ASSERT_NO_FATAL_FAILURE(runPipeliner(R"IR(
+    declare i32 @marker2(i32)
+    declare void @marker(i32, i32)
+)IR",
+                                       R"IR(
+      %loaded = load i32, ptr %a.ptr, align 4
+      %not.a.load = add i32 %i, 1
+      call void @marker(i32 %loaded, i32 %i)
+      %companion.effect = call i32 @marker2(i32 %i)
+)IR",
+                                       /*Speculative=*/false));
+  EXPECT_TRUE(hasCallTo(*Stage0, "marker"));
+  EXPECT_FALSE(hasCallTo(*Stage0, "marker2"));
+  EXPECT_TRUE(hasCallTo(*Stage1, "marker2"));
 }
 
 } // namespace
