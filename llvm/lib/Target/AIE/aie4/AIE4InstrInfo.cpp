@@ -3205,7 +3205,7 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
 
   // ========================================================================
   // FIFO LOAD: POP normal + POP 1D (with dst vector)
-  // (outs DST, ePS, eLdFifoReg, mRF2a), (ins ePS, eLdFifoReg, mRF2a [, eM])
+  // (outs DST, ePS, eLdFifoReg, mRF2), (ins ePS, eLdFifoReg, mRF2 [, eM])
   // Tied: ptr(1)=ptr(4), fifo(2)=fifo(5), avail(3)=avail(6)
   // ========================================================================
   case AIE4::VLDA_POP_dmy_lda_fifo_x_normal_pop:
@@ -3222,6 +3222,32 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
   case AIE4::VLD_POP_512_fifo_1d_pop_pseudo:
   case AIE4::VLD_POP_1024_fifo_1d_pop_pseudo:
   case AIE4::VLDA_POP_ebs8_dmy_lda_fifo_mxiby_fifo_1d_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxfy_fifo_1d_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxfy_normal_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxiy_fifo_1d_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxiy_normal_pop:
+  case AIE4::VLDA_POP_fp4_dmy_lda_fifo_mxfp4_fifo_1d_pop:
+  case AIE4::VLDA_POP_fp4_dmy_lda_fifo_mxfp4_normal_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_fp6_fifo_1d_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_fp6_normal_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_mxfp6_fifo_1d_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_mxfp6_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxfy_fifo_1d_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxfy_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxiy_fifo_1d_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxiy_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_fifo_1d_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_normal_pop:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo2_dmy_ldb_fifo_mxiby_fifo_1d_pop:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo2_dmy_ldb_fifo_mxiby_normal_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4_normal_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6_normal_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_normal_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6_normal_pop:
     return {TiedRegOperands{
         /*DstOps=*/{{/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_ptr},
                     {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_fifo},
@@ -3275,6 +3301,19 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
   case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_pm_E6:
   case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_fifo_1d_pop_mI_idx_pm_E6:
   case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_normal_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_pm_E6:
     return {TiedRegOperands{
         /*DstOps=*/{{/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_ptr},
                     {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_fifo},
@@ -3288,7 +3327,7 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
   // ========================================================================
   // FIFO LOAD: Indexed 1D POP (idx_raw variant, no dst_out)
   // (outs ePS:$ptr_out, eLdFifoReg:$fifo_reg_out, mRF2b:$pos_out),
-  // (ins eI:$dst, ePS:$ptr, eLdFifoReg:$fifo_reg, mRF2b:$pos, eM:$mod)
+  // (ins eI/c5u:$dst, ePS:$ptr, eLdFifoReg:$fifo_reg, mRF2b:$pos [, eM:$mod])
   // Tied: ptr(0)=ptr(4), fifo(1)=fifo(5), pos(2)=pos(6)
   // ========================================================================
   case AIE4::
@@ -3308,6 +3347,37 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
   case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_fifo_1d_pop_mI_idx_raw_E6:
   case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_fifo_1d_pop_mI_idx_raw_E6:
   case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_fifo_1d_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_fifo_1d_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_fifo_1d_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_fifo_1d_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_fifo_1d_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_normal_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_fifo_1d_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_normal_pop:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_fifo_1d_pop:
+  case AIE4::
+      VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_normal_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_normal_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_fifo_1d_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_normal_pop:
     return {TiedRegOperands{
         /*DstOps=*/{{/*OpIdx=*/0, /*SubRegIdx=*/AIE4::sub_ptr},
                     {/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_fifo},
