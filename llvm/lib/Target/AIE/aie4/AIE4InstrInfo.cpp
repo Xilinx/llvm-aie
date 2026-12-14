@@ -653,6 +653,25 @@ void AIE4InstrInfo::copyPhysReg(MachineBasicBlock &MBB,
     for (unsigned I = 0, E = SrcRC.getNumRegs(); I < E; ++I)
       copyPhysReg(MBB, MBBI, DL, DstRC.getRegister(I), SrcRC.getRegister(I),
                   KillSrc);
+  } else if (AIE4::ePSRFLdFRegClass.contains(SrcReg) &&
+             AIE4::ePSRFLdFRegClass.contains(DstReg)) {
+    // There is no move between srFifo*_wd registers. Bounce sub_srwd through
+    // the destination's sub_avail, which the table recipe overwrites next.
+    // The lane may be undefined; the implicit use of the composite keeps the
+    // read legal in that case.
+    if (SrcReg != DstReg) {
+      const TargetRegisterInfo &TRI =
+          *MBB.getParent()->getSubtarget().getRegisterInfo();
+      const Register Tmp = TRI.getSubReg(DstReg, AIE4::sub_avail);
+      BuildMI(MBB, MBBI, DL, get(AIE4::MOV_alu_mv_mv_mv_r_sc), Tmp)
+          .addReg(TRI.getSubReg(SrcReg, AIE4::sub_srwd))
+          .addReg(SrcReg, RegState::Implicit);
+      BuildMI(MBB, MBBI, DL, get(AIE4::MOV_alu_mv_mv_mv_sc_r),
+              TRI.getSubReg(DstReg, AIE4::sub_srwd))
+          .addReg(Tmp, RegState::Kill);
+    }
+    AIEBaseInstrInfo::copyPhysReg(MBB, MBBI, DL, DstReg, SrcReg, KillSrc,
+                                  RenamableDest, RenamableSrc);
   } else {
     AIEBaseInstrInfo::copyPhysReg(MBB, MBBI, DL, DstReg, SrcReg, KillSrc,
                                   RenamableDest, RenamableSrc);
@@ -1137,6 +1156,10 @@ void AIE4InstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
     MachineRegisterInfo &MRI = MBB.getParent()->getRegInfo();
     Register LoTmp = MRI.createVirtualRegister(&AIE4::VEC1024RegClass);
     Register HiTmp = MRI.createVirtualRegister(&AIE4::VEC1024RegClass);
+    // sub_srwd is only read when the pseudo is expanded, through WdTmp. The
+    // implicit use of the full composite keeps that lane live up to here
+    // without reading it on its own, as it is often undefined.
+    Register WdTmp = MRI.createVirtualRegister(&AIE4::mRmRegClass);
     if (SrcReg.isPhysical()) {
       BuildMI(MBB, I, DL, get(AIE4::COPY), LoTmp)
           .addReg(TRI->getSubReg(SrcReg, AIE4::sub_lo_fifo),
@@ -1144,7 +1167,7 @@ void AIE4InstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
       BuildMI(MBB, I, DL, get(AIE4::COPY), HiTmp)
           .addReg(TRI->getSubReg(SrcReg, AIE4::sub_hi_fifo),
                   getKillRegState(IsKill));
-      BuildMI(MBB, I, DL, get(AIE4::VST_PLFR_SPILL))
+      BuildMI(MBB, I, DL, get(AIE4::VST_PLFR_SPILL), WdTmp)
           .addReg(LoTmp, getKillRegState(true))
           .addReg(HiTmp, getKillRegState(true))
           .addReg(TRI->getSubReg(SrcReg, AIE4::sub_avail),
@@ -1152,19 +1175,21 @@ void AIE4InstrInfo::storeRegToStackSlot(MachineBasicBlock &MBB,
           .addReg(TRI->getSubReg(SrcReg, AIE4::sub_ptr),
                   getKillRegState(IsKill))
           .addFrameIndex(FI)
-          .addMemOperand(CreateMMO(FI));
+          .addMemOperand(CreateMMO(FI))
+          .addReg(SrcReg, RegState::Implicit);
     } else {
       BuildMI(MBB, I, DL, get(AIE4::COPY), LoTmp)
           .addReg(SrcReg, 0, AIE4::sub_lo_fifo);
       BuildMI(MBB, I, DL, get(AIE4::COPY), HiTmp)
           .addReg(SrcReg, 0, AIE4::sub_hi_fifo);
-      BuildMI(MBB, I, DL, get(AIE4::VST_PLFR_SPILL))
+      BuildMI(MBB, I, DL, get(AIE4::VST_PLFR_SPILL), WdTmp)
           .addReg(LoTmp, getKillRegState(true))
           .addReg(HiTmp, getKillRegState(true))
           .addReg(SrcReg, getKillRegState(IsKill), AIE4::sub_avail)
           .addReg(SrcReg, getKillRegState(IsKill), AIE4::sub_ptr)
           .addFrameIndex(FI)
-          .addMemOperand(CreateMMO(FI));
+          .addMemOperand(CreateMMO(FI))
+          .addReg(SrcReg, RegState::Implicit);
     }
     return;
   } else if (regClassMatches(AIE4::eMXI_YsRegClass, RC, SrcReg)) {
@@ -3488,6 +3513,160 @@ AIE4InstrInfo::getTiedRegInfo(unsigned Opcode) const {
             /*SrcOp=*/
             {{/*OpIdx=*/11, /*SubRegIdx=*/AIE4::NoSubRegister,
               /*SubRegsSplit=*/Split3DReg}}}};
+
+  // ========================================================================
+  // FIFO LOAD: Stream-switch FILL
+  // (outs mSRFifo_wd:$sr_wd, eLdFifoReg, mRF2), (ins ePS, eLdFifoReg, mRF2)
+  // The pointer is read only; sr_wd is the srFifo*_wd of the same index.
+  // Tied: sr_wd(0), fifo(1)=fifo(4), pos(2)=pos(5), ptr(3)
+  // ========================================================================
+  case AIE4::VLDA_FILL_normal_fill_ss:
+  case AIE4::VLDB_FILL_normal_fill_ss:
+    return {TiedRegOperands{
+        /*DstOps=*/{{/*OpIdx=*/0, /*SubRegIdx=*/AIE4::sub_srwd},
+                    {/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_fifo},
+                    {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*SrcOps=*/
+        {{/*OpIdx=*/3, /*SubRegIdx=*/AIE4::sub_ptr},
+         {/*OpIdx=*/4, /*SubRegIdx=*/AIE4::sub_fifo},
+         {/*OpIdx=*/5, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*NewSuperClass=*/&AIE4::ePSRFLdFRegClass}};
+
+  // ========================================================================
+  // FIFO LOAD: Stream-switch POP (with dst)
+  // (outs DST, mSRFifo_wd:$sr_wd, eLdFifoReg, mRF2),
+  // (ins ePS, eLdFifoReg, mRF2)
+  // The pointer is read only; sr_wd is the srFifo*_wd of the same index.
+  // Tied: sr_wd(1), fifo(2)=fifo(5), pos(3)=pos(6), ptr(4)
+  // ========================================================================
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxfy_normal_ss_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_mxiy_normal_ss_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_r:
+  case AIE4::VLDA_POP_dmy_lda_fifo_x_normal_ss_pop:
+  case AIE4::VLDA_POP_dmy_lda_fifo_y_normal_ss_pop:
+  case AIE4::VLDA_POP_ebs8_dmy_lda_fifo_mxiby_normal_ss_pop:
+  case AIE4::VLDA_POP_fp4_dmy_lda_fifo_mxfp4_normal_ss_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_fp6_normal_ss_pop:
+  case AIE4::VLDA_POP_fp6_dmy_lda_fifo_mxfp6_normal_ss_pop:
+  case AIE4::VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_unpackSign0:
+  case AIE4::VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_unpackSign1:
+  case AIE4::VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_unpackSign0:
+  case AIE4::VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_unpackSign1:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxfy_normal_ss_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo2_dmy_ldb_fifo_mxiy_normal_ss_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_x_normal_ss_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_y_normal_ss_pop:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_normal_ss_pop:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo2_dmy_ldb_fifo_mxiby_normal_ss_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4_normal_ss_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6_normal_ss_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_normal_ss_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6_normal_ss_pop:
+    return {TiedRegOperands{
+        /*DstOps=*/{{/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_srwd},
+                    {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_fifo},
+                    {/*OpIdx=*/3, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*SrcOps=*/
+        {{/*OpIdx=*/4, /*SubRegIdx=*/AIE4::sub_ptr},
+         {/*OpIdx=*/5, /*SubRegIdx=*/AIE4::sub_fifo},
+         {/*OpIdx=*/6, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*NewSuperClass=*/&AIE4::ePSRFLdFRegClass}};
+
+  // ========================================================================
+  // FIFO LOAD: Stream-switch POP to staging (no dst_out)
+  // (outs mSRFifo_wd:$sr_wd, eLdFifoReg, mRF2b),
+  // (ins eI/c5u:$dst, ePS, eLdFifoReg, mRF2b)
+  // The pointer is read only; sr_wd is the srFifo*_wd of the same index.
+  // Tied: sr_wd(0), fifo(1)=fifo(5), pos(2)=pos(6), ptr(4)
+  // ========================================================================
+  case AIE4::VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_z_unpackSign0:
+  case AIE4::VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_z_unpackSign1:
+  case AIE4::
+      VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_zi_mI_idx_raw_E6_unpackSign0:
+  case AIE4::
+      VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_zi_mI_idx_raw_E6_unpackSign1:
+  case AIE4::VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_z_unpackSign0:
+  case AIE4::VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_z_unpackSign1:
+  case AIE4::
+      VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_zi_mI_idx_raw_E6_unpackSign0:
+  case AIE4::
+      VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_zi_mI_idx_raw_E6_unpackSign1:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_normal_ss_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_normal_ss_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_normal_ss_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_normal_ss_pop:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_normal_ss_pop:
+  case AIE4::
+      VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_normal_ss_pop:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_normal_ss_pop:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_ss_pop_mI_idx_raw_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_normal_ss_pop:
+    return {TiedRegOperands{
+        /*DstOps=*/{{/*OpIdx=*/0, /*SubRegIdx=*/AIE4::sub_srwd},
+                    {/*OpIdx=*/1, /*SubRegIdx=*/AIE4::sub_fifo},
+                    {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*SrcOps=*/
+        {{/*OpIdx=*/4, /*SubRegIdx=*/AIE4::sub_ptr},
+         {/*OpIdx=*/5, /*SubRegIdx=*/AIE4::sub_fifo},
+         {/*OpIdx=*/6, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*NewSuperClass=*/&AIE4::ePSRFLdFRegClass}};
+
+  // ========================================================================
+  // FIFO LOAD: Stream-switch POP to staging (idx_pm, with dst_out)
+  // (outs mSRFifo_wd:$sr_wd, eI:$dst_out, eLdFifoReg, mRF2b),
+  // (ins eI:$dst, ePS, eLdFifoReg, mRF2b)
+  // The pointer is read only; sr_wd is the srFifo*_wd of the same index.
+  // Tied: sr_wd(0), fifo(2)=fifo(6), pos(3)=pos(7), ptr(5)
+  // ========================================================================
+  case AIE4::
+      VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_zi_mI_idx_pm_E6_unpackSign0:
+  case AIE4::
+      VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_zi_mI_idx_pm_E6_unpackSign1:
+  case AIE4::
+      VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_zi_mI_idx_pm_E6_unpackSign0:
+  case AIE4::
+      VLDB_POP_UNPACK_8x_dmy_ldb_fifo_unpack_8x_zi_mI_idx_pm_E6_unpackSign1:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzf_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_qzi_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zf_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_zi_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::
+      VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_fp6z_idx_normal_ss_pop_mI_idx_pm_E6:
+  case AIE4::VLDB_POP_fp6_dmy_ldb_fifo_mxfp6z_idx_normal_ss_pop_mI_idx_pm_E6:
+    return {TiedRegOperands{
+        /*DstOps=*/{{/*OpIdx=*/0, /*SubRegIdx=*/AIE4::sub_srwd},
+                    {/*OpIdx=*/2, /*SubRegIdx=*/AIE4::sub_fifo},
+                    {/*OpIdx=*/3, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*SrcOps=*/
+        {{/*OpIdx=*/5, /*SubRegIdx=*/AIE4::sub_ptr},
+         {/*OpIdx=*/6, /*SubRegIdx=*/AIE4::sub_fifo},
+         {/*OpIdx=*/7, /*SubRegIdx=*/AIE4::sub_avail}},
+        /*NewSuperClass=*/&AIE4::ePSRFLdFRegClass}};
 
   default:
     return {};
