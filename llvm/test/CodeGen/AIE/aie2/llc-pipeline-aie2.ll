@@ -213,6 +213,10 @@
 
 ; AIE-O0123-NEXT:      Eliminate PHI nodes for register allocation
 ; AIE-O0123-NEXT:      AIE sub-reg constrainer
+
+; AIE-O0-NEXT:      MachineDominator Tree Construction
+; AIE-O1-NEXT:      MachineDominator Tree Construction
+
 ; AIE-O0123-NEXT:      AIE sibling loop vreg merger
 ; AIE-O0123-NEXT:      Two-Address instruction pass
 
@@ -222,7 +226,6 @@
 ; AIE-O0-NEXT:      Lazy Machine Block Frequency Analysis
 ; AIE-O0-NEXT:      Machine Optimization Remark Emitter
 
-; AIE-O1-NEXT:      MachineDominator Tree Construction
 ; AIE-O123-NEXT:      Slot index numbering
 ; AIE-O123-NEXT:      Live Interval Analysis
 ; AIE-O123-NEXT:      Register Coalescer
@@ -290,6 +293,7 @@
 ; AIE-O123-NEXT:      AIE Hardware Loops pass
 
 ; AIE-O0123-NEXT:      AIE pseudo branch expansion
+; AIE-O123-NEXT:      AIE OLP MOV rotation for sibling optimization
 ; AIE-O0123-NEXT:      MachineDominator Tree Construction
 ; AIE-O0123-NEXT:      Machine Natural Loop Construction
 

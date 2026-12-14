@@ -10,6 +10,7 @@
 
 #include "InputFiles.h"
 #include "Target.h"
+#include "llvm/MC/AIERelocationPatch.h"
 #include "llvm/Support/ErrorHandling.h"
 
 using namespace llvm;
@@ -34,9 +35,9 @@ static const std::vector<std::vector<uint8_t>> nopInstructions = {
     {0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00},
     {0x01, 0x00, 0x01, 0x00, 0x01, 0x00, 0x01, 0x00}};
 
-class AIE final : public TargetInfo {
+class AIETarget final : public TargetInfo {
 public:
-  AIE(Ctx &ctx);
+  AIETarget(Ctx &ctx);
   uint32_t calcEFlags() const override;
   RelExpr getRelExpr(RelType Type, const Symbol &S,
                      const uint8_t *Loc) const override;
@@ -47,11 +48,12 @@ private:
   void relocateAIE2(uint8_t *Loc, const Relocation &rel, uint64_t Val) const;
   void relocateAIE2P(uint8_t *Loc, const Relocation &rel, uint64_t Val) const;
   void relocateAIE2PS(uint8_t *Loc, const Relocation &rel, uint64_t Val) const;
+  void relocateAIE4(uint8_t *Loc, const Relocation &rel, uint64_t Val) const;
 };
 
 } // end anonymous namespace
 
-AIE::AIE(Ctx &ctx) : TargetInfo(ctx) {
+AIETarget::AIETarget(Ctx &ctx) : TargetInfo(ctx) {
   // FIXME: How do we represent this?
   // noneRel = R_AIE_NONE;
 
@@ -67,254 +69,110 @@ static uint32_t getEFlags(InputFile *F) {
   return cast<ObjFile<ELF32LE>>(F)->getObj().getHeader().e_flags;
 }
 
-uint32_t AIE::calcEFlags() const {
+uint32_t AIETarget::calcEFlags() const {
   assert(!ctx.objectFiles.empty());
 
   uint32_t Target = getEFlags(ctx.objectFiles.front());
   return Target;
 }
 
-RelExpr AIE::getRelExpr(const RelType Type, const Symbol &S,
-                          const uint8_t *Loc) const {
+RelExpr AIETarget::getRelExpr(const RelType Type, const Symbol &S,
+                              const uint8_t *Loc) const {
+  // Get architecture version from EFlags
+  unsigned Arch = calcEFlags() & 0x7;
+
+  // AIE4 PC-relative relocations
+  if (Arch == 6) { // AIE4
+    switch (Type) {
+    case 25: // R_AIE_25: PC-relative in iword[32] @165
+    case 26: // R_AIE_26: PC-relative in iword[8] @5
+    case 27: // R_AIE_27: PC-relative in iword[10] @30
+    case 28: // R_AIE_28: PC-relative in iword[12] @48
+    case 29: // R_AIE_29: PC-relative in iword[14] @29
+    case 30: // R_AIE_30: PC-relative in iword[16] @29
+    case 31: // R_AIE_31: PC-relative in iword[18] @29
+    case 32: // R_AIE_32: PC-relative in iword[20] @69
+    case 33: // R_AIE_33: PC-relative bar_cnd in iword[32] @170
+    case 34: // R_AIE_34: PC-relative bar_cnd in iword[8] @10
+    case 35: // R_AIE_35: PC-relative bar_cnd in iword[10] @35
+    case 36: // R_AIE_36: PC-relative bar_cnd in iword[12] @53
+    case 37: // R_AIE_37: PC-relative bar_cnd in iword[14] @34
+    case 38: // R_AIE_38: PC-relative bar_cnd in iword[16] @34
+    case 39: // R_AIE_39: PC-relative bar_cnd in iword[18] @34
+    case 40: // R_AIE_40: PC-relative bar_cnd in iword[20] @74
+    // PC-relative relocations (49-56): zero-overhead loop (ls_wm, le_wm)
+    case 49: // R_AIE_49: PC-relative zloop in iword[32] @165
+    case 50: // R_AIE_50: PC-relative zloop in iword[8] @5
+    case 51: // R_AIE_51: PC-relative zloop in iword[10] @30
+    case 52: // R_AIE_52: PC-relative zloop in iword[12] @48
+    case 53: // R_AIE_53: PC-relative zloop in iword[14] @29
+    case 54: // R_AIE_54: PC-relative zloop in iword[16] @29
+    case 55: // R_AIE_55: PC-relative zloop in iword[18] @29
+    case 56: // R_AIE_56: PC-relative zloop in iword[20] @69
+      return R_PC;
+    default:
+      break;
+    }
+  }
+
   switch (Type) {
   default:
     return R_ABS;
   }
 }
 
-// Read an N byte value from Loc in little-endian fashion.
-// N should be even and not more than eight.
-static uint64_t readNBytes(int N, uint8_t *Loc) {
-  uint64_t Result = 0;
-  switch (N) {
-  case 0:
-    break;
-  case 2:
-    Result = read16le(Loc);
-    break;
-  case 4:
-    Result = read32le(Loc);
-    break;
-  case 6:
-    Result = read16le(Loc + 4);
-    Result = (Result << 32) | read32le(Loc);
-    break;
-  case 8:
-    Result = read32le(Loc + 4);
-    Result = (Result << 32) | read32le(Loc);
-    break;
-  default:
-    assert(false && "Unexpected read size");
-  }
-  return Result;
-}
-
-// Write N bytes of Value to Loc in little-endian fashion.
-// N should be even and not more than eight.
-static void writeNBytes(int N, uint8_t *Loc, uint64_t Value) {
-  const uint64_t M32 = 0xffffffff;
-  const uint64_t M16 = 0xffff;
-  switch (N) {
-  case 0:
-    break;
-  case 2:
-    write16le(Loc, Value & M16);
-    break;
-  case 4:
-    write32le(Loc, Value & M32);
-    break;
-  case 6:
-    write32le(Loc, Value & M32);
-    write16le(Loc + 4, (Value >> 32) & M16);
-    break;
-  case 8:
-    write32le(Loc, Value & M32);
-    write32le(Loc + 4, (Value >> 32) & M32);
-    break;
-  default:
-    assert(false && "Unexpected write size");
-  }
-}
-
-/// Implements patching instruction bundles of even size <= 16 bytes.
-/// Basic operation reads in a multi-word image from the section data,
-/// aligns the field value to the right position, selects bits from the
-/// image and the patch field using a selection mask and writes the result
-/// back to the section data.
-class RelocationPatch {
-  // Workspace (256-bit = 4x64-bit lanes)
-  uint64_t val[4];
-
-public:
-  RelocationPatch() {
-    val[0] = 0;
-    val[1] = 0;
-    val[2] = 0;
-    val[3] = 0;
-  }
-  RelocationPatch(uint64_t vl, uint64_t vh = 0) {
-    val[0] = vl;
-    val[1] = vh;
-    val[2] = 0;
-    val[3] = 0;
-  }
-
-  /// Construct a value from the \p n bytes in memory pointed by \p loc
-  /// Widened to support up to 32 bytes (256 bits).
-  RelocationPatch(int n, uint8_t *loc) {
-    assert(n <= 32);
-    int i = 0;
-    while (n > 8) {
-      val[i++] = readNBytes(8, loc);
-      n -= 8;
-      loc += 8;
-    }
-    val[i] = readNBytes(n, loc);
-    // Zero any remaining lanes
-    while (++i < 4)
-      val[i] = 0;
-  }
-
-  /// Shift \p *this left by \p shift bits (0 <= shift < 256)
-  RelocationPatch operator<<(int shift) const {
-    RelocationPatch r = *this;
-    assert(shift < 256);
-    assert(shift >= 0);
-    if (shift == 0) {
-      // Avoid UB: val[0] >> (64 - shift) would right-shift by 64 when shift==0.
-      return r;
-    }
-
-    // First shift by words
-    while (shift >= 64) {
-      for (int i = 3; i > 0; i--) {
-        r.val[i] = r.val[i - 1];
-      }
-      r.val[0] = 0;
-      shift -= 64;
-    }
-
-    // Then shift remaining bits across words
-    if (shift != 0) {
-      const int rshift = 64 - shift;
-      for (int i = 3; i > 0; i--) {
-        r.val[i] = (r.val[i] << shift) | (r.val[i - 1] >> rshift);
-      }
-      r.val[0] = r.val[0] << shift;
-    }
-
-    return r;
-  }
-
-  /// Patch \size bits of \p field at position \p shift in the workspace
-  void patch(RelocationPatch field, uint32_t size, uint32_t shift) {
-    assert(size <= 64);
-    // Create a mask of the field size
-    RelocationPatch mask(~(size == 64 ? uint64_t(0) : ~uint64_t(0) << size));
-
-    // Shift both into position
-    field = field << shift;
-    mask = mask << shift;
-
-    // Do the insertion across all lanes
-    val[0] = (val[0] & ~mask.val[0]) | (field.val[0] & mask.val[0]);
-    val[1] = (val[1] & ~mask.val[1]) | (field.val[1] & mask.val[1]);
-    val[2] = (val[2] & ~mask.val[2]) | (field.val[2] & mask.val[2]);
-    val[3] = (val[3] & ~mask.val[3]) | (field.val[3] & mask.val[3]);
-  }
-
-  /// Write the \p n bytes patch back to memory at location \p loc
-  void write(int n, uint8_t *loc) {
-    assert(n <= 32);
-    int i = 0;
-    while (n > 8) {
-      writeNBytes(8, loc, val[i++]);
-      n -= 8;
-      loc += 8;
-    }
-    writeNBytes(n, loc, val[i]);
-  }
-};
-
-// Patch the memory bytes Loc[0..N-1] with a field extracted from V.
-// The memory is organised in little endian fashion, i.e. Loc[0] holds the least
-// significant bits. We handle the memory content (the image) as one value
-// of N*8 bits.
-// Hi and Lo are the positions, counting from lsb = 0, of the msb and lsb
-// of the field of V.
-// Pos indicates the msb of the destination field in the image.
-static void patchNBytes(uint32_t N, uint8_t *Loc, uint64_t V, uint32_t Hi,
-                        uint32_t Lo, uint32_t Pos) {
-
-  assert(N <= 16);
-  assert(Hi >= Lo);
-  assert(Hi <= 63);
-
-  // The size of the area to be patched
-  const uint32_t BitSize = N * 8;
-  // The field size, which is the same in V and Image
-  const uint32_t FieldSize = Hi - Lo + 1;
-  assert(Pos < BitSize);
-  // We could just return, but I think relocations of zero bits
-  // should be avoided.
-  assert(FieldSize > 0);
-  assert(FieldSize <= 64);
-  assert(Pos + FieldSize <= BitSize);
-
-  // Read bytes to be patched in wide representation
-  RelocationPatch Image(N, Loc);
-
-  // Pos is the msb, the shift count needs the lsb
-  const uint32_t Shift = BitSize - Pos - FieldSize;
-
-  // Align field with bit 0, and put it in a wide representation.
-  // Excess high bits will be masked off when patching
-  RelocationPatch Field(V >> Lo);
-
-  // Patch it
-  Image.patch(Field, FieldSize, Shift);
-
-  // Write back
-  Image.write(N, Loc);
-}
-
 static void patch4bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                         uint32_t End, uint32_t Pos) {
-  patchNBytes(4, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(4, Loc, V, Begin, End, Pos);
 }
 
 static void patch6bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                         uint32_t End, uint32_t Pos) {
-  patchNBytes(6, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(6, Loc, V, Begin, End, Pos);
 }
 
 static void patch8bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                         uint32_t End, uint32_t Pos) {
-  patchNBytes(8, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(8, Loc, V, Begin, End, Pos);
 }
 
 static void patch10bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                          uint32_t End, uint32_t Pos) {
-  patchNBytes(10, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(10, Loc, V, Begin, End, Pos);
 }
 
 static void patch12bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                          uint32_t End, uint32_t Pos) {
-  patchNBytes(12, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(12, Loc, V, Begin, End, Pos);
 }
 
 static void patch14bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                          uint32_t End, uint32_t Pos) {
-  patchNBytes(14, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(14, Loc, V, Begin, End, Pos);
 }
 
 static void patch16bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
                          uint32_t End, uint32_t Pos) {
-  patchNBytes(16, Loc, V, Begin, End, Pos);
+  ::llvm::AIE::patchNBytes(16, Loc, V, Begin, End, Pos);
 }
 
-void AIE::relocateAIE1(uint8_t *Loc, const Relocation &rel,
-                       uint64_t Val) const {
+static void patch18bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
+                         uint32_t End, uint32_t Pos) {
+  ::llvm::AIE::patchNBytes(18, Loc, V, Begin, End, Pos);
+}
+
+static void patch20bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
+                         uint32_t End, uint32_t Pos) {
+  ::llvm::AIE::patchNBytes(20, Loc, V, Begin, End, Pos);
+}
+
+static void patch32bytes(uint8_t *Loc, const uint64_t V, uint32_t Begin,
+                         uint32_t End, uint32_t Pos) {
+  ::llvm::AIE::patchNBytes(32, Loc, V, Begin, End, Pos);
+}
+
+void AIETarget::relocateAIE1(uint8_t *Loc, const Relocation &rel,
+                             uint64_t Val) const {
   if (errorHandler().verbose)
         lld::outs() << "Relocation expr=" << rel.expr << " " << rel.type << "@"
                     << getErrorLoc(ctx, Loc) << "\n";
@@ -353,8 +211,9 @@ void AIE::relocateAIE1(uint8_t *Loc, const Relocation &rel,
     return;
   }
 }
-void AIE::relocateAIE2(uint8_t *Loc, const Relocation &rel,
-                       uint64_t Val) const {
+
+void AIETarget::relocateAIE2(uint8_t *Loc, const Relocation &rel,
+                             uint64_t Val) const {
   if (errorHandler().verbose)
     lld::outs() << "Relocation expr=" << rel.expr << " " << rel.type << "@"
                 << getErrorLoc(ctx, Loc) << "\n";
@@ -394,8 +253,9 @@ void AIE::relocateAIE2(uint8_t *Loc, const Relocation &rel,
     return;
   }
 }
-void AIE::relocateAIE2P(uint8_t *Loc, const Relocation &rel,
-                        uint64_t Val) const {
+
+void AIETarget::relocateAIE2P(uint8_t *Loc, const Relocation &rel,
+                              uint64_t Val) const {
   if (errorHandler().verbose)
     lld::outs() << "Relocation expr=" << rel.expr << " " << rel.type << "@"
                 << getErrorLoc(ctx, Loc) << "\n";
@@ -434,8 +294,72 @@ void AIE::relocateAIE2P(uint8_t *Loc, const Relocation &rel,
   }
 }
 
-void AIE::relocateAIE2PS(uint8_t *Loc, const Relocation &rel,
-                         uint64_t Val) const {
+void AIETarget::relocateAIE4(uint8_t *Loc, const Relocation &rel,
+                             uint64_t Val) const {
+  if (errorHandler().verbose)
+    lld::outs() << "Relocation expr=" << rel.expr << " " << rel.type << "@"
+                << getErrorLoc(ctx, Loc) << "\n";
+
+  // Relocation applied to debug_info
+  if (rel.expr == R_NONE) {
+    checkUInt(ctx, Loc, Val, 20, rel);
+    patch4bytes(Loc, Val, 19, 0, 12);
+    return;
+  }
+
+  switch (rel.type) {
+    // Most relocations are implemented in a file which is
+    // automatically generated from the processor description.
+#include "AIE4_rela.inc"
+  // 57 : (symbol_addr_AR  + addend )  :  addr [19..0]@0 in w8[4]
+  // 59 : (symbol_addr_AR  + addend )  :  addr [19..0]@0 in tm_byte[4]
+  // 61 : (symbol_addr_AR  + addend )  :  addr [19..0]@0 in w32[1]
+  // with default addend 0
+  case 57:
+  case 59:
+  case 61:
+    checkUInt(ctx, Loc, Val, 20, rel);
+    patch4bytes(Loc, Val, 19, 0, 12);
+    return;
+  // 58 : (symbol_addr_AR  + addend )  :  w32 [31..0]@0 in w8[4]
+  // 60 : (symbol_addr_AR  + addend )  :  w32 [31..0]@0 in tm_byte[4]
+  // 62 : (symbol_addr_AR  + addend )  :  w32 [31..0]@0 in w32[1]
+  // with default addend 0
+  case 58:
+  case 60:
+  case 62:
+    checkUInt(ctx, Loc, Val, 32, rel);
+    patch4bytes(Loc, Val, 31, 0, 0);
+    return;
+  // 63 : (symbol_addr_AR  + addend )  :  u5 [4..0]@0 in w8[4]
+  // 64 : (symbol_addr_AR  + addend )  :  u5 [4..0]@0 in tm_byte[4]
+  // 65 : (symbol_addr_AR  + addend )  :  u5 [4..0]@0 in w32[1]
+  // with default addend 0
+  case 63:
+  case 64:
+  case 65:
+    checkUInt(ctx, Loc, Val, 5, rel);
+    patch4bytes(Loc, Val, 4, 0, 27);
+    return;
+  // 66 : (symbol_addr_AR  + addend )  :  u1 [0..0]@0 in w8[4]
+  // 67 : (symbol_addr_AR  + addend )  :  u1 [0..0]@0 in tm_byte[4]
+  // 68 : (symbol_addr_AR  + addend )  :  u1 [0..0]@0 in w32[1]
+  // with default addend 0
+  case 66:
+  case 67:
+  case 68:
+    checkUInt(ctx, Loc, Val, 1, rel);
+    patch4bytes(Loc, Val, 0, 0, 31);
+    return;
+  default:
+    error(getErrorLoc(ctx, Loc) +
+          "unimplemented relocation: " + toStr(ctx, rel.type));
+    return;
+  }
+}
+
+void AIETarget::relocateAIE2PS(uint8_t *Loc, const Relocation &rel,
+                               uint64_t Val) const {
   if (errorHandler().verbose)
     lld::outs() << "Relocation expr=" << rel.expr << " " << rel.type << "@"
                 << getErrorLoc(ctx, Loc) << "\n";
@@ -474,9 +398,9 @@ void AIE::relocateAIE2PS(uint8_t *Loc, const Relocation &rel,
   }
 }
 
-void AIE::relocate(uint8_t *Loc, const Relocation &rel, uint64_t Val) const {
+void AIETarget::relocate(uint8_t *Loc, const Relocation &rel,
+                         uint64_t Val) const {
   unsigned Arch = calcEFlags() & 0x7;
-
   switch (Arch) {
   case 0:
     // Backward compatible with not setting arch flags.
@@ -492,11 +416,12 @@ void AIE::relocate(uint8_t *Loc, const Relocation &rel, uint64_t Val) const {
   case 4:
     relocateAIE2PS(Loc, rel, Val);
     break;
+  case 6:
+    relocateAIE4(Loc, rel, Val);
+    break;
   default:
     llvm_unreachable("Unknown AIE version in EFLAGS");
   }
 }
 
-void elf::setAIETargetInfo(Ctx &ctx) {
-  ctx.target.reset(new AIE(ctx));
-}
+void elf::setAIETargetInfo(Ctx &ctx) { ctx.target.reset(new AIETarget(ctx)); }

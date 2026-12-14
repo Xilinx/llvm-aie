@@ -7,6 +7,9 @@
 ; RUN: llc -mtriple=aie2p -O2 \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s
 ;
 ; Regression test: normalizePhiToLoadBase must bail out when the pointer PHI
 ; is stored as a VALUE (not used as a memory address). Shifting the phi by

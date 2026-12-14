@@ -1,0 +1,226 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VEQZ_16_vec_eqz
+    $r30 = VEQZ_16_vec_eqz $x3, implicit $crfporder
+    $r26 = VEQZ_16_vec_eqz $x5, implicit $crfporder
+    $r20 = VEQZ_16_vec_eqz $x1, implicit $crfporder
+    $r22 = VEQZ_16_vec_eqz $x0, implicit $crfporder
+    $r29 = VEQZ_16_vec_eqz $x11, implicit $crfporder
+    $r23 = VEQZ_16_vec_eqz $x4, implicit $crfporder
+    $r17 = VEQZ_16_vec_eqz $x12, implicit $crfporder
+    $r24 = VEQZ_16_vec_eqz $x9, implicit $crfporder
+    $r25 = VEQZ_16_vec_eqz $x14, implicit $crfporder
+    $r27 = VEQZ_16_vec_eqz $x2, implicit $crfporder
+    $r19 = VEQZ_16_vec_eqz $x7, implicit $crfporder
+    $r21 = VEQZ_16_vec_eqz $x10, implicit $crfporder
+    $r18 = VEQZ_16_vec_eqz $x8, implicit $crfporder
+    $r28 = VEQZ_16_vec_eqz $x13, implicit $crfporder
+    $r31 = VEQZ_16_vec_eqz $x6, implicit $crfporder
+    $r16 = VEQZ_16_vec_eqz $x15, implicit $crfporder
+
+    ; VEQZ_16_vec_eqz_y
+    $l13 = VEQZ_16_vec_eqz_y $y7, implicit $crfporder
+    $l2 = VEQZ_16_vec_eqz_y $y3, implicit $crfporder
+    $l12 = VEQZ_16_vec_eqz_y $y0, implicit $crfporder
+    $l10 = VEQZ_16_vec_eqz_y $y6, implicit $crfporder
+    $l4 = VEQZ_16_vec_eqz_y $y1, implicit $crfporder
+    $l6 = VEQZ_16_vec_eqz_y $y4, implicit $crfporder
+    $l8 = VEQZ_16_vec_eqz_y $y2, implicit $crfporder
+    $l3 = VEQZ_16_vec_eqz_y $y5, implicit $crfporder
+    $l11 = VEQZ_16_vec_eqz_y $y7, implicit $crfporder
+    $l15 = VEQZ_16_vec_eqz_y $y3, implicit $crfporder
+    $l1 = VEQZ_16_vec_eqz_y $y0, implicit $crfporder
+    $l5 = VEQZ_16_vec_eqz_y $y6, implicit $crfporder
+    $l14 = VEQZ_16_vec_eqz_y $y1, implicit $crfporder
+    $l0 = VEQZ_16_vec_eqz_y $y4, implicit $crfporder
+    $l7 = VEQZ_16_vec_eqz_y $y2, implicit $crfporder
+    $l9 = VEQZ_16_vec_eqz_y $y5, implicit $crfporder
+
+    ; VEQZ_32_vec_eqz
+    $r20 = VEQZ_32_vec_eqz $x4, implicit $crfporder
+    $r26 = VEQZ_32_vec_eqz $x9, implicit $crfporder
+    $r19 = VEQZ_32_vec_eqz $x5, implicit $crfporder
+    $r21 = VEQZ_32_vec_eqz $x3, implicit $crfporder
+    $r30 = VEQZ_32_vec_eqz $x6, implicit $crfporder
+    $r27 = VEQZ_32_vec_eqz $x10, implicit $crfporder
+    $r22 = VEQZ_32_vec_eqz $x13, implicit $crfporder
+    $r18 = VEQZ_32_vec_eqz $x8, implicit $crfporder
+    $r25 = VEQZ_32_vec_eqz $x15, implicit $crfporder
+    $r16 = VEQZ_32_vec_eqz $x0, implicit $crfporder
+    $r28 = VEQZ_32_vec_eqz $x11, implicit $crfporder
+    $r17 = VEQZ_32_vec_eqz $x14, implicit $crfporder
+    $r31 = VEQZ_32_vec_eqz $x7, implicit $crfporder
+    $r29 = VEQZ_32_vec_eqz $x2, implicit $crfporder
+    $r24 = VEQZ_32_vec_eqz $x12, implicit $crfporder
+    $r23 = VEQZ_32_vec_eqz $x1, implicit $crfporder
+
+    ; VEQZ_32_vec_eqz_y
+    $r18 = VEQZ_32_vec_eqz_y $y6, implicit $crfporder
+    $r16 = VEQZ_32_vec_eqz_y $y4, implicit $crfporder
+    $r21 = VEQZ_32_vec_eqz_y $y3, implicit $crfporder
+    $r29 = VEQZ_32_vec_eqz_y $y2, implicit $crfporder
+    $r27 = VEQZ_32_vec_eqz_y $y0, implicit $crfporder
+    $r28 = VEQZ_32_vec_eqz_y $y5, implicit $crfporder
+    $r24 = VEQZ_32_vec_eqz_y $y7, implicit $crfporder
+    $r26 = VEQZ_32_vec_eqz_y $y1, implicit $crfporder
+    $r30 = VEQZ_32_vec_eqz_y $y6, implicit $crfporder
+    $r23 = VEQZ_32_vec_eqz_y $y4, implicit $crfporder
+    $r20 = VEQZ_32_vec_eqz_y $y3, implicit $crfporder
+    $r31 = VEQZ_32_vec_eqz_y $y2, implicit $crfporder
+    $r25 = VEQZ_32_vec_eqz_y $y0, implicit $crfporder
+    $r22 = VEQZ_32_vec_eqz_y $y5, implicit $crfporder
+    $r17 = VEQZ_32_vec_eqz_y $y7, implicit $crfporder
+    $r19 = VEQZ_32_vec_eqz_y $y1, implicit $crfporder
+
+    ; VEQZ_8_vec_eqz
+    $l9 = VEQZ_8_vec_eqz $x5, implicit $crfporder
+    $l2 = VEQZ_8_vec_eqz $x13, implicit $crfporder
+    $l1 = VEQZ_8_vec_eqz $x0, implicit $crfporder
+    $l11 = VEQZ_8_vec_eqz $x6, implicit $crfporder
+    $l7 = VEQZ_8_vec_eqz $x8, implicit $crfporder
+    $l15 = VEQZ_8_vec_eqz $x9, implicit $crfporder
+    $l10 = VEQZ_8_vec_eqz $x1, implicit $crfporder
+    $l3 = VEQZ_8_vec_eqz $x15, implicit $crfporder
+    $l12 = VEQZ_8_vec_eqz $x4, implicit $crfporder
+    $l5 = VEQZ_8_vec_eqz $x11, implicit $crfporder
+    $l8 = VEQZ_8_vec_eqz $x3, implicit $crfporder
+    $l14 = VEQZ_8_vec_eqz $x10, implicit $crfporder
+    $l13 = VEQZ_8_vec_eqz $x14, implicit $crfporder
+    $l0 = VEQZ_8_vec_eqz $x12, implicit $crfporder
+    $l6 = VEQZ_8_vec_eqz $x7, implicit $crfporder
+    $l4 = VEQZ_8_vec_eqz $x2, implicit $crfporder
+
+    ; VEQZ_8_vec_eqz_y
+    $x12 = VEQZ_8_vec_eqz_y $y2, implicit $crfporder
+    $x2 = VEQZ_8_vec_eqz_y $y4, implicit $crfporder
+    $x10 = VEQZ_8_vec_eqz_y $y0, implicit $crfporder
+    $x5 = VEQZ_8_vec_eqz_y $y1, implicit $crfporder
+    $x7 = VEQZ_8_vec_eqz_y $y6, implicit $crfporder
+    $x14 = VEQZ_8_vec_eqz_y $y7, implicit $crfporder
+    $x6 = VEQZ_8_vec_eqz_y $y3, implicit $crfporder
+    $x13 = VEQZ_8_vec_eqz_y $y5, implicit $crfporder
+    $x11 = VEQZ_8_vec_eqz_y $y2, implicit $crfporder
+    $x0 = VEQZ_8_vec_eqz_y $y4, implicit $crfporder
+    $x4 = VEQZ_8_vec_eqz_y $y0, implicit $crfporder
+    $x1 = VEQZ_8_vec_eqz_y $y1, implicit $crfporder
+    $x3 = VEQZ_8_vec_eqz_y $y6, implicit $crfporder
+    $x8 = VEQZ_8_vec_eqz_y $y7, implicit $crfporder
+    $x15 = VEQZ_8_vec_eqz_y $y3, implicit $crfporder
+    $x9 = VEQZ_8_vec_eqz_y $y5, implicit $crfporder
+...
+
+# CHECK: 0: 7c ea 64 e3 veqz.16 r30, x3
+# CHECK: 4: 7c ea 64 a5 veqz.16 r26, x5
+# CHECK: 8: 7c ea 64 41 veqz.16 r20, x1
+# CHECK: c: 7c ea 64 60 veqz.16 r22, x0
+# CHECK: 10: 7c ea 64 db veqz.16 r29, x11
+# CHECK: 14: 7c ea 64 74 veqz.16 r23, x4
+# CHECK: 18: 7c ea 64 1c veqz.16 r17, x12
+# CHECK: 1c: 7c ea 64 89 veqz.16 r24, x9
+# CHECK: 20: 7c ea 64 9e veqz.16 r25, x14
+# CHECK: 24: 7c ea 64 b2 veqz.16 r27, x2
+# CHECK: 28: 7c ea 64 37 veqz.16 r19, x7
+# CHECK: 2c: 7c ea 64 5a veqz.16 r21, x10
+# CHECK: 30: 7c ea 64 28 veqz.16 r18, x8
+# CHECK: 34: 7c ea 64 cd veqz.16 r28, x13
+# CHECK: 38: 7c ea 64 f6 veqz.16 r31, x6
+# CHECK: 3c: 7c ea 64 0f veqz.16 r16, x15
+# CHECK: 40: 7c ea 9c de veqz.16 r27:r26, y7
+# CHECK: 44: 7c ea 9c 26 veqz.16 r5:r4, y3
+# CHECK: 48: 7c ea 9c c0 veqz.16 r25:r24, y0
+# CHECK: 4c: 7c ea 9c ac veqz.16 r21:r20, y6
+# CHECK: 50: 7c ea 9c 42 veqz.16 r9:r8, y1
+# CHECK: 54: 7c ea 9c 68 veqz.16 r13:r12, y4
+# CHECK: 58: 7c ea 9c 84 veqz.16 r17:r16, y2
+# CHECK: 5c: 7c ea 9c 3a veqz.16 r7:r6, y5
+# CHECK: 60: 7c ea 9c be veqz.16 r23:r22, y7
+# CHECK: 64: 7c ea 9c f6 veqz.16 r31:r30, y3
+# CHECK: 68: 7c ea 9c 10 veqz.16 r3:r2, y0
+# CHECK: 6c: 7c ea 9c 5c veqz.16 r11:r10, y6
+# CHECK: 70: 7c ea 9c e2 veqz.16 r29:r28, y1
+# CHECK: 74: 7c ea 9c 08 veqz.16 r1:r0, y4
+# CHECK: 78: 7c ea 9c 74 veqz.16 r15:r14, y2
+# CHECK: 7c: 7c ea 9c 9a veqz.16 r19:r18, y5
+# CHECK: 80: 7c ea a4 44 veqz.32 r20, x4
+# CHECK: 84: 7c ea a4 a9 veqz.32 r26, x9
+# CHECK: 88: 7c ea a4 35 veqz.32 r19, x5
+# CHECK: 8c: 7c ea a4 53 veqz.32 r21, x3
+# CHECK: 90: 7c ea a4 e6 veqz.32 r30, x6
+# CHECK: 94: 7c ea a4 ba veqz.32 r27, x10
+# CHECK: 98: 7c ea a4 6d veqz.32 r22, x13
+# CHECK: 9c: 7c ea a4 28 veqz.32 r18, x8
+# CHECK: a0: 7c ea a4 9f veqz.32 r25, x15
+# CHECK: a4: 7c ea a4 00 veqz.32 r16, x0
+# CHECK: a8: 7c ea a4 cb veqz.32 r28, x11
+# CHECK: ac: 7c ea a4 1e veqz.32 r17, x14
+# CHECK: b0: 7c ea a4 f7 veqz.32 r31, x7
+# CHECK: b4: 7c ea a4 d2 veqz.32 r29, x2
+# CHECK: b8: 7c ea a4 8c veqz.32 r24, x12
+# CHECK: bc: 7c ea a4 71 veqz.32 r23, x1
+# CHECK: c0: 7c ea 1c 2d veqz.32 r18, y6
+# CHECK: c4: 7c ea 1c 09 veqz.32 r16, y4
+# CHECK: c8: 7c ea 1c 57 veqz.32 r21, y3
+# CHECK: cc: 7c ea 1c d5 veqz.32 r29, y2
+# CHECK: d0: 7c ea 1c b1 veqz.32 r27, y0
+# CHECK: d4: 7c ea 1c cb veqz.32 r28, y5
+# CHECK: d8: 7c ea 1c 8f veqz.32 r24, y7
+# CHECK: dc: 7c ea 1c a3 veqz.32 r26, y1
+# CHECK: e0: 7c ea 1c ed veqz.32 r30, y6
+# CHECK: e4: 7c ea 1c 79 veqz.32 r23, y4
+# CHECK: e8: 7c ea 1c 47 veqz.32 r20, y3
+# CHECK: ec: 7c ea 1c f5 veqz.32 r31, y2
+# CHECK: f0: 7c ea 1c 91 veqz.32 r25, y0
+# CHECK: f4: 7c ea 1c 6b veqz.32 r22, y5
+# CHECK: f8: 7c ea 1c 1f veqz.32 r17, y7
+# CHECK: fc: 7c ea 1c 33 veqz.32 r19, y1
+# CHECK: 100: 7c ea 24 95 veqz.8 r19:r18, x5
+# CHECK: 104: 7c ea 24 2d veqz.8 r5:r4, x13
+# CHECK: 108: 7c ea 24 10 veqz.8 r3:r2, x0
+# CHECK: 10c: 7c ea 24 b6 veqz.8 r23:r22, x6
+# CHECK: 110: 7c ea 24 78 veqz.8 r15:r14, x8
+# CHECK: 114: 7c ea 24 f9 veqz.8 r31:r30, x9
+# CHECK: 118: 7c ea 24 a1 veqz.8 r21:r20, x1
+# CHECK: 11c: 7c ea 24 3f veqz.8 r7:r6, x15
+# CHECK: 120: 7c ea 24 c4 veqz.8 r25:r24, x4
+# CHECK: 124: 7c ea 24 5b veqz.8 r11:r10, x11
+# CHECK: 128: 7c ea 24 83 veqz.8 r17:r16, x3
+# CHECK: 12c: 7c ea 24 ea veqz.8 r29:r28, x10
+# CHECK: 130: 7c ea 24 de veqz.8 r27:r26, x14
+# CHECK: 134: 7c ea 24 0c veqz.8 r1:r0, x12
+# CHECK: 138: 7c ea 24 67 veqz.8 r13:r12, x7
+# CHECK: 13c: 7c ea 24 42 veqz.8 r9:r8, x2
+# CHECK: 140: 7c ea 1c c4 veqz.8 x12, y2
+# CHECK: 144: 7c ea 1c 28 veqz.8 x2, y4
+# CHECK: 148: 7c ea 1c a0 veqz.8 x10, y0
+# CHECK: 14c: 7c ea 1c 52 veqz.8 x5, y1
+# CHECK: 150: 7c ea 1c 7c veqz.8 x7, y6
+# CHECK: 154: 7c ea 1c ee veqz.8 x14, y7
+# CHECK: 158: 7c ea 1c 66 veqz.8 x6, y3
+# CHECK: 15c: 7c ea 1c da veqz.8 x13, y5
+# CHECK: 160: 7c ea 1c b4 veqz.8 x11, y2
+# CHECK: 164: 7c ea 1c 08 veqz.8 x0, y4
+# CHECK: 168: 7c ea 1c 40 veqz.8 x4, y0
+# CHECK: 16c: 7c ea 1c 12 veqz.8 x1, y1
+# CHECK: 170: 7c ea 1c 3c veqz.8 x3, y6
+# CHECK: 174: 7c ea 1c 8e veqz.8 x8, y7
+# CHECK: 178: 7c ea 1c f6 veqz.8 x15, y3
+# CHECK: 17c: 7c ea 1c 9a veqz.8 x9, y5

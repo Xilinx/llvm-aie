@@ -72,6 +72,8 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
 
   Register getStackPointerRegister() const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
+  bool isControlRegister(MCRegister PhysReg) const override;
+  bool isStatusRegister(MCRegister PhysReg) const override;
   std::optional<MCRegister> getStatusRegister(unsigned Idx) const override;
 
   const TargetRegisterClass *
@@ -107,6 +109,9 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
 
   bool isSimplifiableReservedReg(MCRegister PhysReg) const override;
 
+  bool hasPhysRegProperty(MCRegister PhysReg,
+                          PhysRegProperty Prop) const override;
+
   bool shouldCoalesce(MachineInstr *MI, const TargetRegisterClass *SrcRC,
                       unsigned SubReg, const TargetRegisterClass *DstRC,
                       unsigned DstSubReg, const TargetRegisterClass *NewRC,
@@ -122,6 +127,7 @@ struct AIE2PRegisterInfo : public AIE2PGenRegisterInfo {
   Register getPackSizeCtrlReg() const override;
   Register getSRSSignCtrlReg() const override;
   Register getSRSModeCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 };
 } // namespace llvm
 

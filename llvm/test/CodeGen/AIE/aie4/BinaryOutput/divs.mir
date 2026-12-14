@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; DIVS
+    $r27, $r31 = DIVS $r31, $r27, $r24
+    $r2, $r31 = DIVS $r31, $r2, $r23
+    $r13, $r31 = DIVS $r31, $r13, $r4
+    $r7, $r31 = DIVS $r31, $r7, $r21
+    $r10, $r31 = DIVS $r31, $r10, $r11
+    $r15, $r31 = DIVS $r31, $r15, $r3
+    $r25, $r31 = DIVS $r31, $r25, $r16
+    $r3, $r31 = DIVS $r31, $r3, $r1
+    $r26, $r31 = DIVS $r31, $r26, $r17
+    $r30, $r31 = DIVS $r31, $r30, $r31
+    $r19, $r31 = DIVS $r31, $r19, $r13
+    $r14, $r31 = DIVS $r31, $r14, $r18
+    $r12, $r31 = DIVS $r31, $r12, $r20
+    $r20, $r31 = DIVS $r31, $r20, $r7
+    $r28, $r31 = DIVS $r31, $r28, $r12
+    $r1, $r31 = DIVS $r31, $r1, $r19
+    $r16, $r31 = DIVS $r31, $r16, $r22
+    $r21, $r31 = DIVS $r31, $r21, $r9
+    $r22, $r31 = DIVS $r31, $r22, $r14
+    $r18, $r31 = DIVS $r31, $r18, $r8
+    $r23, $r31 = DIVS $r31, $r23, $r27
+    $r0, $r31 = DIVS $r31, $r0, $r5
+    $r4, $r31 = DIVS $r31, $r4, $r10
+    $r6, $r31 = DIVS $r31, $r6, $r15
+    $r9, $r31 = DIVS $r31, $r9, $r28
+    $r29, $r31 = DIVS $r31, $r29, $r6
+    $r11, $r31 = DIVS $r31, $r11, $r29
+    $r17, $r31 = DIVS $r31, $r17, $r26
+    $r24, $r31 = DIVS $r31, $r24, $r0
+    $r5, $r31 = DIVS $r31, $r5, $r30
+    $r31, $r31 = DIVS $r31, $r31, $r25
+    $r8, $r31 = DIVS $r31, $r8, $r2
+...
+
+# CHECK: 0: bc fa f0 06 divs r27, r31, r27, r24
+# CHECK: 4: bc fa ae 00 divs r2, r31, r2, r23
+# CHECK: 8: bc fa 48 03 divs r13, r31, r13, r4
+# CHECK: c: bc fa ea 01 divs r7, r31, r7, r21
+# CHECK: 10: bc fa 96 02 divs r10, r31, r10, r11
+# CHECK: 14: bc fa c6 03 divs r15, r31, r15, r3
+# CHECK: 18: bc fa 60 06 divs r25, r31, r25, r16
+# CHECK: 1c: bc fa c2 00 divs r3, r31, r3, r1
+# CHECK: 20: bc fa a2 06 divs r26, r31, r26, r17
+# CHECK: 24: bc fa be 07 divs r30, r31, r30, r31
+# CHECK: 28: bc fa da 04 divs r19, r31, r19, r13
+# CHECK: 2c: bc fa a4 03 divs r14, r31, r14, r18
+# CHECK: 30: bc fa 28 03 divs r12, r31, r12, r20
+# CHECK: 34: bc fa 0e 05 divs r20, r31, r20, r7
+# CHECK: 38: bc fa 18 07 divs r28, r31, r28, r12
+# CHECK: 3c: bc fa 66 00 divs r1, r31, r1, r19
+# CHECK: 40: bc fa 2c 04 divs r16, r31, r16, r22
+# CHECK: 44: bc fa 52 05 divs r21, r31, r21, r9
+# CHECK: 48: bc fa 9c 05 divs r22, r31, r22, r14
+# CHECK: 4c: bc fa 90 04 divs r18, r31, r18, r8
+# CHECK: 50: bc fa f6 05 divs r23, r31, r23, r27
+# CHECK: 54: bc fa 0a 00 divs r0, r31, r0, r5
+# CHECK: 58: bc fa 14 01 divs r4, r31, r4, r10
+# CHECK: 5c: bc fa 9e 01 divs r6, r31, r6, r15
+# CHECK: 60: bc fa 78 02 divs r9, r31, r9, r28
+# CHECK: 64: bc fa 4c 07 divs r29, r31, r29, r6
+# CHECK: 68: bc fa fa 02 divs r11, r31, r11, r29
+# CHECK: 6c: bc fa 74 04 divs r17, r31, r17, r26
+# CHECK: 70: bc fa 00 06 divs r24, r31, r24, r0
+# CHECK: 74: bc fa 7c 01 divs r5, r31, r5, r30
+# CHECK: 78: bc fa f2 07 divs r31, r31, r31, r25
+# CHECK: 7c: bc fa 04 02 divs r8, r31, r8, r2

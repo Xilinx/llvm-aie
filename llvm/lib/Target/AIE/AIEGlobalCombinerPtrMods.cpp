@@ -14,6 +14,8 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIEGlobalCombinerPtrMods.h"
+#include "AIECombinerHelper.h"
+#include "llvm/ADT/DenseSet.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
 #include "llvm/CodeGen/GlobalISel/MachineIRBuilder.h"
 #include "llvm/CodeGen/GlobalISel/Utils.h"
@@ -49,6 +51,35 @@ std::optional<APInt> getImm(const MachineInstr &PtrAdd,
 
   return APInt(PtrModBits, Offset->Value.getSExtValue(), /*isSigned=*/
                true);
+}
+
+/// If the pointer of \p MemI is Q = P & ~(M - 1) and the access ignores the
+/// address bits that the mask clears, accessing through P is equivalent.
+/// \return P and M in that case.
+std::optional<MaskedPointer> getAbsorbedMask(const MachineInstr &MemI,
+                                             const MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &TII) {
+  const std::optional<unsigned> NumBytes = getMemAccessBytes(MemI);
+  if (!NumBytes)
+    return std::nullopt;
+  return matchAbsorbableMaskedPointer(MemI.getOperand(1).getReg(), MRI, TII,
+                                      MemI.getOpcode(), *NumBytes);
+}
+
+/// \return whether \p Inc, an increment of the unmasked pointer, can replace
+/// the access through the mask. The increment must be a constant multiple of
+/// \p MaskAlign, and nothing derived from its result may depend on the low
+/// bits.
+bool isSafeMaskedPostInc(const MachineInstr &Inc, Align MaskAlign,
+                         const MachineRegisterInfo &MRI,
+                         const AIEBaseInstrInfo &TII) {
+  if (Inc.getOpcode() != TargetOpcode::G_PTR_ADD)
+    return false;
+  const std::optional<APInt> Imm = getImm(Inc, MRI);
+  if (!Imm || (Imm->getSExtValue() & (MaskAlign.value() - 1)) != 0)
+    return false;
+
+  return allUsersIgnoreLowBits(Inc.getOperand(0).getReg(), MaskAlign, MRI, TII);
 }
 
 /// Walk up a chain of constant-offset G_PTR_ADDs starting at \p Ptr.
@@ -667,6 +698,18 @@ PostIncCombiner::getPtrInstrs(MachineInstr *CombineRoot) const {
   for (auto &Use : MRI->use_nodbg_instructions(PtrReg)) {
     if (isCombineCandidate(*CombineRoot, Use))
       ResultInstr.push_back(&Use);
+  }
+
+  // The access may go through a mask that it ignores anyway. Then the
+  // increments of the unmasked pointer are candidates as well.
+  const std::optional<MaskedPointer> Masked =
+      getAbsorbedMask(*CombineRoot, *MRI, *TII);
+  if (Masked) {
+    for (auto &Use : MRI->use_nodbg_instructions(Masked->Base)) {
+      if (isCombineCandidate(*CombineRoot, Use) &&
+          isSafeMaskedPostInc(Use, Masked->MaskAlign, *MRI, *TII))
+        ResultInstr.push_back(&Use);
+    }
   }
 
   return ResultInstr;

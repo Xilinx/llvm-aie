@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 
 #include "clang/AST/ASTContext.h"
@@ -1538,6 +1541,22 @@ void ItaniumRecordLayoutBuilder::LayoutBitField(const FieldDecl *D) {
   bool AlignIsRequired = FieldInfo.isAlignRequired();
   unsigned char PaddingInLastUnit = 0;
 
+  // For records with aie_exact_bitint_layout attribute and _BitInt bitfields,
+  // use the exact bitfield size as the storage unit size to preserve precise
+  // memory layout without alignment rounding.
+  // getParent() is null for fields that are not members of a RecordDecl, such
+  // as Objective-C ivars.
+  if (const RecordDecl *Parent = D->getParent();
+      Parent && Parent->hasAttr<AIEExactBitIntLayoutAttr>()) {
+    if (const auto *BIT = D->getType()->getAs<BitIntType>()) {
+      unsigned ExactBits = BIT->getNumBits();
+      unsigned CharWidth = Context.getCharWidth();
+      StorageUnitSize = llvm::alignTo(ExactBits, CharWidth);
+      FieldAlign = CharWidth;
+      AlignIsRequired = false;
+    }
+  }
+
   // UnfilledBitsInLastUnit is the difference between the end of the
   // last allocated bitfield (i.e. the first bit offset available for
   // bitfields) and the end of the current data size in bits (i.e. the
@@ -1909,6 +1928,24 @@ void ItaniumRecordLayoutBuilder::LayoutField(const FieldDecl *D,
     setDeclInfo(true /* IsIncompleteArrayType */);
   } else {
     setDeclInfo(false /* IsIncompleteArrayType */);
+
+    // For records with aie_exact_bitint_layout attribute and _BitInt fields,
+    // override the field size to use the exact bit width (byte-aligned)
+    // to preserve precise memory layout without alignment rounding.
+    // getParent() is null for fields that are not members of a RecordDecl,
+    // such as Objective-C ivars.
+    if (const RecordDecl *Parent = D->getParent();
+        Parent && Parent->hasAttr<AIEExactBitIntLayoutAttr>()) {
+      if (const auto *BIT = D->getType()->getAs<BitIntType>()) {
+        unsigned ExactBits = BIT->getNumBits();
+        unsigned CharWidth = Context.getCharWidth();
+        CharUnits ExactSize =
+            Context.toCharUnitsFromBits(llvm::alignTo(ExactBits, CharWidth));
+        FieldSize = EffectiveFieldSize = ExactSize;
+        FieldAlign = Context.toCharUnitsFromBits(CharWidth);
+        AlignRequirement = AlignRequirementKind::None;
+      }
+    }
 
     // A potentially-overlapping field occupies its dsize or nvsize, whichever
     // is larger.

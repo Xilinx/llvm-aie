@@ -1,0 +1,101 @@
+# CHECK lines automatically generated using update_encodings.py
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+
+# CHECK: 0: 0c 00 nop
+# CHECK: 2: 3c 7e 7a 03 nopa
+# CHECK: 6: bc e6 cb 00 nopb
+# CHECK: a: bc fa bf 37 nopx
+# CHECK: e: 7c ea 12 3e nopm
+# CHECK: 12: bc ac 4b 07 nops
+# CHECK: 16: 5c 21 00 00 nopv
+# CHECK: 1a: 7c 3f 00 00 nopv2
+# CHECK: 1e: f4 00 00 03 18 00 00 00 nopxm
+# CHECK: 26: d0 4f 6f e0 cb 00 nopb{{.*}}nopa
+# CHECK: 2c: 04 0a 01 00 00 7e 7a 03 nopa{{.*}}nopv
+# CHECK: 34: 88 42 00 00 c0 97 01 7e 7a 03 nopa{{.*}}nopb{{.*}}nopv
+# CHECK: 3e: 01 3f bd 01 eb d2 01 00 40 21 00 00 nopv{{.*}}nops{{.*}}nopa
+# CHECK: 4a: 55 00 0a 01 00 60 5d 3a c0 97 01 7e 7a 03 nopa{{.*}}nopb{{.*}}nops{{.*}}nopv
+# CHECK: 58: 09 58 97 0e 00 5f 06 00 03 18 00 00 00 7e 7a 03 nopa{{.*}}nopxm{{.*}}nopb{{.*}}nops
+# CHECK: 68: 8d 42 00 00 be 0c 60 5d 3a 00 03 18 00 00 00 7e 7a 03 nopa{{.*}}nopxm{{.*}}nops{{.*}}nopb{{.*}}nopv
+# CHECK: 7a: 7e 00 00 0a 01 00 00 03 18 00 00 00 eb d2 c1 97 01 7e 7a 03 nopa{{.*}}nopb{{.*}}nops{{.*}}nopxm{{.*}}nopv{{.*}}nopv2
+# CHECK: 8e: 7f 00 00 0a 01 00 00 03 18 00 00 00 eb d2 c1 97 01 7e 7a 03 00 00 00 00 00 00 00 00 00 00 00 00 nop{{.*}}nopa{{.*}}nopb{{.*}}nops{{.*}}nopxm{{.*}}nopv{{.*}}nopv2
+
+---
+name:            test_nops
+alignment:       32
+body:             |
+  bb.0 (align 32):
+    NOP
+    NOPA
+    NOPB
+    NOPX
+    NOPM
+    NOPS
+    NOPV
+    NOPV2
+    NOPXM
+  BUNDLE {
+    NOPA
+    NOPB
+  }
+  BUNDLE {
+    NOPA
+    NOPV
+  }
+  BUNDLE {
+    NOPA
+    NOPB
+    NOPV
+  }
+  BUNDLE {
+    NOPA
+    NOPV
+    NOPS
+  }
+  BUNDLE {
+    NOPA
+    NOPB
+    NOPS
+    NOPV
+  }
+  BUNDLE {
+    NOPA
+    NOPB
+    NOPS
+    NOPXM
+  }
+  BUNDLE {
+    NOPA
+    NOPB
+    NOPS
+    NOPXM
+    NOPV
+  }
+  BUNDLE {
+    NOPA
+    NOPB
+    NOPS
+    NOPXM
+    NOPV
+    NOPV2
+  }
+  BUNDLE {
+    NOP
+    NOPA
+    NOPB
+    NOPS
+    NOPXM
+    NOPV
+    NOPV2
+  }
+...

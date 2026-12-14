@@ -733,10 +733,17 @@ public:
 static const std::set<int> RejectedLoopClasses{1000};
 
 bool ZeroOverheadLoop::preferPostPipeliner() {
+  // An explicit II pragma is a request to software-pipeline here; it
+  // overrides the loop-class heuristic.
+  if (HasIIPragma) {
+    LLVM_DEBUG(dbgs() << "PLI: II pragma overrides loopclass heuristic\n");
+    return false;
+  }
+
   AIE::SlotStatistics Stats = AIE::computeSlotStatistics(*LoopBlock, &TII);
   int LoopClass = classifyLoop(Stats);
   LLVM_DEBUG(dbgs() << "Stats="; Stats.dumpShort();
-             dbgs() << format("\nLoopClass=%d", LoopClass));
+             dbgs() << format("\nLoopClass=%d\n", LoopClass));
 
   if (RejectedLoopClasses.count(LoopClass)) {
     LLVM_DEBUG(dbgs() << format("PLI: Leaving loopclass %d for PostPipeliner\n",

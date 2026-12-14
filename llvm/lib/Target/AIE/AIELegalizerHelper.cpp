@@ -26,6 +26,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/RuntimeLibcalls.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <cassert>
@@ -199,6 +200,8 @@ static unsigned getVShiftIntrID(const AIEBaseSubtarget &ST) {
     return Intrinsic::aie2p_vshift_I512_I512;
   if (ST.isAIE2PS())
     return Intrinsic::aie2ps_vshift_I512_I512;
+  if (ST.isAIE4())
+    return Intrinsic::aie4_vshift_I512_I512;
   llvm_unreachable("Called with unknown target triple!");
 }
 
@@ -213,7 +216,7 @@ bool AIELegalizerHelper::legalizeG_BUILD_VECTOR(LegalizerHelper &Helper,
   unsigned DstVecSize = DstVecTy.getSizeInBits();
   const LLT DstVecEltTy = DstVecTy.getElementType();
   const unsigned EltSize = DstVecEltTy.getScalarSizeInBits();
-  if (!(ST.isAIE2P() || ST.isAIE2PS())) {
+  if (!(ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4())) {
     assert(EltSize != 64 && "Not expected 64-bit elmt type vector!");
   }
 
@@ -398,14 +401,14 @@ bool AIELegalizerHelper::legalizeG_UNMERGE_VALUES(LegalizerHelper &Helper,
   const LLT FirstTy = MRI.getType(FirstReg);
   const LLT LastTy = MRI.getType(LastReg);
 
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && FirstTy.isVector() &&
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) && FirstTy.isVector() &&
       FirstTy.getSizeInBits() == 128 && LastTy.getSizeInBits() == 256)
     return legalizeG_UNMERGE_VALUES_128bit(Helper, MI);
 
   // Splitting a 128-bit vector into two 64-bit halves, e.g. <4 x s32> into two
   // <2 x s32>: pad the source to a 512-bit vector and extract each half as a
   // 64-bit subvector.
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && FirstTy.isVector() &&
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) && FirstTy.isVector() &&
       LastTy.isVector() && FirstTy.getSizeInBits() == 64 &&
       LastTy.getSizeInBits() == 128) {
     const Register PaddedReg =
@@ -840,7 +843,7 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
   }
   case 256:
     if (SrcVecEltTy.getSizeInBits() == 128) {
-      assert((ST.isAIE2P() || ST.isAIE2PS()) &&
+      assert((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
              "G_EXTRACT_VECTOR_ELT of s128 not supported for the target");
       /// We can use vshuffle + pad/unpad instruction to select extract s128
       /// from <2 x s128>
@@ -860,6 +863,8 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
         if (ST.isAIE2P())
           return std::make_pair(/*Lo*/ 8, /*Hi*/ 9);
         if (ST.isAIE2PS())
+          return std::make_pair(/*Lo*/ 20, /*Hi*/ 21);
+        if (ST.isAIE4())
           return std::make_pair(/*Lo*/ 20, /*Hi*/ 21);
         llvm_unreachable("vshuffle mode value needed for target.");
       };
@@ -903,7 +908,7 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
   case 512:
   case 1024:
   case 2048: {
-    if (!(ST.isAIE2P() || ST.isAIE2PS())) {
+    if (!(ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4())) {
       assert(SrcVecSize != 2048 && "Not expected 2048 vector type!");
       assert(SrcVecEltTy != S64 && "Not expected 64-bit elmt type vector!");
     }
@@ -1274,8 +1279,134 @@ static unsigned getFCmpIntrID(const AIEBaseSubtarget &ST,
     return getAIE2PFCmpIntrID(Predicate, SwapOperands, PromoteToFP32);
   if (ST.isAIE2PS())
     return getAIE2PSFCmpIntrID(Predicate, SwapOperands, PromoteToFP32);
+  if (ST.isAIE4()) {
+    // AIE4 bf16 scalar comparisons are promoted to fp32: the bf16 bits are
+    // placed in the upper 16 bits of an s32 (G_SHL by 16), then a native
+    // scalar eq.f/ne.f/lt.f/ge.f instruction is used via G_FCMP on s32.
+    PromoteToFP32 = true;
+    return 0;
+  }
 
   llvm_unreachable("Called with unknown target triple!");
+}
+
+/// Legalize unordered fp32 G_FCMP predicates for AIE4 using inline NaN checks.
+///
+/// The hardware instructions (eq.f, ne.f, lt.f, ge.f) have IEEE ordered
+/// semantics: they return 0 when either operand is NaN. Unordered predicates
+/// are therefore expanded using the identity isnan(x) = fcmp one(x, x):
+///
+///   UNO(a,b) = one(a,a) || one(b,b)
+///   ORD(a,b) = oeq(a,a) && oeq(b,b)
+///   UGT(a,b) = UNO(a,b) || olt(b,a)
+///   UGE(a,b) = UNO(a,b) || oge(a,b)
+///   ULT(a,b) = UNO(a,b) || olt(a,b)
+///   ULE(a,b) = UNO(a,b) || oge(b,a)
+///   UNE(a,b) = UNO(a,b) || one(a,b)
+///   UEQ(a,b) = UNO(a,b) || oeq(a,b)
+bool AIELegalizerHelper::legalizeG_FCMP_FP32_Unordered_AIE4(
+    LegalizerHelper &Helper, MachineInstr &MI, CmpInst::Predicate FPredicate,
+    LostDebugLocObserver &LocObserver) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const Register LHS = MI.getOperand(2).getReg();
+  const Register RHS = MI.getOperand(3).getReg();
+  const LLT S32 = LLT::scalar(32);
+
+  // isnan(x) = fcmp one(x, x)  [ordered NE: returns 0 for NaN, so !oeq(x,x)]
+  auto buildIsNaN = [&](Register Reg) {
+    Register NaNReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_ONE, NaNReg, Reg, Reg);
+    return NaNReg;
+  };
+
+  // oeq(x, x) is true iff x is not NaN
+  auto buildOEQ = [&](Register Reg) {
+    Register OEQReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OEQ, OEQReg, Reg, Reg);
+    return OEQReg;
+  };
+
+  // UNO(a,b) = isnan(a) || isnan(b)
+  auto buildUNO = [&]() {
+    Register NaNA = buildIsNaN(LHS);
+    Register NaNB = buildIsNaN(RHS);
+    Register UNOReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildOr(UNOReg, NaNA, NaNB);
+    return UNOReg;
+  };
+
+  switch (FPredicate) {
+  case CmpInst::FCMP_UNO: {
+    Register UNOReg = buildUNO();
+    MIRBuilder.buildCopy(DstReg, UNOReg);
+    break;
+  }
+  case CmpInst::FCMP_ORD: {
+    // ORD(a,b) = oeq(a,a) && oeq(b,b)
+    Register OrdA = buildOEQ(LHS);
+    Register OrdB = buildOEQ(RHS);
+    MIRBuilder.buildAnd(DstReg, OrdA, OrdB);
+    break;
+  }
+  case CmpInst::FCMP_UGT: {
+    // UGT(a,b) = UNO(a,b) || olt(b,a)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OLT, CmpReg, RHS, LHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UGE: {
+    // UGE(a,b) = UNO(a,b) || oge(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OGE, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_ULT: {
+    // ULT(a,b) = UNO(a,b) || olt(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OLT, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_ULE: {
+    // ULE(a,b) = UNO(a,b) || oge(b,a)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OGE, CmpReg, RHS, LHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UNE: {
+    // UNE(a,b) = UNO(a,b) || one(a,b)
+    // one returns 0 for NaN inputs, so we must OR with the UNO check.
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_ONE, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  case CmpInst::FCMP_UEQ: {
+    // UEQ(a,b) = UNO(a,b) || oeq(a,b)
+    Register UNO = buildUNO();
+    Register CmpReg = MRI.createGenericVirtualRegister(S32);
+    MIRBuilder.buildFCmp(CmpInst::FCMP_OEQ, CmpReg, LHS, RHS);
+    MIRBuilder.buildOr(DstReg, UNO, CmpReg);
+    break;
+  }
+  default:
+    llvm_unreachable(
+        "Unexpected predicate in legalizeG_FCMP_FP32_Unordered_AIE4");
+  }
+
+  MI.eraseFromParent();
+  return true;
 }
 
 /// Legalize FCMP operations.
@@ -1310,9 +1441,27 @@ bool AIELegalizerHelper::legalizeG_FCMP(
   }
 
   const unsigned LHSSize = MRI.getType(LHS).getSizeInBits();
-  if (LHSSize == 32 || LHSSize == 64)
+  if (LHSSize == 32 || LHSSize == 64) {
+    if (LHSSize == 32 && ST.isAIE4()) {
+      // The six ordered predicates (oeq, one, olt, oge, ogt, ole) are selected
+      // directly by ISel Pat patterns; all others (unordered, ORD, UNO) need
+      // inline NaN-check expansion here.
+      switch (FPred) {
+      case CmpInst::FCMP_OEQ:
+      case CmpInst::FCMP_ONE:
+      case CmpInst::FCMP_OLT:
+      case CmpInst::FCMP_OGE:
+      case CmpInst::FCMP_OGT:
+      case CmpInst::FCMP_OLE:
+        // Legal as-is; ISel will select them via Pat.
+        return true;
+      default:
+        return legalizeG_FCMP_FP32_Unordered_AIE4(Helper, MI, FPred,
+                                                  LocObserver);
+      }
+    }
     return legalizeG_FCMP_FP32_FP64(Helper, MI, FPred, LocObserver, LHSSize);
-
+  }
   assert(LHSSize == 16 && "Expected bf16 operands for FCmp");
 
   bool SwapOperands = false, PromoteToFP32 = false;
@@ -1398,6 +1547,13 @@ static unsigned getFpTrunc32ToBF16IntrID(const AIEBaseSubtarget &ST,
       return Intrinsic::aie2ps_v32accfloat_to_v32bf16;
     llvm_unreachable("Unsupported InputRegSize for AIE2PS!");
   }
+  if (ST.isAIE4()) {
+    if (InputRegSize == 512)
+      return Intrinsic::aie4_v16accfloat_to_v16bfloat16;
+    if (InputRegSize == 1024)
+      return Intrinsic::aie4_v32accfloat_to_v32bfloat16;
+    llvm_unreachable("Unsupported InputRegSize for AIE4!");
+  }
 
   llvm_unreachable("Called with unknown target triple!");
 }
@@ -1470,6 +1626,66 @@ bool AIELegalizerHelper::legalizeG_FPEXT(LegalizerHelper &Helper,
   return true;
 }
 
+static bool legalizeVectorOpWithSplatMask(const AIEBaseSubtarget &ST,
+                                          LegalizerHelper &Helper,
+                                          MachineInstr &MI, const APInt &Mask,
+                                          unsigned Opc) {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const Register SrcReg = MI.getOperand(1).getReg();
+  const LLT DstTy = MRI.getType(DstReg);
+  assert(DstTy.isVector() && "Expected vector type for splat-mask vector op");
+
+  const unsigned EltSize = DstTy.getScalarSizeInBits();
+
+  // G_AIE_BROADCAST_VECTOR takes a 32-bit scalar. For s8/s16 element types
+  // the hardware VBCST instruction packs the lower bits of a 32-bit source
+  // into every lane, so extend the mask to i32.
+  const LLT ScalarTy = LLT::scalar(EltSize < 32 ? 32 : EltSize);
+  const Register ScalarMask =
+      MIRBuilder.buildConstant(ScalarTy, Mask.zext(ScalarTy.getSizeInBits()))
+          .getReg(0);
+
+  const unsigned BcstOpc = ST.getInstrInfo()->getGenericBroadcastVectorOpcode();
+  const unsigned LegalBits = ST.getInstrInfo()->getBasicVectorBitSize();
+  const unsigned VecBits = DstTy.getSizeInBits();
+
+  // AIE legal vector bitwise ops are at most one basic vector (LegalBits,
+  // e.g. 512). Fits in one chunk: broadcast the mask to the full type and
+  // apply Opc once. Wider: one 512-bit broadcast, reuse the same mask for
+  // each source chunk (unmerge / Opc / concat).
+  if (VecBits <= LegalBits) {
+    const Register VecMask =
+        MIRBuilder.buildInstr(BcstOpc, {DstTy}, {ScalarMask}).getReg(0);
+    MIRBuilder.buildInstr(Opc, {DstReg}, {SrcReg, VecMask});
+  } else {
+    assert((VecBits % LegalBits == 0 && LegalBits % EltSize == 0) &&
+           "Wide vector must split into whole basic-vector chunks");
+    const LLT ChunkTy =
+        LLT::fixed_vector(LegalBits / EltSize, DstTy.getElementType());
+    const Register VecMask =
+        MIRBuilder.buildInstr(BcstOpc, {ChunkTy}, {ScalarMask}).getReg(0);
+
+    auto UnmergeMIB = MIRBuilder.buildUnmerge(ChunkTy, SrcReg);
+    MachineInstr *UnmergeI = UnmergeMIB.getInstr();
+    const unsigned NumChunks = VecBits / LegalBits;
+    SmallVector<Register, 4> Parts;
+    Parts.reserve(NumChunks);
+    for (unsigned I = 0; I != NumChunks; ++I) {
+      const Register PartSrc = UnmergeI->getOperand(I).getReg();
+      const Register PartDst = MRI.createGenericVirtualRegister(ChunkTy);
+      MIRBuilder.buildInstr(Opc, {PartDst}, {PartSrc, VecMask});
+      Parts.push_back(PartDst);
+    }
+    MIRBuilder.buildConcatVectors(DstReg, Parts);
+  }
+
+  MI.eraseFromParent();
+  return true;
+}
+
 // Legalized by masking sign bit of both double and float
 bool AIELegalizerHelper::legalizeG_FABS(LegalizerHelper &Helper,
                                         MachineInstr &MI) const {
@@ -1479,6 +1695,11 @@ bool AIELegalizerHelper::legalizeG_FABS(LegalizerHelper &Helper,
   Register DstReg = MI.getOperand(0).getReg();
   Register SrcReg = MI.getOperand(1).getReg();
   LLT SrcTy = MRI.getType(SrcReg);
+  if (SrcTy.isVector()) {
+    const unsigned EltSize = SrcTy.getScalarSizeInBits();
+    return legalizeVectorOpWithSplatMask(
+        ST, Helper, MI, APInt::getSignedMaxValue(EltSize), TargetOpcode::G_AND);
+  }
   if (SrcTy == S64) {
     Register SrcLSB = MRI.createGenericVirtualRegister(S32);
     Register SrcMSB = MRI.createGenericVirtualRegister(S32);
@@ -1506,8 +1727,8 @@ bool AIELegalizerHelper::legalizeG_FABS(LegalizerHelper &Helper,
 
 bool AIELegalizerHelper::legalizeG_FMUL(LegalizerHelper &Helper,
                                         MachineInstr &MI) const {
-  assert((ST.isAIE2P() || ST.isAIE2PS()) &&
-         "Custom legalization supported for AIE2P and AIE2PS only");
+  assert((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
+         "Custom legalization supported for AIE2P, AIE2PS and AIE4 only");
 
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
   MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
@@ -1549,64 +1770,14 @@ bool AIELegalizerHelper::legalizeG_FMUL(LegalizerHelper &Helper,
 
 bool AIELegalizerHelper::legalizeG_FNEG(LegalizerHelper &Helper,
                                         MachineInstr &MI) const {
-  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
-  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
-
-  const Register DstReg = MI.getOperand(0).getReg();
-  const Register SrcReg = MI.getOperand(1).getReg();
-  const LLT DstTy = MRI.getType(DstReg);
+  MachineRegisterInfo &MRI = *Helper.MIRBuilder.getMRI();
+  const LLT DstTy = MRI.getType(MI.getOperand(0).getReg());
   assert(DstTy.isVector() && "Expected vector type for custom G_FNEG");
-
-  const unsigned EltSize = DstTy.getScalarSizeInBits();
-  const APInt SignMask = APInt::getSignMask(EltSize);
-
-  // G_AIE_BROADCAST_VECTOR takes a 32-bit scalar. For s8/s16 element types
-  // the hardware VBCST instruction packs the lower bits of a 32-bit source
-  // into every lane, so extend the mask to i32.
-  const LLT ScalarTy = LLT::scalar(EltSize < 32 ? 32 : EltSize);
-  const Register ScalarMask =
-      MIRBuilder
-          .buildConstant(ScalarTy, SignMask.zext(ScalarTy.getSizeInBits()))
-          .getReg(0);
-
-  const unsigned BcstOpc = ST.getInstrInfo()->getGenericBroadcastVectorOpcode();
-  const unsigned LegalBits = ST.getInstrInfo()->getBasicVectorBitSize();
-  const unsigned VecBits = DstTy.getSizeInBits();
-
-  // AIE legal vector XOR is at most one basic vector (LegalBits, e.g. 512).
-  // Fits in one chunk: broadcast the mask to the full type and XOR once.
-  // Wider than that: one 512-bit broadcast, reuse the same mask for each
-  // source chunk (unmerge/XOR/concat) instead of a wide broadcast plus mask
-  // unmerge when the XOR is legalized.
-  if (VecBits <= LegalBits) {
-    // Broadcast the scalar sign mask across every lane — one VBCST instruction.
-    Register VecMask =
-        MIRBuilder.buildInstr(BcstOpc, {DstTy}, {ScalarMask}).getReg(0);
-    MIRBuilder.buildXor(DstReg, SrcReg, VecMask);
-  } else {
-    assert((VecBits % LegalBits == 0 && LegalBits % EltSize == 0) &&
-           "G_FNEG wide vector must split into whole basic-vector chunks");
-    const LLT ChunkTy =
-        LLT::fixed_vector(LegalBits / EltSize, DstTy.getElementType());
-    Register VecMask =
-        MIRBuilder.buildInstr(BcstOpc, {ChunkTy}, {ScalarMask}).getReg(0);
-
-    auto UnmergeMIB = MIRBuilder.buildUnmerge(ChunkTy, SrcReg);
-    MachineInstr *UnmergeI = UnmergeMIB.getInstr();
-    const unsigned NumChunks = VecBits / LegalBits;
-    SmallVector<Register, 4> XorParts;
-    XorParts.reserve(NumChunks);
-    for (unsigned I = 0; I != NumChunks; ++I) {
-      Register PartSrc = UnmergeI->getOperand(I).getReg();
-      Register PartDst = MRI.createGenericVirtualRegister(ChunkTy);
-      MIRBuilder.buildXor(PartDst, PartSrc, VecMask);
-      XorParts.push_back(PartDst);
-    }
-    MIRBuilder.buildConcatVectors(DstReg, XorParts);
-  }
-
-  MI.eraseFromParent();
-  return true;
+  // AIE2 has no vector XOR; adding the sign mask flips only the MSB, so
+  // x + signmask is bit-identical to x ^ signmask.
+  const unsigned Opc = ST.isAIE2() ? TargetOpcode::G_ADD : TargetOpcode::G_XOR;
+  return legalizeVectorOpWithSplatMask(
+      ST, Helper, MI, APInt::getSignMask(DstTy.getScalarSizeInBits()), Opc);
 }
 
 bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(LegalizerHelper &Helper,
@@ -1761,16 +1932,29 @@ bool AIELegalizerHelper::legalizeG_SELECT(LegalizerHelper &Helper,
   return true;
 }
 
+/// If \p Reg is the second 128-bit block of a 512-bit vector W, shifted down
+/// and unpadded (G_UNMERGE_VALUES of a 256-bit vector's upper half), return W.
+static Register getSecond128BitBlockSource(Register Reg,
+                                           const MachineRegisterInfo &MRI,
+                                           const AIEBaseInstrInfo &TII) {
+  const MachineInstr *Unpad = MRI.getVRegDef(Reg);
+  if (!Unpad || Unpad->getOpcode() != TII.getGenericUnpadVectorOpcode())
+    return Register();
+  const MachineInstr *Shift = MRI.getVRegDef(Unpad->getOperand(1).getReg());
+  if (!Shift || Shift->getOpcode() != TII.getGenericVShiftOpcode())
+    return Register();
+  const auto Bytes = getIConstantVRegVal(Shift->getOperand(3).getReg(), MRI);
+  return Bytes && *Bytes == 16 ? Shift->getOperand(1).getReg() : Register();
+}
+
 // Legalize G_CONCAT_VECTORS of two 128-bit vectors into a 256-bit vector.
-// 128-bit vectors are not sub-registers of 256-bit vectors, so we use
-// G_AIE_VSHIFT_RIGHT and G_AIE_VSEL to concatenate them.
-// The algorithm:
-//   1. Pad both 128-bit inputs to 512-bit using G_AIE_PAD_VECTOR_UNDEF
-//   2. Shift the second input 48 bytes to the right using
-//   G_AIE_VSHIFT_RIGHT
-//   3. Use G_AIE_VSEL to select the high 128 bits from shifted and low 128 bits
-//   from first input
-//   4. Extract the 256-bit result using G_AIE_UNPAD_VECTOR
+// 128-bit vectors are not sub-registers of 256-bit vectors, so we pad both
+// inputs to 512 bits and interleave their 128-bit blocks with one
+// G_AIE_SHUFFLE_VECTOR in mode T128_2x4_lo: its result is
+// [a0 b0 a1 b1] in 128-bit blocks, so its low 256 bits are [a0 b0].
+// When the second input was shifted down from the second 128-bit block of a
+// 512-bit vector W, it is in place there: one G_AIE_VSEL of the first input's
+// block into W.
 bool AIELegalizerHelper::legalizeG_CONCAT_VECTORS_128bit(
     LegalizerHelper &Helper, MachineInstr &MI) const {
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
@@ -1790,56 +1974,42 @@ bool AIELegalizerHelper::legalizeG_CONCAT_VECTORS_128bit(
          Src1Ty.getSizeInBits() == 128 &&
          "Expected concatenation of two 128-bit vectors into 256-bit");
 
-  // Step 1: Pad both 128-bit inputs to 512-bit
   const LLT Vec512Ty = Src0Ty.multiplyElements(4);
   const unsigned PadOpc = TII->getGenericPadVectorOpcode();
-
+  const unsigned UnpadOpc = TII->getGenericUnpadVectorOpcode();
   const Register Src0_512 =
       MIRBuilder.buildInstr(PadOpc, {Vec512Ty}, {Src0}).getReg(0);
+
+  if (const Register Wide = getSecond128BitBlockSource(Src1, MRI, *TII)) {
+    auto BitcastTo = [&](LLT Ty, Register Reg) {
+      return MRI.getType(Reg) == Ty
+                 ? Reg
+                 : MIRBuilder.buildBitcast(Ty, Reg).getReg(0);
+    };
+    // The select mask 15 takes the first four 32-bit lanes from Src0.
+    const Register Sel = MIRBuilder.buildConstant(S32, 15).getReg(0);
+    const Register Result512_S32 =
+        MIRBuilder
+            .buildInstr(
+                TII->getGenericVSelOpcode(), {V16S32},
+                {BitcastTo(V16S32, Wide), BitcastTo(V16S32, Src0_512), Sel})
+            .getReg(0);
+    MIRBuilder.buildInstr(UnpadOpc, {DstReg},
+                          {BitcastTo(Vec512Ty, Result512_S32)});
+    MI.eraseFromParent();
+    return true;
+  }
+
   const Register Src1_512 =
       MIRBuilder.buildInstr(PadOpc, {Vec512Ty}, {Src1}).getReg(0);
-
-  // Step 2: Bitcast to <16 x s32> for G_AIE_VSEL
-  // G_AIE_VSEL's behavior depends on the element type. The select mask "15"
-  // is designed for 32-bit elements, so we must bitcast to <16 x s32> before
-  // using G_AIE_VSEL, then bitcast back to the original element type.
-  const bool NeedsBitcast = (Vec512Ty.getElementType().getSizeInBits() != 32);
-
-  const Register Src0_512_S32 =
-      NeedsBitcast ? MIRBuilder.buildBitcast(V16S32, Src0_512).getReg(0)
-                   : Src0_512;
-  const Register Src1_512_S32 =
-      NeedsBitcast ? MIRBuilder.buildBitcast(V16S32, Src1_512).getReg(0)
-                   : Src1_512;
-
-  // Step 3: Shift src1 48 bytes to the right
-  const Register ShiftAmt = MIRBuilder.buildConstant(S32, 48).getReg(0);
-  const Register Undef512_S32 = MIRBuilder.buildUndef(V16S32).getReg(0);
-
-  const unsigned VShiftOpc = TII->getGenericVShiftOpcode();
-  const Register Shifted =
-      MIRBuilder
-          .buildInstr(VShiftOpc, {V16S32},
-                      {Undef512_S32, Src1_512_S32, ShiftAmt})
+  const Register Mode =
+      MIRBuilder.buildConstant(S32, TII->getShuffleModeInterleave128())
           .getReg(0);
-
-  // Step 4: Use VSEL to select high 128 bits from shifted and low 128 bits from
-  // src0 Select index 15 means: select bits [255:128] from first operand and
-  // [127:0] from second operand (when operating on <16 x s32> vectors)
-  const Register SelIdx = MIRBuilder.buildConstant(S32, 15).getReg(0);
-
-  const unsigned VSelOpc = TII->getGenericVSelOpcode();
-  const Register Result512_S32 =
-      MIRBuilder.buildInstr(VSelOpc, {V16S32}, {Shifted, Src0_512_S32, SelIdx})
-          .getReg(0);
-
-  // Step 5: Bitcast back to original element type if needed
   const Register Result512 =
-      NeedsBitcast ? MIRBuilder.buildBitcast(Vec512Ty, Result512_S32).getReg(0)
-                   : Result512_S32;
-
-  // Step 6: Extract the 256-bit result
-  const unsigned UnpadOpc = TII->getGenericUnpadVectorOpcode();
+      MIRBuilder
+          .buildInstr(TII->getGenericShuffleVectorOpcode(), {Vec512Ty},
+                      {Src0_512, Src1_512, Mode})
+          .getReg(0);
   MIRBuilder.buildInstr(UnpadOpc, {DstReg}, {Result512});
 
   MI.eraseFromParent();
@@ -1858,9 +2028,10 @@ bool AIELegalizerHelper::legalizeG_CONCAT_VECTORS(LegalizerHelper &Helper,
          "Vectors < 128-bit should be lowered to insert vector elt");
 
   // Handle the special case of concatenating two 128-bit vectors into 256-bit
-  // for AIE2P (128-bit vectors are not sub-registers of 256-bit vectors)
-  if ((ST.isAIE2P() || ST.isAIE2PS()) && DstTy.getSizeInBits() == 256 &&
-      SrcTy.getSizeInBits() == 128 && MI.getNumOperands() == 3) {
+  // (128-bit vectors are not sub-registers of 256-bit vectors)
+  if ((ST.isAIE2P() || ST.isAIE2PS() || ST.isAIE4()) &&
+      DstTy.getSizeInBits() == 256 && SrcTy.getSizeInBits() == 128 &&
+      MI.getNumOperands() == 3) {
     return legalizeG_CONCAT_VECTORS_128bit(Helper, MI);
   }
 
@@ -1917,14 +2088,21 @@ bool AIELegalizerHelper::legalizeG_ZEXT_G_ANYEXT(LegalizerHelper &Helper,
   return true;
 }
 
+// Compute a vector operation narrower than 512 bits in a 512-bit vector. A 32-
+// or 64-bit vector lives in scalar registers: broadcast it to all lanes and
+// extract the low subvector of the result. A 128- or 256-bit vector is padded
+// with undefined lanes and unpadded.
 bool AIELegalizerHelper::legalizeBinOp(LegalizerHelper &Helper,
                                        MachineInstr &MI) const {
   assert(MI.getOpcode() == TargetOpcode::G_ADD ||
          MI.getOpcode() == TargetOpcode::G_SUB ||
+         MI.getOpcode() == TargetOpcode::G_AND ||
+         MI.getOpcode() == TargetOpcode::G_OR ||
          MI.getOpcode() == TargetOpcode::G_XOR);
 
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
   MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+  const AIEBaseInstrInfo *II = ST.getInstrInfo();
 
   const Register DstReg = MI.getOperand(0).getReg();
   const LLT DstTy = MRI.getType(DstReg);
@@ -1940,19 +2118,20 @@ bool AIELegalizerHelper::legalizeBinOp(LegalizerHelper &Helper,
   auto NewVecTy = LLT::fixed_vector(
       512 / DstTy.getElementType().getSizeInBits(), DstTy.getElementType());
 
-  Register NewDstReg = MRI.createGenericVirtualRegister(NewVecTy);
-  Register NewSrc1Reg = emitPadUndefVector(MRI, MIRBuilder, NewVecTy, Src1Reg);
-  Register NewSrc2Reg = emitPadUndefVector(MRI, MIRBuilder, NewVecTy, Src2Reg);
+  const bool InScalarRegs = VectorSize <= 64;
+  const unsigned WidenOpc = InScalarRegs ? II->getGenericBroadcastVectorOpcode()
+                                         : II->getGenericPadVectorOpcode();
+  auto NewSrc1 = MIRBuilder.buildInstr(WidenOpc, {NewVecTy}, {Src1Reg});
+  auto NewSrc2 = MIRBuilder.buildInstr(WidenOpc, {NewVecTy}, {Src2Reg});
+  auto NewDst = MIRBuilder.buildInstr(MI.getOpcode(), {NewVecTy},
+                                      {NewSrc1, NewSrc2}, MI.getFlags());
 
-  unsigned NumberOfPadElts = (512 / VectorSize) - 1;
-  MIRBuilder.buildInstr(MI.getOpcode(), {NewDstReg}, {NewSrc1Reg, NewSrc2Reg},
-                        MI.getFlags());
-
-  SmallVector<Register, 8> Regs;
-  Regs.push_back(DstReg);
-  for (unsigned i = 0; i < NumberOfPadElts; ++i)
-    Regs.push_back(MRI.createGenericVirtualRegister(DstTy));
-  MIRBuilder.buildUnmerge(Regs, NewDstReg);
+  if (InScalarRegs)
+    MIRBuilder.buildInstr(II->getGenericExtractSubvectorOpcode(), {DstReg},
+                          {NewDst, MIRBuilder.buildConstant(S32, 0)});
+  else
+    MIRBuilder.buildInstr(II->getGenericUnpadVectorOpcode(), {DstReg},
+                          {NewDst});
 
   MI.eraseFromParent();
   return true;
@@ -2158,6 +2337,27 @@ bool AIELegalizerHelper::legalizeG_ICMP(LegalizerHelper &Helper,
   }
 
   ICmp.eraseFromParent();
+  return true;
+}
+
+bool AIELegalizerHelper::legalizeG_PTRMASK(LegalizerHelper &Helper,
+                                           MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+
+  const auto [DstReg, DstTy, PtrReg, PtrTy] = MI.getFirst2RegLLTs();
+  const Register MaskReg = MI.getOperand(2).getReg();
+  assert(DstTy == P0_20 && PtrTy == P0_20 &&
+         MIRBuilder.getMRI()->getType(MaskReg) == S20 &&
+         "Expected a 20-bit pointer and mask");
+
+  // Pointers live in 20-bit registers, but the only legal bitwise operation is
+  // 32 bits wide. Express the mask as 20-bit integer arithmetic and let the
+  // legalizer widen the G_AND.
+  auto PtrInt = MIRBuilder.buildPtrToInt(S20, PtrReg);
+  auto Masked = MIRBuilder.buildAnd(S20, PtrInt, MaskReg);
+  MIRBuilder.buildIntToPtr(DstReg, Masked);
+
+  MI.eraseFromParent();
   return true;
 }
 

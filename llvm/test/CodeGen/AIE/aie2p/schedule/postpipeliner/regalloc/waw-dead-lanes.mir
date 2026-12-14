@@ -14,7 +14,7 @@
 # could issue right after the vmul.f and land first; the push then read the
 # vmul.f's upper half instead of the moved product.
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2p -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2p -O2 \
 # RUN:     --start-before=postmisched %s \
 # RUN:     --aie-postpipeliner-vreg-mode=1 \
 # RUN:     --aie-postpipeliner-phys-mode=0 \

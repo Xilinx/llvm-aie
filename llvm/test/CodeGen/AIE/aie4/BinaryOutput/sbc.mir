@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; SBC
+    $r4 = SBC $r25, $r29, implicit-def $srcarry, implicit $srcarry
+    $r16 = SBC $r22, $r8, implicit-def $srcarry, implicit $srcarry
+    $r30 = SBC $r5, $r13, implicit-def $srcarry, implicit $srcarry
+    $r22 = SBC $r0, $r27, implicit-def $srcarry, implicit $srcarry
+    $r6 = SBC $r2, $r18, implicit-def $srcarry, implicit $srcarry
+    $r14 = SBC $r15, $r28, implicit-def $srcarry, implicit $srcarry
+    $r15 = SBC $r27, $r22, implicit-def $srcarry, implicit $srcarry
+    $r10 = SBC $r30, $r3, implicit-def $srcarry, implicit $srcarry
+    $r23 = SBC $r13, $r26, implicit-def $srcarry, implicit $srcarry
+    $r20 = SBC $r18, $r5, implicit-def $srcarry, implicit $srcarry
+    $r25 = SBC $r21, $r20, implicit-def $srcarry, implicit $srcarry
+    $r12 = SBC $r10, $r1, implicit-def $srcarry, implicit $srcarry
+    $r0 = SBC $r20, $r12, implicit-def $srcarry, implicit $srcarry
+    $r11 = SBC $r16, $r16, implicit-def $srcarry, implicit $srcarry
+    $r7 = SBC $r4, $r17, implicit-def $srcarry, implicit $srcarry
+    $r8 = SBC $r6, $r15, implicit-def $srcarry, implicit $srcarry
+    $r1 = SBC $r26, $r4, implicit-def $srcarry, implicit $srcarry
+    $r26 = SBC $r9, $r19, implicit-def $srcarry, implicit $srcarry
+    $r21 = SBC $r17, $r21, implicit-def $srcarry, implicit $srcarry
+    $r18 = SBC $r31, $r14, implicit-def $srcarry, implicit $srcarry
+    $r31 = SBC $r19, $r11, implicit-def $srcarry, implicit $srcarry
+    $r24 = SBC $r12, $r2, implicit-def $srcarry, implicit $srcarry
+    $r17 = SBC $r28, $r7, implicit-def $srcarry, implicit $srcarry
+    $r3 = SBC $r29, $r30, implicit-def $srcarry, implicit $srcarry
+    $r29 = SBC $r7, $r6, implicit-def $srcarry, implicit $srcarry
+    $r2 = SBC $r1, $r25, implicit-def $srcarry, implicit $srcarry
+    $r27 = SBC $r14, $r0, implicit-def $srcarry, implicit $srcarry
+    $r19 = SBC $r24, $r9, implicit-def $srcarry, implicit $srcarry
+    $r5 = SBC $r11, $r24, implicit-def $srcarry, implicit $srcarry
+    $r28 = SBC $r8, $r31, implicit-def $srcarry, implicit $srcarry
+    $r13 = SBC $r23, $r10, implicit-def $srcarry, implicit $srcarry
+    $r9 = SBC $r3, $r23, implicit-def $srcarry, implicit $srcarry
+...
+
+# CHECK: 0: bc 62 3a c9 sbc r4, r25, r29
+# CHECK: 4: bc 62 10 b4 sbc r16, r22, r8
+# CHECK: 8: bc 62 9a 2f sbc r30, r5, r13
+# CHECK: c: bc 62 b6 05 sbc r22, r0, r27
+# CHECK: 10: bc 62 a4 11 sbc r6, r2, r18
+# CHECK: 14: bc 62 b8 7b sbc r14, r15, r28
+# CHECK: 18: bc 62 ec db sbc r15, r27, r22
+# CHECK: 1c: bc 62 86 f2 sbc r10, r30, r3
+# CHECK: 20: bc 62 f4 6d sbc r23, r13, r26
+# CHECK: 24: bc 62 0a 95 sbc r20, r18, r5
+# CHECK: 28: bc 62 68 ae sbc r25, r21, r20
+# CHECK: 2c: bc 62 02 53 sbc r12, r10, r1
+# CHECK: 30: bc 62 18 a0 sbc r0, r20, r12
+# CHECK: 34: bc 62 e0 82 sbc r11, r16, r16
+# CHECK: 38: bc 62 e2 21 sbc r7, r4, r17
+# CHECK: 3c: bc 62 1e 32 sbc r8, r6, r15
+# CHECK: 40: bc 62 48 d0 sbc r1, r26, r4
+# CHECK: 44: bc 62 a6 4e sbc r26, r9, r19
+# CHECK: 48: bc 62 6a 8d sbc r21, r17, r21
+# CHECK: 4c: bc 62 9c fc sbc r18, r31, r14
+# CHECK: 50: bc 62 d6 9f sbc r31, r19, r11
+# CHECK: 54: bc 62 04 66 sbc r24, r12, r2
+# CHECK: 58: bc 62 4e e4 sbc r17, r28, r7
+# CHECK: 5c: bc 62 fc e8 sbc r3, r29, r30
+# CHECK: 60: bc 62 4c 3f sbc r29, r7, r6
+# CHECK: 64: bc 62 b2 08 sbc r2, r1, r25
+# CHECK: 68: bc 62 c0 76 sbc r27, r14, r0
+# CHECK: 6c: bc 62 d2 c4 sbc r19, r24, r9
+# CHECK: 70: bc 62 70 59 sbc r5, r11, r24
+# CHECK: 74: bc 62 3e 47 sbc r28, r8, r31
+# CHECK: 78: bc 62 54 bb sbc r13, r23, r10
+# CHECK: 7c: bc 62 6e 1a sbc r9, r3, r23

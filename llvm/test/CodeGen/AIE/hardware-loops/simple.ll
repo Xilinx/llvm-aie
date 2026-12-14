@@ -12,6 +12,10 @@
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2P
 ; RUN: llc -O2 -mtriple=aie2ps --issue-limit=1 --enable-aie-zero-overhead-loops=false \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: llc -O2 -mtriple=aie4 --issue-limit=1 --enable-aie-zero-overhead-loops=false \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
+; RUN: llc -O2 -mtriple=aie4a --issue-limit=1 --enable-aie-zero-overhead-loops=false \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
 
 define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef %size) {
 ; AIE2-LABEL: simple:
@@ -100,6 +104,32 @@ define void @simple(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: simple:
+; AIE4:       // %bb.0: // %for.body.lr.ph
+; AIE4-NEXT:    mova r4, #0; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    addm.nc r0, r0, #-1
+; AIE4-NEXT:    mova r6, #2
+; AIE4-NEXT:    lda r2, [p0, #0]
+; AIE4-NEXT:  .LBB0_1: // Block address taken
+; AIE4-NEXT:    // %for.body
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nopa ; lshl r16, r4, r6; nopm ; nops ; nopb ; nopv
+; AIE4-NEXT:    mov dj0, r16
+; AIE4-NEXT:    lda r16, [p1, dj0]
+; AIE4-NEXT:    jnzd r0, r0, pc[#.LBB0_1]
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r4, r4, #1 // Delay Slot 3
+; AIE4-NEXT:    add r2, r2, r16 // Delay Slot 2
+; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:  // %bb.2: // %for.cond.cleanup
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 for.body.lr.ph:
   %out.promoted = load i32, ptr %out, align 4
   br label %for.body

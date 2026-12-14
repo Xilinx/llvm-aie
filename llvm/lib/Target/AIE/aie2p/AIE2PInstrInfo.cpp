@@ -123,6 +123,22 @@ std::optional<int64_t> AIE2PInstrInfo::getMoveImmOperand(unsigned Opcode,
   }
 }
 
+bool AIE2PInstrInfo::isSetCtrlReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && GI->is(Intrinsic::aie2p_set_ctrl_reg);
+}
+
+bool AIE2PInstrInfo::isGetCtrlReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && GI->is(Intrinsic::aie2p_get_ctrl_reg);
+}
+
+bool AIE2PInstrInfo::accessesStatusReg(const MachineInstr &MI) const {
+  const auto *GI = dyn_cast<GIntrinsic>(&MI);
+  return GI && (GI->is(Intrinsic::aie2p_set_status_reg) ||
+                GI->is(Intrinsic::aie2p_get_status_reg));
+}
+
 unsigned AIE2PInstrInfo::getAddSclOpcode() const { return AIE2P::ADD_alu_r_rr; }
 
 unsigned AIE2PInstrInfo::getOppositeBranchOpcode(unsigned Opc) const {
@@ -331,6 +347,13 @@ bool AIE2PInstrInfo::isGenericOffsetMemOpcode(unsigned Opcode) const {
           (Opcode == AIE2P::G_AIE_OFFSET_LOAD) ||
           (Opcode == AIE2P::G_AIE_OFFSET_SEXTLOAD) ||
           (Opcode == AIE2P::G_AIE_OFFSET_ZEXTLOAD));
+}
+
+bool AIE2PInstrInfo::isGenericPostIncMemOpcode(unsigned Opcode) const {
+  return ((Opcode == AIE2P::G_AIE_POSTINC_STORE) ||
+          (Opcode == AIE2P::G_AIE_POSTINC_LOAD) ||
+          (Opcode == AIE2P::G_AIE_POSTINC_SEXTLOAD) ||
+          (Opcode == AIE2P::G_AIE_POSTINC_ZEXTLOAD));
 }
 
 bool AIE2PInstrInfo::isGenericMemOpcode(unsigned Opcode) const {
@@ -1703,6 +1726,9 @@ unsigned AIE2PInstrInfo::getGenericShuffleVectorOpcode() const {
   return AIE2P::G_AIE_SHUFFLE_VECTOR;
 }
 
+// T128_2x4_lo
+unsigned AIE2PInstrInfo::getShuffleModeInterleave128() const { return 12; }
+
 bool AIE2PInstrInfo::isVShuffle(unsigned Opcode) const {
   switch (Opcode) {
   case AIE2P::VSHUFFLE_vec_shuffle_x:
@@ -1756,6 +1782,8 @@ unsigned AIE2PInstrInfo::getBasicVectorBitSize() const { return 512; }
 unsigned AIE2PInstrInfo::getMaxVectorBitSize() const { return 2048; }
 
 unsigned AIE2PInstrInfo::getMaxSupportedLdStIncSize() const { return 2048; }
+
+unsigned AIE2PInstrInfo::getMaxLoadStoreSize() const { return 512; }
 
 using AbstractOp = AIEBaseInstrInfo::AbstractOp;
 

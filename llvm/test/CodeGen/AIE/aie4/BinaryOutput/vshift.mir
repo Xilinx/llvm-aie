@@ -1,0 +1,122 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSHIFT_ALIGN
+    $x15 = VSHIFT_ALIGN $x3, $s2, $x5, $r30
+    $x0 = VSHIFT_ALIGN $x5, $s3, $x15, $r30
+    $x4 = VSHIFT_ALIGN $x0, $s0, $x7, $r30
+    $x12 = VSHIFT_ALIGN $x4, $s1, $x4, $r30
+    $x10 = VSHIFT_ALIGN $x13, $s2, $x14, $r30
+    $x9 = VSHIFT_ALIGN $x1, $s3, $x11, $r30
+    $x7 = VSHIFT_ALIGN $x11, $s0, $x13, $r30
+    $x11 = VSHIFT_ALIGN $x2, $s1, $x8, $r30
+    $x5 = VSHIFT_ALIGN $x12, $s2, $x3, $r30
+    $x13 = VSHIFT_ALIGN $x7, $s3, $x12, $r30
+    $x3 = VSHIFT_ALIGN $x14, $s0, $x10, $r30
+    $x2 = VSHIFT_ALIGN $x9, $s1, $x1, $r30
+    $x6 = VSHIFT_ALIGN $x6, $s2, $x0, $r30
+    $x8 = VSHIFT_ALIGN $x8, $s3, $x9, $r30
+    $x1 = VSHIFT_ALIGN $x10, $s0, $x6, $r30
+    $x14 = VSHIFT_ALIGN $x15, $s1, $x2, $r30
+
+    ; VSHIFT
+    $x4 = VSHIFT $x6, $x12, $r31
+    $x12 = VSHIFT $x11, $x14, $r3
+    $x10 = VSHIFT $x2, $x11, $r15
+    $x9 = VSHIFT $x12, $x5, $r6
+    $x1 = VSHIFT $x7, $x4, $r29
+    $x6 = VSHIFT $x8, $x3, $r26
+    $x15 = VSHIFT $x9, $x13, $r21
+    $x8 = VSHIFT $x5, $x10, $r18
+    $x14 = VSHIFT $x15, $x15, $r10
+    $x3 = VSHIFT $x3, $x8, $r4
+    $x0 = VSHIFT $x13, $x2, $r9
+    $x11 = VSHIFT $x0, $x0, $r28
+    $x5 = VSHIFT $x1, $x9, $r16
+    $x2 = VSHIFT $x10, $x7, $r25
+    $x7 = VSHIFT $x14, $x1, $r5
+    $x13 = VSHIFT $x4, $x6, $r0
+    $x4 = VSHIFT $x6, $x12, $r17
+    $x12 = VSHIFT $x11, $x14, $r8
+    $x10 = VSHIFT $x2, $x11, $r1
+    $x9 = VSHIFT $x12, $x5, $r24
+    $x1 = VSHIFT $x7, $x4, $r23
+    $x6 = VSHIFT $x8, $x3, $r22
+    $x15 = VSHIFT $x9, $x13, $r12
+    $x8 = VSHIFT $x5, $x10, $r14
+    $x14 = VSHIFT $x15, $x15, $r19
+    $x3 = VSHIFT $x3, $x8, $r2
+    $x0 = VSHIFT $x13, $x2, $r27
+    $x11 = VSHIFT $x0, $x0, $r13
+    $x5 = VSHIFT $x1, $x9, $r7
+    $x2 = VSHIFT $x10, $x7, $r11
+    $x7 = VSHIFT $x14, $x1, $r30
+    $x13 = VSHIFT $x4, $x6, $r20
+...
+
+# CHECK: 0: 7c 2a 5b f3 vshift.align x15, x3, s2, x5, r30
+# CHECK: 4: 7c 2a ff 05 vshift.align x0, x5, s3, x15, r30
+# CHECK: 8: 7c 2a 73 40 vshift.align x4, x0, s0, x7, r30
+# CHECK: c: 7c 2a 47 c4 vshift.align x12, x4, s1, x4, r30
+# CHECK: 10: 7c 2a eb ad vshift.align x10, x13, s2, x14, r30
+# CHECK: 14: 7c 2a bf 91 vshift.align x9, x1, s3, x11, r30
+# CHECK: 18: 7c 2a d3 7b vshift.align x7, x11, s0, x13, r30
+# CHECK: 1c: 7c 2a 87 b2 vshift.align x11, x2, s1, x8, r30
+# CHECK: 20: 7c 2a 3b 5c vshift.align x5, x12, s2, x3, r30
+# CHECK: 24: 7c 2a cf d7 vshift.align x13, x7, s3, x12, r30
+# CHECK: 28: 7c 2a a3 3e vshift.align x3, x14, s0, x10, r30
+# CHECK: 2c: 7c 2a 17 29 vshift.align x2, x9, s1, x1, r30
+# CHECK: 30: 7c 2a 0b 66 vshift.align x6, x6, s2, x0, r30
+# CHECK: 34: 7c 2a 9f 88 vshift.align x8, x8, s3, x9, r30
+# CHECK: 38: 7c 2a 63 1a vshift.align x1, x10, s0, x6, r30
+# CHECK: 3c: 7c 2a 27 ef vshift.align x14, x15, s1, x2, r30
+# CHECK: 40: 7c a8 cf 46 vshift x4, x6, x12, r31
+# CHECK: 44: 7c a8 e1 cb vshift x12, x11, x14, r3
+# CHECK: 48: 7c a8 b7 a2 vshift x10, x2, x11, r15
+# CHECK: 4c: 7c 28 53 9c vshift x9, x12, x5, r6
+# CHECK: 50: 7c a8 4e 17 vshift x1, x7, x4, r29
+# CHECK: 54: 7c 28 3d 68 vshift x6, x8, x3, r26
+# CHECK: 58: 7c a8 da f9 vshift x15, x9, x13, r21
+# CHECK: 5c: 7c 28 a9 85 vshift x8, x5, x10, r18
+# CHECK: 60: 7c 28 f5 ef vshift x14, x15, x15, r10
+# CHECK: 64: 7c 28 82 33 vshift x3, x3, x8, r4
+# CHECK: 68: 7c a8 24 0d vshift x0, x13, x2, r9
+# CHECK: 6c: 7c 28 0e b0 vshift x11, x0, x0, r28
+# CHECK: 70: 7c 28 98 51 vshift x5, x1, x9, r16
+# CHECK: 74: 7c a8 7c 2a vshift x2, x10, x7, r25
+# CHECK: 78: 7c a8 12 7e vshift x7, x14, x1, r5
+# CHECK: 7c: 7c 28 60 d4 vshift x13, x4, x6, r0
+# CHECK: 80: 7c a8 c8 46 vshift x4, x6, x12, r17
+# CHECK: 84: 7c 28 e4 cb vshift x12, x11, x14, r8
+# CHECK: 88: 7c a8 b0 a2 vshift x10, x2, x11, r1
+# CHECK: 8c: 7c 28 5c 9c vshift x9, x12, x5, r24
+# CHECK: 90: 7c a8 4b 17 vshift x1, x7, x4, r23
+# CHECK: 94: 7c 28 3b 68 vshift x6, x8, x3, r22
+# CHECK: 98: 7c 28 d6 f9 vshift x15, x9, x13, r12
+# CHECK: 9c: 7c 28 a7 85 vshift x8, x5, x10, r14
+# CHECK: a0: 7c a8 f9 ef vshift x14, x15, x15, r19
+# CHECK: a4: 7c 28 81 33 vshift x3, x3, x8, r2
+# CHECK: a8: 7c a8 2d 0d vshift x0, x13, x2, r27
+# CHECK: ac: 7c a8 06 b0 vshift x11, x0, x0, r13
+# CHECK: b0: 7c a8 93 51 vshift x5, x1, x9, r7
+# CHECK: b4: 7c a8 75 2a vshift x2, x10, x7, r11
+# CHECK: b8: 7c 28 1f 7e vshift x7, x14, x1, r30
+# CHECK: bc: 7c 28 6a d4 vshift x13, x4, x6, r20

@@ -7,6 +7,9 @@
 ; RUN: llc -mtriple=aie2p -O2 \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s
 ;
 ; Regression test: a store whose *value* operand is the pointer PHI must not
 ; be treated as a memory address use. Previously, `store ptr %phi, ptr %slot`

@@ -1490,8 +1490,9 @@ LogicalResult ByteCodeExecutor::executeApplyRewrite(PatternRewriter &rewriter) {
   ByteCodeRewriteResultList results(numResults);
   LogicalResult rewriteResult = rewriteFn(rewriter, results, args);
 
-  assert(results.getResults().size() == numResults &&
-         "native PDL rewrite function returned unexpected number of results");
+  assert((failed(rewriteResult) || results.getResults().size() == numResults) &&
+         "native PDL rewrite function succeeded but returned "
+         "unexpected number of results");
 
   processNativeFunResults(results, numResults, rewriteResult);
 

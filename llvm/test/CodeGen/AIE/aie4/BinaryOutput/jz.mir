@@ -1,0 +1,220 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# TODO: llc %llcflags --filetype=asm -o %t2
+# TODO: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# TODO: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; JZ_alumv_or
+    JZ_alumv_or $r18, $p3
+    JZ_alumv_or $r19, $p2
+    JZ_alumv_or $r31, $p4
+    JZ_alumv_or $r25, $p5
+    JZ_alumv_or $r12, $p0
+    JZ_alumv_or $r14, $p6
+    JZ_alumv_or $r13, $p7
+    JZ_alumv_or $r1, $p1
+    JZ_alumv_or $r28, $p3
+    JZ_alumv_or $r29, $p2
+    JZ_alumv_or $r15, $p4
+    JZ_alumv_or $r9, $p5
+    JZ_alumv_or $r26, $p0
+    JZ_alumv_or $r16, $p6
+    JZ_alumv_or $r8, $p7
+    JZ_alumv_or $r3, $p1
+    JZ_alumv_or $r22, $p3
+    JZ_alumv_or $r10, $p2
+    JZ_alumv_or $r4, $p4
+    JZ_alumv_or $r5, $p5
+    JZ_alumv_or $r23, $p0
+    JZ_alumv_or $r24, $p6
+    JZ_alumv_or $r17, $p7
+    JZ_alumv_or $r7, $p1
+    JZ_alumv_or $r11, $p3
+    JZ_alumv_or $r30, $p2
+    JZ_alumv_or $r21, $p4
+    JZ_alumv_or $r20, $p5
+    JZ_alumv_or $r6, $p0
+    JZ_alumv_or $r0, $p6
+    JZ_alumv_or $r27, $p7
+    JZ_alumv_or $r2, $p1
+
+    ; JZ_lng_jumpc_imm
+    JZ_lng_jumpc_imm $r27, 1
+    JZ_lng_jumpc_imm $r28, 1048575
+    JZ_lng_jumpc_imm $r23, 0
+    JZ_lng_jumpc_imm $r18, 1048574
+    JZ_lng_jumpc_imm $r8, 1
+    JZ_lng_jumpc_imm $r14, 1048575
+    JZ_lng_jumpc_imm $r1, 0
+    JZ_lng_jumpc_imm $r16, 1048574
+    JZ_lng_jumpc_imm $r25, 1
+    JZ_lng_jumpc_imm $r30, 1048575
+    JZ_lng_jumpc_imm $r20, 0
+    JZ_lng_jumpc_imm $r22, 1048574
+    JZ_lng_jumpc_imm $r10, 1
+    JZ_lng_jumpc_imm $r15, 1048575
+    JZ_lng_jumpc_imm $r21, 0
+    JZ_lng_jumpc_imm $r19, 1048574
+    JZ_lng_jumpc_imm $r6, 1
+    JZ_lng_jumpc_imm $r24, 1048575
+    JZ_lng_jumpc_imm $r5, 0
+    JZ_lng_jumpc_imm $r29, 1048574
+    JZ_lng_jumpc_imm $r17, 1
+    JZ_lng_jumpc_imm $r31, 1048575
+    JZ_lng_jumpc_imm $r13, 0
+    JZ_lng_jumpc_imm $r11, 1048574
+    JZ_lng_jumpc_imm $r7, 1
+    JZ_lng_jumpc_imm $r4, 1048575
+    JZ_lng_jumpc_imm $r2, 0
+    JZ_lng_jumpc_imm $r0, 1048574
+    JZ_lng_jumpc_imm $r9, 1
+    JZ_lng_jumpc_imm $r12, 1048575
+    JZ_lng_jumpc_imm $r3, 0
+    JZ_lng_jumpc_imm $r26, 1048574
+
+    ; JZ_lng_jumprc_imm
+    JZ_lng_jumprc_imm $r9, 1
+    JZ_lng_jumprc_imm $r8, 0
+    JZ_lng_jumprc_imm $r13, 1048574
+    JZ_lng_jumprc_imm $r31, 1048575
+    JZ_lng_jumprc_imm $r10, 1
+    JZ_lng_jumprc_imm $r15, 0
+    JZ_lng_jumprc_imm $r24, 1048574
+    JZ_lng_jumprc_imm $r19, 1048575
+    JZ_lng_jumprc_imm $r21, 1
+    JZ_lng_jumprc_imm $r6, 0
+    JZ_lng_jumprc_imm $r23, 1048574
+    JZ_lng_jumprc_imm $r14, 1048575
+    JZ_lng_jumprc_imm $r3, 1
+    JZ_lng_jumprc_imm $r29, 0
+    JZ_lng_jumprc_imm $r30, 1048574
+    JZ_lng_jumprc_imm $r1, 1048575
+    JZ_lng_jumprc_imm $r26, 1
+    JZ_lng_jumprc_imm $r12, 0
+    JZ_lng_jumprc_imm $r4, 1048574
+    JZ_lng_jumprc_imm $r2, 1048575
+    JZ_lng_jumprc_imm $r20, 1
+    JZ_lng_jumprc_imm $r25, 0
+    JZ_lng_jumprc_imm $r28, 1048574
+    JZ_lng_jumprc_imm $r27, 1048575
+    JZ_lng_jumprc_imm $r5, 1
+    JZ_lng_jumprc_imm $r7, 0
+    JZ_lng_jumprc_imm $r0, 1048574
+    JZ_lng_jumprc_imm $r16, 1048575
+    JZ_lng_jumprc_imm $r22, 1
+    JZ_lng_jumprc_imm $r17, 0
+    JZ_lng_jumprc_imm $r11, 1048574
+    JZ_lng_jumprc_imm $r18, 1048575
+...
+
+# CHECK: 0: bc fa 6f 93 jz r18, pc[p3]
+# CHECK: 4: bc fa 6f 9a jz r19, pc[p2]
+# CHECK: 8: bc fa 6f fc jz r31, pc[p4]
+# CHECK: c: bc fa 6f cd jz r25, pc[p5]
+# CHECK: 10: bc fa 6f 60 jz r12, pc[p0]
+# CHECK: 14: bc fa 6f 76 jz r14, pc[p6]
+# CHECK: 18: bc fa 6f 6f jz r13, pc[p7]
+# CHECK: 1c: bc fa 6f 09 jz r1, pc[p1]
+# CHECK: 20: bc fa 6f e3 jz r28, pc[p3]
+# CHECK: 24: bc fa 6f ea jz r29, pc[p2]
+# CHECK: 28: bc fa 6f 7c jz r15, pc[p4]
+# CHECK: 2c: bc fa 6f 4d jz r9, pc[p5]
+# CHECK: 30: bc fa 6f d0 jz r26, pc[p0]
+# CHECK: 34: bc fa 6f 86 jz r16, pc[p6]
+# CHECK: 38: bc fa 6f 47 jz r8, pc[p7]
+# CHECK: 3c: bc fa 6f 19 jz r3, pc[p1]
+# CHECK: 40: bc fa 6f b3 jz r22, pc[p3]
+# CHECK: 44: bc fa 6f 52 jz r10, pc[p2]
+# CHECK: 48: bc fa 6f 24 jz r4, pc[p4]
+# CHECK: 4c: bc fa 6f 2d jz r5, pc[p5]
+# CHECK: 50: bc fa 6f b8 jz r23, pc[p0]
+# CHECK: 54: bc fa 6f c6 jz r24, pc[p6]
+# CHECK: 58: bc fa 6f 8f jz r17, pc[p7]
+# CHECK: 5c: bc fa 6f 39 jz r7, pc[p1]
+# CHECK: 60: bc fa 6f 5b jz r11, pc[p3]
+# CHECK: 64: bc fa 6f f2 jz r30, pc[p2]
+# CHECK: 68: bc fa 6f ac jz r21, pc[p4]
+# CHECK: 6c: bc fa 6f a5 jz r20, pc[p5]
+# CHECK: 70: bc fa 6f 30 jz r6, pc[p0]
+# CHECK: 74: bc fa 6f 06 jz r0, pc[p6]
+# CHECK: 78: bc fa 6f df jz r27, pc[p7]
+# CHECK: 7c: bc fa 6f 11 jz r2, pc[p1]
+# CHECK: 80: f4 00 00 03 80 00 00 d8 jz r27, #1
+# CHECK: 88: f4 00 00 03 80 ff ff e7 jz r28, #1048575
+# CHECK: 90: f4 00 00 03 00 00 00 b8 jz r23, #0
+# CHECK: 98: f4 00 00 03 00 ff ff 97 jz r18, #1048574
+# CHECK: a0: f4 00 00 03 80 00 00 40 jz r8, #1
+# CHECK: a8: f4 00 00 03 80 ff ff 77 jz r14, #1048575
+# CHECK: b0: f4 00 00 03 00 00 00 08 jz r1, #0
+# CHECK: b8: f4 00 00 03 00 ff ff 87 jz r16, #1048574
+# CHECK: c0: f4 00 00 03 80 00 00 c8 jz r25, #1
+# CHECK: c8: f4 00 00 03 80 ff ff f7 jz r30, #1048575
+# CHECK: d0: f4 00 00 03 00 00 00 a0 jz r20, #0
+# CHECK: d8: f4 00 00 03 00 ff ff b7 jz r22, #1048574
+# CHECK: e0: f4 00 00 03 80 00 00 50 jz r10, #1
+# CHECK: e8: f4 00 00 03 80 ff ff 7f jz r15, #1048575
+# CHECK: f0: f4 00 00 03 00 00 00 a8 jz r21, #0
+# CHECK: f8: f4 00 00 03 00 ff ff 9f jz r19, #1048574
+# CHECK: 100: f4 00 00 03 80 00 00 30 jz r6, #1
+# CHECK: 108: f4 00 00 03 80 ff ff c7 jz r24, #1048575
+# CHECK: 110: f4 00 00 03 00 00 00 28 jz r5, #0
+# CHECK: 118: f4 00 00 03 00 ff ff ef jz r29, #1048574
+# CHECK: 120: f4 00 00 03 80 00 00 88 jz r17, #1
+# CHECK: 128: f4 00 00 03 80 ff ff ff jz r31, #1048575
+# CHECK: 130: f4 00 00 03 00 00 00 68 jz r13, #0
+# CHECK: 138: f4 00 00 03 00 ff ff 5f jz r11, #1048574
+# CHECK: 140: f4 00 00 03 80 00 00 38 jz r7, #1
+# CHECK: 148: f4 00 00 03 80 ff ff 27 jz r4, #1048575
+# CHECK: 150: f4 00 00 03 00 00 00 10 jz r2, #0
+# CHECK: 158: f4 00 00 03 00 ff ff 07 jz r0, #1048574
+# CHECK: 160: f4 00 00 03 80 00 00 48 jz r9, #1
+# CHECK: 168: f4 00 00 03 80 ff ff 67 jz r12, #1048575
+# CHECK: 170: f4 00 00 03 00 00 00 18 jz r3, #0
+# CHECK: 178: f4 00 00 03 00 ff ff d7 jz r26, #1048574
+# CHECK: 180: f4 00 00 03 84 00 00 48 jz r9, pc[#1]
+# CHECK: 188: f4 00 00 03 04 00 00 40 jz r8, pc[#0]
+# CHECK: 190: f4 00 00 03 04 ff ff 6f jz r13, pc[#-2]
+# CHECK: 198: f4 00 00 03 84 ff ff ff jz r31, pc[#-1]
+# CHECK: 1a0: f4 00 00 03 84 00 00 50 jz r10, pc[#1]
+# CHECK: 1a8: f4 00 00 03 04 00 00 78 jz r15, pc[#0]
+# CHECK: 1b0: f4 00 00 03 04 ff ff c7 jz r24, pc[#-2]
+# CHECK: 1b8: f4 00 00 03 84 ff ff 9f jz r19, pc[#-1]
+# CHECK: 1c0: f4 00 00 03 84 00 00 a8 jz r21, pc[#1]
+# CHECK: 1c8: f4 00 00 03 04 00 00 30 jz r6, pc[#0]
+# CHECK: 1d0: f4 00 00 03 04 ff ff bf jz r23, pc[#-2]
+# CHECK: 1d8: f4 00 00 03 84 ff ff 77 jz r14, pc[#-1]
+# CHECK: 1e0: f4 00 00 03 84 00 00 18 jz r3, pc[#1]
+# CHECK: 1e8: f4 00 00 03 04 00 00 e8 jz r29, pc[#0]
+# CHECK: 1f0: f4 00 00 03 04 ff ff f7 jz r30, pc[#-2]
+# CHECK: 1f8: f4 00 00 03 84 ff ff 0f jz r1, pc[#-1]
+# CHECK: 200: f4 00 00 03 84 00 00 d0 jz r26, pc[#1]
+# CHECK: 208: f4 00 00 03 04 00 00 60 jz r12, pc[#0]
+# CHECK: 210: f4 00 00 03 04 ff ff 27 jz r4, pc[#-2]
+# CHECK: 218: f4 00 00 03 84 ff ff 17 jz r2, pc[#-1]
+# CHECK: 220: f4 00 00 03 84 00 00 a0 jz r20, pc[#1]
+# CHECK: 228: f4 00 00 03 04 00 00 c8 jz r25, pc[#0]
+# CHECK: 230: f4 00 00 03 04 ff ff e7 jz r28, pc[#-2]
+# CHECK: 238: f4 00 00 03 84 ff ff df jz r27, pc[#-1]
+# CHECK: 240: f4 00 00 03 84 00 00 28 jz r5, pc[#1]
+# CHECK: 248: f4 00 00 03 04 00 00 38 jz r7, pc[#0]
+# CHECK: 250: f4 00 00 03 04 ff ff 07 jz r0, pc[#-2]
+# CHECK: 258: f4 00 00 03 84 ff ff 87 jz r16, pc[#-1]
+# CHECK: 260: f4 00 00 03 84 00 00 b0 jz r22, pc[#1]
+# CHECK: 268: f4 00 00 03 04 00 00 88 jz r17, pc[#0]
+# CHECK: 270: f4 00 00 03 04 ff ff 5f jz r11, pc[#-2]
+# CHECK: 278: f4 00 00 03 84 ff ff 97 jz r18, pc[#-1]

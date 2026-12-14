@@ -1,0 +1,106 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MUL
+    $r30 = MUL $r14, $r23
+    $r26 = MUL $r18, $r29
+    $r5 = MUL $r31, $r17
+    $r3 = MUL $r9, $r1
+    $r18 = MUL $r22, $r20
+    $r7 = MUL $r0, $r24
+    $r24 = MUL $r23, $r25
+    $r28 = MUL $r10, $r5
+    $r4 = MUL $r19, $r0
+    $r17 = MUL $r12, $r15
+    $r13 = MUL $r3, $r4
+    $r20 = MUL $r26, $r2
+    $r0 = MUL $r11, $r3
+    $r1 = MUL $r20, $r12
+    $r16 = MUL $r16, $r22
+    $r8 = MUL $r5, $r11
+    $r11 = MUL $r24, $r10
+    $r19 = MUL $r21, $r13
+    $r21 = MUL $r27, $r26
+    $r14 = MUL $r13, $r14
+    $r23 = MUL $r2, $r31
+    $r22 = MUL $r1, $r8
+    $r12 = MUL $r4, $r16
+    $r6 = MUL $r30, $r9
+    $r29 = MUL $r6, $r7
+    $r15 = MUL $r17, $r18
+    $r25 = MUL $r29, $r28
+    $r2 = MUL $r7, $r19
+    $r27 = MUL $r28, $r27
+    $r9 = MUL $r15, $r6
+    $r31 = MUL $r25, $r21
+    $r10 = MUL $r8, $r30
+
+    ; MUL_f
+    $r3 = MUL_f $r0, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MUL_f $r1, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = MUL_f $r3, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r4 = MUL_f $r1, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = MUL_f $r2, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = MUL_f $r3, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = MUL_f $r2, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = MUL_f $r4, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: bc 7a ae 77 mul r30, r14, r23
+# CHECK: 4: bc 7a ba 96 mul r26, r18, r29
+# CHECK: 8: bc 7a 62 f9 mul r5, r31, r17
+# CHECK: c: bc 7a c2 48 mul r3, r9, r1
+# CHECK: 10: bc 7a a8 b4 mul r18, r22, r20
+# CHECK: 14: bc 7a f0 01 mul r7, r0, r24
+# CHECK: 18: bc 7a 32 be mul r24, r23, r25
+# CHECK: 1c: bc 7a 0a 57 mul r28, r10, r5
+# CHECK: 20: bc 7a 00 99 mul r4, r19, r0
+# CHECK: 24: bc 7a 5e 64 mul r17, r12, r15
+# CHECK: 28: bc 7a 48 1b mul r13, r3, r4
+# CHECK: 2c: bc 7a 04 d5 mul r20, r26, r2
+# CHECK: 30: bc 7a 06 58 mul r0, r11, r3
+# CHECK: 34: bc 7a 58 a0 mul r1, r20, r12
+# CHECK: 38: bc 7a 2c 84 mul r16, r16, r22
+# CHECK: 3c: bc 7a 16 2a mul r8, r5, r11
+# CHECK: 40: bc 7a d4 c2 mul r11, r24, r10
+# CHECK: 44: bc 7a da ac mul r19, r21, r13
+# CHECK: 48: bc 7a 74 dd mul r21, r27, r26
+# CHECK: 4c: bc 7a 9c 6b mul r14, r13, r14
+# CHECK: 50: bc 7a fe 15 mul r23, r2, r31
+# CHECK: 54: bc 7a 90 0d mul r22, r1, r8
+# CHECK: 58: bc 7a 20 23 mul r12, r4, r16
+# CHECK: 5c: bc 7a 92 f1 mul r6, r30, r9
+# CHECK: 60: bc 7a 4e 37 mul r29, r6, r7
+# CHECK: 64: bc 7a e4 8b mul r15, r17, r18
+# CHECK: 68: bc 7a 78 ee mul r25, r29, r28
+# CHECK: 6c: bc 7a a6 38 mul r2, r7, r19
+# CHECK: 70: bc 7a f6 e6 mul r27, r28, r27
+# CHECK: 74: bc 7a 4c 7a mul r9, r15, r6
+# CHECK: 78: bc 7a ea cf mul r31, r25, r21
+# CHECK: 7c: bc 7a bc 42 mul r10, r8, r30
+# CHECK: 80: 9c 90 00 60 mul.f r3, r0, r2
+# CHECK: 84: 9c 90 00 24 mul.f r1, r1, r2
+# CHECK: 88: 9c 50 00 6c mul.f r3, r3, r1
+# CHECK: 8c: 9c d0 00 84 mul.f r4, r1, r3
+# CHECK: 90: 9c d0 00 48 mul.f r2, r2, r3
+# CHECK: 94: 9c 50 00 2c mul.f r1, r3, r1
+# CHECK: 98: 9c 10 01 08 mul.f r0, r2, r4
+# CHECK: 9c: 9c 10 00 50 mul.f r2, r4, r0

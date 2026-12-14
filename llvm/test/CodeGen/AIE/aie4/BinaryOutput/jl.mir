@@ -1,0 +1,78 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# TODO: llc %llcflags --filetype=asm -o %t2
+# TODO: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# TODO: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; JL_alumv_or_jump_link_ind
+    JL_alumv_or_jump_link_ind $p5, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p4, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p7, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p6, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p3, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p0, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p1, implicit-def $lr
+    JL_alumv_or_jump_link_ind $p2, implicit-def $lr
+
+    ; JL_alumv_or_jumpr_link_ind
+    JL_alumv_or_jumpr_link_ind $p5, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p0, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p1, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p6, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p3, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p2, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p4, implicit-def $lr
+    JL_alumv_or_jumpr_link_ind $p7, implicit-def $lr
+
+    ; JL_lng_jump_link_imm
+    JL_lng_jump_link_imm 1048575, implicit-def $lr
+    JL_lng_jump_link_imm 1, implicit-def $lr
+    JL_lng_jump_link_imm 1048574, implicit-def $lr
+    JL_lng_jump_link_imm 0, implicit-def $lr
+
+    ; JL_lng_jumpr_link_imm
+    JL_lng_jumpr_link_imm 1048575, implicit-def $lr
+    JL_lng_jumpr_link_imm 0, implicit-def $lr
+    JL_lng_jumpr_link_imm 1, implicit-def $lr
+    JL_lng_jumpr_link_imm 1048574, implicit-def $lr
+...
+
+# CHECK: 0: bc fa 2b 11 jl p5
+# CHECK: 4: bc fa 23 11 jl p4
+# CHECK: 8: bc fa 3b 11 jl p7
+# CHECK: c: bc fa 33 11 jl p6
+# CHECK: 10: bc fa 1b 11 jl p3
+# CHECK: 14: bc fa 03 11 jl p0
+# CHECK: 18: bc fa 0b 11 jl p1
+# CHECK: 1c: bc fa 13 11 jl p2
+# CHECK: 20: bc fa 6b 11 jl pc[p5]
+# CHECK: 24: bc fa 43 11 jl pc[p0]
+# CHECK: 28: bc fa 4b 11 jl pc[p1]
+# CHECK: 2c: bc fa 73 11 jl pc[p6]
+# CHECK: 30: bc fa 5b 11 jl pc[p3]
+# CHECK: 34: bc fa 53 11 jl pc[p2]
+# CHECK: 38: bc fa 63 11 jl pc[p4]
+# CHECK: 3c: bc fa 7b 11 jl pc[p7]
+# CHECK: 40: f4 00 00 03 c8 ff ff 07 jl #1048575
+# CHECK: 48: f4 00 00 03 c8 00 00 00 jl #1
+# CHECK: 50: f4 00 00 03 48 ff ff 07 jl #1048574
+# CHECK: 58: f4 00 00 03 48 00 00 00 jl #0
+# CHECK: 60: f4 00 00 03 cc ff ff 07 jl pc[#-1]
+# CHECK: 68: f4 00 00 03 4c 00 00 00 jl pc[#0]
+# CHECK: 70: f4 00 00 03 cc 00 00 00 jl pc[#1]
+# CHECK: 78: f4 00 00 03 4c ff ff 07 jl pc[#-2]

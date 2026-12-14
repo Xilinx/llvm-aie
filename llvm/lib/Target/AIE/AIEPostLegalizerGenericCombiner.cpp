@@ -40,6 +40,10 @@ std::unique_ptr<Combiner> createAIE2PSPostLegalizerGenericCombinerImpl(
     MachineFunction &MF, CombinerInfo &CInfo, const TargetPassConfig *TPC,
     GISelValueTracking &VT, GISelCSEInfo *CSEInfo, const AIEBaseSubtarget &STI,
     MachineDominatorTree *MDT, const LegalizerInfo *LI);
+std::unique_ptr<Combiner> createAIE4PostLegalizerGenericCombinerImpl(
+    MachineFunction &MF, CombinerInfo &CInfo, const TargetPassConfig *TPC,
+    GISelValueTracking &VT, GISelCSEInfo *CSEInfo, const AIEBaseSubtarget &STI,
+    MachineDominatorTree *MDT, const LegalizerInfo *LI);
 
 namespace {
 class AIEPostLegalizerGenericCombiner : public MachineFunctionPass {
@@ -101,6 +105,9 @@ bool AIEPostLegalizerGenericCombiner::runOnMachineFunction(
   else if (TT.isAIE2PS())
     Impl = createAIE2PSPostLegalizerGenericCombinerImpl(MF, CInfo, TPC, *VT,
                                                         CSEInfo, ST, MDT, LI);
+  else if (TT.isAIE4())
+    Impl = createAIE4PostLegalizerGenericCombinerImpl(MF, CInfo, TPC, *VT,
+                                                      CSEInfo, ST, MDT, LI);
   else
     Impl = createAIE2PostLegalizerGenericCombinerImpl(MF, CInfo, TPC, *VT,
                                                       CSEInfo, ST, MDT, LI);

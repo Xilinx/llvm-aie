@@ -81,6 +81,10 @@ public:
                                 const CmpInst::Predicate FPredicate,
                                 LostDebugLocObserver &LocObserver,
                                 int ArgSize) const;
+  bool
+  legalizeG_FCMP_FP32_Unordered_AIE4(LegalizerHelper &Helper, MachineInstr &MI,
+                                     CmpInst::Predicate FPredicate,
+                                     LostDebugLocObserver &LocObserver) const;
   bool legalizeG_FPTRUNC(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FPEXT(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FABS(LegalizerHelper &Helper, MachineInstr &MI) const;
@@ -111,6 +115,7 @@ public:
   bool isUnaligned20BitStore(const LegalityQuery &Query) const;
   bool legalize_G_STORE(LegalizerHelper &Helper, GStore &StoreI) const;
   bool legalizeG_ICMP(LegalizerHelper &Helper, GICmp &ICmp) const;
+  bool legalizeG_PTRMASK(LegalizerHelper &Helper, MachineInstr &MI) const;
 };
 
 } // namespace llvm

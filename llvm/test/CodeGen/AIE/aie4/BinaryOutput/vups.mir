@@ -1,0 +1,1082 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VUPS_2x_mv_ups_w2b_upsSign0
+    $x6 = VUPS_2x_mv_ups_w2b_upsSign0 $wl0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x4 = VUPS_2x_mv_ups_w2b_upsSign0 $wh12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x14 = VUPS_2x_mv_ups_w2b_upsSign0 $wl10, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x12 = VUPS_2x_mv_ups_w2b_upsSign0 $wh13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x3 = VUPS_2x_mv_ups_w2b_upsSign0 $wh3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x13 = VUPS_2x_mv_ups_w2b_upsSign0 $wl13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x10 = VUPS_2x_mv_ups_w2b_upsSign0 $wh1, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x9 = VUPS_2x_mv_ups_w2b_upsSign0 $wl6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x5 = VUPS_2x_mv_ups_w2b_upsSign0 $wl11, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x8 = VUPS_2x_mv_ups_w2b_upsSign0 $wh10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x11 = VUPS_2x_mv_ups_w2b_upsSign0 $wh7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x1 = VUPS_2x_mv_ups_w2b_upsSign0 $wl1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x0 = VUPS_2x_mv_ups_w2b_upsSign0 $wl2, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x2 = VUPS_2x_mv_ups_w2b_upsSign0 $wl9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x7 = VUPS_2x_mv_ups_w2b_upsSign0 $wh2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x15 = VUPS_2x_mv_ups_w2b_upsSign0 $wl12, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x6 = VUPS_2x_mv_ups_w2b_upsSign0 $wh5, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x4 = VUPS_2x_mv_ups_w2b_upsSign0 $wl15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x14 = VUPS_2x_mv_ups_w2b_upsSign0 $wh9, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x12 = VUPS_2x_mv_ups_w2b_upsSign0 $wl7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x3 = VUPS_2x_mv_ups_w2b_upsSign0 $wl14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x13 = VUPS_2x_mv_ups_w2b_upsSign0 $wl8, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x10 = VUPS_2x_mv_ups_w2b_upsSign0 $wh11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x9 = VUPS_2x_mv_ups_w2b_upsSign0 $wl4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x5 = VUPS_2x_mv_ups_w2b_upsSign0 $wh8, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x8 = VUPS_2x_mv_ups_w2b_upsSign0 $wl3, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x11 = VUPS_2x_mv_ups_w2b_upsSign0 $wh6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x1 = VUPS_2x_mv_ups_w2b_upsSign0 $wh15, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x0 = VUPS_2x_mv_ups_w2b_upsSign0 $wh14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x2 = VUPS_2x_mv_ups_w2b_upsSign0 $wl5, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x7 = VUPS_2x_mv_ups_w2b_upsSign0 $wh4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $x15 = VUPS_2x_mv_ups_w2b_upsSign0 $wh0, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_2x_mv_ups_w2b_upsSign1
+    $x3 = VUPS_2x_mv_ups_w2b_upsSign1 $wh10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x6 = VUPS_2x_mv_ups_w2b_upsSign1 $wl7, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x1 = VUPS_2x_mv_ups_w2b_upsSign1 $wh8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x10 = VUPS_2x_mv_ups_w2b_upsSign1 $wh7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x2 = VUPS_2x_mv_ups_w2b_upsSign1 $wl3, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x5 = VUPS_2x_mv_ups_w2b_upsSign1 $wh9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x13 = VUPS_2x_mv_ups_w2b_upsSign1 $wl5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x8 = VUPS_2x_mv_ups_w2b_upsSign1 $wh1, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x4 = VUPS_2x_mv_ups_w2b_upsSign1 $wh2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x0 = VUPS_2x_mv_ups_w2b_upsSign1 $wh13, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x14 = VUPS_2x_mv_ups_w2b_upsSign1 $wl1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x7 = VUPS_2x_mv_ups_w2b_upsSign1 $wl8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x9 = VUPS_2x_mv_ups_w2b_upsSign1 $wl13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x15 = VUPS_2x_mv_ups_w2b_upsSign1 $wl14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x12 = VUPS_2x_mv_ups_w2b_upsSign1 $wl6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x11 = VUPS_2x_mv_ups_w2b_upsSign1 $wh15, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x3 = VUPS_2x_mv_ups_w2b_upsSign1 $wl10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x6 = VUPS_2x_mv_ups_w2b_upsSign1 $wh14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x1 = VUPS_2x_mv_ups_w2b_upsSign1 $wl11, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x10 = VUPS_2x_mv_ups_w2b_upsSign1 $wl4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x2 = VUPS_2x_mv_ups_w2b_upsSign1 $wl15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x5 = VUPS_2x_mv_ups_w2b_upsSign1 $wh11, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x13 = VUPS_2x_mv_ups_w2b_upsSign1 $wl12, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x8 = VUPS_2x_mv_ups_w2b_upsSign1 $wl0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x4 = VUPS_2x_mv_ups_w2b_upsSign1 $wh5, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x0 = VUPS_2x_mv_ups_w2b_upsSign1 $wh0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x14 = VUPS_2x_mv_ups_w2b_upsSign1 $wl2, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x7 = VUPS_2x_mv_ups_w2b_upsSign1 $wh4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x9 = VUPS_2x_mv_ups_w2b_upsSign1 $wh3, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x15 = VUPS_2x_mv_ups_w2b_upsSign1 $wl9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x12 = VUPS_2x_mv_ups_w2b_upsSign1 $wh6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $x11 = VUPS_2x_mv_ups_w2b_upsSign1 $wh12, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_2x_mv_ups_x2c_upsSign0
+    $y1 = VUPS_2x_mv_ups_x2c_upsSign0 $x11, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_2x_mv_ups_x2c_upsSign0 $x0, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_2x_mv_ups_x2c_upsSign0 $x14, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_2x_mv_ups_x2c_upsSign0 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_2x_mv_ups_x2c_upsSign0 $x5, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_2x_mv_ups_x2c_upsSign0 $x6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_2x_mv_ups_x2c_upsSign0 $x1, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VUPS_2x_mv_ups_x2c_upsSign0 $x13, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VUPS_2x_mv_ups_x2c_upsSign0 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_2x_mv_ups_x2c_upsSign0 $x2, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_2x_mv_ups_x2c_upsSign0 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_2x_mv_ups_x2c_upsSign0 $x4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_2x_mv_ups_x2c_upsSign0 $x10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_2x_mv_ups_x2c_upsSign0 $x15, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_2x_mv_ups_x2c_upsSign0 $x9, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VUPS_2x_mv_ups_x2c_upsSign0 $x7, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_2x_mv_ups_x2c_upsSign1
+    $y4 = VUPS_2x_mv_ups_x2c_upsSign1 $x14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_2x_mv_ups_x2c_upsSign1 $x3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_2x_mv_ups_x2c_upsSign1 $x6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_2x_mv_ups_x2c_upsSign1 $x4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_2x_mv_ups_x2c_upsSign1 $x9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_2x_mv_ups_x2c_upsSign1 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_2x_mv_ups_x2c_upsSign1 $x7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_2x_mv_ups_x2c_upsSign1 $x0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y4 = VUPS_2x_mv_ups_x2c_upsSign1 $x10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_2x_mv_ups_x2c_upsSign1 $x13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_2x_mv_ups_x2c_upsSign1 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_2x_mv_ups_x2c_upsSign1 $x15, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_2x_mv_ups_x2c_upsSign1 $x2, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_2x_mv_ups_x2c_upsSign1 $x11, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_2x_mv_ups_x2c_upsSign1 $x1, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_2x_mv_ups_x2c_upsSign1 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0
+    $dmb16 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb20 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb30 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma4 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma22 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma30 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma0 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma3 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb22 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb28 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma9 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma19 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma18 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb2 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma13 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma16 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb29 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb9 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb19 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma31 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma1 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb15 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma7 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb3 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma11 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb6 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma21 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma29 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma17 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb26 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb25 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb17 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb24 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma10 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma2 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma8 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb21 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb31 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb27 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb13 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb12 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma12 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb14 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma28 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb1 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb23 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma25 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb4 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma24 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma20 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb5 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma15 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma27 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb11 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb8 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma5 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb18 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma6 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb10 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb0 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb7 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma26 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma14 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y4, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma23 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign0 $y6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1
+    $dmb13 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma27 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb2 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb17 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma18 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb31 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb20 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb26 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb11 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma15 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma20 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb6 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb4 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb22 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma19 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma21 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma6 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma30 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma5 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb8 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb30 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb18 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb23 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb27 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb10 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb24 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma29 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb19 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma1 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma7 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma16 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma22 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma10 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb25 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma0 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb21 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma23 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma3 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma4 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma26 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb7 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma13 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb3 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb5 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb0 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb12 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma24 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma2 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb9 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma12 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb16 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb28 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma28 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma14 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma8 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma17 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma25 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma9 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma11 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb14 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y0, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb1 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb29 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma31 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y2, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb15 = VUPS_2x_mv_ups_y2d_mDM_imm_upsSign1 $y1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0
+    $idx5, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx5, $y4, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx7, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx7, $y2, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx0, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx0, $y6, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx3, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx3, $y5, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx4, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx4, $y1, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx2, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx2, $y0, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx6, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx6, $y3, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx1, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx1, $y7, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1
+    $idx2, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx2, $y1, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx3, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx3, $y0, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx1, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx1, $y7, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx5, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx5, $y2, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx4, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx4, $y3, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx6, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx6, $y6, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx7, $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx7, $y5, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx0, $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx0, $y4, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx4, $y2, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx5, $y0, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx3, $y7, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx7, $y3, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx1, $y6, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx2, $y5, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx0, $y4, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx6, $y1, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx1, $y1, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx3, $y4, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx5, $y3, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx6, $y5, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx2, $y0, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx4, $y2, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx7, $y7, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_2x_mv_ups_y2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx0, $y6, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_4x_mv_ups_w2c_upsSign0
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign0 $wh9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign0 $wl9, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign0 $wl2, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign0 $wl13, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign0 $wl6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign0 $wh5, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign0 $wl11, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign0 $wl1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign0 $wl15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign0 $wh7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign0 $wl3, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign0 $wh8, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign0 $wl8, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign0 $wh3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign0 $wh2, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign0 $wl14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign0 $wl10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign0 $wl7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign0 $wl12, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign0 $wh14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign0 $wh15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign0 $wh1, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign0 $wh0, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign0 $wh4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign0 $wh13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign0 $wl4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign0 $wl5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign0 $wh11, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign0 $wl0, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign0 $wh6, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign0 $wh10, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign0 $wh12, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_4x_mv_ups_w2c_upsSign1
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign1 $wl7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign1 $wl4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign1 $wh10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign1 $wh12, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign1 $wh14, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign1 $wl15, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign1 $wh3, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign1 $wl3, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign1 $wl6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign1 $wh15, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign1 $wl12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign1 $wh8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign1 $wl0, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign1 $wl10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign1 $wh5, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign1 $wh2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign1 $wh0, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign1 $wl14, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign1 $wl5, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign1 $wl9, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign1 $wh13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign1 $wl13, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign1 $wh9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign1 $wh4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y4 = VUPS_4x_mv_ups_w2c_upsSign1 $wl8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y3 = VUPS_4x_mv_ups_w2c_upsSign1 $wh1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y6 = VUPS_4x_mv_ups_w2c_upsSign1 $wh6, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y5 = VUPS_4x_mv_ups_w2c_upsSign1 $wl11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y7 = VUPS_4x_mv_ups_w2c_upsSign1 $wl1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y1 = VUPS_4x_mv_ups_w2c_upsSign1 $wl2, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y2 = VUPS_4x_mv_ups_w2c_upsSign1 $wh7, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $y0 = VUPS_4x_mv_ups_w2c_upsSign1 $wh11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0
+    $dma30 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma1 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x6, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb31 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb3 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x0, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma15 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb0 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb21 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma6 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb27 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma31 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb23 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma21 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma22 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma11 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma7 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb25 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x14, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma19 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma16 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x6, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma26 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb15 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x0, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb6 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma4 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb8 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma29 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb18 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb24 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma28 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma18 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb2 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma24 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb14 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb1 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x14, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma3 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma13 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x6, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma27 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb22 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x0, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb12 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma2 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma12 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb9 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb4 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb17 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb29 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb5 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma9 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma20 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma5 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma23 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x14, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb19 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x7, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma0 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x6, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb26 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb13 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x0, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb7 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x1, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb11 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x10, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb28 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x8, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma25 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x12, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma10 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x13, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma14 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb10 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma8 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma17 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb16 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x9, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb20 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x4, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb30 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign0 $x14, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1
+    $dmb31 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb19 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma10 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma6 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x14, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb25 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma3 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb29 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma19 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma0 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb17 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb27 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x12, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb15 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma4 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb8 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma16 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma22 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma31 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb0 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma29 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma5 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x14, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma28 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb11 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma11 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma9 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma17 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma23 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma8 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x12, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb14 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb23 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb3 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb13 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb16 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma12 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma30 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb9 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb20 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x14, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma21 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma1 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma20 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma24 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma7 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb21 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb24 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x12, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma25 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb26 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb22 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb10 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma27 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb18 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x7, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb6 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x9, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb5 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x1, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb1 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x14, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma26 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x2, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma13 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x15, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb12 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x4, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb28 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x5, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma18 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x11, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb4 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x10, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb7 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x12, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma15 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x6, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb30 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x0, $s3, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma2 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x13, $s2, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb2 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x3, $s1, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma14 = VUPS_4x_mv_ups_x2d_mDM_imm_upsSign1 $x8, $s0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0
+    $idx0, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx0, $x12, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx7, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx7, $x3, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx1, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx1, $x1, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx3, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx3, $x6, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx2, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx2, $x5, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx5, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx5, $x15, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx4, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx4, $x7, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx6, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx6, $x0, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx0, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx0, $x13, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx7, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx7, $x4, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx1, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx1, $x10, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx3, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx3, $x8, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx2, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx2, $x2, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx5, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx5, $x9, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx4, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx4, $x14, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $idx6, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign0 $idx6, $x11, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1
+    $idx6, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx6, $x9, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx5, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx5, $x10, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx1, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx1, $x8, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx2, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx2, $x13, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx7, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx7, $x3, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx0, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx0, $x2, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx4, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx4, $x1, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx3, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx3, $x4, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx6, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx6, $x14, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx5, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx5, $x11, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx1, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx1, $x6, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx2, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx2, $x15, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx7, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx7, $x12, $s0, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx0, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx0, $x7, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx4, $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx4, $x5, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $idx3, $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_pm_E3_upsSign1 $idx3, $x0, $s1, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+
+    ; VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx2, $x7, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx1, $x13, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx0, $x6, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx5, $x8, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx6, $x10, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx3, $x15, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx7, $x1, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx4, $x0, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx2, $x3, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx1, $x5, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx0, $x14, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx5, $x12, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx6, $x2, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx3, $x11, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx7, $x9, $s2, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign0 $idx4, $x4, $s3, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
+
+    ; VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx6, $x15, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx4, $x9, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx5, $x8, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx7, $x5, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx2, $x4, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx1, $x7, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx3, $x2, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx0, $x10, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx6, $x11, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx4, $x3, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx5, $x12, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx7, $x0, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx2, $x13, $s1, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx1, $x6, $s2, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dmb = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx3, $x1, $s3, $dmb, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    $dma = VUPS_4x_mv_ups_x2d_idx_mDM_idx_mI_idx_raw_E3_upsSign1 $idx0, $x14, $s0, $dma, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+...
+
+# CHECK: 0: 7c 6a 24 60 vups.2x x6, wl0, s1, upssign0
+# CHECK: 4: 7c 6a c4 4c vups.2x x4, wh12, s2, upssign0
+# CHECK: 8: 7c 6a 64 ea vups.2x x14, wl10, s3, upssign0
+# CHECK: c: 7c 6a 84 cd vups.2x x12, wh13, s0, upssign0
+# CHECK: 10: 7c 6a a4 33 vups.2x x3, wh3, s1, upssign0
+# CHECK: 14: 7c 6a 44 dd vups.2x x13, wl13, s2, upssign0
+# CHECK: 18: 7c 6a e4 a1 vups.2x x10, wh1, s3, upssign0
+# CHECK: 1c: 7c 6a 04 96 vups.2x x9, wl6, s0, upssign0
+# CHECK: 20: 7c 6a 24 5b vups.2x x5, wl11, s1, upssign0
+# CHECK: 24: 7c 6a c4 8a vups.2x x8, wh10, s2, upssign0
+# CHECK: 28: 7c 6a e4 b7 vups.2x x11, wh7, s3, upssign0
+# CHECK: 2c: 7c 6a 04 11 vups.2x x1, wl1, s0, upssign0
+# CHECK: 30: 7c 6a 24 02 vups.2x x0, wl2, s1, upssign0
+# CHECK: 34: 7c 6a 44 29 vups.2x x2, wl9, s2, upssign0
+# CHECK: 38: 7c 6a e4 72 vups.2x x7, wh2, s3, upssign0
+# CHECK: 3c: 7c 6a 04 fc vups.2x x15, wl12, s0, upssign0
+# CHECK: 40: 7c 6a a4 65 vups.2x x6, wh5, s1, upssign0
+# CHECK: 44: 7c 6a 44 4f vups.2x x4, wl15, s2, upssign0
+# CHECK: 48: 7c 6a e4 e9 vups.2x x14, wh9, s3, upssign0
+# CHECK: 4c: 7c 6a 04 c7 vups.2x x12, wl7, s0, upssign0
+# CHECK: 50: 7c 6a 24 3e vups.2x x3, wl14, s1, upssign0
+# CHECK: 54: 7c 6a 44 d8 vups.2x x13, wl8, s2, upssign0
+# CHECK: 58: 7c 6a e4 ab vups.2x x10, wh11, s3, upssign0
+# CHECK: 5c: 7c 6a 04 94 vups.2x x9, wl4, s0, upssign0
+# CHECK: 60: 7c 6a a4 58 vups.2x x5, wh8, s1, upssign0
+# CHECK: 64: 7c 6a 44 83 vups.2x x8, wl3, s2, upssign0
+# CHECK: 68: 7c 6a e4 b6 vups.2x x11, wh6, s3, upssign0
+# CHECK: 6c: 7c 6a 84 1f vups.2x x1, wh15, s0, upssign0
+# CHECK: 70: 7c 6a a4 0e vups.2x x0, wh14, s1, upssign0
+# CHECK: 74: 7c 6a 44 25 vups.2x x2, wl5, s2, upssign0
+# CHECK: 78: 7c 6a e4 74 vups.2x x7, wh4, s3, upssign0
+# CHECK: 7c: 7c 6a 84 f0 vups.2x x15, wh0, s0, upssign0
+# CHECK: 80: 7c 6a d4 3a vups.2x x3, wh10, s2, upssign1
+# CHECK: 84: 7c 6a 34 67 vups.2x x6, wl7, s1, upssign1
+# CHECK: 88: 7c 6a 94 18 vups.2x x1, wh8, s0, upssign1
+# CHECK: 8c: 7c 6a f4 a7 vups.2x x10, wh7, s3, upssign1
+# CHECK: 90: 7c 6a 54 23 vups.2x x2, wl3, s2, upssign1
+# CHECK: 94: 7c 6a b4 59 vups.2x x5, wh9, s1, upssign1
+# CHECK: 98: 7c 6a 14 d5 vups.2x x13, wl5, s0, upssign1
+# CHECK: 9c: 7c 6a f4 81 vups.2x x8, wh1, s3, upssign1
+# CHECK: a0: 7c 6a d4 42 vups.2x x4, wh2, s2, upssign1
+# CHECK: a4: 7c 6a b4 0d vups.2x x0, wh13, s1, upssign1
+# CHECK: a8: 7c 6a 14 e1 vups.2x x14, wl1, s0, upssign1
+# CHECK: ac: 7c 6a 74 78 vups.2x x7, wl8, s3, upssign1
+# CHECK: b0: 7c 6a 54 9d vups.2x x9, wl13, s2, upssign1
+# CHECK: b4: 7c 6a 34 fe vups.2x x15, wl14, s1, upssign1
+# CHECK: b8: 7c 6a 14 c6 vups.2x x12, wl6, s0, upssign1
+# CHECK: bc: 7c 6a f4 bf vups.2x x11, wh15, s3, upssign1
+# CHECK: c0: 7c 6a 54 3a vups.2x x3, wl10, s2, upssign1
+# CHECK: c4: 7c 6a b4 6e vups.2x x6, wh14, s1, upssign1
+# CHECK: c8: 7c 6a 14 1b vups.2x x1, wl11, s0, upssign1
+# CHECK: cc: 7c 6a 74 a4 vups.2x x10, wl4, s3, upssign1
+# CHECK: d0: 7c 6a 54 2f vups.2x x2, wl15, s2, upssign1
+# CHECK: d4: 7c 6a b4 5b vups.2x x5, wh11, s1, upssign1
+# CHECK: d8: 7c 6a 14 dc vups.2x x13, wl12, s0, upssign1
+# CHECK: dc: 7c 6a 74 80 vups.2x x8, wl0, s3, upssign1
+# CHECK: e0: 7c 6a d4 45 vups.2x x4, wh5, s2, upssign1
+# CHECK: e4: 7c 6a b4 00 vups.2x x0, wh0, s1, upssign1
+# CHECK: e8: 7c 6a 14 e2 vups.2x x14, wl2, s0, upssign1
+# CHECK: ec: 7c 6a f4 74 vups.2x x7, wh4, s3, upssign1
+# CHECK: f0: 7c 6a d4 93 vups.2x x9, wh3, s2, upssign1
+# CHECK: f4: 7c 6a 34 f9 vups.2x x15, wl9, s1, upssign1
+# CHECK: f8: 7c 6a 94 c6 vups.2x x12, wh6, s0, upssign1
+# CHECK: fc: 7c 6a f4 bc vups.2x x11, wh12, s3, upssign1
+# CHECK: 100: 7c 6a 3f 37 vups.2x y1, x11, s2, upssign0
+# CHECK: 104: 7c 6a 3f 60 vups.2x y3, x0, s0, upssign0
+# CHECK: 108: 7c 6a bf 1d vups.2x y0, x14, s3, upssign0
+# CHECK: 10c: 7c 6a bf c6 vups.2x y6, x3, s1, upssign0
+# CHECK: 110: 7c 6a 3f eb vups.2x y7, x5, s2, upssign0
+# CHECK: 114: 7c 6a 3f ac vups.2x y5, x6, s0, upssign0
+# CHECK: 118: 7c 6a bf 43 vups.2x y2, x1, s3, upssign0
+# CHECK: 11c: 7c 6a bf 9a vups.2x y4, x13, s1, upssign0
+# CHECK: 120: 7c 6a 3f 39 vups.2x y1, x12, s2, upssign0
+# CHECK: 124: 7c 6a 3f 64 vups.2x y3, x2, s0, upssign0
+# CHECK: 128: 7c 6a bf 11 vups.2x y0, x8, s3, upssign0
+# CHECK: 12c: 7c 6a bf c8 vups.2x y6, x4, s1, upssign0
+# CHECK: 130: 7c 6a 3f f5 vups.2x y7, x10, s2, upssign0
+# CHECK: 134: 7c 6a 3f be vups.2x y5, x15, s0, upssign0
+# CHECK: 138: 7c 6a bf 53 vups.2x y2, x9, s3, upssign0
+# CHECK: 13c: 7c 6a bf 8e vups.2x y4, x7, s1, upssign0
+# CHECK: 140: 7c 6a ff 9c vups.2x y4, x14, s1, upssign1
+# CHECK: 144: 7c 6a 7f c6 vups.2x y6, x3, s0, upssign1
+# CHECK: 148: 7c 6a 7f ed vups.2x y7, x6, s2, upssign1
+# CHECK: 14c: 7c 6a ff 09 vups.2x y0, x4, s3, upssign1
+# CHECK: 150: 7c 6a ff 52 vups.2x y2, x9, s1, upssign1
+# CHECK: 154: 7c 6a 7f 6a vups.2x y3, x5, s0, upssign1
+# CHECK: 158: 7c 6a 7f af vups.2x y5, x7, s2, upssign1
+# CHECK: 15c: 7c 6a ff 21 vups.2x y1, x0, s3, upssign1
+# CHECK: 160: 7c 6a ff 94 vups.2x y4, x10, s1, upssign1
+# CHECK: 164: 7c 6a 7f da vups.2x y6, x13, s0, upssign1
+# CHECK: 168: 7c 6a 7f f9 vups.2x y7, x12, s2, upssign1
+# CHECK: 16c: 7c 6a ff 1f vups.2x y0, x15, s3, upssign1
+# CHECK: 170: 7c 6a ff 44 vups.2x y2, x2, s1, upssign1
+# CHECK: 174: 7c 6a 7f 76 vups.2x y3, x11, s0, upssign1
+# CHECK: 178: 7c 6a 7f a3 vups.2x y5, x1, s2, upssign1
+# CHECK: 17c: 7c 6a ff 31 vups.2x y1, x8, s3, upssign1
+# CHECK: 180: 7c 6a e2 86 vups.2x dmb16, y5, s3, upssign0
+# CHECK: 184: 7c 6a 22 a4 vups.2x dmb20, y0, s1, upssign0
+# CHECK: 188: 7c 6a 82 f7 vups.2x dmb30, y7, s0, upssign0
+# CHECK: 18c: 7c 6a 42 21 vups.2x dma4, y2, s2, upssign0
+# CHECK: 190: 7c 6a e2 b1 vups.2x dma22, y3, s3, upssign0
+# CHECK: 194: 7c 6a a2 f0 vups.2x dma30, y1, s1, upssign0
+# CHECK: 198: 7c 6a 02 02 vups.2x dma0, y4, s0, upssign0
+# CHECK: 19c: 7c 6a 42 1b vups.2x dma3, y6, s2, upssign0
+# CHECK: 1a0: 7c 6a e2 b6 vups.2x dmb22, y5, s3, upssign0
+# CHECK: 1a4: 7c 6a 22 e4 vups.2x dmb28, y0, s1, upssign0
+# CHECK: 1a8: 7c 6a 82 4b vups.2x dma9, y7, s0, upssign0
+# CHECK: 1ac: 7c 6a 42 99 vups.2x dma19, y2, s2, upssign0
+# CHECK: 1b0: 7c 6a e2 91 vups.2x dma18, y3, s3, upssign0
+# CHECK: 1b4: 7c 6a a2 14 vups.2x dmb2, y1, s1, upssign0
+# CHECK: 1b8: 7c 6a 02 6a vups.2x dma13, y4, s0, upssign0
+# CHECK: 1bc: 7c 6a 42 83 vups.2x dma16, y6, s2, upssign0
+# CHECK: 1c0: 7c 6a e2 ee vups.2x dmb29, y5, s3, upssign0
+# CHECK: 1c4: 7c 6a 22 4c vups.2x dmb9, y0, s1, upssign0
+# CHECK: 1c8: 7c 6a 82 9f vups.2x dmb19, y7, s0, upssign0
+# CHECK: 1cc: 7c 6a 42 f9 vups.2x dma31, y2, s2, upssign0
+# CHECK: 1d0: 7c 6a e2 09 vups.2x dma1, y3, s3, upssign0
+# CHECK: 1d4: 7c 6a a2 7c vups.2x dmb15, y1, s1, upssign0
+# CHECK: 1d8: 7c 6a 02 3a vups.2x dma7, y4, s0, upssign0
+# CHECK: 1dc: 7c 6a 42 1f vups.2x dmb3, y6, s2, upssign0
+# CHECK: 1e0: 7c 6a e2 5a vups.2x dma11, y5, s3, upssign0
+# CHECK: 1e4: 7c 6a 22 34 vups.2x dmb6, y0, s1, upssign0
+# CHECK: 1e8: 7c 6a 82 ab vups.2x dma21, y7, s0, upssign0
+# CHECK: 1ec: 7c 6a 42 e9 vups.2x dma29, y2, s2, upssign0
+# CHECK: 1f0: 7c 6a e2 89 vups.2x dma17, y3, s3, upssign0
+# CHECK: 1f4: 7c 6a a2 d4 vups.2x dmb26, y1, s1, upssign0
+# CHECK: 1f8: 7c 6a 02 ce vups.2x dmb25, y4, s0, upssign0
+# CHECK: 1fc: 7c 6a 42 8f vups.2x dmb17, y6, s2, upssign0
+# CHECK: 200: 7c 6a e2 c6 vups.2x dmb24, y5, s3, upssign0
+# CHECK: 204: 7c 6a 22 50 vups.2x dma10, y0, s1, upssign0
+# CHECK: 208: 7c 6a 82 13 vups.2x dma2, y7, s0, upssign0
+# CHECK: 20c: 7c 6a 42 41 vups.2x dma8, y2, s2, upssign0
+# CHECK: 210: 7c 6a e2 ad vups.2x dmb21, y3, s3, upssign0
+# CHECK: 214: 7c 6a a2 fc vups.2x dmb31, y1, s1, upssign0
+# CHECK: 218: 7c 6a 02 de vups.2x dmb27, y4, s0, upssign0
+# CHECK: 21c: 7c 6a 42 6f vups.2x dmb13, y6, s2, upssign0
+# CHECK: 220: 7c 6a e2 66 vups.2x dmb12, y5, s3, upssign0
+# CHECK: 224: 7c 6a 22 60 vups.2x dma12, y0, s1, upssign0
+# CHECK: 228: 7c 6a 82 77 vups.2x dmb14, y7, s0, upssign0
+# CHECK: 22c: 7c 6a 42 e1 vups.2x dma28, y2, s2, upssign0
+# CHECK: 230: 7c 6a e2 0d vups.2x dmb1, y3, s3, upssign0
+# CHECK: 234: 7c 6a a2 bc vups.2x dmb23, y1, s1, upssign0
+# CHECK: 238: 7c 6a 02 ca vups.2x dma25, y4, s0, upssign0
+# CHECK: 23c: 7c 6a 42 27 vups.2x dmb4, y6, s2, upssign0
+# CHECK: 240: 7c 6a e2 c2 vups.2x dma24, y5, s3, upssign0
+# CHECK: 244: 7c 6a 22 a0 vups.2x dma20, y0, s1, upssign0
+# CHECK: 248: 7c 6a 82 2f vups.2x dmb5, y7, s0, upssign0
+# CHECK: 24c: 7c 6a 42 79 vups.2x dma15, y2, s2, upssign0
+# CHECK: 250: 7c 6a e2 d9 vups.2x dma27, y3, s3, upssign0
+# CHECK: 254: 7c 6a a2 5c vups.2x dmb11, y1, s1, upssign0
+# CHECK: 258: 7c 6a 02 46 vups.2x dmb8, y4, s0, upssign0
+# CHECK: 25c: 7c 6a 42 2b vups.2x dma5, y6, s2, upssign0
+# CHECK: 260: 7c 6a e2 96 vups.2x dmb18, y5, s3, upssign0
+# CHECK: 264: 7c 6a 22 30 vups.2x dma6, y0, s1, upssign0
+# CHECK: 268: 7c 6a 82 57 vups.2x dmb10, y7, s0, upssign0
+# CHECK: 26c: 7c 6a 42 05 vups.2x dmb0, y2, s2, upssign0
+# CHECK: 270: 7c 6a e2 3d vups.2x dmb7, y3, s3, upssign0
+# CHECK: 274: 7c 6a a2 d0 vups.2x dma26, y1, s1, upssign0
+# CHECK: 278: 7c 6a 02 72 vups.2x dma14, y4, s0, upssign0
+# CHECK: 27c: 7c 6a 42 bb vups.2x dma23, y6, s2, upssign0
+# CHECK: 280: 7c 6a 92 6d vups.2x dmb13, y3, s0, upssign1
+# CHECK: 284: 7c 6a 72 da vups.2x dma27, y4, s3, upssign1
+# CHECK: 288: 7c 6a d2 17 vups.2x dmb2, y7, s2, upssign1
+# CHECK: 28c: 7c 6a 32 8c vups.2x dmb17, y0, s1, upssign1
+# CHECK: 290: 7c 6a 92 92 vups.2x dma18, y5, s0, upssign1
+# CHECK: 294: 7c 6a 72 ff vups.2x dmb31, y6, s3, upssign1
+# CHECK: 298: 7c 6a 52 a5 vups.2x dmb20, y2, s2, upssign1
+# CHECK: 29c: 7c 6a b2 d4 vups.2x dmb26, y1, s1, upssign1
+# CHECK: 2a0: 7c 6a 92 5d vups.2x dmb11, y3, s0, upssign1
+# CHECK: 2a4: 7c 6a 72 7a vups.2x dma15, y4, s3, upssign1
+# CHECK: 2a8: 7c 6a d2 a3 vups.2x dma20, y7, s2, upssign1
+# CHECK: 2ac: 7c 6a 32 34 vups.2x dmb6, y0, s1, upssign1
+# CHECK: 2b0: 7c 6a 92 26 vups.2x dmb4, y5, s0, upssign1
+# CHECK: 2b4: 7c 6a 72 b7 vups.2x dmb22, y6, s3, upssign1
+# CHECK: 2b8: 7c 6a 52 99 vups.2x dma19, y2, s2, upssign1
+# CHECK: 2bc: 7c 6a b2 a8 vups.2x dma21, y1, s1, upssign1
+# CHECK: 2c0: 7c 6a 92 31 vups.2x dma6, y3, s0, upssign1
+# CHECK: 2c4: 7c 6a 72 f2 vups.2x dma30, y4, s3, upssign1
+# CHECK: 2c8: 7c 6a d2 2b vups.2x dma5, y7, s2, upssign1
+# CHECK: 2cc: 7c 6a 32 44 vups.2x dmb8, y0, s1, upssign1
+# CHECK: 2d0: 7c 6a 92 f6 vups.2x dmb30, y5, s0, upssign1
+# CHECK: 2d4: 7c 6a 72 97 vups.2x dmb18, y6, s3, upssign1
+# CHECK: 2d8: 7c 6a 52 bd vups.2x dmb23, y2, s2, upssign1
+# CHECK: 2dc: 7c 6a b2 dc vups.2x dmb27, y1, s1, upssign1
+# CHECK: 2e0: 7c 6a 92 55 vups.2x dmb10, y3, s0, upssign1
+# CHECK: 2e4: 7c 6a 72 c6 vups.2x dmb24, y4, s3, upssign1
+# CHECK: 2e8: 7c 6a d2 eb vups.2x dma29, y7, s2, upssign1
+# CHECK: 2ec: 7c 6a 32 9c vups.2x dmb19, y0, s1, upssign1
+# CHECK: 2f0: 7c 6a 92 0a vups.2x dma1, y5, s0, upssign1
+# CHECK: 2f4: 7c 6a 72 3b vups.2x dma7, y6, s3, upssign1
+# CHECK: 2f8: 7c 6a 52 81 vups.2x dma16, y2, s2, upssign1
+# CHECK: 2fc: 7c 6a b2 b0 vups.2x dma22, y1, s1, upssign1
+# CHECK: 300: 7c 6a 92 51 vups.2x dma10, y3, s0, upssign1
+# CHECK: 304: 7c 6a 72 ce vups.2x dmb25, y4, s3, upssign1
+# CHECK: 308: 7c 6a d2 03 vups.2x dma0, y7, s2, upssign1
+# CHECK: 30c: 7c 6a 32 ac vups.2x dmb21, y0, s1, upssign1
+# CHECK: 310: 7c 6a 92 ba vups.2x dma23, y5, s0, upssign1
+# CHECK: 314: 7c 6a 72 1b vups.2x dma3, y6, s3, upssign1
+# CHECK: 318: 7c 6a 52 21 vups.2x dma4, y2, s2, upssign1
+# CHECK: 31c: 7c 6a b2 d0 vups.2x dma26, y1, s1, upssign1
+# CHECK: 320: 7c 6a 92 3d vups.2x dmb7, y3, s0, upssign1
+# CHECK: 324: 7c 6a 72 6a vups.2x dma13, y4, s3, upssign1
+# CHECK: 328: 7c 6a d2 1f vups.2x dmb3, y7, s2, upssign1
+# CHECK: 32c: 7c 6a 32 2c vups.2x dmb5, y0, s1, upssign1
+# CHECK: 330: 7c 6a 92 06 vups.2x dmb0, y5, s0, upssign1
+# CHECK: 334: 7c 6a 72 67 vups.2x dmb12, y6, s3, upssign1
+# CHECK: 338: 7c 6a 52 c1 vups.2x dma24, y2, s2, upssign1
+# CHECK: 33c: 7c 6a b2 10 vups.2x dma2, y1, s1, upssign1
+# CHECK: 340: 7c 6a 92 4d vups.2x dmb9, y3, s0, upssign1
+# CHECK: 344: 7c 6a 72 62 vups.2x dma12, y4, s3, upssign1
+# CHECK: 348: 7c 6a d2 87 vups.2x dmb16, y7, s2, upssign1
+# CHECK: 34c: 7c 6a 32 e4 vups.2x dmb28, y0, s1, upssign1
+# CHECK: 350: 7c 6a 92 e2 vups.2x dma28, y5, s0, upssign1
+# CHECK: 354: 7c 6a 72 73 vups.2x dma14, y6, s3, upssign1
+# CHECK: 358: 7c 6a 52 41 vups.2x dma8, y2, s2, upssign1
+# CHECK: 35c: 7c 6a b2 88 vups.2x dma17, y1, s1, upssign1
+# CHECK: 360: 7c 6a 92 c9 vups.2x dma25, y3, s0, upssign1
+# CHECK: 364: 7c 6a 72 4a vups.2x dma9, y4, s3, upssign1
+# CHECK: 368: 7c 6a d2 5b vups.2x dma11, y7, s2, upssign1
+# CHECK: 36c: 7c 6a 32 74 vups.2x dmb14, y0, s1, upssign1
+# CHECK: 370: 7c 6a 92 0e vups.2x dmb1, y5, s0, upssign1
+# CHECK: 374: 7c 6a 72 ef vups.2x dmb29, y6, s3, upssign1
+# CHECK: 378: 7c 6a 52 f9 vups.2x dma31, y2, s2, upssign1
+# CHECK: 37c: 7c 6a b2 7c vups.2x dmb15, y1, s1, upssign1
+# CHECK: 380: 7c 6a c5 a4 vups.2x dma[i5++], y4, s3, upssign0
+# CHECK: 384: 7c 6a 85 ea vups.2x dmb[i7++], y2, s2, upssign0
+# CHECK: 388: 7c 6a 45 06 vups.2x dma[i0++], y6, s1, upssign0
+# CHECK: 38c: 7c 6a 05 6d vups.2x dmb[i3++], y5, s0, upssign0
+# CHECK: 390: 7c 6a c5 81 vups.2x dma[i4++], y1, s3, upssign0
+# CHECK: 394: 7c 6a 85 48 vups.2x dmb[i2++], y0, s2, upssign0
+# CHECK: 398: 7c 6a 45 c3 vups.2x dma[i6++], y3, s1, upssign0
+# CHECK: 39c: 7c 6a 05 2f vups.2x dmb[i1++], y7, s0, upssign0
+# CHECK: 3a0: 7c 6a 25 41 vups.2x dma[i2++], y1, s0, upssign1
+# CHECK: 3a4: 7c 6a 65 68 vups.2x dmb[i3++], y0, s1, upssign1
+# CHECK: 3a8: 7c 6a a5 27 vups.2x dma[i1++], y7, s2, upssign1
+# CHECK: 3ac: 7c 6a e5 aa vups.2x dmb[i5++], y2, s3, upssign1
+# CHECK: 3b0: 7c 6a 25 83 vups.2x dma[i4++], y3, s0, upssign1
+# CHECK: 3b4: 7c 6a 65 ce vups.2x dmb[i6++], y6, s1, upssign1
+# CHECK: 3b8: 7c 6a a5 e5 vups.2x dma[i7++], y5, s2, upssign1
+# CHECK: 3bc: 7c 6a e5 0c vups.2x dmb[i0++], y4, s3, upssign1
+# CHECK: 3c0: 7c 6a 85 92 vups.2x dma[i4], y2, s2, upssign0
+# CHECK: 3c4: 7c 6a c5 b8 vups.2x dmb[i5], y0, s3, upssign0
+# CHECK: 3c8: 7c 6a 45 77 vups.2x dma[i3], y7, s1, upssign0
+# CHECK: 3cc: 7c 6a 05 fb vups.2x dmb[i7], y3, s0, upssign0
+# CHECK: 3d0: 7c 6a 85 36 vups.2x dma[i1], y6, s2, upssign0
+# CHECK: 3d4: 7c 6a c5 5d vups.2x dmb[i2], y5, s3, upssign0
+# CHECK: 3d8: 7c 6a 45 14 vups.2x dma[i0], y4, s1, upssign0
+# CHECK: 3dc: 7c 6a 05 d9 vups.2x dmb[i6], y1, s0, upssign0
+# CHECK: 3e0: 7c 6a a5 31 vups.2x dma[i1], y1, s2, upssign1
+# CHECK: 3e4: 7c 6a 65 7c vups.2x dmb[i3], y4, s1, upssign1
+# CHECK: 3e8: 7c 6a e5 b3 vups.2x dma[i5], y3, s3, upssign1
+# CHECK: 3ec: 7c 6a 25 dd vups.2x dmb[i6], y5, s0, upssign1
+# CHECK: 3f0: 7c 6a a5 50 vups.2x dma[i2], y0, s2, upssign1
+# CHECK: 3f4: 7c 6a 65 9a vups.2x dmb[i4], y2, s1, upssign1
+# CHECK: 3f8: 7c 6a e5 f7 vups.2x dma[i7], y7, s3, upssign1
+# CHECK: 3fc: 7c 6a 25 1e vups.2x dmb[i0], y6, s0, upssign1
+# CHECK: 400: 7c 6a 99 93 vups.4x y4, wh9, s2, upssign0
+# CHECK: 404: 7c 6a d9 32 vups.4x y1, wl9, s3, upssign0
+# CHECK: 408: 7c 6a 19 04 vups.4x y0, wl2, s0, upssign0
+# CHECK: 40c: 7c 6a 59 da vups.4x y6, wl13, s1, upssign0
+# CHECK: 410: 7c 6a 99 ac vups.4x y5, wl6, s2, upssign0
+# CHECK: 414: 7c 6a d9 eb vups.4x y7, wh5, s3, upssign0
+# CHECK: 418: 7c 6a 19 56 vups.4x y2, wl11, s0, upssign0
+# CHECK: 41c: 7c 6a 59 62 vups.4x y3, wl1, s1, upssign0
+# CHECK: 420: 7c 6a 99 9e vups.4x y4, wl15, s2, upssign0
+# CHECK: 424: 7c 6a d9 2f vups.4x y1, wh7, s3, upssign0
+# CHECK: 428: 7c 6a 19 06 vups.4x y0, wl3, s0, upssign0
+# CHECK: 42c: 7c 6a 59 d1 vups.4x y6, wh8, s1, upssign0
+# CHECK: 430: 7c 6a 99 b0 vups.4x y5, wl8, s2, upssign0
+# CHECK: 434: 7c 6a d9 e7 vups.4x y7, wh3, s3, upssign0
+# CHECK: 438: 7c 6a 19 45 vups.4x y2, wh2, s0, upssign0
+# CHECK: 43c: 7c 6a 59 7c vups.4x y3, wl14, s1, upssign0
+# CHECK: 440: 7c 6a 99 94 vups.4x y4, wl10, s2, upssign0
+# CHECK: 444: 7c 6a d9 2e vups.4x y1, wl7, s3, upssign0
+# CHECK: 448: 7c 6a 19 18 vups.4x y0, wl12, s0, upssign0
+# CHECK: 44c: 7c 6a 59 dd vups.4x y6, wh14, s1, upssign0
+# CHECK: 450: 7c 6a 99 bf vups.4x y5, wh15, s2, upssign0
+# CHECK: 454: 7c 6a d9 e3 vups.4x y7, wh1, s3, upssign0
+# CHECK: 458: 7c 6a 19 41 vups.4x y2, wh0, s0, upssign0
+# CHECK: 45c: 7c 6a 59 69 vups.4x y3, wh4, s1, upssign0
+# CHECK: 460: 7c 6a 99 9b vups.4x y4, wh13, s2, upssign0
+# CHECK: 464: 7c 6a d9 28 vups.4x y1, wl4, s3, upssign0
+# CHECK: 468: 7c 6a 19 0a vups.4x y0, wl5, s0, upssign0
+# CHECK: 46c: 7c 6a 59 d7 vups.4x y6, wh11, s1, upssign0
+# CHECK: 470: 7c 6a 99 a0 vups.4x y5, wl0, s2, upssign0
+# CHECK: 474: 7c 6a d9 ed vups.4x y7, wh6, s3, upssign0
+# CHECK: 478: 7c 6a 19 55 vups.4x y2, wh10, s0, upssign0
+# CHECK: 47c: 7c 6a 59 79 vups.4x y3, wh12, s1, upssign0
+# CHECK: 480: 7c 6a 39 8e vups.4x y4, wl7, s0, upssign1
+# CHECK: 484: 7c 6a 79 68 vups.4x y3, wl4, s1, upssign1
+# CHECK: 488: 7c 6a b9 d5 vups.4x y6, wh10, s2, upssign1
+# CHECK: 48c: 7c 6a f9 b9 vups.4x y5, wh12, s3, upssign1
+# CHECK: 490: 7c 6a 39 fd vups.4x y7, wh14, s0, upssign1
+# CHECK: 494: 7c 6a 79 3e vups.4x y1, wl15, s1, upssign1
+# CHECK: 498: 7c 6a b9 47 vups.4x y2, wh3, s2, upssign1
+# CHECK: 49c: 7c 6a f9 06 vups.4x y0, wl3, s3, upssign1
+# CHECK: 4a0: 7c 6a 39 8c vups.4x y4, wl6, s0, upssign1
+# CHECK: 4a4: 7c 6a 79 7f vups.4x y3, wh15, s1, upssign1
+# CHECK: 4a8: 7c 6a b9 d8 vups.4x y6, wl12, s2, upssign1
+# CHECK: 4ac: 7c 6a f9 b1 vups.4x y5, wh8, s3, upssign1
+# CHECK: 4b0: 7c 6a 39 e0 vups.4x y7, wl0, s0, upssign1
+# CHECK: 4b4: 7c 6a 79 34 vups.4x y1, wl10, s1, upssign1
+# CHECK: 4b8: 7c 6a b9 4b vups.4x y2, wh5, s2, upssign1
+# CHECK: 4bc: 7c 6a f9 05 vups.4x y0, wh2, s3, upssign1
+# CHECK: 4c0: 7c 6a 39 81 vups.4x y4, wh0, s0, upssign1
+# CHECK: 4c4: 7c 6a 79 7c vups.4x y3, wl14, s1, upssign1
+# CHECK: 4c8: 7c 6a b9 ca vups.4x y6, wl5, s2, upssign1
+# CHECK: 4cc: 7c 6a f9 b2 vups.4x y5, wl9, s3, upssign1
+# CHECK: 4d0: 7c 6a 39 fb vups.4x y7, wh13, s0, upssign1
+# CHECK: 4d4: 7c 6a 79 3a vups.4x y1, wl13, s1, upssign1
+# CHECK: 4d8: 7c 6a b9 53 vups.4x y2, wh9, s2, upssign1
+# CHECK: 4dc: 7c 6a f9 09 vups.4x y0, wh4, s3, upssign1
+# CHECK: 4e0: 7c 6a 39 90 vups.4x y4, wl8, s0, upssign1
+# CHECK: 4e4: 7c 6a 79 63 vups.4x y3, wh1, s1, upssign1
+# CHECK: 4e8: 7c 6a b9 cd vups.4x y6, wh6, s2, upssign1
+# CHECK: 4ec: 7c 6a f9 b6 vups.4x y5, wl11, s3, upssign1
+# CHECK: 4f0: 7c 6a 39 e2 vups.4x y7, wl1, s0, upssign1
+# CHECK: 4f4: 7c 6a 79 24 vups.4x y1, wl2, s1, upssign1
+# CHECK: 4f8: 7c 6a b9 4f vups.4x y2, wh7, s2, upssign1
+# CHECK: 4fc: 7c 6a f9 17 vups.4x y0, wh11, s3, upssign1
+# CHECK: 500: 7c aa c2 f1 vups.4x dma30, x7, s0, upssign0
+# CHECK: 504: 7c aa 92 09 vups.4x dma1, x6, s1, upssign0
+# CHECK: 508: 7c aa f2 fe vups.4x dmb31, x11, s3, upssign0
+# CHECK: 50c: 7c aa 22 1c vups.4x dmb3, x0, s2, upssign0
+# CHECK: 510: 7c aa 42 78 vups.4x dma15, x1, s0, upssign0
+# CHECK: 514: 7c aa 92 06 vups.4x dmb0, x10, s1, upssign0
+# CHECK: 518: 7c aa 32 ae vups.4x dmb21, x8, s3, upssign0
+# CHECK: 51c: 7c aa 22 33 vups.4x dma6, x12, s2, upssign0
+# CHECK: 520: 7c aa 42 df vups.4x dmb27, x13, s0, upssign0
+# CHECK: 524: 7c aa d2 f8 vups.4x dma31, x3, s1, upssign0
+# CHECK: 528: 7c aa b2 bc vups.4x dmb23, x2, s3, upssign0
+# CHECK: 52c: 7c aa e2 ab vups.4x dma21, x15, s2, upssign0
+# CHECK: 530: 7c aa 42 b1 vups.4x dma22, x5, s0, upssign0
+# CHECK: 534: 7c aa 52 5a vups.4x dma11, x9, s1, upssign0
+# CHECK: 538: 7c aa 32 39 vups.4x dma7, x4, s3, upssign0
+# CHECK: 53c: 7c aa a2 cf vups.4x dmb25, x14, s2, upssign0
+# CHECK: 540: 7c aa c2 99 vups.4x dma19, x7, s0, upssign0
+# CHECK: 544: 7c aa 92 81 vups.4x dma16, x6, s1, upssign0
+# CHECK: 548: 7c aa f2 d2 vups.4x dma26, x11, s3, upssign0
+# CHECK: 54c: 7c aa 22 7c vups.4x dmb15, x0, s2, upssign0
+# CHECK: 550: 7c aa 42 34 vups.4x dmb6, x1, s0, upssign0
+# CHECK: 554: 7c aa 92 22 vups.4x dma4, x10, s1, upssign0
+# CHECK: 558: 7c aa 32 46 vups.4x dmb8, x8, s3, upssign0
+# CHECK: 55c: 7c aa 22 eb vups.4x dma29, x12, s2, upssign0
+# CHECK: 560: 7c aa 42 97 vups.4x dmb18, x13, s0, upssign0
+# CHECK: 564: 7c aa d2 c4 vups.4x dmb24, x3, s1, upssign0
+# CHECK: 568: 7c aa b2 e0 vups.4x dma28, x2, s3, upssign0
+# CHECK: 56c: 7c aa e2 93 vups.4x dma18, x15, s2, upssign0
+# CHECK: 570: 7c aa 42 15 vups.4x dmb2, x5, s0, upssign0
+# CHECK: 574: 7c aa 52 c2 vups.4x dma24, x9, s1, upssign0
+# CHECK: 578: 7c aa 32 75 vups.4x dmb14, x4, s3, upssign0
+# CHECK: 57c: 7c aa a2 0f vups.4x dmb1, x14, s2, upssign0
+# CHECK: 580: 7c aa c2 19 vups.4x dma3, x7, s0, upssign0
+# CHECK: 584: 7c aa 92 69 vups.4x dma13, x6, s1, upssign0
+# CHECK: 588: 7c aa f2 da vups.4x dma27, x11, s3, upssign0
+# CHECK: 58c: 7c aa 22 b4 vups.4x dmb22, x0, s2, upssign0
+# CHECK: 590: 7c aa 42 64 vups.4x dmb12, x1, s0, upssign0
+# CHECK: 594: 7c aa 92 12 vups.4x dma2, x10, s1, upssign0
+# CHECK: 598: 7c aa 32 62 vups.4x dma12, x8, s3, upssign0
+# CHECK: 59c: 7c aa 22 4f vups.4x dmb9, x12, s2, upssign0
+# CHECK: 5a0: 7c aa 42 27 vups.4x dmb4, x13, s0, upssign0
+# CHECK: 5a4: 7c aa d2 8c vups.4x dmb17, x3, s1, upssign0
+# CHECK: 5a8: 7c aa b2 ec vups.4x dmb29, x2, s3, upssign0
+# CHECK: 5ac: 7c aa e2 2f vups.4x dmb5, x15, s2, upssign0
+# CHECK: 5b0: 7c aa 42 49 vups.4x dma9, x5, s0, upssign0
+# CHECK: 5b4: 7c aa 52 a2 vups.4x dma20, x9, s1, upssign0
+# CHECK: 5b8: 7c aa 32 29 vups.4x dma5, x4, s3, upssign0
+# CHECK: 5bc: 7c aa a2 bb vups.4x dma23, x14, s2, upssign0
+# CHECK: 5c0: 7c aa c2 9d vups.4x dmb19, x7, s0, upssign0
+# CHECK: 5c4: 7c aa 92 01 vups.4x dma0, x6, s1, upssign0
+# CHECK: 5c8: 7c aa f2 d6 vups.4x dmb26, x11, s3, upssign0
+# CHECK: 5cc: 7c aa 22 6c vups.4x dmb13, x0, s2, upssign0
+# CHECK: 5d0: 7c aa 42 3c vups.4x dmb7, x1, s0, upssign0
+# CHECK: 5d4: 7c aa 92 5e vups.4x dmb11, x10, s1, upssign0
+# CHECK: 5d8: 7c aa 32 e6 vups.4x dmb28, x8, s3, upssign0
+# CHECK: 5dc: 7c aa 22 cb vups.4x dma25, x12, s2, upssign0
+# CHECK: 5e0: 7c aa 42 53 vups.4x dma10, x13, s0, upssign0
+# CHECK: 5e4: 7c aa d2 70 vups.4x dma14, x3, s1, upssign0
+# CHECK: 5e8: 7c aa b2 54 vups.4x dmb10, x2, s3, upssign0
+# CHECK: 5ec: 7c aa e2 43 vups.4x dma8, x15, s2, upssign0
+# CHECK: 5f0: 7c aa 42 89 vups.4x dma17, x5, s0, upssign0
+# CHECK: 5f4: 7c aa 52 86 vups.4x dmb16, x9, s1, upssign0
+# CHECK: 5f8: 7c aa 32 a5 vups.4x dmb20, x4, s3, upssign0
+# CHECK: 5fc: 7c aa a2 f7 vups.4x dmb30, x14, s2, upssign0
+# CHECK: 600: 7c aa fa fd vups.4x dmb31, x7, s3, upssign1
+# CHECK: 604: 7c aa 6a 9e vups.4x dmb19, x9, s2, upssign1
+# CHECK: 608: 7c aa 5a 50 vups.4x dma10, x1, s1, upssign1
+# CHECK: 60c: 7c aa 8a 33 vups.4x dma6, x14, s0, upssign1
+# CHECK: 610: 7c aa ba cc vups.4x dmb25, x2, s3, upssign1
+# CHECK: 614: 7c aa ea 1b vups.4x dma3, x15, s2, upssign1
+# CHECK: 618: 7c aa 1a ed vups.4x dmb29, x4, s1, upssign1
+# CHECK: 61c: 7c aa 4a 99 vups.4x dma19, x5, s0, upssign1
+# CHECK: 620: 7c aa fa 02 vups.4x dma0, x11, s3, upssign1
+# CHECK: 624: 7c aa aa 8e vups.4x dmb17, x10, s2, upssign1
+# CHECK: 628: 7c aa 1a df vups.4x dmb27, x12, s1, upssign1
+# CHECK: 62c: 7c aa 8a 7d vups.4x dmb15, x6, s0, upssign1
+# CHECK: 630: 7c aa 3a 20 vups.4x dma4, x0, s3, upssign1
+# CHECK: 634: 7c aa 6a 47 vups.4x dmb8, x13, s2, upssign1
+# CHECK: 638: 7c aa da 80 vups.4x dma16, x3, s1, upssign1
+# CHECK: 63c: 7c aa 0a b2 vups.4x dma22, x8, s0, upssign1
+# CHECK: 640: 7c aa fa f9 vups.4x dma31, x7, s3, upssign1
+# CHECK: 644: 7c aa 6a 06 vups.4x dmb0, x9, s2, upssign1
+# CHECK: 648: 7c aa 5a e8 vups.4x dma29, x1, s1, upssign1
+# CHECK: 64c: 7c aa 8a 2b vups.4x dma5, x14, s0, upssign1
+# CHECK: 650: 7c aa ba e0 vups.4x dma28, x2, s3, upssign1
+# CHECK: 654: 7c aa ea 5f vups.4x dmb11, x15, s2, upssign1
+# CHECK: 658: 7c aa 1a 59 vups.4x dma11, x4, s1, upssign1
+# CHECK: 65c: 7c aa 4a 49 vups.4x dma9, x5, s0, upssign1
+# CHECK: 660: 7c aa fa 8a vups.4x dma17, x11, s3, upssign1
+# CHECK: 664: 7c aa aa ba vups.4x dma23, x10, s2, upssign1
+# CHECK: 668: 7c aa 1a 43 vups.4x dma8, x12, s1, upssign1
+# CHECK: 66c: 7c aa 8a 75 vups.4x dmb14, x6, s0, upssign1
+# CHECK: 670: 7c aa 3a bc vups.4x dmb23, x0, s3, upssign1
+# CHECK: 674: 7c aa 6a 1f vups.4x dmb3, x13, s2, upssign1
+# CHECK: 678: 7c aa da 6c vups.4x dmb13, x3, s1, upssign1
+# CHECK: 67c: 7c aa 0a 86 vups.4x dmb16, x8, s0, upssign1
+# CHECK: 680: 7c aa fa 61 vups.4x dma12, x7, s3, upssign1
+# CHECK: 684: 7c aa 6a f2 vups.4x dma30, x9, s2, upssign1
+# CHECK: 688: 7c aa 5a 4c vups.4x dmb9, x1, s1, upssign1
+# CHECK: 68c: 7c aa 8a a7 vups.4x dmb20, x14, s0, upssign1
+# CHECK: 690: 7c aa ba a8 vups.4x dma21, x2, s3, upssign1
+# CHECK: 694: 7c aa ea 0b vups.4x dma1, x15, s2, upssign1
+# CHECK: 698: 7c aa 1a a1 vups.4x dma20, x4, s1, upssign1
+# CHECK: 69c: 7c aa 4a c1 vups.4x dma24, x5, s0, upssign1
+# CHECK: 6a0: 7c aa fa 3a vups.4x dma7, x11, s3, upssign1
+# CHECK: 6a4: 7c aa aa ae vups.4x dmb21, x10, s2, upssign1
+# CHECK: 6a8: 7c aa 1a c7 vups.4x dmb24, x12, s1, upssign1
+# CHECK: 6ac: 7c aa 8a c9 vups.4x dma25, x6, s0, upssign1
+# CHECK: 6b0: 7c aa 3a d4 vups.4x dmb26, x0, s3, upssign1
+# CHECK: 6b4: 7c aa 6a b7 vups.4x dmb22, x13, s2, upssign1
+# CHECK: 6b8: 7c aa da 54 vups.4x dmb10, x3, s1, upssign1
+# CHECK: 6bc: 7c aa 0a da vups.4x dma27, x8, s0, upssign1
+# CHECK: 6c0: 7c aa fa 95 vups.4x dmb18, x7, s3, upssign1
+# CHECK: 6c4: 7c aa 6a 36 vups.4x dmb6, x9, s2, upssign1
+# CHECK: 6c8: 7c aa 5a 2c vups.4x dmb5, x1, s1, upssign1
+# CHECK: 6cc: 7c aa 8a 0f vups.4x dmb1, x14, s0, upssign1
+# CHECK: 6d0: 7c aa ba d0 vups.4x dma26, x2, s3, upssign1
+# CHECK: 6d4: 7c aa ea 6b vups.4x dma13, x15, s2, upssign1
+# CHECK: 6d8: 7c aa 1a 65 vups.4x dmb12, x4, s1, upssign1
+# CHECK: 6dc: 7c aa 4a e5 vups.4x dmb28, x5, s0, upssign1
+# CHECK: 6e0: 7c aa fa 92 vups.4x dma18, x11, s3, upssign1
+# CHECK: 6e4: 7c aa aa 26 vups.4x dmb4, x10, s2, upssign1
+# CHECK: 6e8: 7c aa 1a 3f vups.4x dmb7, x12, s1, upssign1
+# CHECK: 6ec: 7c aa 8a 79 vups.4x dma15, x6, s0, upssign1
+# CHECK: 6f0: 7c aa 3a f4 vups.4x dmb30, x0, s3, upssign1
+# CHECK: 6f4: 7c aa 6a 13 vups.4x dma2, x13, s2, upssign1
+# CHECK: 6f8: 7c aa da 14 vups.4x dmb2, x3, s1, upssign1
+# CHECK: 6fc: 7c aa 0a 72 vups.4x dma14, x8, s0, upssign1
+# CHECK: 700: 7c 6a 4c 0e vups.4x dmb[i0++], x12, s2, upssign0
+# CHECK: 704: 7c 6a ec e1 vups.4x dma[i7++], x3, s3, upssign0
+# CHECK: 708: 7c 6a 8c 28 vups.4x dmb[i1++], x1, s0, upssign0
+# CHECK: 70c: 7c 6a 2c 63 vups.4x dma[i3++], x6, s1, upssign0
+# CHECK: 710: 7c 6a cc 4a vups.4x dmb[i2++], x5, s2, upssign0
+# CHECK: 714: 7c 6a ec a7 vups.4x dma[i5++], x15, s3, upssign0
+# CHECK: 718: 7c 6a 8c 8b vups.4x dmb[i4++], x7, s0, upssign0
+# CHECK: 71c: 7c 6a 2c c0 vups.4x dma[i6++], x0, s1, upssign0
+# CHECK: 720: 7c 6a cc 0e vups.4x dmb[i0++], x13, s2, upssign0
+# CHECK: 724: 7c 6a 6c e2 vups.4x dma[i7++], x4, s3, upssign0
+# CHECK: 728: 7c 6a 0c 2d vups.4x dmb[i1++], x10, s0, upssign0
+# CHECK: 72c: 7c 6a 2c 64 vups.4x dma[i3++], x8, s1, upssign0
+# CHECK: 730: 7c 6a 4c 49 vups.4x dmb[i2++], x2, s2, upssign0
+# CHECK: 734: 7c 6a ec a4 vups.4x dma[i5++], x9, s3, upssign0
+# CHECK: 738: 7c 6a 0c 8f vups.4x dmb[i4++], x14, s0, upssign0
+# CHECK: 73c: 7c 6a ac c5 vups.4x dma[i6++], x11, s1, upssign0
+# CHECK: 740: 7c 6a 9c cc vups.4x dmb[i6++], x9, s0, upssign1
+# CHECK: 744: 7c 6a 5c a5 vups.4x dma[i5++], x10, s2, upssign1
+# CHECK: 748: 7c 6a 7c 2c vups.4x dmb[i1++], x8, s3, upssign1
+# CHECK: 74c: 7c 6a bc 46 vups.4x dma[i2++], x13, s1, upssign1
+# CHECK: 750: 7c 6a 9c e9 vups.4x dmb[i7++], x3, s0, upssign1
+# CHECK: 754: 7c 6a 5c 01 vups.4x dma[i0++], x2, s2, upssign1
+# CHECK: 758: 7c 6a fc 88 vups.4x dmb[i4++], x1, s3, upssign1
+# CHECK: 75c: 7c 6a 3c 62 vups.4x dma[i3++], x4, s1, upssign1
+# CHECK: 760: 7c 6a 1c cf vups.4x dmb[i6++], x14, s0, upssign1
+# CHECK: 764: 7c 6a dc a5 vups.4x dma[i5++], x11, s2, upssign1
+# CHECK: 768: 7c 6a 7c 2b vups.4x dmb[i1++], x6, s3, upssign1
+# CHECK: 76c: 7c 6a bc 47 vups.4x dma[i2++], x15, s1, upssign1
+# CHECK: 770: 7c 6a 1c ee vups.4x dmb[i7++], x12, s0, upssign1
+# CHECK: 774: 7c 6a dc 03 vups.4x dma[i0++], x7, s2, upssign1
+# CHECK: 778: 7c 6a fc 8a vups.4x dmb[i4++], x5, s3, upssign1
+# CHECK: 77c: 7c 6a 3c 60 vups.4x dma[i3++], x0, s1, upssign1
+# CHECK: 780: 7c 6a ac 5b vups.4x dmb[i2], x7, s1, upssign0
+# CHECK: 784: 7c 6a 8c 36 vups.4x dma[i1], x13, s0, upssign0
+# CHECK: 788: 7c 6a 4c 1b vups.4x dmb[i0], x6, s2, upssign0
+# CHECK: 78c: 7c 6a 6c b4 vups.4x dma[i5], x8, s3, upssign0
+# CHECK: 790: 7c 6a 2c dd vups.4x dmb[i6], x10, s1, upssign0
+# CHECK: 794: 7c 6a 8c 77 vups.4x dma[i3], x15, s0, upssign0
+# CHECK: 798: 7c 6a cc f8 vups.4x dmb[i7], x1, s2, upssign0
+# CHECK: 79c: 7c 6a 6c 90 vups.4x dma[i4], x0, s3, upssign0
+# CHECK: 7a0: 7c 6a ac 59 vups.4x dmb[i2], x3, s1, upssign0
+# CHECK: 7a4: 7c 6a 8c 32 vups.4x dma[i1], x5, s0, upssign0
+# CHECK: 7a8: 7c 6a 4c 1f vups.4x dmb[i0], x14, s2, upssign0
+# CHECK: 7ac: 7c 6a 6c b6 vups.4x dma[i5], x12, s3, upssign0
+# CHECK: 7b0: 7c 6a 2c d9 vups.4x dmb[i6], x2, s1, upssign0
+# CHECK: 7b4: 7c 6a 8c 75 vups.4x dma[i3], x11, s0, upssign0
+# CHECK: 7b8: 7c 6a cc fc vups.4x dmb[i7], x9, s2, upssign0
+# CHECK: 7bc: 7c 6a 6c 92 vups.4x dma[i4], x4, s3, upssign0
+# CHECK: 7c0: 7c 6a bc df vups.4x dmb[i6], x15, s1, upssign1
+# CHECK: 7c4: 7c 6a dc 94 vups.4x dma[i4], x9, s2, upssign1
+# CHECK: 7c8: 7c 6a 7c bc vups.4x dmb[i5], x8, s3, upssign1
+# CHECK: 7cc: 7c 6a 9c f2 vups.4x dma[i7], x5, s0, upssign1
+# CHECK: 7d0: 7c 6a 3c 5a vups.4x dmb[i2], x4, s1, upssign1
+# CHECK: 7d4: 7c 6a dc 33 vups.4x dma[i1], x7, s2, upssign1
+# CHECK: 7d8: 7c 6a 7c 79 vups.4x dmb[i3], x2, s3, upssign1
+# CHECK: 7dc: 7c 6a 1c 15 vups.4x dma[i0], x10, s0, upssign1
+# CHECK: 7e0: 7c 6a bc dd vups.4x dmb[i6], x11, s1, upssign1
+# CHECK: 7e4: 7c 6a dc 91 vups.4x dma[i4], x3, s2, upssign1
+# CHECK: 7e8: 7c 6a 7c be vups.4x dmb[i5], x12, s3, upssign1
+# CHECK: 7ec: 7c 6a 1c f0 vups.4x dma[i7], x0, s0, upssign1
+# CHECK: 7f0: 7c 6a bc 5e vups.4x dmb[i2], x13, s1, upssign1
+# CHECK: 7f4: 7c 6a 5c 33 vups.4x dma[i1], x6, s2, upssign1
+# CHECK: 7f8: 7c 6a fc 78 vups.4x dmb[i3], x1, s3, upssign1
+# CHECK: 7fc: 7c 6a 1c 17 vups.4x dma[i0], x14, s0, upssign1

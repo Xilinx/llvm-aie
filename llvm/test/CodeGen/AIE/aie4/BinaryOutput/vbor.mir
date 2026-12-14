@@ -1,0 +1,74 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VBOR_vec_log
+    $x5 = VBOR_vec_log $x0, $x0, implicit $crfporder
+    $x9 = VBOR_vec_log $x7, $x15, implicit $crfporder
+    $x2 = VBOR_vec_log $x2, $x10, implicit $crfporder
+    $x6 = VBOR_vec_log $x8, $x12, implicit $crfporder
+    $x14 = VBOR_vec_log $x10, $x3, implicit $crfporder
+    $x10 = VBOR_vec_log $x3, $x8, implicit $crfporder
+    $x12 = VBOR_vec_log $x6, $x14, implicit $crfporder
+    $x0 = VBOR_vec_log $x4, $x9, implicit $crfporder
+    $x15 = VBOR_vec_log $x5, $x11, implicit $crfporder
+    $x7 = VBOR_vec_log $x9, $x7, implicit $crfporder
+    $x8 = VBOR_vec_log $x11, $x4, implicit $crfporder
+    $x13 = VBOR_vec_log $x14, $x6, implicit $crfporder
+    $x3 = VBOR_vec_log $x13, $x1, implicit $crfporder
+    $x4 = VBOR_vec_log $x15, $x2, implicit $crfporder
+    $x1 = VBOR_vec_log $x1, $x5, implicit $crfporder
+    $x11 = VBOR_vec_log $x12, $x13, implicit $crfporder
+
+    ; VBOR_vec_log_y
+    $y6 = VBOR_vec_log_y $y3, $y5, implicit $crfporder
+    $y7 = VBOR_vec_log_y $y0, $y1, implicit $crfporder
+    $y0 = VBOR_vec_log_y $y4, $y3, implicit $crfporder
+    $y4 = VBOR_vec_log_y $y7, $y0, implicit $crfporder
+    $y2 = VBOR_vec_log_y $y6, $y4, implicit $crfporder
+    $y3 = VBOR_vec_log_y $y5, $y6, implicit $crfporder
+    $y5 = VBOR_vec_log_y $y1, $y2, implicit $crfporder
+    $y1 = VBOR_vec_log_y $y2, $y7, implicit $crfporder
+...
+
+# CHECK: 0: 7c f8 06 50 vbor x5, x0, x0
+# CHECK: 4: 7c f8 f6 97 vbor x9, x7, x15
+# CHECK: 8: 7c f8 a6 22 vbor x2, x2, x10
+# CHECK: c: 7c f8 c6 68 vbor x6, x8, x12
+# CHECK: 10: 7c f8 36 ea vbor x14, x10, x3
+# CHECK: 14: 7c f8 86 a3 vbor x10, x3, x8
+# CHECK: 18: 7c f8 e6 c6 vbor x12, x6, x14
+# CHECK: 1c: 7c f8 96 04 vbor x0, x4, x9
+# CHECK: 20: 7c f8 b6 f5 vbor x15, x5, x11
+# CHECK: 24: 7c f8 76 79 vbor x7, x9, x7
+# CHECK: 28: 7c f8 46 8b vbor x8, x11, x4
+# CHECK: 2c: 7c f8 66 de vbor x13, x14, x6
+# CHECK: 30: 7c f8 16 3d vbor x3, x13, x1
+# CHECK: 34: 7c f8 26 4f vbor x4, x15, x2
+# CHECK: 38: 7c f8 56 11 vbor x1, x1, x5
+# CHECK: 3c: 7c f8 d6 bc vbor x11, x12, x13
+# CHECK: 40: 7c aa b7 ce vbor y6, y3, y5
+# CHECK: 44: 7c aa b7 e0 vbor y7, y0, y1
+# CHECK: 48: 7c aa b7 11 vbor y0, y4, y3
+# CHECK: 4c: 7c aa 37 9c vbor y4, y7, y0
+# CHECK: 50: 7c aa 37 5a vbor y2, y6, y4
+# CHECK: 54: 7c aa 37 77 vbor y3, y5, y6
+# CHECK: 58: 7c aa 37 a5 vbor y5, y1, y2
+# CHECK: 5c: 7c aa b7 2b vbor y1, y2, y7

@@ -1,0 +1,54 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; EVENT_ERROR
+    EVENT_ERROR
+
+    ; EVENT_WARNING
+    EVENT_WARNING
+
+    ; EVENT_event0
+    EVENT_event0
+
+    ; EVENT_event1
+    EVENT_event1
+
+    ; EVENT_event2
+    EVENT_event2
+
+    ; EVENT_event3
+    EVENT_event3
+
+    ; EVENT_event4
+    EVENT_event4
+
+    ; EVENT_event5
+    EVENT_event5
+...
+
+# CHECK: 0: bc fa bf ef event.error
+# CHECK: 4: bc fa bf cf event.warning
+# CHECK: 8: bc fa bf 0f event #0
+# CHECK: c: bc fa bf 2f event #1
+# CHECK: 10: bc fa bf 4f event #2
+# CHECK: 14: bc fa bf 6f event #3
+# CHECK: 18: bc fa bf 8f event #4
+# CHECK: 1c: bc fa bf af event #5

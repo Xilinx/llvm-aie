@@ -1,0 +1,286 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; INV_nlf_inv
+    $r29 = INV_nlf_inv $r18, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r4 = INV_nlf_inv $r6, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r24 = INV_nlf_inv $r11, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r21 = INV_nlf_inv $r24, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r30 = INV_nlf_inv $r8, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r5 = INV_nlf_inv $r31, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r31 = INV_nlf_inv $r19, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r14 = INV_nlf_inv $r4, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r1 = INV_nlf_inv $r22, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r26 = INV_nlf_inv $r7, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r8 = INV_nlf_inv $r16, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r7 = INV_nlf_inv $r30, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r6 = INV_nlf_inv $r3, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r23 = INV_nlf_inv $r29, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r19 = INV_nlf_inv $r0, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r12 = INV_nlf_inv $r12, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r10 = INV_nlf_inv $r15, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r22 = INV_nlf_inv $r5, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r15 = INV_nlf_inv $r1, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r18 = INV_nlf_inv $r25, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r28 = INV_nlf_inv $r2, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r0 = INV_nlf_inv $r26, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r25 = INV_nlf_inv $r28, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r13 = INV_nlf_inv $r23, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r17 = INV_nlf_inv $r9, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r27 = INV_nlf_inv $r10, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r11 = INV_nlf_inv $r14, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r2 = INV_nlf_inv $r20, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r16 = INV_nlf_inv $r13, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r3 = INV_nlf_inv $r17, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r20 = INV_nlf_inv $r27, implicit-def $srfpnlf, implicit $crfpnlfmask
+    $r9 = INV_nlf_inv $r21, implicit-def $srfpnlf, implicit $crfpnlfmask
+
+    ; INV_nlf_inv_mOptConvDel_mS3
+    $r16 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r27, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r28 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r5, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r17 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r22, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r24 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r6, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r13 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r31, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r10 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r8, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r23 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r16, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r29 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r7, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r0 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r3, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r11 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r23, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r12 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r2, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r25 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r9, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r22 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r0, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r15 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r17, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r6 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r4, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r18 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r19, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r31 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r18, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r2 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r1, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r5 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r15, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r9 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r21, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r14 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r24, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r19 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r28, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r20 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r26, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r8 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r29, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r3 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r11, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r7 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r20, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r1 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r10, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r21 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r12, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r30 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r25, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r4 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r13, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r26 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r30, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+    $r27 = INV_nlf_inv_mOptConvDel_mS3 $s3, $r14, implicit-def $srfpcnvfl2fx, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpnlfmask
+
+    ; INV_nlf_inv_mOptConvDel_mS3_mOptConv
+    $r10 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r24, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r7 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r26, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r6 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r27, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r4 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r1, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r24 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r8, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r17 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r16, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r18 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r14, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r12 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r4, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r23 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r23, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r11 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r25, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r13 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r11, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r14 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r18, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r19 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r19, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r15 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r20, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r9 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r9, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r29 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r30, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r3 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r0, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r21 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r29, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r27 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r6, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r8 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r17, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r28 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r12, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r25 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r28, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r22 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r10, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r5 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r21, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r30 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r31, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r16 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r2, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r20 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r22, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r1 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r5, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r26 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r7, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r0 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r13, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r31 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r15, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r2 = INV_nlf_inv_mOptConvDel_mS3_mOptConv $s3, $r3, $s2, implicit-def $srfpcnvfl2fx, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfl2fxmask, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+
+    ; INV_nlf_inv_mOptConv
+    $r18 = INV_nlf_inv_mOptConv $r24, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r8 = INV_nlf_inv_mOptConv $r18, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r19 = INV_nlf_inv_mOptConv $r10, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r14 = INV_nlf_inv_mOptConv $r4, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r28 = INV_nlf_inv_mOptConv $r26, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r23 = INV_nlf_inv_mOptConv $r0, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r27 = INV_nlf_inv_mOptConv $r25, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r17 = INV_nlf_inv_mOptConv $r1, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r2 = INV_nlf_inv_mOptConv $r5, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r26 = INV_nlf_inv_mOptConv $r20, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r5 = INV_nlf_inv_mOptConv $r3, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r25 = INV_nlf_inv_mOptConv $r22, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r6 = INV_nlf_inv_mOptConv $r16, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r30 = INV_nlf_inv_mOptConv $r2, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r13 = INV_nlf_inv_mOptConv $r9, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r24 = INV_nlf_inv_mOptConv $r29, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r7 = INV_nlf_inv_mOptConv $r31, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r10 = INV_nlf_inv_mOptConv $r8, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r0 = INV_nlf_inv_mOptConv $r12, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r22 = INV_nlf_inv_mOptConv $r23, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r3 = INV_nlf_inv_mOptConv $r17, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r11 = INV_nlf_inv_mOptConv $r6, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r31 = INV_nlf_inv_mOptConv $r30, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r4 = INV_nlf_inv_mOptConv $r21, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r29 = INV_nlf_inv_mOptConv $r14, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r12 = INV_nlf_inv_mOptConv $r15, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r21 = INV_nlf_inv_mOptConv $r7, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r15 = INV_nlf_inv_mOptConv $r19, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r1 = INV_nlf_inv_mOptConv $r27, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r20 = INV_nlf_inv_mOptConv $r11, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r16 = INV_nlf_inv_mOptConv $r13, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+    $r9 = INV_nlf_inv_mOptConv $r28, $s2, implicit-def $srfpcnvfx2fl, implicit-def $srfpnlf, implicit $crfpcnvfx2flmask, implicit $crfpnlfmask
+...
+
+# CHECK: 0: bc ba 63 97 inv r29, r18
+# CHECK: 4: bc ba 23 31 inv r4, r6
+# CHECK: 8: bc ba 23 5e inv r24, r11
+# CHECK: c: bc ba 63 c5 inv r21, r24
+# CHECK: 10: bc ba a3 47 inv r30, r8
+# CHECK: 14: bc ba 63 f9 inv r5, r31
+# CHECK: 18: bc ba e3 9f inv r31, r19
+# CHECK: 1c: bc ba a3 23 inv r14, r4
+# CHECK: 20: bc ba 63 b0 inv r1, r22
+# CHECK: 24: bc ba a3 3e inv r26, r7
+# CHECK: 28: bc ba 23 82 inv r8, r16
+# CHECK: 2c: bc ba e3 f1 inv r7, r30
+# CHECK: 30: bc ba a3 19 inv r6, r3
+# CHECK: 34: bc ba e3 ed inv r23, r29
+# CHECK: 38: bc ba e3 04 inv r19, r0
+# CHECK: 3c: bc ba 23 63 inv r12, r12
+# CHECK: 40: bc ba a3 7a inv r10, r15
+# CHECK: 44: bc ba a3 2d inv r22, r5
+# CHECK: 48: bc ba e3 0b inv r15, r1
+# CHECK: 4c: bc ba a3 cc inv r18, r25
+# CHECK: 50: bc ba 23 17 inv r28, r2
+# CHECK: 54: bc ba 23 d0 inv r0, r26
+# CHECK: 58: bc ba 63 e6 inv r25, r28
+# CHECK: 5c: bc ba 63 bb inv r13, r23
+# CHECK: 60: bc ba 63 4c inv r17, r9
+# CHECK: 64: bc ba e3 56 inv r27, r10
+# CHECK: 68: bc ba e3 72 inv r11, r14
+# CHECK: 6c: bc ba a3 a0 inv r2, r20
+# CHECK: 70: bc ba 23 6c inv r16, r13
+# CHECK: 74: bc ba e3 88 inv r3, r17
+# CHECK: 78: bc ba 23 dd inv r20, r27
+# CHECK: 7c: bc ba 63 aa inv r9, r21
+# CHECK: 80: bc ba 2b dc inv r16.flt2fx, s3, r27
+# CHECK: 84: bc ba 2b 2f inv r28.flt2fx, s3, r5
+# CHECK: 88: bc ba 6b b4 inv r17.flt2fx, s3, r22
+# CHECK: 8c: bc ba 2b 36 inv r24.flt2fx, s3, r6
+# CHECK: 90: bc ba 6b fb inv r13.flt2fx, s3, r31
+# CHECK: 94: bc ba ab 42 inv r10.flt2fx, s3, r8
+# CHECK: 98: bc ba eb 85 inv r23.flt2fx, s3, r16
+# CHECK: 9c: bc ba 6b 3f inv r29.flt2fx, s3, r7
+# CHECK: a0: bc ba 2b 18 inv r0.flt2fx, s3, r3
+# CHECK: a4: bc ba eb ba inv r11.flt2fx, s3, r23
+# CHECK: a8: bc ba 2b 13 inv r12.flt2fx, s3, r2
+# CHECK: ac: bc ba 6b 4e inv r25.flt2fx, s3, r9
+# CHECK: b0: bc ba ab 05 inv r22.flt2fx, s3, r0
+# CHECK: b4: bc ba eb 8b inv r15.flt2fx, s3, r17
+# CHECK: b8: bc ba ab 21 inv r6.flt2fx, s3, r4
+# CHECK: bc: bc ba ab 9c inv r18.flt2fx, s3, r19
+# CHECK: c0: bc ba eb 97 inv r31.flt2fx, s3, r18
+# CHECK: c4: bc ba ab 08 inv r2.flt2fx, s3, r1
+# CHECK: c8: bc ba 6b 79 inv r5.flt2fx, s3, r15
+# CHECK: cc: bc ba 6b aa inv r9.flt2fx, s3, r21
+# CHECK: d0: bc ba ab c3 inv r14.flt2fx, s3, r24
+# CHECK: d4: bc ba eb e4 inv r19.flt2fx, s3, r28
+# CHECK: d8: bc ba 2b d5 inv r20.flt2fx, s3, r26
+# CHECK: dc: bc ba 2b ea inv r8.flt2fx, s3, r29
+# CHECK: e0: bc ba eb 58 inv r3.flt2fx, s3, r11
+# CHECK: e4: bc ba eb a1 inv r7.flt2fx, s3, r20
+# CHECK: e8: bc ba 6b 50 inv r1.flt2fx, s3, r10
+# CHECK: ec: bc ba 6b 65 inv r21.flt2fx, s3, r12
+# CHECK: f0: bc ba ab cf inv r30.flt2fx, s3, r25
+# CHECK: f4: bc ba 2b 69 inv r4.flt2fx, s3, r13
+# CHECK: f8: bc ba ab f6 inv r26.flt2fx, s3, r30
+# CHECK: fc: bc ba eb 76 inv r27.flt2fx, s3, r14
+# CHECK: 100: bc ba af c2 inv r10.flt2fx, s3, r24.fx2flt, s2
+# CHECK: 104: bc ba ef d1 inv r7.flt2fx, s3, r26.fx2flt, s2
+# CHECK: 108: bc ba af d9 inv r6.flt2fx, s3, r27.fx2flt, s2
+# CHECK: 10c: bc ba 2f 09 inv r4.flt2fx, s3, r1.fx2flt, s2
+# CHECK: 110: bc ba 2f 46 inv r24.flt2fx, s3, r8.fx2flt, s2
+# CHECK: 114: bc ba 6f 84 inv r17.flt2fx, s3, r16.fx2flt, s2
+# CHECK: 118: bc ba af 74 inv r18.flt2fx, s3, r14.fx2flt, s2
+# CHECK: 11c: bc ba 2f 23 inv r12.flt2fx, s3, r4.fx2flt, s2
+# CHECK: 120: bc ba ef bd inv r23.flt2fx, s3, r23.fx2flt, s2
+# CHECK: 124: bc ba ef ca inv r11.flt2fx, s3, r25.fx2flt, s2
+# CHECK: 128: bc ba 6f 5b inv r13.flt2fx, s3, r11.fx2flt, s2
+# CHECK: 12c: bc ba af 93 inv r14.flt2fx, s3, r18.fx2flt, s2
+# CHECK: 130: bc ba ef 9c inv r19.flt2fx, s3, r19.fx2flt, s2
+# CHECK: 134: bc ba ef a3 inv r15.flt2fx, s3, r20.fx2flt, s2
+# CHECK: 138: bc ba 6f 4a inv r9.flt2fx, s3, r9.fx2flt, s2
+# CHECK: 13c: bc ba 6f f7 inv r29.flt2fx, s3, r30.fx2flt, s2
+# CHECK: 140: bc ba ef 00 inv r3.flt2fx, s3, r0.fx2flt, s2
+# CHECK: 144: bc ba 6f ed inv r21.flt2fx, s3, r29.fx2flt, s2
+# CHECK: 148: bc ba ef 36 inv r27.flt2fx, s3, r6.fx2flt, s2
+# CHECK: 14c: bc ba 2f 8a inv r8.flt2fx, s3, r17.fx2flt, s2
+# CHECK: 150: bc ba 2f 67 inv r28.flt2fx, s3, r12.fx2flt, s2
+# CHECK: 154: bc ba 6f e6 inv r25.flt2fx, s3, r28.fx2flt, s2
+# CHECK: 158: bc ba af 55 inv r22.flt2fx, s3, r10.fx2flt, s2
+# CHECK: 15c: bc ba 6f a9 inv r5.flt2fx, s3, r21.fx2flt, s2
+# CHECK: 160: bc ba af ff inv r30.flt2fx, s3, r31.fx2flt, s2
+# CHECK: 164: bc ba 2f 14 inv r16.flt2fx, s3, r2.fx2flt, s2
+# CHECK: 168: bc ba 2f b5 inv r20.flt2fx, s3, r22.fx2flt, s2
+# CHECK: 16c: bc ba 6f 28 inv r1.flt2fx, s3, r5.fx2flt, s2
+# CHECK: 170: bc ba af 3e inv r26.flt2fx, s3, r7.fx2flt, s2
+# CHECK: 174: bc ba 2f 68 inv r0.flt2fx, s3, r13.fx2flt, s2
+# CHECK: 178: bc ba ef 7f inv r31.flt2fx, s3, r15.fx2flt, s2
+# CHECK: 17c: bc ba af 18 inv r2.flt2fx, s3, r3.fx2flt, s2
+# CHECK: 180: bc ba a7 c4 inv r18, r24.fx2flt, s2
+# CHECK: 184: bc ba 27 92 inv r8, r18.fx2flt, s2
+# CHECK: 188: bc ba e7 54 inv r19, r10.fx2flt, s2
+# CHECK: 18c: bc ba a7 23 inv r14, r4.fx2flt, s2
+# CHECK: 190: bc ba 27 d7 inv r28, r26.fx2flt, s2
+# CHECK: 194: bc ba e7 05 inv r23, r0.fx2flt, s2
+# CHECK: 198: bc ba e7 ce inv r27, r25.fx2flt, s2
+# CHECK: 19c: bc ba 67 0c inv r17, r1.fx2flt, s2
+# CHECK: 1a0: bc ba a7 28 inv r2, r5.fx2flt, s2
+# CHECK: 1a4: bc ba a7 a6 inv r26, r20.fx2flt, s2
+# CHECK: 1a8: bc ba 67 19 inv r5, r3.fx2flt, s2
+# CHECK: 1ac: bc ba 67 b6 inv r25, r22.fx2flt, s2
+# CHECK: 1b0: bc ba a7 81 inv r6, r16.fx2flt, s2
+# CHECK: 1b4: bc ba a7 17 inv r30, r2.fx2flt, s2
+# CHECK: 1b8: bc ba 67 4b inv r13, r9.fx2flt, s2
+# CHECK: 1bc: bc ba 27 ee inv r24, r29.fx2flt, s2
+# CHECK: 1c0: bc ba e7 f9 inv r7, r31.fx2flt, s2
+# CHECK: 1c4: bc ba a7 42 inv r10, r8.fx2flt, s2
+# CHECK: 1c8: bc ba 27 60 inv r0, r12.fx2flt, s2
+# CHECK: 1cc: bc ba a7 bd inv r22, r23.fx2flt, s2
+# CHECK: 1d0: bc ba e7 88 inv r3, r17.fx2flt, s2
+# CHECK: 1d4: bc ba e7 32 inv r11, r6.fx2flt, s2
+# CHECK: 1d8: bc ba e7 f7 inv r31, r30.fx2flt, s2
+# CHECK: 1dc: bc ba 27 a9 inv r4, r21.fx2flt, s2
+# CHECK: 1e0: bc ba 67 77 inv r29, r14.fx2flt, s2
+# CHECK: 1e4: bc ba 27 7b inv r12, r15.fx2flt, s2
+# CHECK: 1e8: bc ba 67 3d inv r21, r7.fx2flt, s2
+# CHECK: 1ec: bc ba e7 9b inv r15, r19.fx2flt, s2
+# CHECK: 1f0: bc ba 67 d8 inv r1, r27.fx2flt, s2
+# CHECK: 1f4: bc ba 27 5d inv r20, r11.fx2flt, s2
+# CHECK: 1f8: bc ba 27 6c inv r16, r13.fx2flt, s2
+# CHECK: 1fc: bc ba 67 e2 inv r9, r28.fx2flt, s2

@@ -9,6 +9,11 @@
 ; RUN:     -aie-enable-post-inc-chain=false \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-phi-normalization=true \
+; RUN:     -aie-enable-post-inc-chain=false \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s
 ;
 ; Regression test: normalizePhiToLoadBase must bail out when a sibling GEP
 ; off the PHI is not a simple i8-based GEP.  The normalization subtracts the

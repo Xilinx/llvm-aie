@@ -9,6 +9,7 @@
 ; RUN: opt -mtriple=aie2 -passes=vector-combine -S < %s | FileCheck %s --check-prefixes=CHECK
 ; RUN: opt -mtriple=aie2p -passes=vector-combine -S < %s | FileCheck %s --check-prefixes=CHECK
 ; RUN: opt -mtriple=aie2ps -passes=vector-combine -S < %s | FileCheck %s --check-prefixes=CHECK
+; RUN: opt -mtriple=aie4 -passes=vector-combine -S < %s | FileCheck %s --check-prefixes=CHECK
 
 ; Test the widenSubvectorLoad transformation
 ; This is what actually creates vector loads in real compilation!

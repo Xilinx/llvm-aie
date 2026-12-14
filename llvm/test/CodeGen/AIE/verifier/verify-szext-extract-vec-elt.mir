@@ -3,9 +3,11 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2025 Advanced Micro Devices, Inc. or its affiliates
 # RUN: not --crash llc -mtriple=aie2 -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s
 # RUN: not --crash llc -mtriple=aie2p -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=AIE2P
+# RUN: not --crash llc -mtriple=aie4 -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=AIE2P
+# RUN: not --crash llc -mtriple=aie4a -run-pass machineverifier -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=AIE2P
 
 # This test ensures that the Machine Verifier detects illegal G_<S/Z>EXT_EXTRACT_VECTOR_ELT
 

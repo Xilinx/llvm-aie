@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name:            brcond
@@ -51,6 +53,15 @@ body: |
   ; AIE2PS-NEXT:   PseudoJNZ [[COPY]], %bb.1
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.1:
+  ;
+  ; AIE4-LABEL: name: brcond
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:er = COPY $r6
+  ; AIE4-NEXT:   PseudoJNZ [[COPY]], %bb.1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
   bb.0:
     %0:gprregbank(s32) = COPY $r6
     G_BRCOND %0, %bb.1
@@ -121,6 +132,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[EQ:%[0-9]+]]:mlockid_reg = EQ [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[EQ]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -198,6 +223,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_ne
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[NE:%[0-9]+]]:mlockid_reg = NE [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[NE]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -275,6 +314,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_slt
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[LT:%[0-9]+]]:mlockid_reg = LT [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[LT]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -352,6 +405,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_sge
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[GE:%[0-9]+]]:mlockid_reg = GE [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[GE]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -429,6 +496,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_sgt
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[LT:%[0-9]+]]:mlockid_reg = LT [[COPY1]], [[COPY]]
+  ; AIE4-NEXT:   PseudoJZ [[LT]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -506,6 +587,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_sle
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[GE:%[0-9]+]]:mlockid_reg = GE [[COPY1]], [[COPY]]
+  ; AIE4-NEXT:   PseudoJZ [[GE]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -583,6 +678,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_ult
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[LTU:%[0-9]+]]:mlockid_reg = LTU [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[LTU]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -660,6 +769,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_uge
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[GEU:%[0-9]+]]:mlockid_reg = GEU [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   PseudoJZ [[GEU]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -737,6 +860,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_ugt
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[LTU:%[0-9]+]]:mlockid_reg = LTU [[COPY1]], [[COPY]]
+  ; AIE4-NEXT:   PseudoJZ [[LTU]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -814,6 +951,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_icmp_ule
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+  ; AIE4-NEXT:   [[GEU:%[0-9]+]]:mlockid_reg = GEU [[COPY1]], [[COPY]]
+  ; AIE4-NEXT:   PseudoJZ [[GEU]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6
@@ -889,6 +1040,20 @@ body: |
   ; AIE2PS-NEXT:   successors: %bb.2(0x80000000)
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.2:
+  ;
+  ; AIE4-LABEL: name: brcond_xor_non_boolean
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+  ; AIE4-NEXT:   [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 1
+  ; AIE4-NEXT:   [[XOR:%[0-9]+]]:mlockid_reg = XOR [[COPY]], [[MOV_RLC_imm11_pseudo]]
+  ; AIE4-NEXT:   PseudoJNZ [[XOR]], %bb.2
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   successors: %bb.2(0x80000000)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.2:
   bb.0:
     successors: %bb.1, %bb.2
     %0:gprregbank(s32) = COPY $r6

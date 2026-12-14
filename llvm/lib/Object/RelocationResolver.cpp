@@ -5,7 +5,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -160,6 +160,84 @@ static uint64_t resolveAIE2P(uint64_t Type, uint64_t Offset, uint64_t S,
     return (S + Addend);
   case ELF::R_AIE_62:
     return (S + Addend);
+  default:
+    llvm_unreachable("Invalid relocation type");
+  }
+}
+
+static bool supportsAIE4(uint64_t Type) {
+  switch (Type) {
+  case ELF::R_AIE_0:
+  case ELF::R_AIE_57:
+  // PC-relative relocations (25-32): jalr, jar, bar_cnd instructions
+  case ELF::R_AIE_25:
+  case ELF::R_AIE_26:
+  case ELF::R_AIE_27:
+  case ELF::R_AIE_28:
+  case ELF::R_AIE_29:
+  case ELF::R_AIE_30:
+  case ELF::R_AIE_31:
+  case ELF::R_AIE_32:
+  // PC-relative relocations (33-40): bar_cnd only with different bit positions
+  case ELF::R_AIE_33:
+  case ELF::R_AIE_34:
+  case ELF::R_AIE_35:
+  case ELF::R_AIE_36:
+  case ELF::R_AIE_37:
+  case ELF::R_AIE_38:
+  case ELF::R_AIE_39:
+  case ELF::R_AIE_40:
+  // PC-relative relocations (49-56): zero-overhead loop (ls_wm, le_wm)
+  case ELF::R_AIE_49:
+  case ELF::R_AIE_50:
+  case ELF::R_AIE_51:
+  case ELF::R_AIE_52:
+  case ELF::R_AIE_53:
+  case ELF::R_AIE_54:
+  case ELF::R_AIE_55:
+  case ELF::R_AIE_56:
+    return true;
+  default:
+    return false;
+  }
+}
+
+static uint64_t resolveAIE4(uint64_t Type, uint64_t Offset, uint64_t S,
+                            uint64_t LocData, int64_t Addend) {
+  switch (Type) {
+  case ELF::R_AIE_0:
+    return (S + Addend);
+  case ELF::R_AIE_57:
+    return (S + Addend);
+  // PC-relative relocations: (symbol_addr + addend) - item_addr
+  // Relocations 25-32: jalr, jar, bar_cnd instructions
+  case ELF::R_AIE_25:
+  case ELF::R_AIE_26:
+  case ELF::R_AIE_27:
+  case ELF::R_AIE_28:
+  case ELF::R_AIE_29:
+  case ELF::R_AIE_30:
+  case ELF::R_AIE_31:
+  case ELF::R_AIE_32:
+  // Relocations 33-40: bar_cnd only with different bit positions
+  case ELF::R_AIE_33:
+  case ELF::R_AIE_34:
+  case ELF::R_AIE_35:
+  case ELF::R_AIE_36:
+  case ELF::R_AIE_37:
+  case ELF::R_AIE_38:
+  case ELF::R_AIE_39:
+  case ELF::R_AIE_40:
+  // Relocations 49-56: zero-overhead loop (ls_wm, le_wm)
+  case ELF::R_AIE_49:
+  case ELF::R_AIE_50:
+  case ELF::R_AIE_51:
+  case ELF::R_AIE_52:
+  case ELF::R_AIE_53:
+  case ELF::R_AIE_54:
+  case ELF::R_AIE_55:
+  case ELF::R_AIE_56:
+    return (S + Addend - Offset);
   default:
     llvm_unreachable("Invalid relocation type");
   }
@@ -932,6 +1010,8 @@ getRelocationResolver(const ObjectFile &Obj) {
       return {supportsAIE2P, resolveAIE2P};
     case Triple::aie2ps:
       return {supportsAIE2PS, resolveAIE2PS};
+    case Triple::aie4:
+      return {supportsAIE4, resolveAIE4};
     case Triple::arm:
     case Triple::armeb:
       return {supportsARM, resolveARM};

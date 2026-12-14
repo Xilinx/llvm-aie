@@ -17,6 +17,10 @@
 # RUN:  --start-before=aie-postlegalizer-generic-combiner \
 # RUN:  --stop-after=aie-postlegalizer-custom-combiner \
 # RUN:  --aie-global-ptr-mod-opt=true -o - %s | FileCheck %s
+# RUN: llc --mtriple=aie4 -verify-machineinstrs \
+# RUN:  --start-before=aie-postlegalizer-generic-combiner \
+# RUN:  --stop-after=aie-postlegalizer-custom-combiner \
+# RUN:  --aie-global-ptr-mod-opt=true -o - %s | FileCheck %s
 
 # aie-ptr-mod-opt combines the access of %2 with %3 = G_PTR_ADD %2, 64 into a
 # post-increment, and applies it before ptr_add_immed_chain can rewrite %3 into

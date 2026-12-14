@@ -46,6 +46,9 @@ public:
   unsigned getMvSclMultiSlotPseudoOpcode() const override;
   std::optional<int64_t> getMoveImmOperand(unsigned Opcode,
                                            int64_t Imm) const override;
+  bool isSetCtrlReg(const MachineInstr &MI) const override;
+  bool isGetCtrlReg(const MachineInstr &MI) const override;
+  bool accessesStatusReg(const MachineInstr &MI) const override;
   unsigned getAddSclOpcode() const override;
   unsigned getOppositeBranchOpcode(unsigned Opc) const override;
   unsigned getJumpOpcode() const override;
@@ -71,6 +74,7 @@ public:
   unsigned getGenericVSelOpcode() const override;
   unsigned getGenericVShiftOpcode() const override;
   unsigned getGenericShuffleVectorOpcode() const override;
+  unsigned getShuffleModeInterleave128() const override;
   bool isVShuffle(unsigned Opcode) const override;
   unsigned getGenericExtractSubvectorOpcode() const override;
   unsigned getGenericIntegerComparisonOpcode() const override;
@@ -85,6 +89,7 @@ public:
   unsigned getBasicVectorBitSize() const override;
   unsigned getMaxVectorBitSize() const override;
   unsigned getMaxSupportedLdStIncSize() const override;
+  unsigned getMaxLoadStoreSize() const override;
 
   virtual unsigned
   getNumReservedDelaySlots(const MachineInstr &MI) const override;
@@ -100,6 +105,7 @@ public:
   bool isBooleanNot(unsigned Opc) const override;
   bool isConstStep(const MachineInstr &MI, int64_t &Step) const override;
   bool isGenericOffsetMemOpcode(unsigned Opcode) const override;
+  bool isGenericPostIncMemOpcode(unsigned Opcode) const override;
   bool isGenericMemOpcode(unsigned Opcode) const override;
   bool isFifoStoreConvOpcode(unsigned Opcode) const override;
 

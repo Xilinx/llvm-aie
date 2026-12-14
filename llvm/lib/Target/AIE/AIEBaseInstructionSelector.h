@@ -22,7 +22,11 @@
 #include "AIECombinerHelper.h"
 #include "AIEMachineFunctionInfo.h"
 #include "llvm/ADT/APInt.h"
+#include "llvm/ADT/BitVector.h"
+#include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/SetVector.h"
 #include "llvm/CodeGen/GlobalISel/GIMatchTableExecutorImpl.h"
+#include "llvm/CodeGen/GlobalISel/GISelChangeObserver.h"
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
 #include "llvm/CodeGen/GlobalISel/InstructionSelector.h"
 #include "llvm/CodeGen/GlobalISel/MIPatternMatch.h"
@@ -78,6 +82,9 @@ class AIEBaseInstructionSelector : public InstructionSelector {
 public:
   AIEBaseInstructionSelector(const AIEBaseSubtarget &STI,
                              const AIEBaseRegisterBankInfo &RBI);
+  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
+               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
+               BlockFrequencyInfo *BFI) override;
   bool selectCopy(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_IMPLICIT_DEF(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_PHI(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -93,8 +100,10 @@ public:
                         int OpIdx) const;
   void renderNegateImm(MachineInstrBuilder &MIB, const MachineInstr &MI,
                        int OpIdx) const;
-  /// set \a CRReg based on \a ValueReg before \a I and set \a CRReg based on \a
-  /// DefaultCRVal after \a I.
+  /// set \a CRReg based on \a ValueReg before \a I and restore it after \a I:
+  /// to its value before \a I if the function accesses it (see
+  /// getCtrlRegsAccessedByFunction), otherwise to \a DefaultCRVal, the value
+  /// that it holds when the function does not set it.
   void setUnsetCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                             MachineRegisterInfo &MRI, Register CRReg,
                             Register ValueReg, unsigned DefaultCRVal = 0);
@@ -107,8 +116,35 @@ public:
   /// Write \p Val to \p CRReg with \p Opcode, a move of an immediate.
   MachineInstrBuilder setCtrlRegister(MachineIRBuilder &MIB, Register CRReg,
                                       int64_t Val, unsigned Opcode);
+  Register saveCtrlRegister(MachineIRBuilder &MIB, Register CRReg,
+                            MachineRegisterInfo &MRI);
+  void restoreCtrlRegister(MachineInstr &I, Register CRReg, Register Saved,
+                           MachineRegisterInfo &MRI);
+  void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                              MachineRegisterInfo &MRI, Register CRReg,
+                              int64_t Val);
+  /// Around each of \p Instrs, set the control registers that it reads, that
+  /// the function writes and that selection did not set for it to the value
+  /// it assumes (see AIEBaseRegisterInfo::getAssumedCtrlRegValue).
+  void setAssumedCtrlRegs(ArrayRef<MachineInstr *> Instrs,
+                          MachineRegisterInfo &MRI);
+  /// Before \p I, a call or return, set the control registers that the
+  /// function writes to the value they hold across calls, and restore them
+  /// after a call.
+  void setCtrlRegsAcrossCall(MachineInstr &I, MachineRegisterInfo &MRI);
+  bool writesAssumedCtrlRegs() const { return WritesAssumedCtrlRegs; }
   MachineInstrBuilder setStatusRegister(MachineIRBuilder &MIB,
                                         Register StatusReg, unsigned Val);
+  /// Write \a SrcReg to \a CtrlReg at the insertion point of \a MIB.
+  /// \return the write, or nullptr if it cannot be selected.
+  MachineInstr *buildSetCtrlRegister(MachineIRBuilder &MIB, MCRegister CtrlReg,
+                                     Register SrcReg, MachineRegisterInfo &MRI);
+  /// \a Reader moves to just before \a Dest and executes as \a FusedDesc. Write
+  /// there the values of the control registers it reads at \a Reader, then at
+  /// \a Dest (see getCtrlRegsToCarry). MIB is left in between, for the fused
+  /// instruction and the control register writes of its selection.
+  void carryCtrlRegs(MachineInstr &Reader, MachineInstr &Dest,
+                     const MCInstrDesc &FusedDesc, MachineRegisterInfo &MRI);
   AddressingModeInfo createAddressModeInfo(MachineInstr &MemI,
                                            MachineOperand &SrcDstOp,
                                            MachineOperand &PtrOp,
@@ -121,9 +157,49 @@ public:
                            unsigned SplitFactor);
   /// Given the AddressingModeInfo, FitsImmediateRange and whether the
   /// instruction supports frame index rendering add the correct operands to MIB
-  void addAddressingMode(MachineInstrBuilder &MIB, AddressingModeInfo &AMI,
+  /// \p NumAccessBytes is the number of bytes accessed by the instruction in
+  /// MIB, or std::nullopt if unknown. A caller that splits an access passes
+  /// the size of the piece, or std::nullopt. See getAccessPointer().
+  void addAddressingMode(MachineInstrBuilder &MIB, AddressingModeInfo &AMInfo,
+                         bool FitsImmediateRange, bool RenderFrameIndex,
+                         MachineRegisterInfo &MRI,
+                         std::optional<unsigned> NumAccessBytes);
+  /// Same as above, for an instruction in MIB that accesses memory like
+  /// AMInfo.MemI does, as a fused instruction does. The number of bytes is the
+  /// size of the memory access of AMInfo.MemI, if known.
+  void addAddressingMode(MachineInstrBuilder &MIB, AddressingModeInfo &AMInfo,
                          bool FitsImmediateRange, bool RenderFrameIndex,
                          MachineRegisterInfo &MRI);
+  /// Single point through which the pointer operand of a selected load or
+  /// store is obtained. \p PtrReg is the pointer of the original access and
+  /// \p Opcode the selected instruction that will use the returned pointer.
+  /// \p ByteOffset is the constant byte offset applied to \p PtrReg for this
+  /// particular access, if known. \p NumAccessBytes is the number of bytes
+  /// covered by this particular access, or std::nullopt if unknown. A caller
+  /// that splits a wide access passes the size of the piece, not of the whole
+  /// access. The address truncation of the selected instruction is given by
+  /// AIEBaseInstrInfo::getSelectedMemAccessAddrTruncation(). Selected loads
+  /// and stores must use the returned register as their pointer, which allows
+  /// redundant address arithmetic to be absorbed here, leaving the original
+  /// computation to dead code elimination. Currently, under
+  /// -aie-isel-absorb-addr-truncating-mask, a pointer Q = P & ~(M - 1) is
+  /// replaced by P if the instruction ignores the bits that the mask clears
+  /// and \p ByteOffset is a multiple of M. The same holds for a pointer
+  /// Q + C, with a constant C, where the offset that has to be a multiple of M
+  /// is C + \p ByteOffset; the addition is then rebuilt on P. Otherwise this
+  /// returns \p PtrReg unchanged.
+  Register getAccessPointer(Register PtrReg, unsigned Opcode,
+                            std::optional<int64_t> ByteOffset,
+                            std::optional<unsigned> NumAccessBytes);
+  /// If \p PtrReg is Q = P & ~(M - 1) and an access of \p NumAccessBytes bytes
+  /// by \p Opcode at \p Offset from Q may use P instead, return P. Otherwise
+  /// return \p PtrReg.
+  Register getUnmaskedBase(Register PtrReg, unsigned Opcode, int64_t Offset,
+                           unsigned NumAccessBytes);
+  /// If \p PtrReg is Q + C with a constant C, and the access can use P + C
+  /// instead, select and return that addition. Otherwise return \p PtrReg.
+  Register getUnmaskedPtrAdd(Register PtrReg, unsigned Opcode,
+                             int64_t ByteOffset, unsigned NumAccessBytes);
   /// Select into a REG_SEQUENCE instruction of two 32-bit R registers to
   /// one 64-bit L register.
   bool selectLRegSequence(MachineIRBuilder &MIB, MachineInstr &I,
@@ -202,6 +278,10 @@ public:
                                     MachineFunction &MF);
 
 protected:
+  /// Map a side-effects intrinsic opcode to its non-side-effects counterpart.
+  /// Used by makeDeadMI to allow DCE to remove orphaned intrinsics. Returns
+  /// std::nullopt when there is no non-side-effects counterpart.
+  virtual std::optional<unsigned> getNoSideEffectsOpcode(unsigned Opcode) const;
   void makeDeadMI(MachineInstr &MI, MachineRegisterInfo &MRI);
   virtual std::optional<AddressingModeInfo>
   getOrDefineAddressingRegister(MachineInstr &MemI, MachineRegisterInfo &MRI);
@@ -214,10 +294,29 @@ protected:
   getCombinedOpcodeCONVLoad(const MachineInstr &MemOp,
                             const MachineInstr &CombOp,
                             const std::optional<APInt> Immediate);
-  bool canCombineCONVLoad(MachineInstr &MemOp, MachineInstr &CombOp);
   bool selectG_AIE_LOAD_CONV(MachineInstr &CONVI, MachineRegisterInfo &MRI);
+  bool selectG_AIE_STORE_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
   bool selectVCONV(MachineInstr &I, MachineRegisterInfo &MRI);
+
+  /// Returns the sign register for a CONV+store intrinsic when sign is a
+  /// runtime value (so SRS sign CR must be programmed). nullopt otherwise.
+  virtual std::optional<Register>
+  getConvStoreNonConstantSignReg(const MachineInstr &ConvOp) const;
+
+  /// Hook to add source operands for VST.CONV. Override in derived classes
+  /// to add additional operands like scale parameters.
+  /// Returns the source register from the CONV intrinsic.
+  virtual void addStoreConvSourceOperands(MachineInstrBuilder &NewInstr,
+                                          MachineInstr &ConvOp,
+                                          MachineRegisterInfo &MRI);
+
+  /// Returns true if source operands should be added before addressing mode
+  /// operands for VST.CONV instructions. Default is false (AIE2 style).
+  virtual bool storeConvSourceBeforeAddressingMode() const { return false; }
   bool selectStartLoop(MachineInstr &I, MachineRegisterInfo &MRI);
+  /// JNZD counts backedges, while the intrinsic receives the trip count. When
+  /// that trip count is an add of one, use the other operand as the counter.
+  bool foldJNZDTripPlusOne(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectLockPtrIntrinsic(MachineInstr &I);
   bool selectSetControlRegister(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectGetControlRegister(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -230,7 +329,8 @@ protected:
                                     std::optional<unsigned> crUPSModeVal) {
     return false;
   }
-  virtual bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  virtual bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                                     MachineRegisterInfo &MRI,
                                      Intrinsic::ID IntrinsicID) {
     return false;
   }
@@ -303,6 +403,30 @@ private:
   const AIEBaseInstrInfo &TII;
   const AIEBaseRegisterInfo &TRI;
   const AIEBaseRegisterBankInfo &RBI;
+  BitVector CtrlRegsAccessedByFunction;
+  BitVector CtrlRegsWrittenByFunction;
+  bool WritesAssumedCtrlRegs = false;
+  DenseSet<std::pair<const MachineInstr *, unsigned>> CtrlRegsSetForInstr;
+};
+
+/// Collects the instructions that selecting \p I creates or mutates while it
+/// lives, then calls setAssumedCtrlRegs on them.
+class AssumedCtrlRegKeeper : public GISelChangeObserver {
+public:
+  AssumedCtrlRegKeeper(AIEBaseInstructionSelector &ISel, MachineInstr &I,
+                       MachineRegisterInfo &MRI);
+  ~AssumedCtrlRegKeeper() override;
+
+  void createdInstr(MachineInstr &MI) override { Created.insert(&MI); }
+  void erasingInstr(MachineInstr &MI) override { Created.remove(&MI); }
+  void changingInstr(MachineInstr &MI) override {}
+  void changedInstr(MachineInstr &MI) override {}
+
+private:
+  AIEBaseInstructionSelector &ISel;
+  MachineRegisterInfo &MRI;
+  SmallSetVector<MachineInstr *, 8> Created;
+  std::optional<RAIITemporaryObserverInstaller> Installer;
 };
 
 inline unsigned getLoadStoreSize(const MachineInstr &MI) {

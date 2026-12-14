@@ -9,6 +9,7 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name: abs_s32
@@ -36,6 +37,11 @@ body: |
     ; AIE2PS: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
     ; AIE2PS-NEXT: [[ABS:%[0-9]+]]:mlockid_reg = ABS [[COPY]], implicit-def dead $srcarry
     ; AIE2PS-NEXT: $r0 = COPY [[ABS]]
+    ;
+    ; AIE4-LABEL: name: abs_s32
+    ; AIE4: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[ABS:%[0-9]+]]:mlockid_reg = ABS [[COPY]], implicit-def dead $srcarry
+    ; AIE4-NEXT: $r0 = COPY [[ABS]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_ABS %0
     $r0 = COPY %1

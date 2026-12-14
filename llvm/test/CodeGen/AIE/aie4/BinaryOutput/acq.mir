@@ -1,0 +1,418 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; ACQ_COND_acquire_cond_mLockId_imm
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r11
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r17
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r28
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r20
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r2
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r26
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r18
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r8
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r13
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r3
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r27
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r31
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r25
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r4
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r23
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r19
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r12
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r0
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r16
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r15
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r22
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r21
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r10
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r29
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r1
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r14
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r24
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r7
+    ACQ_COND_acquire_cond_mLockId_imm 0, $r21, $r9
+    ACQ_COND_acquire_cond_mLockId_imm 62, $r20, $r6
+    ACQ_COND_acquire_cond_mLockId_imm 63, $r21, $r30
+    ACQ_COND_acquire_cond_mLockId_imm 1, $r20, $r5
+
+    ; ACQ_COND_acquire_cond_mLockId_reg
+    ACQ_COND_acquire_cond_mLockId_reg $r14, $r21, $r15
+    ACQ_COND_acquire_cond_mLockId_reg $r16, $r20, $r23
+    ACQ_COND_acquire_cond_mLockId_reg $r9, $r21, $r1
+    ACQ_COND_acquire_cond_mLockId_reg $r0, $r20, $r16
+    ACQ_COND_acquire_cond_mLockId_reg $r25, $r21, $r4
+    ACQ_COND_acquire_cond_mLockId_reg $r6, $r20, $r26
+    ACQ_COND_acquire_cond_mLockId_reg $r29, $r21, $r31
+    ACQ_COND_acquire_cond_mLockId_reg $r7, $r20, $r13
+    ACQ_COND_acquire_cond_mLockId_reg $r20, $r21, $r7
+    ACQ_COND_acquire_cond_mLockId_reg $r26, $r20, $r11
+    ACQ_COND_acquire_cond_mLockId_reg $r4, $r21, $r14
+    ACQ_COND_acquire_cond_mLockId_reg $r31, $r20, $r20
+    ACQ_COND_acquire_cond_mLockId_reg $r22, $r21, $r25
+    ACQ_COND_acquire_cond_mLockId_reg $r8, $r20, $r5
+    ACQ_COND_acquire_cond_mLockId_reg $r3, $r21, $r8
+    ACQ_COND_acquire_cond_mLockId_reg $r28, $r20, $r28
+    ACQ_COND_acquire_cond_mLockId_reg $r12, $r21, $r29
+    ACQ_COND_acquire_cond_mLockId_reg $r10, $r20, $r18
+    ACQ_COND_acquire_cond_mLockId_reg $r19, $r21, $r12
+    ACQ_COND_acquire_cond_mLockId_reg $r24, $r20, $r22
+    ACQ_COND_acquire_cond_mLockId_reg $r21, $r21, $r30
+    ACQ_COND_acquire_cond_mLockId_reg $r1, $r20, $r24
+    ACQ_COND_acquire_cond_mLockId_reg $r23, $r21, $r6
+    ACQ_COND_acquire_cond_mLockId_reg $r18, $r20, $r2
+    ACQ_COND_acquire_cond_mLockId_reg $r11, $r21, $r17
+    ACQ_COND_acquire_cond_mLockId_reg $r5, $r20, $r0
+    ACQ_COND_acquire_cond_mLockId_reg $r2, $r21, $r9
+    ACQ_COND_acquire_cond_mLockId_reg $r17, $r20, $r3
+    ACQ_COND_acquire_cond_mLockId_reg $r15, $r21, $r27
+    ACQ_COND_acquire_cond_mLockId_reg $r27, $r20, $r10
+    ACQ_COND_acquire_cond_mLockId_reg $r13, $r21, $r21
+    ACQ_COND_acquire_cond_mLockId_reg $r30, $r20, $r19
+
+    ; ACQ_COND_acquire_cond_imm_mLockId_imm
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r29
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r15
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r18
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r30
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r5
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r26
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r12
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r6
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r31
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r14
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r17
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r13
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r11
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r25
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r8
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r9
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r4
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r0
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r20
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r22
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r24
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r19
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r28
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r2
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r21
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r23
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r16
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r7
+    ACQ_COND_acquire_cond_imm_mLockId_imm 63, $r1
+    ACQ_COND_acquire_cond_imm_mLockId_imm 62, $r10
+    ACQ_COND_acquire_cond_imm_mLockId_imm 1, $r27
+    ACQ_COND_acquire_cond_imm_mLockId_imm 0, $r3
+
+    ; ACQ_COND_acquire_cond_imm_mLockId_reg
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r1, $r26
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r21, $r14
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r29, $r22
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r27, $r12
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r25, $r19
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r13, $r27
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r16, $r10
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r5, $r24
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r31, $r1
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r18, $r2
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r28, $r30
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r10, $r31
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r2, $r7
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r15, $r17
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r4, $r4
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r12, $r9
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r20, $r20
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r11, $r23
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r6, $r18
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r8, $r16
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r9, $r29
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r26, $r3
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r23, $r5
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r19, $r25
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r3, $r6
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r24, $r28
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r0, $r0
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r14, $r11
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r22, $r15
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r17, $r21
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r7, $r8
+    ACQ_COND_acquire_cond_imm_mLockId_reg $r30, $r13
+
+    ; ACQ_mLockId_imm
+    ACQ_mLockId_imm 0, $r27
+    ACQ_mLockId_imm 62, $r22
+    ACQ_mLockId_imm 63, $r12
+    ACQ_mLockId_imm 1, $r26
+    ACQ_mLockId_imm 0, $r24
+    ACQ_mLockId_imm 62, $r10
+    ACQ_mLockId_imm 63, $r14
+    ACQ_mLockId_imm 1, $r2
+    ACQ_mLockId_imm 0, $r28
+    ACQ_mLockId_imm 62, $r21
+    ACQ_mLockId_imm 63, $r6
+    ACQ_mLockId_imm 1, $r25
+    ACQ_mLockId_imm 0, $r9
+    ACQ_mLockId_imm 62, $r20
+    ACQ_mLockId_imm 63, $r18
+    ACQ_mLockId_imm 1, $r7
+    ACQ_mLockId_imm 0, $r16
+    ACQ_mLockId_imm 62, $r19
+    ACQ_mLockId_imm 63, $r13
+    ACQ_mLockId_imm 1, $r15
+    ACQ_mLockId_imm 0, $r11
+    ACQ_mLockId_imm 62, $r0
+    ACQ_mLockId_imm 63, $r30
+    ACQ_mLockId_imm 1, $r5
+    ACQ_mLockId_imm 0, $r1
+    ACQ_mLockId_imm 62, $r8
+    ACQ_mLockId_imm 63, $r3
+    ACQ_mLockId_imm 1, $r17
+    ACQ_mLockId_imm 0, $r29
+    ACQ_mLockId_imm 62, $r23
+    ACQ_mLockId_imm 63, $r31
+    ACQ_mLockId_imm 1, $r4
+
+    ; ACQ_mLockId_reg
+    ACQ_mLockId_reg $r27, $r31
+    ACQ_mLockId_reg $r29, $r17
+    ACQ_mLockId_reg $r31, $r8
+    ACQ_mLockId_reg $r23, $r18
+    ACQ_mLockId_reg $r25, $r12
+    ACQ_mLockId_reg $r5, $r24
+    ACQ_mLockId_reg $r3, $r28
+    ACQ_mLockId_reg $r7, $r21
+    ACQ_mLockId_reg $r17, $r16
+    ACQ_mLockId_reg $r26, $r26
+    ACQ_mLockId_reg $r28, $r19
+    ACQ_mLockId_reg $r4, $r20
+    ACQ_mLockId_reg $r13, $r6
+    ACQ_mLockId_reg $r16, $r15
+    ACQ_mLockId_reg $r24, $r2
+    ACQ_mLockId_reg $r18, $r22
+    ACQ_mLockId_reg $r10, $r23
+    ACQ_mLockId_reg $r6, $r11
+    ACQ_mLockId_reg $r22, $r0
+    ACQ_mLockId_reg $r30, $r25
+    ACQ_mLockId_reg $r1, $r5
+    ACQ_mLockId_reg $r15, $r30
+    ACQ_mLockId_reg $r20, $r7
+    ACQ_mLockId_reg $r2, $r29
+    ACQ_mLockId_reg $r12, $r27
+    ACQ_mLockId_reg $r21, $r13
+    ACQ_mLockId_reg $r0, $r10
+    ACQ_mLockId_reg $r8, $r14
+    ACQ_mLockId_reg $r11, $r3
+    ACQ_mLockId_reg $r14, $r9
+    ACQ_mLockId_reg $r19, $r4
+    ACQ_mLockId_reg $r9, $r1
+...
+
+# CHECK: 0: bc 7a d7 01 acq.cond #0, r21, r11
+# CHECK: 4: bc 7a a3 f9 acq.cond #62, r20, r17
+# CHECK: 8: bc 7a f9 fd acq.cond #63, r21, r28
+# CHECK: c: bc 7a a9 05 acq.cond #1, r20, r20
+# CHECK: 10: bc 7a c5 01 acq.cond #0, r21, r2
+# CHECK: 14: bc 7a b5 f9 acq.cond #62, r20, r26
+# CHECK: 18: bc 7a e5 fd acq.cond #63, r21, r18
+# CHECK: 1c: bc 7a 91 05 acq.cond #1, r20, r8
+# CHECK: 20: bc 7a db 01 acq.cond #0, r21, r13
+# CHECK: 24: bc 7a 87 f9 acq.cond #62, r20, r3
+# CHECK: 28: bc 7a f7 fd acq.cond #63, r21, r27
+# CHECK: 2c: bc 7a bf 05 acq.cond #1, r20, r31
+# CHECK: 30: bc 7a f3 01 acq.cond #0, r21, r25
+# CHECK: 34: bc 7a 89 f9 acq.cond #62, r20, r4
+# CHECK: 38: bc 7a ef fd acq.cond #63, r21, r23
+# CHECK: 3c: bc 7a a7 05 acq.cond #1, r20, r19
+# CHECK: 40: bc 7a d9 01 acq.cond #0, r21, r12
+# CHECK: 44: bc 7a 81 f9 acq.cond #62, r20, r0
+# CHECK: 48: bc 7a e1 fd acq.cond #63, r21, r16
+# CHECK: 4c: bc 7a 9f 05 acq.cond #1, r20, r15
+# CHECK: 50: bc 7a ed 01 acq.cond #0, r21, r22
+# CHECK: 54: bc 7a ab f9 acq.cond #62, r20, r21
+# CHECK: 58: bc 7a d5 fd acq.cond #63, r21, r10
+# CHECK: 5c: bc 7a bb 05 acq.cond #1, r20, r29
+# CHECK: 60: bc 7a c3 01 acq.cond #0, r21, r1
+# CHECK: 64: bc 7a 9d f9 acq.cond #62, r20, r14
+# CHECK: 68: bc 7a f1 fd acq.cond #63, r21, r24
+# CHECK: 6c: bc 7a 8f 05 acq.cond #1, r20, r7
+# CHECK: 70: bc 7a d3 01 acq.cond #0, r21, r9
+# CHECK: 74: bc 7a 8d f9 acq.cond #62, r20, r6
+# CHECK: 78: bc 7a fd fd acq.cond #63, r21, r30
+# CHECK: 7c: bc 7a 8b 05 acq.cond #1, r20, r5
+# CHECK: 80: bc 7a df 73 acq.cond r14, r21, r15
+# CHECK: 84: bc 7a af 83 acq.cond r16, r20, r23
+# CHECK: 88: bc 7a c3 4b acq.cond r9, r21, r1
+# CHECK: 8c: bc 7a a1 03 acq.cond r0, r20, r16
+# CHECK: 90: bc 7a c9 cb acq.cond r25, r21, r4
+# CHECK: 94: bc 7a b5 33 acq.cond r6, r20, r26
+# CHECK: 98: bc 7a ff eb acq.cond r29, r21, r31
+# CHECK: 9c: bc 7a 9b 3b acq.cond r7, r20, r13
+# CHECK: a0: bc 7a cf a3 acq.cond r20, r21, r7
+# CHECK: a4: bc 7a 97 d3 acq.cond r26, r20, r11
+# CHECK: a8: bc 7a dd 23 acq.cond r4, r21, r14
+# CHECK: ac: bc 7a a9 fb acq.cond r31, r20, r20
+# CHECK: b0: bc 7a f3 b3 acq.cond r22, r21, r25
+# CHECK: b4: bc 7a 8b 43 acq.cond r8, r20, r5
+# CHECK: b8: bc 7a d1 1b acq.cond r3, r21, r8
+# CHECK: bc: bc 7a b9 e3 acq.cond r28, r20, r28
+# CHECK: c0: bc 7a fb 63 acq.cond r12, r21, r29
+# CHECK: c4: bc 7a a5 53 acq.cond r10, r20, r18
+# CHECK: c8: bc 7a d9 9b acq.cond r19, r21, r12
+# CHECK: cc: bc 7a ad c3 acq.cond r24, r20, r22
+# CHECK: d0: bc 7a fd ab acq.cond r21, r21, r30
+# CHECK: d4: bc 7a b1 0b acq.cond r1, r20, r24
+# CHECK: d8: bc 7a cd bb acq.cond r23, r21, r6
+# CHECK: dc: bc 7a 85 93 acq.cond r18, r20, r2
+# CHECK: e0: bc 7a e3 5b acq.cond r11, r21, r17
+# CHECK: e4: bc 7a 81 2b acq.cond r5, r20, r0
+# CHECK: e8: bc 7a d3 13 acq.cond r2, r21, r9
+# CHECK: ec: bc 7a 87 8b acq.cond r17, r20, r3
+# CHECK: f0: bc 7a f7 7b acq.cond r15, r21, r27
+# CHECK: f4: bc 7a 95 db acq.cond r27, r20, r10
+# CHECK: f8: bc 7a eb 6b acq.cond r13, r21, r21
+# CHECK: fc: bc 7a a7 f3 acq.cond r30, r20, r19
+# CHECK: 100: bc 7a bb fc acq.cond #63, #-1, r29
+# CHECK: 104: bc 7a 9f f8 acq.cond #62, #-1, r15
+# CHECK: 108: bc 7a a5 04 acq.cond #1, #-1, r18
+# CHECK: 10c: bc 7a bd 00 acq.cond #0, #-1, r30
+# CHECK: 110: bc 7a 8b fc acq.cond #63, #-1, r5
+# CHECK: 114: bc 7a b5 f8 acq.cond #62, #-1, r26
+# CHECK: 118: bc 7a 99 04 acq.cond #1, #-1, r12
+# CHECK: 11c: bc 7a 8d 00 acq.cond #0, #-1, r6
+# CHECK: 120: bc 7a bf fc acq.cond #63, #-1, r31
+# CHECK: 124: bc 7a 9d f8 acq.cond #62, #-1, r14
+# CHECK: 128: bc 7a a3 04 acq.cond #1, #-1, r17
+# CHECK: 12c: bc 7a 9b 00 acq.cond #0, #-1, r13
+# CHECK: 130: bc 7a 97 fc acq.cond #63, #-1, r11
+# CHECK: 134: bc 7a b3 f8 acq.cond #62, #-1, r25
+# CHECK: 138: bc 7a 91 04 acq.cond #1, #-1, r8
+# CHECK: 13c: bc 7a 93 00 acq.cond #0, #-1, r9
+# CHECK: 140: bc 7a 89 fc acq.cond #63, #-1, r4
+# CHECK: 144: bc 7a 81 f8 acq.cond #62, #-1, r0
+# CHECK: 148: bc 7a a9 04 acq.cond #1, #-1, r20
+# CHECK: 14c: bc 7a ad 00 acq.cond #0, #-1, r22
+# CHECK: 150: bc 7a b1 fc acq.cond #63, #-1, r24
+# CHECK: 154: bc 7a a7 f8 acq.cond #62, #-1, r19
+# CHECK: 158: bc 7a b9 04 acq.cond #1, #-1, r28
+# CHECK: 15c: bc 7a 85 00 acq.cond #0, #-1, r2
+# CHECK: 160: bc 7a ab fc acq.cond #63, #-1, r21
+# CHECK: 164: bc 7a af f8 acq.cond #62, #-1, r23
+# CHECK: 168: bc 7a a1 04 acq.cond #1, #-1, r16
+# CHECK: 16c: bc 7a 8f 00 acq.cond #0, #-1, r7
+# CHECK: 170: bc 7a 83 fc acq.cond #63, #-1, r1
+# CHECK: 174: bc 7a 95 f8 acq.cond #62, #-1, r10
+# CHECK: 178: bc 7a b7 04 acq.cond #1, #-1, r27
+# CHECK: 17c: bc 7a 87 00 acq.cond #0, #-1, r3
+# CHECK: 180: bc 7a b5 0a acq.cond r1, #-1, r26
+# CHECK: 184: bc 7a 9d aa acq.cond r21, #-1, r14
+# CHECK: 188: bc 7a ad ea acq.cond r29, #-1, r22
+# CHECK: 18c: bc 7a 99 da acq.cond r27, #-1, r12
+# CHECK: 190: bc 7a a7 ca acq.cond r25, #-1, r19
+# CHECK: 194: bc 7a b7 6a acq.cond r13, #-1, r27
+# CHECK: 198: bc 7a 95 82 acq.cond r16, #-1, r10
+# CHECK: 19c: bc 7a b1 2a acq.cond r5, #-1, r24
+# CHECK: 1a0: bc 7a 83 fa acq.cond r31, #-1, r1
+# CHECK: 1a4: bc 7a 85 92 acq.cond r18, #-1, r2
+# CHECK: 1a8: bc 7a bd e2 acq.cond r28, #-1, r30
+# CHECK: 1ac: bc 7a bf 52 acq.cond r10, #-1, r31
+# CHECK: 1b0: bc 7a 8f 12 acq.cond r2, #-1, r7
+# CHECK: 1b4: bc 7a a3 7a acq.cond r15, #-1, r17
+# CHECK: 1b8: bc 7a 89 22 acq.cond r4, #-1, r4
+# CHECK: 1bc: bc 7a 93 62 acq.cond r12, #-1, r9
+# CHECK: 1c0: bc 7a a9 a2 acq.cond r20, #-1, r20
+# CHECK: 1c4: bc 7a af 5a acq.cond r11, #-1, r23
+# CHECK: 1c8: bc 7a a5 32 acq.cond r6, #-1, r18
+# CHECK: 1cc: bc 7a a1 42 acq.cond r8, #-1, r16
+# CHECK: 1d0: bc 7a bb 4a acq.cond r9, #-1, r29
+# CHECK: 1d4: bc 7a 87 d2 acq.cond r26, #-1, r3
+# CHECK: 1d8: bc 7a 8b ba acq.cond r23, #-1, r5
+# CHECK: 1dc: bc 7a b3 9a acq.cond r19, #-1, r25
+# CHECK: 1e0: bc 7a 8d 1a acq.cond r3, #-1, r6
+# CHECK: 1e4: bc 7a b9 c2 acq.cond r24, #-1, r28
+# CHECK: 1e8: bc 7a 81 02 acq.cond r0, #-1, r0
+# CHECK: 1ec: bc 7a 97 72 acq.cond r14, #-1, r11
+# CHECK: 1f0: bc 7a 9f b2 acq.cond r22, #-1, r15
+# CHECK: 1f4: bc 7a ab 8a acq.cond r17, #-1, r21
+# CHECK: 1f8: bc 7a 91 3a acq.cond r7, #-1, r8
+# CHECK: 1fc: bc 7a 9b f2 acq.cond r30, #-1, r13
+# CHECK: 200: bc 7a 77 00 acq #0, r27
+# CHECK: 204: bc 7a 6d f8 acq #62, r22
+# CHECK: 208: bc 7a 59 fc acq #63, r12
+# CHECK: 20c: bc 7a 75 04 acq #1, r26
+# CHECK: 210: bc 7a 71 00 acq #0, r24
+# CHECK: 214: bc 7a 55 f8 acq #62, r10
+# CHECK: 218: bc 7a 5d fc acq #63, r14
+# CHECK: 21c: bc 7a 45 04 acq #1, r2
+# CHECK: 220: bc 7a 79 00 acq #0, r28
+# CHECK: 224: bc 7a 6b f8 acq #62, r21
+# CHECK: 228: bc 7a 4d fc acq #63, r6
+# CHECK: 22c: bc 7a 73 04 acq #1, r25
+# CHECK: 230: bc 7a 53 00 acq #0, r9
+# CHECK: 234: bc 7a 69 f8 acq #62, r20
+# CHECK: 238: bc 7a 65 fc acq #63, r18
+# CHECK: 23c: bc 7a 4f 04 acq #1, r7
+# CHECK: 240: bc 7a 61 00 acq #0, r16
+# CHECK: 244: bc 7a 67 f8 acq #62, r19
+# CHECK: 248: bc 7a 5b fc acq #63, r13
+# CHECK: 24c: bc 7a 5f 04 acq #1, r15
+# CHECK: 250: bc 7a 57 00 acq #0, r11
+# CHECK: 254: bc 7a 41 f8 acq #62, r0
+# CHECK: 258: bc 7a 7d fc acq #63, r30
+# CHECK: 25c: bc 7a 4b 04 acq #1, r5
+# CHECK: 260: bc 7a 43 00 acq #0, r1
+# CHECK: 264: bc 7a 51 f8 acq #62, r8
+# CHECK: 268: bc 7a 47 fc acq #63, r3
+# CHECK: 26c: bc 7a 63 04 acq #1, r17
+# CHECK: 270: bc 7a 7b 00 acq #0, r29
+# CHECK: 274: bc 7a 6f f8 acq #62, r23
+# CHECK: 278: bc 7a 7f fc acq #63, r31
+# CHECK: 27c: bc 7a 49 04 acq #1, r4
+# CHECK: 280: bc 7a 7f da acq r27, r31
+# CHECK: 284: bc 7a 63 ea acq r29, r17
+# CHECK: 288: bc 7a 51 fa acq r31, r8
+# CHECK: 28c: bc 7a 65 ba acq r23, r18
+# CHECK: 290: bc 7a 59 ca acq r25, r12
+# CHECK: 294: bc 7a 71 2a acq r5, r24
+# CHECK: 298: bc 7a 79 1a acq r3, r28
+# CHECK: 29c: bc 7a 6b 3a acq r7, r21
+# CHECK: 2a0: bc 7a 61 8a acq r17, r16
+# CHECK: 2a4: bc 7a 75 d2 acq r26, r26
+# CHECK: 2a8: bc 7a 67 e2 acq r28, r19
+# CHECK: 2ac: bc 7a 69 22 acq r4, r20
+# CHECK: 2b0: bc 7a 4d 6a acq r13, r6
+# CHECK: 2b4: bc 7a 5f 82 acq r16, r15
+# CHECK: 2b8: bc 7a 45 c2 acq r24, r2
+# CHECK: 2bc: bc 7a 6d 92 acq r18, r22
+# CHECK: 2c0: bc 7a 6f 52 acq r10, r23
+# CHECK: 2c4: bc 7a 57 32 acq r6, r11
+# CHECK: 2c8: bc 7a 41 b2 acq r22, r0
+# CHECK: 2cc: bc 7a 73 f2 acq r30, r25
+# CHECK: 2d0: bc 7a 4b 0a acq r1, r5
+# CHECK: 2d4: bc 7a 7d 7a acq r15, r30
+# CHECK: 2d8: bc 7a 4f a2 acq r20, r7
+# CHECK: 2dc: bc 7a 7b 12 acq r2, r29
+# CHECK: 2e0: bc 7a 77 62 acq r12, r27
+# CHECK: 2e4: bc 7a 5b aa acq r21, r13
+# CHECK: 2e8: bc 7a 55 02 acq r0, r10
+# CHECK: 2ec: bc 7a 5d 42 acq r8, r14
+# CHECK: 2f0: bc 7a 47 5a acq r11, r3
+# CHECK: 2f4: bc 7a 53 72 acq r14, r9
+# CHECK: 2f8: bc 7a 49 9a acq r19, r4
+# CHECK: 2fc: bc 7a 43 4a acq r9, r1

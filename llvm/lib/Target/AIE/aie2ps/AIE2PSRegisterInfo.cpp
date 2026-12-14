@@ -35,6 +35,11 @@ using namespace llvm;
 
 #define DEBUG_TYPE "aie-reg-info"
 
+static cl::opt<float> FifoSpillWeightScale(
+    "aie-fifo-spill-weight-scale", cl::Hidden, cl::init(6.0f),
+    cl::desc("Spill weight scale for ePSRFLdF FIFO composite registers. "
+             "1.0 disables the boost."));
+
 extern cl::opt<bool> SimplifyCRSRRegs;
 extern llvm::cl::opt<unsigned> ReservedGPRs;
 
@@ -788,10 +793,22 @@ bool AIE2PSRegisterInfo::isSimplifiableReservedReg(MCRegister PhysReg) const {
           AIE2PS::mCRm_fileRegClass.contains(PhysReg));
 }
 
+float AIE2PSRegisterInfo::getSpillWeightScaleFactor(
+    const TargetRegisterClass *RC) const {
+  float Scale = AIE2PSGenRegisterInfo::getSpillWeightScaleFactor(RC);
+  if (AIE2PS::ePSRFLdFRegClass.hasSubClassEq(RC))
+    Scale *= FifoSpillWeightScale;
+  return Scale;
+}
+
 bool AIE2PSRegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
                                             PhysRegProperty Prop) const {
   if (Prop == PhysRegProperty::LocalScope && PhysReg == AIE2PS::crSRSMode)
     return true;
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return (AIE2PS::mSCmRegClass.contains(PhysReg) &&
+            !AIE2PS::mSRmRegClass.contains(PhysReg)) ||
+           AIE2PS::mCRm_fileRegClass.contains(PhysReg);
   return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
 }
 
@@ -890,6 +907,14 @@ AIE2PSRegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2PSRegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2PS::mCRxRegClass.contains(PhysReg);
+}
+
+bool AIE2PSRegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2PS::mSRmRegClass.contains(PhysReg);
+}
+
 std::optional<MCRegister>
 AIE2PSRegisterInfo::getStatusRegister(unsigned Idx) const {
   // Status Register Map. Keys based on encoding.
@@ -912,6 +937,28 @@ AIE2PSRegisterInfo::getStatusRegister(unsigned Idx) const {
 
 Register AIE2PSRegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2PS::unpackSign0;
+}
+
+std::optional<int64_t>
+AIE2PSRegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE2PS::srsSign0:
+  case AIE2PS::upsSign0:
+  case AIE2PS::packSign0:
+  case AIE2PS::unpackSign0:
+  case AIE2PS::vaddSign0:
+    return 0;
+  case AIE2PS::srsSign1:
+  case AIE2PS::upsSign1:
+  case AIE2PS::packSign1:
+  case AIE2PS::unpackSign1:
+  case AIE2PS::vaddSign1:
+  case AIE2PS::crMCDEn:
+  case AIE2PS::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
 }
 
 unsigned

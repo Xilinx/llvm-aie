@@ -1,0 +1,49 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: not --crash llc -mtriple=aie4 -run-pass=machineverifier -o /dev/null %s 2>&1 | FileCheck %s
+# RUN: not --crash llc -mtriple=aie4a -run-pass=machineverifier -o /dev/null %s 2>&1 | FileCheck %s
+#
+# Verify TableGen Constraints tie dst_scalar to src_scalar for VSELMAXR/VSELMINR.
+
+---
+name:            tied_ok
+alignment:       16
+body:             |
+  bb.0:
+    ; CHECK-NOT: Bad machine code
+    $y0, $r3 = VSELMAXR $y6, $y1, $r3, $r23
+    $y1, $r4 = VSELMAXR_f $y2, $y4, $r4, $r16, implicit $crfporder
+    $y2, $r2 = VSELMINR $y0, $y7, $r2, $r26
+    $y3, $r1 = VSELMINR_f $y5, $y1, $r1, $r29, implicit $crfporder
+...
+
+---
+name:            virtual_ok
+alignment:       16
+body:             |
+  bb.0:
+    ; CHECK-NOT: Bad machine code
+    %0:vec1024 = COPY $y6
+    %1:vec1024 = COPY $y1
+    %2:mrs8a = COPY $r3
+    %3:mrs16m = COPY $r23
+    %4:vec1024, %2:mrs8a = VSELMAXR %0, %1, %2, %3
+    %5:vec1024, %2:mrs8a = VSELMAXR_f %0, %1, %2, %3, implicit $crfporder
+    %6:vec1024, %2:mrs8a = VSELMINR %0, %1, %2, %3
+    %7:vec1024, %2:mrs8a = VSELMINR_f %0, %1, %2, %3, implicit $crfporder
+...
+
+---
+name:            tied_nok
+alignment:       16
+body:             |
+  bb.0:
+    ; CHECK-COUNT-4: Bad machine code: Tied physical registers must match
+    $y0, $r4 = VSELMAXR $y6, $y1, $r3, $r23
+    $y1, $r5 = VSELMAXR_f $y2, $y4, $r4, $r16, implicit $crfporder
+    $y2, $r3 = VSELMINR $y0, $y7, $r2, $r26
+    $y3, $r2 = VSELMINR_f $y5, $y1, $r1, $r29, implicit $crfporder
+...

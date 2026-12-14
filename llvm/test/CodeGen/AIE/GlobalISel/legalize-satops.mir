@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 # This test checks legalization of the saturated operations for ADD and SUB
 # in signed and unsigned variants
@@ -65,6 +67,22 @@ body:             |
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.1:
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit $r0
+  ;
+  ; AIE4-LABEL: name: uaddsat
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x80000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:_(s32) = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:_(s32) = COPY $r1
+  ; AIE4-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1
+  ; AIE4-NEXT:   [[XOR:%[0-9]+]]:_(s32) = G_XOR [[COPY]], [[C]]
+  ; AIE4-NEXT:   [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[XOR]], [[COPY1]]
+  ; AIE4-NEXT:   [[ADD:%[0-9]+]]:_(s32) = G_ADD [[COPY]], [[UMIN]]
+  ; AIE4-NEXT:   $r0 = COPY [[ADD]](s32)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.1:
     liveins: $r0, $r1
     %3:_(s32) = COPY $r0
@@ -123,6 +141,20 @@ body:             |
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.1:
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit $r0
+  ;
+  ; AIE4-LABEL: name: usubsat
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x80000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:_(s32) = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:_(s32) = COPY $r1
+  ; AIE4-NEXT:   [[UMIN:%[0-9]+]]:_(s32) = G_UMIN [[COPY]], [[COPY1]]
+  ; AIE4-NEXT:   [[SUB:%[0-9]+]]:_(s32) = G_SUB [[COPY]], [[UMIN]]
+  ; AIE4-NEXT:   $r0 = COPY [[SUB]](s32)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.1:
     liveins: $r0, $r1
     %3:_(s32) = COPY $r0
@@ -203,6 +235,28 @@ body:             |
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.1:
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit $r0
+  ;
+  ; AIE4-LABEL: name: saddsat
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x80000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:_(s32) = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:_(s32) = COPY $r1
+  ; AIE4-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2147483647
+  ; AIE4-NEXT:   [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+  ; AIE4-NEXT:   [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+  ; AIE4-NEXT:   [[SMAX:%[0-9]+]]:_(s32) = G_SMAX [[COPY]], [[C2]]
+  ; AIE4-NEXT:   [[SUB:%[0-9]+]]:_(s32) = G_SUB [[C]], [[SMAX]]
+  ; AIE4-NEXT:   [[SMIN:%[0-9]+]]:_(s32) = G_SMIN [[COPY]], [[C2]]
+  ; AIE4-NEXT:   [[SUB1:%[0-9]+]]:_(s32) = G_SUB [[C1]], [[SMIN]]
+  ; AIE4-NEXT:   [[SMAX1:%[0-9]+]]:_(s32) = G_SMAX [[SUB1]], [[COPY1]]
+  ; AIE4-NEXT:   [[SMIN1:%[0-9]+]]:_(s32) = G_SMIN [[SMAX1]], [[SUB]]
+  ; AIE4-NEXT:   [[ADD:%[0-9]+]]:_(s32) = G_ADD [[COPY]], [[SMIN1]]
+  ; AIE4-NEXT:   $r0 = COPY [[ADD]](s32)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.1:
     liveins: $r0, $r1
     %3:_(s32) = COPY $r0
@@ -283,6 +337,28 @@ body:             |
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.1:
   ; AIE2PS-NEXT:   PseudoRET implicit $lr, implicit $r0
+  ;
+  ; AIE4-LABEL: name: ssubsat
+  ; AIE4: bb.0:
+  ; AIE4-NEXT:   successors: %bb.1(0x80000000)
+  ; AIE4-NEXT:   liveins: $r0, $r1
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT:   [[COPY:%[0-9]+]]:_(s32) = COPY $r0
+  ; AIE4-NEXT:   [[COPY1:%[0-9]+]]:_(s32) = COPY $r1
+  ; AIE4-NEXT:   [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2147483647
+  ; AIE4-NEXT:   [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 -2147483648
+  ; AIE4-NEXT:   [[C2:%[0-9]+]]:_(s32) = G_CONSTANT i32 -1
+  ; AIE4-NEXT:   [[SMAX:%[0-9]+]]:_(s32) = G_SMAX [[COPY]], [[C2]]
+  ; AIE4-NEXT:   [[SUB:%[0-9]+]]:_(s32) = G_SUB [[SMAX]], [[C]]
+  ; AIE4-NEXT:   [[SMIN:%[0-9]+]]:_(s32) = G_SMIN [[COPY]], [[C2]]
+  ; AIE4-NEXT:   [[SUB1:%[0-9]+]]:_(s32) = G_SUB [[SMIN]], [[C1]]
+  ; AIE4-NEXT:   [[SMAX1:%[0-9]+]]:_(s32) = G_SMAX [[SUB]], [[COPY1]]
+  ; AIE4-NEXT:   [[SMIN1:%[0-9]+]]:_(s32) = G_SMIN [[SMAX1]], [[SUB1]]
+  ; AIE4-NEXT:   [[SUB2:%[0-9]+]]:_(s32) = G_SUB [[COPY]], [[SMIN1]]
+  ; AIE4-NEXT:   $r0 = COPY [[SUB2]](s32)
+  ; AIE4-NEXT: {{  $}}
+  ; AIE4-NEXT: bb.1:
+  ; AIE4-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.1:
     liveins: $r0, $r1
     %3:_(s32) = COPY $r0

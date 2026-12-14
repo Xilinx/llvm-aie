@@ -1,0 +1,90 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSELABSMINR
+    $y5, $r1 = VSELABSMINR $y5, $y5, $r1, $r24, implicit $crfporder
+    $y2, $r3 = VSELABSMINR $y7, $y1, $r3, $r23, implicit $crfporder
+    $y4, $r4 = VSELABSMINR $y3, $y0, $r4, $r20, implicit $crfporder
+    $y1, $r0 = VSELABSMINR $y1, $y2, $r0, $r17, implicit $crfporder
+    $y3, $r2 = VSELABSMINR $y2, $y7, $r2, $r26, implicit $crfporder
+    $y7, $r3 = VSELABSMINR $y6, $y3, $r3, $r28, implicit $crfporder
+    $y6, $r1 = VSELABSMINR $y4, $y6, $r1, $r27, implicit $crfporder
+    $y0, $r2 = VSELABSMINR $y0, $y4, $r2, $r21, implicit $crfporder
+    $y5, $r1 = VSELABSMINR $y5, $y5, $r1, $r16, implicit $crfporder
+    $y2, $r3 = VSELABSMINR $y7, $y1, $r3, $r18, implicit $crfporder
+    $y4, $r4 = VSELABSMINR $y3, $y0, $r4, $r25, implicit $crfporder
+    $y1, $r0 = VSELABSMINR $y1, $y2, $r0, $r22, implicit $crfporder
+    $y3, $r2 = VSELABSMINR $y2, $y7, $r2, $r29, implicit $crfporder
+    $y7, $r3 = VSELABSMINR $y6, $y3, $r3, $r30, implicit $crfporder
+    $y6, $r1 = VSELABSMINR $y4, $y6, $r1, $r19, implicit $crfporder
+    $y0, $r2 = VSELABSMINR $y0, $y4, $r2, $r31, implicit $crfporder
+
+    ; VSELABSMINR_f
+    $y4, $r2 = VSELABSMINR_f $y2, $y2, $r2, $r16, implicit $crfporder
+    $y5, $r1 = VSELABSMINR_f $y5, $y0, $r1, $r27, implicit $crfporder
+    $y7, $r4 = VSELABSMINR_f $y3, $y6, $r4, $r25, implicit $crfporder
+    $y6, $r3 = VSELABSMINR_f $y0, $y1, $r3, $r17, implicit $crfporder
+    $y1, $r3 = VSELABSMINR_f $y6, $y4, $r3, $r19, implicit $crfporder
+    $y2, $r1 = VSELABSMINR_f $y4, $y7, $r1, $r21, implicit $crfporder
+    $y3, $r2 = VSELABSMINR_f $y1, $y5, $r2, $r26, implicit $crfporder
+    $y0, $r0 = VSELABSMINR_f $y7, $y3, $r0, $r31, implicit $crfporder
+    $y4, $r2 = VSELABSMINR_f $y2, $y2, $r2, $r28, implicit $crfporder
+    $y5, $r1 = VSELABSMINR_f $y5, $y0, $r1, $r20, implicit $crfporder
+    $y7, $r4 = VSELABSMINR_f $y3, $y6, $r4, $r22, implicit $crfporder
+    $y6, $r3 = VSELABSMINR_f $y0, $y1, $r3, $r30, implicit $crfporder
+    $y1, $r3 = VSELABSMINR_f $y6, $y4, $r3, $r24, implicit $crfporder
+    $y2, $r1 = VSELABSMINR_f $y4, $y7, $r1, $r18, implicit $crfporder
+    $y3, $r2 = VSELABSMINR_f $y1, $y5, $r2, $r29, implicit $crfporder
+    $y0, $r0 = VSELABSMINR_f $y7, $y3, $r0, $r23, implicit $crfporder
+...
+
+# CHECK: 0: 7c 82 d8 a6 vselabsminr y5, r1, y5, y5, r1, r24
+# CHECK: 4: 7c 82 97 4f vselabsminr y2, r3, y7, y1, r3, r23
+# CHECK: 8: 7c 82 84 91 vselabsminr y4, r4, y3, y0, r4, r20
+# CHECK: c: 7c 82 a1 20 vselabsminr y1, r0, y1, y2, r0, r17
+# CHECK: 10: 7c 82 7a 69 vselabsminr y3, r2, y2, y7, r2, r26
+# CHECK: 14: 7c 82 3c ef vselabsminr y7, r3, y6, y3, r3, r28
+# CHECK: 18: 7c 82 6b c6 vselabsminr y6, r1, y4, y6, r1, r27
+# CHECK: 1c: 7c 82 45 08 vselabsminr y0, r2, y0, y4, r2, r21
+# CHECK: 20: 7c 82 d0 a6 vselabsminr y5, r1, y5, y5, r1, r16
+# CHECK: 24: 7c 82 92 4f vselabsminr y2, r3, y7, y1, r3, r18
+# CHECK: 28: 7c 82 89 91 vselabsminr y4, r4, y3, y0, r4, r25
+# CHECK: 2c: 7c 82 a6 20 vselabsminr y1, r0, y1, y2, r0, r22
+# CHECK: 30: 7c 82 7d 69 vselabsminr y3, r2, y2, y7, r2, r29
+# CHECK: 34: 7c 82 3e ef vselabsminr y7, r3, y6, y3, r3, r30
+# CHECK: 38: 7c 82 63 c6 vselabsminr y6, r1, y4, y6, r1, r19
+# CHECK: 3c: 7c 82 4f 08 vselabsminr y0, r2, y0, y4, r2, r31
+# CHECK: 40: 7c a2 20 89 vselabsminr.f y4, r2, y2, y2, r2, r16
+# CHECK: 44: 7c a2 8b a6 vselabsminr.f y5, r1, y5, y0, r1, r27
+# CHECK: 48: 7c a2 e9 f1 vselabsminr.f y7, r4, y3, y6, r4, r25
+# CHECK: 4c: 7c a2 11 cc vselabsminr.f y6, r3, y0, y1, r3, r17
+# CHECK: 50: 7c a2 43 2f vselabsminr.f y1, r3, y6, y4, r3, r19
+# CHECK: 54: 7c a2 75 46 vselabsminr.f y2, r1, y4, y7, r1, r21
+# CHECK: 58: 7c a2 da 68 vselabsminr.f y3, r2, y1, y5, r2, r26
+# CHECK: 5c: 7c a2 bf 03 vselabsminr.f y0, r0, y7, y3, r0, r31
+# CHECK: 60: 7c a2 2c 89 vselabsminr.f y4, r2, y2, y2, r2, r28
+# CHECK: 64: 7c a2 84 a6 vselabsminr.f y5, r1, y5, y0, r1, r20
+# CHECK: 68: 7c a2 e6 f1 vselabsminr.f y7, r4, y3, y6, r4, r22
+# CHECK: 6c: 7c a2 1e cc vselabsminr.f y6, r3, y0, y1, r3, r30
+# CHECK: 70: 7c a2 48 2f vselabsminr.f y1, r3, y6, y4, r3, r24
+# CHECK: 74: 7c a2 72 46 vselabsminr.f y2, r1, y4, y7, r1, r18
+# CHECK: 78: 7c a2 dd 68 vselabsminr.f y3, r2, y1, y5, r2, r29
+# CHECK: 7c: 7c a2 b7 03 vselabsminr.f y0, r0, y7, y3, r0, r23

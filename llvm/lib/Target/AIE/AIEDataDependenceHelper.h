@@ -63,7 +63,8 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
   // loop-carried dependences via aliasAcrossVirtualUnrolls().
   unsigned PipeliningNInstr = 0;
   // When true, all memory accesses in the current region are proved
-  // non-aliasing and chain dependencies can be suppressed entirely.
+  // non-aliasing and load/store chain dependencies can be suppressed.
+  // Store/store dependencies are still subject to the regular alias check.
   bool SafeToIgnoreMemDeps = false;
   // When true, singly defined virtual registers get no output or anti
   // dependences.
@@ -192,7 +193,8 @@ public:
 /// post-boundary SUnits, identified by their NodeNum.
 ///
 /// When SafeToIgnoreMemDeps is set, memory-alias edges that cross the
-/// pre/post boundary are suppressed via a mayAlias() override.
+/// pre/post boundary are suppressed via a mayAlias() override, except
+/// between two stores.
 ///
 /// The class also stores signed cycle distances from the CFG boundary
 /// (keyed by SUnit NodeNum):
@@ -397,6 +399,15 @@ public:
   /// True when SU is a BotFixed pre-boundary node: its NodeNum is at or after
   /// PreFree.End and still before the CFG boundary. These carry PreDepth.
   bool isFixedPreBoundaryNode(const SUnit *SU) const;
+
+  /// True when SU is a TopFixed post-boundary node: at or after the CFG
+  /// boundary and before PostFree.Begin. These are the successor's epilogue
+  /// clones and carry PostDepth.
+  bool isFixedPostBoundaryNode(const SUnit *SU) const;
+
+  /// True when SU is a free post-boundary node: an instruction of the
+  /// successor's free range, not ExitSU or another DAG boundary node.
+  bool isFreePostBoundaryNode(const SUnit *SU) const;
 
   /// True when SU lies outside the free range of its side.
   bool isFixedNode(const SUnit &SU) const override;

@@ -1,0 +1,286 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VADDR_add_red_int
+    $r5 = VADDR_add_red_int $y6
+    $r8 = VADDR_add_red_int $y4
+    $r26 = VADDR_add_red_int $y7
+    $r15 = VADDR_add_red_int $y0
+    $r2 = VADDR_add_red_int $y1
+    $r27 = VADDR_add_red_int $y3
+    $r9 = VADDR_add_red_int $y2
+    $r29 = VADDR_add_red_int $y5
+    $r10 = VADDR_add_red_int $y6
+    $r7 = VADDR_add_red_int $y4
+    $r28 = VADDR_add_red_int $y7
+    $r30 = VADDR_add_red_int $y0
+    $r19 = VADDR_add_red_int $y1
+    $r3 = VADDR_add_red_int $y3
+    $r16 = VADDR_add_red_int $y2
+    $r17 = VADDR_add_red_int $y5
+    $r13 = VADDR_add_red_int $y6
+    $r6 = VADDR_add_red_int $y4
+    $r24 = VADDR_add_red_int $y7
+    $r4 = VADDR_add_red_int $y0
+    $r25 = VADDR_add_red_int $y1
+    $r14 = VADDR_add_red_int $y3
+    $r1 = VADDR_add_red_int $y2
+    $r0 = VADDR_add_red_int $y5
+    $r22 = VADDR_add_red_int $y6
+    $r11 = VADDR_add_red_int $y4
+    $r18 = VADDR_add_red_int $y7
+    $r20 = VADDR_add_red_int $y0
+    $r23 = VADDR_add_red_int $y1
+    $r21 = VADDR_add_red_int $y3
+    $r31 = VADDR_add_red_int $y2
+    $r12 = VADDR_add_red_int $y5
+
+    ; VADDR_add_red_scalar_int
+    $r11 = VADDR_add_red_scalar_int $y6, $r16
+    $r18 = VADDR_add_red_scalar_int $y0, $r26
+    $r3 = VADDR_add_red_scalar_int $y4, $r13
+    $r24 = VADDR_add_red_scalar_int $y5, $r2
+    $r30 = VADDR_add_red_scalar_int $y7, $r5
+    $r25 = VADDR_add_red_scalar_int $y2, $r24
+    $r9 = VADDR_add_red_scalar_int $y1, $r11
+    $r7 = VADDR_add_red_scalar_int $y3, $r8
+    $r19 = VADDR_add_red_scalar_int $y6, $r23
+    $r29 = VADDR_add_red_scalar_int $y0, $r14
+    $r20 = VADDR_add_red_scalar_int $y4, $r12
+    $r8 = VADDR_add_red_scalar_int $y5, $r15
+    $r13 = VADDR_add_red_scalar_int $y7, $r29
+    $r17 = VADDR_add_red_scalar_int $y2, $r3
+    $r28 = VADDR_add_red_scalar_int $y1, $r22
+    $r6 = VADDR_add_red_scalar_int $y3, $r27
+    $r26 = VADDR_add_red_scalar_int $y6, $r25
+    $r2 = VADDR_add_red_scalar_int $y0, $r31
+    $r0 = VADDR_add_red_scalar_int $y4, $r7
+    $r31 = VADDR_add_red_scalar_int $y5, $r17
+    $r16 = VADDR_add_red_scalar_int $y7, $r20
+    $r23 = VADDR_add_red_scalar_int $y2, $r19
+    $r14 = VADDR_add_red_scalar_int $y1, $r28
+    $r21 = VADDR_add_red_scalar_int $y3, $r10
+    $r10 = VADDR_add_red_scalar_int $y6, $r9
+    $r1 = VADDR_add_red_scalar_int $y0, $r1
+    $r5 = VADDR_add_red_scalar_int $y4, $r30
+    $r15 = VADDR_add_red_scalar_int $y5, $r21
+    $r12 = VADDR_add_red_scalar_int $y7, $r4
+    $r4 = VADDR_add_red_scalar_int $y2, $r6
+    $r22 = VADDR_add_red_scalar_int $y1, $r18
+    $r27 = VADDR_add_red_scalar_int $y3, $r0
+
+    ; VADDR_f_add_red_fp32
+    $r24 = VADDR_f_add_red_fp32 $y4
+    $r8 = VADDR_f_add_red_fp32 $y6
+    $r9 = VADDR_f_add_red_fp32 $y0
+    $r13 = VADDR_f_add_red_fp32 $y1
+    $r20 = VADDR_f_add_red_fp32 $y7
+    $r30 = VADDR_f_add_red_fp32 $y5
+    $r15 = VADDR_f_add_red_fp32 $y3
+    $r31 = VADDR_f_add_red_fp32 $y2
+    $r4 = VADDR_f_add_red_fp32 $y4
+    $r23 = VADDR_f_add_red_fp32 $y6
+    $r12 = VADDR_f_add_red_fp32 $y0
+    $r28 = VADDR_f_add_red_fp32 $y1
+    $r7 = VADDR_f_add_red_fp32 $y7
+    $r6 = VADDR_f_add_red_fp32 $y5
+    $r1 = VADDR_f_add_red_fp32 $y3
+    $r5 = VADDR_f_add_red_fp32 $y2
+    $r11 = VADDR_f_add_red_fp32 $y4
+    $r3 = VADDR_f_add_red_fp32 $y6
+    $r19 = VADDR_f_add_red_fp32 $y0
+    $r18 = VADDR_f_add_red_fp32 $y1
+    $r10 = VADDR_f_add_red_fp32 $y7
+    $r2 = VADDR_f_add_red_fp32 $y5
+    $r17 = VADDR_f_add_red_fp32 $y3
+    $r21 = VADDR_f_add_red_fp32 $y2
+    $r29 = VADDR_f_add_red_fp32 $y4
+    $r14 = VADDR_f_add_red_fp32 $y6
+    $r22 = VADDR_f_add_red_fp32 $y0
+    $r16 = VADDR_f_add_red_fp32 $y1
+    $r27 = VADDR_f_add_red_fp32 $y7
+    $r0 = VADDR_f_add_red_fp32 $y5
+    $r26 = VADDR_f_add_red_fp32 $y3
+    $r25 = VADDR_f_add_red_fp32 $y2
+
+    ; VADDR_f_add_red_scalar_fp32
+    $r12 = VADDR_f_add_red_scalar_fp32 $y4, $r13
+    $r9 = VADDR_f_add_red_scalar_fp32 $y1, $r6
+    $r24 = VADDR_f_add_red_scalar_fp32 $y7, $r7
+    $r11 = VADDR_f_add_red_scalar_fp32 $y2, $r31
+    $r0 = VADDR_f_add_red_scalar_fp32 $y3, $r4
+    $r15 = VADDR_f_add_red_scalar_fp32 $y5, $r12
+    $r2 = VADDR_f_add_red_scalar_fp32 $y0, $r25
+    $r1 = VADDR_f_add_red_scalar_fp32 $y6, $r22
+    $r18 = VADDR_f_add_red_scalar_fp32 $y4, $r5
+    $r4 = VADDR_f_add_red_scalar_fp32 $y1, $r11
+    $r19 = VADDR_f_add_red_scalar_fp32 $y7, $r23
+    $r7 = VADDR_f_add_red_scalar_fp32 $y2, $r20
+    $r16 = VADDR_f_add_red_scalar_fp32 $y3, $r2
+    $r31 = VADDR_f_add_red_scalar_fp32 $y5, $r28
+    $r27 = VADDR_f_add_red_scalar_fp32 $y0, $r1
+    $r3 = VADDR_f_add_red_scalar_fp32 $y6, $r30
+    $r13 = VADDR_f_add_red_scalar_fp32 $y4, $r8
+    $r20 = VADDR_f_add_red_scalar_fp32 $y1, $r14
+    $r8 = VADDR_f_add_red_scalar_fp32 $y7, $r0
+    $r25 = VADDR_f_add_red_scalar_fp32 $y2, $r27
+    $r29 = VADDR_f_add_red_scalar_fp32 $y3, $r26
+    $r10 = VADDR_f_add_red_scalar_fp32 $y5, $r17
+    $r6 = VADDR_f_add_red_scalar_fp32 $y0, $r21
+    $r17 = VADDR_f_add_red_scalar_fp32 $y6, $r19
+    $r26 = VADDR_f_add_red_scalar_fp32 $y4, $r24
+    $r23 = VADDR_f_add_red_scalar_fp32 $y1, $r3
+    $r21 = VADDR_f_add_red_scalar_fp32 $y7, $r18
+    $r22 = VADDR_f_add_red_scalar_fp32 $y2, $r15
+    $r5 = VADDR_f_add_red_scalar_fp32 $y3, $r29
+    $r14 = VADDR_f_add_red_scalar_fp32 $y5, $r9
+    $r30 = VADDR_f_add_red_scalar_fp32 $y0, $r10
+    $r28 = VADDR_f_add_red_scalar_fp32 $y6, $r16
+...
+
+# CHECK: 0: 7c ea bc 2e vaddr r5, y6
+# CHECK: 4: 7c ea bc 44 vaddr r8, y4
+# CHECK: 8: 7c ea bc d7 vaddr r26, y7
+# CHECK: c: 7c ea bc 78 vaddr r15, y0
+# CHECK: 10: 7c ea bc 11 vaddr r2, y1
+# CHECK: 14: 7c ea bc db vaddr r27, y3
+# CHECK: 18: 7c ea bc 4a vaddr r9, y2
+# CHECK: 1c: 7c ea bc ed vaddr r29, y5
+# CHECK: 20: 7c ea bc 56 vaddr r10, y6
+# CHECK: 24: 7c ea bc 3c vaddr r7, y4
+# CHECK: 28: 7c ea bc e7 vaddr r28, y7
+# CHECK: 2c: 7c ea bc f0 vaddr r30, y0
+# CHECK: 30: 7c ea bc 99 vaddr r19, y1
+# CHECK: 34: 7c ea bc 1b vaddr r3, y3
+# CHECK: 38: 7c ea bc 82 vaddr r16, y2
+# CHECK: 3c: 7c ea bc 8d vaddr r17, y5
+# CHECK: 40: 7c ea bc 6e vaddr r13, y6
+# CHECK: 44: 7c ea bc 34 vaddr r6, y4
+# CHECK: 48: 7c ea bc c7 vaddr r24, y7
+# CHECK: 4c: 7c ea bc 20 vaddr r4, y0
+# CHECK: 50: 7c ea bc c9 vaddr r25, y1
+# CHECK: 54: 7c ea bc 73 vaddr r14, y3
+# CHECK: 58: 7c ea bc 0a vaddr r1, y2
+# CHECK: 5c: 7c ea bc 05 vaddr r0, y5
+# CHECK: 60: 7c ea bc b6 vaddr r22, y6
+# CHECK: 64: 7c ea bc 5c vaddr r11, y4
+# CHECK: 68: 7c ea bc 97 vaddr r18, y7
+# CHECK: 6c: 7c ea bc a0 vaddr r20, y0
+# CHECK: 70: 7c ea bc b9 vaddr r23, y1
+# CHECK: 74: 7c ea bc ab vaddr r21, y3
+# CHECK: 78: 7c ea bc fa vaddr r31, y2
+# CHECK: 7c: 7c ea bc 65 vaddr r12, y5
+# CHECK: 80: 7c aa 84 5e vaddr r11, y6, r16
+# CHECK: 84: 7c aa d4 90 vaddr r18, y0, r26
+# CHECK: 88: 7c aa 6c 1c vaddr r3, y4, r13
+# CHECK: 8c: 7c aa 14 c5 vaddr r24, y5, r2
+# CHECK: 90: 7c aa 2c f7 vaddr r30, y7, r5
+# CHECK: 94: 7c aa c4 ca vaddr r25, y2, r24
+# CHECK: 98: 7c aa 5c 49 vaddr r9, y1, r11
+# CHECK: 9c: 7c aa 44 3b vaddr r7, y3, r8
+# CHECK: a0: 7c aa bc 9e vaddr r19, y6, r23
+# CHECK: a4: 7c aa 74 e8 vaddr r29, y0, r14
+# CHECK: a8: 7c aa 64 a4 vaddr r20, y4, r12
+# CHECK: ac: 7c aa 7c 45 vaddr r8, y5, r15
+# CHECK: b0: 7c aa ec 6f vaddr r13, y7, r29
+# CHECK: b4: 7c aa 1c 8a vaddr r17, y2, r3
+# CHECK: b8: 7c aa b4 e1 vaddr r28, y1, r22
+# CHECK: bc: 7c aa dc 33 vaddr r6, y3, r27
+# CHECK: c0: 7c aa cc d6 vaddr r26, y6, r25
+# CHECK: c4: 7c aa fc 10 vaddr r2, y0, r31
+# CHECK: c8: 7c aa 3c 04 vaddr r0, y4, r7
+# CHECK: cc: 7c aa 8c fd vaddr r31, y5, r17
+# CHECK: d0: 7c aa a4 87 vaddr r16, y7, r20
+# CHECK: d4: 7c aa 9c ba vaddr r23, y2, r19
+# CHECK: d8: 7c aa e4 71 vaddr r14, y1, r28
+# CHECK: dc: 7c aa 54 ab vaddr r21, y3, r10
+# CHECK: e0: 7c aa 4c 56 vaddr r10, y6, r9
+# CHECK: e4: 7c aa 0c 08 vaddr r1, y0, r1
+# CHECK: e8: 7c aa f4 2c vaddr r5, y4, r30
+# CHECK: ec: 7c aa ac 7d vaddr r15, y5, r21
+# CHECK: f0: 7c aa 24 67 vaddr r12, y7, r4
+# CHECK: f4: 7c aa 34 22 vaddr r4, y2, r6
+# CHECK: f8: 7c aa 94 b1 vaddr r22, y1, r18
+# CHECK: fc: 7c aa 04 db vaddr r27, y3, r0
+# CHECK: 100: 7c ea 3c c4 vaddr.f r24, y4
+# CHECK: 104: 7c ea 3c 46 vaddr.f r8, y6
+# CHECK: 108: 7c ea 3c 48 vaddr.f r9, y0
+# CHECK: 10c: 7c ea 3c 69 vaddr.f r13, y1
+# CHECK: 110: 7c ea 3c a7 vaddr.f r20, y7
+# CHECK: 114: 7c ea 3c f5 vaddr.f r30, y5
+# CHECK: 118: 7c ea 3c 7b vaddr.f r15, y3
+# CHECK: 11c: 7c ea 3c fa vaddr.f r31, y2
+# CHECK: 120: 7c ea 3c 24 vaddr.f r4, y4
+# CHECK: 124: 7c ea 3c be vaddr.f r23, y6
+# CHECK: 128: 7c ea 3c 60 vaddr.f r12, y0
+# CHECK: 12c: 7c ea 3c e1 vaddr.f r28, y1
+# CHECK: 130: 7c ea 3c 3f vaddr.f r7, y7
+# CHECK: 134: 7c ea 3c 35 vaddr.f r6, y5
+# CHECK: 138: 7c ea 3c 0b vaddr.f r1, y3
+# CHECK: 13c: 7c ea 3c 2a vaddr.f r5, y2
+# CHECK: 140: 7c ea 3c 5c vaddr.f r11, y4
+# CHECK: 144: 7c ea 3c 1e vaddr.f r3, y6
+# CHECK: 148: 7c ea 3c 98 vaddr.f r19, y0
+# CHECK: 14c: 7c ea 3c 91 vaddr.f r18, y1
+# CHECK: 150: 7c ea 3c 57 vaddr.f r10, y7
+# CHECK: 154: 7c ea 3c 15 vaddr.f r2, y5
+# CHECK: 158: 7c ea 3c 8b vaddr.f r17, y3
+# CHECK: 15c: 7c ea 3c aa vaddr.f r21, y2
+# CHECK: 160: 7c ea 3c ec vaddr.f r29, y4
+# CHECK: 164: 7c ea 3c 76 vaddr.f r14, y6
+# CHECK: 168: 7c ea 3c b0 vaddr.f r22, y0
+# CHECK: 16c: 7c ea 3c 81 vaddr.f r16, y1
+# CHECK: 170: 7c ea 3c df vaddr.f r27, y7
+# CHECK: 174: 7c ea 3c 05 vaddr.f r0, y5
+# CHECK: 178: 7c ea 3c d3 vaddr.f r26, y3
+# CHECK: 17c: 7c ea 3c ca vaddr.f r25, y2
+# CHECK: 180: 7c aa 68 64 vaddr.f r12, y4, r13
+# CHECK: 184: 7c aa 30 49 vaddr.f r9, y1, r6
+# CHECK: 188: 7c aa 38 c7 vaddr.f r24, y7, r7
+# CHECK: 18c: 7c aa f8 5a vaddr.f r11, y2, r31
+# CHECK: 190: 7c aa 20 03 vaddr.f r0, y3, r4
+# CHECK: 194: 7c aa 60 7d vaddr.f r15, y5, r12
+# CHECK: 198: 7c aa c8 10 vaddr.f r2, y0, r25
+# CHECK: 19c: 7c aa b0 0e vaddr.f r1, y6, r22
+# CHECK: 1a0: 7c aa 28 94 vaddr.f r18, y4, r5
+# CHECK: 1a4: 7c aa 58 21 vaddr.f r4, y1, r11
+# CHECK: 1a8: 7c aa b8 9f vaddr.f r19, y7, r23
+# CHECK: 1ac: 7c aa a0 3a vaddr.f r7, y2, r20
+# CHECK: 1b0: 7c aa 10 83 vaddr.f r16, y3, r2
+# CHECK: 1b4: 7c aa e0 fd vaddr.f r31, y5, r28
+# CHECK: 1b8: 7c aa 08 d8 vaddr.f r27, y0, r1
+# CHECK: 1bc: 7c aa f0 1e vaddr.f r3, y6, r30
+# CHECK: 1c0: 7c aa 40 6c vaddr.f r13, y4, r8
+# CHECK: 1c4: 7c aa 70 a1 vaddr.f r20, y1, r14
+# CHECK: 1c8: 7c aa 00 47 vaddr.f r8, y7, r0
+# CHECK: 1cc: 7c aa d8 ca vaddr.f r25, y2, r27
+# CHECK: 1d0: 7c aa d0 eb vaddr.f r29, y3, r26
+# CHECK: 1d4: 7c aa 88 55 vaddr.f r10, y5, r17
+# CHECK: 1d8: 7c aa a8 30 vaddr.f r6, y0, r21
+# CHECK: 1dc: 7c aa 98 8e vaddr.f r17, y6, r19
+# CHECK: 1e0: 7c aa c0 d4 vaddr.f r26, y4, r24
+# CHECK: 1e4: 7c aa 18 b9 vaddr.f r23, y1, r3
+# CHECK: 1e8: 7c aa 90 af vaddr.f r21, y7, r18
+# CHECK: 1ec: 7c aa 78 b2 vaddr.f r22, y2, r15
+# CHECK: 1f0: 7c aa e8 2b vaddr.f r5, y3, r29
+# CHECK: 1f4: 7c aa 48 75 vaddr.f r14, y5, r9
+# CHECK: 1f8: 7c aa 50 f0 vaddr.f r30, y0, r10
+# CHECK: 1fc: 7c aa 80 e6 vaddr.f r28, y6, r16

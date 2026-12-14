@@ -14,6 +14,10 @@
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2PS
 ; RUN: llc -O2 -mtriple=aie2ps --enable-aie-hardware-loops -aie-pcrel-zol=false \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2PS-ABS
+; RUN: llc -O2 -mtriple=aie4 --enable-aie-hardware-loops \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
+; RUN: llc -O2 -mtriple=aie4a --enable-aie-hardware-loops \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
 
 define void @simple_loop(i32 noundef %n, ptr nocapture readonly %in, ptr nocapture writeonly %out) {
 ; AIE2-LABEL: simple_loop:
@@ -157,6 +161,39 @@ define void @simple_loop(i32 noundef %n, ptr nocapture readonly %in, ptr nocaptu
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: simple_loop:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    mova r2, #0; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    ge r4, r2, r0
+; AIE4-NEXT:    jnz r4, #.LBB0_4
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 4
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 3
+; AIE4-NEXT:    nopx // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.1: // %for.body.preheader
+; AIE4-NEXT:    movxm ls, #.LBB0_2
+; AIE4-NEXT:    movxm le, #.L_LEnd0
+; AIE4-NEXT:    mova r6, #2; add.nc lc, r0, #0; mov r4, #1
+; AIE4-NEXT:  .LBB0_2: // %for.body
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    lda r0, [p0, #0]; lshl r16, r2, r6; nopm ; nops
+; AIE4-NEXT:    movs dj0, r16; add r2, r2, #1
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    st r0, [p1, dj0]; add r0, r4, r0
+; AIE4-NEXT:  .L_LEnd0:
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; add r4, r4, #-1; nopm ; nopv ; nopv2
+; AIE4-NEXT:  // %bb.3: // %for.cond.cleanup
+; AIE4-NEXT:  .LBB0_4: // %for.cond.cleanup
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 entry:
   %cmp4 = icmp sgt i32 %n, 0
   br i1 %cmp4, label %for.body, label %for.cond.cleanup
@@ -268,6 +305,26 @@ define i32 @static_bounded_loop(i32 %num) {
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-ABS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: static_bounded_loop:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nopa ; nopb ; movxm ls, #.LBB1_1
+; AIE4-NEXT:    mova r2, #64; movxm le, #.L_LEnd1
+; AIE4-NEXT:    add.nc lc, r2, #0
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    mov r0, r1
+; AIE4-NEXT:  .LBB1_1: // %for.body
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; mul r0, r0, r0; nopm ; nopv ; nopv2
+; AIE4-NEXT:  .L_LEnd1:
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:  // %bb.2: // %for.cond.cleanup
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 entry:
   br label %for.body
 

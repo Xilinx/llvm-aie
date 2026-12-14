@@ -1,0 +1,25 @@
+// RUN: mlir-pdll %s -x mlir | FileCheck %s
+
+Constraint MatchCast(input: Value) {
+  let cast = op<arith.fptosi>(input);
+  return cast;
+}
+
+Rewrite BuildCast(input: Value, resultType: Type) {
+  let cast = op<arith.fptoui>(input) -> (resultType);
+  return cast;
+}
+
+Pattern ReplaceCast {
+  let cast = MatchCast(input: Value);
+  rewrite cast with {
+    let replacement = BuildCast(input, type<"i32">);
+    replace cast with replacement;
+  };
+}
+
+// CHECK-LABEL: pdl.pattern @ReplaceCast
+// CHECK: %[[CAST:.*]] = operation "arith.fptosi"
+// CHECK-NEXT: rewrite %[[CAST]]
+// CHECK: %[[NEW:.*]] = operation "arith.fptoui"
+// CHECK-NEXT: replace %[[CAST]] with %[[NEW]]

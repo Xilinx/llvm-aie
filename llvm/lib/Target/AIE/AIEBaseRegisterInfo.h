@@ -15,10 +15,13 @@
 #ifndef LLVM_LIB_TARGET_AIE_AIEBASEREGISTERINFO_H
 #define LLVM_LIB_TARGET_AIE_AIEBASEREGISTERINFO_H
 
+#include "AIEMaxNumRegUnits.h"
 #include "llvm/ADT/SmallSet.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include <mutex>
 #include <optional>
 #include <set>
+#include <vector>
 
 namespace llvm {
 
@@ -37,6 +40,7 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     // confined within a single loop iteration and does not carry a value
     // across the loop back-edge.
     LocalScope,
+    ReadByCallee,
   };
 
   // Query a boolean property of a physical register.
@@ -54,6 +58,7 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     case PhysRegProperty::Sticky:
       return isReservedStickyReg(PhysReg);
     case PhysRegProperty::LocalScope:
+    case PhysRegProperty::ReadByCallee:
       return false;
     }
     llvm_unreachable("Unknown PhysRegProperty");
@@ -80,6 +85,9 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
   }
   virtual unsigned getPTRRegBankID() const {
     llvm_unreachable("Target didn't implement getPTRRegBankID!");
+  }
+  virtual unsigned getIDXRegBankID() const {
+    llvm_unreachable("Target didn't implement getIDXRegBankID!");
   }
   /// Returns the SubReg indices that can be used to split a vreg in
   /// \p RegClassId into multiple smaller registers.
@@ -139,6 +147,13 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     llvm_unreachable("Target didn't implement getSRSModeCtrlReg!");
   }
 
+  /// \return the value of \p Reg that selected instructions assume and that it
+  /// holds across calls, if any, e.g. 0 for the sign register of an unsigned
+  /// srs.
+  virtual std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const {
+    return std::nullopt;
+  }
+
   /// Given a register bank and operand type, return the smallest register class
   /// that can hold a value on that bank.
   virtual const TargetRegisterClass &
@@ -181,15 +196,35 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
   virtual std::optional<MCRegister> getControlRegister(unsigned Idx) const {
     return std::nullopt;
   }
+  /// Whether \p PhysReg is a control register: a mode or sign that
+  /// instructions read implicitly.
+  virtual bool isControlRegister(MCRegister PhysReg) const {
+    llvm_unreachable("Target didn't implement isControlRegister!");
+  }
   /// \return the status register that index \p Idx of the set_status_reg and
   /// get_status_reg intrinsics selects, if any.
   virtual std::optional<MCRegister> getStatusRegister(unsigned Idx) const {
     return std::nullopt;
   }
+  /// Whether \p PhysReg is a status register: flags that instructions set
+  /// implicitly.
+  virtual bool isStatusRegister(MCRegister PhysReg) const {
+    llvm_unreachable("Target didn't implement isStatusRegister!");
+  }
   virtual unsigned matchStatusRegisterBitwidth(Register StatusReg,
                                                unsigned SrcConstVal) const {
     llvm_unreachable("Target didn't implement matchStatusRegisterBitwidth!");
   }
+
+  /// Return the set of register units of \p Reg. The table is specific to this
+  /// target's register info. It is built on first use and persists for the
+  /// lifetime of this object, so it is shared by all functions compiled with
+  /// it.
+  const PartSet &getRegUnitSet(MCRegister Reg) const;
+
+private:
+  mutable std::once_flag RegUnitSetsBuilt;
+  mutable std::vector<PartSet> RegUnitSets;
 };
 
 template <int N, unsigned step> bool isEncodableAsNegativeInt(int Value) {

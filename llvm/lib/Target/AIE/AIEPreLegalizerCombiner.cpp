@@ -42,6 +42,10 @@ std::unique_ptr<Combiner> createAIE2PSPreLegalizerCombinerImpl(
     MachineFunction &MF, CombinerInfo &CInfo, const TargetPassConfig *TPC,
     GISelValueTracking &VT, GISelCSEInfo *CSEInfo, const AIEBaseSubtarget &STI,
     MachineDominatorTree *MDT, const LegalizerInfo *LI);
+std::unique_ptr<Combiner> createAIE4PreLegalizerCombinerImpl(
+    MachineFunction &MF, CombinerInfo &CInfo, const TargetPassConfig *TPC,
+    GISelValueTracking &VT, GISelCSEInfo *CSEInfo, const AIEBaseSubtarget &STI,
+    MachineDominatorTree *MDT, const LegalizerInfo *LI);
 
 namespace {
 class AIEPreLegalizerCombiner : public MachineFunctionPass {
@@ -99,6 +103,9 @@ bool AIEPreLegalizerCombiner::runOnMachineFunction(MachineFunction &MF) {
   else if (TT.isAIE2PS())
     Impl = createAIE2PSPreLegalizerCombinerImpl(MF, CInfo, TPC, *VT, CSEInfo,
                                                 ST, MDT, LI);
+  else if (TT.isAIE4())
+    Impl = createAIE4PreLegalizerCombinerImpl(MF, CInfo, TPC, *VT, CSEInfo, ST,
+                                              MDT, LI);
   else
     Impl = createAIE2PreLegalizerCombinerImpl(MF, CInfo, TPC, *VT, CSEInfo, ST,
                                               MDT, LI);

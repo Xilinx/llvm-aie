@@ -33,6 +33,11 @@ Target &getTheAIE2PSTarget() {
   return TheAIE2PSTarget;
 }
 
+Target &getTheAIE4Target() {
+  static Target TheAIE4Target;
+  return TheAIE4Target;
+}
+
 } // namespace llvm
 
 extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIETargetInfo() {
@@ -44,4 +49,6 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIETargetInfo() {
                                   "AMD AIE2p Engine", "AIE");
   RegisterTarget<Triple::aie2ps> B(getTheAIE2PSTarget(), "aie2ps",
                                    "AMD AIE2ps Engine", "AIE");
+  RegisterTarget<Triple::aie4> C(getTheAIE4Target(), "aie4", "AMD AIE4 Engine",
+                                 "AIE");
 }

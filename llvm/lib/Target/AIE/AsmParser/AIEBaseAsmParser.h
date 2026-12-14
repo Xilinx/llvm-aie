@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 
@@ -70,6 +70,15 @@ protected:
   /// Helper function for parseIndirectOrIndexedMode to parse a single
   /// operand
   bool parseSingleIndirectOrIndexedModeOperand(OperandVector &Operands);
+
+  /// parseIndexedRegisterSuffix
+  ///   ::= "[" Operand ( "++" )? ( "," Operand ( "++" )? )* "]"
+  /// Parse a bracketed index suffix that follows a register or token operand
+  /// (e.g. "bmahl[i6++]", "dma[i3]", "ss[p4]"). The preceding register/token
+  /// must already have been appended to \a Operands. The bracket pieces are
+  /// emitted as discrete "[", operand, ("++",) "]" operands so the
+  /// auto-generated matcher sees them individually.
+  bool parseIndexedRegisterSuffix(OperandVector &Operands);
 
   /// parseOperand:
   ///   ::= IndirectOrIndexedMode
@@ -331,6 +340,51 @@ bool AIEBaseAsmParser<Parser, BundleType, OperandType>::
   } else {
     Error(getLexer().getLoc(), "unexpected operand, expected ']'");
   }
+  return false;
+}
+
+/// parseIndexedRegisterSuffix
+///   ::= "[" Operand ( "++" )? ( "," Operand ( "++" )? )* "]"
+/// where each Operand may be a register or immediate, optionally followed by
+/// a post-increment "++". The preceding register/token operand has already
+/// been appended to \a Operands. This handles patterns like:
+///   bmahl[i6++]   - post-increment index
+///   dma[i3]       - plain index
+///   ss[p4]        - token followed by an index register
+///   ss[p0, lf0, r24, srfifoa_wd] - multiple comma-separated operands
+template <typename Parser, typename BundleType, typename OperandType>
+bool AIEBaseAsmParser<Parser, BundleType, OperandType>::
+    parseIndexedRegisterSuffix(OperandVector &Operands) {
+  assert(getLexer().is(AsmToken::LBrac) && "Expected '['");
+  AsmToken const &LBracTok = getLexer().getTok();
+  Operands.push_back(OperandType::CreateToken(
+      getContext(), LBracTok.getString(), LBracTok.getLoc()));
+  Lex(); // consume '['
+
+  // Parse operands inside the brackets, separated by commas.
+  do {
+    if (parseSingleIndirectOrIndexedModeOperand(Operands))
+      return true;
+
+    // Check for an optional post-increment "++". The lexer always produces
+    // two separate '+' tokens, as there is no combined "++" token kind.
+    if (getLexer().is(AsmToken::Plus)) {
+      SMLoc PlusLoc = getLexer().getTok().getLoc();
+      Lex(); // consume first '+'
+      if (!getLexer().is(AsmToken::Plus))
+        return Error(PlusLoc, "expected '++'");
+      Lex(); // consume second '+'
+      Operands.push_back(OperandType::CreateToken(getContext(), "++", PlusLoc));
+    }
+  } while (parseOptionalToken(llvm::AsmToken::Comma));
+
+  // Expect ']'.
+  if (!getLexer().is(AsmToken::RBrac))
+    return Error(getLexer().getLoc(), "expected ']'");
+  AsmToken const &RBracTok = getLexer().getTok();
+  Operands.push_back(OperandType::CreateToken(
+      getContext(), RBracTok.getString(), RBracTok.getLoc()));
+  Lex(); // consume ']'
   return false;
 }
 

@@ -29,16 +29,16 @@
 # 4. VLDA def terminates Live Range #1
 #
 # The expected result is TWO separate live ranges for x0:
-# - Live Range 1: VLDA def -> VSHUFFLE uses (1 def, 2 uses)
-# - Live Range 2: VSHUFFLE def -> VST use (1 def, 1 use)
+# - Live Range 1: VSHUFFLE def -> VST use (1 def, 1 use)
+# - Live Range 2: VLDA def -> VSHUFFLE uses (1 def, 2 uses)
 #
 # CHECK: FINAL LIVE RANGES
 # CHECK: Live Range #{{[0-9]+}} for x0:
 # CHECK:   Definitions (1):
-# CHECK:   Uses (2):
+# CHECK:   Uses (1):
 # CHECK: Live Range #{{[0-9]+}} for x0:
 # CHECK:   Definitions (1):
-# CHECK:   Uses (1):
+# CHECK:   Uses (2):
 
 --- |
   define void @test_read_modify_write() {

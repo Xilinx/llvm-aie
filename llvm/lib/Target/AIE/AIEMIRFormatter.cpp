@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 //
@@ -24,6 +24,10 @@ bool AIEMIRFormatter::parseCustomPseudoSourceValue(
   const auto *MFI = MF.getInfo<AIEMachineFunctionInfo>();
   if (Src == "TileMemory") {
     PSV = MFI->getTileMemory();
+    return false;
+  }
+  if (Src == "Stream") {
+    PSV = MFI->getStream();
     return false;
   }
   llvm_unreachable("unknown MIR custom pseudo source value");

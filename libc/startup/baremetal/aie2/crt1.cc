@@ -11,6 +11,8 @@
 #include "aie2pintrin.h"
 #elif __AIEARCH__ == 22
 #include "aie2psintrin.h"
+#elif __AIEARCH__ == 40 || __AIEARCH__ == 42
+#include "aie4intrin.h"
 #else
 #error "Unsupported __AIEARCH__ version"
 #endif

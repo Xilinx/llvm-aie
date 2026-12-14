@@ -30,6 +30,7 @@ public:
   virtual void emitDirectiveOptionRelax() override;
   virtual void emitDirectiveOptionNoRelax() override;
   virtual void finish() override;
+  unsigned getTargetCodeAlignment();
 
 private:
   const MCSubtargetInfo &STI;

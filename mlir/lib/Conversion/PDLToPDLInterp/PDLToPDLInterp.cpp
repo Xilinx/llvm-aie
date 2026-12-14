@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 
 #include "mlir/Conversion/PDLToPDLInterp/PDLToPDLInterp.h"
@@ -224,9 +227,8 @@ Block *PatternLowering::generateMatcher(MatcherNode &node, Region &region,
 
   // If this value corresponds to an operation, record that we are going to use
   // its location as part of a fused location.
-  bool isOperationValue = val && isa<pdl::OperationType>(val.getType());
-  if (isOperationValue)
-    locOps.insert(val);
+  const bool insertedLocOp =
+      val && isa<pdl::OperationType>(val.getType()) && locOps.insert(val);
 
   // Dispatch to the correct method based on derived node type.
   TypeSwitch<MatcherNode *>(&node)
@@ -248,7 +250,7 @@ Block *PatternLowering::generateMatcher(MatcherNode &node, Region &region,
   if (failureNode)
     failureBlockStack.pop_back();
 
-  if (isOperationValue)
+  if (insertedLocOp)
     locOps.remove(val);
 
   return block;
@@ -466,8 +468,9 @@ void PatternLowering::generate(BoolNode *boolNode, Block *&currentBlock,
   case Predicates::ConstraintQuestion: {
     auto *cstQuestion = cast<ConstraintQuestion>(question);
     auto applyConstraintOp = pdl_interp::ApplyConstraintOp::create(
-        builder, loc, cstQuestion->getResultTypes(), cstQuestion->getName(),
-        args, cstQuestion->getIsNegated(), success, failure);
+        builder, boolNode->getConstraintLoc(loc), cstQuestion->getResultTypes(),
+        cstQuestion->getName(), args, cstQuestion->getIsNegated(), success,
+        failure);
 
     constraintOpMap[cstQuestion] = applyConstraintOp;
     break;
@@ -643,8 +646,7 @@ SymbolRefAttr PatternLowering::generateRewriter(
   if (auto symName = pattern.getSymName())
     rewriterName = symName.value();
   auto rewriterFunc = pdl_interp::FuncOp::create(
-      builder, pattern.getLoc(), rewriterName,
-      builder.getFunctionType({}, {}));
+      builder, pattern.getLoc(), rewriterName, builder.getFunctionType({}, {}));
   rewriterSymbolTable.insert(rewriterFunc);
 
   // Generate the rewriter function body.

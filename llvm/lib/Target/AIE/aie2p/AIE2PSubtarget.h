@@ -57,6 +57,10 @@ public:
 
   void ParseSubtargetFeatures(StringRef CPU, StringRef TuneCPU, StringRef FS);
 
+  /// See AIEBaseSubtarget::getFifoLoadAliasRootPtrOperand.
+  static bool getFifoLoadAliasRootPtrOperand(const CallBase *Call,
+                                             unsigned &InPtrIdx);
+
   const AIE2PFrameLowering *getFrameLowering() const override {
     return &FrameLowering;
   }

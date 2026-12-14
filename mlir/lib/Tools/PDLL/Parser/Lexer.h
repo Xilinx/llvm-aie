@@ -81,6 +81,7 @@ public:
     equal,
     equal_arrow,
     equal_equal,
+    question,
     semicolon,
 
     /// Arithmetic.
@@ -106,6 +107,7 @@ public:
 
     /// Tokens.
     directive,
+    floatliteral,
     identifier,
     integer,
     string_block,
@@ -225,6 +227,7 @@ private:
   int getNextChar();
 
   /// Lex methods.
+  Token lexTokenImpl();
   void lexComment();
   LogicalResult lexBlockComment();
   Token lexDirective(const char *tokStart);
@@ -236,6 +239,9 @@ private:
   int curBufferID;
   StringRef curBuffer;
   const char *curPtr;
+
+  /// Whether the previous token was a dot introducing a member name.
+  bool lastTokenWasDot = false;
 
   /// The engine used to emit diagnostics during lexing/parsing.
   ast::DiagnosticEngine &diagEngine;

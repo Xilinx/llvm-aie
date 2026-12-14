@@ -1,0 +1,79 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -verify-machineinstrs -mtriple=aie4 -O2 \
+# RUN:   --start-before=postmisched %s \
+# RUN:   --debug-only=aie-reg-liverange \
+# RUN:   --aie-test-regdefuse-tracker \
+# RUN:   -o /dev/null 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# A killed use ends every lane of the register. A later read of the
+# register observes undefined values in the lanes that were not redefined in
+# between, so it must not join the live range of the killed value:
+#   $x1  = VADD_32 ...            ; value A
+#   $x3  = VADD_32 killed $x1, .. ; last use of A
+#   $wl1 = VLD ...                ; value B, low half only
+#   $x5  = VADD_32 killed $x1, .. ; reads B and an undefined $wh1
+# A and B must be two live ranges of $x1.
+
+# CHECK: FINAL LIVE RANGES
+# Live ranges are listed in the order the backward scan creates them, so the
+# later value (B) comes first.
+# CHECK:      Live Range #{{[0-9]+}} for x1:
+# CHECK-NEXT:   Definitions (1):
+# CHECK-NEXT:     [0] Register: wl1 (SubRegIdx: {{[0-9]+}}) {{.*}}VLD
+# CHECK-NEXT:   Uses (1):
+# CHECK-NEXT:     [0] Register: x1 renamable $x5 = VADD_32_vec_add killed renamable $x1, renamable $x3
+# CHECK:      Live Range #{{[0-9]+}} for x1:
+# CHECK-NEXT:   Definitions (1):
+# CHECK-NEXT:     [0] Register: x1 renamable $x1 = VADD_32_vec_add renamable $x2, renamable $x4
+# CHECK-NEXT:   Uses (1):
+# CHECK-NEXT:     [0] Register: x1 renamable $x3 = VADD_32_vec_add killed renamable $x1, renamable $x4
+
+--- |
+  define void @kill_then_subreg_def() {
+  entry:
+    br label %loop
+
+  loop:
+    br i1 undef, label %loop, label %exit
+
+  exit:
+    ret void
+  }
+...
+---
+name:            kill_then_subreg_def
+alignment:       32
+tracksRegLiveness: true
+noPhis:          true
+isSSA:           false
+noVRegs:         true
+body:             |
+  bb.0.entry:
+    successors: %bb.1
+    liveins: $p0, $p1, $r20, $x2, $x4
+
+    $lc = ADD_NC_add_lc_ri $r20, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.1.loop:
+    successors: %bb.1, %bb.2
+    liveins: $p0, $p1, $x2, $x4
+
+    renamable $x1 = VADD_32_vec_add renamable $x2, renamable $x4
+    renamable $x3 = VADD_32_vec_add killed renamable $x1, renamable $x4
+    renamable $wl1, renamable $p0 = VLD_w_pstm_nrm_imm_pseudo killed renamable $p0, 32 :: (load (<8 x s32>), addrspace 5)
+    renamable $x5 = VADD_32_vec_add killed renamable $x1, renamable $x3
+    renamable $p1 = VST_dmw_sts_w_st_pstm_nrm_imm killed renamable $wl5, killed renamable $p1, 32 :: (store (<8 x s32>), addrspace 6)
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2.exit:
+    RET implicit $lr
+    DelayedSchedBarrier
+...

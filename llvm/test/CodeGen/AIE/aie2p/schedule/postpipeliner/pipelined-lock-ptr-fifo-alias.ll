@@ -39,26 +39,25 @@ declare { ptr, <32 x i32>, i32 }
 define void @pipelined_acquire_ptr_fifo_same(ptr noalias %io, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_acquire_ptr_fifo_same:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    lda r1, [p0, #4]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    lda r1, [p0, #4]; nopb ; nopxm
 ; CHECK-NEXT:    lda r2, [p0, #8]
 ; CHECK-NEXT:    lda r27, [p0, #12]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    movxm ls, #.LBB0_1
+; CHECK-NEXT:    mova r3, #-1
+; CHECK-NEXT:    mova r4, #16; movxm ls, #.LBB0_1
 ; CHECK-NEXT:    movxm le, #.L_LEnd0
 ; CHECK-NEXT:    paddxm [sp], #64
-; CHECK-NEXT:    mova r2, #-1; sel.eqz r1, r1, r2, r27
-; CHECK-NEXT:    mova r3, #16; acq r0, r2; mov p1, sp
-; CHECK-NEXT:    mova r30, #63; paddb [p1], #-64; nops ; movx r24, #0; add.nc lc, r3, #0; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; add.nc lc, r4, #0; nopv
+; CHECK-NEXT:    mova r2, #0; nopb ; nops ; sel.eqz r1, r1, r2, r27; mov p1, sp; nopv
+; CHECK-NEXT:    mova r30, #63; paddb [p1], #-64; nops ; nopx ; mov r24, r2; nopv
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    nopa ; nopb ; movs p0, r1; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; vldb.popx.512 x2, [p0, lf0, r24]; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov r1, p0; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopx
+; CHECK-NEXT:    nopa ; vldb.popx.512 x2, [p0, lf0, r24]; nopxm ; nops
+; CHECK-NEXT:    mov r1, p0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    st.s8 r0, [p1, #0]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
@@ -111,19 +110,19 @@ for.exit:
 define void @pipelined_acquire_ptr_fifo_disjoint(ptr noalias %lock_io, ptr noalias %in_port, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_acquire_ptr_fifo_disjoint:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    movxm ls, #.LBB1_1
-; CHECK-NEXT:    mova r1, #-1; movxm le, #.L_LEnd1
-; CHECK-NEXT:    acq r0, r1
+; CHECK-NEXT:    nopa ; nopb ; nops ; movxm ls, #.LBB1_1; nopv
+; CHECK-NEXT:    mova r2, #-1; nopb ; movxm le, #.L_LEnd1
+; CHECK-NEXT:    acq r0, r2
 ; CHECK-NEXT:    paddxm [sp], #64
-; CHECK-NEXT:    mova r2, #16; mov p0, sp
-; CHECK-NEXT:    mova r30, #63; paddb [p0], #-64; nops ; movx r25, #0; add.nc lc, r2, #0; nopv
+; CHECK-NEXT:    mova r3, #16; movs p0, p1; mov p1, sp
+; CHECK-NEXT:    mova r30, #63; paddb [p1], #-64; nops ; movx r24, #0; add.nc lc, r3, #0; nopv
 ; CHECK-NEXT:  .LBB1_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nopa ; vldb.popx.512 x2, [p1, lf1, r25]; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopa ; vldb.popx.512 x2, [p0, lf0, r24]; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    st.s8 r0, [p0, #0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    st.s8 r0, [p1, #0]; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop

@@ -504,6 +504,14 @@ set(aie2ps_SOURCES
   aie2ps/umodsi3.c
 )
 
+set(aie4_SOURCES
+  ${aie2_GENERIC_SOURCES}
+  aie4/divsi3.c
+  aie4/modsi3.c
+  aie4/udivsi3.c
+  aie4/umodsi3.c
+)
+
 # builtin support for Targets that have Arm state or have Thumb2
 set(arm_or_thumb2_base_SOURCES
   arm/fp_mode.c

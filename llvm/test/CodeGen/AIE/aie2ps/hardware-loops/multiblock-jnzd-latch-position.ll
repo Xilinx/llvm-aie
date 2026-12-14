@@ -115,7 +115,7 @@ define void @guarded_inner_loop(ptr %p0, ptr %p1, ptr %p2, i32 %n) {
 ; CHECK-NEXT:    // %outer
 ; CHECK-NEXT:    // =>This Loop Header: Depth=1
 ; CHECK-NEXT:    // Child Loop BB1_4 Depth 2
-; CHECK-NEXT:    nopa ; nopb ; nops ; jz r0, #.LBB1_1; nopv
+; CHECK-NEXT:    nopa ; jz r0, #.LBB1_1
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -123,22 +123,21 @@ define void @guarded_inner_loop(ptr %p0, ptr %p1, ptr %p2, i32 %n) {
 ; CHECK-NEXT:    nop // Delay Slot 1
 ; CHECK-NEXT:  // %bb.3: // %inner.preheader
 ; CHECK-NEXT:    // in Loop: Header=BB1_2 Depth=1
-; CHECK-NEXT:    add.nc lc, r0, #0; addm.nc ls, pc, #.LBB1_4
-; CHECK-NEXT:    mova r16, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd0; mov r18, #0; nopv
+; CHECK-NEXT:    mova r18, #0; add.nc lc, r0, #0
+; CHECK-NEXT:    lshl r3, r18, r6; addm.nc ls, pc, #.LBB1_4
+; CHECK-NEXT:    mova r16, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd0; mov dj1, r3; nopv
 ; CHECK-NEXT:  .LBB1_4: // %inner
 ; CHECK-NEXT:    // Parent Loop BB1_2 Depth=1
 ; CHECK-NEXT:    // => This Inner Loop Header: Depth=2
-; CHECK-NEXT:    nopa ; nopb ; nops ; lshl r20, r18, r6; nopm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; add r18, r18, #1; mov dj0, r20; nopv
-; CHECK-NEXT:    lda r20, [p0, dj0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    lda r22, [p0, dj1]; nopb ; nops ; add r18, r18, #1; nopm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopxm
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nopxm
+; CHECK-NEXT:    lshl r3, r18, r6
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nopa ; nopb ; nops ; add r16, r16, r20; nopm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; add r16, r16, r22; mov dj1, r3; nopv
 ; CHECK-NEXT:  // %bb.5: // %latch
 ; CHECK-NEXT:    // in Loop: Header=BB1_2 Depth=1
 ; CHECK-NEXT:  .LBB1_6: // %latch
@@ -213,7 +212,7 @@ define void @guarded_inner_loop_with_tail(ptr %p0, ptr %p1, ptr %p2, i32 %n) {
 ; CHECK-NEXT:    // %outer
 ; CHECK-NEXT:    // =>This Loop Header: Depth=1
 ; CHECK-NEXT:    // Child Loop BB2_4 Depth 2
-; CHECK-NEXT:    nopa ; nopb ; nops ; jz r0, #.LBB2_1; nopv
+; CHECK-NEXT:    nopa ; jz r0, #.LBB2_1
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -221,22 +220,21 @@ define void @guarded_inner_loop_with_tail(ptr %p0, ptr %p1, ptr %p2, i32 %n) {
 ; CHECK-NEXT:    nop // Delay Slot 1
 ; CHECK-NEXT:  // %bb.3: // %inner.preheader
 ; CHECK-NEXT:    // in Loop: Header=BB2_2 Depth=1
-; CHECK-NEXT:    add.nc lc, r0, #0; addm.nc ls, pc, #.LBB2_4
-; CHECK-NEXT:    mova r18, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd1; mov r20, #0; nopv
+; CHECK-NEXT:    mova r20, #0; add.nc lc, r0, #0
+; CHECK-NEXT:    lshl r3, r20, r16; addm.nc ls, pc, #.LBB2_4
+; CHECK-NEXT:    mova r18, #0; nopb ; nops ; add.nc le, pc, #.L_LEnd1; mov dj1, r3; nopv
 ; CHECK-NEXT:  .LBB2_4: // %inner
 ; CHECK-NEXT:    // Parent Loop BB2_2 Depth=1
 ; CHECK-NEXT:    // => This Inner Loop Header: Depth=2
-; CHECK-NEXT:    nopa ; nopb ; nops ; lshl r22, r20, r16; nopm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; add r20, r20, #1; mov dj0, r22; nopv
-; CHECK-NEXT:    lda r22, [p4, dj0]; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    lda r22, [p4, dj1]; nopb ; nops ; add r20, r20, #1; nopm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopxm
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nopxm
+; CHECK-NEXT:    lshl r3, r20, r16
 ; CHECK-NEXT:  .L_LEnd1:
-; CHECK-NEXT:    nopa ; nopb ; nops ; add r18, r18, r22; nopm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; add r18, r18, r22; mov dj1, r3; nopv
 ; CHECK-NEXT:  // %bb.5: // %latch
 ; CHECK-NEXT:    // in Loop: Header=BB2_2 Depth=1
 ; CHECK-NEXT:  .LBB2_6: // %latch

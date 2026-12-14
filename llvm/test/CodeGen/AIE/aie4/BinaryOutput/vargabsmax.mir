@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VARGABSMAX
+    $r14 = VARGABSMAX $y0
+    $r15 = VARGABSMAX $y1
+    $r5 = VARGABSMAX $y7
+    $r30 = VARGABSMAX $y6
+    $r0 = VARGABSMAX $y5
+    $r11 = VARGABSMAX $y4
+    $r10 = VARGABSMAX $y2
+    $r8 = VARGABSMAX $y3
+    $r12 = VARGABSMAX $y0
+    $r27 = VARGABSMAX $y1
+    $r16 = VARGABSMAX $y7
+    $r19 = VARGABSMAX $y6
+    $r26 = VARGABSMAX $y5
+    $r7 = VARGABSMAX $y4
+    $r13 = VARGABSMAX $y2
+    $r28 = VARGABSMAX $y3
+    $r23 = VARGABSMAX $y0
+    $r20 = VARGABSMAX $y1
+    $r9 = VARGABSMAX $y7
+    $r2 = VARGABSMAX $y6
+    $r22 = VARGABSMAX $y5
+    $r21 = VARGABSMAX $y4
+    $r18 = VARGABSMAX $y2
+    $r31 = VARGABSMAX $y3
+    $r4 = VARGABSMAX $y0
+    $r24 = VARGABSMAX $y1
+    $r6 = VARGABSMAX $y7
+    $r17 = VARGABSMAX $y6
+    $r29 = VARGABSMAX $y5
+    $r3 = VARGABSMAX $y4
+    $r1 = VARGABSMAX $y2
+    $r25 = VARGABSMAX $y3
+
+    ; VARGABSMAX_f
+    $r2 = VARGABSMAX_f $y3
+    $r16 = VARGABSMAX_f $y0
+    $r25 = VARGABSMAX_f $y2
+    $r5 = VARGABSMAX_f $y4
+    $r10 = VARGABSMAX_f $y6
+    $r18 = VARGABSMAX_f $y1
+    $r21 = VARGABSMAX_f $y5
+    $r19 = VARGABSMAX_f $y7
+    $r27 = VARGABSMAX_f $y3
+    $r6 = VARGABSMAX_f $y0
+    $r26 = VARGABSMAX_f $y2
+    $r3 = VARGABSMAX_f $y4
+    $r11 = VARGABSMAX_f $y6
+    $r30 = VARGABSMAX_f $y1
+    $r31 = VARGABSMAX_f $y5
+    $r4 = VARGABSMAX_f $y7
+    $r24 = VARGABSMAX_f $y3
+    $r0 = VARGABSMAX_f $y0
+    $r1 = VARGABSMAX_f $y2
+    $r28 = VARGABSMAX_f $y4
+    $r12 = VARGABSMAX_f $y6
+    $r9 = VARGABSMAX_f $y1
+    $r15 = VARGABSMAX_f $y5
+    $r22 = VARGABSMAX_f $y7
+    $r20 = VARGABSMAX_f $y3
+    $r17 = VARGABSMAX_f $y0
+    $r7 = VARGABSMAX_f $y2
+    $r23 = VARGABSMAX_f $y4
+    $r14 = VARGABSMAX_f $y6
+    $r8 = VARGABSMAX_f $y1
+    $r13 = VARGABSMAX_f $y5
+    $r29 = VARGABSMAX_f $y7
+...
+
+# CHECK: 0: 7c 6a c1 70 vargabsmax r14, y0
+# CHECK: 4: 7c 6a c1 79 vargabsmax r15, y1
+# CHECK: 8: 7c 6a c1 2f vargabsmax r5, y7
+# CHECK: c: 7c 6a c1 f6 vargabsmax r30, y6
+# CHECK: 10: 7c 6a c1 05 vargabsmax r0, y5
+# CHECK: 14: 7c 6a c1 5c vargabsmax r11, y4
+# CHECK: 18: 7c 6a c1 52 vargabsmax r10, y2
+# CHECK: 1c: 7c 6a c1 43 vargabsmax r8, y3
+# CHECK: 20: 7c 6a c1 60 vargabsmax r12, y0
+# CHECK: 24: 7c 6a c1 d9 vargabsmax r27, y1
+# CHECK: 28: 7c 6a c1 87 vargabsmax r16, y7
+# CHECK: 2c: 7c 6a c1 9e vargabsmax r19, y6
+# CHECK: 30: 7c 6a c1 d5 vargabsmax r26, y5
+# CHECK: 34: 7c 6a c1 3c vargabsmax r7, y4
+# CHECK: 38: 7c 6a c1 6a vargabsmax r13, y2
+# CHECK: 3c: 7c 6a c1 e3 vargabsmax r28, y3
+# CHECK: 40: 7c 6a c1 b8 vargabsmax r23, y0
+# CHECK: 44: 7c 6a c1 a1 vargabsmax r20, y1
+# CHECK: 48: 7c 6a c1 4f vargabsmax r9, y7
+# CHECK: 4c: 7c 6a c1 16 vargabsmax r2, y6
+# CHECK: 50: 7c 6a c1 b5 vargabsmax r22, y5
+# CHECK: 54: 7c 6a c1 ac vargabsmax r21, y4
+# CHECK: 58: 7c 6a c1 92 vargabsmax r18, y2
+# CHECK: 5c: 7c 6a c1 fb vargabsmax r31, y3
+# CHECK: 60: 7c 6a c1 20 vargabsmax r4, y0
+# CHECK: 64: 7c 6a c1 c1 vargabsmax r24, y1
+# CHECK: 68: 7c 6a c1 37 vargabsmax r6, y7
+# CHECK: 6c: 7c 6a c1 8e vargabsmax r17, y6
+# CHECK: 70: 7c 6a c1 ed vargabsmax r29, y5
+# CHECK: 74: 7c 6a c1 1c vargabsmax r3, y4
+# CHECK: 78: 7c 6a c1 0a vargabsmax r1, y2
+# CHECK: 7c: 7c 6a c1 cb vargabsmax r25, y3
+# CHECK: 80: 7c 6a e1 13 vargabsmax.f r2, y3
+# CHECK: 84: 7c 6a e1 80 vargabsmax.f r16, y0
+# CHECK: 88: 7c 6a e1 ca vargabsmax.f r25, y2
+# CHECK: 8c: 7c 6a e1 2c vargabsmax.f r5, y4
+# CHECK: 90: 7c 6a e1 56 vargabsmax.f r10, y6
+# CHECK: 94: 7c 6a e1 91 vargabsmax.f r18, y1
+# CHECK: 98: 7c 6a e1 ad vargabsmax.f r21, y5
+# CHECK: 9c: 7c 6a e1 9f vargabsmax.f r19, y7
+# CHECK: a0: 7c 6a e1 db vargabsmax.f r27, y3
+# CHECK: a4: 7c 6a e1 30 vargabsmax.f r6, y0
+# CHECK: a8: 7c 6a e1 d2 vargabsmax.f r26, y2
+# CHECK: ac: 7c 6a e1 1c vargabsmax.f r3, y4
+# CHECK: b0: 7c 6a e1 5e vargabsmax.f r11, y6
+# CHECK: b4: 7c 6a e1 f1 vargabsmax.f r30, y1
+# CHECK: b8: 7c 6a e1 fd vargabsmax.f r31, y5
+# CHECK: bc: 7c 6a e1 27 vargabsmax.f r4, y7
+# CHECK: c0: 7c 6a e1 c3 vargabsmax.f r24, y3
+# CHECK: c4: 7c 6a e1 00 vargabsmax.f r0, y0
+# CHECK: c8: 7c 6a e1 0a vargabsmax.f r1, y2
+# CHECK: cc: 7c 6a e1 e4 vargabsmax.f r28, y4
+# CHECK: d0: 7c 6a e1 66 vargabsmax.f r12, y6
+# CHECK: d4: 7c 6a e1 49 vargabsmax.f r9, y1
+# CHECK: d8: 7c 6a e1 7d vargabsmax.f r15, y5
+# CHECK: dc: 7c 6a e1 b7 vargabsmax.f r22, y7
+# CHECK: e0: 7c 6a e1 a3 vargabsmax.f r20, y3
+# CHECK: e4: 7c 6a e1 88 vargabsmax.f r17, y0
+# CHECK: e8: 7c 6a e1 3a vargabsmax.f r7, y2
+# CHECK: ec: 7c 6a e1 bc vargabsmax.f r23, y4
+# CHECK: f0: 7c 6a e1 76 vargabsmax.f r14, y6
+# CHECK: f4: 7c 6a e1 41 vargabsmax.f r8, y1
+# CHECK: f8: 7c 6a e1 6d vargabsmax.f r13, y5
+# CHECK: fc: 7c 6a e1 ef vargabsmax.f r29, y7

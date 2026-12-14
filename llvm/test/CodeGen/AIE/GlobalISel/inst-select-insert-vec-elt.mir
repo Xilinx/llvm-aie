@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 ---
 name:            512bit_const_idx
 legalized:       true
@@ -45,6 +47,16 @@ body:             |
     ; AIE2PS-NEXT: [[VINSERT_32_mR29_insert:%[0-9]+]]:vec512 = VINSERT_32_mR29_insert [[COPY]], [[MOV_RLC_imm11_pseudo]], [[COPY1]]
     ; AIE2PS-NEXT: $x3 = COPY [[VINSERT_32_mR29_insert]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $x3
+    ;
+    ; AIE4-LABEL: name: 512bit_const_idx
+    ; AIE4: liveins: $x0, $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mr29_insert = MOV_RLC_imm11_pseudo 8
+    ; AIE4-NEXT: [[VINSERT_32_mR29_insert:%[0-9]+]]:vec512 = VINSERT_32_mR29_insert [[COPY]], [[MOV_RLC_imm11_pseudo]], [[COPY1]]
+    ; AIE4-NEXT: $x3 = COPY [[VINSERT_32_mR29_insert]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x3
     %0:vregbank(<16 x s32>) = COPY $x0
     %1:gprregbank(s32) = COPY $r0
     %2:gprregbank(s32) = G_CONSTANT i32 8
@@ -90,6 +102,16 @@ body:             |
     ; AIE2PS-NEXT: [[VINSERT_8_mR29_insert:%[0-9]+]]:vec512 = VINSERT_8_mR29_insert [[COPY]], [[COPY2]], [[COPY1]]
     ; AIE2PS-NEXT: $x3 = COPY [[VINSERT_8_mR29_insert]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $x3
+    ;
+    ; AIE4-LABEL: name: 512bit_dyn_idx
+    ; AIE4: liveins: $x0, $r0, $r1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:vec512 = COPY $x0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:mr29_insert = COPY $r1
+    ; AIE4-NEXT: [[VINSERT_8_mR29_insert:%[0-9]+]]:vec512 = VINSERT_8_mR29_insert [[COPY]], [[COPY2]], [[COPY1]]
+    ; AIE4-NEXT: $x3 = COPY [[VINSERT_8_mR29_insert]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x3
     %0:vregbank(<64 x s8>) = COPY $x0
     %1:gprregbank(s32) = COPY $r0
     %2:gprregbank(s32) = COPY $r1

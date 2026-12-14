@@ -20,6 +20,7 @@
 #include "AIEMachineScheduler.h"
 #include "AIEMaxLatencyFinder.h"
 #include "AIEMultiSlotInstrMaterializer.h"
+#include "AIEOLPWARSolver.h"
 #include "AIERegDefUseTracker.h"
 #include "AIESiblingLoopOptimizer.h"
 #include "Utils/AIELoopOptionOverrides.h"
@@ -104,7 +105,9 @@ static cl::opt<int> PostPipelinerMaxTryII(
 
 static cl::opt<bool> PostSchedIgnoreMemoryDeps(
     "aie-safe-to-ignore-memory-deps", cl::init(false),
-    cl::desc("Ignore memory deps when we know that it is safe."));
+    cl::desc("Ignore memory deps between loads and stores when we know that "
+             "it is safe. Stores that may write the same address keep their "
+             "order."));
 
 static cl::opt<bool> TestRegDefUseTracker(
     "aie-test-regdefuse-tracker", cl::Hidden, cl::init(false),
@@ -411,6 +414,11 @@ void InterBlockScheduling::enterFunction(MachineFunction *MF) {
   // is independent of order.
   defineSchedulingOrder(MF);
   IsGatheringPhase = true;
+
+  // Run symbolic index register analysis for targets with index registers.
+  const auto &TII = *MF->getSubtarget<AIEBaseSubtarget>().getInstrInfo();
+  if (!TII.getIndexRegisters().empty())
+    IdxRegAnalysis.analyzeFunction(*MF, TII);
 }
 
 /// Emit a loop scheduling optimization remark with pipeliner kind, II, NS,
@@ -775,6 +783,11 @@ bool InterBlockScheduling::leaveBlock() {
       if (Blocks.count(SuccBB))
         updatePerSuccEdges(BS.TheBlock, /*For=*/SuccBB);
     }
+    // Renaming in the epilogue changes the dependences on the loop exit edge,
+    // which no one has used since the refresh above.
+    if (MachineBasicBlock *ExitMBB =
+            OLPWARSolver(*this, *BS.TheBlock->getParent()).run(BS))
+      updatePerSuccEdges(BS.TheBlock, /*For=*/ExitMBB);
     break;
   }
   case SchedulingStage::SchedulingDone:
@@ -862,7 +875,11 @@ MachineInstr *InterBlockScheduling::latencyConverged(BlockState &BS) {
   }
 
   // Now check all inter-block edges. We prune by checking whether
-  // max latency reaches the successor at all
+  // max latency reaches the successor at all. Height starts at 1: the very
+  // last bundle is one cycle from the successor's first cycle. Per-MI ID
+  // stage consumers are accounted for inside AIE::maxLatency(), which adds the
+  // difference between the default E1 read and the actual minimum read stage
+  // for that MI's def class.
   int MaxExtent = 0;
   int Height = 1;
   for (auto &Bundle : reverse(Bottom.Bundles)) {

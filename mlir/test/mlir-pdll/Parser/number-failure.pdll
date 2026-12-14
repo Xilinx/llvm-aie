@@ -1,0 +1,69 @@
+// RUN: not mlir-pdll %s -split-input-file 2>&1 | FileCheck %s
+// RUN: not mlir-pdll %s -split-input-file -x mlir 2>&1 | FileCheck %s
+// RUN: not mlir-pdll %s -split-input-file -x cpp 2>&1 | FileCheck %s
+
+// CHECK: error: floating point value not valid for specified type
+Pattern => erase op<> {value = 1.2 : i64};
+
+// -----
+
+// CHECK: error: floating point value not valid for specified type
+Pattern => erase op<> {value = -1.2 : i64};
+
+// -----
+
+// CHECK: error: negative integer literal not valid for unsigned integer type
+Pattern => erase op<> {value = -1 : ui64};
+
+// -----
+
+// CHECK: error: unexpected decimal integer literal for a floating point value
+// CHECK: note: add a trailing dot to make the literal a float
+Pattern => erase op<> {value = 1 : f32};
+
+// -----
+
+// CHECK: error: integer constant out of range for attribute
+Pattern => erase op<> {value = 256 : i8};
+
+// -----
+
+// CHECK: error: integer constant out of range for attribute
+Pattern => erase op<> {value = -129 : i8};
+
+// -----
+
+// CHECK: error: integer constant out of range for attribute
+Pattern => erase op<> {value = -9223372036854775809 : i64};
+
+// -----
+
+// CHECK: error: expected non-function type
+Pattern => erase op<> {value = 1.0 : unknown};
+
+// -----
+
+// CHECK: error: integer literal not valid for specified type
+Pattern => erase op<> {value = 1 : none};
+
+// -----
+
+// CHECK: error: floating point value not valid for specified type
+Constraint InvalidAttr() -> Attr => 1.2 : i64;
+
+// -----
+
+// CHECK: error: floating point value not valid for specified type
+Pattern {
+  let array = [1 : i64, 1.2 : i64];
+  erase _: Op;
+}
+
+// -----
+
+// CHECK: error: floating point value not valid for specified type
+Pattern {
+  replace root: Op with op<test.op>() {
+    invalid = 1.2 : i64, valid = 1.2 : f32
+  } -> ();
+}

@@ -30,15 +30,14 @@
 
 # CHECK: Live Range {{.*}} for dm0:
 # CHECK-NEXT:   Definitions (1):
-# CHECK-NEXT:     [0] Register: cml0 {{.*}} renamable $cml0 = VCONV_fp32_fp16_mv killed renamable $x4
-# CHECK-NEXT:   Uses (1):
-# CHECK-NEXT:     [0] Register: dm0 renamable $dm2 = VADD_f_vacc_fp
-# CHECK-EMPTY:
-# CHECK-NEXT: Live Range {{.*}} for dm0:
-# CHECK-NEXT:   Definitions (1):
 # CHECK-NEXT:     [0] Register: cml0 {{.*}} renamable $cml0 = VCONV_fp32_fp16_mv killed renamable $x5
 # CHECK-NEXT:   Uses (1):
 # CHECK-NEXT:     [0] Register: dm0 renamable $dm3 = VADD_f_vacc_fp
+# CHECK: Live Range {{.*}} for dm0:
+# CHECK-NEXT:   Definitions (1):
+# CHECK-NEXT:     [0] Register: cml0 {{.*}} renamable $cml0 = VCONV_fp32_fp16_mv killed renamable $x4
+# CHECK-NEXT:   Uses (1):
+# CHECK-NEXT:     [0] Register: dm0 renamable $dm2 = VADD_f_vacc_fp
 
 --- |
   define void @test_partial_redef_splits_superreg_use() {

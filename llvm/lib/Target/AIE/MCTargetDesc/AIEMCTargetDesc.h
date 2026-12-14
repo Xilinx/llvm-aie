@@ -36,6 +36,7 @@ Target &getTheAIETarget();
 Target &getTheAIE2Target();
 Target &getTheAIE2PTarget();
 Target &getTheAIE2PSTarget();
+Target &getTheAIE4Target();
 
 MCCodeEmitter *createAIEMCCodeEmitter(const MCInstrInfo &MCII,
                                         MCContext &Ctx);

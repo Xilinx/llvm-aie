@@ -16,3 +16,25 @@ Pattern => replace op<test.cast> -> (results: TypeRange)
 /// Pass through test.return conversion.
 Pattern => replace op<test.return>(args: ValueRange)
   with op<test.return>(convertValues(args));
+
+Rewrite TraceSelectFailure(root: Op) [{
+  root->emitRemark("attempting conditional rewrite");
+}];
+
+// An invalid condition must fail before producing a result, allowing conversion
+// to try the fallback pattern.
+Pattern SelectFailure with benefit(2) {
+  let root = op<test.select_recovery> {condition = condition: Attr}
+    -> (results: TypeRange);
+  rewrite root with {
+    TraceSelectFailure(root);
+    let selected = condition ? "first" : "second";
+    replace root with op<test.cast> {value = selected}
+      -> (convertTypes(results));
+  };
+}
+
+Pattern SelectFallback with benefit(1) {
+  let root = op<test.select_recovery> -> (results: TypeRange);
+  replace root with op<test.cast> -> (convertTypes(results));
+}

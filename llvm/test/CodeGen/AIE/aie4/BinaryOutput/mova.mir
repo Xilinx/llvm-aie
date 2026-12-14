@@ -1,0 +1,170 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOVA
+    $p5 = MOVA 0
+    $r28 = MOVA 1
+    $p6 = MOVA 1023
+    $dc1 = MOVA -1024
+    $dc3 = MOVA 0
+    $dc2 = MOVA 1
+    $dc4 = MOVA 1023
+    $dn3 = MOVA -1024
+    $p4 = MOVA 0
+    $m4 = MOVA 1
+    $r23 = MOVA 1023
+    $r24 = MOVA -1024
+    $dn7 = MOVA 0
+    $dj6 = MOVA 1
+    $r14 = MOVA 1023
+    $m3 = MOVA -1024
+    $r18 = MOVA 0
+    $r13 = MOVA 1
+    $m7 = MOVA 1023
+    $r20 = MOVA -1024
+    $r9 = MOVA 0
+    $r8 = MOVA 1
+    $r25 = MOVA 1023
+    $dn1 = MOVA -1024
+    $m1 = MOVA 0
+    $p3 = MOVA 1
+    $r26 = MOVA 1023
+    $m0 = MOVA -1024
+    $r0 = MOVA 0
+    $dj3 = MOVA 1
+    $dc0 = MOVA 1023
+    $dc5 = MOVA -1024
+    $r19 = MOVA 0
+    $dj2 = MOVA 1
+    $r16 = MOVA 1023
+    $dj0 = MOVA -1024
+    $dj4 = MOVA 0
+    $r6 = MOVA 1
+    $dc6 = MOVA 1023
+    $dn5 = MOVA -1024
+    $dn0 = MOVA 0
+    $p2 = MOVA 1
+    $r4 = MOVA 1023
+    $r29 = MOVA -1024
+    $r1 = MOVA 0
+    $dj7 = MOVA 1
+    $p0 = MOVA 1023
+    $r27 = MOVA -1024
+    $r21 = MOVA 0
+    $dn6 = MOVA 1
+    $dj5 = MOVA 1023
+    $dn4 = MOVA -1024
+    $dj1 = MOVA 0
+    $r3 = MOVA 1
+    $r17 = MOVA 1023
+    $dn2 = MOVA -1024
+    $r5 = MOVA 0
+    $r12 = MOVA 1
+    $r2 = MOVA 1023
+    $p1 = MOVA -1024
+    $r10 = MOVA 0
+    $r31 = MOVA 1
+    $r11 = MOVA 1023
+    $r30 = MOVA -1024
+    $p7 = MOVA 0
+    $m5 = MOVA 1
+    $r7 = MOVA 1023
+    $dc7 = MOVA -1024
+    $r15 = MOVA 0
+    $m6 = MOVA 1
+    $m2 = MOVA 1023
+    $r22 = MOVA -1024
+    $lc = MOVA 0
+...
+
+# CHECK: 0: 3c 2a 5d 00 mova p5, #0
+# CHECK: 4: 3c 6a 70 00 mova r28, #1
+# CHECK: 8: 3c ea ed 7f mova p6, #1023
+# CHECK: c: 3c 2a 1e 80 mova dc1, #-1024
+# CHECK: 10: 3c 2a 3e 00 mova dc3, #0
+# CHECK: 14: 3c 6a 2e 00 mova dc2, #1
+# CHECK: 18: 3c ea ce 7f mova dc4, #1023
+# CHECK: 1c: 3c 2a 36 80 mova dn3, #-1024
+# CHECK: 20: 3c 2a 4d 00 mova p4, #0
+# CHECK: 24: 3c 6a 42 00 mova m4, #1
+# CHECK: 28: 3c ea dc 7f mova r23, #1023
+# CHECK: 2c: 3c 2a 60 80 mova r24, #-1024
+# CHECK: 30: 3c 2a 76 00 mova dn7, #0
+# CHECK: 34: 3c 6a 6a 00 mova dj6, #1
+# CHECK: 38: 3c ea b8 7f mova r14, #1023
+# CHECK: 3c: 3c 2a 32 80 mova m3, #-1024
+# CHECK: 40: 3c 2a 48 00 mova r18, #0
+# CHECK: 44: 3c 6a 34 00 mova r13, #1
+# CHECK: 48: 3c ea f2 7f mova m7, #1023
+# CHECK: 4c: 3c 2a 50 80 mova r20, #-1024
+# CHECK: 50: 3c 2a 24 00 mova r9, #0
+# CHECK: 54: 3c 6a 20 00 mova r8, #1
+# CHECK: 58: 3c ea e4 7f mova r25, #1023
+# CHECK: 5c: 3c 2a 16 80 mova dn1, #-1024
+# CHECK: 60: 3c 2a 12 00 mova m1, #0
+# CHECK: 64: 3c 6a 3d 00 mova p3, #1
+# CHECK: 68: 3c ea e8 7f mova r26, #1023
+# CHECK: 6c: 3c 2a 02 80 mova m0, #-1024
+# CHECK: 70: 3c 2a 00 00 mova r0, #0
+# CHECK: 74: 3c 6a 3a 00 mova dj3, #1
+# CHECK: 78: 3c ea 8e 7f mova dc0, #1023
+# CHECK: 7c: 3c 2a 5e 80 mova dc5, #-1024
+# CHECK: 80: 3c 2a 4c 00 mova r19, #0
+# CHECK: 84: 3c 6a 2a 00 mova dj2, #1
+# CHECK: 88: 3c ea c0 7f mova r16, #1023
+# CHECK: 8c: 3c 2a 0a 80 mova dj0, #-1024
+# CHECK: 90: 3c 2a 4a 00 mova dj4, #0
+# CHECK: 94: 3c 6a 18 00 mova r6, #1
+# CHECK: 98: 3c ea ee 7f mova dc6, #1023
+# CHECK: 9c: 3c 2a 56 80 mova dn5, #-1024
+# CHECK: a0: 3c 2a 06 00 mova dn0, #0
+# CHECK: a4: 3c 6a 2d 00 mova p2, #1
+# CHECK: a8: 3c ea 90 7f mova r4, #1023
+# CHECK: ac: 3c 2a 74 80 mova r29, #-1024
+# CHECK: b0: 3c 2a 04 00 mova r1, #0
+# CHECK: b4: 3c 6a 7a 00 mova dj7, #1
+# CHECK: b8: 3c ea 8d 7f mova p0, #1023
+# CHECK: bc: 3c 2a 6c 80 mova r27, #-1024
+# CHECK: c0: 3c 2a 54 00 mova r21, #0
+# CHECK: c4: 3c 6a 66 00 mova dn6, #1
+# CHECK: c8: 3c ea da 7f mova dj5, #1023
+# CHECK: cc: 3c 2a 46 80 mova dn4, #-1024
+# CHECK: d0: 3c 2a 1a 00 mova dj1, #0
+# CHECK: d4: 3c 6a 0c 00 mova r3, #1
+# CHECK: d8: 3c ea c4 7f mova r17, #1023
+# CHECK: dc: 3c 2a 26 80 mova dn2, #-1024
+# CHECK: e0: 3c 2a 14 00 mova r5, #0
+# CHECK: e4: 3c 6a 30 00 mova r12, #1
+# CHECK: e8: 3c ea 88 7f mova r2, #1023
+# CHECK: ec: 3c 2a 1d 80 mova p1, #-1024
+# CHECK: f0: 3c 2a 28 00 mova r10, #0
+# CHECK: f4: 3c 6a 7c 00 mova r31, #1
+# CHECK: f8: 3c ea ac 7f mova r11, #1023
+# CHECK: fc: 3c 2a 78 80 mova r30, #-1024
+# CHECK: 100: 3c 2a 7d 00 mova p7, #0
+# CHECK: 104: 3c 6a 52 00 mova m5, #1
+# CHECK: 108: 3c ea 9c 7f mova r7, #1023
+# CHECK: 10c: 3c 2a 7e 80 mova dc7, #-1024
+# CHECK: 110: 3c 2a 3c 00 mova r15, #0
+# CHECK: 114: 3c 6a 62 00 mova m6, #1
+# CHECK: 118: 3c ea a2 7f mova m2, #1023
+# CHECK: 11c: 3c 2a 58 80 mova r22, #-1024
+# CHECK: 120: 3c 2a 15 00 mova lc, #0

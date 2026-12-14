@@ -1,0 +1,1078 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMAXEXP_mxfp4_fp32_ocp_maxexp_w
+    $r0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y4, $r22, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r23 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y2, $r20, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r21 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y5, $r5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r22 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y3, $r26, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r27 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y6, $r25, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r18 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y7, $r2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r26 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y0, $r15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y1, $r23, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r28 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y4, $r4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y2, $r11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y5, $r30, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r31 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y3, $r27, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y6, $r28, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r16 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y7, $r8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r17 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y0, $r0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r29 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y1, $r6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r19 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y4, $r10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y2, $r31, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y5, $r7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r30 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y3, $r3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r20 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y6, $r29, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y7, $r9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y0, $r12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y1, $r13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y4, $r16, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r24 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y2, $r19, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r25 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y5, $r18, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y3, $r17, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y6, $r1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y7, $r21, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y0, $r24, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_w $y1, $r14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID
+    $l14, $idx6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l7, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12, $idx5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l4, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8, $idx2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l10, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7, $idx4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l9, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5, $idx7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l0, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13, $idx1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l8, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1, $idx0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l14, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2, $idx3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l15, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4, $idx6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l13, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9, $idx5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l11, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3, $idx2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l3, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10, $idx4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l5, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15, $idx7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l6, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11, $idx1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l2, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0, $idx0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6, $idx3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID
+    $l4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l5, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l0, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l9, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l6, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l10, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l13, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l8, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l2, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l7, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l1, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l15, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l3, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l11, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l14, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l12, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm
+    $l10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma5, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb28, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb11, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb10, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma21, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma18, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb13, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb26, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb14, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma0, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma12, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma1, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma15, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma9, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb3, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb5, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma28, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma10, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb15, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma31, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb30, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma11, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb25, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb6, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma26, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma17, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb22, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb21, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb17, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma6, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb0, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb1, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma30, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb16, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma29, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb7, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb8, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma25, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb12, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma14, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma20, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma23, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma13, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma27, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb27, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb24, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma16, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb4, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma4, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma8, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb9, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb23, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb18, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma3, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb31, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb19, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma24, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma7, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb2, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma19, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb20, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dmb29, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma2, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp4_fp32_ocp_maxexp_x_imm_mDM_imm $dma22, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp6_fp32_ocp_maxexp_w
+    $r9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y2, $r11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r25 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y6, $r26, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y7, $r21, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y3, $r19, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r19 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y5, $r16, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y1, $r31, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r31 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y4, $r25, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r16 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y0, $r8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r21 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y2, $r28, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y6, $r29, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r18 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y7, $r22, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r29 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y3, $r6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y5, $r0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r20 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y1, $r17, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y4, $r23, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y0, $r7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y2, $r15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y6, $r18, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y7, $r27, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r30 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y3, $r30, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y5, $r24, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r24 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y1, $r13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r22 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y4, $r2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y0, $r5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y2, $r3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r17 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y6, $r9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y7, $r14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r26 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y3, $r20, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r27 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y5, $r4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r28 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y1, $r1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y4, $r10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r23 = VMAXEXP_mxfp6_fp32_ocp_maxexp_w $y0, $r12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID
+    $l0, $idx4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l7, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7, $idx0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l5, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12, $idx3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l10, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14, $idx6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11, $idx5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13, $idx7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l6, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2, $idx1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l11, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15, $idx2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l0, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1, $idx4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l3, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8, $idx0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l8, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10, $idx3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l15, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6, $idx6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l9, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9, $idx5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l13, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5, $idx7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l14, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4, $idx1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3, $idx2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l2, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID
+    $l12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l11, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l0, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l6, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l15, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l2, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l5, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l14, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l7, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l8, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l3, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l10, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l9, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l13, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm
+    $l2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma0, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb4, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb0, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb24, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb29, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma8, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma1, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb3, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb10, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb8, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb16, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb2, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb30, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb18, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma23, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma20, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma7, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb9, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb23, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb15, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma14, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma16, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb26, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma29, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma11, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma19, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma28, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma25, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb21, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb31, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma17, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma2, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb25, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb13, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb28, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma15, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma13, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma6, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma9, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma24, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb27, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma21, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma4, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb1, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma26, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma27, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb12, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma18, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb6, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma5, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb22, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma10, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb20, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb14, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb7, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma30, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma31, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb5, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb17, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma3, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb11, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma12, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dmb19, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp6_fp32_ocp_maxexp_x_imm_mDM_imm $dma22, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp8_fp32_ocp_maxexp_w
+    $r1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y1, $r2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y4, $r1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r19 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y3, $r10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y0, $r18, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r31 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y5, $r26, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r25 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y6, $r22, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y7, $r29, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r16 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y2, $r15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y1, $r16, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r22 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y4, $r23, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r17 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y3, $r14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r18 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y0, $r24, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y5, $r31, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y6, $r21, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y7, $r12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y2, $r9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y1, $r25, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y4, $r0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r26 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y3, $r20, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y0, $r7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y5, $r13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r20 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y6, $r19, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y7, $r3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r21 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y2, $r11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r28 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y1, $r6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r24 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y4, $r17, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r29 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y3, $r27, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y0, $r30, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r23 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y5, $r8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r27 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y6, $r4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y7, $r5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r30 = VMAXEXP_mxfp8_fp32_ocp_maxexp_w $y2, $r28, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID
+    $l9, $idx3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0, $idx6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14, $idx4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l2, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12, $idx2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l3, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3, $idx7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l7, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1, $idx1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l13, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7, $idx5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l6, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2, $idx0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l10, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11, $idx3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l5, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5, $idx6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l0, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6, $idx4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l8, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15, $idx2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l14, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8, $idx7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13, $idx1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l11, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10, $idx5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l15, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4, $idx0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l9, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID
+    $l7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l9, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l7, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l5, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l0, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l10, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l2, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l15, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l13, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l11, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l12, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l6, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l14, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l8, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l3, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm
+    $l12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma8, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb12, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb27, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb9, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb14, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma18, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb22, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma0, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma11, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb30, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma17, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb8, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma31, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb21, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb26, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb25, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma29, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb17, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma20, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb20, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma28, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb6, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma13, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb16, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma21, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma27, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma3, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb19, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb13, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb5, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma23, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma6, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb10, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma10, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb11, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb24, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma26, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb4, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb28, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma4, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb1, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma15, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb29, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb23, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb2, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma30, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb18, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma5, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma14, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma1, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb3, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb0, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb31, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma16, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma9, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma12, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma22, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb7, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma7, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma24, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma2, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma25, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb15, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxfp8_fp32_ocp_maxexp_x_imm_mDM_imm $dma19, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxint8_fp32_ocp_maxexp_w
+    $r6 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y2, $r3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r19 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y6, $r17, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r21 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y4, $r18, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r0 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y0, $r8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r17 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y7, $r13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r7 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y3, $r20, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r16 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y5, $r15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r15 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y1, $r26, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r11 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y2, $r21, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r27 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y6, $r6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r2 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y4, $r19, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r8 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y0, $r28, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r26 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y7, $r30, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r29 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y3, $r27, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r4 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y5, $r25, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r28 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y1, $r11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r3 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y2, $r12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r31 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y6, $r4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r5 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y4, $r2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r24 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y0, $r22, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r14 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y7, $r23, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r1 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y3, $r14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r18 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y5, $r1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r20 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y1, $r24, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r22 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y2, $r29, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r10 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y6, $r9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r9 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y4, $r10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r12 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y0, $r7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r30 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y7, $r31, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r13 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y3, $r0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r25 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y5, $r16, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $r23 = VMAXEXP_mxint8_fp32_ocp_maxexp_w $y1, $r5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID
+    $l7, $idx3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l5, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15, $idx6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l7, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1, $idx7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l10, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11, $idx2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l9, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2, $idx5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l13, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3, $idx0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l3, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12, $idx4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l6, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6, $idx1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10, $idx3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx3, $l11, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0, $idx6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx6, $l15, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8, $idx7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx7, $l1, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4, $idx2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx2, $l0, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9, $idx5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx5, $l14, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5, $idx0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx0, $l8, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14, $idx4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx4, $l4, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13, $idx1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_pm_ID $idx1, $l2, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID
+    $l6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l0, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l11, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l1, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l3, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l13, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l6, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l10, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l15, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx7, $l5, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx5, $l7, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx3, $l4, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx0, $l2, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx1, $l12, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx6, $l8, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx2, $l14, $dma, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_idx_mDM_idx_mI_idx_raw_ID $idx4, $l9, $dmb, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+
+    ; VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm
+    $l13 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb24, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma13, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb7, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma11, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb3, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb4, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma24, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma25, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma8, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma3, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma22, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma23, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb22, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma16, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma28, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma0, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma27, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb28, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma21, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma7, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma6, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb6, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb1, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb29, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb8, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma5, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb2, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb13, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma10, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma9, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb12, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma15, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb9, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb30, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma17, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma1, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb20, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb15, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb21, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb14, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb0, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb18, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma12, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb17, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma29, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma30, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb19, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb27, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l13 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma4, $l5, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l9 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma31, $l15, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l4 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma19, $l13, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l10 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb11, $l9, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l11 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb5, $l11, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l14 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb10, $l4, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l3 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma2, $l3, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l7 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma14, $l0, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l1 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb31, $l14, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l5 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb23, $l10, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l15 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma26, $l1, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l0 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma18, $l2, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l6 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dma20, $l7, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l8 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb25, $l6, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l2 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb26, $l12, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+    $l12 = VMAXEXP_mxint8_fp32_ocp_maxexp_x_imm_mDM_imm $dmb16, $l8, implicit-def $srf2bflags, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd
+...
+
+# CHECK: 0: bc a4 06 96 vmaxexp.mxfp4.fp32 r0, y4, r22
+# CHECK: 4: bc a4 be 54 vmaxexp.mxfp4.fp32 r23, y2, r20
+# CHECK: 8: bc a4 ae a5 vmaxexp.mxfp4.fp32 r21, y5, r5
+# CHECK: c: bc a4 b6 7a vmaxexp.mxfp4.fp32 r22, y3, r26
+# CHECK: 10: bc a4 de d9 vmaxexp.mxfp4.fp32 r27, y6, r25
+# CHECK: 14: bc a4 96 e2 vmaxexp.mxfp4.fp32 r18, y7, r2
+# CHECK: 18: bc a4 d6 0f vmaxexp.mxfp4.fp32 r26, y0, r15
+# CHECK: 1c: bc a4 16 37 vmaxexp.mxfp4.fp32 r2, y1, r23
+# CHECK: 20: bc a4 e6 84 vmaxexp.mxfp4.fp32 r28, y4, r4
+# CHECK: 24: bc a4 56 4b vmaxexp.mxfp4.fp32 r10, y2, r11
+# CHECK: 28: bc a4 76 be vmaxexp.mxfp4.fp32 r14, y5, r30
+# CHECK: 2c: bc a4 fe 7b vmaxexp.mxfp4.fp32 r31, y3, r27
+# CHECK: 30: bc a4 46 dc vmaxexp.mxfp4.fp32 r8, y6, r28
+# CHECK: 34: bc a4 86 e8 vmaxexp.mxfp4.fp32 r16, y7, r8
+# CHECK: 38: bc a4 8e 00 vmaxexp.mxfp4.fp32 r17, y0, r0
+# CHECK: 3c: bc a4 ee 26 vmaxexp.mxfp4.fp32 r29, y1, r6
+# CHECK: 40: bc a4 9e 8a vmaxexp.mxfp4.fp32 r19, y4, r10
+# CHECK: 44: bc a4 5e 5f vmaxexp.mxfp4.fp32 r11, y2, r31
+# CHECK: 48: bc a4 4e a7 vmaxexp.mxfp4.fp32 r9, y5, r7
+# CHECK: 4c: bc a4 f6 63 vmaxexp.mxfp4.fp32 r30, y3, r3
+# CHECK: 50: bc a4 a6 dd vmaxexp.mxfp4.fp32 r20, y6, r29
+# CHECK: 54: bc a4 7e e9 vmaxexp.mxfp4.fp32 r15, y7, r9
+# CHECK: 58: bc a4 0e 0c vmaxexp.mxfp4.fp32 r1, y0, r12
+# CHECK: 5c: bc a4 26 2d vmaxexp.mxfp4.fp32 r4, y1, r13
+# CHECK: 60: bc a4 3e 90 vmaxexp.mxfp4.fp32 r7, y4, r16
+# CHECK: 64: bc a4 c6 53 vmaxexp.mxfp4.fp32 r24, y2, r19
+# CHECK: 68: bc a4 ce b2 vmaxexp.mxfp4.fp32 r25, y5, r18
+# CHECK: 6c: bc a4 6e 71 vmaxexp.mxfp4.fp32 r13, y3, r17
+# CHECK: 70: bc a4 36 c1 vmaxexp.mxfp4.fp32 r6, y6, r1
+# CHECK: 74: bc a4 1e f5 vmaxexp.mxfp4.fp32 r3, y7, r21
+# CHECK: 78: bc a4 66 18 vmaxexp.mxfp4.fp32 r12, y0, r24
+# CHECK: 7c: bc a4 2e 2e vmaxexp.mxfp4.fp32 r5, y1, r14
+# CHECK: 80: bc a4 f7 c3 vmaxexp.mxfp4.fp32 r29:r28, dma[i6++], r15:r14
+# CHECK: 84: bc a4 67 aa vmaxexp.mxfp4.fp32 r25:r24, dmb[i5++], r9:r8
+# CHECK: 88: bc a4 47 45 vmaxexp.mxfp4.fp32 r17:r16, dma[i2++], r21:r20
+# CHECK: 8c: bc a4 bf 8c vmaxexp.mxfp4.fp32 r15:r14, dmb[i4++], r19:r18
+# CHECK: 90: bc a4 2f e0 vmaxexp.mxfp4.fp32 r11:r10, dma[i7++], r1:r0
+# CHECK: 94: bc a4 6f 2c vmaxexp.mxfp4.fp32 r27:r26, dmb[i1++], r17:r16
+# CHECK: 98: bc a4 0f 07 vmaxexp.mxfp4.fp32 r3:r2, dma[i0++], r29:r28
+# CHECK: 9c: bc a4 97 6f vmaxexp.mxfp4.fp32 r5:r4, dmb[i3++], r31:r30
+# CHECK: a0: bc a4 a7 c6 vmaxexp.mxfp4.fp32 r9:r8, dma[i6++], r27:r26
+# CHECK: a4: bc a4 cf ad vmaxexp.mxfp4.fp32 r19:r18, dmb[i5++], r23:r22
+# CHECK: a8: bc a4 9f 41 vmaxexp.mxfp4.fp32 r7:r6, dma[i2++], r7:r6
+# CHECK: ac: bc a4 d7 8a vmaxexp.mxfp4.fp32 r21:r20, dmb[i4++], r11:r10
+# CHECK: b0: bc a4 7f e3 vmaxexp.mxfp4.fp32 r31:r30, dma[i7++], r13:r12
+# CHECK: b4: bc a4 5f 29 vmaxexp.mxfp4.fp32 r23:r22, dmb[i1++], r5:r4
+# CHECK: b8: bc a4 07 06 vmaxexp.mxfp4.fp32 r1:r0, dma[i0++], r25:r24
+# CHECK: bc: bc a4 b7 68 vmaxexp.mxfp4.fp32 r13:r12, dmb[i3++], r3:r2
+# CHECK: c0: bc a4 a7 d2 vmaxexp.mxfp4.fp32 r9:r8, dma[i6], r11:r10
+# CHECK: c4: bc a4 7f b8 vmaxexp.mxfp4.fp32 r31:r30, dmb[i5], r1:r0
+# CHECK: c8: bc a4 ef 14 vmaxexp.mxfp4.fp32 r27:r26, dma[i0], r19:r18
+# CHECK: cc: bc a4 17 fb vmaxexp.mxfp4.fp32 r5:r4, dmb[i7], r13:r12
+# CHECK: d0: bc a4 4f 52 vmaxexp.mxfp4.fp32 r19:r18, dma[i2], r9:r8
+# CHECK: d4: bc a4 3f 7d vmaxexp.mxfp4.fp32 r15:r14, dmb[i3], r21:r20
+# CHECK: d8: bc a4 f7 36 vmaxexp.mxfp4.fp32 r29:r28, dma[i1], r27:r26
+# CHECK: dc: bc a4 37 9c vmaxexp.mxfp4.fp32 r13:r12, dmb[i4], r17:r16
+# CHECK: e0: bc a4 5f d1 vmaxexp.mxfp4.fp32 r23:r22, dma[i6], r5:r4
+# CHECK: e4: bc a4 c7 bb vmaxexp.mxfp4.fp32 r17:r16, dmb[i5], r15:r14
+# CHECK: e8: bc a4 e7 10 vmaxexp.mxfp4.fp32 r25:r24, dma[i0], r3:r2
+# CHECK: ec: bc a4 87 ff vmaxexp.mxfp4.fp32 r1:r0, dmb[i7], r31:r30
+# CHECK: f0: bc a4 9f 51 vmaxexp.mxfp4.fp32 r7:r6, dma[i2], r7:r6
+# CHECK: f4: bc a4 8f 7d vmaxexp.mxfp4.fp32 r3:r2, dmb[i3], r23:r22
+# CHECK: f8: bc a4 57 37 vmaxexp.mxfp4.fp32 r21:r20, dma[i1], r29:r28
+# CHECK: fc: bc a4 2f 9e vmaxexp.mxfp4.fp32 r11:r10, dmb[i4], r25:r24
+# CHECK: 100: bc 20 2b 29 vmaxexp.mxfp4.fp32 r21:r20, dma5, r9:r8
+# CHECK: 104: bc 20 1f e4 vmaxexp.mxfp4.fp32 r15:r14, dmb28, r1:r0
+# CHECK: 108: bc 20 17 5f vmaxexp.mxfp4.fp32 r11:r10, dmb11, r25:r24
+# CHECK: 10c: bc 20 ff 54 vmaxexp.mxfp4.fp32 r31:r30, dmb10, r7:r6
+# CHECK: 110: bc 20 13 aa vmaxexp.mxfp4.fp32 r9:r8, dma21, r17:r16
+# CHECK: 114: bc 20 4f 93 vmaxexp.mxfp4.fp32 r7:r6, dma18, r27:r26
+# CHECK: 118: bc 20 43 6e vmaxexp.mxfp4.fp32 r1:r0, dmb13, r19:r18
+# CHECK: 11c: bc 20 b3 d4 vmaxexp.mxfp4.fp32 r25:r24, dmb26, r5:r4
+# CHECK: 120: bc 20 db 75 vmaxexp.mxfp4.fp32 r13:r12, dmb14, r15:r14
+# CHECK: 124: bc 20 e3 03 vmaxexp.mxfp4.fp32 r17:r16, dma0, r31:r30
+# CHECK: 128: bc 20 a7 62 vmaxexp.mxfp4.fp32 r19:r18, dma12, r21:r20
+# CHECK: 12c: bc 20 af 0b vmaxexp.mxfp4.fp32 r23:r22, dma1, r29:r28
+# CHECK: 130: bc 20 47 78 vmaxexp.mxfp4.fp32 r3:r2, dma15, r3:r2
+# CHECK: 134: bc 20 4b 49 vmaxexp.mxfp4.fp32 r5:r4, dma9, r11:r10
+# CHECK: 138: bc 20 f7 1e vmaxexp.mxfp4.fp32 r27:r26, dmb3, r23:r22
+# CHECK: 13c: bc 20 bb 2d vmaxexp.mxfp4.fp32 r29:r28, dmb5, r13:r12
+# CHECK: 140: bc 20 2b e1 vmaxexp.mxfp4.fp32 r21:r20, dma28, r9:r8
+# CHECK: 144: bc 20 1f 50 vmaxexp.mxfp4.fp32 r15:r14, dma10, r1:r0
+# CHECK: 148: bc 20 17 7f vmaxexp.mxfp4.fp32 r11:r10, dmb15, r25:r24
+# CHECK: 14c: bc 20 ff f8 vmaxexp.mxfp4.fp32 r31:r30, dma31, r7:r6
+# CHECK: 150: bc 20 13 f6 vmaxexp.mxfp4.fp32 r9:r8, dmb30, r17:r16
+# CHECK: 154: bc 20 4f 5b vmaxexp.mxfp4.fp32 r7:r6, dma11, r27:r26
+# CHECK: 158: bc 20 43 ce vmaxexp.mxfp4.fp32 r1:r0, dmb25, r19:r18
+# CHECK: 15c: bc 20 b3 34 vmaxexp.mxfp4.fp32 r25:r24, dmb6, r5:r4
+# CHECK: 160: bc 20 db d1 vmaxexp.mxfp4.fp32 r13:r12, dma26, r15:r14
+# CHECK: 164: bc 20 e3 8b vmaxexp.mxfp4.fp32 r17:r16, dma17, r31:r30
+# CHECK: 168: bc 20 a7 b6 vmaxexp.mxfp4.fp32 r19:r18, dmb22, r21:r20
+# CHECK: 16c: bc 20 af af vmaxexp.mxfp4.fp32 r23:r22, dmb21, r29:r28
+# CHECK: 170: bc 20 47 8c vmaxexp.mxfp4.fp32 r3:r2, dmb17, r3:r2
+# CHECK: 174: bc 20 4b 31 vmaxexp.mxfp4.fp32 r5:r4, dma6, r11:r10
+# CHECK: 178: bc 20 f7 06 vmaxexp.mxfp4.fp32 r27:r26, dmb0, r23:r22
+# CHECK: 17c: bc 20 bb 0d vmaxexp.mxfp4.fp32 r29:r28, dmb1, r13:r12
+# CHECK: 180: bc 20 2b f1 vmaxexp.mxfp4.fp32 r21:r20, dma30, r9:r8
+# CHECK: 184: bc 20 1f 84 vmaxexp.mxfp4.fp32 r15:r14, dmb16, r1:r0
+# CHECK: 188: bc 20 17 eb vmaxexp.mxfp4.fp32 r11:r10, dma29, r25:r24
+# CHECK: 18c: bc 20 ff 3c vmaxexp.mxfp4.fp32 r31:r30, dmb7, r7:r6
+# CHECK: 190: bc 20 13 46 vmaxexp.mxfp4.fp32 r9:r8, dmb8, r17:r16
+# CHECK: 194: bc 20 4f cb vmaxexp.mxfp4.fp32 r7:r6, dma25, r27:r26
+# CHECK: 198: bc 20 43 66 vmaxexp.mxfp4.fp32 r1:r0, dmb12, r19:r18
+# CHECK: 19c: bc 20 b3 70 vmaxexp.mxfp4.fp32 r25:r24, dma14, r5:r4
+# CHECK: 1a0: bc 20 db a1 vmaxexp.mxfp4.fp32 r13:r12, dma20, r15:r14
+# CHECK: 1a4: bc 20 e3 bb vmaxexp.mxfp4.fp32 r17:r16, dma23, r31:r30
+# CHECK: 1a8: bc 20 a7 6a vmaxexp.mxfp4.fp32 r19:r18, dma13, r21:r20
+# CHECK: 1ac: bc 20 af db vmaxexp.mxfp4.fp32 r23:r22, dma27, r29:r28
+# CHECK: 1b0: bc 20 47 dc vmaxexp.mxfp4.fp32 r3:r2, dmb27, r3:r2
+# CHECK: 1b4: bc 20 4b c5 vmaxexp.mxfp4.fp32 r5:r4, dmb24, r11:r10
+# CHECK: 1b8: bc 20 f7 82 vmaxexp.mxfp4.fp32 r27:r26, dma16, r23:r22
+# CHECK: 1bc: bc 20 bb 25 vmaxexp.mxfp4.fp32 r29:r28, dmb4, r13:r12
+# CHECK: 1c0: bc 20 2b 21 vmaxexp.mxfp4.fp32 r21:r20, dma4, r9:r8
+# CHECK: 1c4: bc 20 1f 40 vmaxexp.mxfp4.fp32 r15:r14, dma8, r1:r0
+# CHECK: 1c8: bc 20 17 4f vmaxexp.mxfp4.fp32 r11:r10, dmb9, r25:r24
+# CHECK: 1cc: bc 20 ff bc vmaxexp.mxfp4.fp32 r31:r30, dmb23, r7:r6
+# CHECK: 1d0: bc 20 13 96 vmaxexp.mxfp4.fp32 r9:r8, dmb18, r17:r16
+# CHECK: 1d4: bc 20 4f 1b vmaxexp.mxfp4.fp32 r7:r6, dma3, r27:r26
+# CHECK: 1d8: bc 20 43 fe vmaxexp.mxfp4.fp32 r1:r0, dmb31, r19:r18
+# CHECK: 1dc: bc 20 b3 9c vmaxexp.mxfp4.fp32 r25:r24, dmb19, r5:r4
+# CHECK: 1e0: bc 20 db c1 vmaxexp.mxfp4.fp32 r13:r12, dma24, r15:r14
+# CHECK: 1e4: bc 20 e3 3b vmaxexp.mxfp4.fp32 r17:r16, dma7, r31:r30
+# CHECK: 1e8: bc 20 a7 16 vmaxexp.mxfp4.fp32 r19:r18, dmb2, r21:r20
+# CHECK: 1ec: bc 20 af 9b vmaxexp.mxfp4.fp32 r23:r22, dma19, r29:r28
+# CHECK: 1f0: bc 20 47 a4 vmaxexp.mxfp4.fp32 r3:r2, dmb20, r3:r2
+# CHECK: 1f4: bc 20 4b ed vmaxexp.mxfp4.fp32 r5:r4, dmb29, r11:r10
+# CHECK: 1f8: bc 20 f7 12 vmaxexp.mxfp4.fp32 r27:r26, dma2, r23:r22
+# CHECK: 1fc: bc 20 bb b1 vmaxexp.mxfp4.fp32 r29:r28, dma22, r13:r12
+# CHECK: 200: bc a4 4c 4b vmaxexp.mxfp6.fp32 r9, y2, r11
+# CHECK: 204: bc a4 cc da vmaxexp.mxfp6.fp32 r25, y6, r26
+# CHECK: 208: bc a4 1c f5 vmaxexp.mxfp6.fp32 r3, y7, r21
+# CHECK: 20c: bc a4 64 73 vmaxexp.mxfp6.fp32 r12, y3, r19
+# CHECK: 210: bc a4 9c b0 vmaxexp.mxfp6.fp32 r19, y5, r16
+# CHECK: 214: bc a4 44 3f vmaxexp.mxfp6.fp32 r8, y1, r31
+# CHECK: 218: bc a4 fc 99 vmaxexp.mxfp6.fp32 r31, y4, r25
+# CHECK: 21c: bc a4 84 08 vmaxexp.mxfp6.fp32 r16, y0, r8
+# CHECK: 220: bc a4 ac 5c vmaxexp.mxfp6.fp32 r21, y2, r28
+# CHECK: 224: bc a4 54 dd vmaxexp.mxfp6.fp32 r10, y6, r29
+# CHECK: 228: bc a4 94 f6 vmaxexp.mxfp6.fp32 r18, y7, r22
+# CHECK: 22c: bc a4 ec 66 vmaxexp.mxfp6.fp32 r29, y3, r6
+# CHECK: 230: bc a4 2c a0 vmaxexp.mxfp6.fp32 r5, y5, r0
+# CHECK: 234: bc a4 a4 31 vmaxexp.mxfp6.fp32 r20, y1, r17
+# CHECK: 238: bc a4 74 97 vmaxexp.mxfp6.fp32 r14, y4, r23
+# CHECK: 23c: bc a4 3c 07 vmaxexp.mxfp6.fp32 r7, y0, r7
+# CHECK: 240: bc a4 04 4f vmaxexp.mxfp6.fp32 r0, y2, r15
+# CHECK: 244: bc a4 7c d2 vmaxexp.mxfp6.fp32 r15, y6, r18
+# CHECK: 248: bc a4 24 fb vmaxexp.mxfp6.fp32 r4, y7, r27
+# CHECK: 24c: bc a4 f4 7e vmaxexp.mxfp6.fp32 r30, y3, r30
+# CHECK: 250: bc a4 5c b8 vmaxexp.mxfp6.fp32 r11, y5, r24
+# CHECK: 254: bc a4 c4 2d vmaxexp.mxfp6.fp32 r24, y1, r13
+# CHECK: 258: bc a4 b4 82 vmaxexp.mxfp6.fp32 r22, y4, r2
+# CHECK: 25c: bc a4 34 05 vmaxexp.mxfp6.fp32 r6, y0, r5
+# CHECK: 260: bc a4 14 43 vmaxexp.mxfp6.fp32 r2, y2, r3
+# CHECK: 264: bc a4 8c c9 vmaxexp.mxfp6.fp32 r17, y6, r9
+# CHECK: 268: bc a4 6c ee vmaxexp.mxfp6.fp32 r13, y7, r14
+# CHECK: 26c: bc a4 d4 74 vmaxexp.mxfp6.fp32 r26, y3, r20
+# CHECK: 270: bc a4 dc a4 vmaxexp.mxfp6.fp32 r27, y5, r4
+# CHECK: 274: bc a4 e4 21 vmaxexp.mxfp6.fp32 r28, y1, r1
+# CHECK: 278: bc a4 0c 8a vmaxexp.mxfp6.fp32 r1, y4, r10
+# CHECK: 27c: bc a4 bc 0c vmaxexp.mxfp6.fp32 r23, y0, r12
+# CHECK: 280: bc a4 85 83 vmaxexp.mxfp6.fp32 r1:r0, dma[i4++], r15:r14
+# CHECK: 284: bc a4 bd 0a vmaxexp.mxfp6.fp32 r15:r14, dmb[i0++], r11:r10
+# CHECK: 288: bc a4 65 65 vmaxexp.mxfp6.fp32 r25:r24, dma[i3++], r21:r20
+# CHECK: 28c: bc a4 f5 c8 vmaxexp.mxfp6.fp32 r29:r28, dmb[i6++], r3:r2
+# CHECK: 290: bc a4 5d a6 vmaxexp.mxfp6.fp32 r23:r22, dma[i5++], r25:r24
+# CHECK: 294: bc a4 6d eb vmaxexp.mxfp6.fp32 r27:r26, dmb[i7++], r13:r12
+# CHECK: 298: bc a4 95 25 vmaxexp.mxfp6.fp32 r5:r4, dma[i1++], r23:r22
+# CHECK: 29c: bc a4 7d 48 vmaxexp.mxfp6.fp32 r31:r30, dmb[i2++], r1:r0
+# CHECK: 2a0: bc a4 8d 81 vmaxexp.mxfp6.fp32 r3:r2, dma[i4++], r7:r6
+# CHECK: 2a4: bc a4 45 0c vmaxexp.mxfp6.fp32 r17:r16, dmb[i0++], r17:r16
+# CHECK: 2a8: bc a4 d5 67 vmaxexp.mxfp6.fp32 r21:r20, dma[i3++], r31:r30
+# CHECK: 2ac: bc a4 b5 cc vmaxexp.mxfp6.fp32 r13:r12, dmb[i6++], r19:r18
+# CHECK: 2b0: bc a4 cd a6 vmaxexp.mxfp6.fp32 r19:r18, dma[i5++], r27:r26
+# CHECK: 2b4: bc a4 2d ef vmaxexp.mxfp6.fp32 r11:r10, dmb[i7++], r29:r28
+# CHECK: 2b8: bc a4 25 22 vmaxexp.mxfp6.fp32 r9:r8, dma[i1++], r9:r8
+# CHECK: 2bc: bc a4 1d 49 vmaxexp.mxfp6.fp32 r7:r6, dmb[i2++], r5:r4
+# CHECK: 2c0: bc a4 65 b2 vmaxexp.mxfp6.fp32 r25:r24, dma[i5], r9:r8
+# CHECK: 2c4: bc a4 d5 58 vmaxexp.mxfp6.fp32 r21:r20, dmb[i2], r3:r2
+# CHECK: 2c8: bc a4 ed 75 vmaxexp.mxfp6.fp32 r27:r26, dma[i3], r23:r22
+# CHECK: 2cc: bc a4 45 38 vmaxexp.mxfp6.fp32 r17:r16, dmb[i1], r1:r0
+# CHECK: 2d0: bc a4 0d 93 vmaxexp.mxfp6.fp32 r3:r2, dma[i4], r13:r12
+# CHECK: 2d4: bc a4 fd ff vmaxexp.mxfp6.fp32 r31:r30, dmb[i7], r31:r30
+# CHECK: 2d8: bc a4 3d d1 vmaxexp.mxfp6.fp32 r15:r14, dma[i6], r5:r4
+# CHECK: 2dc: bc a4 ad 1a vmaxexp.mxfp6.fp32 r11:r10, dmb[i0], r11:r10
+# CHECK: 2e0: bc a4 05 b7 vmaxexp.mxfp6.fp32 r1:r0, dma[i5], r29:r28
+# CHECK: 2e4: bc a4 dd 5b vmaxexp.mxfp6.fp32 r23:r22, dmb[i2], r15:r14
+# CHECK: 2e8: bc a4 25 74 vmaxexp.mxfp6.fp32 r9:r8, dma[i3], r17:r16
+# CHECK: 2ec: bc a4 95 39 vmaxexp.mxfp6.fp32 r5:r4, dmb[i1], r7:r6
+# CHECK: 2f0: bc a4 35 96 vmaxexp.mxfp6.fp32 r13:r12, dma[i4], r25:r24
+# CHECK: 2f4: bc a4 4d fd vmaxexp.mxfp6.fp32 r19:r18, dmb[i7], r21:r20
+# CHECK: 2f8: bc a4 f5 d4 vmaxexp.mxfp6.fp32 r29:r28, dma[i6], r19:r18
+# CHECK: 2fc: bc a4 9d 1e vmaxexp.mxfp6.fp32 r7:r6, dmb[i0], r27:r26
+# CHECK: 300: bc 20 8a 03 vmaxexp.mxfp6.fp32 r5:r4, dma0, r29:r28
+# CHECK: 304: bc 20 7a 25 vmaxexp.mxfp6.fp32 r29:r28, dmb4, r11:r10
+# CHECK: 308: bc 20 1e 04 vmaxexp.mxfp6.fp32 r15:r14, dmb0, r1:r0
+# CHECK: 30c: bc 20 82 c4 vmaxexp.mxfp6.fp32 r1:r0, dmb24, r5:r4
+# CHECK: 310: bc 20 5a ef vmaxexp.mxfp6.fp32 r13:r12, dmb29, r27:r26
+# CHECK: 314: bc 20 86 42 vmaxexp.mxfp6.fp32 r3:r2, dma8, r21:r20
+# CHECK: 318: bc 20 72 08 vmaxexp.mxfp6.fp32 r25:r24, dma1, r3:r2
+# CHECK: 31c: bc 20 ea 1d vmaxexp.mxfp6.fp32 r21:r20, dmb3, r15:r14
+# CHECK: 320: bc 20 22 57 vmaxexp.mxfp6.fp32 r17:r16, dmb10, r25:r24
+# CHECK: 324: bc 20 e6 44 vmaxexp.mxfp6.fp32 r19:r18, dmb8, r7:r6
+# CHECK: 328: bc 20 36 85 vmaxexp.mxfp6.fp32 r27:r26, dmb16, r9:r8
+# CHECK: 32c: bc 20 2e 16 vmaxexp.mxfp6.fp32 r23:r22, dmb2, r17:r16
+# CHECK: 330: bc 20 52 f6 vmaxexp.mxfp6.fp32 r9:r8, dmb30, r19:r18
+# CHECK: 334: bc 20 d6 97 vmaxexp.mxfp6.fp32 r11:r10, dmb18, r31:r30
+# CHECK: 338: bc 20 ce ba vmaxexp.mxfp6.fp32 r7:r6, dma23, r23:r22
+# CHECK: 33c: bc 20 be a1 vmaxexp.mxfp6.fp32 r31:r30, dma20, r13:r12
+# CHECK: 340: bc 20 8a 3b vmaxexp.mxfp6.fp32 r5:r4, dma7, r29:r28
+# CHECK: 344: bc 20 7a 4d vmaxexp.mxfp6.fp32 r29:r28, dmb9, r11:r10
+# CHECK: 348: bc 20 1e bc vmaxexp.mxfp6.fp32 r15:r14, dmb23, r1:r0
+# CHECK: 34c: bc 20 82 7c vmaxexp.mxfp6.fp32 r1:r0, dmb15, r5:r4
+# CHECK: 350: bc 20 5a 73 vmaxexp.mxfp6.fp32 r13:r12, dma14, r27:r26
+# CHECK: 354: bc 20 86 82 vmaxexp.mxfp6.fp32 r3:r2, dma16, r21:r20
+# CHECK: 358: bc 20 72 d4 vmaxexp.mxfp6.fp32 r25:r24, dmb26, r3:r2
+# CHECK: 35c: bc 20 ea e9 vmaxexp.mxfp6.fp32 r21:r20, dma29, r15:r14
+# CHECK: 360: bc 20 22 5b vmaxexp.mxfp6.fp32 r17:r16, dma11, r25:r24
+# CHECK: 364: bc 20 e6 98 vmaxexp.mxfp6.fp32 r19:r18, dma19, r7:r6
+# CHECK: 368: bc 20 36 e1 vmaxexp.mxfp6.fp32 r27:r26, dma28, r9:r8
+# CHECK: 36c: bc 20 2e ca vmaxexp.mxfp6.fp32 r23:r22, dma25, r17:r16
+# CHECK: 370: bc 20 52 ae vmaxexp.mxfp6.fp32 r9:r8, dmb21, r19:r18
+# CHECK: 374: bc 20 d6 ff vmaxexp.mxfp6.fp32 r11:r10, dmb31, r31:r30
+# CHECK: 378: bc 20 ce 8a vmaxexp.mxfp6.fp32 r7:r6, dma17, r23:r22
+# CHECK: 37c: bc 20 be 11 vmaxexp.mxfp6.fp32 r31:r30, dma2, r13:r12
+# CHECK: 380: bc 20 8a cf vmaxexp.mxfp6.fp32 r5:r4, dmb25, r29:r28
+# CHECK: 384: bc 20 7a 6d vmaxexp.mxfp6.fp32 r29:r28, dmb13, r11:r10
+# CHECK: 388: bc 20 1e e4 vmaxexp.mxfp6.fp32 r15:r14, dmb28, r1:r0
+# CHECK: 38c: bc 20 82 78 vmaxexp.mxfp6.fp32 r1:r0, dma15, r5:r4
+# CHECK: 390: bc 20 5a 6b vmaxexp.mxfp6.fp32 r13:r12, dma13, r27:r26
+# CHECK: 394: bc 20 86 32 vmaxexp.mxfp6.fp32 r3:r2, dma6, r21:r20
+# CHECK: 398: bc 20 72 48 vmaxexp.mxfp6.fp32 r25:r24, dma9, r3:r2
+# CHECK: 39c: bc 20 ea c1 vmaxexp.mxfp6.fp32 r21:r20, dma24, r15:r14
+# CHECK: 3a0: bc 20 22 df vmaxexp.mxfp6.fp32 r17:r16, dmb27, r25:r24
+# CHECK: 3a4: bc 20 e6 a8 vmaxexp.mxfp6.fp32 r19:r18, dma21, r7:r6
+# CHECK: 3a8: bc 20 36 21 vmaxexp.mxfp6.fp32 r27:r26, dma4, r9:r8
+# CHECK: 3ac: bc 20 2e 0e vmaxexp.mxfp6.fp32 r23:r22, dmb1, r17:r16
+# CHECK: 3b0: bc 20 52 d2 vmaxexp.mxfp6.fp32 r9:r8, dma26, r19:r18
+# CHECK: 3b4: bc 20 d6 db vmaxexp.mxfp6.fp32 r11:r10, dma27, r31:r30
+# CHECK: 3b8: bc 20 ce 66 vmaxexp.mxfp6.fp32 r7:r6, dmb12, r23:r22
+# CHECK: 3bc: bc 20 be 91 vmaxexp.mxfp6.fp32 r31:r30, dma18, r13:r12
+# CHECK: 3c0: bc 20 8a 37 vmaxexp.mxfp6.fp32 r5:r4, dmb6, r29:r28
+# CHECK: 3c4: bc 20 7a 29 vmaxexp.mxfp6.fp32 r29:r28, dma5, r11:r10
+# CHECK: 3c8: bc 20 1e b4 vmaxexp.mxfp6.fp32 r15:r14, dmb22, r1:r0
+# CHECK: 3cc: bc 20 82 50 vmaxexp.mxfp6.fp32 r1:r0, dma10, r5:r4
+# CHECK: 3d0: bc 20 5a a7 vmaxexp.mxfp6.fp32 r13:r12, dmb20, r27:r26
+# CHECK: 3d4: bc 20 86 76 vmaxexp.mxfp6.fp32 r3:r2, dmb14, r21:r20
+# CHECK: 3d8: bc 20 72 3c vmaxexp.mxfp6.fp32 r25:r24, dmb7, r3:r2
+# CHECK: 3dc: bc 20 ea f1 vmaxexp.mxfp6.fp32 r21:r20, dma30, r15:r14
+# CHECK: 3e0: bc 20 22 fb vmaxexp.mxfp6.fp32 r17:r16, dma31, r25:r24
+# CHECK: 3e4: bc 20 e6 2c vmaxexp.mxfp6.fp32 r19:r18, dmb5, r7:r6
+# CHECK: 3e8: bc 20 36 8d vmaxexp.mxfp6.fp32 r27:r26, dmb17, r9:r8
+# CHECK: 3ec: bc 20 2e 1a vmaxexp.mxfp6.fp32 r23:r22, dma3, r17:r16
+# CHECK: 3f0: bc 20 52 5e vmaxexp.mxfp6.fp32 r9:r8, dmb11, r19:r18
+# CHECK: 3f4: bc 20 d6 63 vmaxexp.mxfp6.fp32 r11:r10, dma12, r31:r30
+# CHECK: 3f8: bc 20 ce 9e vmaxexp.mxfp6.fp32 r7:r6, dmb19, r23:r22
+# CHECK: 3fc: bc 20 be b1 vmaxexp.mxfp6.fp32 r31:r30, dma22, r13:r12
+# CHECK: 400: bc a4 0a 22 vmaxexp.mxfp8.fp32 r1, y1, r2
+# CHECK: 404: bc a4 6a 81 vmaxexp.mxfp8.fp32 r13, y4, r1
+# CHECK: 408: bc a4 9a 6a vmaxexp.mxfp8.fp32 r19, y3, r10
+# CHECK: 40c: bc a4 3a 12 vmaxexp.mxfp8.fp32 r7, y0, r18
+# CHECK: 410: bc a4 fa ba vmaxexp.mxfp8.fp32 r31, y5, r26
+# CHECK: 414: bc a4 ca d6 vmaxexp.mxfp8.fp32 r25, y6, r22
+# CHECK: 418: bc a4 12 fd vmaxexp.mxfp8.fp32 r2, y7, r29
+# CHECK: 41c: bc a4 82 4f vmaxexp.mxfp8.fp32 r16, y2, r15
+# CHECK: 420: bc a4 52 30 vmaxexp.mxfp8.fp32 r10, y1, r16
+# CHECK: 424: bc a4 b2 97 vmaxexp.mxfp8.fp32 r22, y4, r23
+# CHECK: 428: bc a4 8a 6e vmaxexp.mxfp8.fp32 r17, y3, r14
+# CHECK: 42c: bc a4 92 18 vmaxexp.mxfp8.fp32 r18, y0, r24
+# CHECK: 430: bc a4 22 bf vmaxexp.mxfp8.fp32 r4, y5, r31
+# CHECK: 434: bc a4 72 d5 vmaxexp.mxfp8.fp32 r14, y6, r21
+# CHECK: 438: bc a4 62 ec vmaxexp.mxfp8.fp32 r12, y7, r12
+# CHECK: 43c: bc a4 42 49 vmaxexp.mxfp8.fp32 r8, y2, r9
+# CHECK: 440: bc a4 1a 39 vmaxexp.mxfp8.fp32 r3, y1, r25
+# CHECK: 444: bc a4 5a 80 vmaxexp.mxfp8.fp32 r11, y4, r0
+# CHECK: 448: bc a4 d2 74 vmaxexp.mxfp8.fp32 r26, y3, r20
+# CHECK: 44c: bc a4 7a 07 vmaxexp.mxfp8.fp32 r15, y0, r7
+# CHECK: 450: bc a4 02 ad vmaxexp.mxfp8.fp32 r0, y5, r13
+# CHECK: 454: bc a4 a2 d3 vmaxexp.mxfp8.fp32 r20, y6, r19
+# CHECK: 458: bc a4 32 e3 vmaxexp.mxfp8.fp32 r6, y7, r3
+# CHECK: 45c: bc a4 aa 4b vmaxexp.mxfp8.fp32 r21, y2, r11
+# CHECK: 460: bc a4 e2 26 vmaxexp.mxfp8.fp32 r28, y1, r6
+# CHECK: 464: bc a4 c2 91 vmaxexp.mxfp8.fp32 r24, y4, r17
+# CHECK: 468: bc a4 ea 7b vmaxexp.mxfp8.fp32 r29, y3, r27
+# CHECK: 46c: bc a4 2a 1e vmaxexp.mxfp8.fp32 r5, y0, r30
+# CHECK: 470: bc a4 ba a8 vmaxexp.mxfp8.fp32 r23, y5, r8
+# CHECK: 474: bc a4 da c4 vmaxexp.mxfp8.fp32 r27, y6, r4
+# CHECK: 478: bc a4 4a e5 vmaxexp.mxfp8.fp32 r9, y7, r5
+# CHECK: 47c: bc a4 f2 5c vmaxexp.mxfp8.fp32 r30, y2, r28
+# CHECK: 480: bc a4 4b 62 vmaxexp.mxfp8.fp32 r19:r18, dma[i3++], r9:r8
+# CHECK: 484: bc a4 83 c8 vmaxexp.mxfp8.fp32 r1:r0, dmb[i6++], r3:r2
+# CHECK: 488: bc a4 73 81 vmaxexp.mxfp8.fp32 r29:r28, dma[i4++], r5:r4
+# CHECK: 48c: bc a4 e3 49 vmaxexp.mxfp8.fp32 r25:r24, dmb[i2++], r7:r6
+# CHECK: 490: bc a4 9b e3 vmaxexp.mxfp8.fp32 r7:r6, dma[i7++], r15:r14
+# CHECK: 494: bc a4 8b 2e vmaxexp.mxfp8.fp32 r3:r2, dmb[i1++], r27:r26
+# CHECK: 498: bc a4 3b a3 vmaxexp.mxfp8.fp32 r15:r14, dma[i5++], r13:r12
+# CHECK: 49c: bc a4 13 0d vmaxexp.mxfp8.fp32 r5:r4, dmb[i0++], r21:r20
+# CHECK: 4a0: bc a4 db 62 vmaxexp.mxfp8.fp32 r23:r22, dma[i3++], r11:r10
+# CHECK: 4a4: bc a4 2b c8 vmaxexp.mxfp8.fp32 r11:r10, dmb[i6++], r1:r0
+# CHECK: 4a8: bc a4 33 84 vmaxexp.mxfp8.fp32 r13:r12, dma[i4++], r17:r16
+# CHECK: 4ac: bc a4 7b 4f vmaxexp.mxfp8.fp32 r31:r30, dmb[i2++], r29:r28
+# CHECK: 4b0: bc a4 43 e6 vmaxexp.mxfp8.fp32 r17:r16, dma[i7++], r25:r24
+# CHECK: 4b4: bc a4 eb 2d vmaxexp.mxfp8.fp32 r27:r26, dmb[i1++], r23:r22
+# CHECK: 4b8: bc a4 d3 a7 vmaxexp.mxfp8.fp32 r21:r20, dma[i5++], r31:r30
+# CHECK: 4bc: bc a4 a3 0c vmaxexp.mxfp8.fp32 r9:r8, dmb[i0++], r19:r18
+# CHECK: 4c0: bc a4 3b d2 vmaxexp.mxfp8.fp32 r15:r14, dma[i6], r9:r8
+# CHECK: 4c4: bc a4 e3 fc vmaxexp.mxfp8.fp32 r25:r24, dmb[i7], r19:r18
+# CHECK: 4c8: bc a4 f3 93 vmaxexp.mxfp8.fp32 r29:r28, dma[i4], r15:r14
+# CHECK: 4cc: bc a4 c3 5a vmaxexp.mxfp8.fp32 r17:r16, dmb[i2], r11:r10
+# CHECK: 4d0: bc a4 53 10 vmaxexp.mxfp8.fp32 r21:r20, dma[i0], r1:r0
+# CHECK: 4d4: bc a4 03 3d vmaxexp.mxfp8.fp32 r1:r0, dmb[i1], r21:r20
+# CHECK: 4d8: bc a4 13 71 vmaxexp.mxfp8.fp32 r5:r4, dma[i3], r5:r4
+# CHECK: 4dc: bc a4 b3 b8 vmaxexp.mxfp8.fp32 r13:r12, dmb[i5], r3:r2
+# CHECK: 4e0: bc a4 ab d7 vmaxexp.mxfp8.fp32 r11:r10, dma[i6], r31:r30
+# CHECK: 4e4: bc a4 cb fe vmaxexp.mxfp8.fp32 r19:r18, dmb[i7], r27:r26
+# CHECK: 4e8: bc a4 fb 95 vmaxexp.mxfp8.fp32 r31:r30, dma[i4], r23:r22
+# CHECK: 4ec: bc a4 6b 5e vmaxexp.mxfp8.fp32 r27:r26, dmb[i2], r25:r24
+# CHECK: 4f0: bc a4 1b 13 vmaxexp.mxfp8.fp32 r7:r6, dma[i0], r13:r12
+# CHECK: 4f4: bc a4 23 3f vmaxexp.mxfp8.fp32 r9:r8, dmb[i1], r29:r28
+# CHECK: 4f8: bc a4 5b 74 vmaxexp.mxfp8.fp32 r23:r22, dma[i3], r17:r16
+# CHECK: 4fc: bc a4 8b b9 vmaxexp.mxfp8.fp32 r3:r2, dmb[i5], r7:r6
+# CHECK: 500: bc 20 71 40 vmaxexp.mxfp8.fp32 r25:r24, dma8, r3:r2
+# CHECK: 504: bc 20 d9 66 vmaxexp.mxfp8.fp32 r13:r12, dmb12, r23:r22
+# CHECK: 508: bc 20 81 dc vmaxexp.mxfp8.fp32 r1:r0, dmb27, r5:r4
+# CHECK: 50c: bc 20 09 4d vmaxexp.mxfp8.fp32 r5:r4, dmb9, r9:r8
+# CHECK: 510: bc 20 95 77 vmaxexp.mxfp8.fp32 r11:r10, dmb14, r29:r28
+# CHECK: 514: bc 20 45 93 vmaxexp.mxfp8.fp32 r3:r2, dma18, r27:r26
+# CHECK: 518: bc 20 51 b6 vmaxexp.mxfp8.fp32 r9:r8, dmb22, r19:r18
+# CHECK: 51c: bc 20 8d 01 vmaxexp.mxfp8.fp32 r7:r6, dma0, r13:r12
+# CHECK: 520: bc 20 dd 59 vmaxexp.mxfp8.fp32 r15:r14, dma11, r15:r14
+# CHECK: 524: bc 20 25 f7 vmaxexp.mxfp8.fp32 r19:r18, dmb30, r25:r24
+# CHECK: 528: bc 20 2d 88 vmaxexp.mxfp8.fp32 r23:r22, dma17, r1:r0
+# CHECK: 52c: bc 20 e1 47 vmaxexp.mxfp8.fp32 r17:r16, dmb8, r31:r30
+# CHECK: 530: bc 20 3d fa vmaxexp.mxfp8.fp32 r31:r30, dma31, r17:r16
+# CHECK: 534: bc 20 e9 ac vmaxexp.mxfp8.fp32 r21:r20, dmb21, r7:r6
+# CHECK: 538: bc 20 79 d5 vmaxexp.mxfp8.fp32 r29:r28, dmb26, r11:r10
+# CHECK: 53c: bc 20 b5 ce vmaxexp.mxfp8.fp32 r27:r26, dmb25, r21:r20
+# CHECK: 540: bc 20 71 e8 vmaxexp.mxfp8.fp32 r25:r24, dma29, r3:r2
+# CHECK: 544: bc 20 d9 8e vmaxexp.mxfp8.fp32 r13:r12, dmb17, r23:r22
+# CHECK: 548: bc 20 81 a0 vmaxexp.mxfp8.fp32 r1:r0, dma20, r5:r4
+# CHECK: 54c: bc 20 09 a5 vmaxexp.mxfp8.fp32 r5:r4, dmb20, r9:r8
+# CHECK: 550: bc 20 95 e3 vmaxexp.mxfp8.fp32 r11:r10, dma28, r29:r28
+# CHECK: 554: bc 20 45 37 vmaxexp.mxfp8.fp32 r3:r2, dmb6, r27:r26
+# CHECK: 558: bc 20 51 6a vmaxexp.mxfp8.fp32 r9:r8, dma13, r19:r18
+# CHECK: 55c: bc 20 8d 85 vmaxexp.mxfp8.fp32 r7:r6, dmb16, r13:r12
+# CHECK: 560: bc 20 dd a9 vmaxexp.mxfp8.fp32 r15:r14, dma21, r15:r14
+# CHECK: 564: bc 20 25 db vmaxexp.mxfp8.fp32 r19:r18, dma27, r25:r24
+# CHECK: 568: bc 20 2d 18 vmaxexp.mxfp8.fp32 r23:r22, dma3, r1:r0
+# CHECK: 56c: bc 20 e1 9f vmaxexp.mxfp8.fp32 r17:r16, dmb19, r31:r30
+# CHECK: 570: bc 20 3d 6e vmaxexp.mxfp8.fp32 r31:r30, dmb13, r17:r16
+# CHECK: 574: bc 20 e9 2c vmaxexp.mxfp8.fp32 r21:r20, dmb5, r7:r6
+# CHECK: 578: bc 20 79 b9 vmaxexp.mxfp8.fp32 r29:r28, dma23, r11:r10
+# CHECK: 57c: bc 20 b5 32 vmaxexp.mxfp8.fp32 r27:r26, dma6, r21:r20
+# CHECK: 580: bc 20 71 54 vmaxexp.mxfp8.fp32 r25:r24, dmb10, r3:r2
+# CHECK: 584: bc 20 d9 52 vmaxexp.mxfp8.fp32 r13:r12, dma10, r23:r22
+# CHECK: 588: bc 20 81 5c vmaxexp.mxfp8.fp32 r1:r0, dmb11, r5:r4
+# CHECK: 58c: bc 20 09 c5 vmaxexp.mxfp8.fp32 r5:r4, dmb24, r9:r8
+# CHECK: 590: bc 20 95 d3 vmaxexp.mxfp8.fp32 r11:r10, dma26, r29:r28
+# CHECK: 594: bc 20 45 27 vmaxexp.mxfp8.fp32 r3:r2, dmb4, r27:r26
+# CHECK: 598: bc 20 51 e6 vmaxexp.mxfp8.fp32 r9:r8, dmb28, r19:r18
+# CHECK: 59c: bc 20 8d 21 vmaxexp.mxfp8.fp32 r7:r6, dma4, r13:r12
+# CHECK: 5a0: bc 20 dd 0d vmaxexp.mxfp8.fp32 r15:r14, dmb1, r15:r14
+# CHECK: 5a4: bc 20 25 7b vmaxexp.mxfp8.fp32 r19:r18, dma15, r25:r24
+# CHECK: 5a8: bc 20 2d ec vmaxexp.mxfp8.fp32 r23:r22, dmb29, r1:r0
+# CHECK: 5ac: bc 20 e1 bf vmaxexp.mxfp8.fp32 r17:r16, dmb23, r31:r30
+# CHECK: 5b0: bc 20 3d 16 vmaxexp.mxfp8.fp32 r31:r30, dmb2, r17:r16
+# CHECK: 5b4: bc 20 e9 f0 vmaxexp.mxfp8.fp32 r21:r20, dma30, r7:r6
+# CHECK: 5b8: bc 20 79 95 vmaxexp.mxfp8.fp32 r29:r28, dmb18, r11:r10
+# CHECK: 5bc: bc 20 b5 2a vmaxexp.mxfp8.fp32 r27:r26, dma5, r21:r20
+# CHECK: 5c0: bc 20 71 70 vmaxexp.mxfp8.fp32 r25:r24, dma14, r3:r2
+# CHECK: 5c4: bc 20 d9 0a vmaxexp.mxfp8.fp32 r13:r12, dma1, r23:r22
+# CHECK: 5c8: bc 20 81 1c vmaxexp.mxfp8.fp32 r1:r0, dmb3, r5:r4
+# CHECK: 5cc: bc 20 09 05 vmaxexp.mxfp8.fp32 r5:r4, dmb0, r9:r8
+# CHECK: 5d0: bc 20 95 ff vmaxexp.mxfp8.fp32 r11:r10, dmb31, r29:r28
+# CHECK: 5d4: bc 20 45 83 vmaxexp.mxfp8.fp32 r3:r2, dma16, r27:r26
+# CHECK: 5d8: bc 20 51 4a vmaxexp.mxfp8.fp32 r9:r8, dma9, r19:r18
+# CHECK: 5dc: bc 20 8d 61 vmaxexp.mxfp8.fp32 r7:r6, dma12, r13:r12
+# CHECK: 5e0: bc 20 dd b1 vmaxexp.mxfp8.fp32 r15:r14, dma22, r15:r14
+# CHECK: 5e4: bc 20 25 3f vmaxexp.mxfp8.fp32 r19:r18, dmb7, r25:r24
+# CHECK: 5e8: bc 20 2d 38 vmaxexp.mxfp8.fp32 r23:r22, dma7, r1:r0
+# CHECK: 5ec: bc 20 e1 c3 vmaxexp.mxfp8.fp32 r17:r16, dma24, r31:r30
+# CHECK: 5f0: bc 20 3d 12 vmaxexp.mxfp8.fp32 r31:r30, dma2, r17:r16
+# CHECK: 5f4: bc 20 e9 c8 vmaxexp.mxfp8.fp32 r21:r20, dma25, r7:r6
+# CHECK: 5f8: bc 20 79 7d vmaxexp.mxfp8.fp32 r29:r28, dmb15, r11:r10
+# CHECK: 5fc: bc 20 b5 9a vmaxexp.mxfp8.fp32 r27:r26, dma19, r21:r20
+# CHECK: 600: bc a4 30 43 vmaxexp.mxint8.fp32 r6, y2, r3
+# CHECK: 604: bc a4 98 d1 vmaxexp.mxint8.fp32 r19, y6, r17
+# CHECK: 608: bc a4 a8 92 vmaxexp.mxint8.fp32 r21, y4, r18
+# CHECK: 60c: bc a4 00 08 vmaxexp.mxint8.fp32 r0, y0, r8
+# CHECK: 610: bc a4 88 ed vmaxexp.mxint8.fp32 r17, y7, r13
+# CHECK: 614: bc a4 38 74 vmaxexp.mxint8.fp32 r7, y3, r20
+# CHECK: 618: bc a4 80 af vmaxexp.mxint8.fp32 r16, y5, r15
+# CHECK: 61c: bc a4 78 3a vmaxexp.mxint8.fp32 r15, y1, r26
+# CHECK: 620: bc a4 58 55 vmaxexp.mxint8.fp32 r11, y2, r21
+# CHECK: 624: bc a4 d8 c6 vmaxexp.mxint8.fp32 r27, y6, r6
+# CHECK: 628: bc a4 10 93 vmaxexp.mxint8.fp32 r2, y4, r19
+# CHECK: 62c: bc a4 40 1c vmaxexp.mxint8.fp32 r8, y0, r28
+# CHECK: 630: bc a4 d0 fe vmaxexp.mxint8.fp32 r26, y7, r30
+# CHECK: 634: bc a4 e8 7b vmaxexp.mxint8.fp32 r29, y3, r27
+# CHECK: 638: bc a4 20 b9 vmaxexp.mxint8.fp32 r4, y5, r25
+# CHECK: 63c: bc a4 e0 2b vmaxexp.mxint8.fp32 r28, y1, r11
+# CHECK: 640: bc a4 18 4c vmaxexp.mxint8.fp32 r3, y2, r12
+# CHECK: 644: bc a4 f8 c4 vmaxexp.mxint8.fp32 r31, y6, r4
+# CHECK: 648: bc a4 28 82 vmaxexp.mxint8.fp32 r5, y4, r2
+# CHECK: 64c: bc a4 c0 16 vmaxexp.mxint8.fp32 r24, y0, r22
+# CHECK: 650: bc a4 70 f7 vmaxexp.mxint8.fp32 r14, y7, r23
+# CHECK: 654: bc a4 08 6e vmaxexp.mxint8.fp32 r1, y3, r14
+# CHECK: 658: bc a4 90 a1 vmaxexp.mxint8.fp32 r18, y5, r1
+# CHECK: 65c: bc a4 a0 38 vmaxexp.mxint8.fp32 r20, y1, r24
+# CHECK: 660: bc a4 b0 5d vmaxexp.mxint8.fp32 r22, y2, r29
+# CHECK: 664: bc a4 50 c9 vmaxexp.mxint8.fp32 r10, y6, r9
+# CHECK: 668: bc a4 48 8a vmaxexp.mxint8.fp32 r9, y4, r10
+# CHECK: 66c: bc a4 60 07 vmaxexp.mxint8.fp32 r12, y0, r7
+# CHECK: 670: bc a4 f0 ff vmaxexp.mxint8.fp32 r30, y7, r31
+# CHECK: 674: bc a4 68 60 vmaxexp.mxint8.fp32 r13, y3, r0
+# CHECK: 678: bc a4 c8 b0 vmaxexp.mxint8.fp32 r25, y5, r16
+# CHECK: 67c: bc a4 b8 25 vmaxexp.mxint8.fp32 r23, y1, r5
+# CHECK: 680: bc a4 b9 6a vmaxexp.mxint8.fp32 r15:r14, dmb[i3++], r11:r10
+# CHECK: 684: bc a4 f9 c3 vmaxexp.mxint8.fp32 r31:r30, dma[i6++], r15:r14
+# CHECK: 688: bc a4 09 ed vmaxexp.mxint8.fp32 r3:r2, dmb[i7++], r21:r20
+# CHECK: 68c: bc a4 d9 44 vmaxexp.mxint8.fp32 r23:r22, dma[i2++], r19:r18
+# CHECK: 690: bc a4 91 ae vmaxexp.mxint8.fp32 r5:r4, dmb[i5++], r27:r26
+# CHECK: 694: bc a4 99 01 vmaxexp.mxint8.fp32 r7:r6, dma[i0++], r7:r6
+# CHECK: 698: bc a4 61 8b vmaxexp.mxint8.fp32 r25:r24, dmb[i4++], r13:r12
+# CHECK: 69c: bc a4 31 26 vmaxexp.mxint8.fp32 r13:r12, dma[i1++], r25:r24
+# CHECK: 6a0: bc a4 d1 6d vmaxexp.mxint8.fp32 r21:r20, dmb[i3++], r23:r22
+# CHECK: 6a4: bc a4 81 c7 vmaxexp.mxint8.fp32 r1:r0, dma[i6++], r31:r30
+# CHECK: 6a8: bc a4 c1 e8 vmaxexp.mxint8.fp32 r17:r16, dmb[i7++], r3:r2
+# CHECK: 6ac: bc a4 21 40 vmaxexp.mxint8.fp32 r9:r8, dma[i2++], r1:r0
+# CHECK: 6b0: bc a4 49 af vmaxexp.mxint8.fp32 r19:r18, dmb[i5++], r29:r28
+# CHECK: 6b4: bc a4 29 04 vmaxexp.mxint8.fp32 r11:r10, dma[i0++], r17:r16
+# CHECK: 6b8: bc a4 71 8a vmaxexp.mxint8.fp32 r29:r28, dmb[i4++], r9:r8
+# CHECK: 6bc: bc a4 69 21 vmaxexp.mxint8.fp32 r27:r26, dma[i1++], r5:r4
+# CHECK: 6c0: bc a4 31 f0 vmaxexp.mxint8.fp32 r13:r12, dma[i7], r1:r0
+# CHECK: 6c4: bc a4 c1 bd vmaxexp.mxint8.fp32 r17:r16, dmb[i5], r23:r22
+# CHECK: 6c8: bc a4 81 70 vmaxexp.mxint8.fp32 r1:r0, dma[i3], r3:r2
+# CHECK: 6cc: bc a4 f9 19 vmaxexp.mxint8.fp32 r31:r30, dmb[i0], r7:r6
+# CHECK: 6d0: bc a4 b9 36 vmaxexp.mxint8.fp32 r15:r14, dma[i1], r27:r26
+# CHECK: 6d4: bc a4 69 db vmaxexp.mxint8.fp32 r27:r26, dmb[i6], r13:r12
+# CHECK: 6d8: bc a4 61 55 vmaxexp.mxint8.fp32 r25:r24, dma[i2], r21:r20
+# CHECK: 6dc: bc a4 89 9f vmaxexp.mxint8.fp32 r3:r2, dmb[i4], r31:r30
+# CHECK: 6e0: bc a4 99 f2 vmaxexp.mxint8.fp32 r7:r6, dma[i7], r11:r10
+# CHECK: 6e4: bc a4 d9 bb vmaxexp.mxint8.fp32 r23:r22, dmb[i5], r15:r14
+# CHECK: 6e8: bc a4 49 72 vmaxexp.mxint8.fp32 r19:r18, dma[i3], r9:r8
+# CHECK: 6ec: bc a4 11 19 vmaxexp.mxint8.fp32 r5:r4, dmb[i0], r5:r4
+# CHECK: 6f0: bc a4 21 36 vmaxexp.mxint8.fp32 r9:r8, dma[i1], r25:r24
+# CHECK: 6f4: bc a4 29 dc vmaxexp.mxint8.fp32 r11:r10, dmb[i6], r17:r16
+# CHECK: 6f8: bc a4 51 57 vmaxexp.mxint8.fp32 r21:r20, dma[i2], r29:r28
+# CHECK: 6fc: bc a4 f1 9c vmaxexp.mxint8.fp32 r29:r28, dmb[i4], r19:r18
+# CHECK: 700: bc 20 74 c5 vmaxexp.mxint8.fp32 r27:r26, dmb24, r11:r10
+# CHECK: 704: bc 20 e4 6b vmaxexp.mxint8.fp32 r19:r18, dma13, r31:r30
+# CHECK: 708: bc 20 50 3f vmaxexp.mxint8.fp32 r9:r8, dmb7, r27:r26
+# CHECK: 70c: bc 20 68 5a vmaxexp.mxint8.fp32 r21:r20, dma11, r19:r18
+# CHECK: 710: bc 20 ec 1e vmaxexp.mxint8.fp32 r23:r22, dmb3, r23:r22
+# CHECK: 714: bc 20 38 25 vmaxexp.mxint8.fp32 r29:r28, dmb4, r9:r8
+# CHECK: 718: bc 20 cc c0 vmaxexp.mxint8.fp32 r7:r6, dma24, r7:r6
+# CHECK: 71c: bc 20 1c c8 vmaxexp.mxint8.fp32 r15:r14, dma25, r1:r0
+# CHECK: 720: bc 20 84 43 vmaxexp.mxint8.fp32 r3:r2, dma8, r29:r28
+# CHECK: 724: bc 20 94 1a vmaxexp.mxint8.fp32 r11:r10, dma3, r21:r20
+# CHECK: 728: bc 20 7c b0 vmaxexp.mxint8.fp32 r31:r30, dma22, r3:r2
+# CHECK: 72c: bc 20 80 b8 vmaxexp.mxint8.fp32 r1:r0, dma23, r5:r4
+# CHECK: 730: bc 20 d8 b5 vmaxexp.mxint8.fp32 r13:r12, dmb22, r15:r14
+# CHECK: 734: bc 20 a0 81 vmaxexp.mxint8.fp32 r17:r16, dma16, r13:r12
+# CHECK: 738: bc 20 08 e3 vmaxexp.mxint8.fp32 r5:r4, dma28, r25:r24
+# CHECK: 73c: bc 20 30 02 vmaxexp.mxint8.fp32 r25:r24, dma0, r17:r16
+# CHECK: 740: bc 20 74 d9 vmaxexp.mxint8.fp32 r27:r26, dma27, r11:r10
+# CHECK: 744: bc 20 e4 e7 vmaxexp.mxint8.fp32 r19:r18, dmb28, r31:r30
+# CHECK: 748: bc 20 50 ab vmaxexp.mxint8.fp32 r9:r8, dma21, r27:r26
+# CHECK: 74c: bc 20 68 3a vmaxexp.mxint8.fp32 r21:r20, dma7, r19:r18
+# CHECK: 750: bc 20 ec 32 vmaxexp.mxint8.fp32 r23:r22, dma6, r23:r22
+# CHECK: 754: bc 20 38 35 vmaxexp.mxint8.fp32 r29:r28, dmb6, r9:r8
+# CHECK: 758: bc 20 cc 0c vmaxexp.mxint8.fp32 r7:r6, dmb1, r7:r6
+# CHECK: 75c: bc 20 1c ec vmaxexp.mxint8.fp32 r15:r14, dmb29, r1:r0
+# CHECK: 760: bc 20 84 47 vmaxexp.mxint8.fp32 r3:r2, dmb8, r29:r28
+# CHECK: 764: bc 20 94 2a vmaxexp.mxint8.fp32 r11:r10, dma5, r21:r20
+# CHECK: 768: bc 20 7c 14 vmaxexp.mxint8.fp32 r31:r30, dmb2, r3:r2
+# CHECK: 76c: bc 20 80 6c vmaxexp.mxint8.fp32 r1:r0, dmb13, r5:r4
+# CHECK: 770: bc 20 d8 51 vmaxexp.mxint8.fp32 r13:r12, dma10, r15:r14
+# CHECK: 774: bc 20 a0 49 vmaxexp.mxint8.fp32 r17:r16, dma9, r13:r12
+# CHECK: 778: bc 20 08 67 vmaxexp.mxint8.fp32 r5:r4, dmb12, r25:r24
+# CHECK: 77c: bc 20 30 7a vmaxexp.mxint8.fp32 r25:r24, dma15, r17:r16
+# CHECK: 780: bc 20 74 4d vmaxexp.mxint8.fp32 r27:r26, dmb9, r11:r10
+# CHECK: 784: bc 20 e4 f7 vmaxexp.mxint8.fp32 r19:r18, dmb30, r31:r30
+# CHECK: 788: bc 20 50 8b vmaxexp.mxint8.fp32 r9:r8, dma17, r27:r26
+# CHECK: 78c: bc 20 68 0a vmaxexp.mxint8.fp32 r21:r20, dma1, r19:r18
+# CHECK: 790: bc 20 ec a6 vmaxexp.mxint8.fp32 r23:r22, dmb20, r23:r22
+# CHECK: 794: bc 20 38 7d vmaxexp.mxint8.fp32 r29:r28, dmb15, r9:r8
+# CHECK: 798: bc 20 cc ac vmaxexp.mxint8.fp32 r7:r6, dmb21, r7:r6
+# CHECK: 79c: bc 20 1c 74 vmaxexp.mxint8.fp32 r15:r14, dmb14, r1:r0
+# CHECK: 7a0: bc 20 84 07 vmaxexp.mxint8.fp32 r3:r2, dmb0, r29:r28
+# CHECK: 7a4: bc 20 94 96 vmaxexp.mxint8.fp32 r11:r10, dmb18, r21:r20
+# CHECK: 7a8: bc 20 7c 60 vmaxexp.mxint8.fp32 r31:r30, dma12, r3:r2
+# CHECK: 7ac: bc 20 80 8c vmaxexp.mxint8.fp32 r1:r0, dmb17, r5:r4
+# CHECK: 7b0: bc 20 d8 e9 vmaxexp.mxint8.fp32 r13:r12, dma29, r15:r14
+# CHECK: 7b4: bc 20 a0 f1 vmaxexp.mxint8.fp32 r17:r16, dma30, r13:r12
+# CHECK: 7b8: bc 20 08 9f vmaxexp.mxint8.fp32 r5:r4, dmb19, r25:r24
+# CHECK: 7bc: bc 20 30 de vmaxexp.mxint8.fp32 r25:r24, dmb27, r17:r16
+# CHECK: 7c0: bc 20 74 21 vmaxexp.mxint8.fp32 r27:r26, dma4, r11:r10
+# CHECK: 7c4: bc 20 e4 fb vmaxexp.mxint8.fp32 r19:r18, dma31, r31:r30
+# CHECK: 7c8: bc 20 50 9b vmaxexp.mxint8.fp32 r9:r8, dma19, r27:r26
+# CHECK: 7cc: bc 20 68 5e vmaxexp.mxint8.fp32 r21:r20, dmb11, r19:r18
+# CHECK: 7d0: bc 20 ec 2e vmaxexp.mxint8.fp32 r23:r22, dmb5, r23:r22
+# CHECK: 7d4: bc 20 38 55 vmaxexp.mxint8.fp32 r29:r28, dmb10, r9:r8
+# CHECK: 7d8: bc 20 cc 10 vmaxexp.mxint8.fp32 r7:r6, dma2, r7:r6
+# CHECK: 7dc: bc 20 1c 70 vmaxexp.mxint8.fp32 r15:r14, dma14, r1:r0
+# CHECK: 7e0: bc 20 84 ff vmaxexp.mxint8.fp32 r3:r2, dmb31, r29:r28
+# CHECK: 7e4: bc 20 94 be vmaxexp.mxint8.fp32 r11:r10, dmb23, r21:r20
+# CHECK: 7e8: bc 20 7c d0 vmaxexp.mxint8.fp32 r31:r30, dma26, r3:r2
+# CHECK: 7ec: bc 20 80 90 vmaxexp.mxint8.fp32 r1:r0, dma18, r5:r4
+# CHECK: 7f0: bc 20 d8 a1 vmaxexp.mxint8.fp32 r13:r12, dma20, r15:r14
+# CHECK: 7f4: bc 20 a0 cd vmaxexp.mxint8.fp32 r17:r16, dmb25, r13:r12
+# CHECK: 7f8: bc 20 08 d7 vmaxexp.mxint8.fp32 r5:r4, dmb26, r25:r24
+# CHECK: 7fc: bc 20 30 86 vmaxexp.mxint8.fp32 r25:r24, dmb16, r17:r16

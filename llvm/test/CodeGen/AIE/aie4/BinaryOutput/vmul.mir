@@ -1,0 +1,2538 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMUL_vmul_B_R_Y_mBM_imm
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmalh23, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll31, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmall30, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahh26, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmalh10, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahh1, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmalh8, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl29, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl19, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh6, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahl11, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmblh10, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmalh18, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh16, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbll7, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmblh1, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbll1, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmblh7, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahl31, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh27, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh7, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl29, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmahl6, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmalh29, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahh14, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll3, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh13, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahh16, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbll15, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl0, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmalh25, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmall18, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmblh20, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmalh17, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh14, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahh24, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbll16, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmalh5, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl4, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahh18, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahl0, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh23, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh11, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahl21, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmblh4, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahh13, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmahl10, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahh30, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahl25, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmall4, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahl2, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmall22, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahh8, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmall28, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl20, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl5, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahh15, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh10, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh15, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmblh3, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmall5, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbll9, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl16, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmall6, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl18, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmblh21, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh4, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahl18, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmall3, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh24, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmblh13, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahh2, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall19, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl27, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmall10, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh13, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh9, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahl26, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmahh20, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbll25, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmalh24, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmalh27, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmblh28, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmall2, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahl15, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmall20, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmblh12, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl19, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh6, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll11, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmall21, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmalh12, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmblh30, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh19, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmall16, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl17, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbll29, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh10, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbll26, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbll0, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmblh22, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl2, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmall27, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh23, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh21, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh21, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh1, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmall9, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmall17, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbll2, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh11, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh15, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahl9, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl3, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl21, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl12, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh5, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh29, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmblh0, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahh31, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahl16, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmalh21, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmall14, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmall23, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh3, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahl4, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl9, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbll24, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh17, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl31, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh0, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmalh20, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmblh8, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh17, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh22, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmblh5, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmalh6, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll17, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahh5, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl13, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl30, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh2, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmahl24, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh25, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbll22, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmall12, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl23, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmall15, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmalh2, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl26, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbll21, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl13, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall7, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll23, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbll10, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmblh23, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahh7, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh2, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbll20, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh18, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh28, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh24, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahh28, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahh9, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbll5, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh27, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl15, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmalh3, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahl14, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh11, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahl22, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbll30, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahh25, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmall13, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl24, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmalh0, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall1, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll18, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmall24, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh1, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahl7, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahl8, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh8, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbll8, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmblh6, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahl28, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahl23, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbll13, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl25, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmall0, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmalh28, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh14, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall8, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmall26, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh22, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmalh16, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl7, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahl1, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmalh31, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl12, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahh27, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahl3, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbll27, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl28, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmalh26, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbll28, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmblh14, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmblh31, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall11, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl1, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmahh0, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmahl27, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl11, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahh12, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl10, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmahl5, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmall31, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh22, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmblh26, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmalh9, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh16, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmblh9, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl17, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh20, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmbll14, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahh19, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh30, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh12, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmahh3, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahl20, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbll19, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl6, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmblh18, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmahl30, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh26, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbll6, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmalh7, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmahh4, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh31, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmall25, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahh17, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmbll4, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl22, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh29, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmall29, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh4, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh19, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl14, $r0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_mBM_imm $bmahh29, $r4, $r13, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_mBM_imm $bmblh11, $r3, $r11, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_mBM_imm $bmalh19, $r2, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_R_Y_mBM_imm $bmblh25, $r1, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_mBM_imm $bmbll12, $r2, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_mBM_imm $bmbhl8, $r1, $r12, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_mBM_imm $bmbhh30, $r3, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_mBM_imm $bmblh15, $r0, $r8, implicit $crvecsat
+
+    ; VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID
+    $y2, $idx3 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx3, $r1, $r15, $bmahh, implicit $crvecsat
+    $y0, $idx7 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx7, $r4, $r12, $bmbhh, implicit $crvecsat
+    $y1, $idx1 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx1, $r2, $r9, $bmall, implicit $crvecsat
+    $y5, $idx5 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx5, $r3, $r11, $bmblh, implicit $crvecsat
+    $y6, $idx0 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx0, $r1, $r13, $bmbll, implicit $crvecsat
+    $y3, $idx4 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx4, $r3, $r10, $bmalh, implicit $crvecsat
+    $y7, $idx6 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx6, $r2, $r14, $bmbhl, implicit $crvecsat
+    $y4, $idx2 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_pm_ID $idx2, $r0, $r8, $bmahl, implicit $crvecsat
+
+    ; VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID
+    $y3 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx6, $r2, $r11, $bmblh, implicit $crvecsat
+    $y1 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx4, $r3, $r9, $bmbhh, implicit $crvecsat
+    $y2 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx5, $r0, $r12, $bmalh, implicit $crvecsat
+    $y6 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx7, $r1, $r15, $bmall, implicit $crvecsat
+    $y4 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx3, $r4, $r13, $bmbhl, implicit $crvecsat
+    $y5 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx0, $r1, $r8, $bmahl, implicit $crvecsat
+    $y0 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx1, $r3, $r14, $bmahh, implicit $crvecsat
+    $y7 = VMUL_vmul_B_R_Y_idx_mBM_idx_mI_idx_raw_ID $idx2, $r2, $r10, $bmbll, implicit $crvecsat
+
+    ; VMUL_vmul_B_X_Y_mBM_imm
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl28, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahl18, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbll15, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahl15, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahl0, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbll13, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmall25, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh3, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl6, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmalh1, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmalh22, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbll24, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl24, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbll19, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmall28, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh21, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmall3, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh16, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh3, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahh24, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl9, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh17, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmall24, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmall12, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh1, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl2, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbll2, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmalh13, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh29, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmall14, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll16, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmall29, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl5, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl12, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh25, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl20, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmalh28, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahl3, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll9, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahl9, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh26, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmblh6, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh30, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh9, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahh27, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahh8, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh6, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmblh7, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmall9, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh29, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmalh10, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmblh13, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh7, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmalh23, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh30, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahl26, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl14, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbll30, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbll31, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh6, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahh1, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmblh12, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh8, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahh5, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmall21, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl0, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmalh17, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmall23, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahl20, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmblh9, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahh0, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbll25, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmalh15, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl18, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh29, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbll10, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahl6, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh25, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh4, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmblh31, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbll14, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahh28, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh21, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmblh20, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmall31, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl21, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh31, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh7, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmblh30, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl16, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh14, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmall17, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl3, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl1, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh24, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh20, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbll28, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahh6, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbll1, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahh19, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmall8, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmalh9, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahl24, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl29, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmall4, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmall10, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh14, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmall0, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh18, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh20, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahh4, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahl11, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmblh11, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbll23, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh16, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmalh26, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl25, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahl28, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll26, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh22, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmall1, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh18, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh26, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbll0, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmalh11, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahl29, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl4, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmblh17, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl23, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl31, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl19, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmalh29, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmalh21, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahh9, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahl25, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbll21, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl26, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahl31, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh5, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmalh0, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh28, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh28, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahl1, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahh17, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl12, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahh18, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmall22, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahh13, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahl13, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahh25, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahl7, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh19, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl30, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl7, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl22, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmblh21, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmall26, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmall27, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh27, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmall7, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl17, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmalh12, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl14, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahh15, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahl30, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmall20, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh3, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmblh27, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl13, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmall2, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh23, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahl19, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl8, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh10, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll29, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbll4, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl15, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahh22, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh2, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh0, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh2, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmall19, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmall30, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh4, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh23, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahl27, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahl4, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl17, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmalh16, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmall13, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh31, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahl21, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmahl16, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmblh23, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahl2, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh13, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh1, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl5, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahh31, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh24, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh14, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbll11, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh3, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmall6, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmall15, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmblh5, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll3, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmall11, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmalh2, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh27, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl11, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbll27, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh24, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbll8, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmblh19, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmall16, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbll5, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbll17, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh12, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmalh5, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmblh4, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl27, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmall5, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmahh20, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmblh0, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmbll6, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl23, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmblh22, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahh10, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmahh2, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmbll22, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmalh14, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh30, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahl8, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmblh15, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbhl10, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmahh26, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmblh16, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmahl10, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmblh8, $x3, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbll18, $x13, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmalh25, $x12, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmall18, $x15, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmbll12, $x10, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh15, $x5, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh12, $x9, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmblh10, $x8, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh8, $x6, $r15, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_mBM_imm $bmbll7, $x1, $r12, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_mBM_imm $bmahl22, $x7, $r10, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_mBM_imm $bmahh7, $x4, $r11, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_mBM_imm $bmahh11, $x2, $r14, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_mBM_imm $bmbhh11, $x11, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_mBM_imm $bmalh19, $x14, $r13, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_mBM_imm $bmalh18, $x0, $r8, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_mBM_imm $bmbll20, $x3, $r15, implicit $crvecsat
+
+    ; VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID
+    $y5, $idx2 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx2, $x8, $r11, $bmalh, implicit $crvecsat
+    $y4, $idx5 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx5, $x7, $r9, $bmblh, implicit $crvecsat
+    $y7, $idx4 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx4, $x9, $r15, $bmahl, implicit $crvecsat
+    $y2, $idx3 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx3, $x2, $r10, $bmbhh, implicit $crvecsat
+    $y0, $idx1 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx1, $x10, $r13, $bmahh, implicit $crvecsat
+    $y3, $idx0 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx0, $x4, $r12, $bmall, implicit $crvecsat
+    $y6, $idx7 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx7, $x14, $r14, $bmbll, implicit $crvecsat
+    $y1, $idx6 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx6, $x11, $r8, $bmbhl, implicit $crvecsat
+    $y5, $idx2 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx2, $x0, $r11, $bmalh, implicit $crvecsat
+    $y4, $idx5 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx5, $x13, $r9, $bmblh, implicit $crvecsat
+    $y7, $idx4 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx4, $x1, $r15, $bmahl, implicit $crvecsat
+    $y2, $idx3 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx3, $x12, $r10, $bmbhh, implicit $crvecsat
+    $y0, $idx1 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx1, $x15, $r13, $bmahh, implicit $crvecsat
+    $y3, $idx0 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx0, $x3, $r12, $bmall, implicit $crvecsat
+    $y6, $idx7 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx7, $x6, $r14, $bmbll, implicit $crvecsat
+    $y1, $idx6 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_pm_ID $idx6, $x5, $r8, $bmbhl, implicit $crvecsat
+
+    ; VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID
+    $y5 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx0, $x5, $r11, $bmbhl, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx2, $x9, $r12, $bmahh, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx7, $x6, $r10, $bmalh, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx3, $x15, $r13, $bmbhh, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx4, $x14, $r15, $bmbll, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx1, $x3, $r14, $bmahl, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx6, $x12, $r8, $bmall, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx5, $x13, $r9, $bmblh, implicit $crvecsat
+    $y5 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx0, $x1, $r11, $bmbhl, implicit $crvecsat
+    $y6 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx2, $x11, $r12, $bmahh, implicit $crvecsat
+    $y2 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx7, $x8, $r10, $bmalh, implicit $crvecsat
+    $y7 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx3, $x10, $r13, $bmbhh, implicit $crvecsat
+    $y3 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx4, $x4, $r15, $bmbll, implicit $crvecsat
+    $y4 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx1, $x2, $r14, $bmahl, implicit $crvecsat
+    $y1 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx6, $x0, $r8, $bmall, implicit $crvecsat
+    $y0 = VMUL_vmul_B_X_Y_idx_mBM_idx_mI_idx_raw_ID $idx5, $x7, $r9, $bmblh, implicit $crvecsat
+
+    ; VMUL_vmul_X_R_Y
+    $y0 = VMUL_vmul_X_R_Y $x5, $r2, $r14, implicit $crvecsat
+    $y6 = VMUL_vmul_X_R_Y $x6, $r1, $r15, implicit $crvecsat
+    $y2 = VMUL_vmul_X_R_Y $x2, $r4, $r11, implicit $crvecsat
+    $y5 = VMUL_vmul_X_R_Y $x4, $r0, $r13, implicit $crvecsat
+    $y3 = VMUL_vmul_X_R_Y $x10, $r3, $r9, implicit $crvecsat
+    $y4 = VMUL_vmul_X_R_Y $x8, $r3, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_X_R_Y $x12, $r2, $r8, implicit $crvecsat
+    $y1 = VMUL_vmul_X_R_Y $x15, $r1, $r12, implicit $crvecsat
+    $y0 = VMUL_vmul_X_R_Y $x9, $r2, $r14, implicit $crvecsat
+    $y6 = VMUL_vmul_X_R_Y $x0, $r1, $r15, implicit $crvecsat
+    $y2 = VMUL_vmul_X_R_Y $x13, $r4, $r11, implicit $crvecsat
+    $y5 = VMUL_vmul_X_R_Y $x11, $r0, $r13, implicit $crvecsat
+    $y3 = VMUL_vmul_X_R_Y $x1, $r3, $r9, implicit $crvecsat
+    $y4 = VMUL_vmul_X_R_Y $x7, $r3, $r10, implicit $crvecsat
+    $y7 = VMUL_vmul_X_R_Y $x3, $r2, $r8, implicit $crvecsat
+    $y1 = VMUL_vmul_X_R_Y $x14, $r1, $r12, implicit $crvecsat
+
+    ; VMUL_vmul_X_X_Y
+    $y5 = VMUL_vmul_X_X_Y $x11, $x10, $r10, implicit $crvecsat
+    $y2 = VMUL_vmul_X_X_Y $x10, $x3, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_X_X_Y $x2, $x0, $r12, implicit $crvecsat
+    $y3 = VMUL_vmul_X_X_Y $x12, $x9, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_X_X_Y $x5, $x14, $r13, implicit $crvecsat
+    $y4 = VMUL_vmul_X_X_Y $x8, $x11, $r8, implicit $crvecsat
+    $y7 = VMUL_vmul_X_X_Y $x6, $x12, $r15, implicit $crvecsat
+    $y1 = VMUL_vmul_X_X_Y $x9, $x8, $r11, implicit $crvecsat
+    $y5 = VMUL_vmul_X_X_Y $x7, $x1, $r10, implicit $crvecsat
+    $y2 = VMUL_vmul_X_X_Y $x4, $x4, $r9, implicit $crvecsat
+    $y6 = VMUL_vmul_X_X_Y $x14, $x7, $r12, implicit $crvecsat
+    $y3 = VMUL_vmul_X_X_Y $x13, $x13, $r14, implicit $crvecsat
+    $y0 = VMUL_vmul_X_X_Y $x3, $x6, $r13, implicit $crvecsat
+    $y4 = VMUL_vmul_X_X_Y $x15, $x2, $r8, implicit $crvecsat
+    $y7 = VMUL_vmul_X_X_Y $x0, $x5, $r15, implicit $crvecsat
+    $y1 = VMUL_vmul_X_X_Y $x1, $x15, $r11, implicit $crvecsat
+
+    ; VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah29, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh23, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh3, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah0, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah19, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl19, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal21, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal14, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl1, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal12, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl12, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh19, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl9, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah16, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl21, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah9, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh28, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah17, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh9, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah4, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal23, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal10, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal7, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal29, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh17, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl7, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal16, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh6, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl13, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh13, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah1, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl26, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh8, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah22, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal30, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh12, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah6, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh1, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal31, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl20, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal5, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah15, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh5, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah28, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh10, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl8, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah3, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh2, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh25, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh20, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal25, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl30, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah23, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah31, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah20, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal2, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh0, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah25, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl17, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh30, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl0, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh18, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal3, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal22, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal26, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh4, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl6, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah26, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah21, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh31, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl25, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah27, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal24, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl10, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah5, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl16, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl14, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah18, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh15, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh21, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal1, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah2, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl3, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah10, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl18, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh11, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah7, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal9, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal8, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl24, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal6, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh24, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah12, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal18, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal27, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl29, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl11, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh14, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl22, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl27, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal0, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah11, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal20, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah13, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl31, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah14, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal28, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh29, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl5, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal4, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal11, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl15, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal13, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl4, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh22, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh7, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal19, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl23, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal17, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah8, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah24, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl28, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmal15, $r3, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh26, $r4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh16, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmah30, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbh27, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_mCM_imm $cmbl2, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID
+    $y1, $idx6 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx6, $r3, $r8, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6, $idx0 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx0, $r2, $r9, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3, $idx2 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx2, $r4, $r10, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7, $idx3 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx3, $r1, $r14, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2, $idx7 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx7, $r0, $r13, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0, $idx4 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx4, $r1, $r15, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5, $idx1 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx1, $r3, $r12, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4, $idx5 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx5, $r2, $r11, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID
+    $y5 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx4, $r2, $r13, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx6, $r0, $r11, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx5, $r3, $r12, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx1, $r3, $r9, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx2, $r4, $r8, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx7, $r2, $r14, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx3, $r1, $r10, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx0, $r1, $r15, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah13, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh30, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah20, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh6, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal21, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah2, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl23, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh5, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl12, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah24, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal7, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh7, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal20, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl21, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl25, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh22, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah5, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh11, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal18, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh23, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl16, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl11, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl6, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl2, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl15, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl10, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah16, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl9, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah12, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal12, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl0, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal16, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl5, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah31, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah3, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl22, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh16, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal8, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl3, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah0, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal23, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal14, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah9, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal0, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh8, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah28, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah23, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah10, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal22, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal6, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal9, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh17, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh19, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh25, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl14, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl8, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal25, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl20, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah22, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl24, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl13, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal10, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah11, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl31, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal4, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh2, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal3, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah17, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah26, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh24, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl27, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl26, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh27, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl28, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah27, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah18, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh9, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl30, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal30, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal27, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah4, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah6, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal19, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah25, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah8, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal29, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh14, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah21, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh26, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah30, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah14, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal24, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal17, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl19, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah15, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal11, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh21, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal1, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh15, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh0, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal13, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah19, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah1, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh4, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl18, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl4, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh3, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal15, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal26, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh29, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal28, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh12, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal5, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh10, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh1, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh20, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh28, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl7, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl29, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh13, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah29, $y6, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh18, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbh31, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmah7, $y1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl1, $y7, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmbl17, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal2, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_mCM_imm $cmal31, $y3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID
+    $y7, $idx6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx6, $y5, $r13, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5, $idx1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx1, $y4, $r8, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2, $idx2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx2, $y1, $r9, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3, $idx5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx5, $y3, $r15, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6, $idx0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx0, $y7, $r12, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4, $idx3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx3, $y2, $r10, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1, $idx7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx7, $y0, $r11, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0, $idx4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx4, $y6, $r14, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID
+    $y2 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx6, $y5, $r9, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx2, $y4, $r8, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx4, $y7, $r13, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx7, $y1, $r15, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx1, $y2, $r11, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx0, $y6, $r12, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx3, $y0, $r10, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx5, $y3, $r14, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_Y_R_Y
+    $y2 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y5, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y1, $r3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y3, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y7, $r1, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y6, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y4, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y0, $r4, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_64_vmul_f16_2x_Y_R_Y $y2, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_64_vmul_f16_2x_Y_Y_Y
+    $y0 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y5, $y5, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y4, $y4, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y6, $y6, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y3, $y0, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y7, $y7, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y0, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y1, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_64_vmul_f16_2x_Y_Y_Y $y2, $y3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f16_X_R_Y
+    $y1 = VMUL_f_vmul_f16_X_R_Y $x1, $r0, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f16_X_R_Y $x3, $r1, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f16_X_R_Y $x4, $r3, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f16_X_R_Y $x7, $r2, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f16_X_R_Y $x5, $r4, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f16_X_R_Y $x9, $r3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f16_X_R_Y $x0, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f16_X_R_Y $x2, $r1, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f16_X_R_Y $x13, $r0, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f16_X_R_Y $x14, $r1, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f16_X_R_Y $x12, $r3, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f16_X_R_Y $x15, $r2, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f16_X_R_Y $x8, $r4, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f16_X_R_Y $x10, $r3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f16_X_R_Y $x6, $r2, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f16_X_R_Y $x11, $r1, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f16_X_X_Y
+    $y2 = VMUL_f_vmul_f16_X_X_Y $x13, $x2, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f16_X_X_Y $x14, $x9, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f16_X_X_Y $x6, $x1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f16_X_X_Y $x12, $x12, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f16_X_X_Y $x8, $x0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f16_X_X_Y $x15, $x5, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f16_X_X_Y $x9, $x7, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f16_X_X_Y $x1, $x14, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f16_X_X_Y $x2, $x6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f16_X_X_Y $x11, $x10, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f16_X_X_Y $x7, $x11, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f16_X_X_Y $x5, $x13, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f16_X_X_Y $x3, $x15, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f16_X_X_Y $x0, $x4, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f16_X_X_Y $x10, $x3, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f16_X_X_Y $x4, $x8, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_R_Y_mCM_imm
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah24, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah23, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl29, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal18, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah22, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh19, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh27, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal3, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal23, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh3, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh4, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl24, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh26, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl17, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal20, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh1, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh16, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal13, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal31, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah17, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal1, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh25, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl25, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh18, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal25, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal9, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh29, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal24, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl8, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah30, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl14, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh15, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh23, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal8, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal15, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah19, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal14, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah12, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl12, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl26, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl21, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl20, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah31, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal21, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal12, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal4, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah26, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl6, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl22, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal29, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal10, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah15, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl23, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh31, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal2, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh12, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl19, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal11, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal0, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah14, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah5, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah3, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal16, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl16, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal7, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh24, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh17, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh20, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl2, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl31, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah13, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl27, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl3, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah10, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah7, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh13, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl1, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl10, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah16, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl28, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah2, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal22, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl5, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah18, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah21, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah27, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah9, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh7, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh0, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah28, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl18, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal19, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl11, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl0, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh6, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah4, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl9, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh8, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal28, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh11, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah6, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah8, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh30, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl15, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal27, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah1, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal26, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh5, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah11, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah0, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl4, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl30, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal30, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh14, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh22, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh21, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh28, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal5, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah25, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal17, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl7, $r1, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh10, $r2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah20, $r3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmal6, $r0, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh2, $r1, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbh9, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmbl13, $r2, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_mCM_imm $cmah29, $r4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID
+    $y5, $idx5 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx5, $r2, $r10, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1, $idx2 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx2, $r2, $r9, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4, $idx0 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx0, $r0, $r11, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6, $idx3 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx3, $r3, $r14, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2, $idx1 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx1, $r4, $r15, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0, $idx7 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx7, $r1, $r13, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3, $idx6 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx6, $r3, $r12, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7, $idx4 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_pm_ID $idx4, $r1, $r8, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID
+    $y0 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx1, $r2, $r11, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx0, $r1, $r9, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx6, $r3, $r12, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx2, $r4, $r14, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx4, $r3, $r15, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx7, $r2, $r13, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx3, $r1, $r8, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_R_Y_idx_mCM_idx_mI_idx_raw_ID $idx5, $r0, $r10, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_Y_Y_mCM_imm
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal30, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl5, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal27, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl29, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal2, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh15, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh6, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah9, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh28, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl21, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh14, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah3, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh21, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal8, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl1, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh0, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah27, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal0, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah5, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh8, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh23, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh13, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl19, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh1, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah17, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah1, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh19, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah0, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh16, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl11, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal17, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh4, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh20, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal13, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah6, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal3, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal25, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal14, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl27, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal7, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh18, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal19, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl15, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal5, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh12, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh9, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah26, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah28, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah30, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal23, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh27, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl28, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl7, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah31, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah15, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal21, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah18, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal16, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh10, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal20, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal10, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl6, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl0, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal28, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh5, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah11, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl8, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah7, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah24, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl20, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal4, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl23, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh30, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl31, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal9, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah16, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal22, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl30, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh7, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah25, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl2, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal6, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal31, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal15, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh11, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah23, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah29, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal18, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal24, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah10, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah20, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl3, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl4, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl10, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh31, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah14, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal1, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah13, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh25, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah12, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh26, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah21, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl13, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl24, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl16, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl17, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah19, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh2, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl22, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh24, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl12, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh3, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh17, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl14, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl26, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah2, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh22, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah22, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal26, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl18, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl9, $y3, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah4, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbl25, $y7, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmbh29, $y2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmah8, $y5, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal11, $y4, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal29, $y1, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_mCM_imm $cmal12, $y0, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID
+    $y7, $idx4 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx4, $y5, $r15, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2, $idx6 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx6, $y0, $r8, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6, $idx7 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx7, $y3, $r9, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3, $idx1 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx1, $y6, $r13, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4, $idx2 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx2, $y4, $r11, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0, $idx0 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx0, $y2, $r10, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1, $idx5 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx5, $y1, $r12, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5, $idx3 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_pm_ID $idx3, $y7, $r14, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID
+    $y7 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx4, $y7, $r9, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y5 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx7, $y6, $r11, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx5, $y2, $r10, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx6, $y0, $r12, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx2, $y5, $r13, $cmbl, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx0, $y3, $r14, $cmbh, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx3, $y4, $r8, $cmah, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_C_Y_Y_idx_mCM_idx_mI_idx_raw_ID $idx1, $y1, $r15, $cmal, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_Y_R_Y
+    $y5 = VMUL_f_vmul_f32_Y_R_Y $y2, $r4, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_Y_R_Y $y0, $r0, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_Y_R_Y $y3, $r2, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_Y_R_Y $y7, $r3, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_Y_R_Y $y1, $r2, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_Y_R_Y $y6, $r3, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_Y_R_Y $y4, $r1, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_Y_R_Y $y5, $r1, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+
+    ; VMUL_f_vmul_f32_Y_Y_Y
+    $y5 = VMUL_f_vmul_f32_Y_Y_Y $y4, $y4, $r10, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y1 = VMUL_f_vmul_f32_Y_Y_Y $y7, $y3, $r9, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y6 = VMUL_f_vmul_f32_Y_Y_Y $y3, $y5, $r8, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y3 = VMUL_f_vmul_f32_Y_Y_Y $y2, $y0, $r15, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y7 = VMUL_f_vmul_f32_Y_Y_Y $y1, $y7, $r13, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y4 = VMUL_f_vmul_f32_Y_Y_Y $y0, $y1, $r11, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y0 = VMUL_f_vmul_f32_Y_Y_Y $y5, $y2, $r12, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $y2 = VMUL_f_vmul_f32_Y_Y_Y $y6, $y6, $r14, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: 5c 00 e9 b6 vmul y5, bmalh23, r4, r13
+# CHECK: 4: 5c c0 e4 67 vmul y1, bmbll31, r3, r11
+# CHECK: 8: 5c 80 c0 f3 vmul y4, bmall30, r2, r15
+# CHECK: c: 5c 40 58 4f vmul y3, bmahh26, r1, r10
+# CHECK: 10: 5c 80 48 3d vmul y7, bmalh10, r2, r9
+# CHECK: 14: 5c 40 38 98 vmul y6, bmahh1, r1, r12
+# CHECK: 18: 5c c0 08 c9 vmul y2, bmalh8, r3, r14
+# CHECK: 1c: 5c 00 b0 03 vmul y0, bmahl29, r0, r8
+# CHECK: 20: 5c 00 75 b6 vmul y5, bmbhl19, r4, r13
+# CHECK: 24: 5c c0 d8 64 vmul y1, bmahh6, r3, r11
+# CHECK: 28: 5c 80 70 f1 vmul y4, bmahl11, r2, r15
+# CHECK: 2c: 5c 40 4c 4d vmul y3, bmblh10, r1, r10
+# CHECK: 30: 5c 80 48 3e vmul y7, bmalh18, r2, r9
+# CHECK: 34: 5c 40 0c 9a vmul y6, bmblh16, r1, r12
+# CHECK: 38: 5c c0 e4 c8 vmul y2, bmbll7, r3, r14
+# CHECK: 3c: 5c 00 2c 00 vmul y0, bmblh1, r0, r8
+# CHECK: 40: 5c 00 25 b4 vmul y5, bmbll1, r4, r13
+# CHECK: 44: 5c c0 ec 64 vmul y1, bmblh7, r3, r11
+# CHECK: 48: 5c 80 f0 f3 vmul y4, bmahl31, r2, r15
+# CHECK: 4c: 5c 40 7c 4f vmul y3, bmbhh27, r1, r10
+# CHECK: 50: 5c 80 fc 3c vmul y7, bmbhh7, r2, r9
+# CHECK: 54: 5c 40 b4 9b vmul y6, bmbhl29, r1, r12
+# CHECK: 58: 5c c0 d0 c8 vmul y2, bmahl6, r3, r14
+# CHECK: 5c: 5c 00 a8 03 vmul y0, bmalh29, r0, r8
+# CHECK: 60: 5c 00 d9 b5 vmul y5, bmahh14, r4, r13
+# CHECK: 64: 5c c0 64 64 vmul y1, bmbll3, r3, r11
+# CHECK: 68: 5c 80 a8 f1 vmul y4, bmalh13, r2, r15
+# CHECK: 6c: 5c 40 18 4e vmul y3, bmahh16, r1, r10
+# CHECK: 70: 5c 80 e4 3d vmul y7, bmbll15, r2, r9
+# CHECK: 74: 5c 40 14 98 vmul y6, bmbhl0, r1, r12
+# CHECK: 78: 5c c0 28 cb vmul y2, bmalh25, r3, r14
+# CHECK: 7c: 5c 00 40 02 vmul y0, bmall18, r0, r8
+# CHECK: 80: 5c 00 8d b6 vmul y5, bmblh20, r4, r13
+# CHECK: 84: 5c c0 28 66 vmul y1, bmalh17, r3, r11
+# CHECK: 88: 5c 80 c8 f1 vmul y4, bmalh14, r2, r15
+# CHECK: 8c: 5c 40 18 4f vmul y3, bmahh24, r1, r10
+# CHECK: 90: 5c 80 04 3e vmul y7, bmbll16, r2, r9
+# CHECK: 94: 5c 40 a8 98 vmul y6, bmalh5, r1, r12
+# CHECK: 98: 5c c0 94 c8 vmul y2, bmbhl4, r3, r14
+# CHECK: 9c: 5c 00 58 02 vmul y0, bmahh18, r0, r8
+# CHECK: a0: 5c 00 11 b4 vmul y5, bmahl0, r4, r13
+# CHECK: a4: 5c c0 f8 66 vmul y1, bmahh23, r3, r11
+# CHECK: a8: 5c 80 68 f1 vmul y4, bmalh11, r2, r15
+# CHECK: ac: 5c 40 b0 4e vmul y3, bmahl21, r1, r10
+# CHECK: b0: 5c 80 8c 3c vmul y7, bmblh4, r2, r9
+# CHECK: b4: 5c 40 b8 99 vmul y6, bmahh13, r1, r12
+# CHECK: b8: 5c c0 50 c9 vmul y2, bmahl10, r3, r14
+# CHECK: bc: 5c 00 d8 03 vmul y0, bmahh30, r0, r8
+# CHECK: c0: 5c 00 31 b7 vmul y5, bmahl25, r4, r13
+# CHECK: c4: 5c c0 80 64 vmul y1, bmall4, r3, r11
+# CHECK: c8: 5c 80 50 f0 vmul y4, bmahl2, r2, r15
+# CHECK: cc: 5c 40 c0 4e vmul y3, bmall22, r1, r10
+# CHECK: d0: 5c 80 18 3d vmul y7, bmahh8, r2, r9
+# CHECK: d4: 5c 40 80 9b vmul y6, bmall28, r1, r12
+# CHECK: d8: 5c c0 94 ca vmul y2, bmbhl20, r3, r14
+# CHECK: dc: 5c 00 b4 00 vmul y0, bmbhl5, r0, r8
+# CHECK: e0: 5c 00 f9 b5 vmul y5, bmahh15, r4, r13
+# CHECK: e4: 5c c0 5c 65 vmul y1, bmbhh10, r3, r11
+# CHECK: e8: 5c 80 e8 f1 vmul y4, bmalh15, r2, r15
+# CHECK: ec: 5c 40 6c 4c vmul y3, bmblh3, r1, r10
+# CHECK: f0: 5c 80 a0 3c vmul y7, bmall5, r2, r9
+# CHECK: f4: 5c 40 24 99 vmul y6, bmbll9, r1, r12
+# CHECK: f8: 5c c0 14 ca vmul y2, bmbhl16, r3, r14
+# CHECK: fc: 5c 00 c0 00 vmul y0, bmall6, r0, r8
+# CHECK: 100: 5c 00 55 b6 vmul y5, bmbhl18, r4, r13
+# CHECK: 104: 5c c0 ac 66 vmul y1, bmblh21, r3, r11
+# CHECK: 108: 5c 80 88 f0 vmul y4, bmalh4, r2, r15
+# CHECK: 10c: 5c 40 50 4e vmul y3, bmahl18, r1, r10
+# CHECK: 110: 5c 80 60 3c vmul y7, bmall3, r2, r9
+# CHECK: 114: 5c 40 0c 9b vmul y6, bmblh24, r1, r12
+# CHECK: 118: 5c c0 ac c9 vmul y2, bmblh13, r3, r14
+# CHECK: 11c: 5c 00 58 00 vmul y0, bmahh2, r0, r8
+# CHECK: 120: 5c 00 61 b6 vmul y5, bmall19, r4, r13
+# CHECK: 124: 5c c0 74 67 vmul y1, bmbhl27, r3, r11
+# CHECK: 128: 5c 80 40 f1 vmul y4, bmall10, r2, r15
+# CHECK: 12c: 5c 40 bc 4d vmul y3, bmbhh13, r1, r10
+# CHECK: 130: 5c 80 3c 3d vmul y7, bmbhh9, r2, r9
+# CHECK: 134: 5c 40 50 9b vmul y6, bmahl26, r1, r12
+# CHECK: 138: 5c c0 98 ca vmul y2, bmahh20, r3, r14
+# CHECK: 13c: 5c 00 24 03 vmul y0, bmbll25, r0, r8
+# CHECK: 140: 5c 00 09 b7 vmul y5, bmalh24, r4, r13
+# CHECK: 144: 5c c0 68 67 vmul y1, bmalh27, r3, r11
+# CHECK: 148: 5c 80 8c f3 vmul y4, bmblh28, r2, r15
+# CHECK: 14c: 5c 40 40 4c vmul y3, bmall2, r1, r10
+# CHECK: 150: 5c 80 f0 3d vmul y7, bmahl15, r2, r9
+# CHECK: 154: 5c 40 80 9a vmul y6, bmall20, r1, r12
+# CHECK: 158: 5c c0 8c c9 vmul y2, bmblh12, r3, r14
+# CHECK: 15c: 5c 00 70 02 vmul y0, bmahl19, r0, r8
+# CHECK: 160: 5c 00 dd b4 vmul y5, bmbhh6, r4, r13
+# CHECK: 164: 5c c0 64 65 vmul y1, bmbll11, r3, r11
+# CHECK: 168: 5c 80 a0 f2 vmul y4, bmall21, r2, r15
+# CHECK: 16c: 5c 40 88 4d vmul y3, bmalh12, r1, r10
+# CHECK: 170: 5c 80 cc 3f vmul y7, bmblh30, r2, r9
+# CHECK: 174: 5c 40 6c 9a vmul y6, bmblh19, r1, r12
+# CHECK: 178: 5c c0 00 ca vmul y2, bmall16, r3, r14
+# CHECK: 17c: 5c 00 30 02 vmul y0, bmahl17, r0, r8
+# CHECK: 180: 5c 00 a5 b7 vmul y5, bmbll29, r4, r13
+# CHECK: 184: 5c c0 58 65 vmul y1, bmahh10, r3, r11
+# CHECK: 188: 5c 80 44 f3 vmul y4, bmbll26, r2, r15
+# CHECK: 18c: 5c 40 04 4c vmul y3, bmbll0, r1, r10
+# CHECK: 190: 5c 80 cc 3e vmul y7, bmblh22, r2, r9
+# CHECK: 194: 5c 40 54 98 vmul y6, bmbhl2, r1, r12
+# CHECK: 198: 5c c0 60 cb vmul y2, bmall27, r3, r14
+# CHECK: 19c: 5c 00 fc 02 vmul y0, bmbhh23, r0, r8
+# CHECK: 1a0: 5c 00 bd b6 vmul y5, bmbhh21, r4, r13
+# CHECK: 1a4: 5c c0 b8 66 vmul y1, bmahh21, r3, r11
+# CHECK: 1a8: 5c 80 28 f0 vmul y4, bmalh1, r2, r15
+# CHECK: 1ac: 5c 40 20 4d vmul y3, bmall9, r1, r10
+# CHECK: 1b0: 5c 80 20 3e vmul y7, bmall17, r2, r9
+# CHECK: 1b4: 5c 40 44 98 vmul y6, bmbll2, r1, r12
+# CHECK: 1b8: 5c c0 7c c9 vmul y2, bmbhh11, r3, r14
+# CHECK: 1bc: 5c 00 fc 01 vmul y0, bmbhh15, r0, r8
+# CHECK: 1c0: 5c 00 31 b5 vmul y5, bmahl9, r4, r13
+# CHECK: 1c4: 5c c0 74 64 vmul y1, bmbhl3, r3, r11
+# CHECK: 1c8: 5c 80 b4 f2 vmul y4, bmbhl21, r2, r15
+# CHECK: 1cc: 5c 40 94 4d vmul y3, bmbhl12, r1, r10
+# CHECK: 1d0: 5c 80 bc 3c vmul y7, bmbhh5, r2, r9
+# CHECK: 1d4: 5c 40 ac 9b vmul y6, bmblh29, r1, r12
+# CHECK: 1d8: 5c c0 0c c8 vmul y2, bmblh0, r3, r14
+# CHECK: 1dc: 5c 00 f8 03 vmul y0, bmahh31, r0, r8
+# CHECK: 1e0: 5c 00 11 b6 vmul y5, bmahl16, r4, r13
+# CHECK: 1e4: 5c c0 a8 66 vmul y1, bmalh21, r3, r11
+# CHECK: 1e8: 5c 80 c0 f1 vmul y4, bmall14, r2, r15
+# CHECK: 1ec: 5c 40 e0 4e vmul y3, bmall23, r1, r10
+# CHECK: 1f0: 5c 80 7c 3c vmul y7, bmbhh3, r2, r9
+# CHECK: 1f4: 5c 40 90 98 vmul y6, bmahl4, r1, r12
+# CHECK: 1f8: 5c c0 34 c9 vmul y2, bmbhl9, r3, r14
+# CHECK: 1fc: 5c 00 04 03 vmul y0, bmbll24, r0, r8
+# CHECK: 200: 5c 00 3d b6 vmul y5, bmbhh17, r4, r13
+# CHECK: 204: 5c c0 f4 67 vmul y1, bmbhl31, r3, r11
+# CHECK: 208: 5c 80 1c f0 vmul y4, bmbhh0, r2, r15
+# CHECK: 20c: 5c 40 88 4e vmul y3, bmalh20, r1, r10
+# CHECK: 210: 5c 80 0c 3d vmul y7, bmblh8, r2, r9
+# CHECK: 214: 5c 40 2c 9a vmul y6, bmblh17, r1, r12
+# CHECK: 218: 5c c0 dc ca vmul y2, bmbhh22, r3, r14
+# CHECK: 21c: 5c 00 ac 00 vmul y0, bmblh5, r0, r8
+# CHECK: 220: 5c 00 c9 b4 vmul y5, bmalh6, r4, r13
+# CHECK: 224: 5c c0 24 66 vmul y1, bmbll17, r3, r11
+# CHECK: 228: 5c 80 b8 f0 vmul y4, bmahh5, r2, r15
+# CHECK: 22c: 5c 40 b4 4d vmul y3, bmbhl13, r1, r10
+# CHECK: 230: 5c 80 d4 3f vmul y7, bmbhl30, r2, r9
+# CHECK: 234: 5c 40 4c 98 vmul y6, bmblh2, r1, r12
+# CHECK: 238: 5c c0 10 cb vmul y2, bmahl24, r3, r14
+# CHECK: 23c: 5c 00 3c 03 vmul y0, bmbhh25, r0, r8
+# CHECK: 240: 5c 00 c5 b6 vmul y5, bmbll22, r4, r13
+# CHECK: 244: 5c c0 80 65 vmul y1, bmall12, r3, r11
+# CHECK: 248: 5c 80 f4 f2 vmul y4, bmbhl23, r2, r15
+# CHECK: 24c: 5c 40 e0 4d vmul y3, bmall15, r1, r10
+# CHECK: 250: 5c 80 48 3c vmul y7, bmalh2, r2, r9
+# CHECK: 254: 5c 40 54 9b vmul y6, bmbhl26, r1, r12
+# CHECK: 258: 5c c0 a4 ca vmul y2, bmbll21, r3, r14
+# CHECK: 25c: 5c 00 b0 01 vmul y0, bmahl13, r0, r8
+# CHECK: 260: 5c 00 e1 b4 vmul y5, bmall7, r4, r13
+# CHECK: 264: 5c c0 e4 66 vmul y1, bmbll23, r3, r11
+# CHECK: 268: 5c 80 44 f1 vmul y4, bmbll10, r2, r15
+# CHECK: 26c: 5c 40 ec 4e vmul y3, bmblh23, r1, r10
+# CHECK: 270: 5c 80 f8 3c vmul y7, bmahh7, r2, r9
+# CHECK: 274: 5c 40 5c 98 vmul y6, bmbhh2, r1, r12
+# CHECK: 278: 5c c0 84 ca vmul y2, bmbll20, r3, r14
+# CHECK: 27c: 5c 00 5c 02 vmul y0, bmbhh18, r0, r8
+# CHECK: 280: 5c 00 9d b7 vmul y5, bmbhh28, r4, r13
+# CHECK: 284: 5c c0 1c 67 vmul y1, bmbhh24, r3, r11
+# CHECK: 288: 5c 80 98 f3 vmul y4, bmahh28, r2, r15
+# CHECK: 28c: 5c 40 38 4d vmul y3, bmahh9, r1, r10
+# CHECK: 290: 5c 80 a4 3c vmul y7, bmbll5, r2, r9
+# CHECK: 294: 5c 40 6c 9b vmul y6, bmblh27, r1, r12
+# CHECK: 298: 5c c0 f4 c9 vmul y2, bmbhl15, r3, r14
+# CHECK: 29c: 5c 00 68 00 vmul y0, bmalh3, r0, r8
+# CHECK: 2a0: 5c 00 d1 b5 vmul y5, bmahl14, r4, r13
+# CHECK: 2a4: 5c c0 78 65 vmul y1, bmahh11, r3, r11
+# CHECK: 2a8: 5c 80 d0 f2 vmul y4, bmahl22, r2, r15
+# CHECK: 2ac: 5c 40 c4 4f vmul y3, bmbll30, r1, r10
+# CHECK: 2b0: 5c 80 38 3f vmul y7, bmahh25, r2, r9
+# CHECK: 2b4: 5c 40 a0 99 vmul y6, bmall13, r1, r12
+# CHECK: 2b8: 5c c0 14 cb vmul y2, bmbhl24, r3, r14
+# CHECK: 2bc: 5c 00 08 00 vmul y0, bmalh0, r0, r8
+# CHECK: 2c0: 5c 00 21 b4 vmul y5, bmall1, r4, r13
+# CHECK: 2c4: 5c c0 44 66 vmul y1, bmbll18, r3, r11
+# CHECK: 2c8: 5c 80 00 f3 vmul y4, bmall24, r2, r15
+# CHECK: 2cc: 5c 40 3c 4c vmul y3, bmbhh1, r1, r10
+# CHECK: 2d0: 5c 80 f0 3c vmul y7, bmahl7, r2, r9
+# CHECK: 2d4: 5c 40 10 99 vmul y6, bmahl8, r1, r12
+# CHECK: 2d8: 5c c0 1c c9 vmul y2, bmbhh8, r3, r14
+# CHECK: 2dc: 5c 00 04 01 vmul y0, bmbll8, r0, r8
+# CHECK: 2e0: 5c 00 cd b4 vmul y5, bmblh6, r4, r13
+# CHECK: 2e4: 5c c0 90 67 vmul y1, bmahl28, r3, r11
+# CHECK: 2e8: 5c 80 f0 f2 vmul y4, bmahl23, r2, r15
+# CHECK: 2ec: 5c 40 a4 4d vmul y3, bmbll13, r1, r10
+# CHECK: 2f0: 5c 80 34 3f vmul y7, bmbhl25, r2, r9
+# CHECK: 2f4: 5c 40 00 98 vmul y6, bmall0, r1, r12
+# CHECK: 2f8: 5c c0 88 cb vmul y2, bmalh28, r3, r14
+# CHECK: 2fc: 5c 00 dc 01 vmul y0, bmbhh14, r0, r8
+# CHECK: 300: 5c 00 01 b5 vmul y5, bmall8, r4, r13
+# CHECK: 304: 5c c0 40 67 vmul y1, bmall26, r3, r11
+# CHECK: 308: 5c 80 c8 f2 vmul y4, bmalh22, r2, r15
+# CHECK: 30c: 5c 40 08 4e vmul y3, bmalh16, r1, r10
+# CHECK: 310: 5c 80 f4 3c vmul y7, bmbhl7, r2, r9
+# CHECK: 314: 5c 40 30 98 vmul y6, bmahl1, r1, r12
+# CHECK: 318: 5c c0 e8 cb vmul y2, bmalh31, r3, r14
+# CHECK: 31c: 5c 00 90 01 vmul y0, bmahl12, r0, r8
+# CHECK: 320: 5c 00 79 b7 vmul y5, bmahh27, r4, r13
+# CHECK: 324: 5c c0 70 64 vmul y1, bmahl3, r3, r11
+# CHECK: 328: 5c 80 64 f3 vmul y4, bmbll27, r2, r15
+# CHECK: 32c: 5c 40 94 4f vmul y3, bmbhl28, r1, r10
+# CHECK: 330: 5c 80 48 3f vmul y7, bmalh26, r2, r9
+# CHECK: 334: 5c 40 84 9b vmul y6, bmbll28, r1, r12
+# CHECK: 338: 5c c0 cc c9 vmul y2, bmblh14, r3, r14
+# CHECK: 33c: 5c 00 ec 03 vmul y0, bmblh31, r0, r8
+# CHECK: 340: 5c 00 61 b5 vmul y5, bmall11, r4, r13
+# CHECK: 344: 5c c0 34 64 vmul y1, bmbhl1, r3, r11
+# CHECK: 348: 5c 80 18 f0 vmul y4, bmahh0, r2, r15
+# CHECK: 34c: 5c 40 70 4f vmul y3, bmahl27, r1, r10
+# CHECK: 350: 5c 80 74 3d vmul y7, bmbhl11, r2, r9
+# CHECK: 354: 5c 40 98 99 vmul y6, bmahh12, r1, r12
+# CHECK: 358: 5c c0 54 c9 vmul y2, bmbhl10, r3, r14
+# CHECK: 35c: 5c 00 b0 00 vmul y0, bmahl5, r0, r8
+# CHECK: 360: 5c 00 e1 b7 vmul y5, bmall31, r4, r13
+# CHECK: 364: 5c c0 d8 66 vmul y1, bmahh22, r3, r11
+# CHECK: 368: 5c 80 4c f3 vmul y4, bmblh26, r2, r15
+# CHECK: 36c: 5c 40 28 4d vmul y3, bmalh9, r1, r10
+# CHECK: 370: 5c 80 1c 3e vmul y7, bmbhh16, r2, r9
+# CHECK: 374: 5c 40 2c 99 vmul y6, bmblh9, r1, r12
+# CHECK: 378: 5c c0 34 ca vmul y2, bmbhl17, r3, r14
+# CHECK: 37c: 5c 00 9c 02 vmul y0, bmbhh20, r0, r8
+# CHECK: 380: 5c 00 c5 b5 vmul y5, bmbll14, r4, r13
+# CHECK: 384: 5c c0 78 66 vmul y1, bmahh19, r3, r11
+# CHECK: 388: 5c 80 c8 f3 vmul y4, bmalh30, r2, r15
+# CHECK: 38c: 5c 40 9c 4d vmul y3, bmbhh12, r1, r10
+# CHECK: 390: 5c 80 78 3c vmul y7, bmahh3, r2, r9
+# CHECK: 394: 5c 40 90 9a vmul y6, bmahl20, r1, r12
+# CHECK: 398: 5c c0 64 ca vmul y2, bmbll19, r3, r14
+# CHECK: 39c: 5c 00 d4 00 vmul y0, bmbhl6, r0, r8
+# CHECK: 3a0: 5c 00 4d b6 vmul y5, bmblh18, r4, r13
+# CHECK: 3a4: 5c c0 d0 67 vmul y1, bmahl30, r3, r11
+# CHECK: 3a8: 5c 80 5c f3 vmul y4, bmbhh26, r2, r15
+# CHECK: 3ac: 5c 40 c4 4c vmul y3, bmbll6, r1, r10
+# CHECK: 3b0: 5c 80 e8 3c vmul y7, bmalh7, r2, r9
+# CHECK: 3b4: 5c 40 98 98 vmul y6, bmahh4, r1, r12
+# CHECK: 3b8: 5c c0 fc cb vmul y2, bmbhh31, r3, r14
+# CHECK: 3bc: 5c 00 20 03 vmul y0, bmall25, r0, r8
+# CHECK: 3c0: 5c 00 39 b6 vmul y5, bmahh17, r4, r13
+# CHECK: 3c4: 5c c0 84 64 vmul y1, bmbll4, r3, r11
+# CHECK: 3c8: 5c 80 d4 f2 vmul y4, bmbhl22, r2, r15
+# CHECK: 3cc: 5c 40 bc 4f vmul y3, bmbhh29, r1, r10
+# CHECK: 3d0: 5c 80 a0 3f vmul y7, bmall29, r2, r9
+# CHECK: 3d4: 5c 40 9c 98 vmul y6, bmbhh4, r1, r12
+# CHECK: 3d8: 5c c0 7c ca vmul y2, bmbhh19, r3, r14
+# CHECK: 3dc: 5c 00 d4 01 vmul y0, bmbhl14, r0, r8
+# CHECK: 3e0: 5c 00 b9 b7 vmul y5, bmahh29, r4, r13
+# CHECK: 3e4: 5c c0 6c 65 vmul y1, bmblh11, r3, r11
+# CHECK: 3e8: 5c 80 68 f2 vmul y4, bmalh19, r2, r15
+# CHECK: 3ec: 5c 40 2c 4f vmul y3, bmblh25, r1, r10
+# CHECK: 3f0: 5c 80 84 3d vmul y7, bmbll12, r2, r9
+# CHECK: 3f4: 5c 40 14 99 vmul y6, bmbhl8, r1, r12
+# CHECK: 3f8: 5c c0 dc cb vmul y2, bmbhh30, r3, r14
+# CHECK: 3fc: 5c 00 ec 01 vmul y0, bmblh15, r0, r8
+# CHECK: 400: 5c 48 b0 e9 vmul y2, bmahh[i3++], r1, r15
+# CHECK: 404: 5c 08 b9 83 vmul y0, bmbhh[i7++], r4, r12
+# CHECK: 408: 5c 88 80 24 vmul y1, bmall[i1++], r2, r9
+# CHECK: 40c: 5c c8 98 76 vmul y5, bmblh[i5++], r3, r11
+# CHECK: 410: 5c 48 08 b8 vmul y6, bmbll[i0++], r1, r13
+# CHECK: 414: 5c c8 10 4e vmul y3, bmalh[i4++], r3, r10
+# CHECK: 418: 5c 88 28 df vmul y7, bmbhl[i6++], r2, r14
+# CHECK: 41c: 5c 08 20 11 vmul y4, bmahl[i2++], r0, r8
+# CHECK: 420: 5c 88 58 6f vmul y3, bmblh[i6], r2, r11
+# CHECK: 424: 5c c8 78 26 vmul y1, bmbhh[i4], r3, r9
+# CHECK: 428: 5c 08 d0 8a vmul y2, bmalh[i5], r0, r12
+# CHECK: 42c: 5c 48 c0 fb vmul y6, bmall[i7], r1, r15
+# CHECK: 430: 5c 08 e9 b1 vmul y4, bmbhl[i3], r4, r13
+# CHECK: 434: 5c 48 60 14 vmul y5, bmahl[i0], r1, r8
+# CHECK: 438: 5c c8 f0 c0 vmul y0, bmahh[i1], r3, r14
+# CHECK: 43c: 5c 88 48 5d vmul y7, bmbll[i2], r2, r10
+# CHECK: 440: 1c 50 97 8f vmul y3, bmbhl28, x13, r12
+# CHECK: 444: 1c 10 53 52 vmul y4, bmahl18, x12, r10
+# CHECK: 448: 1c d0 e7 65 vmul y1, bmbll15, x15, r11
+# CHECK: 44c: 1c 90 f2 c9 vmul y2, bmahl15, x10, r14
+# CHECK: 450: 1c 50 11 3c vmul y7, bmahl0, x5, r9
+# CHECK: 454: 1c 50 a6 b9 vmul y6, bmbll13, x9, r13
+# CHECK: 458: 1c 10 22 03 vmul y0, bmall25, x8, r8
+# CHECK: 45c: 1c 90 69 f4 vmul y5, bmalh3, x6, r15
+# CHECK: 460: 1c 50 d4 8c vmul y3, bmbhl6, x1, r12
+# CHECK: 464: 1c d0 29 50 vmul y4, bmalh1, x7, r10
+# CHECK: 468: 1c 10 c9 66 vmul y1, bmalh22, x4, r11
+# CHECK: 46c: 1c 90 04 cb vmul y2, bmbll24, x2, r14
+# CHECK: 470: 1c d0 16 3f vmul y7, bmbhl24, x11, r9
+# CHECK: 474: 1c 90 67 ba vmul y6, bmbll19, x14, r13
+# CHECK: 478: 1c 10 80 03 vmul y0, bmall28, x0, r8
+# CHECK: 47c: 1c d0 bc f6 vmul y5, bmbhh21, x3, r15
+# CHECK: 480: 1c 50 63 8c vmul y3, bmall3, x13, r12
+# CHECK: 484: 1c 10 1f 52 vmul y4, bmbhh16, x12, r10
+# CHECK: 488: 1c d0 6f 64 vmul y1, bmblh3, x15, r11
+# CHECK: 48c: 1c 90 1a cb vmul y2, bmahh24, x10, r14
+# CHECK: 490: 1c 50 35 3d vmul y7, bmbhl9, x5, r9
+# CHECK: 494: 1c 50 3e ba vmul y6, bmbhh17, x9, r13
+# CHECK: 498: 1c 10 02 03 vmul y0, bmall24, x8, r8
+# CHECK: 49c: 1c 90 81 f5 vmul y5, bmall12, x6, r15
+# CHECK: 4a0: 1c 50 3c 8c vmul y3, bmbhh1, x1, r12
+# CHECK: 4a4: 1c d0 55 50 vmul y4, bmbhl2, x7, r10
+# CHECK: 4a8: 1c 10 45 64 vmul y1, bmbll2, x4, r11
+# CHECK: 4ac: 1c 90 a8 c9 vmul y2, bmalh13, x2, r14
+# CHECK: 4b0: 1c d0 ae 3f vmul y7, bmblh29, x11, r9
+# CHECK: 4b4: 1c 90 c3 b9 vmul y6, bmall14, x14, r13
+# CHECK: 4b8: 1c 10 04 02 vmul y0, bmbll16, x0, r8
+# CHECK: 4bc: 1c d0 a0 f7 vmul y5, bmall29, x3, r15
+# CHECK: 4c0: 1c 50 b3 8c vmul y3, bmahl5, x13, r12
+# CHECK: 4c4: 1c 10 97 51 vmul y4, bmbhl12, x12, r10
+# CHECK: 4c8: 1c d0 2f 67 vmul y1, bmblh25, x15, r11
+# CHECK: 4cc: 1c 90 96 ca vmul y2, bmbhl20, x10, r14
+# CHECK: 4d0: 1c 50 89 3f vmul y7, bmalh28, x5, r9
+# CHECK: 4d4: 1c 50 72 b8 vmul y6, bmahl3, x9, r13
+# CHECK: 4d8: 1c 10 26 01 vmul y0, bmbll9, x8, r8
+# CHECK: 4dc: 1c 90 31 f5 vmul y5, bmahl9, x6, r15
+# CHECK: 4e0: 1c 50 5c 8f vmul y3, bmbhh26, x1, r12
+# CHECK: 4e4: 1c d0 cd 50 vmul y4, bmblh6, x7, r10
+# CHECK: 4e8: 1c 10 d9 67 vmul y1, bmahh30, x4, r11
+# CHECK: 4ec: 1c 90 3c c9 vmul y2, bmbhh9, x2, r14
+# CHECK: 4f0: 1c d0 7a 3f vmul y7, bmahh27, x11, r9
+# CHECK: 4f4: 1c 90 1b b9 vmul y6, bmahh8, x14, r13
+# CHECK: 4f8: 1c 10 c8 00 vmul y0, bmalh6, x0, r8
+# CHECK: 4fc: 1c d0 ec f4 vmul y5, bmblh7, x3, r15
+# CHECK: 500: 1c 50 23 8d vmul y3, bmall9, x13, r12
+# CHECK: 504: 1c 10 bf 53 vmul y4, bmbhh29, x12, r10
+# CHECK: 508: 1c d0 4b 65 vmul y1, bmalh10, x15, r11
+# CHECK: 50c: 1c 90 ae c9 vmul y2, bmblh13, x10, r14
+# CHECK: 510: 1c 50 fd 3c vmul y7, bmbhh7, x5, r9
+# CHECK: 514: 1c 50 ea ba vmul y6, bmalh23, x9, r13
+# CHECK: 518: 1c 10 ca 03 vmul y0, bmalh30, x8, r8
+# CHECK: 51c: 1c 90 51 f7 vmul y5, bmahl26, x6, r15
+# CHECK: 520: 1c 50 d0 8d vmul y3, bmahl14, x1, r12
+# CHECK: 524: 1c d0 c5 53 vmul y4, bmbll30, x7, r10
+# CHECK: 528: 1c 10 e5 67 vmul y1, bmbll31, x4, r11
+# CHECK: 52c: 1c 90 dc c8 vmul y2, bmbhh6, x2, r14
+# CHECK: 530: 1c d0 3a 3c vmul y7, bmahh1, x11, r9
+# CHECK: 534: 1c 90 8f b9 vmul y6, bmblh12, x14, r13
+# CHECK: 538: 1c 10 08 01 vmul y0, bmalh8, x0, r8
+# CHECK: 53c: 1c d0 b8 f4 vmul y5, bmahh5, x3, r15
+# CHECK: 540: 1c 50 a3 8e vmul y3, bmall21, x13, r12
+# CHECK: 544: 1c 10 17 50 vmul y4, bmbhl0, x12, r10
+# CHECK: 548: 1c d0 2b 66 vmul y1, bmalh17, x15, r11
+# CHECK: 54c: 1c 90 e2 ca vmul y2, bmall23, x10, r14
+# CHECK: 550: 1c 50 91 3e vmul y7, bmahl20, x5, r9
+# CHECK: 554: 1c 50 2e b9 vmul y6, bmblh9, x9, r13
+# CHECK: 558: 1c 10 1a 00 vmul y0, bmahh0, x8, r8
+# CHECK: 55c: 1c 90 25 f7 vmul y5, bmbll25, x6, r15
+# CHECK: 560: 1c 50 e8 8d vmul y3, bmalh15, x1, r12
+# CHECK: 564: 1c d0 55 52 vmul y4, bmbhl18, x7, r10
+# CHECK: 568: 1c 10 b9 67 vmul y1, bmahh29, x4, r11
+# CHECK: 56c: 1c 90 44 c9 vmul y2, bmbll10, x2, r14
+# CHECK: 570: 1c d0 d2 3c vmul y7, bmahl6, x11, r9
+# CHECK: 574: 1c 90 3f bb vmul y6, bmbhh25, x14, r13
+# CHECK: 578: 1c 10 9c 00 vmul y0, bmbhh4, x0, r8
+# CHECK: 57c: 1c d0 ec f7 vmul y5, bmblh31, x3, r15
+# CHECK: 580: 1c 50 c7 8d vmul y3, bmbll14, x13, r12
+# CHECK: 584: 1c 10 9b 53 vmul y4, bmahh28, x12, r10
+# CHECK: 588: 1c d0 bb 66 vmul y1, bmahh21, x15, r11
+# CHECK: 58c: 1c 90 8e ca vmul y2, bmblh20, x10, r14
+# CHECK: 590: 1c 50 e1 3f vmul y7, bmall31, x5, r9
+# CHECK: 594: 1c 50 b6 ba vmul y6, bmbhl21, x9, r13
+# CHECK: 598: 1c 10 ea 03 vmul y0, bmalh31, x8, r8
+# CHECK: 59c: 1c 90 e9 f4 vmul y5, bmalh7, x6, r15
+# CHECK: 5a0: 1c 50 cc 8f vmul y3, bmblh30, x1, r12
+# CHECK: 5a4: 1c d0 15 52 vmul y4, bmbhl16, x7, r10
+# CHECK: 5a8: 1c 10 d9 65 vmul y1, bmahh14, x4, r11
+# CHECK: 5ac: 1c 90 20 ca vmul y2, bmall17, x2, r14
+# CHECK: 5b0: 1c d0 76 3c vmul y7, bmbhl3, x11, r9
+# CHECK: 5b4: 1c 90 37 b8 vmul y6, bmbhl1, x14, r13
+# CHECK: 5b8: 1c 10 1c 03 vmul y0, bmbhh24, x0, r8
+# CHECK: 5bc: 1c d0 88 f6 vmul y5, bmalh20, x3, r15
+# CHECK: 5c0: 1c 50 87 8f vmul y3, bmbll28, x13, r12
+# CHECK: 5c4: 1c 10 db 50 vmul y4, bmahh6, x12, r10
+# CHECK: 5c8: 1c d0 27 64 vmul y1, bmbll1, x15, r11
+# CHECK: 5cc: 1c 90 7a ca vmul y2, bmahh19, x10, r14
+# CHECK: 5d0: 1c 50 01 3d vmul y7, bmall8, x5, r9
+# CHECK: 5d4: 1c 50 2a b9 vmul y6, bmalh9, x9, r13
+# CHECK: 5d8: 1c 10 12 03 vmul y0, bmahl24, x8, r8
+# CHECK: 5dc: 1c 90 b5 f7 vmul y5, bmbhl29, x6, r15
+# CHECK: 5e0: 1c 50 80 8c vmul y3, bmall4, x1, r12
+# CHECK: 5e4: 1c d0 41 51 vmul y4, bmall10, x7, r10
+# CHECK: 5e8: 1c 10 cd 65 vmul y1, bmblh14, x4, r11
+# CHECK: 5ec: 1c 90 00 c8 vmul y2, bmall0, x2, r14
+# CHECK: 5f0: 1c d0 4e 3e vmul y7, bmblh18, x11, r9
+# CHECK: 5f4: 1c 90 9f ba vmul y6, bmbhh20, x14, r13
+# CHECK: 5f8: 1c 10 98 00 vmul y0, bmahh4, x0, r8
+# CHECK: 5fc: 1c d0 70 f5 vmul y5, bmahl11, x3, r15
+# CHECK: 600: 1c 50 6f 8d vmul y3, bmblh11, x13, r12
+# CHECK: 604: 1c 10 e7 52 vmul y4, bmbll23, x12, r10
+# CHECK: 608: 1c d0 1b 66 vmul y1, bmahh16, x15, r11
+# CHECK: 60c: 1c 90 4a cb vmul y2, bmalh26, x10, r14
+# CHECK: 610: 1c 50 35 3f vmul y7, bmbhl25, x5, r9
+# CHECK: 614: 1c 50 92 bb vmul y6, bmahl28, x9, r13
+# CHECK: 618: 1c 10 46 03 vmul y0, bmbll26, x8, r8
+# CHECK: 61c: 1c 90 dd f6 vmul y5, bmbhh22, x6, r15
+# CHECK: 620: 1c 50 20 8c vmul y3, bmall1, x1, r12
+# CHECK: 624: 1c d0 5d 52 vmul y4, bmbhh18, x7, r10
+# CHECK: 628: 1c 10 4d 67 vmul y1, bmblh26, x4, r11
+# CHECK: 62c: 1c 90 04 c8 vmul y2, bmbll0, x2, r14
+# CHECK: 630: 1c d0 6a 3d vmul y7, bmalh11, x11, r9
+# CHECK: 634: 1c 90 b3 bb vmul y6, bmahl29, x14, r13
+# CHECK: 638: 1c 10 94 00 vmul y0, bmbhl4, x0, r8
+# CHECK: 63c: 1c d0 2c f6 vmul y5, bmblh17, x3, r15
+# CHECK: 640: 1c 50 f3 8e vmul y3, bmahl23, x13, r12
+# CHECK: 644: 1c 10 f7 53 vmul y4, bmbhl31, x12, r10
+# CHECK: 648: 1c d0 77 66 vmul y1, bmbhl19, x15, r11
+# CHECK: 64c: 1c 90 aa cb vmul y2, bmalh29, x10, r14
+# CHECK: 650: 1c 50 a9 3e vmul y7, bmalh21, x5, r9
+# CHECK: 654: 1c 50 3a b9 vmul y6, bmahh9, x9, r13
+# CHECK: 658: 1c 10 32 03 vmul y0, bmahl25, x8, r8
+# CHECK: 65c: 1c 90 a5 f6 vmul y5, bmbll21, x6, r15
+# CHECK: 660: 1c 50 54 8f vmul y3, bmbhl26, x1, r12
+# CHECK: 664: 1c d0 f1 53 vmul y4, bmahl31, x7, r10
+# CHECK: 668: 1c 10 bd 64 vmul y1, bmbhh5, x4, r11
+# CHECK: 66c: 1c 90 08 c8 vmul y2, bmalh0, x2, r14
+# CHECK: 670: 1c d0 8e 3f vmul y7, bmblh28, x11, r9
+# CHECK: 674: 1c 90 9f bb vmul y6, bmbhh28, x14, r13
+# CHECK: 678: 1c 10 30 00 vmul y0, bmahl1, x0, r8
+# CHECK: 67c: 1c d0 38 f6 vmul y5, bmahh17, x3, r15
+# CHECK: 680: 1c 50 93 8d vmul y3, bmahl12, x13, r12
+# CHECK: 684: 1c 10 5b 52 vmul y4, bmahh18, x12, r10
+# CHECK: 688: 1c d0 c3 66 vmul y1, bmall22, x15, r11
+# CHECK: 68c: 1c 90 ba c9 vmul y2, bmahh13, x10, r14
+# CHECK: 690: 1c 50 b1 3d vmul y7, bmahl13, x5, r9
+# CHECK: 694: 1c 50 3a bb vmul y6, bmahh25, x9, r13
+# CHECK: 698: 1c 10 f2 00 vmul y0, bmahl7, x8, r8
+# CHECK: 69c: 1c 90 7d f6 vmul y5, bmbhh19, x6, r15
+# CHECK: 6a0: 1c 50 d4 8f vmul y3, bmbhl30, x1, r12
+# CHECK: 6a4: 1c d0 f5 50 vmul y4, bmbhl7, x7, r10
+# CHECK: 6a8: 1c 10 d5 66 vmul y1, bmbhl22, x4, r11
+# CHECK: 6ac: 1c 90 ac ca vmul y2, bmblh21, x2, r14
+# CHECK: 6b0: 1c d0 42 3f vmul y7, bmall26, x11, r9
+# CHECK: 6b4: 1c 90 63 bb vmul y6, bmall27, x14, r13
+# CHECK: 6b8: 1c 10 68 03 vmul y0, bmalh27, x0, r8
+# CHECK: 6bc: 1c d0 e0 f4 vmul y5, bmall7, x3, r15
+# CHECK: 6c0: 1c 50 33 8e vmul y3, bmahl17, x13, r12
+# CHECK: 6c4: 1c 10 8b 51 vmul y4, bmalh12, x12, r10
+# CHECK: 6c8: 1c d0 d7 65 vmul y1, bmbhl14, x15, r11
+# CHECK: 6cc: 1c 90 fa c9 vmul y2, bmahh15, x10, r14
+# CHECK: 6d0: 1c 50 d1 3f vmul y7, bmahl30, x5, r9
+# CHECK: 6d4: 1c 50 82 ba vmul y6, bmall20, x9, r13
+# CHECK: 6d8: 1c 10 7e 00 vmul y0, bmbhh3, x8, r8
+# CHECK: 6dc: 1c 90 6d f7 vmul y5, bmblh27, x6, r15
+# CHECK: 6e0: 1c 50 b4 8d vmul y3, bmbhl13, x1, r12
+# CHECK: 6e4: 1c d0 41 50 vmul y4, bmall2, x7, r10
+# CHECK: 6e8: 1c 10 f9 66 vmul y1, bmahh23, x4, r11
+# CHECK: 6ec: 1c 90 70 ca vmul y2, bmahl19, x2, r14
+# CHECK: 6f0: 1c d0 16 3d vmul y7, bmbhl8, x11, r9
+# CHECK: 6f4: 1c 90 5f b9 vmul y6, bmbhh10, x14, r13
+# CHECK: 6f8: 1c 10 a4 03 vmul y0, bmbll29, x0, r8
+# CHECK: 6fc: 1c d0 84 f4 vmul y5, bmbll4, x3, r15
+# CHECK: 700: 1c 50 f7 8d vmul y3, bmbhl15, x13, r12
+# CHECK: 704: 1c 10 db 52 vmul y4, bmahh22, x12, r10
+# CHECK: 708: 1c d0 4f 64 vmul y1, bmblh2, x15, r11
+# CHECK: 70c: 1c 90 1e c8 vmul y2, bmbhh0, x10, r14
+# CHECK: 710: 1c 50 5d 3c vmul y7, bmbhh2, x5, r9
+# CHECK: 714: 1c 50 62 ba vmul y6, bmall19, x9, r13
+# CHECK: 718: 1c 10 c2 03 vmul y0, bmall30, x8, r8
+# CHECK: 71c: 1c 90 89 f4 vmul y5, bmalh4, x6, r15
+# CHECK: 720: 1c 50 fc 8e vmul y3, bmbhh23, x1, r12
+# CHECK: 724: 1c d0 71 53 vmul y4, bmahl27, x7, r10
+# CHECK: 728: 1c 10 91 64 vmul y1, bmahl4, x4, r11
+# CHECK: 72c: 1c 90 34 ca vmul y2, bmbhl17, x2, r14
+# CHECK: 730: 1c d0 0a 3e vmul y7, bmalh16, x11, r9
+# CHECK: 734: 1c 90 a3 b9 vmul y6, bmall13, x14, r13
+# CHECK: 738: 1c 10 fc 03 vmul y0, bmbhh31, x0, r8
+# CHECK: 73c: 1c d0 b0 f6 vmul y5, bmahl21, x3, r15
+# CHECK: 740: 1c 50 13 8e vmul y3, bmahl16, x13, r12
+# CHECK: 744: 1c 10 ef 52 vmul y4, bmblh23, x12, r10
+# CHECK: 748: 1c d0 53 64 vmul y1, bmahl2, x15, r11
+# CHECK: 74c: 1c 90 be c9 vmul y2, bmbhh13, x10, r14
+# CHECK: 750: 1c 50 2d 3c vmul y7, bmblh1, x5, r9
+# CHECK: 754: 1c 50 b6 b8 vmul y6, bmbhl5, x9, r13
+# CHECK: 758: 1c 10 fa 03 vmul y0, bmahh31, x8, r8
+# CHECK: 75c: 1c 90 09 f7 vmul y5, bmalh24, x6, r15
+# CHECK: 760: 1c 50 dc 8d vmul y3, bmbhh14, x1, r12
+# CHECK: 764: 1c d0 65 51 vmul y4, bmbll11, x7, r10
+# CHECK: 768: 1c 10 79 64 vmul y1, bmahh3, x4, r11
+# CHECK: 76c: 1c 90 c0 c8 vmul y2, bmall6, x2, r14
+# CHECK: 770: 1c d0 e2 3d vmul y7, bmall15, x11, r9
+# CHECK: 774: 1c 90 af b8 vmul y6, bmblh5, x14, r13
+# CHECK: 778: 1c 10 64 00 vmul y0, bmbll3, x0, r8
+# CHECK: 77c: 1c d0 60 f5 vmul y5, bmall11, x3, r15
+# CHECK: 780: 1c 50 4b 8c vmul y3, bmalh2, x13, r12
+# CHECK: 784: 1c 10 7f 53 vmul y4, bmbhh27, x12, r10
+# CHECK: 788: 1c d0 77 65 vmul y1, bmbhl11, x15, r11
+# CHECK: 78c: 1c 90 66 cb vmul y2, bmbll27, x10, r14
+# CHECK: 790: 1c 50 0d 3f vmul y7, bmblh24, x5, r9
+# CHECK: 794: 1c 50 06 b9 vmul y6, bmbll8, x9, r13
+# CHECK: 798: 1c 10 6e 02 vmul y0, bmblh19, x8, r8
+# CHECK: 79c: 1c 90 01 f6 vmul y5, bmall16, x6, r15
+# CHECK: 7a0: 1c 50 a4 8c vmul y3, bmbll5, x1, r12
+# CHECK: 7a4: 1c d0 25 52 vmul y4, bmbll17, x7, r10
+# CHECK: 7a8: 1c 10 99 65 vmul y1, bmahh12, x4, r11
+# CHECK: 7ac: 1c 90 a8 c8 vmul y2, bmalh5, x2, r14
+# CHECK: 7b0: 1c d0 8e 3c vmul y7, bmblh4, x11, r9
+# CHECK: 7b4: 1c 90 77 bb vmul y6, bmbhl27, x14, r13
+# CHECK: 7b8: 1c 10 a0 00 vmul y0, bmall5, x0, r8
+# CHECK: 7bc: 1c d0 98 f6 vmul y5, bmahh20, x3, r15
+# CHECK: 7c0: 1c 50 0f 8c vmul y3, bmblh0, x13, r12
+# CHECK: 7c4: 1c 10 c7 50 vmul y4, bmbll6, x12, r10
+# CHECK: 7c8: 1c d0 f7 66 vmul y1, bmbhl23, x15, r11
+# CHECK: 7cc: 1c 90 ce ca vmul y2, bmblh22, x10, r14
+# CHECK: 7d0: 1c 50 59 3d vmul y7, bmahh10, x5, r9
+# CHECK: 7d4: 1c 50 5a b8 vmul y6, bmahh2, x9, r13
+# CHECK: 7d8: 1c 10 c6 02 vmul y0, bmbll22, x8, r8
+# CHECK: 7dc: 1c 90 c9 f5 vmul y5, bmalh14, x6, r15
+# CHECK: 7e0: 1c 50 dc 8f vmul y3, bmbhh30, x1, r12
+# CHECK: 7e4: 1c d0 11 51 vmul y4, bmahl8, x7, r10
+# CHECK: 7e8: 1c 10 ed 65 vmul y1, bmblh15, x4, r11
+# CHECK: 7ec: 1c 90 54 c9 vmul y2, bmbhl10, x2, r14
+# CHECK: 7f0: 1c d0 5a 3f vmul y7, bmahh26, x11, r9
+# CHECK: 7f4: 1c 90 0f ba vmul y6, bmblh16, x14, r13
+# CHECK: 7f8: 1c 10 50 01 vmul y0, bmahl10, x0, r8
+# CHECK: 7fc: 1c d0 0c f5 vmul y5, bmblh8, x3, r15
+# CHECK: 800: 1c 50 47 8e vmul y3, bmbll18, x13, r12
+# CHECK: 804: 1c 10 2b 53 vmul y4, bmalh25, x12, r10
+# CHECK: 808: 1c d0 43 66 vmul y1, bmall18, x15, r11
+# CHECK: 80c: 1c 90 86 c9 vmul y2, bmbll12, x10, r14
+# CHECK: 810: 1c 50 fd 3d vmul y7, bmbhh15, x5, r9
+# CHECK: 814: 1c 50 9e b9 vmul y6, bmbhh12, x9, r13
+# CHECK: 818: 1c 10 4e 01 vmul y0, bmblh10, x8, r8
+# CHECK: 81c: 1c 90 1d f5 vmul y5, bmbhh8, x6, r15
+# CHECK: 820: 1c 50 e4 8c vmul y3, bmbll7, x1, r12
+# CHECK: 824: 1c d0 d1 52 vmul y4, bmahl22, x7, r10
+# CHECK: 828: 1c 10 f9 64 vmul y1, bmahh7, x4, r11
+# CHECK: 82c: 1c 90 78 c9 vmul y2, bmahh11, x2, r14
+# CHECK: 830: 1c d0 7e 3d vmul y7, bmbhh11, x11, r9
+# CHECK: 834: 1c 90 6b ba vmul y6, bmalh19, x14, r13
+# CHECK: 838: 1c 10 48 02 vmul y0, bmalh18, x0, r8
+# CHECK: 83c: 1c d0 84 f6 vmul y5, bmbll20, x3, r15
+# CHECK: 840: 1c 18 12 75 vmul y5, bmalh[i2++], x8, r11
+# CHECK: 844: 1c d8 99 32 vmul y4, bmblh[i5++], x7, r9
+# CHECK: 848: 1c 58 22 fe vmul y7, bmahl[i4++], x9, r15
+# CHECK: 84c: 1c 98 b8 49 vmul y2, bmbhh[i3++], x2, r10
+# CHECK: 850: 1c 98 b2 a0 vmul y0, bmahh[i1++], x10, r13
+# CHECK: 854: 1c 18 01 8c vmul y3, bmall[i0++], x4, r12
+# CHECK: 858: 1c 98 8b db vmul y6, bmbll[i7++], x14, r14
+# CHECK: 85c: 1c d8 2a 07 vmul y1, bmbhl[i6++], x11, r8
+# CHECK: 860: 1c 18 10 75 vmul y5, bmalh[i2++], x0, r11
+# CHECK: 864: 1c 58 9b 32 vmul y4, bmblh[i5++], x13, r9
+# CHECK: 868: 1c 58 20 fe vmul y7, bmahl[i4++], x1, r15
+# CHECK: 86c: 1c 18 bb 49 vmul y2, bmbhh[i3++], x12, r10
+# CHECK: 870: 1c d8 b3 a0 vmul y0, bmahh[i1++], x15, r13
+# CHECK: 874: 1c d8 00 8c vmul y3, bmall[i0++], x3, r12
+# CHECK: 878: 1c 98 89 db vmul y6, bmbll[i7++], x6, r14
+# CHECK: 87c: 1c 58 29 07 vmul y1, bmbhl[i6++], x5, r8
+# CHECK: 880: 1c 58 69 74 vmul y5, bmbhl[i0], x5, r11
+# CHECK: 884: 1c 58 72 99 vmul y6, bmahh[i2], x9, r12
+# CHECK: 888: 1c 98 d1 4b vmul y2, bmalh[i7], x6, r10
+# CHECK: 88c: 1c d8 fb bd vmul y7, bmbhh[i3], x15, r13
+# CHECK: 890: 1c 98 4b ee vmul y3, bmbll[i4], x14, r15
+# CHECK: 894: 1c d8 e0 d0 vmul y4, bmahl[i1], x3, r14
+# CHECK: 898: 1c 18 43 07 vmul y1, bmall[i6], x12, r8
+# CHECK: 89c: 1c 58 db 22 vmul y0, bmblh[i5], x13, r9
+# CHECK: 8a0: 1c 58 68 74 vmul y5, bmbhl[i0], x1, r11
+# CHECK: 8a4: 1c d8 72 99 vmul y6, bmahh[i2], x11, r12
+# CHECK: 8a8: 1c 18 d2 4b vmul y2, bmalh[i7], x8, r10
+# CHECK: 8ac: 1c 98 fa bd vmul y7, bmbhh[i3], x10, r13
+# CHECK: 8b0: 1c 18 49 ee vmul y3, bmbll[i4], x4, r15
+# CHECK: 8b4: 1c 98 e0 d0 vmul y4, bmahl[i1], x2, r14
+# CHECK: 8b8: 1c 18 40 07 vmul y1, bmall[i6], x0, r8
+# CHECK: 8bc: 1c d8 d9 22 vmul y0, bmblh[i5], x7, r9
+# CHECK: 8c0: 1c b0 40 c1 vmul y0, x5, r2, r14
+# CHECK: 8c4: 1c 70 80 f9 vmul y6, x6, r1, r15
+# CHECK: 8c8: 1c 30 81 68 vmul y2, x2, r4, r11
+# CHECK: 8cc: 1c 30 00 b5 vmul y5, x4, r0, r13
+# CHECK: 8d0: 1c f0 80 2e vmul y3, x10, r3, r9
+# CHECK: 8d4: 1c f0 00 52 vmul y4, x8, r3, r10
+# CHECK: 8d8: 1c b0 00 1f vmul y7, x12, r2, r8
+# CHECK: 8dc: 1c 70 c0 87 vmul y1, x15, r1, r12
+# CHECK: 8e0: 1c b0 40 c2 vmul y0, x9, r2, r14
+# CHECK: 8e4: 1c 70 00 f8 vmul y6, x0, r1, r15
+# CHECK: 8e8: 1c 30 41 6b vmul y2, x13, r4, r11
+# CHECK: 8ec: 1c 30 c0 b6 vmul y5, x11, r0, r13
+# CHECK: 8f0: 1c f0 40 2c vmul y3, x1, r3, r9
+# CHECK: 8f4: 1c f0 c0 51 vmul y4, x7, r3, r10
+# CHECK: 8f8: 1c b0 c0 1c vmul y7, x3, r2, r8
+# CHECK: 8fc: 1c 70 80 87 vmul y1, x14, r1, r12
+# CHECK: 900: 1c 80 c2 56 vmul y5, x11, x10, r10
+# CHECK: 904: 1c c0 80 2a vmul y2, x10, x3, r9
+# CHECK: 908: 1c 00 80 98 vmul y6, x2, x0, r12
+# CHECK: 90c: 1c 40 02 cf vmul y3, x12, x9, r14
+# CHECK: 910: 1c 80 43 a1 vmul y0, x5, x14, r13
+# CHECK: 914: 1c c0 02 12 vmul y4, x8, x11, r8
+# CHECK: 918: 1c 00 83 fd vmul y7, x6, x12, r15
+# CHECK: 91c: 1c 00 42 66 vmul y1, x9, x8, r11
+# CHECK: 920: 1c 40 c0 55 vmul y5, x7, x1, r10
+# CHECK: 924: 1c 00 01 29 vmul y2, x4, x4, r9
+# CHECK: 928: 1c c0 81 9b vmul y6, x14, x7, r12
+# CHECK: 92c: 1c 40 43 cf vmul y3, x13, x13, r14
+# CHECK: 930: 1c 80 c1 a0 vmul y0, x3, x6, r13
+# CHECK: 934: 1c 80 c0 13 vmul y4, x15, x2, r8
+# CHECK: 938: 1c 40 01 fc vmul y7, x0, x5, r15
+# CHECK: 93c: 1c c0 43 64 vmul y1, x1, x15, r11
+# CHECK: 940: dc 10 b0 7b vmul.f.64 y6, cmah29, r0, r11
+# CHECK: 944: dc 90 f8 b2 vmul.f.64 y4, cmbh23, r2, r13
+# CHECK: 948: dc d0 78 84 vmul.f.64 y1, cmbh3, r3, r12
+# CHECK: 94c: dc 10 11 d4 vmul.f.64 y5, cmah0, r4, r14
+# CHECK: 950: dc 50 70 2a vmul.f.64 y2, cmah19, r1, r9
+# CHECK: 954: dc 50 68 42 vmul.f.64 y0, cmbl19, r1, r10
+# CHECK: 958: dc 90 a0 1e vmul.f.64 y7, cmal21, r2, r8
+# CHECK: 95c: dc d0 c0 ed vmul.f.64 y3, cmal14, r3, r15
+# CHECK: 960: dc 10 28 78 vmul.f.64 y6, cmbl1, r0, r11
+# CHECK: 964: dc 90 80 b1 vmul.f.64 y4, cmal12, r2, r13
+# CHECK: 968: dc d0 88 85 vmul.f.64 y1, cmbl12, r3, r12
+# CHECK: 96c: dc 10 79 d6 vmul.f.64 y5, cmbh19, r4, r14
+# CHECK: 970: dc 50 28 29 vmul.f.64 y2, cmbl9, r1, r9
+# CHECK: 974: dc 50 10 42 vmul.f.64 y0, cmah16, r1, r10
+# CHECK: 978: dc 90 a8 1e vmul.f.64 y7, cmbl21, r2, r8
+# CHECK: 97c: dc d0 30 ed vmul.f.64 y3, cmah9, r3, r15
+# CHECK: 980: dc 10 98 7b vmul.f.64 y6, cmbh28, r0, r11
+# CHECK: 984: dc 90 30 b2 vmul.f.64 y4, cmah17, r2, r13
+# CHECK: 988: dc d0 38 85 vmul.f.64 y1, cmbh9, r3, r12
+# CHECK: 98c: dc 10 91 d4 vmul.f.64 y5, cmah4, r4, r14
+# CHECK: 990: dc 50 e0 2a vmul.f.64 y2, cmal23, r1, r9
+# CHECK: 994: dc 50 40 41 vmul.f.64 y0, cmal10, r1, r10
+# CHECK: 998: dc 90 e0 1c vmul.f.64 y7, cmal7, r2, r8
+# CHECK: 99c: dc d0 a0 ef vmul.f.64 y3, cmal29, r3, r15
+# CHECK: 9a0: dc 10 38 7a vmul.f.64 y6, cmbh17, r0, r11
+# CHECK: 9a4: dc 90 e8 b0 vmul.f.64 y4, cmbl7, r2, r13
+# CHECK: 9a8: dc d0 00 86 vmul.f.64 y1, cmal16, r3, r12
+# CHECK: 9ac: dc 10 d9 d4 vmul.f.64 y5, cmbh6, r4, r14
+# CHECK: 9b0: dc 50 a8 29 vmul.f.64 y2, cmbl13, r1, r9
+# CHECK: 9b4: dc 50 b8 41 vmul.f.64 y0, cmbh13, r1, r10
+# CHECK: 9b8: dc 90 30 1c vmul.f.64 y7, cmah1, r2, r8
+# CHECK: 9bc: dc d0 48 ef vmul.f.64 y3, cmbl26, r3, r15
+# CHECK: 9c0: dc 10 18 79 vmul.f.64 y6, cmbh8, r0, r11
+# CHECK: 9c4: dc 90 d0 b2 vmul.f.64 y4, cmah22, r2, r13
+# CHECK: 9c8: dc d0 c0 87 vmul.f.64 y1, cmal30, r3, r12
+# CHECK: 9cc: dc 10 99 d5 vmul.f.64 y5, cmbh12, r4, r14
+# CHECK: 9d0: dc 50 d0 28 vmul.f.64 y2, cmah6, r1, r9
+# CHECK: 9d4: dc 50 38 40 vmul.f.64 y0, cmbh1, r1, r10
+# CHECK: 9d8: dc 90 e0 1f vmul.f.64 y7, cmal31, r2, r8
+# CHECK: 9dc: dc d0 88 ee vmul.f.64 y3, cmbl20, r3, r15
+# CHECK: 9e0: dc 10 a0 78 vmul.f.64 y6, cmal5, r0, r11
+# CHECK: 9e4: dc 90 f0 b1 vmul.f.64 y4, cmah15, r2, r13
+# CHECK: 9e8: dc d0 b8 84 vmul.f.64 y1, cmbh5, r3, r12
+# CHECK: 9ec: dc 10 91 d7 vmul.f.64 y5, cmah28, r4, r14
+# CHECK: 9f0: dc 50 58 29 vmul.f.64 y2, cmbh10, r1, r9
+# CHECK: 9f4: dc 50 08 41 vmul.f.64 y0, cmbl8, r1, r10
+# CHECK: 9f8: dc 90 70 1c vmul.f.64 y7, cmah3, r2, r8
+# CHECK: 9fc: dc d0 58 ec vmul.f.64 y3, cmbh2, r3, r15
+# CHECK: a00: dc 10 38 7b vmul.f.64 y6, cmbh25, r0, r11
+# CHECK: a04: dc 90 98 b2 vmul.f.64 y4, cmbh20, r2, r13
+# CHECK: a08: dc d0 20 87 vmul.f.64 y1, cmal25, r3, r12
+# CHECK: a0c: dc 10 c9 d7 vmul.f.64 y5, cmbl30, r4, r14
+# CHECK: a10: dc 50 f0 2a vmul.f.64 y2, cmah23, r1, r9
+# CHECK: a14: dc 50 f0 43 vmul.f.64 y0, cmah31, r1, r10
+# CHECK: a18: dc 90 90 1e vmul.f.64 y7, cmah20, r2, r8
+# CHECK: a1c: dc d0 40 ec vmul.f.64 y3, cmal2, r3, r15
+# CHECK: a20: dc 10 18 78 vmul.f.64 y6, cmbh0, r0, r11
+# CHECK: a24: dc 90 30 b3 vmul.f.64 y4, cmah25, r2, r13
+# CHECK: a28: dc d0 28 86 vmul.f.64 y1, cmbl17, r3, r12
+# CHECK: a2c: dc 10 d9 d7 vmul.f.64 y5, cmbh30, r4, r14
+# CHECK: a30: dc 50 08 28 vmul.f.64 y2, cmbl0, r1, r9
+# CHECK: a34: dc 50 58 42 vmul.f.64 y0, cmbh18, r1, r10
+# CHECK: a38: dc 90 60 1c vmul.f.64 y7, cmal3, r2, r8
+# CHECK: a3c: dc d0 c0 ee vmul.f.64 y3, cmal22, r3, r15
+# CHECK: a40: dc 10 40 7b vmul.f.64 y6, cmal26, r0, r11
+# CHECK: a44: dc 90 98 b0 vmul.f.64 y4, cmbh4, r2, r13
+# CHECK: a48: dc d0 c8 84 vmul.f.64 y1, cmbl6, r3, r12
+# CHECK: a4c: dc 10 51 d7 vmul.f.64 y5, cmah26, r4, r14
+# CHECK: a50: dc 50 b0 2a vmul.f.64 y2, cmah21, r1, r9
+# CHECK: a54: dc 50 f8 43 vmul.f.64 y0, cmbh31, r1, r10
+# CHECK: a58: dc 90 28 1f vmul.f.64 y7, cmbl25, r2, r8
+# CHECK: a5c: dc d0 70 ef vmul.f.64 y3, cmah27, r3, r15
+# CHECK: a60: dc 10 00 7b vmul.f.64 y6, cmal24, r0, r11
+# CHECK: a64: dc 90 48 b1 vmul.f.64 y4, cmbl10, r2, r13
+# CHECK: a68: dc d0 b0 84 vmul.f.64 y1, cmah5, r3, r12
+# CHECK: a6c: dc 10 09 d6 vmul.f.64 y5, cmbl16, r4, r14
+# CHECK: a70: dc 50 c8 29 vmul.f.64 y2, cmbl14, r1, r9
+# CHECK: a74: dc 50 50 42 vmul.f.64 y0, cmah18, r1, r10
+# CHECK: a78: dc 90 f8 1d vmul.f.64 y7, cmbh15, r2, r8
+# CHECK: a7c: dc d0 b8 ee vmul.f.64 y3, cmbh21, r3, r15
+# CHECK: a80: dc 10 20 78 vmul.f.64 y6, cmal1, r0, r11
+# CHECK: a84: dc 90 50 b0 vmul.f.64 y4, cmah2, r2, r13
+# CHECK: a88: dc d0 68 84 vmul.f.64 y1, cmbl3, r3, r12
+# CHECK: a8c: dc 10 51 d5 vmul.f.64 y5, cmah10, r4, r14
+# CHECK: a90: dc 50 48 2a vmul.f.64 y2, cmbl18, r1, r9
+# CHECK: a94: dc 50 78 41 vmul.f.64 y0, cmbh11, r1, r10
+# CHECK: a98: dc 90 f0 1c vmul.f.64 y7, cmah7, r2, r8
+# CHECK: a9c: dc d0 20 ed vmul.f.64 y3, cmal9, r3, r15
+# CHECK: aa0: dc 10 00 79 vmul.f.64 y6, cmal8, r0, r11
+# CHECK: aa4: dc 90 08 b3 vmul.f.64 y4, cmbl24, r2, r13
+# CHECK: aa8: dc d0 c0 84 vmul.f.64 y1, cmal6, r3, r12
+# CHECK: aac: dc 10 19 d7 vmul.f.64 y5, cmbh24, r4, r14
+# CHECK: ab0: dc 50 90 29 vmul.f.64 y2, cmah12, r1, r9
+# CHECK: ab4: dc 50 40 42 vmul.f.64 y0, cmal18, r1, r10
+# CHECK: ab8: dc 90 60 1f vmul.f.64 y7, cmal27, r2, r8
+# CHECK: abc: dc d0 a8 ef vmul.f.64 y3, cmbl29, r3, r15
+# CHECK: ac0: dc 10 68 79 vmul.f.64 y6, cmbl11, r0, r11
+# CHECK: ac4: dc 90 d8 b1 vmul.f.64 y4, cmbh14, r2, r13
+# CHECK: ac8: dc d0 c8 86 vmul.f.64 y1, cmbl22, r3, r12
+# CHECK: acc: dc 10 69 d7 vmul.f.64 y5, cmbl27, r4, r14
+# CHECK: ad0: dc 50 00 28 vmul.f.64 y2, cmal0, r1, r9
+# CHECK: ad4: dc 50 70 41 vmul.f.64 y0, cmah11, r1, r10
+# CHECK: ad8: dc 90 80 1e vmul.f.64 y7, cmal20, r2, r8
+# CHECK: adc: dc d0 b0 ed vmul.f.64 y3, cmah13, r3, r15
+# CHECK: ae0: dc 10 e8 7b vmul.f.64 y6, cmbl31, r0, r11
+# CHECK: ae4: dc 90 d0 b1 vmul.f.64 y4, cmah14, r2, r13
+# CHECK: ae8: dc d0 80 87 vmul.f.64 y1, cmal28, r3, r12
+# CHECK: aec: dc 10 b9 d7 vmul.f.64 y5, cmbh29, r4, r14
+# CHECK: af0: dc 50 a8 28 vmul.f.64 y2, cmbl5, r1, r9
+# CHECK: af4: dc 50 80 40 vmul.f.64 y0, cmal4, r1, r10
+# CHECK: af8: dc 90 60 1d vmul.f.64 y7, cmal11, r2, r8
+# CHECK: afc: dc d0 e8 ed vmul.f.64 y3, cmbl15, r3, r15
+# CHECK: b00: dc 10 a0 79 vmul.f.64 y6, cmal13, r0, r11
+# CHECK: b04: dc 90 88 b0 vmul.f.64 y4, cmbl4, r2, r13
+# CHECK: b08: dc d0 d8 86 vmul.f.64 y1, cmbh22, r3, r12
+# CHECK: b0c: dc 10 f9 d4 vmul.f.64 y5, cmbh7, r4, r14
+# CHECK: b10: dc 50 60 2a vmul.f.64 y2, cmal19, r1, r9
+# CHECK: b14: dc 50 e8 42 vmul.f.64 y0, cmbl23, r1, r10
+# CHECK: b18: dc 90 20 1e vmul.f.64 y7, cmal17, r2, r8
+# CHECK: b1c: dc d0 10 ed vmul.f.64 y3, cmah8, r3, r15
+# CHECK: b20: dc 10 10 7b vmul.f.64 y6, cmah24, r0, r11
+# CHECK: b24: dc 90 88 b3 vmul.f.64 y4, cmbl28, r2, r13
+# CHECK: b28: dc d0 e0 85 vmul.f.64 y1, cmal15, r3, r12
+# CHECK: b2c: dc 10 59 d7 vmul.f.64 y5, cmbh26, r4, r14
+# CHECK: b30: dc 50 18 2a vmul.f.64 y2, cmbh16, r1, r9
+# CHECK: b34: dc 50 d0 43 vmul.f.64 y0, cmah30, r1, r10
+# CHECK: b38: dc 90 78 1f vmul.f.64 y7, cmbh27, r2, r8
+# CHECK: b3c: dc d0 48 ec vmul.f.64 y3, cmbl2, r3, r15
+# CHECK: b40: dc d8 30 07 vmul.f.64 y1, cmbh[i6++], r3, r8
+# CHECK: b44: dc 98 20 38 vmul.f.64 y6, cmah[i0++], r2, r9
+# CHECK: b48: dc 18 11 4d vmul.f.64 y3, cmbl[i2++], r4, r10
+# CHECK: b4c: dc 58 80 dd vmul.f.64 y7, cmal[i3++], r1, r14
+# CHECK: b50: dc 18 b0 ab vmul.f.64 y2, cmbh[i7++], r0, r13
+# CHECK: b54: dc 58 20 e2 vmul.f.64 y0, cmah[i4++], r1, r15
+# CHECK: b58: dc d8 90 94 vmul.f.64 y5, cmbl[i1++], r3, r12
+# CHECK: b5c: dc 98 80 72 vmul.f.64 y4, cmal[i5++], r2, r11
+# CHECK: b60: dc 98 70 b6 vmul.f.64 y5, cmbh[i4], r2, r13
+# CHECK: b64: dc 18 40 7f vmul.f.64 y7, cmal[i6], r0, r11
+# CHECK: b68: dc d8 d0 8e vmul.f.64 y3, cmbl[i5], r3, r12
+# CHECK: b6c: dc d8 e0 20 vmul.f.64 y0, cmah[i1], r3, r9
+# CHECK: b70: dc 18 71 05 vmul.f.64 y1, cmbh[i2], r4, r8
+# CHECK: b74: dc 98 c0 cb vmul.f.64 y2, cmal[i7], r2, r14
+# CHECK: b78: dc 58 d0 51 vmul.f.64 y4, cmbl[i3], r1, r10
+# CHECK: b7c: dc 58 60 f8 vmul.f.64 y6, cmah[i0], r1, r15
+# CHECK: b80: 9c 41 b6 09 vmul.f.64 y2, cmah13, y6, r8
+# CHECK: b84: 9c 41 da 9f vmul.f.64 y7, cmbh30, y2, r12
+# CHECK: b88: 9c 41 94 3a vmul.f.64 y6, cmah20, y4, r9
+# CHECK: b8c: 9c 41 d9 4c vmul.f.64 y3, cmbh6, y1, r10
+# CHECK: b90: 9c 41 a7 72 vmul.f.64 y4, cmal21, y7, r11
+# CHECK: b94: 9c 41 50 a0 vmul.f.64 y0, cmah2, y0, r13
+# CHECK: b98: 9c 41 ed f6 vmul.f.64 y5, cmbl23, y5, r15
+# CHECK: b9c: 9c 41 bb c4 vmul.f.64 y1, cmbh5, y3, r14
+# CHECK: ba0: 9c 41 8e 09 vmul.f.64 y2, cmbl12, y6, r8
+# CHECK: ba4: 9c 41 12 9f vmul.f.64 y7, cmah24, y2, r12
+# CHECK: ba8: 9c 41 e4 38 vmul.f.64 y6, cmal7, y4, r9
+# CHECK: bac: 9c 41 f9 4c vmul.f.64 y3, cmbh7, y1, r10
+# CHECK: bb0: 9c 41 87 72 vmul.f.64 y4, cmal20, y7, r11
+# CHECK: bb4: 9c 41 a8 a2 vmul.f.64 y0, cmbl21, y0, r13
+# CHECK: bb8: 9c 41 2d f7 vmul.f.64 y5, cmbl25, y5, r15
+# CHECK: bbc: 9c 41 db c6 vmul.f.64 y1, cmbh22, y3, r14
+# CHECK: bc0: 9c 41 b6 08 vmul.f.64 y2, cmah5, y6, r8
+# CHECK: bc4: 9c 41 7a 9d vmul.f.64 y7, cmbh11, y2, r12
+# CHECK: bc8: 9c 41 44 3a vmul.f.64 y6, cmal18, y4, r9
+# CHECK: bcc: 9c 41 f9 4e vmul.f.64 y3, cmbh23, y1, r10
+# CHECK: bd0: 9c 41 0f 72 vmul.f.64 y4, cmbl16, y7, r11
+# CHECK: bd4: 9c 41 68 a1 vmul.f.64 y0, cmbl11, y0, r13
+# CHECK: bd8: 9c 41 cd f4 vmul.f.64 y5, cmbl6, y5, r15
+# CHECK: bdc: 9c 41 4b c4 vmul.f.64 y1, cmbl2, y3, r14
+# CHECK: be0: 9c 41 ee 09 vmul.f.64 y2, cmbl15, y6, r8
+# CHECK: be4: 9c 41 4a 9d vmul.f.64 y7, cmbl10, y2, r12
+# CHECK: be8: 9c 41 14 3a vmul.f.64 y6, cmah16, y4, r9
+# CHECK: bec: 9c 41 29 4d vmul.f.64 y3, cmbl9, y1, r10
+# CHECK: bf0: 9c 41 97 71 vmul.f.64 y4, cmah12, y7, r11
+# CHECK: bf4: 9c 41 80 a1 vmul.f.64 y0, cmal12, y0, r13
+# CHECK: bf8: 9c 41 0d f4 vmul.f.64 y5, cmbl0, y5, r15
+# CHECK: bfc: 9c 41 03 c6 vmul.f.64 y1, cmal16, y3, r14
+# CHECK: c00: 9c 41 ae 08 vmul.f.64 y2, cmbl5, y6, r8
+# CHECK: c04: 9c 41 f2 9f vmul.f.64 y7, cmah31, y2, r12
+# CHECK: c08: 9c 41 74 38 vmul.f.64 y6, cmah3, y4, r9
+# CHECK: c0c: 9c 41 c9 4e vmul.f.64 y3, cmbl22, y1, r10
+# CHECK: c10: 9c 41 1f 72 vmul.f.64 y4, cmbh16, y7, r11
+# CHECK: c14: 9c 41 00 a1 vmul.f.64 y0, cmal8, y0, r13
+# CHECK: c18: 9c 41 6d f4 vmul.f.64 y5, cmbl3, y5, r15
+# CHECK: c1c: 9c 41 13 c4 vmul.f.64 y1, cmah0, y3, r14
+# CHECK: c20: 9c 41 e6 0a vmul.f.64 y2, cmal23, y6, r8
+# CHECK: c24: 9c 41 c2 9d vmul.f.64 y7, cmal14, y2, r12
+# CHECK: c28: 9c 41 34 39 vmul.f.64 y6, cmah9, y4, r9
+# CHECK: c2c: 9c 41 01 4c vmul.f.64 y3, cmal0, y1, r10
+# CHECK: c30: 9c 41 1f 71 vmul.f.64 y4, cmbh8, y7, r11
+# CHECK: c34: 9c 41 90 a3 vmul.f.64 y0, cmah28, y0, r13
+# CHECK: c38: 9c 41 f5 f6 vmul.f.64 y5, cmah23, y5, r15
+# CHECK: c3c: 9c 41 53 c5 vmul.f.64 y1, cmah10, y3, r14
+# CHECK: c40: 9c 41 c6 0a vmul.f.64 y2, cmal22, y6, r8
+# CHECK: c44: 9c 41 c2 9c vmul.f.64 y7, cmal6, y2, r12
+# CHECK: c48: 9c 41 24 39 vmul.f.64 y6, cmal9, y4, r9
+# CHECK: c4c: 9c 41 39 4e vmul.f.64 y3, cmbh17, y1, r10
+# CHECK: c50: 9c 41 7f 72 vmul.f.64 y4, cmbh19, y7, r11
+# CHECK: c54: 9c 41 38 a3 vmul.f.64 y0, cmbh25, y0, r13
+# CHECK: c58: 9c 41 cd f5 vmul.f.64 y5, cmbl14, y5, r15
+# CHECK: c5c: 9c 41 0b c5 vmul.f.64 y1, cmbl8, y3, r14
+# CHECK: c60: 9c 41 26 0b vmul.f.64 y2, cmal25, y6, r8
+# CHECK: c64: 9c 41 8a 9e vmul.f.64 y7, cmbl20, y2, r12
+# CHECK: c68: 9c 41 d4 3a vmul.f.64 y6, cmah22, y4, r9
+# CHECK: c6c: 9c 41 09 4f vmul.f.64 y3, cmbl24, y1, r10
+# CHECK: c70: 9c 41 af 71 vmul.f.64 y4, cmbl13, y7, r11
+# CHECK: c74: 9c 41 40 a1 vmul.f.64 y0, cmal10, y0, r13
+# CHECK: c78: 9c 41 75 f5 vmul.f.64 y5, cmah11, y5, r15
+# CHECK: c7c: 9c 41 eb c7 vmul.f.64 y1, cmbl31, y3, r14
+# CHECK: c80: 9c 41 86 08 vmul.f.64 y2, cmal4, y6, r8
+# CHECK: c84: 9c 41 5a 9c vmul.f.64 y7, cmbh2, y2, r12
+# CHECK: c88: 9c 41 64 38 vmul.f.64 y6, cmal3, y4, r9
+# CHECK: c8c: 9c 41 31 4e vmul.f.64 y3, cmah17, y1, r10
+# CHECK: c90: 9c 41 57 73 vmul.f.64 y4, cmah26, y7, r11
+# CHECK: c94: 9c 41 18 a3 vmul.f.64 y0, cmbh24, y0, r13
+# CHECK: c98: 9c 41 6d f7 vmul.f.64 y5, cmbl27, y5, r15
+# CHECK: c9c: 9c 41 4b c7 vmul.f.64 y1, cmbl26, y3, r14
+# CHECK: ca0: 9c 41 7e 0b vmul.f.64 y2, cmbh27, y6, r8
+# CHECK: ca4: 9c 41 8a 9f vmul.f.64 y7, cmbl28, y2, r12
+# CHECK: ca8: 9c 41 74 3b vmul.f.64 y6, cmah27, y4, r9
+# CHECK: cac: 9c 41 51 4e vmul.f.64 y3, cmah18, y1, r10
+# CHECK: cb0: 9c 41 3f 71 vmul.f.64 y4, cmbh9, y7, r11
+# CHECK: cb4: 9c 41 c8 a3 vmul.f.64 y0, cmbl30, y0, r13
+# CHECK: cb8: 9c 41 c5 f7 vmul.f.64 y5, cmal30, y5, r15
+# CHECK: cbc: 9c 41 63 c7 vmul.f.64 y1, cmal27, y3, r14
+# CHECK: cc0: 9c 41 96 08 vmul.f.64 y2, cmah4, y6, r8
+# CHECK: cc4: 9c 41 d2 9c vmul.f.64 y7, cmah6, y2, r12
+# CHECK: cc8: 9c 41 64 3a vmul.f.64 y6, cmal19, y4, r9
+# CHECK: ccc: 9c 41 31 4f vmul.f.64 y3, cmah25, y1, r10
+# CHECK: cd0: 9c 41 17 71 vmul.f.64 y4, cmah8, y7, r11
+# CHECK: cd4: 9c 41 a0 a3 vmul.f.64 y0, cmal29, y0, r13
+# CHECK: cd8: 9c 41 dd f5 vmul.f.64 y5, cmbh14, y5, r15
+# CHECK: cdc: 9c 41 b3 c6 vmul.f.64 y1, cmah21, y3, r14
+# CHECK: ce0: 9c 41 5e 0b vmul.f.64 y2, cmbh26, y6, r8
+# CHECK: ce4: 9c 41 d2 9f vmul.f.64 y7, cmah30, y2, r12
+# CHECK: ce8: 9c 41 d4 39 vmul.f.64 y6, cmah14, y4, r9
+# CHECK: cec: 9c 41 01 4f vmul.f.64 y3, cmal24, y1, r10
+# CHECK: cf0: 9c 41 27 72 vmul.f.64 y4, cmal17, y7, r11
+# CHECK: cf4: 9c 41 68 a2 vmul.f.64 y0, cmbl19, y0, r13
+# CHECK: cf8: 9c 41 f5 f5 vmul.f.64 y5, cmah15, y5, r15
+# CHECK: cfc: 9c 41 63 c5 vmul.f.64 y1, cmal11, y3, r14
+# CHECK: d00: 9c 41 be 0a vmul.f.64 y2, cmbh21, y6, r8
+# CHECK: d04: 9c 41 22 9c vmul.f.64 y7, cmal1, y2, r12
+# CHECK: d08: 9c 41 fc 39 vmul.f.64 y6, cmbh15, y4, r9
+# CHECK: d0c: 9c 41 19 4c vmul.f.64 y3, cmbh0, y1, r10
+# CHECK: d10: 9c 41 a7 71 vmul.f.64 y4, cmal13, y7, r11
+# CHECK: d14: 9c 41 70 a2 vmul.f.64 y0, cmah19, y0, r13
+# CHECK: d18: 9c 41 35 f4 vmul.f.64 y5, cmah1, y5, r15
+# CHECK: d1c: 9c 41 9b c4 vmul.f.64 y1, cmbh4, y3, r14
+# CHECK: d20: 9c 41 4e 0a vmul.f.64 y2, cmbl18, y6, r8
+# CHECK: d24: 9c 41 8a 9c vmul.f.64 y7, cmbl4, y2, r12
+# CHECK: d28: 9c 41 7c 38 vmul.f.64 y6, cmbh3, y4, r9
+# CHECK: d2c: 9c 41 e1 4d vmul.f.64 y3, cmal15, y1, r10
+# CHECK: d30: 9c 41 47 73 vmul.f.64 y4, cmal26, y7, r11
+# CHECK: d34: 9c 41 b8 a3 vmul.f.64 y0, cmbh29, y0, r13
+# CHECK: d38: 9c 41 85 f7 vmul.f.64 y5, cmal28, y5, r15
+# CHECK: d3c: 9c 41 9b c5 vmul.f.64 y1, cmbh12, y3, r14
+# CHECK: d40: 9c 41 a6 08 vmul.f.64 y2, cmal5, y6, r8
+# CHECK: d44: 9c 41 5a 9d vmul.f.64 y7, cmbh10, y2, r12
+# CHECK: d48: 9c 41 3c 38 vmul.f.64 y6, cmbh1, y4, r9
+# CHECK: d4c: 9c 41 99 4e vmul.f.64 y3, cmbh20, y1, r10
+# CHECK: d50: 9c 41 9f 73 vmul.f.64 y4, cmbh28, y7, r11
+# CHECK: d54: 9c 41 e8 a0 vmul.f.64 y0, cmbl7, y0, r13
+# CHECK: d58: 9c 41 ad f7 vmul.f.64 y5, cmbl29, y5, r15
+# CHECK: d5c: 9c 41 bb c5 vmul.f.64 y1, cmbh13, y3, r14
+# CHECK: d60: 9c 41 b6 0b vmul.f.64 y2, cmah29, y6, r8
+# CHECK: d64: 9c 41 5a 9e vmul.f.64 y7, cmbh18, y2, r12
+# CHECK: d68: 9c 41 fc 3b vmul.f.64 y6, cmbh31, y4, r9
+# CHECK: d6c: 9c 41 f1 4c vmul.f.64 y3, cmah7, y1, r10
+# CHECK: d70: 9c 41 2f 70 vmul.f.64 y4, cmbl1, y7, r11
+# CHECK: d74: 9c 41 28 a2 vmul.f.64 y0, cmbl17, y0, r13
+# CHECK: d78: 9c 41 45 f4 vmul.f.64 y5, cmal2, y5, r15
+# CHECK: d7c: 9c 41 e3 c7 vmul.f.64 y1, cmal31, y3, r14
+# CHECK: d80: 9c 49 05 bf vmul.f.64 y7, cmal[i6++], y5, r13
+# CHECK: d84: 9c 49 a4 14 vmul.f.64 y5, cmah[i1++], y4, r8
+# CHECK: d88: 9c 49 31 29 vmul.f.64 y2, cmbh[i2++], y1, r9
+# CHECK: d8c: 9c 49 93 ee vmul.f.64 y3, cmbl[i5++], y3, r15
+# CHECK: d90: 9c 49 07 98 vmul.f.64 y6, cmal[i0++], y7, r12
+# CHECK: d94: 9c 49 a2 51 vmul.f.64 y4, cmah[i3++], y2, r10
+# CHECK: d98: 9c 49 b0 67 vmul.f.64 y1, cmbh[i7++], y0, r11
+# CHECK: d9c: 9c 49 16 c2 vmul.f.64 y0, cmbl[i4++], y6, r14
+# CHECK: da0: 9c 49 65 2b vmul.f.64 y2, cmah[i6], y5, r9
+# CHECK: da4: 9c 49 44 1d vmul.f.64 y7, cmal[i2], y4, r8
+# CHECK: da8: 9c 49 57 ae vmul.f.64 y3, cmbl[i4], y7, r13
+# CHECK: dac: 9c 49 f1 e7 vmul.f.64 y1, cmbh[i7], y1, r15
+# CHECK: db0: 9c 49 e2 74 vmul.f.64 y5, cmah[i1], y2, r11
+# CHECK: db4: 9c 49 46 98 vmul.f.64 y6, cmal[i0], y6, r12
+# CHECK: db8: 9c 49 d0 41 vmul.f.64 y0, cmbl[i3], y0, r10
+# CHECK: dbc: 9c 49 f3 d2 vmul.f.64 y4, cmbh[i5], y3, r14
+# CHECK: dc0: dc 00 80 6a vmul.f.64 y2, y5, r0, r11
+# CHECK: dc4: dc c0 80 d8 vmul.f.64 y6, y1, r3, r14
+# CHECK: dc8: dc 40 80 25 vmul.f.64 y1, y3, r1, r9
+# CHECK: dcc: dc 40 80 57 vmul.f.64 y5, y7, r1, r10
+# CHECK: dd0: dc c0 00 ff vmul.f.64 y7, y6, r3, r15
+# CHECK: dd4: dc 80 00 ae vmul.f.64 y3, y4, r2, r13
+# CHECK: dd8: dc 00 01 10 vmul.f.64 y4, y0, r4, r8
+# CHECK: ddc: dc 80 00 81 vmul.f.64 y0, y2, r2, r12
+# CHECK: de0: 9c 31 85 62 vmul.f.64 y0, y5, y5, r11
+# CHECK: de4: 9c 31 04 c6 vmul.f.64 y1, y4, y4, r14
+# CHECK: de8: 9c 31 06 ab vmul.f.64 y2, y6, y6, r13
+# CHECK: dec: 9c 31 80 51 vmul.f.64 y4, y3, y0, r10
+# CHECK: df0: 9c 31 87 2f vmul.f.64 y3, y7, y7, r9
+# CHECK: df4: 9c 31 02 98 vmul.f.64 y6, y0, y2, r12
+# CHECK: df8: 9c 31 81 1c vmul.f.64 y7, y1, y1, r8
+# CHECK: dfc: 9c 31 03 f5 vmul.f.64 y5, y2, y3, r15
+# CHECK: e00: 9c 30 40 44 vmul.f y1, x1, r0, r10
+# CHECK: e04: 9c 70 c0 e8 vmul.f y2, x3, r1, r15
+# CHECK: e08: 9c f0 00 01 vmul.f y0, x4, r3, r8
+# CHECK: e0c: 9c b0 c0 39 vmul.f y6, x7, r2, r9
+# CHECK: e10: 9c 30 41 8d vmul.f y3, x5, r4, r12
+# CHECK: e14: 9c f0 40 d2 vmul.f y4, x9, r3, r14
+# CHECK: e18: 9c b0 00 b4 vmul.f y5, x0, r2, r13
+# CHECK: e1c: 9c 70 80 7c vmul.f y7, x2, r1, r11
+# CHECK: e20: 9c 30 40 47 vmul.f y1, x13, r0, r10
+# CHECK: e24: 9c 70 80 eb vmul.f y2, x14, r1, r15
+# CHECK: e28: 9c f0 00 03 vmul.f y0, x12, r3, r8
+# CHECK: e2c: 9c b0 c0 3b vmul.f y6, x15, r2, r9
+# CHECK: e30: 9c 30 01 8e vmul.f y3, x8, r4, r12
+# CHECK: e34: 9c f0 80 d2 vmul.f y4, x10, r3, r14
+# CHECK: e38: 9c b0 80 b5 vmul.f y5, x6, r2, r13
+# CHECK: e3c: 9c 70 c0 7e vmul.f y7, x11, r1, r11
+# CHECK: e40: 9c a0 40 cb vmul.f y2, x13, x2, r14
+# CHECK: e44: 9c 60 82 ef vmul.f y3, x14, x9, r15
+# CHECK: e48: 9c 60 80 15 vmul.f y5, x6, x1, r8
+# CHECK: e4c: 9c 20 03 5b vmul.f y6, x12, x12, r10
+# CHECK: e50: 9c 20 00 62 vmul.f y0, x8, x0, r11
+# CHECK: e54: 9c 60 c1 9f vmul.f y7, x15, x5, r12
+# CHECK: e58: 9c e0 41 26 vmul.f y1, x9, x7, r9
+# CHECK: e5c: 9c a0 43 b0 vmul.f y4, x1, x14, r13
+# CHECK: e60: 9c a0 81 c8 vmul.f y2, x2, x6, r14
+# CHECK: e64: 9c a0 c2 ee vmul.f y3, x11, x10, r15
+# CHECK: e68: 9c e0 c2 15 vmul.f y5, x7, x11, r8
+# CHECK: e6c: 9c 60 43 59 vmul.f y6, x5, x13, r10
+# CHECK: e70: 9c e0 c3 60 vmul.f y0, x3, x15, r11
+# CHECK: e74: 9c 20 01 9c vmul.f y7, x0, x4, r12
+# CHECK: e78: 9c e0 80 26 vmul.f y1, x10, x3, r9
+# CHECK: e7c: 9c 20 02 b1 vmul.f y4, x4, x8, r13
+# CHECK: e80: 5c 70 10 cb vmul.f y2, cmah24, r1, r14
+# CHECK: e84: 5c b0 f0 9e vmul.f y7, cmah23, r2, r12
+# CHECK: e88: 5c f0 a8 5b vmul.f y6, cmbl29, r3, r10
+# CHECK: e8c: 5c 30 40 66 vmul.f y1, cmal18, r0, r11
+# CHECK: e90: 5c 70 d0 ae vmul.f y3, cmah22, r1, r13
+# CHECK: e94: 5c f0 78 f6 vmul.f y5, cmbh19, r3, r15
+# CHECK: e98: 5c b0 78 03 vmul.f y0, cmbh27, r2, r8
+# CHECK: e9c: 5c 30 61 30 vmul.f y4, cmal3, r4, r9
+# CHECK: ea0: 5c 70 e0 ca vmul.f y2, cmal23, r1, r14
+# CHECK: ea4: 5c b0 78 9c vmul.f y7, cmbh3, r2, r12
+# CHECK: ea8: 5c f0 98 58 vmul.f y6, cmbh4, r3, r10
+# CHECK: eac: 5c 30 08 67 vmul.f y1, cmbl24, r0, r11
+# CHECK: eb0: 5c 70 58 af vmul.f y3, cmbh26, r1, r13
+# CHECK: eb4: 5c f0 28 f6 vmul.f y5, cmbl17, r3, r15
+# CHECK: eb8: 5c b0 80 02 vmul.f y0, cmal20, r2, r8
+# CHECK: ebc: 5c 30 39 30 vmul.f y4, cmbh1, r4, r9
+# CHECK: ec0: 5c 70 18 ca vmul.f y2, cmbh16, r1, r14
+# CHECK: ec4: 5c b0 a0 9d vmul.f y7, cmal13, r2, r12
+# CHECK: ec8: 5c f0 e0 5b vmul.f y6, cmal31, r3, r10
+# CHECK: ecc: 5c 30 30 66 vmul.f y1, cmah17, r0, r11
+# CHECK: ed0: 5c 70 20 ac vmul.f y3, cmal1, r1, r13
+# CHECK: ed4: 5c f0 38 f7 vmul.f y5, cmbh25, r3, r15
+# CHECK: ed8: 5c b0 28 03 vmul.f y0, cmbl25, r2, r8
+# CHECK: edc: 5c 30 59 32 vmul.f y4, cmbh18, r4, r9
+# CHECK: ee0: 5c 70 20 cb vmul.f y2, cmal25, r1, r14
+# CHECK: ee4: 5c b0 20 9d vmul.f y7, cmal9, r2, r12
+# CHECK: ee8: 5c f0 b8 5b vmul.f y6, cmbh29, r3, r10
+# CHECK: eec: 5c 30 00 67 vmul.f y1, cmal24, r0, r11
+# CHECK: ef0: 5c 70 08 ad vmul.f y3, cmbl8, r1, r13
+# CHECK: ef4: 5c f0 d0 f7 vmul.f y5, cmah30, r3, r15
+# CHECK: ef8: 5c b0 c8 01 vmul.f y0, cmbl14, r2, r8
+# CHECK: efc: 5c 30 f9 31 vmul.f y4, cmbh15, r4, r9
+# CHECK: f00: 5c 70 f8 ca vmul.f y2, cmbh23, r1, r14
+# CHECK: f04: 5c b0 00 9d vmul.f y7, cmal8, r2, r12
+# CHECK: f08: 5c f0 e0 59 vmul.f y6, cmal15, r3, r10
+# CHECK: f0c: 5c 30 70 66 vmul.f y1, cmah19, r0, r11
+# CHECK: f10: 5c 70 c0 ad vmul.f y3, cmal14, r1, r13
+# CHECK: f14: 5c f0 90 f5 vmul.f y5, cmah12, r3, r15
+# CHECK: f18: 5c b0 88 01 vmul.f y0, cmbl12, r2, r8
+# CHECK: f1c: 5c 30 49 33 vmul.f y4, cmbl26, r4, r9
+# CHECK: f20: 5c 70 a8 ca vmul.f y2, cmbl21, r1, r14
+# CHECK: f24: 5c b0 88 9e vmul.f y7, cmbl20, r2, r12
+# CHECK: f28: 5c f0 f0 5b vmul.f y6, cmah31, r3, r10
+# CHECK: f2c: 5c 30 a0 66 vmul.f y1, cmal21, r0, r11
+# CHECK: f30: 5c 70 80 ad vmul.f y3, cmal12, r1, r13
+# CHECK: f34: 5c f0 80 f4 vmul.f y5, cmal4, r3, r15
+# CHECK: f38: 5c b0 50 03 vmul.f y0, cmah26, r2, r8
+# CHECK: f3c: 5c 30 c9 30 vmul.f y4, cmbl6, r4, r9
+# CHECK: f40: 5c 70 c8 ca vmul.f y2, cmbl22, r1, r14
+# CHECK: f44: 5c b0 a0 9f vmul.f y7, cmal29, r2, r12
+# CHECK: f48: 5c f0 40 59 vmul.f y6, cmal10, r3, r10
+# CHECK: f4c: 5c 30 f0 65 vmul.f y1, cmah15, r0, r11
+# CHECK: f50: 5c 70 e8 ae vmul.f y3, cmbl23, r1, r13
+# CHECK: f54: 5c f0 f8 f7 vmul.f y5, cmbh31, r3, r15
+# CHECK: f58: 5c b0 40 00 vmul.f y0, cmal2, r2, r8
+# CHECK: f5c: 5c 30 99 31 vmul.f y4, cmbh12, r4, r9
+# CHECK: f60: 5c 70 68 ca vmul.f y2, cmbl19, r1, r14
+# CHECK: f64: 5c b0 60 9d vmul.f y7, cmal11, r2, r12
+# CHECK: f68: 5c f0 00 58 vmul.f y6, cmal0, r3, r10
+# CHECK: f6c: 5c 30 d0 65 vmul.f y1, cmah14, r0, r11
+# CHECK: f70: 5c 70 b0 ac vmul.f y3, cmah5, r1, r13
+# CHECK: f74: 5c f0 70 f4 vmul.f y5, cmah3, r3, r15
+# CHECK: f78: 5c b0 00 02 vmul.f y0, cmal16, r2, r8
+# CHECK: f7c: 5c 30 09 32 vmul.f y4, cmbl16, r4, r9
+# CHECK: f80: 5c 70 e0 c8 vmul.f y2, cmal7, r1, r14
+# CHECK: f84: 5c b0 18 9f vmul.f y7, cmbh24, r2, r12
+# CHECK: f88: 5c f0 38 5a vmul.f y6, cmbh17, r3, r10
+# CHECK: f8c: 5c 30 98 66 vmul.f y1, cmbh20, r0, r11
+# CHECK: f90: 5c 70 48 ac vmul.f y3, cmbl2, r1, r13
+# CHECK: f94: 5c f0 e8 f7 vmul.f y5, cmbl31, r3, r15
+# CHECK: f98: 5c b0 b0 01 vmul.f y0, cmah13, r2, r8
+# CHECK: f9c: 5c 30 69 33 vmul.f y4, cmbl27, r4, r9
+# CHECK: fa0: 5c 70 68 c8 vmul.f y2, cmbl3, r1, r14
+# CHECK: fa4: 5c b0 50 9d vmul.f y7, cmah10, r2, r12
+# CHECK: fa8: 5c f0 f0 58 vmul.f y6, cmah7, r3, r10
+# CHECK: fac: 5c 30 b8 65 vmul.f y1, cmbh13, r0, r11
+# CHECK: fb0: 5c 70 28 ac vmul.f y3, cmbl1, r1, r13
+# CHECK: fb4: 5c f0 48 f5 vmul.f y5, cmbl10, r3, r15
+# CHECK: fb8: 5c b0 10 02 vmul.f y0, cmah16, r2, r8
+# CHECK: fbc: 5c 30 89 33 vmul.f y4, cmbl28, r4, r9
+# CHECK: fc0: 5c 70 50 c8 vmul.f y2, cmah2, r1, r14
+# CHECK: fc4: 5c b0 c0 9e vmul.f y7, cmal22, r2, r12
+# CHECK: fc8: 5c f0 a8 58 vmul.f y6, cmbl5, r3, r10
+# CHECK: fcc: 5c 30 50 66 vmul.f y1, cmah18, r0, r11
+# CHECK: fd0: 5c 70 b0 ae vmul.f y3, cmah21, r1, r13
+# CHECK: fd4: 5c f0 70 f7 vmul.f y5, cmah27, r3, r15
+# CHECK: fd8: 5c b0 30 01 vmul.f y0, cmah9, r2, r8
+# CHECK: fdc: 5c 30 f9 30 vmul.f y4, cmbh7, r4, r9
+# CHECK: fe0: 5c 70 18 c8 vmul.f y2, cmbh0, r1, r14
+# CHECK: fe4: 5c b0 90 9f vmul.f y7, cmah28, r2, r12
+# CHECK: fe8: 5c f0 48 5a vmul.f y6, cmbl18, r3, r10
+# CHECK: fec: 5c 30 60 66 vmul.f y1, cmal19, r0, r11
+# CHECK: ff0: 5c 70 68 ad vmul.f y3, cmbl11, r1, r13
+# CHECK: ff4: 5c f0 08 f4 vmul.f y5, cmbl0, r3, r15
+# CHECK: ff8: 5c b0 d8 00 vmul.f y0, cmbh6, r2, r8
+# CHECK: ffc: 5c 30 91 30 vmul.f y4, cmah4, r4, r9
+# CHECK: 1000: 5c 70 28 c9 vmul.f y2, cmbl9, r1, r14
+# CHECK: 1004: 5c b0 18 9d vmul.f y7, cmbh8, r2, r12
+# CHECK: 1008: 5c f0 80 5b vmul.f y6, cmal28, r3, r10
+# CHECK: 100c: 5c 30 78 65 vmul.f y1, cmbh11, r0, r11
+# CHECK: 1010: 5c 70 d0 ac vmul.f y3, cmah6, r1, r13
+# CHECK: 1014: 5c f0 10 f5 vmul.f y5, cmah8, r3, r15
+# CHECK: 1018: 5c b0 d8 03 vmul.f y0, cmbh30, r2, r8
+# CHECK: 101c: 5c 30 e9 31 vmul.f y4, cmbl15, r4, r9
+# CHECK: 1020: 5c 70 60 cb vmul.f y2, cmal27, r1, r14
+# CHECK: 1024: 5c b0 30 9c vmul.f y7, cmah1, r2, r12
+# CHECK: 1028: 5c f0 40 5b vmul.f y6, cmal26, r3, r10
+# CHECK: 102c: 5c 30 b8 64 vmul.f y1, cmbh5, r0, r11
+# CHECK: 1030: 5c 70 70 ad vmul.f y3, cmah11, r1, r13
+# CHECK: 1034: 5c f0 10 f4 vmul.f y5, cmah0, r3, r15
+# CHECK: 1038: 5c b0 88 00 vmul.f y0, cmbl4, r2, r8
+# CHECK: 103c: 5c 30 c9 33 vmul.f y4, cmbl30, r4, r9
+# CHECK: 1040: 5c 70 c0 cb vmul.f y2, cmal30, r1, r14
+# CHECK: 1044: 5c b0 d8 9d vmul.f y7, cmbh14, r2, r12
+# CHECK: 1048: 5c f0 d8 5a vmul.f y6, cmbh22, r3, r10
+# CHECK: 104c: 5c 30 b8 66 vmul.f y1, cmbh21, r0, r11
+# CHECK: 1050: 5c 70 98 af vmul.f y3, cmbh28, r1, r13
+# CHECK: 1054: 5c f0 a0 f4 vmul.f y5, cmal5, r3, r15
+# CHECK: 1058: 5c b0 30 03 vmul.f y0, cmah25, r2, r8
+# CHECK: 105c: 5c 30 21 32 vmul.f y4, cmal17, r4, r9
+# CHECK: 1060: 5c 70 e8 c8 vmul.f y2, cmbl7, r1, r14
+# CHECK: 1064: 5c b0 58 9d vmul.f y7, cmbh10, r2, r12
+# CHECK: 1068: 5c f0 90 5a vmul.f y6, cmah20, r3, r10
+# CHECK: 106c: 5c 30 c0 64 vmul.f y1, cmal6, r0, r11
+# CHECK: 1070: 5c 70 58 ac vmul.f y3, cmbh2, r1, r13
+# CHECK: 1074: 5c f0 38 f5 vmul.f y5, cmbh9, r3, r15
+# CHECK: 1078: 5c b0 a8 01 vmul.f y0, cmbl13, r2, r8
+# CHECK: 107c: 5c 30 b1 33 vmul.f y4, cmah29, r4, r9
+# CHECK: 1080: 5c b8 90 56 vmul.f y5, cmbl[i5++], r2, r10
+# CHECK: 1084: 5c b8 30 25 vmul.f y1, cmbh[i2++], r2, r9
+# CHECK: 1088: 5c 38 20 70 vmul.f y4, cmah[i0++], r0, r11
+# CHECK: 108c: 5c f8 80 d9 vmul.f y6, cmal[i3++], r3, r14
+# CHECK: 1090: 5c 38 91 e8 vmul.f y2, cmbl[i1++], r4, r15
+# CHECK: 1094: 5c 78 b0 a3 vmul.f y0, cmbh[i7++], r1, r13
+# CHECK: 1098: 5c f8 20 8f vmul.f y3, cmah[i6++], r3, r12
+# CHECK: 109c: 5c 78 00 1e vmul.f y7, cmal[i4++], r1, r8
+# CHECK: 10a0: 5c b8 f0 60 vmul.f y0, cmbh[i1], r2, r11
+# CHECK: 10a4: 5c 78 40 30 vmul.f y4, cmal[i0], r1, r9
+# CHECK: 10a8: 5c f8 50 9f vmul.f y7, cmbl[i6], r3, r12
+# CHECK: 10ac: 5c 38 61 c9 vmul.f y2, cmah[i2], r4, r14
+# CHECK: 10b0: 5c f8 70 f6 vmul.f y5, cmbh[i4], r3, r15
+# CHECK: 10b4: 5c b8 c0 bb vmul.f y6, cmal[i7], r2, r13
+# CHECK: 10b8: 5c 78 d0 0d vmul.f y3, cmbl[i3], r1, r8
+# CHECK: 10bc: 5c 38 e0 46 vmul.f y1, cmah[i5], r0, r10
+# CHECK: 10c0: 9c 11 c3 4f vmul.f y3, cmal30, y3, r10
+# CHECK: 10c4: 9c 11 ae c4 vmul.f y1, cmbl5, y6, r14
+# CHECK: 10c8: 9c 11 67 8b vmul.f y2, cmal27, y7, r12
+# CHECK: 10cc: 9c 11 aa 7f vmul.f y7, cmbl29, y2, r11
+# CHECK: 10d0: 9c 11 45 e0 vmul.f y0, cmal2, y5, r15
+# CHECK: 10d4: 9c 11 fc 35 vmul.f y5, cmbh15, y4, r9
+# CHECK: 10d8: 9c 11 d9 10 vmul.f y4, cmbh6, y1, r8
+# CHECK: 10dc: 9c 11 30 b9 vmul.f y6, cmah9, y0, r13
+# CHECK: 10e0: 9c 11 9b 4f vmul.f y3, cmbh28, y3, r10
+# CHECK: 10e4: 9c 11 ae c6 vmul.f y1, cmbl21, y6, r14
+# CHECK: 10e8: 9c 11 df 89 vmul.f y2, cmbh14, y7, r12
+# CHECK: 10ec: 9c 11 72 7c vmul.f y7, cmah3, y2, r11
+# CHECK: 10f0: 9c 11 bd e2 vmul.f y0, cmbh21, y5, r15
+# CHECK: 10f4: 9c 11 04 35 vmul.f y5, cmal8, y4, r9
+# CHECK: 10f8: 9c 11 29 10 vmul.f y4, cmbl1, y1, r8
+# CHECK: 10fc: 9c 11 18 b8 vmul.f y6, cmbh0, y0, r13
+# CHECK: 1100: 9c 11 73 4f vmul.f y3, cmah27, y3, r10
+# CHECK: 1104: 9c 11 06 c4 vmul.f y1, cmal0, y6, r14
+# CHECK: 1108: 9c 11 b7 88 vmul.f y2, cmah5, y7, r12
+# CHECK: 110c: 9c 11 1a 7d vmul.f y7, cmbh8, y2, r11
+# CHECK: 1110: 9c 11 fd e2 vmul.f y0, cmbh23, y5, r15
+# CHECK: 1114: 9c 11 bc 35 vmul.f y5, cmbh13, y4, r9
+# CHECK: 1118: 9c 11 69 12 vmul.f y4, cmbl19, y1, r8
+# CHECK: 111c: 9c 11 38 b8 vmul.f y6, cmbh1, y0, r13
+# CHECK: 1120: 9c 11 33 4e vmul.f y3, cmah17, y3, r10
+# CHECK: 1124: 9c 11 36 c4 vmul.f y1, cmah1, y6, r14
+# CHECK: 1128: 9c 11 7f 8a vmul.f y2, cmbh19, y7, r12
+# CHECK: 112c: 9c 11 12 7c vmul.f y7, cmah0, y2, r11
+# CHECK: 1130: 9c 11 1d e2 vmul.f y0, cmbh16, y5, r15
+# CHECK: 1134: 9c 11 6c 35 vmul.f y5, cmbl11, y4, r9
+# CHECK: 1138: 9c 11 21 12 vmul.f y4, cmal17, y1, r8
+# CHECK: 113c: 9c 11 98 b8 vmul.f y6, cmbh4, y0, r13
+# CHECK: 1140: 9c 11 9b 4e vmul.f y3, cmbh20, y3, r10
+# CHECK: 1144: 9c 11 a6 c5 vmul.f y1, cmal13, y6, r14
+# CHECK: 1148: 9c 11 d7 88 vmul.f y2, cmah6, y7, r12
+# CHECK: 114c: 9c 11 62 7c vmul.f y7, cmal3, y2, r11
+# CHECK: 1150: 9c 11 25 e3 vmul.f y0, cmal25, y5, r15
+# CHECK: 1154: 9c 11 c4 35 vmul.f y5, cmal14, y4, r9
+# CHECK: 1158: 9c 11 69 13 vmul.f y4, cmbl27, y1, r8
+# CHECK: 115c: 9c 11 e0 b8 vmul.f y6, cmal7, y0, r13
+# CHECK: 1160: 9c 11 5b 4e vmul.f y3, cmbh18, y3, r10
+# CHECK: 1164: 9c 11 66 c6 vmul.f y1, cmal19, y6, r14
+# CHECK: 1168: 9c 11 ef 89 vmul.f y2, cmbl15, y7, r12
+# CHECK: 116c: 9c 11 a2 7c vmul.f y7, cmal5, y2, r11
+# CHECK: 1170: 9c 11 9d e1 vmul.f y0, cmbh12, y5, r15
+# CHECK: 1174: 9c 11 3c 35 vmul.f y5, cmbh9, y4, r9
+# CHECK: 1178: 9c 11 51 13 vmul.f y4, cmah26, y1, r8
+# CHECK: 117c: 9c 11 90 bb vmul.f y6, cmah28, y0, r13
+# CHECK: 1180: 9c 11 d3 4f vmul.f y3, cmah30, y3, r10
+# CHECK: 1184: 9c 11 e6 c6 vmul.f y1, cmal23, y6, r14
+# CHECK: 1188: 9c 11 7f 8b vmul.f y2, cmbh27, y7, r12
+# CHECK: 118c: 9c 11 8a 7f vmul.f y7, cmbl28, y2, r11
+# CHECK: 1190: 9c 11 ed e0 vmul.f y0, cmbl7, y5, r15
+# CHECK: 1194: 9c 11 f4 37 vmul.f y5, cmah31, y4, r9
+# CHECK: 1198: 9c 11 f1 11 vmul.f y4, cmah15, y1, r8
+# CHECK: 119c: 9c 11 a0 ba vmul.f y6, cmal21, y0, r13
+# CHECK: 11a0: 9c 11 53 4e vmul.f y3, cmah18, y3, r10
+# CHECK: 11a4: 9c 11 06 c6 vmul.f y1, cmal16, y6, r14
+# CHECK: 11a8: 9c 11 5f 89 vmul.f y2, cmbh10, y7, r12
+# CHECK: 11ac: 9c 11 82 7e vmul.f y7, cmal20, y2, r11
+# CHECK: 11b0: 9c 11 45 e1 vmul.f y0, cmal10, y5, r15
+# CHECK: 11b4: 9c 11 cc 34 vmul.f y5, cmbl6, y4, r9
+# CHECK: 11b8: 9c 11 09 10 vmul.f y4, cmbl0, y1, r8
+# CHECK: 11bc: 9c 11 80 bb vmul.f y6, cmal28, y0, r13
+# CHECK: 11c0: 9c 11 bb 4c vmul.f y3, cmbh5, y3, r10
+# CHECK: 11c4: 9c 11 76 c5 vmul.f y1, cmah11, y6, r14
+# CHECK: 11c8: 9c 11 0f 89 vmul.f y2, cmbl8, y7, r12
+# CHECK: 11cc: 9c 11 f2 7c vmul.f y7, cmah7, y2, r11
+# CHECK: 11d0: 9c 11 15 e3 vmul.f y0, cmah24, y5, r15
+# CHECK: 11d4: 9c 11 8c 36 vmul.f y5, cmbl20, y4, r9
+# CHECK: 11d8: 9c 11 81 10 vmul.f y4, cmal4, y1, r8
+# CHECK: 11dc: 9c 11 e8 ba vmul.f y6, cmbl23, y0, r13
+# CHECK: 11e0: 9c 11 db 4f vmul.f y3, cmbh30, y3, r10
+# CHECK: 11e4: 9c 11 ee c7 vmul.f y1, cmbl31, y6, r14
+# CHECK: 11e8: 9c 11 27 89 vmul.f y2, cmal9, y7, r12
+# CHECK: 11ec: 9c 11 12 7e vmul.f y7, cmah16, y2, r11
+# CHECK: 11f0: 9c 11 c5 e2 vmul.f y0, cmal22, y5, r15
+# CHECK: 11f4: 9c 11 cc 37 vmul.f y5, cmbl30, y4, r9
+# CHECK: 11f8: 9c 11 f9 10 vmul.f y4, cmbh7, y1, r8
+# CHECK: 11fc: 9c 11 30 bb vmul.f y6, cmah25, y0, r13
+# CHECK: 1200: 9c 11 4b 4c vmul.f y3, cmbl2, y3, r10
+# CHECK: 1204: 9c 11 c6 c4 vmul.f y1, cmal6, y6, r14
+# CHECK: 1208: 9c 11 e7 8b vmul.f y2, cmal31, y7, r12
+# CHECK: 120c: 9c 11 e2 7d vmul.f y7, cmal15, y2, r11
+# CHECK: 1210: 9c 11 7d e1 vmul.f y0, cmbh11, y5, r15
+# CHECK: 1214: 9c 11 f4 36 vmul.f y5, cmah23, y4, r9
+# CHECK: 1218: 9c 11 b1 13 vmul.f y4, cmah29, y1, r8
+# CHECK: 121c: 9c 11 40 ba vmul.f y6, cmal18, y0, r13
+# CHECK: 1220: 9c 11 03 4f vmul.f y3, cmal24, y3, r10
+# CHECK: 1224: 9c 11 56 c5 vmul.f y1, cmah10, y6, r14
+# CHECK: 1228: 9c 11 97 8a vmul.f y2, cmah20, y7, r12
+# CHECK: 122c: 9c 11 6a 7c vmul.f y7, cmbl3, y2, r11
+# CHECK: 1230: 9c 11 8d e0 vmul.f y0, cmbl4, y5, r15
+# CHECK: 1234: 9c 11 4c 35 vmul.f y5, cmbl10, y4, r9
+# CHECK: 1238: 9c 11 f9 13 vmul.f y4, cmbh31, y1, r8
+# CHECK: 123c: 9c 11 d0 b9 vmul.f y6, cmah14, y0, r13
+# CHECK: 1240: 9c 11 23 4c vmul.f y3, cmal1, y3, r10
+# CHECK: 1244: 9c 11 b6 c5 vmul.f y1, cmah13, y6, r14
+# CHECK: 1248: 9c 11 3f 8b vmul.f y2, cmbh25, y7, r12
+# CHECK: 124c: 9c 11 92 7d vmul.f y7, cmah12, y2, r11
+# CHECK: 1250: 9c 11 5d e3 vmul.f y0, cmbh26, y5, r15
+# CHECK: 1254: 9c 11 b4 36 vmul.f y5, cmah21, y4, r9
+# CHECK: 1258: 9c 11 a9 11 vmul.f y4, cmbl13, y1, r8
+# CHECK: 125c: 9c 11 08 bb vmul.f y6, cmbl24, y0, r13
+# CHECK: 1260: 9c 11 0b 4e vmul.f y3, cmbl16, y3, r10
+# CHECK: 1264: 9c 11 2e c6 vmul.f y1, cmbl17, y6, r14
+# CHECK: 1268: 9c 11 77 8a vmul.f y2, cmah19, y7, r12
+# CHECK: 126c: 9c 11 5a 7c vmul.f y7, cmbh2, y2, r11
+# CHECK: 1270: 9c 11 cd e2 vmul.f y0, cmbl22, y5, r15
+# CHECK: 1274: 9c 11 1c 37 vmul.f y5, cmbh24, y4, r9
+# CHECK: 1278: 9c 11 89 11 vmul.f y4, cmbl12, y1, r8
+# CHECK: 127c: 9c 11 78 b8 vmul.f y6, cmbh3, y0, r13
+# CHECK: 1280: 9c 11 3b 4e vmul.f y3, cmbh17, y3, r10
+# CHECK: 1284: 9c 11 ce c5 vmul.f y1, cmbl14, y6, r14
+# CHECK: 1288: 9c 11 4f 8b vmul.f y2, cmbl26, y7, r12
+# CHECK: 128c: 9c 11 52 7c vmul.f y7, cmah2, y2, r11
+# CHECK: 1290: 9c 11 dd e2 vmul.f y0, cmbh22, y5, r15
+# CHECK: 1294: 9c 11 d4 36 vmul.f y5, cmah22, y4, r9
+# CHECK: 1298: 9c 11 41 13 vmul.f y4, cmal26, y1, r8
+# CHECK: 129c: 9c 11 48 ba vmul.f y6, cmbl18, y0, r13
+# CHECK: 12a0: 9c 11 2b 4d vmul.f y3, cmbl9, y3, r10
+# CHECK: 12a4: 9c 11 96 c4 vmul.f y1, cmah4, y6, r14
+# CHECK: 12a8: 9c 11 2f 8b vmul.f y2, cmbl25, y7, r12
+# CHECK: 12ac: 9c 11 ba 7f vmul.f y7, cmbh29, y2, r11
+# CHECK: 12b0: 9c 11 15 e1 vmul.f y0, cmah8, y5, r15
+# CHECK: 12b4: 9c 11 64 35 vmul.f y5, cmal11, y4, r9
+# CHECK: 12b8: 9c 11 a1 13 vmul.f y4, cmal29, y1, r8
+# CHECK: 12bc: 9c 11 80 b9 vmul.f y6, cmal12, y0, r13
+# CHECK: 12c0: 9c 19 25 fe vmul.f y7, cmah[i4++], y5, r15
+# CHECK: 12c4: 9c 19 10 0b vmul.f y2, cmbl[i6++], y0, r8
+# CHECK: 12c8: 9c 19 b3 3b vmul.f y6, cmbh[i7++], y3, r9
+# CHECK: 12cc: 9c 19 86 ac vmul.f y3, cmal[i1++], y6, r13
+# CHECK: 12d0: 9c 19 24 71 vmul.f y4, cmah[i2++], y4, r11
+# CHECK: 12d4: 9c 19 12 40 vmul.f y0, cmbl[i0++], y2, r10
+# CHECK: 12d8: 9c 19 b1 86 vmul.f y1, cmbh[i5++], y1, r12
+# CHECK: 12dc: 9c 19 87 d5 vmul.f y5, cmal[i3++], y7, r14
+# CHECK: 12e0: 9c 19 57 3e vmul.f y7, cmbl[i4], y7, r9
+# CHECK: 12e4: 9c 19 f6 77 vmul.f y5, cmbh[i7], y6, r11
+# CHECK: 12e8: 9c 19 e2 5a vmul.f y6, cmah[i5], y2, r10
+# CHECK: 12ec: 9c 19 40 87 vmul.f y1, cmal[i6], y0, r12
+# CHECK: 12f0: 9c 19 55 ad vmul.f y3, cmbl[i2], y5, r13
+# CHECK: 12f4: 9c 19 73 d0 vmul.f y4, cmbh[i0], y3, r14
+# CHECK: 12f8: 9c 19 e4 01 vmul.f y0, cmah[i3], y4, r8
+# CHECK: 12fc: 9c 19 c1 e8 vmul.f y2, cmal[i1], y1, r15
+# CHECK: 1300: 5c 20 01 b5 vmul.f y5, y2, r4, r13
+# CHECK: 1304: 5c 20 00 18 vmul.f y6, y0, r0, r8
+# CHECK: 1308: 5c a0 80 7d vmul.f y7, y3, r2, r11
+# CHECK: 130c: 5c e0 80 d3 vmul.f y4, y7, r3, r14
+# CHECK: 1310: 5c a0 80 48 vmul.f y2, y1, r2, r10
+# CHECK: 1314: 5c e0 00 ef vmul.f y3, y6, r3, r15
+# CHECK: 1318: 5c 60 00 22 vmul.f y0, y4, r1, r9
+# CHECK: 131c: 5c 60 80 86 vmul.f y1, y5, r1, r12
+# CHECK: 1320: 9c 01 04 56 vmul.f y5, y4, y4, r10
+# CHECK: 1324: 9c 01 83 27 vmul.f y1, y7, y3, r9
+# CHECK: 1328: 9c 01 85 19 vmul.f y6, y3, y5, r8
+# CHECK: 132c: 9c 01 00 ed vmul.f y3, y2, y0, r15
+# CHECK: 1330: 9c 01 87 bc vmul.f y7, y1, y7, r13
+# CHECK: 1334: 9c 01 01 70 vmul.f y4, y0, y1, r11
+# CHECK: 1338: 9c 01 82 82 vmul.f y0, y5, y2, r12
+# CHECK: 133c: 9c 01 06 cb vmul.f y2, y6, y6, r14

@@ -638,16 +638,28 @@ static bool baseStillNeededInBlock(Register BaseReg, MachineBasicBlock &MBB,
       });
 }
 
-// True iff EndReg already has any use in MBB. A new chain rooted on it would
-// walk EndReg in place between the existing user and the new heads, clobbering
-// it. We forbid every in-block use rather than just memory users: the hazard
-// is the in-place walk, which corrupts the value for any consumer.
+// True iff EndReg has an in-block use that a new chain rooted on it would
+// corrupt. The chain walks EndReg in place starting at the first head, so any
+// consumer at or after the first head, and any PHI use (live out of the
+// block), would observe a clobbered value. Uses strictly before the first head
+// read EndReg before the walk starts and are harmless.
 static bool anchorStillUsedInBlock(Register EndReg, MachineBasicBlock &MBB,
+                                   ArrayRef<MachineInstr *> Heads,
                                    const MachineRegisterInfo &MRI) {
-  for (const MachineInstr &UseMI : MRI.use_nodbg_instructions(EndReg))
-    if (UseMI.getParent() == &MBB)
+  SmallPtrSet<const MachineInstr *, 4> UseMIs;
+  for (const MachineInstr &UseMI : MRI.use_nodbg_instructions(EndReg)) {
+    if (UseMI.getParent() != &MBB)
+      continue;
+    if (UseMI.isPHI())
       return true;
-  return false;
+    UseMIs.insert(&UseMI);
+  }
+  if (UseMIs.empty())
+    return false;
+  MachineInstr *FirstHead = Heads.front();
+  return llvm::any_of(
+      make_range(FirstHead->getIterator(), MBB.instr_end()),
+      [&](const MachineInstr &MI) { return UseMIs.contains(&MI); });
 }
 
 struct RerootRewrite {
@@ -724,7 +736,7 @@ bool AIEClusterBaseAddress::tryRerootBucket(Register BaseReg,
 
   // Distinct from the BaseReg check above: that one guards the chain's input;
   // this one guards the dominating chain's tail (a different vreg).
-  if (anchorStillUsedInBlock(Anchor->EndReg, MBB, *MRI))
+  if (anchorStillUsedInBlock(Anchor->EndReg, MBB, Heads, *MRI))
     return false;
 
   const std::optional<SmallVector<RerootRewrite, 4>> Rewrites =

@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -12,6 +12,7 @@
 #include "llvm/CodeGen/ValueTypes.h"
 #include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/StringMap.h"
 #include "llvm/IR/DerivedTypes.h"
 #include "llvm/IR/Type.h"
 #include "llvm/Support/Debug.h"
@@ -245,13 +246,81 @@ Type *EVT::getTypeForEVT(LLVMContext &Context) const {
   // clang-format on
 }
 
+static bool isAIEMXTyName(StringRef TyName) {
+  std::vector<llvm::StringRef> MxTyNameSuffixes = {
+      "struct.v32mx6",           "struct.v64mx6",
+      "struct.v128mx6",          "struct.v256mx6",
+      "struct.v32mx6b",          "struct.v64mx6b",
+      "struct.v128mx6b",         "struct.v256mx6b",
+      "struct.v32mxint8_ebs8",   "struct.v64mxint8_ebs8",
+      "struct.v128mxint8_ebs8",  "struct.v32mxint8_ebs16",
+      "struct.v64mxint8_ebs16",  "struct.v128mxint8_ebs16",
+      "struct.v32mxint8_ebs32",  "struct.v64mxint8_ebs32",
+      "struct.v128mxint8_ebs32", "struct.v32mxfp8",
+      "struct.v64mxfp8",         "struct.v128mxfp8",
+      "struct.v32mxfp6",         "struct.v64mxfp6",
+      "struct.v128mxfp6",        "struct.v32mxfp4",
+      "struct.v64mxfp4",         "struct.v128mxfp4"};
+
+  auto CheckSuffix = [&](llvm::StringRef MxTyNameSuffixes) {
+    return TyName.ends_with(MxTyNameSuffixes);
+  };
+
+  return llvm::any_of(MxTyNameSuffixes, CheckSuffix);
+}
+
+// Maps an AIE MX struct type directly to its scalar MVT.
+static std::optional<MVT::SimpleValueType>
+getAIEScalarVTForStruct(llvm::StringRef StructName) {
+  static const llvm::StringMap<MVT::SimpleValueType> StructVTTable = {
+      {"struct.v32mx6", MVT::i192},
+      {"struct.v64mx6", MVT::i384},
+      {"struct.v128mx6", MVT::i768},
+      {"struct.v256mx6", MVT::i1536},
+      {"struct.v32mx6b", MVT::i192},
+      {"struct.v64mx6b", MVT::i384},
+      {"struct.v128mx6b", MVT::i768},
+      {"struct.v256mx6b", MVT::i1536},
+      {"struct.v32mxint8_ebs8", MVT::i288},
+      {"struct.v64mxint8_ebs8", MVT::i576},
+      {"struct.v128mxint8_ebs8", MVT::i1152},
+      {"struct.v32mxint8_ebs16", MVT::i288},
+      {"struct.v64mxint8_ebs16", MVT::i576},
+      {"struct.v128mxint8_ebs16", MVT::i1152},
+      {"struct.v32mxint8_ebs32", MVT::i288},
+      {"struct.v64mxint8_ebs32", MVT::i576},
+      {"struct.v128mxint8_ebs32", MVT::i1152},
+      {"struct.v32mxfp8", MVT::i264},
+      {"struct.v64mxfp8", MVT::i528},
+      {"struct.v128mxfp8", MVT::i1056},
+      {"struct.v32mxfp6", MVT::i264},
+      {"struct.v64mxfp6", MVT::i528},
+      {"struct.v128mxfp6", MVT::i1056},
+      {"struct.v32mxfp4", MVT::i264},
+      {"struct.v64mxfp4", MVT::i528},
+      {"struct.v128mxfp4", MVT::i1056},
+  };
+
+  auto It = StructVTTable.find(StructName);
+  if (It != StructVTTable.end())
+    return It->second;
+  return std::nullopt;
+}
+
 /// Return the value type corresponding to the specified type.
 /// If HandleUnknown is true, unknown types are returned as Other, otherwise
 /// they are invalid.
 /// NB: This includes pointer types, which require a DataLayout to convert
 /// to a concrete value type.
-MVT MVT::getVT(Type *Ty, bool HandleUnknown){
+MVT MVT::getVT(Type *Ty, bool HandleUnknown) {
   assert(Ty != nullptr && "Invalid type");
+  if (StructType *STy = dyn_cast<StructType>(Ty)) {
+    if (!STy->isLiteral() && isAIEMXTyName(STy->getName())) {
+      auto ScalarVT = getAIEScalarVTForStruct(STy->getName());
+      assert(ScalarVT);
+      return *ScalarVT;
+    }
+  }
   switch (Ty->getTypeID()) {
   default:
     if (HandleUnknown) return MVT(MVT::Other);

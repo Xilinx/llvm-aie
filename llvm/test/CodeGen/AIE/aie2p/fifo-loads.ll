@@ -621,9 +621,9 @@ define dso_local noundef <64 x i8> @_Z17test_fifo_ld_popxRPDv64_hR12fifo_state_t
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda lfh0, [p1, #64]
-; CHECK-NEXT:    vlda lfl0, [p1, #0]; movs p2, p0
-; CHECK-NEXT:    vlda lfe, [p1, #192]; movxm r30, #2015
+; CHECK-NEXT:    vlda lfe, [p1, #192]
+; CHECK-NEXT:    vlda lfh0, [p1, #64]; movs p2, p0
+; CHECK-NEXT:    vlda lfl0, [p1, #0]; movxm r30, #2015
 ; CHECK-NEXT:    vldb.popx.512 x0, [p0, lf0, r24]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
@@ -664,9 +664,9 @@ define dso_local void @_Z18test_fifo_ld_fillxRP22v64bfp16ebs8_unalignedR12fifo_s
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda lfh0, [p1, #64]; movx r2, #6
-; CHECK-NEXT:    vlda lfl0, [p1, #0]; movs p2, p0; lshl r0, r0, r2
-; CHECK-NEXT:    vlda lfe, [p1, #192]; or r30, r0, r1
+; CHECK-NEXT:    vlda lfe, [p1, #192]; movx r2, #6
+; CHECK-NEXT:    vlda lfh0, [p1, #64]; movs p2, p0; lshl r0, r0, r2
+; CHECK-NEXT:    vlda lfl0, [p1, #0]; or r30, r0, r1
 ; CHECK-NEXT:    vldb.fillx.512 [p0, lf0, r24]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop

@@ -116,6 +116,31 @@ tablegen(LLVM AIE2PSGenPostLegalizerGICustomCombiner.inc -gen-global-isel-combin
 tablegen(LLVM AIE2PSGenAsmMatcher.inc -gen-asm-matcher)
 list(REMOVE_ITEM LLVM_TABLEGEN_FLAGS "-I${CMAKE_CURRENT_SOURCE_DIR}/aie2ps")
 
+#aie4
+set(LLVM_TARGET_DEFINITIONS AIE4.td)
+tablegen(LLVM AIE4GenInstrInfo.inc -gen-instr-info -base-instrinfo-class AIEBaseInstrInfo)
+tablegen(LLVM AIE4GenRegisterInfo.inc -gen-register-info -base-registerinfo-class AIEBaseRegisterInfo)
+tablegen(LLVM AIE4GenRegisterBank.inc -gen-register-bank -base-register-bank-class AIEBaseRegisterBankInfo)
+tablegen(LLVM AIE4GenGlobalISel.inc -gen-global-isel -gisel-subtarget-class AIEBaseSubtarget)
+tablegen(LLVM AIE4GenCallingConv.inc -gen-callingconv)
+tablegen(LLVM AIE4GenCopyMaterialization.inc -gen-aie-copy-materialization)
+tablegen(LLVM AIE4GenSubtargetInfo.inc -gen-subtarget -base-subtargetinfo-class AIEBaseSubtarget)
+tablegen(LLVM AIE4GenMemoryCycles.inc -gen-aie-memory-cycles)
+tablegen(LLVM AIE4GenPreSchedLowering.inc -gen-aie-presched-lowering)
+tablegen(LLVM AIE4GenSplitInstrTables.inc -gen-aie-split-instr-tables)
+tablegen(LLVM AIE4GenFormats.inc -gen-instr-format)
+tablegen(LLVM AIE4GenMCCodeEmitter.inc -gen-emitter)
+tablegen(LLVM AIE4GenDisassemblerTables.inc -gen-disassembler)
+tablegen(LLVM AIE4GenAsmWriter.inc -gen-asm-writer)
+tablegen(LLVM AIE4GenAsmMatcher.inc -gen-asm-matcher)
+tablegen(LLVM AIE4GenVarInstructionItin.inc -gen-aie-alternate-itinerary-emitter)
+
+tablegen(LLVM AIE4GenPreLegalizerGICombiner.inc -gen-global-isel-combiner -gisel-subtarget-class AIEBaseSubtarget
+              -combiners="AIE4PreLegalizerCombiner")
+tablegen(LLVM AIE4GenPostLegalizerGIGenericCombiner.inc -gen-global-isel-combiner -gisel-subtarget-class AIEBaseSubtarget
+              -combiners="AIE4PostLegalizerGenericCombiner")
+tablegen(LLVM AIE4GenPostLegalizerGICustomCombiner.inc -gen-global-isel-combiner -gisel-subtarget-class AIEBaseSubtarget
+              -combiners="AIE4PostLegalizerCustomCombiner")
 add_public_tablegen_target(AIECommonTableGen)
 
 add_llvm_target(AIECodeGen
@@ -134,6 +159,7 @@ add_llvm_target(AIECodeGen
    AIEBaseTargetTransformInfo.cpp
    AIEClusterBaseAddress.cpp
    AIECombinerHelper.cpp
+   AIEControlRegisterValues.cpp
    AIEBaseRegisterBankInfo.cpp
    AIEBaseSubtarget.cpp
    AIEBaseTargetMachine.cpp
@@ -147,6 +173,8 @@ add_llvm_target(AIECodeGen
    AIEGlobalCombinerPtrMods.cpp
    AIEHazardRecognizer.cpp
    AIEPreISelCombiner.cpp
+   AIEIndexExpr.cpp
+   AIEIndexRegisterAnalysis.cpp
    AIEInterBlockScheduling.cpp
    AIESiblingLoopOptimizer.cpp
    AIEISelDAGToDAG.cpp
@@ -204,6 +232,8 @@ add_llvm_target(AIECodeGen
    ReservedRegsLICM.cpp
    AIEInnerLoopPointerOptimizer.cpp
    AIEOuterLoopPointerOptimizer.cpp
+   AIEOLPMovRotation.cpp
+   AIEOLPWARSolver.cpp
    AIEOuterLoopPipeliner.cpp
    AIEOutlineMemoryGEP.cpp
    AIESiblingLoopVRegMerger.cpp
@@ -255,6 +285,23 @@ add_llvm_target(AIECodeGen
    aie2ps/AIE2PSPostLegalizerGenericCombiner.cpp
    aie2ps/AIE2PSPreLegalizerCombiner.cpp
    aie2ps/AIE2PSConvertFP16Operation.cpp
+   # aie4
+   aie4/AIE4Subtarget.cpp
+   aie4/AIE4TargetMachine.cpp
+   aie4/AIE4RegisterInfo.cpp
+   aie4/AIE4LegalizerInfo.cpp
+   aie4/AIE4InstrInfo.cpp
+   aie4/AIE4FrameLowering.cpp
+   aie4/AIE4ISelLowering.cpp
+   aie4/AIE4RegisterBankInfo.cpp
+   aie4/AIE4InstructionSelector.cpp
+   aie4/AIE4PostLegalizerCustomCombiner.cpp
+   aie4/AIE4PostLegalizerGenericCombiner.cpp
+   aie4/AIE4PreLegalizerCombiner.cpp
+   aie4/AIE4ConvertFP16Operation.cpp
+   aie4/AIE4OuterLoopPipelinerConfig.cpp
+   aie4/AIE4OuterLoopPointerOptimizerConfig.cpp
+   aie4/AIE4TargetTransformInfo.cpp
 
    LINK_COMPONENTS
    Analysis

@@ -9,6 +9,7 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name: ashr_s32
@@ -57,6 +58,16 @@ body: |
     ; AIE2PS-NEXT: [[SUB:%[0-9]+]]:mlockid_reg = SUB [[MOV_RLC_imm11_pseudo]], [[COPY1]], implicit-def dead $srcarry
     ; AIE2PS-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[SUB]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
+    ;
+    ; AIE4-LABEL: name: ashr_s32
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 0
+    ; AIE4-NEXT: [[SUB:%[0-9]+]]:mlockid_reg = SUB [[MOV_RLC_imm11_pseudo]], [[COPY1]], implicit-def dead $srcarry
+    ; AIE4-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[SUB]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = COPY $r7
     %2:gprregbank(s32) = G_ASHR %0, %1
@@ -106,6 +117,14 @@ body: |
     ; AIE2PS-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -16
     ; AIE2PS-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[MOV_RLC_imm11_pseudo]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
+    ;
+    ; AIE4-LABEL: name: ashr_const
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -16
+    ; AIE4-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[MOV_RLC_imm11_pseudo]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 16
     %2:gprregbank(s32) = G_ASHR %0, %1
@@ -153,6 +172,14 @@ body: |
     ; AIE2PS-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 16
     ; AIE2PS-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[MOV_RLC_imm11_pseudo]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
+    ;
+    ; AIE4-LABEL: name: ashr_const_negative
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 16
+    ; AIE4-NEXT: [[ASHL:%[0-9]+]]:mlockid_reg = ASHL [[COPY]], [[MOV_RLC_imm11_pseudo]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ASHL]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 -16
     %2:gprregbank(s32) = G_ASHR %0, %1

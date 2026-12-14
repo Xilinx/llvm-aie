@@ -1,0 +1,76 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: aie
+# RUN: yaml2obj %s -o %t.o
+# RUN: ld.lld -Tdata=0 %t.o -o %t
+# RUN: obj2yaml %t | FileCheck %s
+#
+# These handle u1 [0..0]@0 in various memory types
+#
+# CHECK:  - Name:            .data
+# CHECK:    Content:         '01000000000000000100000001000000'
+
+--- !ELF
+FileHeader:
+  Class:           ELFCLASS32
+  Data:            ELFDATA2LSB
+  Type:            ET_REL
+  Machine:         EM_AIE
+  Flags:           [ EF_AIE_AIE4 ]
+  SectionHeaderStringTable: .strtab
+Sections:
+  - Name:            .data
+    Type:            SHT_PROGBITS
+    Flags:           [ SHF_WRITE, SHF_ALLOC ]
+    AddressAlign:    0x4
+    Content:         '00000000000000000000000000000000'
+  - Name:            .rela.data
+    Type:            SHT_RELA
+    Flags:           [ SHF_INFO_LINK ]
+    Link:            .symtab
+    AddressAlign:    0x4
+    EntSize:         0x000000000000000C
+    Info:            .data
+    Relocations:
+      # Test R_AIE_66: u1 [0..0]@0 in w8[4] (DMs memory)
+      - Offset:          0x0000000000000000
+        Symbol:          flag1
+        Type:            R_AIE_66
+      # Test R_AIE_67: u1 [0..0]@0 in tm_byte[4] (TM4 memory)
+      - Offset:          0x0000000000000008
+        Symbol:          flag2
+        Type:            R_AIE_67
+      # Test R_AIE_68: u1 [0..0]@0 in w32[1] (SSMEM memory)
+      - Offset:          0x000000000000000C
+        Symbol:          flag3
+        Type:            R_AIE_68
+  - Type:            SectionHeaderTable
+    Sections:
+      - Name:            .strtab
+      - Name:            .data
+      - Name:            .rela.data
+      - Name:            .symtab
+Symbols:
+  - Name:            test.cc
+    Type:            STT_FILE
+    Index:           SHN_ABS
+  - Name:            flag1
+    Section:         .data
+    Value:           0x1
+  - Name:            flag2
+    Section:         .data
+    Value:           0x1
+  - Name:            flag3
+    Section:         .data
+    Value:           0x1
+  - Name:            ptr_array
+    Type:            STT_OBJECT
+    Section:         .data
+    Binding:         STB_GLOBAL
+    Size:            0x10
+...
+

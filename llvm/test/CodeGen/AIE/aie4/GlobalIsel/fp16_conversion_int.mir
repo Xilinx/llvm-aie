@@ -1,0 +1,229 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: llc -mtriple=aie4 -run-pass=aie4-fp16-converter %s -o - | FileCheck %s
+# RUN: llc -mtriple=aie4a -run-pass=aie4-fp16-converter %s -o - | FileCheck %s
+
+--- |
+  define half @test_sitofp_i32(i32 %a) {
+  ; CHECK-LABEL: define half @test_sitofp_i32(i32 %a) {
+  ; CHECK-NEXT:    %1 = sitofp i32 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = sitofp i32 %a to half
+    ret half %r
+  }
+
+  define i32 @test_fptosi_i32(half %a) {
+  ; CHECK-LABEL: define i32 @test_fptosi_i32(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptosi float %3 to i32
+  ; CHECK-NEXT:    ret i32 %r
+    %r = fptosi half %a to i32
+    ret i32 %r
+  }
+
+  define half @test_uitofp_i32(i32 %a) {
+  ; CHECK-LABEL: define half @test_uitofp_i32(i32 %a) {
+  ; CHECK-NEXT:    %1 = uitofp i32 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = uitofp i32 %a to half
+    ret half %r
+  }
+
+  define i32 @test_fptoui_i32(half %a) {
+  ; CHECK-LABEL: define i32 @test_fptoui_i32(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptoui float %3 to i32
+  ; CHECK-NEXT:    ret i32 %r
+    %r = fptoui half %a to i32
+    ret i32 %r
+  }
+
+  define half @test_sitofp_i16(i16 signext %a) {
+  ; CHECK-LABEL: define half @test_sitofp_i16(i16 signext %a) {
+  ; CHECK-NEXT:    %1 = sitofp i16 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = sitofp i16 %a to half
+    ret half %r
+  }
+
+  define signext i16 @test_fptosi_i16(half %a) {
+  ; CHECK-LABEL: define signext i16 @test_fptosi_i16(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptosi float %3 to i16
+  ; CHECK-NEXT:    ret i16 %r
+    %r = fptosi half %a to i16
+    ret i16 %r
+  }
+
+  define half @test_uitofp_i16(i16 zeroext %a) {
+  ; CHECK-LABEL: define half @test_uitofp_i16(i16 zeroext %a) {
+  ; CHECK-NEXT:    %1 = uitofp i16 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = uitofp i16 %a to half
+    ret half %r
+  }
+
+  define zeroext i16 @test_fptoui_i16(half %a) {
+  ; CHECK-LABEL: define zeroext i16 @test_fptoui_i16(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptoui float %3 to i16
+  ; CHECK-NEXT:    ret i16 %r
+    %r = fptoui half %a to i16
+    ret i16 %r
+  }
+
+  define half @test_sitofp_i8(i8 signext %a) {
+  ; CHECK-LABEL: define half @test_sitofp_i8(i8 signext %a) {
+  ; CHECK-NEXT:    %1 = sitofp i8 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = sitofp i8 %a to half
+    ret half %r
+  }
+
+  define signext i8 @test_fptosi_i8(half %a) {
+  ; CHECK-LABEL: define signext i8 @test_fptosi_i8(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptosi float %3 to i8
+  ; CHECK-NEXT:    ret i8 %r
+    %r = fptosi half %a to i8
+    ret i8 %r
+  }
+
+  define half @test_uitofp_i8(i8 zeroext %a) {
+  ; CHECK-LABEL: define half @test_uitofp_i8(i8 zeroext %a) {
+  ; CHECK-NEXT:    %1 = uitofp i8 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = uitofp i8 %a to half
+    ret half %r
+  }
+
+  define zeroext i8 @test_fptoui_i8(half %a) {
+  ; CHECK-LABEL: define zeroext i8 @test_fptoui_i8(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptoui float %3 to i8
+  ; CHECK-NEXT:    ret i8 %r
+    %r = fptoui half %a to i8
+    ret i8 %r
+  }
+
+  define half @test_sitofp_long(i32 %a) {
+  ; CHECK-LABEL: define half @test_sitofp_long(i32 %a) {
+  ; CHECK-NEXT:    %1 = sitofp i32 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = sitofp i32 %a to half
+    ret half %r
+  }
+
+  define i32 @test_fptosi_long(half %a) {
+  ; CHECK-LABEL: define i32 @test_fptosi_long(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptosi float %3 to i32
+  ; CHECK-NEXT:    ret i32 %r
+    %r = fptosi half %a to i32
+    ret i32 %r
+  }
+
+  define half @test_uitofp_ulong(i32 %a) {
+  ; CHECK-LABEL: define half @test_uitofp_ulong(i32 %a) {
+  ; CHECK-NEXT:    %1 = uitofp i32 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = uitofp i32 %a to half
+    ret half %r
+  }
+
+  define i32 @test_fptoui_ulong(half %a) {
+  ; CHECK-LABEL: define i32 @test_fptoui_ulong(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptoui float %3 to i32
+  ; CHECK-NEXT:    ret i32 %r
+    %r = fptoui half %a to i32
+    ret i32 %r
+  }
+
+  define half @test_sitofp_i64(i64 %a) {
+  ; CHECK-LABEL: define half @test_sitofp_i64(i64 %a) {
+  ; CHECK-NEXT:    %1 = sitofp i64 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = sitofp i64 %a to half
+    ret half %r
+  }
+
+  define i64 @test_fptosi_i64(half %a) {
+  ; CHECK-LABEL: define i64 @test_fptosi_i64(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptosi float %3 to i64
+  ; CHECK-NEXT:    ret i64 %r
+    %r = fptosi half %a to i64
+    ret i64 %r
+  }
+
+  define half @test_uitofp_i64(i64 %a) {
+  ; CHECK-LABEL: define half @test_uitofp_i64(i64 %a) {
+  ; CHECK-NEXT:    %1 = uitofp i64 %a to float
+  ; CHECK-NEXT:    %2 = insertelement <32 x float> undef, float %1, i32 0
+  ; CHECK-NEXT:    %3 = call <32 x half> @llvm.aie4.v32accfloat.to.v32float16(<32 x float> %2)
+  ; CHECK-NEXT:    %r = extractelement <32 x half> %3, i32 0
+  ; CHECK-NEXT:    ret half %r
+    %r = uitofp i64 %a to half
+    ret half %r
+  }
+
+  define i64 @test_fptoui_i64(half %a) {
+  ; CHECK-LABEL: define i64 @test_fptoui_i64(half %a) {
+  ; CHECK-NEXT:    %1 = insertelement <32 x half> undef, half %a, i32 0
+  ; CHECK-NEXT:    %2 = call <32 x float> @llvm.aie4.v32float16.to.v32accfloat(<32 x half> %1)
+  ; CHECK-NEXT:    %3 = extractelement <32 x float> %2, i32 0
+  ; CHECK-NEXT:    %r = fptoui float %3 to i64
+  ; CHECK-NEXT:    ret i64 %r
+    %r = fptoui half %a to i64
+    ret i64 %r
+  }
+...

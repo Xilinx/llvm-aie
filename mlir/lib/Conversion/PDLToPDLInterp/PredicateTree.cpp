@@ -305,7 +305,7 @@ static void getConstraintPredicates(pdl::ApplyNativeConstraintOp op,
       predList.emplace_back(second, builder.getEqualTo(first));
     }
   }
-  predList.emplace_back(pos, pred);
+  predList.emplace_back(pos, pred, op.getLoc());
 }
 
 static void getResultPredicates(pdl::ResultOp op,
@@ -808,6 +808,7 @@ struct OrderedPredicateList {
   pdl::PatternOp pattern;
   Value root;
   DenseSet<OrderedPredicate *> predicates;
+  DenseMap<OrderedPredicate *, SmallVector<Location, 1>> constraintLocations;
 };
 } // namespace
 
@@ -850,22 +851,17 @@ static void propagatePattern(std::unique_ptr<MatcherNode> &node,
   } else if (!list.predicates.contains(*current)) {
     propagatePattern(node, list, std::next(current), end);
 
-    // If the current matcher node is invalid, create a new one for this
-    // position and continue propagation.
-  } else if (!node) {
-    // Create a new node at this position and continue
-    node = std::make_unique<SwitchNode>((*current)->position,
-                                        (*current)->question);
-    propagatePattern(
-        getOrCreateChild(cast<SwitchNode>(&*node), *current, list.pattern),
-        list, std::next(current), end);
-
-    // If the matcher has already been created, and it is for this predicate we
-    // continue propagation to the child.
-  } else if (isSamePredicate(node.get(), *current)) {
-    propagatePattern(
-        getOrCreateChild(cast<SwitchNode>(&*node), *current, list.pattern),
-        list, std::next(current), end);
+    // Only patterns that reach this matcher node contribute locations.
+  } else if (!node || isSamePredicate(node.get(), *current)) {
+    if (!node)
+      node = std::make_unique<SwitchNode>((*current)->position,
+                                          (*current)->question);
+    auto *switchNode = cast<SwitchNode>(node.get());
+    if (auto it = list.constraintLocations.find(*current);
+        it != list.constraintLocations.end())
+      switchNode->addConstraintLocations(it->second);
+    propagatePattern(getOrCreateChild(switchNode, *current, list.pattern), list,
+                     std::next(current), end);
 
     // If the matcher doesn't match the current predicate, insert a branch as
     // the common set of matchers has diverged.
@@ -889,9 +885,15 @@ static void foldSwitchToBool(std::unique_ptr<MatcherNode> &node) {
     // node.
     if (children.size() == 1) {
       auto *childIt = children.begin();
+      ArrayRef<Location> locations = switchNode->getConstraintLocations();
+      LocationAttr constraintLoc;
+      if (!locations.empty())
+        constraintLoc =
+            FusedLoc::get(locations.front().getContext(), locations);
       node = std::make_unique<BoolNode>(
           node->getPosition(), node->getQuestion(), childIt->first,
-          std::move(childIt->second), std::move(node->getFailureNode()));
+          std::move(childIt->second), std::move(node->getFailureNode()),
+          constraintLoc);
     }
   } else if (BoolNode *boolNode = dyn_cast<BoolNode>(&*node)) {
     foldSwitchToBool(boolNode->getSuccessNode());
@@ -1011,6 +1013,9 @@ MatcherNode::generateMatcherTree(ModuleOp module, PredicateBuilder &builder,
     for (auto &predicate : patternAndPredList.predicates) {
       OrderedPredicate *orderedPredicate = &*uniqued.find(predicate);
       list.predicates.insert(orderedPredicate);
+      if (predicate.sourceLoc && !isa<UnknownLoc>(predicate.sourceLoc))
+        list.constraintLocations[orderedPredicate].push_back(
+            predicate.sourceLoc);
 
       // Increment the primary sum for each reference to a particular predicate.
       ++orderedPredicate->primary;
@@ -1069,10 +1074,12 @@ MatcherNode::MatcherNode(TypeID matcherTypeID, Position *p, Qualifier *q,
 
 BoolNode::BoolNode(Position *position, Qualifier *question, Qualifier *answer,
                    std::unique_ptr<MatcherNode> successNode,
-                   std::unique_ptr<MatcherNode> failureNode)
+                   std::unique_ptr<MatcherNode> failureNode,
+                   LocationAttr constraintLoc)
     : MatcherNode(TypeID::get<BoolNode>(), position, question,
                   std::move(failureNode)),
-      answer(answer), successNode(std::move(successNode)) {}
+      answer(answer), successNode(std::move(successNode)),
+      constraintLoc(constraintLoc) {}
 
 //===----------------------------------------------------------------------===//
 // SuccessNode

@@ -75,7 +75,23 @@ void aie::Linker::ConstructJob(Compilation &C, const JobAction &JA,
 /// AIE Toolchain
 AIEToolChain::AIEToolChain(const Driver &D, const llvm::Triple &Triple,
                            const ArgList &Args)
-    : Generic_ELF(D, Triple, Args) {}
+    : Generic_ELF(D, Triple, Args) {
+  // Reuse normalized "aie4" paths for aie4a/aie4b so that runtimes are found.
+  const std::string RuntimeTriple = getRuntimeTripleString();
+  if (RuntimeTriple != getTripleString()) {
+    // libc / libc++ / crt objects live in <install>/lib/<runtime-triple>.
+    SmallString<128> StdlibPath(D.Dir);
+    llvm::sys::path::append(StdlibPath, "..", "lib", RuntimeTriple);
+    if (getVFS().exists(StdlibPath))
+      getFilePaths().push_back(std::string(StdlibPath));
+
+    // compiler-rt builtins live in <resource-dir>/lib/<runtime-triple>.
+    SmallString<128> RuntimePath(D.ResourceDir);
+    llvm::sys::path::append(RuntimePath, "lib", RuntimeTriple);
+    if (getVFS().exists(RuntimePath))
+      getLibraryPaths().push_back(std::string(RuntimePath));
+  }
+}
 
 std::string
 AIEToolChain::getIntrinsicsHeaderPath(llvm::Triple::ArchType &Arch) const {
@@ -92,6 +108,9 @@ AIEToolChain::getIntrinsicsHeaderPath(llvm::Triple::ArchType &Arch) const {
     break;
   case llvm::Triple::aie2ps:
     IncPath = GetFilePath("aie2psintrin.h");
+    break;
+  case llvm::Triple::aie4:
+    IncPath = GetFilePath("aie4intrin.h");
     break;
   default:
     break;
@@ -119,6 +138,15 @@ void AIEToolChain::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
     CC1Args.push_back("-D__AIEARCH__=21");
   else if (arch == llvm::Triple::aie2ps)
     CC1Args.push_back("-D__AIEARCH__=22");
+  else if (arch == llvm::Triple::aie4) {
+    if (getTriple().getArchName() == "aie4a") {
+      CC1Args.push_back("-D__AIEARCH__=40");
+      CC1Args.push_back("-DME_HAS_MX6");
+    } else {
+      CC1Args.push_back("-D__AIEARCH__=42");
+      CC1Args.push_back("-DME_HAS_MX_OCP");
+    }
+  }
 
   // Don't pull in system headers from /usr/include or /usr/local/include.
   // All of the basic headers that we need come from the compiler.
@@ -128,7 +156,7 @@ void AIEToolChain::AddClangSystemIncludeArgs(const ArgList &DriverArgs,
     return;
 
   const Driver &D = getDriver();
-  std::string Target = getTripleString();
+  std::string Target = getRuntimeTripleString();
   SmallString<128> Path(D.Dir);
   llvm::sys::path::append(Path, "..", "include", Target);
   if (getVFS().exists(Path))
@@ -148,7 +176,7 @@ void AIEToolChain::addLibCxxIncludePaths(
     return;
 
   const Driver &D = getDriver();
-  const std::string Target = getTripleString();
+  const std::string Target = getRuntimeTripleString();
 
   SmallString<128> Path(D.Dir);
   llvm::sys::path::append(Path, "..", "include");
@@ -167,6 +195,14 @@ void AIEToolChain::addLibCxxIncludePaths(
   SmallString<128> Dir(Path);
   llvm::sys::path::append(Dir, "c++", Version);
   addSystemInclude(DriverArgs, CC1Args, Dir);
+}
+
+std::string AIEToolChain::getRuntimeTripleString() const {
+  if (getTriple().getArch() != llvm::Triple::aie4)
+    return getTripleString();
+  llvm::Triple RuntimeTriple = getTriple();
+  RuntimeTriple.setArch(llvm::Triple::aie4);
+  return RuntimeTriple.str();
 }
 
 void AIEToolChain::addClangTargetOptions(

@@ -21,6 +21,7 @@
 #include "AIECallLowering.h"
 #include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/ScheduleDAG.h"
+#include "llvm/IR/Instructions.h"
 #include "llvm/MC/TargetRegistry.h"
 
 using namespace llvm;
@@ -77,4 +78,15 @@ InstructionSelector *AIE2PSubtarget::getInstructionSelector() const {
 
 const AIEBaseAddrSpaceInfo &AIE2PSubtarget::getAddrSpaceInfo() const {
   return AddrSpaceInfo;
+}
+
+bool AIE2PSubtarget::getFifoLoadAliasRootPtrOperand(const CallBase *Call,
+                                                    unsigned &InPtrIdx) {
+  const Function *F = Call ? Call->getCalledFunction() : nullptr;
+  if (!F)
+    return false;
+  if (!F->getName().starts_with("llvm.aie2p.fifo.ld"))
+    return false;
+  InPtrIdx = 0;
+  return true;
 }

@@ -201,7 +201,17 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .widenScalarToNextPow2(0)
       .clampScalar(1, S32, S64);
 
-  getActionDefinitionsBuilder(G_FABS).customFor({S16, S32, S64}).scalarize(0);
+  getActionDefinitionsBuilder(G_FABS)
+      .customFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S16})
+      .scalarize(0);
+
+  // Scalars: lower to G_XOR + sign mask (LegalizerHelper G_FNEG case).
+  // Vectors: custom lowering via G_AIE_BROADCAST_VECTOR + G_ADD (AIE2 has no
+  // vector XOR; adding the sign mask is bit-identical).
+  getActionDefinitionsBuilder(G_FNEG)
+      .lowerFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S8, V64S16, V128S8});
 
   getActionDefinitionsBuilder({G_FADD, G_FSUB})
       .legalFor({V16S32})
@@ -367,6 +377,8 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .legalFor({{S20, P0}})
       .widenScalarToNextPow2(0)
       .clampScalar(0, S20, S20);
+
+  getActionDefinitionsBuilder(G_PTRMASK).custom();
 
   // We support pointer arithmetic on both GPRs (32-bits) and pointer regs
   // (20-bits, where the scalar addend resides in a MOD register). To allow
@@ -593,6 +605,8 @@ bool AIE2LegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FPEXT(Helper, MI);
   case TargetOpcode::G_FABS:
     return AIEHelper.legalizeG_FABS(Helper, MI);
+  case TargetOpcode::G_FNEG:
+    return AIEHelper.legalizeG_FNEG(Helper, MI);
   case TargetOpcode::G_FADD:
   case TargetOpcode::G_FSUB:
     return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
@@ -608,6 +622,8 @@ bool AIE2LegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_ZEXT_G_ANYEXT(Helper, MI);
   case TargetOpcode::G_TRUNC:
     return AIEHelper.legalizeG_TRUNC(Helper, MI);
+  case TargetOpcode::G_PTRMASK:
+    return AIEHelper.legalizeG_PTRMASK(Helper, MI);
   case TargetOpcode::G_SELECT:
     return AIEHelper.legalizeG_SELECT(Helper, MI, /* MaxBitSize */ 512);
   }

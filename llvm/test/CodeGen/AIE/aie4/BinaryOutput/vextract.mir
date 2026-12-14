@@ -1,0 +1,1014 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VEXTRACT_16_vec_extract_imm_vaddSign0
+    $r29 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x6, 1, implicit $vaddsign0
+    $r19 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x12, 63, implicit $vaddsign0
+    $r25 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x10, 62, implicit $vaddsign0
+    $r24 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x13, 0, implicit $vaddsign0
+    $r16 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x0, 1, implicit $vaddsign0
+    $r1 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x14, 63, implicit $vaddsign0
+    $r11 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x2, 62, implicit $vaddsign0
+    $r27 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x9, 0, implicit $vaddsign0
+    $r26 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x15, 1, implicit $vaddsign0
+    $r6 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x11, 63, implicit $vaddsign0
+    $r9 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x1, 62, implicit $vaddsign0
+    $r18 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x4, 0, implicit $vaddsign0
+    $r2 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x7, 1, implicit $vaddsign0
+    $r14 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x3, 63, implicit $vaddsign0
+    $r13 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x5, 62, implicit $vaddsign0
+    $r28 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x8, 0, implicit $vaddsign0
+    $r21 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x6, 1, implicit $vaddsign0
+    $r15 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x12, 63, implicit $vaddsign0
+    $r22 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x10, 62, implicit $vaddsign0
+    $r12 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x13, 0, implicit $vaddsign0
+    $r10 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x0, 1, implicit $vaddsign0
+    $r30 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x14, 63, implicit $vaddsign0
+    $r7 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x2, 62, implicit $vaddsign0
+    $r4 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x9, 0, implicit $vaddsign0
+    $r0 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x15, 1, implicit $vaddsign0
+    $r23 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x11, 63, implicit $vaddsign0
+    $r17 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x1, 62, implicit $vaddsign0
+    $r3 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x4, 0, implicit $vaddsign0
+    $r31 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x7, 1, implicit $vaddsign0
+    $r5 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x3, 63, implicit $vaddsign0
+    $r20 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x5, 62, implicit $vaddsign0
+    $r8 = VEXTRACT_16_vec_extract_imm_vaddSign0 $x8, 0, implicit $vaddsign0
+
+    ; VEXTRACT_16_vec_extract_imm_vaddSign1
+    $r31 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x8, 63, implicit $vaddsign1
+    $r12 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x3, 1, implicit $vaddsign1
+    $r14 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x15, 62, implicit $vaddsign1
+    $r15 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x13, 0, implicit $vaddsign1
+    $r11 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r5 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x4, 1, implicit $vaddsign1
+    $r17 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x1, 62, implicit $vaddsign1
+    $r20 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x0, 0, implicit $vaddsign1
+    $r26 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x11, 63, implicit $vaddsign1
+    $r24 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x9, 1, implicit $vaddsign1
+    $r23 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r2 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r16 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x6, 63, implicit $vaddsign1
+    $r18 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x12, 1, implicit $vaddsign1
+    $r3 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x7, 62, implicit $vaddsign1
+    $r21 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x10, 0, implicit $vaddsign1
+    $r0 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x8, 63, implicit $vaddsign1
+    $r4 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x3, 1, implicit $vaddsign1
+    $r6 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x15, 62, implicit $vaddsign1
+    $r30 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x13, 0, implicit $vaddsign1
+    $r10 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r8 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x4, 1, implicit $vaddsign1
+    $r13 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x1, 62, implicit $vaddsign1
+    $r19 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x0, 0, implicit $vaddsign1
+    $r25 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x11, 63, implicit $vaddsign1
+    $r9 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x9, 1, implicit $vaddsign1
+    $r29 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r1 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r22 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x6, 63, implicit $vaddsign1
+    $r7 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x12, 1, implicit $vaddsign1
+    $r27 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x7, 62, implicit $vaddsign1
+    $r28 = VEXTRACT_16_vec_extract_imm_vaddSign1 $x10, 0, implicit $vaddsign1
+
+    ; VEXTRACT_16_vec_extract_r_vaddSign0
+    $r7 = VEXTRACT_16_vec_extract_r_vaddSign0 $x15, $r19, implicit $vaddsign0
+    $r26 = VEXTRACT_16_vec_extract_r_vaddSign0 $x8, $r25, implicit $vaddsign0
+    $r10 = VEXTRACT_16_vec_extract_r_vaddSign0 $x6, $r1, implicit $vaddsign0
+    $r12 = VEXTRACT_16_vec_extract_r_vaddSign0 $x9, $r17, implicit $vaddsign0
+    $r16 = VEXTRACT_16_vec_extract_r_vaddSign0 $x14, $r9, implicit $vaddsign0
+    $r15 = VEXTRACT_16_vec_extract_r_vaddSign0 $x12, $r18, implicit $vaddsign0
+    $r27 = VEXTRACT_16_vec_extract_r_vaddSign0 $x7, $r23, implicit $vaddsign0
+    $r2 = VEXTRACT_16_vec_extract_r_vaddSign0 $x3, $r28, implicit $vaddsign0
+    $r24 = VEXTRACT_16_vec_extract_r_vaddSign0 $x11, $r31, implicit $vaddsign0
+    $r18 = VEXTRACT_16_vec_extract_r_vaddSign0 $x10, $r21, implicit $vaddsign0
+    $r30 = VEXTRACT_16_vec_extract_r_vaddSign0 $x2, $r20, implicit $vaddsign0
+    $r8 = VEXTRACT_16_vec_extract_r_vaddSign0 $x13, $r26, implicit $vaddsign0
+    $r11 = VEXTRACT_16_vec_extract_r_vaddSign0 $x4, $r5, implicit $vaddsign0
+    $r23 = VEXTRACT_16_vec_extract_r_vaddSign0 $x5, $r11, implicit $vaddsign0
+    $r13 = VEXTRACT_16_vec_extract_r_vaddSign0 $x0, $r6, implicit $vaddsign0
+    $r6 = VEXTRACT_16_vec_extract_r_vaddSign0 $x1, $r29, implicit $vaddsign0
+    $r29 = VEXTRACT_16_vec_extract_r_vaddSign0 $x15, $r22, implicit $vaddsign0
+    $r20 = VEXTRACT_16_vec_extract_r_vaddSign0 $x8, $r30, implicit $vaddsign0
+    $r25 = VEXTRACT_16_vec_extract_r_vaddSign0 $x6, $r24, implicit $vaddsign0
+    $r28 = VEXTRACT_16_vec_extract_r_vaddSign0 $x9, $r7, implicit $vaddsign0
+    $r5 = VEXTRACT_16_vec_extract_r_vaddSign0 $x14, $r12, implicit $vaddsign0
+    $r21 = VEXTRACT_16_vec_extract_r_vaddSign0 $x12, $r27, implicit $vaddsign0
+    $r1 = VEXTRACT_16_vec_extract_r_vaddSign0 $x7, $r0, implicit $vaddsign0
+    $r4 = VEXTRACT_16_vec_extract_r_vaddSign0 $x3, $r10, implicit $vaddsign0
+    $r3 = VEXTRACT_16_vec_extract_r_vaddSign0 $x11, $r3, implicit $vaddsign0
+    $r17 = VEXTRACT_16_vec_extract_r_vaddSign0 $x10, $r2, implicit $vaddsign0
+    $r0 = VEXTRACT_16_vec_extract_r_vaddSign0 $x2, $r16, implicit $vaddsign0
+    $r9 = VEXTRACT_16_vec_extract_r_vaddSign0 $x13, $r13, implicit $vaddsign0
+    $r22 = VEXTRACT_16_vec_extract_r_vaddSign0 $x4, $r14, implicit $vaddsign0
+    $r19 = VEXTRACT_16_vec_extract_r_vaddSign0 $x5, $r8, implicit $vaddsign0
+    $r31 = VEXTRACT_16_vec_extract_r_vaddSign0 $x0, $r15, implicit $vaddsign0
+    $r14 = VEXTRACT_16_vec_extract_r_vaddSign0 $x1, $r4, implicit $vaddsign0
+
+    ; VEXTRACT_16_vec_extract_r_vaddSign1
+    $r29 = VEXTRACT_16_vec_extract_r_vaddSign1 $x8, $r22, implicit $vaddsign1
+    $r30 = VEXTRACT_16_vec_extract_r_vaddSign1 $x7, $r2, implicit $vaddsign1
+    $r31 = VEXTRACT_16_vec_extract_r_vaddSign1 $x0, $r3, implicit $vaddsign1
+    $r1 = VEXTRACT_16_vec_extract_r_vaddSign1 $x11, $r23, implicit $vaddsign1
+    $r16 = VEXTRACT_16_vec_extract_r_vaddSign1 $x4, $r7, implicit $vaddsign1
+    $r23 = VEXTRACT_16_vec_extract_r_vaddSign1 $x15, $r0, implicit $vaddsign1
+    $r17 = VEXTRACT_16_vec_extract_r_vaddSign1 $x1, $r30, implicit $vaddsign1
+    $r10 = VEXTRACT_16_vec_extract_r_vaddSign1 $x6, $r20, implicit $vaddsign1
+    $r3 = VEXTRACT_16_vec_extract_r_vaddSign1 $x9, $r12, implicit $vaddsign1
+    $r13 = VEXTRACT_16_vec_extract_r_vaddSign1 $x12, $r14, implicit $vaddsign1
+    $r6 = VEXTRACT_16_vec_extract_r_vaddSign1 $x14, $r10, implicit $vaddsign1
+    $r7 = VEXTRACT_16_vec_extract_r_vaddSign1 $x13, $r31, implicit $vaddsign1
+    $r8 = VEXTRACT_16_vec_extract_r_vaddSign1 $x3, $r18, implicit $vaddsign1
+    $r11 = VEXTRACT_16_vec_extract_r_vaddSign1 $x5, $r27, implicit $vaddsign1
+    $r27 = VEXTRACT_16_vec_extract_r_vaddSign1 $x10, $r13, implicit $vaddsign1
+    $r24 = VEXTRACT_16_vec_extract_r_vaddSign1 $x2, $r24, implicit $vaddsign1
+    $r15 = VEXTRACT_16_vec_extract_r_vaddSign1 $x8, $r17, implicit $vaddsign1
+    $r12 = VEXTRACT_16_vec_extract_r_vaddSign1 $x7, $r16, implicit $vaddsign1
+    $r0 = VEXTRACT_16_vec_extract_r_vaddSign1 $x0, $r21, implicit $vaddsign1
+    $r9 = VEXTRACT_16_vec_extract_r_vaddSign1 $x11, $r26, implicit $vaddsign1
+    $r5 = VEXTRACT_16_vec_extract_r_vaddSign1 $x4, $r19, implicit $vaddsign1
+    $r25 = VEXTRACT_16_vec_extract_r_vaddSign1 $x15, $r4, implicit $vaddsign1
+    $r20 = VEXTRACT_16_vec_extract_r_vaddSign1 $x1, $r15, implicit $vaddsign1
+    $r26 = VEXTRACT_16_vec_extract_r_vaddSign1 $x6, $r9, implicit $vaddsign1
+    $r14 = VEXTRACT_16_vec_extract_r_vaddSign1 $x9, $r11, implicit $vaddsign1
+    $r22 = VEXTRACT_16_vec_extract_r_vaddSign1 $x12, $r28, implicit $vaddsign1
+    $r19 = VEXTRACT_16_vec_extract_r_vaddSign1 $x14, $r6, implicit $vaddsign1
+    $r4 = VEXTRACT_16_vec_extract_r_vaddSign1 $x13, $r8, implicit $vaddsign1
+    $r2 = VEXTRACT_16_vec_extract_r_vaddSign1 $x3, $r25, implicit $vaddsign1
+    $r28 = VEXTRACT_16_vec_extract_r_vaddSign1 $x5, $r1, implicit $vaddsign1
+    $r18 = VEXTRACT_16_vec_extract_r_vaddSign1 $x10, $r5, implicit $vaddsign1
+    $r21 = VEXTRACT_16_vec_extract_r_vaddSign1 $x2, $r29, implicit $vaddsign1
+
+    ; VEXTRACT_32_vec_extract_imm_vaddSign0
+    $r27 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x14, 1, implicit $vaddsign0
+    $r4 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x15, 62, implicit $vaddsign0
+    $r18 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x10, 63, implicit $vaddsign0
+    $r23 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x1, 0, implicit $vaddsign0
+    $r17 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x0, 1, implicit $vaddsign0
+    $r5 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x9, 62, implicit $vaddsign0
+    $r10 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x7, 63, implicit $vaddsign0
+    $r11 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x2, 0, implicit $vaddsign0
+    $r7 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x13, 1, implicit $vaddsign0
+    $r0 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x6, 62, implicit $vaddsign0
+    $r28 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x8, 63, implicit $vaddsign0
+    $r8 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x11, 0, implicit $vaddsign0
+    $r30 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x5, 1, implicit $vaddsign0
+    $r9 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x4, 62, implicit $vaddsign0
+    $r24 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x12, 63, implicit $vaddsign0
+    $r20 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x3, 0, implicit $vaddsign0
+    $r13 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x14, 1, implicit $vaddsign0
+    $r31 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x15, 62, implicit $vaddsign0
+    $r19 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x10, 63, implicit $vaddsign0
+    $r25 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x1, 0, implicit $vaddsign0
+    $r15 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x0, 1, implicit $vaddsign0
+    $r14 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x9, 62, implicit $vaddsign0
+    $r22 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x7, 63, implicit $vaddsign0
+    $r1 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x2, 0, implicit $vaddsign0
+    $r12 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x13, 1, implicit $vaddsign0
+    $r29 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x6, 62, implicit $vaddsign0
+    $r21 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x8, 63, implicit $vaddsign0
+    $r2 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x11, 0, implicit $vaddsign0
+    $r16 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x5, 1, implicit $vaddsign0
+    $r3 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x4, 62, implicit $vaddsign0
+    $r6 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x12, 63, implicit $vaddsign0
+    $r26 = VEXTRACT_32_vec_extract_imm_vaddSign0 $x3, 0, implicit $vaddsign0
+
+    ; VEXTRACT_32_vec_extract_imm_vaddSign1
+    $r7 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r5 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x9, 62, implicit $vaddsign1
+    $r30 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x11, 1, implicit $vaddsign1
+    $r18 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x8, 63, implicit $vaddsign1
+    $r23 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x13, 0, implicit $vaddsign1
+    $r27 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x12, 62, implicit $vaddsign1
+    $r2 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x1, 1, implicit $vaddsign1
+    $r14 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x0, 63, implicit $vaddsign1
+    $r29 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x7, 0, implicit $vaddsign1
+    $r4 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x3, 62, implicit $vaddsign1
+    $r0 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x6, 1, implicit $vaddsign1
+    $r8 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r25 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x15, 0, implicit $vaddsign1
+    $r3 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r26 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x10, 1, implicit $vaddsign1
+    $r31 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x4, 63, implicit $vaddsign1
+    $r20 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r17 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x9, 62, implicit $vaddsign1
+    $r6 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x11, 1, implicit $vaddsign1
+    $r12 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x8, 63, implicit $vaddsign1
+    $r1 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x13, 0, implicit $vaddsign1
+    $r9 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x12, 62, implicit $vaddsign1
+    $r24 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x1, 1, implicit $vaddsign1
+    $r15 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x0, 63, implicit $vaddsign1
+    $r16 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x7, 0, implicit $vaddsign1
+    $r10 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x3, 62, implicit $vaddsign1
+    $r21 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x6, 1, implicit $vaddsign1
+    $r22 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r19 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x15, 0, implicit $vaddsign1
+    $r11 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r28 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x10, 1, implicit $vaddsign1
+    $r13 = VEXTRACT_32_vec_extract_imm_vaddSign1 $x4, 63, implicit $vaddsign1
+
+    ; VEXTRACT_32_vec_extract_r_vaddSign0
+    $r15 = VEXTRACT_32_vec_extract_r_vaddSign0 $x15, $r11, implicit $vaddsign0
+    $r16 = VEXTRACT_32_vec_extract_r_vaddSign0 $x6, $r28, implicit $vaddsign0
+    $r29 = VEXTRACT_32_vec_extract_r_vaddSign0 $x3, $r27, implicit $vaddsign0
+    $r9 = VEXTRACT_32_vec_extract_r_vaddSign0 $x0, $r12, implicit $vaddsign0
+    $r1 = VEXTRACT_32_vec_extract_r_vaddSign0 $x13, $r22, implicit $vaddsign0
+    $r25 = VEXTRACT_32_vec_extract_r_vaddSign0 $x7, $r24, implicit $vaddsign0
+    $r26 = VEXTRACT_32_vec_extract_r_vaddSign0 $x2, $r14, implicit $vaddsign0
+    $r4 = VEXTRACT_32_vec_extract_r_vaddSign0 $x5, $r23, implicit $vaddsign0
+    $r30 = VEXTRACT_32_vec_extract_r_vaddSign0 $x8, $r30, implicit $vaddsign0
+    $r23 = VEXTRACT_32_vec_extract_r_vaddSign0 $x10, $r10, implicit $vaddsign0
+    $r5 = VEXTRACT_32_vec_extract_r_vaddSign0 $x14, $r0, implicit $vaddsign0
+    $r19 = VEXTRACT_32_vec_extract_r_vaddSign0 $x11, $r5, implicit $vaddsign0
+    $r24 = VEXTRACT_32_vec_extract_r_vaddSign0 $x9, $r26, implicit $vaddsign0
+    $r20 = VEXTRACT_32_vec_extract_r_vaddSign0 $x1, $r7, implicit $vaddsign0
+    $r10 = VEXTRACT_32_vec_extract_r_vaddSign0 $x4, $r2, implicit $vaddsign0
+    $r28 = VEXTRACT_32_vec_extract_r_vaddSign0 $x12, $r19, implicit $vaddsign0
+    $r0 = VEXTRACT_32_vec_extract_r_vaddSign0 $x15, $r9, implicit $vaddsign0
+    $r27 = VEXTRACT_32_vec_extract_r_vaddSign0 $x6, $r15, implicit $vaddsign0
+    $r11 = VEXTRACT_32_vec_extract_r_vaddSign0 $x3, $r25, implicit $vaddsign0
+    $r21 = VEXTRACT_32_vec_extract_r_vaddSign0 $x0, $r4, implicit $vaddsign0
+    $r7 = VEXTRACT_32_vec_extract_r_vaddSign0 $x13, $r3, implicit $vaddsign0
+    $r8 = VEXTRACT_32_vec_extract_r_vaddSign0 $x7, $r18, implicit $vaddsign0
+    $r3 = VEXTRACT_32_vec_extract_r_vaddSign0 $x2, $r8, implicit $vaddsign0
+    $r13 = VEXTRACT_32_vec_extract_r_vaddSign0 $x5, $r17, implicit $vaddsign0
+    $r2 = VEXTRACT_32_vec_extract_r_vaddSign0 $x8, $r13, implicit $vaddsign0
+    $r18 = VEXTRACT_32_vec_extract_r_vaddSign0 $x10, $r6, implicit $vaddsign0
+    $r12 = VEXTRACT_32_vec_extract_r_vaddSign0 $x14, $r29, implicit $vaddsign0
+    $r6 = VEXTRACT_32_vec_extract_r_vaddSign0 $x11, $r16, implicit $vaddsign0
+    $r31 = VEXTRACT_32_vec_extract_r_vaddSign0 $x9, $r31, implicit $vaddsign0
+    $r17 = VEXTRACT_32_vec_extract_r_vaddSign0 $x1, $r20, implicit $vaddsign0
+    $r22 = VEXTRACT_32_vec_extract_r_vaddSign0 $x4, $r1, implicit $vaddsign0
+    $r14 = VEXTRACT_32_vec_extract_r_vaddSign0 $x12, $r21, implicit $vaddsign0
+
+    ; VEXTRACT_32_vec_extract_r_vaddSign1
+    $r18 = VEXTRACT_32_vec_extract_r_vaddSign1 $x2, $r9, implicit $vaddsign1
+    $r6 = VEXTRACT_32_vec_extract_r_vaddSign1 $x10, $r4, implicit $vaddsign1
+    $r28 = VEXTRACT_32_vec_extract_r_vaddSign1 $x6, $r7, implicit $vaddsign1
+    $r17 = VEXTRACT_32_vec_extract_r_vaddSign1 $x0, $r30, implicit $vaddsign1
+    $r21 = VEXTRACT_32_vec_extract_r_vaddSign1 $x15, $r31, implicit $vaddsign1
+    $r25 = VEXTRACT_32_vec_extract_r_vaddSign1 $x5, $r20, implicit $vaddsign1
+    $r22 = VEXTRACT_32_vec_extract_r_vaddSign1 $x1, $r2, implicit $vaddsign1
+    $r2 = VEXTRACT_32_vec_extract_r_vaddSign1 $x14, $r3, implicit $vaddsign1
+    $r19 = VEXTRACT_32_vec_extract_r_vaddSign1 $x4, $r17, implicit $vaddsign1
+    $r11 = VEXTRACT_32_vec_extract_r_vaddSign1 $x7, $r0, implicit $vaddsign1
+    $r13 = VEXTRACT_32_vec_extract_r_vaddSign1 $x8, $r22, implicit $vaddsign1
+    $r3 = VEXTRACT_32_vec_extract_r_vaddSign1 $x13, $r26, implicit $vaddsign1
+    $r15 = VEXTRACT_32_vec_extract_r_vaddSign1 $x11, $r1, implicit $vaddsign1
+    $r16 = VEXTRACT_32_vec_extract_r_vaddSign1 $x9, $r13, implicit $vaddsign1
+    $r24 = VEXTRACT_32_vec_extract_r_vaddSign1 $x12, $r11, implicit $vaddsign1
+    $r7 = VEXTRACT_32_vec_extract_r_vaddSign1 $x3, $r27, implicit $vaddsign1
+    $r1 = VEXTRACT_32_vec_extract_r_vaddSign1 $x2, $r5, implicit $vaddsign1
+    $r5 = VEXTRACT_32_vec_extract_r_vaddSign1 $x10, $r14, implicit $vaddsign1
+    $r10 = VEXTRACT_32_vec_extract_r_vaddSign1 $x6, $r18, implicit $vaddsign1
+    $r27 = VEXTRACT_32_vec_extract_r_vaddSign1 $x0, $r21, implicit $vaddsign1
+    $r12 = VEXTRACT_32_vec_extract_r_vaddSign1 $x15, $r8, implicit $vaddsign1
+    $r9 = VEXTRACT_32_vec_extract_r_vaddSign1 $x5, $r29, implicit $vaddsign1
+    $r26 = VEXTRACT_32_vec_extract_r_vaddSign1 $x1, $r10, implicit $vaddsign1
+    $r4 = VEXTRACT_32_vec_extract_r_vaddSign1 $x14, $r6, implicit $vaddsign1
+    $r29 = VEXTRACT_32_vec_extract_r_vaddSign1 $x4, $r15, implicit $vaddsign1
+    $r23 = VEXTRACT_32_vec_extract_r_vaddSign1 $x7, $r12, implicit $vaddsign1
+    $r8 = VEXTRACT_32_vec_extract_r_vaddSign1 $x8, $r19, implicit $vaddsign1
+    $r0 = VEXTRACT_32_vec_extract_r_vaddSign1 $x13, $r23, implicit $vaddsign1
+    $r31 = VEXTRACT_32_vec_extract_r_vaddSign1 $x11, $r28, implicit $vaddsign1
+    $r14 = VEXTRACT_32_vec_extract_r_vaddSign1 $x9, $r24, implicit $vaddsign1
+    $r30 = VEXTRACT_32_vec_extract_r_vaddSign1 $x12, $r16, implicit $vaddsign1
+    $r20 = VEXTRACT_32_vec_extract_r_vaddSign1 $x3, $r25, implicit $vaddsign1
+
+    ; VEXTRACT_64_vec_extract_imm_vaddSign0
+    $l1 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x11, 63, implicit $vaddsign0
+    $l12 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x9, 1, implicit $vaddsign0
+    $l5 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x7, 62, implicit $vaddsign0
+    $l2 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x14, 0, implicit $vaddsign0
+    $l15 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x5, 63, implicit $vaddsign0
+    $l8 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x13, 1, implicit $vaddsign0
+    $l4 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x4, 62, implicit $vaddsign0
+    $l0 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x8, 0, implicit $vaddsign0
+    $l3 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x2, 63, implicit $vaddsign0
+    $l11 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x10, 1, implicit $vaddsign0
+    $l7 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x1, 62, implicit $vaddsign0
+    $l9 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x3, 0, implicit $vaddsign0
+    $l10 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x12, 63, implicit $vaddsign0
+    $l14 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x15, 1, implicit $vaddsign0
+    $l13 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x0, 62, implicit $vaddsign0
+    $l6 = VEXTRACT_64_vec_extract_imm_vaddSign0 $x6, 0, implicit $vaddsign0
+
+    ; VEXTRACT_64_vec_extract_imm_vaddSign1
+    $l7 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x6, 0, implicit $vaddsign1
+    $l15 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x7, 1, implicit $vaddsign1
+    $l2 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x8, 62, implicit $vaddsign1
+    $l4 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x3, 63, implicit $vaddsign1
+    $l11 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x0, 0, implicit $vaddsign1
+    $l10 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x5, 1, implicit $vaddsign1
+    $l8 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $l3 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x15, 63, implicit $vaddsign1
+    $l12 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x1, 0, implicit $vaddsign1
+    $l13 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x2, 1, implicit $vaddsign1
+    $l6 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x9, 62, implicit $vaddsign1
+    $l9 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x11, 63, implicit $vaddsign1
+    $l0 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x4, 0, implicit $vaddsign1
+    $l1 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x12, 1, implicit $vaddsign1
+    $l14 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x13, 62, implicit $vaddsign1
+    $l5 = VEXTRACT_64_vec_extract_imm_vaddSign1 $x10, 63, implicit $vaddsign1
+
+    ; VEXTRACT_64_vec_extract_r_vaddSign0
+    $l8 = VEXTRACT_64_vec_extract_r_vaddSign0 $x11, $r23, implicit $vaddsign0
+    $l5 = VEXTRACT_64_vec_extract_r_vaddSign0 $x15, $r22, implicit $vaddsign0
+    $l14 = VEXTRACT_64_vec_extract_r_vaddSign0 $x14, $r29, implicit $vaddsign0
+    $l0 = VEXTRACT_64_vec_extract_r_vaddSign0 $x6, $r13, implicit $vaddsign0
+    $l10 = VEXTRACT_64_vec_extract_r_vaddSign0 $x13, $r9, implicit $vaddsign0
+    $l9 = VEXTRACT_64_vec_extract_r_vaddSign0 $x2, $r3, implicit $vaddsign0
+    $l11 = VEXTRACT_64_vec_extract_r_vaddSign0 $x4, $r1, implicit $vaddsign0
+    $l15 = VEXTRACT_64_vec_extract_r_vaddSign0 $x5, $r25, implicit $vaddsign0
+    $l13 = VEXTRACT_64_vec_extract_r_vaddSign0 $x12, $r15, implicit $vaddsign0
+    $l7 = VEXTRACT_64_vec_extract_r_vaddSign0 $x9, $r14, implicit $vaddsign0
+    $l1 = VEXTRACT_64_vec_extract_r_vaddSign0 $x0, $r11, implicit $vaddsign0
+    $l3 = VEXTRACT_64_vec_extract_r_vaddSign0 $x3, $r18, implicit $vaddsign0
+    $l2 = VEXTRACT_64_vec_extract_r_vaddSign0 $x10, $r26, implicit $vaddsign0
+    $l6 = VEXTRACT_64_vec_extract_r_vaddSign0 $x1, $r21, implicit $vaddsign0
+    $l12 = VEXTRACT_64_vec_extract_r_vaddSign0 $x8, $r4, implicit $vaddsign0
+    $l4 = VEXTRACT_64_vec_extract_r_vaddSign0 $x7, $r12, implicit $vaddsign0
+    $l8 = VEXTRACT_64_vec_extract_r_vaddSign0 $x11, $r17, implicit $vaddsign0
+    $l5 = VEXTRACT_64_vec_extract_r_vaddSign0 $x15, $r5, implicit $vaddsign0
+    $l14 = VEXTRACT_64_vec_extract_r_vaddSign0 $x14, $r8, implicit $vaddsign0
+    $l0 = VEXTRACT_64_vec_extract_r_vaddSign0 $x6, $r20, implicit $vaddsign0
+    $l10 = VEXTRACT_64_vec_extract_r_vaddSign0 $x13, $r28, implicit $vaddsign0
+    $l9 = VEXTRACT_64_vec_extract_r_vaddSign0 $x2, $r7, implicit $vaddsign0
+    $l11 = VEXTRACT_64_vec_extract_r_vaddSign0 $x4, $r27, implicit $vaddsign0
+    $l15 = VEXTRACT_64_vec_extract_r_vaddSign0 $x5, $r0, implicit $vaddsign0
+    $l13 = VEXTRACT_64_vec_extract_r_vaddSign0 $x12, $r6, implicit $vaddsign0
+    $l7 = VEXTRACT_64_vec_extract_r_vaddSign0 $x9, $r24, implicit $vaddsign0
+    $l1 = VEXTRACT_64_vec_extract_r_vaddSign0 $x0, $r10, implicit $vaddsign0
+    $l3 = VEXTRACT_64_vec_extract_r_vaddSign0 $x3, $r31, implicit $vaddsign0
+    $l2 = VEXTRACT_64_vec_extract_r_vaddSign0 $x10, $r30, implicit $vaddsign0
+    $l6 = VEXTRACT_64_vec_extract_r_vaddSign0 $x1, $r2, implicit $vaddsign0
+    $l12 = VEXTRACT_64_vec_extract_r_vaddSign0 $x8, $r19, implicit $vaddsign0
+    $l4 = VEXTRACT_64_vec_extract_r_vaddSign0 $x7, $r16, implicit $vaddsign0
+
+    ; VEXTRACT_64_vec_extract_r_vaddSign1
+    $l0 = VEXTRACT_64_vec_extract_r_vaddSign1 $x8, $r0, implicit $vaddsign1
+    $l1 = VEXTRACT_64_vec_extract_r_vaddSign1 $x15, $r14, implicit $vaddsign1
+    $l12 = VEXTRACT_64_vec_extract_r_vaddSign1 $x3, $r8, implicit $vaddsign1
+    $l10 = VEXTRACT_64_vec_extract_r_vaddSign1 $x6, $r26, implicit $vaddsign1
+    $l3 = VEXTRACT_64_vec_extract_r_vaddSign1 $x7, $r7, implicit $vaddsign1
+    $l7 = VEXTRACT_64_vec_extract_r_vaddSign1 $x14, $r27, implicit $vaddsign1
+    $l5 = VEXTRACT_64_vec_extract_r_vaddSign1 $x2, $r22, implicit $vaddsign1
+    $l14 = VEXTRACT_64_vec_extract_r_vaddSign1 $x4, $r21, implicit $vaddsign1
+    $l8 = VEXTRACT_64_vec_extract_r_vaddSign1 $x0, $r16, implicit $vaddsign1
+    $l11 = VEXTRACT_64_vec_extract_r_vaddSign1 $x5, $r20, implicit $vaddsign1
+    $l6 = VEXTRACT_64_vec_extract_r_vaddSign1 $x12, $r17, implicit $vaddsign1
+    $l15 = VEXTRACT_64_vec_extract_r_vaddSign1 $x10, $r23, implicit $vaddsign1
+    $l9 = VEXTRACT_64_vec_extract_r_vaddSign1 $x11, $r24, implicit $vaddsign1
+    $l2 = VEXTRACT_64_vec_extract_r_vaddSign1 $x9, $r2, implicit $vaddsign1
+    $l13 = VEXTRACT_64_vec_extract_r_vaddSign1 $x13, $r13, implicit $vaddsign1
+    $l4 = VEXTRACT_64_vec_extract_r_vaddSign1 $x1, $r12, implicit $vaddsign1
+    $l0 = VEXTRACT_64_vec_extract_r_vaddSign1 $x8, $r31, implicit $vaddsign1
+    $l1 = VEXTRACT_64_vec_extract_r_vaddSign1 $x15, $r6, implicit $vaddsign1
+    $l12 = VEXTRACT_64_vec_extract_r_vaddSign1 $x3, $r1, implicit $vaddsign1
+    $l10 = VEXTRACT_64_vec_extract_r_vaddSign1 $x6, $r30, implicit $vaddsign1
+    $l3 = VEXTRACT_64_vec_extract_r_vaddSign1 $x7, $r10, implicit $vaddsign1
+    $l7 = VEXTRACT_64_vec_extract_r_vaddSign1 $x14, $r4, implicit $vaddsign1
+    $l5 = VEXTRACT_64_vec_extract_r_vaddSign1 $x2, $r25, implicit $vaddsign1
+    $l14 = VEXTRACT_64_vec_extract_r_vaddSign1 $x4, $r19, implicit $vaddsign1
+    $l8 = VEXTRACT_64_vec_extract_r_vaddSign1 $x0, $r28, implicit $vaddsign1
+    $l11 = VEXTRACT_64_vec_extract_r_vaddSign1 $x5, $r29, implicit $vaddsign1
+    $l6 = VEXTRACT_64_vec_extract_r_vaddSign1 $x12, $r5, implicit $vaddsign1
+    $l15 = VEXTRACT_64_vec_extract_r_vaddSign1 $x10, $r9, implicit $vaddsign1
+    $l9 = VEXTRACT_64_vec_extract_r_vaddSign1 $x11, $r3, implicit $vaddsign1
+    $l2 = VEXTRACT_64_vec_extract_r_vaddSign1 $x9, $r11, implicit $vaddsign1
+    $l13 = VEXTRACT_64_vec_extract_r_vaddSign1 $x13, $r15, implicit $vaddsign1
+    $l4 = VEXTRACT_64_vec_extract_r_vaddSign1 $x1, $r18, implicit $vaddsign1
+
+    ; VEXTRACT_8_vec_extract_imm_vaddSign0
+    $r2 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x9, 62, implicit $vaddsign0
+    $r25 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x10, 0, implicit $vaddsign0
+    $r4 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x13, 1, implicit $vaddsign0
+    $r29 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x2, 63, implicit $vaddsign0
+    $r12 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x0, 62, implicit $vaddsign0
+    $r5 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x7, 0, implicit $vaddsign0
+    $r14 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x5, 1, implicit $vaddsign0
+    $r13 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x4, 63, implicit $vaddsign0
+    $r17 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x12, 62, implicit $vaddsign0
+    $r23 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x14, 0, implicit $vaddsign0
+    $r8 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x6, 1, implicit $vaddsign0
+    $r20 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x1, 63, implicit $vaddsign0
+    $r11 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x15, 62, implicit $vaddsign0
+    $r15 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x11, 0, implicit $vaddsign0
+    $r0 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x3, 1, implicit $vaddsign0
+    $r3 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x8, 63, implicit $vaddsign0
+    $r30 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x9, 62, implicit $vaddsign0
+    $r19 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x10, 0, implicit $vaddsign0
+    $r1 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x13, 1, implicit $vaddsign0
+    $r10 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x2, 63, implicit $vaddsign0
+    $r7 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x0, 62, implicit $vaddsign0
+    $r24 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x7, 0, implicit $vaddsign0
+    $r9 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x5, 1, implicit $vaddsign0
+    $r31 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x4, 63, implicit $vaddsign0
+    $r28 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x12, 62, implicit $vaddsign0
+    $r16 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x14, 0, implicit $vaddsign0
+    $r21 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x6, 1, implicit $vaddsign0
+    $r22 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x1, 63, implicit $vaddsign0
+    $r6 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x15, 62, implicit $vaddsign0
+    $r27 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x11, 0, implicit $vaddsign0
+    $r26 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x3, 1, implicit $vaddsign0
+    $r18 = VEXTRACT_8_vec_extract_imm_vaddSign0 $x8, 63, implicit $vaddsign0
+
+    ; VEXTRACT_8_vec_extract_imm_vaddSign1
+    $r30 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r11 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x10, 62, implicit $vaddsign1
+    $r25 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x7, 0, implicit $vaddsign1
+    $r9 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x12, 1, implicit $vaddsign1
+    $r4 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x9, 63, implicit $vaddsign1
+    $r31 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r0 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x4, 0, implicit $vaddsign1
+    $r19 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x1, 1, implicit $vaddsign1
+    $r8 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x13, 63, implicit $vaddsign1
+    $r3 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x6, 62, implicit $vaddsign1
+    $r5 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r7 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x11, 1, implicit $vaddsign1
+    $r29 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x15, 63, implicit $vaddsign1
+    $r18 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x3, 62, implicit $vaddsign1
+    $r2 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x8, 0, implicit $vaddsign1
+    $r17 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x0, 1, implicit $vaddsign1
+    $r23 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x5, 63, implicit $vaddsign1
+    $r6 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x10, 62, implicit $vaddsign1
+    $r26 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x7, 0, implicit $vaddsign1
+    $r1 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x12, 1, implicit $vaddsign1
+    $r20 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x9, 63, implicit $vaddsign1
+    $r21 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x14, 62, implicit $vaddsign1
+    $r22 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x4, 0, implicit $vaddsign1
+    $r27 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x1, 1, implicit $vaddsign1
+    $r15 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x13, 63, implicit $vaddsign1
+    $r10 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x6, 62, implicit $vaddsign1
+    $r24 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x2, 0, implicit $vaddsign1
+    $r14 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x11, 1, implicit $vaddsign1
+    $r16 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x15, 63, implicit $vaddsign1
+    $r13 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x3, 62, implicit $vaddsign1
+    $r28 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x8, 0, implicit $vaddsign1
+    $r12 = VEXTRACT_8_vec_extract_imm_vaddSign1 $x0, 1, implicit $vaddsign1
+
+    ; VEXTRACT_8_vec_extract_r_vaddSign0
+    $r29 = VEXTRACT_8_vec_extract_r_vaddSign0 $x13, $r17, implicit $vaddsign0
+    $r11 = VEXTRACT_8_vec_extract_r_vaddSign0 $x14, $r5, implicit $vaddsign0
+    $r5 = VEXTRACT_8_vec_extract_r_vaddSign0 $x15, $r31, implicit $vaddsign0
+    $r15 = VEXTRACT_8_vec_extract_r_vaddSign0 $x3, $r27, implicit $vaddsign0
+    $r17 = VEXTRACT_8_vec_extract_r_vaddSign0 $x9, $r10, implicit $vaddsign0
+    $r22 = VEXTRACT_8_vec_extract_r_vaddSign0 $x12, $r1, implicit $vaddsign0
+    $r25 = VEXTRACT_8_vec_extract_r_vaddSign0 $x0, $r9, implicit $vaddsign0
+    $r6 = VEXTRACT_8_vec_extract_r_vaddSign0 $x5, $r25, implicit $vaddsign0
+    $r31 = VEXTRACT_8_vec_extract_r_vaddSign0 $x4, $r12, implicit $vaddsign0
+    $r26 = VEXTRACT_8_vec_extract_r_vaddSign0 $x1, $r20, implicit $vaddsign0
+    $r18 = VEXTRACT_8_vec_extract_r_vaddSign0 $x10, $r11, implicit $vaddsign0
+    $r28 = VEXTRACT_8_vec_extract_r_vaddSign0 $x8, $r29, implicit $vaddsign0
+    $r23 = VEXTRACT_8_vec_extract_r_vaddSign0 $x2, $r16, implicit $vaddsign0
+    $r30 = VEXTRACT_8_vec_extract_r_vaddSign0 $x7, $r15, implicit $vaddsign0
+    $r14 = VEXTRACT_8_vec_extract_r_vaddSign0 $x11, $r7, implicit $vaddsign0
+    $r20 = VEXTRACT_8_vec_extract_r_vaddSign0 $x6, $r8, implicit $vaddsign0
+    $r24 = VEXTRACT_8_vec_extract_r_vaddSign0 $x13, $r14, implicit $vaddsign0
+    $r10 = VEXTRACT_8_vec_extract_r_vaddSign0 $x14, $r24, implicit $vaddsign0
+    $r16 = VEXTRACT_8_vec_extract_r_vaddSign0 $x15, $r0, implicit $vaddsign0
+    $r27 = VEXTRACT_8_vec_extract_r_vaddSign0 $x3, $r4, implicit $vaddsign0
+    $r19 = VEXTRACT_8_vec_extract_r_vaddSign0 $x9, $r13, implicit $vaddsign0
+    $r1 = VEXTRACT_8_vec_extract_r_vaddSign0 $x12, $r28, implicit $vaddsign0
+    $r7 = VEXTRACT_8_vec_extract_r_vaddSign0 $x0, $r3, implicit $vaddsign0
+    $r8 = VEXTRACT_8_vec_extract_r_vaddSign0 $x5, $r23, implicit $vaddsign0
+    $r4 = VEXTRACT_8_vec_extract_r_vaddSign0 $x4, $r21, implicit $vaddsign0
+    $r9 = VEXTRACT_8_vec_extract_r_vaddSign0 $x1, $r19, implicit $vaddsign0
+    $r21 = VEXTRACT_8_vec_extract_r_vaddSign0 $x10, $r26, implicit $vaddsign0
+    $r13 = VEXTRACT_8_vec_extract_r_vaddSign0 $x8, $r22, implicit $vaddsign0
+    $r0 = VEXTRACT_8_vec_extract_r_vaddSign0 $x2, $r18, implicit $vaddsign0
+    $r2 = VEXTRACT_8_vec_extract_r_vaddSign0 $x7, $r6, implicit $vaddsign0
+    $r3 = VEXTRACT_8_vec_extract_r_vaddSign0 $x11, $r30, implicit $vaddsign0
+    $r12 = VEXTRACT_8_vec_extract_r_vaddSign0 $x6, $r2, implicit $vaddsign0
+
+    ; VEXTRACT_8_vec_extract_r_vaddSign1
+    $r0 = VEXTRACT_8_vec_extract_r_vaddSign1 $x14, $r3, implicit $vaddsign1
+    $r8 = VEXTRACT_8_vec_extract_r_vaddSign1 $x5, $r1, implicit $vaddsign1
+    $r15 = VEXTRACT_8_vec_extract_r_vaddSign1 $x2, $r11, implicit $vaddsign1
+    $r2 = VEXTRACT_8_vec_extract_r_vaddSign1 $x6, $r13, implicit $vaddsign1
+    $r14 = VEXTRACT_8_vec_extract_r_vaddSign1 $x1, $r16, implicit $vaddsign1
+    $r4 = VEXTRACT_8_vec_extract_r_vaddSign1 $x11, $r19, implicit $vaddsign1
+    $r12 = VEXTRACT_8_vec_extract_r_vaddSign1 $x3, $r21, implicit $vaddsign1
+    $r28 = VEXTRACT_8_vec_extract_r_vaddSign1 $x7, $r6, implicit $vaddsign1
+    $r20 = VEXTRACT_8_vec_extract_r_vaddSign1 $x13, $r22, implicit $vaddsign1
+    $r13 = VEXTRACT_8_vec_extract_r_vaddSign1 $x12, $r30, implicit $vaddsign1
+    $r10 = VEXTRACT_8_vec_extract_r_vaddSign1 $x15, $r25, implicit $vaddsign1
+    $r27 = VEXTRACT_8_vec_extract_r_vaddSign1 $x10, $r9, implicit $vaddsign1
+    $r16 = VEXTRACT_8_vec_extract_r_vaddSign1 $x9, $r28, implicit $vaddsign1
+    $r5 = VEXTRACT_8_vec_extract_r_vaddSign1 $x8, $r14, implicit $vaddsign1
+    $r19 = VEXTRACT_8_vec_extract_r_vaddSign1 $x0, $r17, implicit $vaddsign1
+    $r25 = VEXTRACT_8_vec_extract_r_vaddSign1 $x4, $r29, implicit $vaddsign1
+    $r11 = VEXTRACT_8_vec_extract_r_vaddSign1 $x14, $r0, implicit $vaddsign1
+    $r6 = VEXTRACT_8_vec_extract_r_vaddSign1 $x5, $r5, implicit $vaddsign1
+    $r17 = VEXTRACT_8_vec_extract_r_vaddSign1 $x2, $r27, implicit $vaddsign1
+    $r1 = VEXTRACT_8_vec_extract_r_vaddSign1 $x6, $r31, implicit $vaddsign1
+    $r7 = VEXTRACT_8_vec_extract_r_vaddSign1 $x1, $r4, implicit $vaddsign1
+    $r22 = VEXTRACT_8_vec_extract_r_vaddSign1 $x11, $r10, implicit $vaddsign1
+    $r29 = VEXTRACT_8_vec_extract_r_vaddSign1 $x3, $r7, implicit $vaddsign1
+    $r3 = VEXTRACT_8_vec_extract_r_vaddSign1 $x7, $r26, implicit $vaddsign1
+    $r31 = VEXTRACT_8_vec_extract_r_vaddSign1 $x13, $r20, implicit $vaddsign1
+    $r24 = VEXTRACT_8_vec_extract_r_vaddSign1 $x12, $r15, implicit $vaddsign1
+    $r23 = VEXTRACT_8_vec_extract_r_vaddSign1 $x15, $r12, implicit $vaddsign1
+    $r30 = VEXTRACT_8_vec_extract_r_vaddSign1 $x10, $r2, implicit $vaddsign1
+    $r21 = VEXTRACT_8_vec_extract_r_vaddSign1 $x9, $r23, implicit $vaddsign1
+    $r18 = VEXTRACT_8_vec_extract_r_vaddSign1 $x8, $r8, implicit $vaddsign1
+    $r26 = VEXTRACT_8_vec_extract_r_vaddSign1 $x0, $r24, implicit $vaddsign1
+    $r9 = VEXTRACT_8_vec_extract_r_vaddSign1 $x4, $r18, implicit $vaddsign1
+...
+
+# CHECK: 0: 7c 66 20 eb vextract.16 r29, x6, #1, vaddsign0
+# CHECK: 4: 7c e6 2f 9e vextract.16 r19, x12, #63, vaddsign0
+# CHECK: 8: 7c a6 2f cd vextract.16 r25, x10, #62, vaddsign0
+# CHECK: c: 7c 26 a0 c6 vextract.16 r24, x13, #0, vaddsign0
+# CHECK: 10: 7c 66 20 80 vextract.16 r16, x0, #1, vaddsign0
+# CHECK: 14: 7c e6 2f 0f vextract.16 r1, x14, #63, vaddsign0
+# CHECK: 18: 7c a6 2f 59 vextract.16 r11, x2, #62, vaddsign0
+# CHECK: 1c: 7c 26 a0 dc vextract.16 r27, x9, #0, vaddsign0
+# CHECK: 20: 7c 66 a0 d7 vextract.16 r26, x15, #1, vaddsign0
+# CHECK: 24: 7c e6 af 35 vextract.16 r6, x11, #63, vaddsign0
+# CHECK: 28: 7c a6 af 48 vextract.16 r9, x1, #62, vaddsign0
+# CHECK: 2c: 7c 26 20 92 vextract.16 r18, x4, #0, vaddsign0
+# CHECK: 30: 7c 66 a0 13 vextract.16 r2, x7, #1, vaddsign0
+# CHECK: 34: 7c e6 af 71 vextract.16 r14, x3, #63, vaddsign0
+# CHECK: 38: 7c a6 af 6a vextract.16 r13, x5, #62, vaddsign0
+# CHECK: 3c: 7c 26 20 e4 vextract.16 r28, x8, #0, vaddsign0
+# CHECK: 40: 7c 66 20 ab vextract.16 r21, x6, #1, vaddsign0
+# CHECK: 44: 7c e6 2f 7e vextract.16 r15, x12, #63, vaddsign0
+# CHECK: 48: 7c a6 2f b5 vextract.16 r22, x10, #62, vaddsign0
+# CHECK: 4c: 7c 26 a0 66 vextract.16 r12, x13, #0, vaddsign0
+# CHECK: 50: 7c 66 20 50 vextract.16 r10, x0, #1, vaddsign0
+# CHECK: 54: 7c e6 2f f7 vextract.16 r30, x14, #63, vaddsign0
+# CHECK: 58: 7c a6 2f 39 vextract.16 r7, x2, #62, vaddsign0
+# CHECK: 5c: 7c 26 a0 24 vextract.16 r4, x9, #0, vaddsign0
+# CHECK: 60: 7c 66 a0 07 vextract.16 r0, x15, #1, vaddsign0
+# CHECK: 64: 7c e6 af bd vextract.16 r23, x11, #63, vaddsign0
+# CHECK: 68: 7c a6 af 88 vextract.16 r17, x1, #62, vaddsign0
+# CHECK: 6c: 7c 26 20 1a vextract.16 r3, x4, #0, vaddsign0
+# CHECK: 70: 7c 66 a0 fb vextract.16 r31, x7, #1, vaddsign0
+# CHECK: 74: 7c e6 af 29 vextract.16 r5, x3, #63, vaddsign0
+# CHECK: 78: 7c a6 af a2 vextract.16 r20, x5, #62, vaddsign0
+# CHECK: 7c: 7c 26 20 44 vextract.16 r8, x8, #0, vaddsign0
+# CHECK: 80: 7c e6 3f fc vextract.16 r31, x8, #63, vaddsign1
+# CHECK: 84: 7c 66 b0 61 vextract.16 r12, x3, #1, vaddsign1
+# CHECK: 88: 7c a6 bf 77 vextract.16 r14, x15, #62, vaddsign1
+# CHECK: 8c: 7c 26 b0 7e vextract.16 r15, x13, #0, vaddsign1
+# CHECK: 90: 7c e6 bf 5a vextract.16 r11, x5, #63, vaddsign1
+# CHECK: 94: 7c 66 30 2a vextract.16 r5, x4, #1, vaddsign1
+# CHECK: 98: 7c a6 bf 88 vextract.16 r17, x1, #62, vaddsign1
+# CHECK: 9c: 7c 26 30 a0 vextract.16 r20, x0, #0, vaddsign1
+# CHECK: a0: 7c e6 bf d5 vextract.16 r26, x11, #63, vaddsign1
+# CHECK: a4: 7c 66 b0 c4 vextract.16 r24, x9, #1, vaddsign1
+# CHECK: a8: 7c a6 3f bf vextract.16 r23, x14, #62, vaddsign1
+# CHECK: ac: 7c 26 30 11 vextract.16 r2, x2, #0, vaddsign1
+# CHECK: b0: 7c e6 3f 83 vextract.16 r16, x6, #63, vaddsign1
+# CHECK: b4: 7c 66 30 96 vextract.16 r18, x12, #1, vaddsign1
+# CHECK: b8: 7c a6 bf 1b vextract.16 r3, x7, #62, vaddsign1
+# CHECK: bc: 7c 26 30 ad vextract.16 r21, x10, #0, vaddsign1
+# CHECK: c0: 7c e6 3f 04 vextract.16 r0, x8, #63, vaddsign1
+# CHECK: c4: 7c 66 b0 21 vextract.16 r4, x3, #1, vaddsign1
+# CHECK: c8: 7c a6 bf 37 vextract.16 r6, x15, #62, vaddsign1
+# CHECK: cc: 7c 26 b0 f6 vextract.16 r30, x13, #0, vaddsign1
+# CHECK: d0: 7c e6 bf 52 vextract.16 r10, x5, #63, vaddsign1
+# CHECK: d4: 7c 66 30 42 vextract.16 r8, x4, #1, vaddsign1
+# CHECK: d8: 7c a6 bf 68 vextract.16 r13, x1, #62, vaddsign1
+# CHECK: dc: 7c 26 30 98 vextract.16 r19, x0, #0, vaddsign1
+# CHECK: e0: 7c e6 bf cd vextract.16 r25, x11, #63, vaddsign1
+# CHECK: e4: 7c 66 b0 4c vextract.16 r9, x9, #1, vaddsign1
+# CHECK: e8: 7c a6 3f ef vextract.16 r29, x14, #62, vaddsign1
+# CHECK: ec: 7c 26 30 09 vextract.16 r1, x2, #0, vaddsign1
+# CHECK: f0: 7c e6 3f b3 vextract.16 r22, x6, #63, vaddsign1
+# CHECK: f4: 7c 66 30 3e vextract.16 r7, x12, #1, vaddsign1
+# CHECK: f8: 7c a6 bf db vextract.16 r27, x7, #62, vaddsign1
+# CHECK: fc: 7c 26 30 e5 vextract.16 r28, x10, #0, vaddsign1
+# CHECK: 100: 7c c8 a9 3f vextract.16 r7, x15, r19, vaddsign0
+# CHECK: 104: 7c c8 2c d4 vextract.16 r26, x8, r25, vaddsign0
+# CHECK: 108: 7c c8 20 53 vextract.16 r10, x6, r1, vaddsign0
+# CHECK: 10c: 7c c8 a8 64 vextract.16 r12, x9, r17, vaddsign0
+# CHECK: 110: 7c c8 24 87 vextract.16 r16, x14, r9, vaddsign0
+# CHECK: 114: 7c 48 29 7e vextract.16 r15, x12, r18, vaddsign0
+# CHECK: 118: 7c c8 ab db vextract.16 r27, x7, r23, vaddsign0
+# CHECK: 11c: 7c 48 ae 11 vextract.16 r2, x3, r28, vaddsign0
+# CHECK: 120: 7c c8 af c5 vextract.16 r24, x11, r31, vaddsign0
+# CHECK: 124: 7c c8 2a 95 vextract.16 r18, x10, r21, vaddsign0
+# CHECK: 128: 7c 48 2a f1 vextract.16 r30, x2, r20, vaddsign0
+# CHECK: 12c: 7c 48 ad 46 vextract.16 r8, x13, r26, vaddsign0
+# CHECK: 130: 7c c8 22 5a vextract.16 r11, x4, r5, vaddsign0
+# CHECK: 134: 7c c8 a5 ba vextract.16 r23, x5, r11, vaddsign0
+# CHECK: 138: 7c 48 23 68 vextract.16 r13, x0, r6, vaddsign0
+# CHECK: 13c: 7c c8 ae 30 vextract.16 r6, x1, r29, vaddsign0
+# CHECK: 140: 7c 48 ab ef vextract.16 r29, x15, r22, vaddsign0
+# CHECK: 144: 7c 48 2f a4 vextract.16 r20, x8, r30, vaddsign0
+# CHECK: 148: 7c 48 2c cb vextract.16 r25, x6, r24, vaddsign0
+# CHECK: 14c: 7c c8 a3 e4 vextract.16 r28, x9, r7, vaddsign0
+# CHECK: 150: 7c 48 26 2f vextract.16 r5, x14, r12, vaddsign0
+# CHECK: 154: 7c c8 2d ae vextract.16 r21, x12, r27, vaddsign0
+# CHECK: 158: 7c 48 a0 0b vextract.16 r1, x7, r0, vaddsign0
+# CHECK: 15c: 7c 48 a5 21 vextract.16 r4, x3, r10, vaddsign0
+# CHECK: 160: 7c c8 a1 1d vextract.16 r3, x11, r3, vaddsign0
+# CHECK: 164: 7c 48 21 8d vextract.16 r17, x10, r2, vaddsign0
+# CHECK: 168: 7c 48 28 01 vextract.16 r0, x2, r16, vaddsign0
+# CHECK: 16c: 7c c8 a6 4e vextract.16 r9, x13, r13, vaddsign0
+# CHECK: 170: 7c 48 27 b2 vextract.16 r22, x4, r14, vaddsign0
+# CHECK: 174: 7c 48 a4 9a vextract.16 r19, x5, r8, vaddsign0
+# CHECK: 178: 7c c8 27 f8 vextract.16 r31, x0, r15, vaddsign0
+# CHECK: 17c: 7c 48 a2 70 vextract.16 r14, x1, r4, vaddsign0
+# CHECK: 180: 7c 48 3b ec vextract.16 r29, x8, r22, vaddsign1
+# CHECK: 184: 7c 48 b1 f3 vextract.16 r30, x7, r2, vaddsign1
+# CHECK: 188: 7c c8 31 f8 vextract.16 r31, x0, r3, vaddsign1
+# CHECK: 18c: 7c c8 bb 0d vextract.16 r1, x11, r23, vaddsign1
+# CHECK: 190: 7c c8 33 82 vextract.16 r16, x4, r7, vaddsign1
+# CHECK: 194: 7c 48 b0 bf vextract.16 r23, x15, r0, vaddsign1
+# CHECK: 198: 7c 48 bf 88 vextract.16 r17, x1, r30, vaddsign1
+# CHECK: 19c: 7c 48 3a 53 vextract.16 r10, x6, r20, vaddsign1
+# CHECK: 1a0: 7c 48 b6 1c vextract.16 r3, x9, r12, vaddsign1
+# CHECK: 1a4: 7c 48 37 6e vextract.16 r13, x12, r14, vaddsign1
+# CHECK: 1a8: 7c 48 35 37 vextract.16 r6, x14, r10, vaddsign1
+# CHECK: 1ac: 7c c8 bf 3e vextract.16 r7, x13, r31, vaddsign1
+# CHECK: 1b0: 7c 48 b9 41 vextract.16 r8, x3, r18, vaddsign1
+# CHECK: 1b4: 7c c8 bd 5a vextract.16 r11, x5, r27, vaddsign1
+# CHECK: 1b8: 7c c8 36 dd vextract.16 r27, x10, r13, vaddsign1
+# CHECK: 1bc: 7c 48 3c c1 vextract.16 r24, x2, r24, vaddsign1
+# CHECK: 1c0: 7c c8 38 7c vextract.16 r15, x8, r17, vaddsign1
+# CHECK: 1c4: 7c 48 b8 63 vextract.16 r12, x7, r16, vaddsign1
+# CHECK: 1c8: 7c c8 3a 00 vextract.16 r0, x0, r21, vaddsign1
+# CHECK: 1cc: 7c 48 bd 4d vextract.16 r9, x11, r26, vaddsign1
+# CHECK: 1d0: 7c c8 39 2a vextract.16 r5, x4, r19, vaddsign1
+# CHECK: 1d4: 7c 48 b2 cf vextract.16 r25, x15, r4, vaddsign1
+# CHECK: 1d8: 7c c8 b7 a0 vextract.16 r20, x1, r15, vaddsign1
+# CHECK: 1dc: 7c c8 34 d3 vextract.16 r26, x6, r9, vaddsign1
+# CHECK: 1e0: 7c c8 b5 74 vextract.16 r14, x9, r11, vaddsign1
+# CHECK: 1e4: 7c 48 3e b6 vextract.16 r22, x12, r28, vaddsign1
+# CHECK: 1e8: 7c 48 33 9f vextract.16 r19, x14, r6, vaddsign1
+# CHECK: 1ec: 7c 48 b4 26 vextract.16 r4, x13, r8, vaddsign1
+# CHECK: 1f0: 7c c8 bc 11 vextract.16 r2, x3, r25, vaddsign1
+# CHECK: 1f4: 7c c8 b0 e2 vextract.16 r28, x5, r1, vaddsign1
+# CHECK: 1f8: 7c c8 32 95 vextract.16 r18, x10, r5, vaddsign1
+# CHECK: 1fc: 7c c8 3e a9 vextract.16 r21, x2, r29, vaddsign1
+# CHECK: 200: 7c 66 40 df vextract.32 r27, x14, #1, vaddsign0
+# CHECK: 204: 7c a6 cf 27 vextract.32 r4, x15, #62, vaddsign0
+# CHECK: 208: 7c e6 4f 95 vextract.32 r18, x10, #63, vaddsign0
+# CHECK: 20c: 7c 26 c0 b8 vextract.32 r23, x1, #0, vaddsign0
+# CHECK: 210: 7c 66 40 88 vextract.32 r17, x0, #1, vaddsign0
+# CHECK: 214: 7c a6 cf 2c vextract.32 r5, x9, #62, vaddsign0
+# CHECK: 218: 7c e6 cf 53 vextract.32 r10, x7, #63, vaddsign0
+# CHECK: 21c: 7c 26 40 59 vextract.32 r11, x2, #0, vaddsign0
+# CHECK: 220: 7c 66 c0 3e vextract.32 r7, x13, #1, vaddsign0
+# CHECK: 224: 7c a6 4f 03 vextract.32 r0, x6, #62, vaddsign0
+# CHECK: 228: 7c e6 4f e4 vextract.32 r28, x8, #63, vaddsign0
+# CHECK: 22c: 7c 26 c0 45 vextract.32 r8, x11, #0, vaddsign0
+# CHECK: 230: 7c 66 c0 f2 vextract.32 r30, x5, #1, vaddsign0
+# CHECK: 234: 7c a6 4f 4a vextract.32 r9, x4, #62, vaddsign0
+# CHECK: 238: 7c e6 4f c6 vextract.32 r24, x12, #63, vaddsign0
+# CHECK: 23c: 7c 26 c0 a1 vextract.32 r20, x3, #0, vaddsign0
+# CHECK: 240: 7c 66 40 6f vextract.32 r13, x14, #1, vaddsign0
+# CHECK: 244: 7c a6 cf ff vextract.32 r31, x15, #62, vaddsign0
+# CHECK: 248: 7c e6 4f 9d vextract.32 r19, x10, #63, vaddsign0
+# CHECK: 24c: 7c 26 c0 c8 vextract.32 r25, x1, #0, vaddsign0
+# CHECK: 250: 7c 66 40 78 vextract.32 r15, x0, #1, vaddsign0
+# CHECK: 254: 7c a6 cf 74 vextract.32 r14, x9, #62, vaddsign0
+# CHECK: 258: 7c e6 cf b3 vextract.32 r22, x7, #63, vaddsign0
+# CHECK: 25c: 7c 26 40 09 vextract.32 r1, x2, #0, vaddsign0
+# CHECK: 260: 7c 66 c0 66 vextract.32 r12, x13, #1, vaddsign0
+# CHECK: 264: 7c a6 4f eb vextract.32 r29, x6, #62, vaddsign0
+# CHECK: 268: 7c e6 4f ac vextract.32 r21, x8, #63, vaddsign0
+# CHECK: 26c: 7c 26 c0 15 vextract.32 r2, x11, #0, vaddsign0
+# CHECK: 270: 7c 66 c0 82 vextract.32 r16, x5, #1, vaddsign0
+# CHECK: 274: 7c a6 4f 1a vextract.32 r3, x4, #62, vaddsign0
+# CHECK: 278: 7c e6 4f 36 vextract.32 r6, x12, #63, vaddsign0
+# CHECK: 27c: 7c 26 c0 d1 vextract.32 r26, x3, #0, vaddsign0
+# CHECK: 280: 7c 26 50 39 vextract.32 r7, x2, #0, vaddsign1
+# CHECK: 284: 7c a6 df 2c vextract.32 r5, x9, #62, vaddsign1
+# CHECK: 288: 7c 66 d0 f5 vextract.32 r30, x11, #1, vaddsign1
+# CHECK: 28c: 7c e6 5f 94 vextract.32 r18, x8, #63, vaddsign1
+# CHECK: 290: 7c 26 d0 be vextract.32 r23, x13, #0, vaddsign1
+# CHECK: 294: 7c a6 5f de vextract.32 r27, x12, #62, vaddsign1
+# CHECK: 298: 7c 66 d0 10 vextract.32 r2, x1, #1, vaddsign1
+# CHECK: 29c: 7c e6 5f 70 vextract.32 r14, x0, #63, vaddsign1
+# CHECK: 2a0: 7c 26 d0 eb vextract.32 r29, x7, #0, vaddsign1
+# CHECK: 2a4: 7c a6 df 21 vextract.32 r4, x3, #62, vaddsign1
+# CHECK: 2a8: 7c 66 50 03 vextract.32 r0, x6, #1, vaddsign1
+# CHECK: 2ac: 7c e6 df 42 vextract.32 r8, x5, #63, vaddsign1
+# CHECK: 2b0: 7c 26 d0 cf vextract.32 r25, x15, #0, vaddsign1
+# CHECK: 2b4: 7c a6 5f 1f vextract.32 r3, x14, #62, vaddsign1
+# CHECK: 2b8: 7c 66 50 d5 vextract.32 r26, x10, #1, vaddsign1
+# CHECK: 2bc: 7c e6 5f fa vextract.32 r31, x4, #63, vaddsign1
+# CHECK: 2c0: 7c 26 50 a1 vextract.32 r20, x2, #0, vaddsign1
+# CHECK: 2c4: 7c a6 df 8c vextract.32 r17, x9, #62, vaddsign1
+# CHECK: 2c8: 7c 66 d0 35 vextract.32 r6, x11, #1, vaddsign1
+# CHECK: 2cc: 7c e6 5f 64 vextract.32 r12, x8, #63, vaddsign1
+# CHECK: 2d0: 7c 26 d0 0e vextract.32 r1, x13, #0, vaddsign1
+# CHECK: 2d4: 7c a6 5f 4e vextract.32 r9, x12, #62, vaddsign1
+# CHECK: 2d8: 7c 66 d0 c0 vextract.32 r24, x1, #1, vaddsign1
+# CHECK: 2dc: 7c e6 5f 78 vextract.32 r15, x0, #63, vaddsign1
+# CHECK: 2e0: 7c 26 d0 83 vextract.32 r16, x7, #0, vaddsign1
+# CHECK: 2e4: 7c a6 df 51 vextract.32 r10, x3, #62, vaddsign1
+# CHECK: 2e8: 7c 66 50 ab vextract.32 r21, x6, #1, vaddsign1
+# CHECK: 2ec: 7c e6 df b2 vextract.32 r22, x5, #63, vaddsign1
+# CHECK: 2f0: 7c 26 d0 9f vextract.32 r19, x15, #0, vaddsign1
+# CHECK: 2f4: 7c a6 5f 5f vextract.32 r11, x14, #62, vaddsign1
+# CHECK: 2f8: 7c 66 50 e5 vextract.32 r28, x10, #1, vaddsign1
+# CHECK: 2fc: 7c e6 5f 6a vextract.32 r13, x4, #63, vaddsign1
+# CHECK: 300: 7c c8 c5 7f vextract.32 r15, x15, r11, vaddsign0
+# CHECK: 304: 7c 48 4e 83 vextract.32 r16, x6, r28, vaddsign0
+# CHECK: 308: 7c c8 cd e9 vextract.32 r29, x3, r27, vaddsign0
+# CHECK: 30c: 7c 48 46 48 vextract.32 r9, x0, r12, vaddsign0
+# CHECK: 310: 7c 48 cb 0e vextract.32 r1, x13, r22, vaddsign0
+# CHECK: 314: 7c 48 cc cb vextract.32 r25, x7, r24, vaddsign0
+# CHECK: 318: 7c 48 47 d1 vextract.32 r26, x2, r14, vaddsign0
+# CHECK: 31c: 7c c8 cb 22 vextract.32 r4, x5, r23, vaddsign0
+# CHECK: 320: 7c 48 4f f4 vextract.32 r30, x8, r30, vaddsign0
+# CHECK: 324: 7c 48 45 bd vextract.32 r23, x10, r10, vaddsign0
+# CHECK: 328: 7c 48 40 2f vextract.32 r5, x14, r0, vaddsign0
+# CHECK: 32c: 7c c8 c2 9d vextract.32 r19, x11, r5, vaddsign0
+# CHECK: 330: 7c 48 cd c4 vextract.32 r24, x9, r26, vaddsign0
+# CHECK: 334: 7c c8 c3 a0 vextract.32 r20, x1, r7, vaddsign0
+# CHECK: 338: 7c 48 41 52 vextract.32 r10, x4, r2, vaddsign0
+# CHECK: 33c: 7c c8 49 e6 vextract.32 r28, x12, r19, vaddsign0
+# CHECK: 340: 7c c8 c4 07 vextract.32 r0, x15, r9, vaddsign0
+# CHECK: 344: 7c c8 47 db vextract.32 r27, x6, r15, vaddsign0
+# CHECK: 348: 7c c8 cc 59 vextract.32 r11, x3, r25, vaddsign0
+# CHECK: 34c: 7c 48 42 a8 vextract.32 r21, x0, r4, vaddsign0
+# CHECK: 350: 7c c8 c1 3e vextract.32 r7, x13, r3, vaddsign0
+# CHECK: 354: 7c 48 c9 43 vextract.32 r8, x7, r18, vaddsign0
+# CHECK: 358: 7c 48 44 19 vextract.32 r3, x2, r8, vaddsign0
+# CHECK: 35c: 7c c8 c8 6a vextract.32 r13, x5, r17, vaddsign0
+# CHECK: 360: 7c c8 46 14 vextract.32 r2, x8, r13, vaddsign0
+# CHECK: 364: 7c 48 43 95 vextract.32 r18, x10, r6, vaddsign0
+# CHECK: 368: 7c c8 4e 67 vextract.32 r12, x14, r29, vaddsign0
+# CHECK: 36c: 7c 48 c8 35 vextract.32 r6, x11, r16, vaddsign0
+# CHECK: 370: 7c c8 cf fc vextract.32 r31, x9, r31, vaddsign0
+# CHECK: 374: 7c 48 ca 88 vextract.32 r17, x1, r20, vaddsign0
+# CHECK: 378: 7c c8 40 b2 vextract.32 r22, x4, r1, vaddsign0
+# CHECK: 37c: 7c c8 4a 76 vextract.32 r14, x12, r21, vaddsign0
+# CHECK: 380: 7c c8 54 91 vextract.32 r18, x2, r9, vaddsign1
+# CHECK: 384: 7c 48 52 35 vextract.32 r6, x10, r4, vaddsign1
+# CHECK: 388: 7c c8 53 e3 vextract.32 r28, x6, r7, vaddsign1
+# CHECK: 38c: 7c 48 5f 88 vextract.32 r17, x0, r30, vaddsign1
+# CHECK: 390: 7c c8 df af vextract.32 r21, x15, r31, vaddsign1
+# CHECK: 394: 7c 48 da ca vextract.32 r25, x5, r20, vaddsign1
+# CHECK: 398: 7c 48 d1 b0 vextract.32 r22, x1, r2, vaddsign1
+# CHECK: 39c: 7c c8 51 17 vextract.32 r2, x14, r3, vaddsign1
+# CHECK: 3a0: 7c c8 58 9a vextract.32 r19, x4, r17, vaddsign1
+# CHECK: 3a4: 7c 48 d0 5b vextract.32 r11, x7, r0, vaddsign1
+# CHECK: 3a8: 7c 48 5b 6c vextract.32 r13, x8, r22, vaddsign1
+# CHECK: 3ac: 7c 48 dd 1e vextract.32 r3, x13, r26, vaddsign1
+# CHECK: 3b0: 7c c8 d0 7d vextract.32 r15, x11, r1, vaddsign1
+# CHECK: 3b4: 7c c8 d6 84 vextract.32 r16, x9, r13, vaddsign1
+# CHECK: 3b8: 7c c8 55 c6 vextract.32 r24, x12, r11, vaddsign1
+# CHECK: 3bc: 7c c8 dd 39 vextract.32 r7, x3, r27, vaddsign1
+# CHECK: 3c0: 7c c8 52 09 vextract.32 r1, x2, r5, vaddsign1
+# CHECK: 3c4: 7c 48 57 2d vextract.32 r5, x10, r14, vaddsign1
+# CHECK: 3c8: 7c 48 59 53 vextract.32 r10, x6, r18, vaddsign1
+# CHECK: 3cc: 7c c8 5a d8 vextract.32 r27, x0, r21, vaddsign1
+# CHECK: 3d0: 7c 48 d4 67 vextract.32 r12, x15, r8, vaddsign1
+# CHECK: 3d4: 7c c8 de 4a vextract.32 r9, x5, r29, vaddsign1
+# CHECK: 3d8: 7c 48 d5 d0 vextract.32 r26, x1, r10, vaddsign1
+# CHECK: 3dc: 7c 48 53 27 vextract.32 r4, x14, r6, vaddsign1
+# CHECK: 3e0: 7c c8 57 ea vextract.32 r29, x4, r15, vaddsign1
+# CHECK: 3e4: 7c 48 d6 bb vextract.32 r23, x7, r12, vaddsign1
+# CHECK: 3e8: 7c c8 59 44 vextract.32 r8, x8, r19, vaddsign1
+# CHECK: 3ec: 7c c8 db 06 vextract.32 r0, x13, r23, vaddsign1
+# CHECK: 3f0: 7c 48 de fd vextract.32 r31, x11, r28, vaddsign1
+# CHECK: 3f4: 7c 48 dc 74 vextract.32 r14, x9, r24, vaddsign1
+# CHECK: 3f8: 7c 48 58 f6 vextract.32 r30, x12, r16, vaddsign1
+# CHECK: 3fc: 7c c8 dc a1 vextract.32 r20, x3, r25, vaddsign1
+# CHECK: 400: 7c e6 ef 15 vextract.64 r3:r2, x11, #63, vaddsign0
+# CHECK: 404: 7c 66 e0 c4 vextract.64 r25:r24, x9, #1, vaddsign0
+# CHECK: 408: 7c a6 ef 53 vextract.64 r11:r10, x7, #62, vaddsign0
+# CHECK: 40c: 7c 26 60 27 vextract.64 r5:r4, x14, #0, vaddsign0
+# CHECK: 410: 7c e6 ef f2 vextract.64 r31:r30, x5, #63, vaddsign0
+# CHECK: 414: 7c 66 e0 86 vextract.64 r17:r16, x13, #1, vaddsign0
+# CHECK: 418: 7c a6 6f 42 vextract.64 r9:r8, x4, #62, vaddsign0
+# CHECK: 41c: 7c 26 60 04 vextract.64 r1:r0, x8, #0, vaddsign0
+# CHECK: 420: 7c e6 6f 31 vextract.64 r7:r6, x2, #63, vaddsign0
+# CHECK: 424: 7c 66 60 b5 vextract.64 r23:r22, x10, #1, vaddsign0
+# CHECK: 428: 7c a6 ef 70 vextract.64 r15:r14, x1, #62, vaddsign0
+# CHECK: 42c: 7c 26 e0 91 vextract.64 r19:r18, x3, #0, vaddsign0
+# CHECK: 430: 7c e6 6f a6 vextract.64 r21:r20, x12, #63, vaddsign0
+# CHECK: 434: 7c 66 e0 e7 vextract.64 r29:r28, x15, #1, vaddsign0
+# CHECK: 438: 7c a6 6f d0 vextract.64 r27:r26, x0, #62, vaddsign0
+# CHECK: 43c: 7c 26 60 63 vextract.64 r13:r12, x6, #0, vaddsign0
+# CHECK: 440: 7c 26 70 73 vextract.64 r15:r14, x6, #0, vaddsign1
+# CHECK: 444: 7c 66 f0 f3 vextract.64 r31:r30, x7, #1, vaddsign1
+# CHECK: 448: 7c a6 7f 24 vextract.64 r5:r4, x8, #62, vaddsign1
+# CHECK: 44c: 7c e6 ff 41 vextract.64 r9:r8, x3, #63, vaddsign1
+# CHECK: 450: 7c 26 70 b0 vextract.64 r23:r22, x0, #0, vaddsign1
+# CHECK: 454: 7c 66 f0 a2 vextract.64 r21:r20, x5, #1, vaddsign1
+# CHECK: 458: 7c a6 7f 87 vextract.64 r17:r16, x14, #62, vaddsign1
+# CHECK: 45c: 7c e6 ff 37 vextract.64 r7:r6, x15, #63, vaddsign1
+# CHECK: 460: 7c 26 f0 c0 vextract.64 r25:r24, x1, #0, vaddsign1
+# CHECK: 464: 7c 66 70 d1 vextract.64 r27:r26, x2, #1, vaddsign1
+# CHECK: 468: 7c a6 ff 64 vextract.64 r13:r12, x9, #62, vaddsign1
+# CHECK: 46c: 7c e6 ff 95 vextract.64 r19:r18, x11, #63, vaddsign1
+# CHECK: 470: 7c 26 70 02 vextract.64 r1:r0, x4, #0, vaddsign1
+# CHECK: 474: 7c 66 70 16 vextract.64 r3:r2, x12, #1, vaddsign1
+# CHECK: 478: 7c a6 ff e6 vextract.64 r29:r28, x13, #62, vaddsign1
+# CHECK: 47c: 7c e6 7f 55 vextract.64 r11:r10, x10, #63, vaddsign1
+# CHECK: 480: 7c c8 eb 85 vextract.64 r17:r16, x11, r23, vaddsign0
+# CHECK: 484: 7c 48 eb 57 vextract.64 r11:r10, x15, r22, vaddsign0
+# CHECK: 488: 7c c8 6e e7 vextract.64 r29:r28, x14, r29, vaddsign0
+# CHECK: 48c: 7c c8 66 03 vextract.64 r1:r0, x6, r13, vaddsign0
+# CHECK: 490: 7c c8 e4 a6 vextract.64 r21:r20, x13, r9, vaddsign0
+# CHECK: 494: 7c c8 61 91 vextract.64 r19:r18, x2, r3, vaddsign0
+# CHECK: 498: 7c c8 60 b2 vextract.64 r23:r22, x4, r1, vaddsign0
+# CHECK: 49c: 7c c8 ec f2 vextract.64 r31:r30, x5, r25, vaddsign0
+# CHECK: 4a0: 7c c8 67 d6 vextract.64 r27:r26, x12, r15, vaddsign0
+# CHECK: 4a4: 7c 48 e7 74 vextract.64 r15:r14, x9, r14, vaddsign0
+# CHECK: 4a8: 7c c8 65 10 vextract.64 r3:r2, x0, r11, vaddsign0
+# CHECK: 4ac: 7c 48 e9 31 vextract.64 r7:r6, x3, r18, vaddsign0
+# CHECK: 4b0: 7c 48 6d 25 vextract.64 r5:r4, x10, r26, vaddsign0
+# CHECK: 4b4: 7c c8 ea 60 vextract.64 r13:r12, x1, r21, vaddsign0
+# CHECK: 4b8: 7c 48 62 c4 vextract.64 r25:r24, x8, r4, vaddsign0
+# CHECK: 4bc: 7c 48 e6 43 vextract.64 r9:r8, x7, r12, vaddsign0
+# CHECK: 4c0: 7c c8 e8 85 vextract.64 r17:r16, x11, r17, vaddsign0
+# CHECK: 4c4: 7c c8 e2 57 vextract.64 r11:r10, x15, r5, vaddsign0
+# CHECK: 4c8: 7c 48 64 e7 vextract.64 r29:r28, x14, r8, vaddsign0
+# CHECK: 4cc: 7c 48 6a 03 vextract.64 r1:r0, x6, r20, vaddsign0
+# CHECK: 4d0: 7c 48 ee a6 vextract.64 r21:r20, x13, r28, vaddsign0
+# CHECK: 4d4: 7c c8 63 91 vextract.64 r19:r18, x2, r7, vaddsign0
+# CHECK: 4d8: 7c c8 6d b2 vextract.64 r23:r22, x4, r27, vaddsign0
+# CHECK: 4dc: 7c 48 e0 f2 vextract.64 r31:r30, x5, r0, vaddsign0
+# CHECK: 4e0: 7c 48 63 d6 vextract.64 r27:r26, x12, r6, vaddsign0
+# CHECK: 4e4: 7c 48 ec 74 vextract.64 r15:r14, x9, r24, vaddsign0
+# CHECK: 4e8: 7c 48 65 10 vextract.64 r3:r2, x0, r10, vaddsign0
+# CHECK: 4ec: 7c c8 ef 31 vextract.64 r7:r6, x3, r31, vaddsign0
+# CHECK: 4f0: 7c 48 6f 25 vextract.64 r5:r4, x10, r30, vaddsign0
+# CHECK: 4f4: 7c 48 e1 60 vextract.64 r13:r12, x1, r2, vaddsign0
+# CHECK: 4f8: 7c c8 69 c4 vextract.64 r25:r24, x8, r19, vaddsign0
+# CHECK: 4fc: 7c 48 e8 43 vextract.64 r9:r8, x7, r16, vaddsign0
+# CHECK: 500: 7c 48 70 04 vextract.64 r1:r0, x8, r0, vaddsign1
+# CHECK: 504: 7c 48 f7 17 vextract.64 r3:r2, x15, r14, vaddsign1
+# CHECK: 508: 7c 48 f4 c1 vextract.64 r25:r24, x3, r8, vaddsign1
+# CHECK: 50c: 7c 48 7d a3 vextract.64 r21:r20, x6, r26, vaddsign1
+# CHECK: 510: 7c c8 f3 33 vextract.64 r7:r6, x7, r7, vaddsign1
+# CHECK: 514: 7c c8 7d 77 vextract.64 r15:r14, x14, r27, vaddsign1
+# CHECK: 518: 7c 48 7b 51 vextract.64 r11:r10, x2, r22, vaddsign1
+# CHECK: 51c: 7c c8 7a e2 vextract.64 r29:r28, x4, r21, vaddsign1
+# CHECK: 520: 7c 48 78 80 vextract.64 r17:r16, x0, r16, vaddsign1
+# CHECK: 524: 7c 48 fa b2 vextract.64 r23:r22, x5, r20, vaddsign1
+# CHECK: 528: 7c c8 78 66 vextract.64 r13:r12, x12, r17, vaddsign1
+# CHECK: 52c: 7c c8 7b f5 vextract.64 r31:r30, x10, r23, vaddsign1
+# CHECK: 530: 7c 48 fc 95 vextract.64 r19:r18, x11, r24, vaddsign1
+# CHECK: 534: 7c 48 f1 24 vextract.64 r5:r4, x9, r2, vaddsign1
+# CHECK: 538: 7c c8 f6 d6 vextract.64 r27:r26, x13, r13, vaddsign1
+# CHECK: 53c: 7c 48 f6 40 vextract.64 r9:r8, x1, r12, vaddsign1
+# CHECK: 540: 7c c8 7f 04 vextract.64 r1:r0, x8, r31, vaddsign1
+# CHECK: 544: 7c 48 f3 17 vextract.64 r3:r2, x15, r6, vaddsign1
+# CHECK: 548: 7c c8 f0 c1 vextract.64 r25:r24, x3, r1, vaddsign1
+# CHECK: 54c: 7c 48 7f a3 vextract.64 r21:r20, x6, r30, vaddsign1
+# CHECK: 550: 7c 48 f5 33 vextract.64 r7:r6, x7, r10, vaddsign1
+# CHECK: 554: 7c 48 72 77 vextract.64 r15:r14, x14, r4, vaddsign1
+# CHECK: 558: 7c c8 7c 51 vextract.64 r11:r10, x2, r25, vaddsign1
+# CHECK: 55c: 7c c8 79 e2 vextract.64 r29:r28, x4, r19, vaddsign1
+# CHECK: 560: 7c 48 7e 80 vextract.64 r17:r16, x0, r28, vaddsign1
+# CHECK: 564: 7c c8 fe b2 vextract.64 r23:r22, x5, r29, vaddsign1
+# CHECK: 568: 7c c8 72 66 vextract.64 r13:r12, x12, r5, vaddsign1
+# CHECK: 56c: 7c c8 74 f5 vextract.64 r31:r30, x10, r9, vaddsign1
+# CHECK: 570: 7c c8 f1 95 vextract.64 r19:r18, x11, r3, vaddsign1
+# CHECK: 574: 7c c8 f5 24 vextract.64 r5:r4, x9, r11, vaddsign1
+# CHECK: 578: 7c c8 f7 d6 vextract.64 r27:r26, x13, r15, vaddsign1
+# CHECK: 57c: 7c 48 f9 40 vextract.64 r9:r8, x1, r18, vaddsign1
+# CHECK: 580: 7c a6 8f 14 vextract.8 r2, x9, #62, vaddsign0
+# CHECK: 584: 7c 26 00 cd vextract.8 r25, x10, #0, vaddsign0
+# CHECK: 588: 7c 66 80 26 vextract.8 r4, x13, #1, vaddsign0
+# CHECK: 58c: 7c e6 0f e9 vextract.8 r29, x2, #63, vaddsign0
+# CHECK: 590: 7c a6 0f 60 vextract.8 r12, x0, #62, vaddsign0
+# CHECK: 594: 7c 26 80 2b vextract.8 r5, x7, #0, vaddsign0
+# CHECK: 598: 7c 66 80 72 vextract.8 r14, x5, #1, vaddsign0
+# CHECK: 59c: 7c e6 0f 6a vextract.8 r13, x4, #63, vaddsign0
+# CHECK: 5a0: 7c a6 0f 8e vextract.8 r17, x12, #62, vaddsign0
+# CHECK: 5a4: 7c 26 00 bf vextract.8 r23, x14, #0, vaddsign0
+# CHECK: 5a8: 7c 66 00 43 vextract.8 r8, x6, #1, vaddsign0
+# CHECK: 5ac: 7c e6 8f a0 vextract.8 r20, x1, #63, vaddsign0
+# CHECK: 5b0: 7c a6 8f 5f vextract.8 r11, x15, #62, vaddsign0
+# CHECK: 5b4: 7c 26 80 7d vextract.8 r15, x11, #0, vaddsign0
+# CHECK: 5b8: 7c 66 80 01 vextract.8 r0, x3, #1, vaddsign0
+# CHECK: 5bc: 7c e6 0f 1c vextract.8 r3, x8, #63, vaddsign0
+# CHECK: 5c0: 7c a6 8f f4 vextract.8 r30, x9, #62, vaddsign0
+# CHECK: 5c4: 7c 26 00 9d vextract.8 r19, x10, #0, vaddsign0
+# CHECK: 5c8: 7c 66 80 0e vextract.8 r1, x13, #1, vaddsign0
+# CHECK: 5cc: 7c e6 0f 51 vextract.8 r10, x2, #63, vaddsign0
+# CHECK: 5d0: 7c a6 0f 38 vextract.8 r7, x0, #62, vaddsign0
+# CHECK: 5d4: 7c 26 80 c3 vextract.8 r24, x7, #0, vaddsign0
+# CHECK: 5d8: 7c 66 80 4a vextract.8 r9, x5, #1, vaddsign0
+# CHECK: 5dc: 7c e6 0f fa vextract.8 r31, x4, #63, vaddsign0
+# CHECK: 5e0: 7c a6 0f e6 vextract.8 r28, x12, #62, vaddsign0
+# CHECK: 5e4: 7c 26 00 87 vextract.8 r16, x14, #0, vaddsign0
+# CHECK: 5e8: 7c 66 00 ab vextract.8 r21, x6, #1, vaddsign0
+# CHECK: 5ec: 7c e6 8f b0 vextract.8 r22, x1, #63, vaddsign0
+# CHECK: 5f0: 7c a6 8f 37 vextract.8 r6, x15, #62, vaddsign0
+# CHECK: 5f4: 7c 26 80 dd vextract.8 r27, x11, #0, vaddsign0
+# CHECK: 5f8: 7c 66 80 d1 vextract.8 r26, x3, #1, vaddsign0
+# CHECK: 5fc: 7c e6 0f 94 vextract.8 r18, x8, #63, vaddsign0
+# CHECK: 600: 7c e6 9f f2 vextract.8 r30, x5, #63, vaddsign1
+# CHECK: 604: 7c a6 1f 5d vextract.8 r11, x10, #62, vaddsign1
+# CHECK: 608: 7c 26 90 cb vextract.8 r25, x7, #0, vaddsign1
+# CHECK: 60c: 7c 66 10 4e vextract.8 r9, x12, #1, vaddsign1
+# CHECK: 610: 7c e6 9f 24 vextract.8 r4, x9, #63, vaddsign1
+# CHECK: 614: 7c a6 1f ff vextract.8 r31, x14, #62, vaddsign1
+# CHECK: 618: 7c 26 10 02 vextract.8 r0, x4, #0, vaddsign1
+# CHECK: 61c: 7c 66 90 98 vextract.8 r19, x1, #1, vaddsign1
+# CHECK: 620: 7c e6 9f 46 vextract.8 r8, x13, #63, vaddsign1
+# CHECK: 624: 7c a6 1f 1b vextract.8 r3, x6, #62, vaddsign1
+# CHECK: 628: 7c 26 10 29 vextract.8 r5, x2, #0, vaddsign1
+# CHECK: 62c: 7c 66 90 3d vextract.8 r7, x11, #1, vaddsign1
+# CHECK: 630: 7c e6 9f ef vextract.8 r29, x15, #63, vaddsign1
+# CHECK: 634: 7c a6 9f 91 vextract.8 r18, x3, #62, vaddsign1
+# CHECK: 638: 7c 26 10 14 vextract.8 r2, x8, #0, vaddsign1
+# CHECK: 63c: 7c 66 10 88 vextract.8 r17, x0, #1, vaddsign1
+# CHECK: 640: 7c e6 9f ba vextract.8 r23, x5, #63, vaddsign1
+# CHECK: 644: 7c a6 1f 35 vextract.8 r6, x10, #62, vaddsign1
+# CHECK: 648: 7c 26 90 d3 vextract.8 r26, x7, #0, vaddsign1
+# CHECK: 64c: 7c 66 10 0e vextract.8 r1, x12, #1, vaddsign1
+# CHECK: 650: 7c e6 9f a4 vextract.8 r20, x9, #63, vaddsign1
+# CHECK: 654: 7c a6 1f af vextract.8 r21, x14, #62, vaddsign1
+# CHECK: 658: 7c 26 10 b2 vextract.8 r22, x4, #0, vaddsign1
+# CHECK: 65c: 7c 66 90 d8 vextract.8 r27, x1, #1, vaddsign1
+# CHECK: 660: 7c e6 9f 7e vextract.8 r15, x13, #63, vaddsign1
+# CHECK: 664: 7c a6 1f 53 vextract.8 r10, x6, #62, vaddsign1
+# CHECK: 668: 7c 26 10 c1 vextract.8 r24, x2, #0, vaddsign1
+# CHECK: 66c: 7c 66 90 75 vextract.8 r14, x11, #1, vaddsign1
+# CHECK: 670: 7c e6 9f 87 vextract.8 r16, x15, #63, vaddsign1
+# CHECK: 674: 7c a6 9f 69 vextract.8 r13, x3, #62, vaddsign1
+# CHECK: 678: 7c 26 10 e4 vextract.8 r28, x8, #0, vaddsign1
+# CHECK: 67c: 7c 66 10 60 vextract.8 r12, x0, #1, vaddsign1
+# CHECK: 680: 7c c8 88 ee vextract.8 r29, x13, r17, vaddsign0
+# CHECK: 684: 7c c8 02 5f vextract.8 r11, x14, r5, vaddsign0
+# CHECK: 688: 7c c8 8f 2f vextract.8 r5, x15, r31, vaddsign0
+# CHECK: 68c: 7c c8 8d 79 vextract.8 r15, x3, r27, vaddsign0
+# CHECK: 690: 7c 48 85 8c vextract.8 r17, x9, r10, vaddsign0
+# CHECK: 694: 7c c8 00 b6 vextract.8 r22, x12, r1, vaddsign0
+# CHECK: 698: 7c c8 04 c8 vextract.8 r25, x0, r9, vaddsign0
+# CHECK: 69c: 7c c8 8c 32 vextract.8 r6, x5, r25, vaddsign0
+# CHECK: 6a0: 7c 48 06 fa vextract.8 r31, x4, r12, vaddsign0
+# CHECK: 6a4: 7c 48 8a d0 vextract.8 r26, x1, r20, vaddsign0
+# CHECK: 6a8: 7c c8 05 95 vextract.8 r18, x10, r11, vaddsign0
+# CHECK: 6ac: 7c c8 0e e4 vextract.8 r28, x8, r29, vaddsign0
+# CHECK: 6b0: 7c 48 08 b9 vextract.8 r23, x2, r16, vaddsign0
+# CHECK: 6b4: 7c c8 87 f3 vextract.8 r30, x7, r15, vaddsign0
+# CHECK: 6b8: 7c c8 83 75 vextract.8 r14, x11, r7, vaddsign0
+# CHECK: 6bc: 7c 48 04 a3 vextract.8 r20, x6, r8, vaddsign0
+# CHECK: 6c0: 7c 48 87 c6 vextract.8 r24, x13, r14, vaddsign0
+# CHECK: 6c4: 7c 48 0c 57 vextract.8 r10, x14, r24, vaddsign0
+# CHECK: 6c8: 7c 48 80 87 vextract.8 r16, x15, r0, vaddsign0
+# CHECK: 6cc: 7c 48 82 d9 vextract.8 r27, x3, r4, vaddsign0
+# CHECK: 6d0: 7c c8 86 9c vextract.8 r19, x9, r13, vaddsign0
+# CHECK: 6d4: 7c 48 0e 0e vextract.8 r1, x12, r28, vaddsign0
+# CHECK: 6d8: 7c c8 01 38 vextract.8 r7, x0, r3, vaddsign0
+# CHECK: 6dc: 7c c8 8b 42 vextract.8 r8, x5, r23, vaddsign0
+# CHECK: 6e0: 7c c8 0a 22 vextract.8 r4, x4, r21, vaddsign0
+# CHECK: 6e4: 7c c8 89 48 vextract.8 r9, x1, r19, vaddsign0
+# CHECK: 6e8: 7c 48 0d ad vextract.8 r21, x10, r26, vaddsign0
+# CHECK: 6ec: 7c 48 0b 6c vextract.8 r13, x8, r22, vaddsign0
+# CHECK: 6f0: 7c 48 09 01 vextract.8 r0, x2, r18, vaddsign0
+# CHECK: 6f4: 7c 48 83 13 vextract.8 r2, x7, r6, vaddsign0
+# CHECK: 6f8: 7c 48 8f 1d vextract.8 r3, x11, r30, vaddsign0
+# CHECK: 6fc: 7c 48 01 63 vextract.8 r12, x6, r2, vaddsign0
+# CHECK: 700: 7c c8 11 07 vextract.8 r0, x14, r3, vaddsign1
+# CHECK: 704: 7c c8 90 42 vextract.8 r8, x5, r1, vaddsign1
+# CHECK: 708: 7c c8 15 79 vextract.8 r15, x2, r11, vaddsign1
+# CHECK: 70c: 7c c8 16 13 vextract.8 r2, x6, r13, vaddsign1
+# CHECK: 710: 7c 48 98 70 vextract.8 r14, x1, r16, vaddsign1
+# CHECK: 714: 7c c8 99 25 vextract.8 r4, x11, r19, vaddsign1
+# CHECK: 718: 7c c8 9a 61 vextract.8 r12, x3, r21, vaddsign1
+# CHECK: 71c: 7c 48 93 e3 vextract.8 r28, x7, r6, vaddsign1
+# CHECK: 720: 7c 48 9b a6 vextract.8 r20, x13, r22, vaddsign1
+# CHECK: 724: 7c 48 1f 6e vextract.8 r13, x12, r30, vaddsign1
+# CHECK: 728: 7c c8 9c 57 vextract.8 r10, x15, r25, vaddsign1
+# CHECK: 72c: 7c c8 14 dd vextract.8 r27, x10, r9, vaddsign1
+# CHECK: 730: 7c 48 9e 84 vextract.8 r16, x9, r28, vaddsign1
+# CHECK: 734: 7c 48 17 2c vextract.8 r5, x8, r14, vaddsign1
+# CHECK: 738: 7c c8 18 98 vextract.8 r19, x0, r17, vaddsign1
+# CHECK: 73c: 7c c8 1e ca vextract.8 r25, x4, r29, vaddsign1
+# CHECK: 740: 7c 48 10 5f vextract.8 r11, x14, r0, vaddsign1
+# CHECK: 744: 7c c8 92 32 vextract.8 r6, x5, r5, vaddsign1
+# CHECK: 748: 7c c8 1d 89 vextract.8 r17, x2, r27, vaddsign1
+# CHECK: 74c: 7c c8 1f 0b vextract.8 r1, x6, r31, vaddsign1
+# CHECK: 750: 7c 48 92 38 vextract.8 r7, x1, r4, vaddsign1
+# CHECK: 754: 7c 48 95 b5 vextract.8 r22, x11, r10, vaddsign1
+# CHECK: 758: 7c c8 93 e9 vextract.8 r29, x3, r7, vaddsign1
+# CHECK: 75c: 7c 48 9d 1b vextract.8 r3, x7, r26, vaddsign1
+# CHECK: 760: 7c 48 9a fe vextract.8 r31, x13, r20, vaddsign1
+# CHECK: 764: 7c c8 17 c6 vextract.8 r24, x12, r15, vaddsign1
+# CHECK: 768: 7c 48 96 bf vextract.8 r23, x15, r12, vaddsign1
+# CHECK: 76c: 7c 48 11 f5 vextract.8 r30, x10, r2, vaddsign1
+# CHECK: 770: 7c c8 9b ac vextract.8 r21, x9, r23, vaddsign1
+# CHECK: 774: 7c 48 14 94 vextract.8 r18, x8, r8, vaddsign1
+# CHECK: 778: 7c 48 1c d0 vextract.8 r26, x0, r24, vaddsign1
+# CHECK: 77c: 7c 48 19 4a vextract.8 r9, x4, r18, vaddsign1

@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple=aie2ps -O2 --start-before=postmisched %s \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -mtriple=aie2ps -O2 --start-before=postmisched %s \
 # RUN:   -aie-postpipeliner-phys-mode=false -aie-postpipeliner-minii=8 \
 # RUN:   -verify-machineinstrs -o - | FileCheck %s
 

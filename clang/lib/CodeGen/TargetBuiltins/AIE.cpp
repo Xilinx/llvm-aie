@@ -24,6 +24,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 
 using namespace clang;
 using namespace CodeGen;
@@ -475,6 +476,288 @@ static llvm::Intrinsic::ID getAIE2PSIntrinsicFunction(unsigned BuiltinID) {
   return Intrinsic::not_intrinsic;
 }
 
+static llvm::Intrinsic::ID getAIE4IntrinsicFunction(unsigned BuiltinID) {
+  switch (BuiltinID) {
+  case AIE::BI__builtin_aie4_vshuffle_MXINT576_MXINT576_MXINT576:
+    return Intrinsic::aie4_vshuffle_MXINT576_MXINT576_MXINT576;
+  case AIE::BI__builtin_aie4_vshuffle_MXFP528_MXFP528_MXFP528:
+    return Intrinsic::aie4_vshuffle_MXFP528_MXFP528_MXFP528;
+  case AIE::BI__builtin_aie4_vshuffle_MX768_MX768_MX768:
+    return Intrinsic::aie4_vshuffle_MX768_MX768_MX768;
+  case AIE::BI__builtin_aie4_vabs8_512:
+    return Intrinsic::aie4_vabs8_512;
+  case AIE::BI__builtin_aie4_vabs16_512:
+    return Intrinsic::aie4_vabs16_512;
+  case AIE::BI__builtin_aie4_vabs32_512:
+    return Intrinsic::aie4_vabs32_512;
+  case AIE::BI__builtin_aie4_vabs8_1024:
+    return Intrinsic::aie4_vabs8_1024;
+  case AIE::BI__builtin_aie4_vabs16_1024:
+    return Intrinsic::aie4_vabs16_1024;
+  case AIE::BI__builtin_aie4_vabs32_1024:
+    return Intrinsic::aie4_vabs32_1024;
+  case AIE::BI__builtin_aie4_vadd8_512:
+    return Intrinsic::aie4_vadd8_512;
+  case AIE::BI__builtin_aie4_vaddfloat8_512:
+    return Intrinsic::aie4_vaddfloat8_512;
+  case AIE::BI__builtin_aie4_vadd16_512:
+    return Intrinsic::aie4_vadd16_512;
+  case AIE::BI__builtin_aie4_vaddbfloat16_512:
+    return Intrinsic::aie4_vaddbfloat16_512;
+  case AIE::BI__builtin_aie4_vaddfloat16_512:
+    return Intrinsic::aie4_vaddfloat16_512;
+  case AIE::BI__builtin_aie4_vadd32_512:
+    return Intrinsic::aie4_vadd32_512;
+  case AIE::BI__builtin_aie4_vaddfloat_512:
+    return Intrinsic::aie4_vaddfloat_512;
+  case AIE::BI__builtin_aie4_vadd8_1024:
+    return Intrinsic::aie4_vadd8_1024;
+  case AIE::BI__builtin_aie4_vaddfloat8_1024:
+    return Intrinsic::aie4_vaddfloat8_1024;
+  case AIE::BI__builtin_aie4_vadd16_1024:
+    return Intrinsic::aie4_vadd16_1024;
+  case AIE::BI__builtin_aie4_vaddbfloat16_1024:
+    return Intrinsic::aie4_vaddbfloat16_1024;
+  case AIE::BI__builtin_aie4_vaddfloat16_1024:
+    return Intrinsic::aie4_vaddfloat16_1024;
+  case AIE::BI__builtin_aie4_vadd32_1024:
+    return Intrinsic::aie4_vadd32_1024;
+  case AIE::BI__builtin_aie4_vaddfloat_1024:
+    return Intrinsic::aie4_vaddfloat_1024;
+  case AIE::BI__builtin_aie4_divstep:
+    return Intrinsic::aie4_divs;
+  case AIE::BI__builtin_aie4_add_2d:
+    return Intrinsic::aie4_add_2d;
+  case AIE::BI__builtin_aie4_add_3d:
+    return Intrinsic::aie4_add_3d;
+  case AIE::BI__builtin_aie4_insert_exp:
+    return Intrinsic::aie4_insert_exp;
+  case AIE::BI__builtin_aie4_insert_exp_mxfp:
+    return Intrinsic::aie4_insert_exp_mxfp;
+  case AIE::BI__builtin_aie4_insert_exp_wide_mxfp:
+    return Intrinsic::aie4_insert_exp_wide_mxfp;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6:
+    return Intrinsic::aie4_v32accfloat_to_v32mx6;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6b:
+    return Intrinsic::aie4_v32accfloat_to_v32mx6b;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6:
+    return Intrinsic::aie4_v64accfloat_to_v64mx6;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6b:
+    return Intrinsic::aie4_v64accfloat_to_v64mx6b;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs8:
+    return Intrinsic::aie4_v32accfloat_to_v32mxint8_ebs8;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs8:
+    return Intrinsic::aie4_v64accfloat_to_v64mxint8_ebs8;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs16:
+    return Intrinsic::aie4_v32accfloat_to_v32mxint8_ebs16;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs16:
+    return Intrinsic::aie4_v64accfloat_to_v64mxint8_ebs16;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs32:
+    return Intrinsic::aie4_v32accfloat_to_v32mxint8_ebs32;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs32:
+    return Intrinsic::aie4_v64accfloat_to_v64mxint8_ebs32;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp8:
+    return Intrinsic::aie4_v32accfloat_to_v32mxfp8;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp8:
+    return Intrinsic::aie4_v64accfloat_to_v64mxfp8;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp6:
+    return Intrinsic::aie4_v32accfloat_to_v32mxfp6;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp6:
+    return Intrinsic::aie4_v64accfloat_to_v64mxfp6;
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp4:
+    return Intrinsic::aie4_v32accfloat_to_v32mxfp4;
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp4:
+    return Intrinsic::aie4_v64accfloat_to_v64mxfp4;
+  case AIE::BI__builtin_aie4_fifo_ld_fill:
+    return Intrinsic::aie4_fifo_ld_fill;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_512_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_512_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1024_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_1024_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_512_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_1d_512_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_1024_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_1d_1024_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_512_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_2d_512_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_1024_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_2d_1024_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_512_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_3d_512_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_1024_unaligned:
+    return Intrinsic::aie4_fifo_ld_pop_3d_1024_unaligned;
+  case AIE::BI__builtin_aie4_fifo_ld_fillx:
+    return Intrinsic::aie4_fifo_ld_fillx;
+  case AIE::BI__builtin_aie4_fifo_ld_popx:
+    return Intrinsic::aie4_fifo_ld_popx;
+  case AIE::BI__builtin_aie4_fifo_ld_popx_1d:
+    return Intrinsic::aie4_fifo_ld_popx_1d;
+  case AIE::BI__builtin_aie4_fifo_ld_popx_2d:
+    return Intrinsic::aie4_fifo_ld_popx_2d;
+  case AIE::BI__builtin_aie4_fifo_ld_popx_3d:
+    return Intrinsic::aie4_fifo_ld_popx_3d;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_32:
+    return Intrinsic::aie4_fifo_ld_pop_ss_32;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_512:
+    return Intrinsic::aie4_fifo_ld_pop_ss_512;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_1024:
+    return Intrinsic::aie4_fifo_ld_pop_ss_1024;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP8_1056:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MXFP8_1056;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP6_800:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MXFP6_800;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP4_544:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MXFP4_544;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MX6_1536:
+    return Intrinsic::aie4_fifo_ld_pop_ss_MX6_1536;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_MXINT8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_MXINT8_EBS8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP8_1056:
+    return Intrinsic::aie4_fifo_ld_pop_MXFP8_1056;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP6_800:
+    return Intrinsic::aie4_fifo_ld_pop_MXFP6_800;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP4_544:
+    return Intrinsic::aie4_fifo_ld_pop_MXFP4_544;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MX6_1536:
+    return Intrinsic::aie4_fifo_ld_pop_MX6_1536;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MXFP8_1056;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP6_800:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MXFP6_800;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP4_544:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MXFP4_544;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MX6_1536:
+    return Intrinsic::aie4_fifo_ld_pop_1d_MX6_1536;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MXFP8_1056;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MXFP6_800;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MXFP4_544;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536:
+    return Intrinsic::aie4_fifo_ld_pop_2d_MX6_1536;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MXFP8_1056;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MXFP6_800;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MXFP4_544;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536:
+    return Intrinsic::aie4_fifo_ld_pop_3d_MX6_1536;
+  case AIE::BI__builtin_aie4_fifo_fill_ss:
+    return Intrinsic::aie4_fifo_fill_ss;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_4x:
+    return Intrinsic::aie4_fifo_ld_pop_ss_unpack_4x;
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_8x:
+    return Intrinsic::aie4_fifo_ld_pop_ss_unpack_8x;
+  case AIE::BI__builtin_aie4_fifo_st_push_512:
+    return Intrinsic::aie4_fifo_st_push_512;
+  case AIE::BI__builtin_aie4_fifo_st_push_1024:
+    return Intrinsic::aie4_fifo_st_push_1024;
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_192:
+    return Intrinsic::aie4_fifo_st_push_FP6_192;
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_384:
+    return Intrinsic::aie4_fifo_st_push_FP6_384;
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_384:
+    return Intrinsic::aie4_fifo_st_push_MX6_384;
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_192:
+    return Intrinsic::aie4_fifo_st_push_MX6_192;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_576:
+    return Intrinsic::aie4_fifo_st_push_MXINT8_576;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_288:
+    return Intrinsic::aie4_fifo_st_push_MXINT8_288;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_528:
+    return Intrinsic::aie4_fifo_st_push_MXFP8_528;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_264:
+    return Intrinsic::aie4_fifo_st_push_MXFP8_264;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_400:
+    return Intrinsic::aie4_fifo_st_push_MXFP6_400;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_200:
+    return Intrinsic::aie4_fifo_st_push_MXFP6_200;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_272:
+    return Intrinsic::aie4_fifo_st_push_MXFP4_272;
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_136:
+    return Intrinsic::aie4_fifo_st_push_MXFP4_136;
+  case AIE::BI__builtin_aie4_fifo_st_flush:
+    return Intrinsic::aie4_fifo_st_flush;
+  case AIE::BI__builtin_aie4_fifo_st_flush_1d_byte:
+    return Intrinsic::aie4_fifo_st_flush_1d;
+  case AIE::BI__builtin_aie4_fifo_st_flush_2d_byte:
+    return Intrinsic::aie4_fifo_st_flush_2d;
+  case AIE::BI__builtin_aie4_fifo_st_flush_3d_byte:
+    return Intrinsic::aie4_fifo_st_flush_3d;
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv:
+    return Intrinsic::aie4_fifo_st_flush_conv;
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_1d_byte:
+    return Intrinsic::aie4_fifo_st_flush_1d_conv;
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_2d_byte:
+    return Intrinsic::aie4_fifo_st_flush_2d_conv;
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_3d_byte:
+    return Intrinsic::aie4_fifo_st_flush_3d_conv;
+  case AIE::BI__builtin_aie4_MXFP8_528_ACC2048_mmac:
+    return Intrinsic::aie4_MXFP8_528_ACC2048_mmac;
+  case AIE::BI__builtin_aie4_MXINT8_576_ACC2048_mmac:
+    return Intrinsic::aie4_MXINT8_576_ACC2048_mmac;
+  case AIE::BI__builtin_aie4_put_ms_v32mxfp_i264:
+    return Intrinsic::aie4_put_ms_v32mxfp_i264;
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxint8:
+    return Intrinsic::aie4_insert_magnitude_v64mxint8;
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxint8:
+    return Intrinsic::aie4_insert_magnitude_v128mxint8;
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp8:
+    return Intrinsic::aie4_insert_magnitude_v64mxfp8;
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp6:
+    return Intrinsic::aie4_insert_magnitude_v64mxfp6;
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp4:
+    return Intrinsic::aie4_insert_magnitude_v64mxfp4;
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp8:
+    return Intrinsic::aie4_insert_magnitude_v128mxfp8;
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp6:
+    return Intrinsic::aie4_insert_magnitude_v128mxfp6;
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp4:
+    return Intrinsic::aie4_insert_magnitude_v128mxfp4;
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxint8:
+    return Intrinsic::aie4_insert_exponent_v64mxint8;
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp8:
+    return Intrinsic::aie4_insert_exponent_v64mxfp8;
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp6:
+    return Intrinsic::aie4_insert_exponent_v64mxfp6;
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp4:
+    return Intrinsic::aie4_insert_exponent_v64mxfp4;
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp8:
+    return Intrinsic::aie4_insert_exponent_v128mxfp8;
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp6:
+    return Intrinsic::aie4_insert_exponent_v128mxfp6;
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp4:
+    return Intrinsic::aie4_insert_exponent_v128mxfp4;
+  case AIE::BI__builtin_aie4_insert_staging_MXINT_1152:
+    return Intrinsic::aie4_insert_staging_MXINT_1152;
+  case AIE::BI__builtin_aie4_insert_staging_MXFP_1056:
+    return Intrinsic::aie4_insert_staging_MXFP_1056;
+  default:
+    break;
+  }
+  return Intrinsic::not_intrinsic;
+}
+
 static llvm::Intrinsic::ID
 getAIEIntrinsicFunction(unsigned BuiltinID, llvm::Triple::ArchType Arch) {
   switch (Arch) {
@@ -486,6 +769,9 @@ getAIEIntrinsicFunction(unsigned BuiltinID, llvm::Triple::ArchType Arch) {
     return getAIE2PIntrinsicFunction(BuiltinID);
   case llvm::Triple::aie2ps:
     return getAIE2PSIntrinsicFunction(BuiltinID);
+  case llvm::Triple::aie4:
+    return getAIE4IntrinsicFunction(BuiltinID);
+
   default:
     break;
   }
@@ -542,7 +828,8 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   switch (BuiltinID) {
   case AIE::BI__builtin_aiev2_add_2d:
   case AIE::BI__builtin_aie2p_add_2d:
-  case AIE::BI__builtin_aie2ps_add_2d: {
+  case AIE::BI__builtin_aie2ps_add_2d:
+  case AIE::BI__builtin_aie4_add_2d: {
     // Custom lowering is used for addr intrinsics to introduce truncation
     // from i32 to i20 and to handle multiple outputs returned by these
     // intrinsics and Zext from i20 back to i32 for count parameter
@@ -569,7 +856,8 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   }
   case AIE::BI__builtin_aiev2_add_3d:
   case AIE::BI__builtin_aie2p_add_3d:
-  case AIE::BI__builtin_aie2ps_add_3d: {
+  case AIE::BI__builtin_aie2ps_add_3d:
+  case AIE::BI__builtin_aie4_add_3d: {
     SmallVector<Value *, 8> Ops;
     Ops.push_back(EmitScalarExpr(E->getArg(0)));
     for (unsigned i = 1, e = E->getNumArgs(); i != e; i++) {
@@ -708,7 +996,27 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_get_ss:
   case AIE::BI__builtin_aie2ps_get_ss_nb:
   case AIE::BI__builtin_aie2ps_scd_expand_ACC1024_incr:
-  case AIE::BI__builtin_aie2ps_scd_expand_ACC2048_incr: {
+  case AIE::BI__builtin_aie2ps_scd_expand_ACC2048_incr:
+  case AIE::BI__builtin_aie4_vabs8_512:
+  case AIE::BI__builtin_aie4_vabs16_512:
+  case AIE::BI__builtin_aie4_vabs32_512:
+  case AIE::BI__builtin_aie4_vabs8_1024:
+  case AIE::BI__builtin_aie4_vabs16_1024:
+  case AIE::BI__builtin_aie4_vabs32_1024:
+  case AIE::BI__builtin_aie4_vadd8_512:
+  case AIE::BI__builtin_aie4_vaddfloat8_512:
+  case AIE::BI__builtin_aie4_vadd16_512:
+  case AIE::BI__builtin_aie4_vaddbfloat16_512:
+  case AIE::BI__builtin_aie4_vaddfloat16_512:
+  case AIE::BI__builtin_aie4_vadd32_512:
+  case AIE::BI__builtin_aie4_vaddfloat_512:
+  case AIE::BI__builtin_aie4_vadd8_1024:
+  case AIE::BI__builtin_aie4_vaddfloat8_1024:
+  case AIE::BI__builtin_aie4_vadd16_1024:
+  case AIE::BI__builtin_aie4_vaddbfloat16_1024:
+  case AIE::BI__builtin_aie4_vaddfloat16_1024:
+  case AIE::BI__builtin_aie4_vadd32_1024:
+  case AIE::BI__builtin_aie4_vaddfloat_1024: {
     SmallVector<Value *, 3> Ops;
     // Skip the last argument, it's actually an output
     for (unsigned I = 0; I < E->getNumArgs() - 1; I++)
@@ -730,7 +1038,8 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   }
   case AIE::BI__builtin_aiev2_divstep:
   case AIE::BI__builtin_aie2p_divstep:
-  case AIE::BI__builtin_aie2ps_divstep: {
+  case AIE::BI__builtin_aie2ps_divstep:
+  case AIE::BI__builtin_aie4_divstep: {
 
     SmallVector<Value *, 3> Ops;
     for (unsigned I = 0; I < E->getNumArgs(); I++)
@@ -813,7 +1122,23 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_fifo_st_push_BFP640:
   case AIE::BI__builtin_aie2ps_fifo_st_push_BFP768:
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv:
-  case AIE::BI__builtin_aie2ps_fifo_st_flush: {
+  case AIE::BI__builtin_aie2ps_fifo_st_flush:
+  case AIE::BI__builtin_aie4_fifo_st_push_512:
+  case AIE::BI__builtin_aie4_fifo_st_push_1024:
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_192:
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_384:
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_384:
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_192:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_576:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_288:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_528:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_264:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_400:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_200:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_272:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_136:
+  case AIE::BI__builtin_aie4_fifo_st_flush:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv: {
     SmallVector<Value *, 3> Ops;
     for (unsigned I = 0; I < E->getNumArgs(); I++)
       Ops.push_back(EmitScalarExpr(E->getArg(I)));
@@ -848,9 +1173,26 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2ps_fifo_st_push_512:
     case AIE::BI__builtin_aie2ps_fifo_st_flush:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_conv:
+    case AIE::BI__builtin_aie4_fifo_st_push_512:
+    case AIE::BI__builtin_aie4_fifo_st_push_1024:
+    case AIE::BI__builtin_aie4_fifo_st_push_FP6_192:
+    case AIE::BI__builtin_aie4_fifo_st_push_FP6_384:
+    case AIE::BI__builtin_aie4_fifo_st_push_MX6_384:
+    case AIE::BI__builtin_aie4_fifo_st_push_MX6_192:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_576:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_288:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_528:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_264:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_400:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_200:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_272:
+    case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_136:
+    case AIE::BI__builtin_aie4_fifo_st_flush:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv: {
       FifoArgNo = E->getNumArgs() - 2;
       PosArgNo = E->getNumArgs() - 1;
       break;
+    }
     default:
       llvm_unreachable("Unexpected BuiltinID");
     }
@@ -870,7 +1212,14 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_2d_byte:
   case AIE::BI__builtin_aie2ps_fifo_st_flush_2d_byte:
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_3d_byte:
-  case AIE::BI__builtin_aie2ps_fifo_st_flush_3d_byte: {
+  case AIE::BI__builtin_aie2ps_fifo_st_flush_3d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_1d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_1d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_2d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_2d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_3d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_3d_byte: {
+
     SmallVector<Value *, 3> Ops;
     unsigned NumAddrIncs = 0;
     switch (BuiltinID) {
@@ -878,18 +1227,24 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_st_flush_conv_1d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_1d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_1d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_1d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv_1d_byte:
       NumAddrIncs = 1;
       break;
     case AIE::BI__builtin_aie2p_fifo_st_flush_2d_byte:
     case AIE::BI__builtin_aie2p_fifo_st_flush_conv_2d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_2d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_2d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_2d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv_2d_byte:
       NumAddrIncs = 4;
       break;
     case AIE::BI__builtin_aie2p_fifo_st_flush_3d_byte:
     case AIE::BI__builtin_aie2p_fifo_st_flush_conv_3d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_3d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_3d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_3d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv_3d_byte:
       NumAddrIncs = 7;
       break;
     default:
@@ -922,7 +1277,9 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_st_flush_2d_byte:
     case AIE::BI__builtin_aie2p_fifo_st_flush_conv_2d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_2d_byte:
-    case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_2d_byte: {
+    case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_2d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_2d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv_2d_byte: {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, 3),
                              llvm::Type::getInt32Ty(getLLVMContext()));
@@ -932,7 +1289,9 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_st_flush_3d_byte:
     case AIE::BI__builtin_aie2p_fifo_st_flush_conv_3d_byte:
     case AIE::BI__builtin_aie2ps_fifo_st_flush_3d_byte:
-    case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_3d_byte: {
+    case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_3d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_3d_byte:
+    case AIE::BI__builtin_aie4_fifo_st_flush_conv_3d_byte: {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, 3),
                              llvm::Type::getInt32Ty(getLLVMContext()));
@@ -952,7 +1311,9 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2p_fifo_ld_fillx:
   case AIE::BI__builtin_aie2p_fifo_ld_fill:
   case AIE::BI__builtin_aie2ps_fifo_ld_fillx:
-  case AIE::BI__builtin_aie2ps_fifo_ld_fill: {
+  case AIE::BI__builtin_aie2ps_fifo_ld_fill:
+  case AIE::BI__builtin_aie4_fifo_ld_fillx:
+  case AIE::BI__builtin_aie4_fifo_ld_fill: {
     SmallVector<Value *, 3> Ops;
     for (unsigned I = 0; I < E->getNumArgs(); I++)
       Ops.push_back(EmitScalarExpr(E->getArg(I)));
@@ -970,7 +1331,8 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     Value *Pos = Builder.CreateExtractValue(Val, 2);
 
     if (BuiltinID == AIE::BI__builtin_aie2p_fifo_ld_fillx ||
-        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_fillx) {
+        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_fillx ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_fillx) {
       Value *Extra = Builder.CreateExtractValue(Val, 3);
       CreateStoreToLValue(Extra, E->getArg(3));
     }
@@ -988,22 +1350,43 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_fifo_ld_popx:
   case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_512_unaligned:
   case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_512_unaligned:
-  case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned: {
+  case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_popx:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_1d:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_2d:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_3d: {
     SmallVector<Value *, 3> Ops;
     unsigned NumAddrIncs = 0;
-    if (BuiltinID == AIE::BI__builtin_aie2p_fifo_ld_pop_1d_512_unaligned ||
-        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_512_unaligned) {
+    switch (BuiltinID) {
+    case AIE::BI__builtin_aie2p_fifo_ld_pop_1d_512_unaligned:
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_1024_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_popx_1d:
       NumAddrIncs = 1;
-    } else if (BuiltinID ==
-                   AIE::BI__builtin_aie2p_fifo_ld_pop_2d_512_unaligned ||
-               BuiltinID ==
-                   AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_512_unaligned) {
+      break;
+    case AIE::BI__builtin_aie2p_fifo_ld_pop_2d_512_unaligned:
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_1024_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_popx_2d:
       NumAddrIncs = 4;
-    } else if (BuiltinID ==
-                   AIE::BI__builtin_aie2p_fifo_ld_pop_3d_512_unaligned ||
-               BuiltinID ==
-                   AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned) {
+      break;
+    case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_512_unaligned:
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_512_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_1024_unaligned:
+    case AIE::BI__builtin_aie4_fifo_ld_popx_3d:
       NumAddrIncs = 7;
+      break;
     }
 
     for (unsigned I = 0; I < E->getNumArgs() - NumAddrIncs; I++)
@@ -1031,21 +1414,33 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     Value *Pos = Builder.CreateExtractValue(Val, ExtractValIter++);
 
     if (BuiltinID == AIE::BI__builtin_aie2p_fifo_ld_popx ||
-        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_popx) {
+        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_popx ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx_1d ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx_2d ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx_3d) {
       Value *Extra = Builder.CreateExtractValue(Val, ExtractValIter++);
       CreateStoreToLValue(Extra, E->getArg(3));
     }
 
     if (BuiltinID == AIE::BI__builtin_aie2p_fifo_ld_pop_2d_512_unaligned ||
-        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_512_unaligned) {
+        BuiltinID == AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_512_unaligned ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_pop_2d_512_unaligned ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_pop_2d_1024_unaligned ||
+        BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx_2d) {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, ExtractValIter++),
                              llvm::Type::getInt32Ty(getLLVMContext()));
-      CreateStoreToLValue(Count1, E->getArg(5));
+      CreateStoreToLValue(Count1, E->getArg(E->getNumArgs() - 2));
     } else if (BuiltinID ==
                    AIE::BI__builtin_aie2p_fifo_ld_pop_3d_512_unaligned ||
                BuiltinID ==
-                   AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned) {
+                   AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_512_unaligned ||
+               BuiltinID ==
+                   AIE::BI__builtin_aie4_fifo_ld_pop_3d_512_unaligned ||
+               BuiltinID ==
+                   AIE::BI__builtin_aie4_fifo_ld_pop_3d_1024_unaligned ||
+               BuiltinID == AIE::BI__builtin_aie4_fifo_ld_popx_3d) {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, ExtractValIter++),
                              llvm::Type::getInt32Ty(getLLVMContext()));
@@ -1076,16 +1471,46 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP640:
   case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768:
   case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP640:
-  case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768: {
+  case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536: {
     SmallVector<Value *, 3> Ops;
     unsigned NumAddrIncs = 0;
     unsigned NumOutIncs = 0;
-    unsigned MXStructCount = 0;
+    unsigned ReturnStructCount = 0;
     switch (BuiltinID) {
     case AIE::BI__builtin_aie2p_fifo_ld_pop_1d_544_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_1d_576_bfp16:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_BFP640:
-    case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_BFP768: {
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_BFP768:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MX6_1536: {
       NumAddrIncs = 1;
       NumOutIncs = 0;
       break;
@@ -1093,7 +1518,13 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_ld_pop_2d_576_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_2d_544_bfp16:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP640:
-    case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768: {
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536: {
       NumAddrIncs = 4;
       NumOutIncs = 1;
       break;
@@ -1101,7 +1532,13 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_576_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_544_bfp16:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP640:
-    case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768: {
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536: {
       NumAddrIncs = 7;
       NumOutIncs = 2;
       break;
@@ -1117,28 +1554,57 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_544_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_544_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_576_bfp16:
-      MXStructCount = 2;
+      ReturnStructCount = 2;
       break;
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_BFP640:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_BFP640:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP640:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP640:
-      MXStructCount = 3;
+      ReturnStructCount = 3;
       break;
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_BFP768:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_1d_BFP768:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768:
-      MXStructCount = 8;
+      ReturnStructCount = 8;
+      break;
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+      ReturnStructCount = 4;
+      break;
+    case AIE::BI__builtin_aie4_fifo_ld_pop_MX6_1536:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MX6_1536:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536:
+      ReturnStructCount = 16;
       break;
     default:
       llvm_unreachable("Unexpected BuiltinID");
     }
 
-    for (unsigned I = 0; I < E->getNumArgs() - NumAddrIncs - MXStructCount; I++)
+    for (unsigned I = 0; I < E->getNumArgs() - NumAddrIncs - ReturnStructCount;
+         I++)
       Ops.push_back(EmitScalarExpr(E->getArg(I)));
-    for (unsigned I = E->getNumArgs() - NumAddrIncs - MXStructCount,
-                  NA = E->getNumArgs() - MXStructCount;
+    for (unsigned I = E->getNumArgs() - NumAddrIncs - ReturnStructCount,
+                  NA = E->getNumArgs() - ReturnStructCount;
          I < NA; I++) {
       Ops.push_back(
           Builder.CreateTrunc(EmitScalarExpr(E->getArg(I)),
@@ -1153,7 +1619,7 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     insertImplicitCasts(Ops, *F->getFunctionType(), Builder);
     Value *Val = Builder.CreateCall(F, Ops);
 
-    for (unsigned I = 0; I < E->getNumArgs() - NumAddrIncs - MXStructCount;
+    for (unsigned I = 0; I < E->getNumArgs() - NumAddrIncs - ReturnStructCount;
          I++) {
       Value *EltVal = Builder.CreateExtractValue(Val, I);
       CreateStoreToLValue(EltVal, E->getArg(I));
@@ -1163,39 +1629,51 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
     case AIE::BI__builtin_aie2p_fifo_ld_pop_2d_576_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_2d_544_bfp16:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP640:
-    case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768: {
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_2d_BFP768:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536: {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, 3),
                              llvm::Type::getInt32Ty(getLLVMContext()));
-      CreateStoreToLValue(
-          Count1, E->getArg(E->getNumArgs() - 2 - MXStructCount));
+      CreateStoreToLValue(Count1,
+                          E->getArg(E->getNumArgs() - 2 - ReturnStructCount));
       break;
     }
     case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_576_bfp16:
     case AIE::BI__builtin_aie2p_fifo_ld_pop_3d_544_bfp16:
     case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP640:
-    case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768: {
+    case AIE::BI__builtin_aie2ps_fifo_ld_pop_3d_BFP768:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536: {
       Value *Count1 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, 3),
                              llvm::Type::getInt32Ty(getLLVMContext()));
       Value *Count2 =
           Builder.CreateZExt(Builder.CreateExtractValue(Val, 4),
                              llvm::Type::getInt32Ty(getLLVMContext()));
-      CreateStoreToLValue(
-          Count1, E->getArg(E->getNumArgs() - 5 - MXStructCount));
-      CreateStoreToLValue(
-          Count2, E->getArg(E->getNumArgs() - 2 - MXStructCount));
+      CreateStoreToLValue(Count1,
+                          E->getArg(E->getNumArgs() - 5 - ReturnStructCount));
+      CreateStoreToLValue(Count2,
+                          E->getArg(E->getNumArgs() - 2 - ReturnStructCount));
       break;
     }
     }
 
     // Tracks the last store to return
     Value *LastStore = nullptr;
-    // The intrinsic returns an struct of MX type. So, extract each element
-    // and store it in corresponding addr.
-    for (unsigned I = 0; I < MXStructCount; I++) {
+    // The intrinsic returns an struct of MX type. So, extract each element and
+    // store it in corresponding addr.
+    for (unsigned I = 0; I < ReturnStructCount; I++) {
       Value *EltVal = Builder.CreateExtractValue(Val, 3 + NumOutIncs + I);
-      unsigned ArgInd = E->getNumArgs() - MXStructCount + I;
+      unsigned ArgInd = E->getNumArgs() - ReturnStructCount + I;
       LastStore = CreateStoreToLValue(EltVal, E->getArg(ArgInd));
     }
     return LastStore;
@@ -1238,6 +1716,277 @@ Value *CodeGenFunction::EmitAIEBuiltinExpr(unsigned BuiltinID,
       LastStore = Builder.CreateDefaultAlignedStore(EltVal, EltAddr);
     }
     return LastStore;
+  }
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs8:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs16:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs32:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp8:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp6:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp4: {
+    SmallVector<Value *, 2> Ops;
+    Ops.push_back(EmitScalarExpr(E->getArg(0)));
+    Ops.push_back(EmitScalarExpr(E->getArg(1)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+
+    Value *ExpOut = Builder.CreateExtractValue(Val, 0);
+    Value *DataOut = Builder.CreateExtractValue(Val, 1);
+    Value *ExpAddr = EmitLValue(E->getArg(1)).getPointer(*this);
+    Value *DataAddr = EmitLValue(E->getArg(2)).getPointer(*this);
+    Builder.CreateDefaultAlignedStore(ExpOut, ExpAddr);
+    return Builder.CreateDefaultAlignedStore(DataOut, DataAddr);
+  }
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs8:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs16:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs32:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp8:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp6:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp4: {
+    SmallVector<Value *, 2> Ops;
+    Ops.push_back(EmitScalarExpr(E->getArg(0)));
+    Ops.push_back(EmitScalarExpr(E->getArg(1)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+
+    Value *ExpOut = Builder.CreateExtractValue(Val, 0);
+    Value *Data0Out = Builder.CreateExtractValue(Val, 1);
+    Value *Data1Out = Builder.CreateExtractValue(Val, 2);
+    Value *ExpAddr = EmitLValue(E->getArg(1)).getPointer(*this);
+    Value *Data0Addr = EmitLValue(E->getArg(2)).getPointer(*this);
+    Value *Data1Addr = EmitLValue(E->getArg(3)).getPointer(*this);
+    Builder.CreateDefaultAlignedStore(ExpOut, ExpAddr);
+    Builder.CreateDefaultAlignedStore(Data0Out, Data0Addr);
+    return Builder.CreateDefaultAlignedStore(Data1Out, Data1Addr);
+  }
+  case AIE::BI__builtin_aie4_insert_exp:
+  case AIE::BI__builtin_aie4_insert_exp_mxfp:
+  case AIE::BI__builtin_aie4_insert_exp_wide_mxfp:
+  case AIE::BI__builtin_aie4_vshuffle_MX768_MX768_MX768:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6b:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6b: {
+    SmallVector<Value *, 3> Ops;
+    unsigned MXStructCount = 0;
+    unsigned NumAddrArgs = 0;
+    // Determine number of MX struct elements the intrinsic returns
+    switch (BuiltinID) {
+    case AIE::BI__builtin_aie4_insert_exp:
+    case AIE::BI__builtin_aie4_insert_exp_mxfp:
+    case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6:
+    case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6b:
+    case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6:
+    case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6b: {
+      MXStructCount = 4;
+      break;
+    }
+    case AIE::BI__builtin_aie4_vshuffle_MX768_MX768_MX768:
+    case AIE::BI__builtin_aie4_insert_exp_wide_mxfp: {
+      MXStructCount = 8;
+      break;
+    }
+    default:
+      llvm_unreachable("Unexpected BuiltinID");
+    }
+    for (unsigned I = 0; I < E->getNumArgs() - MXStructCount; I++)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+    // Tracks the last store to return
+    Value *LastStore = nullptr;
+
+    // The intrinsic returns an struct of MX type. So, extract each element and
+    // store it in corresponding addr.
+    for (unsigned I = 0; I < MXStructCount + NumAddrArgs; I++) {
+      Value *EltVal = Builder.CreateExtractValue(Val, I);
+      unsigned ArgInd = E->getNumArgs() - MXStructCount - NumAddrArgs + I;
+      Value *EltAddr = EmitLValue(E->getArg(ArgInd)).getPointer(*this);
+      LastStore = Builder.CreateDefaultAlignedStore(EltVal, EltAddr);
+    }
+    return LastStore;
+  }
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_32:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_512:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_1024:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_4x:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_8x: {
+    SmallVector<Value *, 3> Ops;
+    for (unsigned I = 0; I < E->getNumArgs(); I++)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+    // Extract the vector output to return
+    Value *VecOutput = Builder.CreateExtractValue(Val, 0);
+
+    Value *Fifo = Builder.CreateExtractValue(Val, 1);
+    Value *Pos = Builder.CreateExtractValue(Val, 2);
+    Value *Words = Builder.CreateExtractValue(Val, 3);
+
+    CreateStoreToLValue(Fifo, E->getArg(E->getNumArgs() - 3));
+    CreateStoreToLValue(Pos, E->getArg(E->getNumArgs() - 2));
+    CreateStoreToLValue(Words, E->getArg(E->getNumArgs() - 1));
+    return VecOutput;
+  }
+  case AIE::BI__builtin_aie4_fifo_fill_ss:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MX6_1536: {
+    SmallVector<Value *, 3> Ops;
+    unsigned MXStructCount = 0;
+    // Determine number of MX struct elements the intrinsic returns
+    switch (BuiltinID) {
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP8_1056:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP6_800:
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP4_544:
+      MXStructCount = 4;
+      break;
+    case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MX6_1536:
+      MXStructCount = 16;
+      break;
+    }
+    for (unsigned I = 0; I < E->getNumArgs() - MXStructCount; I++)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+
+    Value *Fifo = Builder.CreateExtractValue(Val, 0);
+    Value *Pos = Builder.CreateExtractValue(Val, 1);
+    Value *Words = Builder.CreateExtractValue(Val, 2);
+
+    CreateStoreToLValue(Words, E->getArg(3));
+    CreateStoreToLValue(Pos, E->getArg(2));
+    Value *LastStore = CreateStoreToLValue(Fifo, E->getArg(1));
+    // The intrinsic returns an struct of MX type. So, extract each element and
+    // store it in corresponding addr.
+    for (unsigned I = 0; I < MXStructCount; I++) {
+      Value *EltVal = Builder.CreateExtractValue(Val, 3 + I);
+      unsigned ArgInd = E->getNumArgs() - MXStructCount + I;
+      LastStore = CreateStoreToLValue(EltVal, E->getArg(ArgInd));
+    }
+    return LastStore;
+  }
+  case AIE::BI__builtin_aie4_put_ms_v32mxfp_i264: {
+    SmallVector<Value *, 3> Ops;
+    for (unsigned I = 0; I < E->getNumArgs(); ++I)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    return Builder.CreateCall(F, Ops);
+  }
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxint8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp6:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp4:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxint8:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp8:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp6:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp4: {
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+
+    SmallVector<Value *, 3> Ops;
+    Value *Modifier = EmitScalarExpr(E->getArg(2));
+    llvm::Type *TargetTy = F->getFunctionType()->getParamType(0);
+    Ops.push_back(Builder.CreateBitCast(Modifier, TargetTy));
+    Ops.push_back(EmitScalarExpr(E->getArg(3)));
+    Ops.push_back(EmitScalarExpr(E->getArg(4)));
+
+    Value *Val = Builder.CreateCall(F, Ops);
+    Value *Out0 = Builder.CreateExtractValue(Val, 0);
+    Value *Out0Addr = EmitLValue(E->getArg(0)).getPointer(*this);
+    Builder.CreateDefaultAlignedStore(Out0, Out0Addr);
+
+    Value *Out1 = Builder.CreateExtractValue(Val, 1);
+    Value *Out1Addr = EmitLValue(E->getArg(1)).getPointer(*this);
+    return Builder.CreateDefaultAlignedStore(Out1, Out1Addr);
+  }
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxint8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp6:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp4:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp8:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp6:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp4: {
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+
+    SmallVector<Value *, 5> Ops;
+    Value *Modifier = EmitScalarExpr(E->getArg(4));
+    llvm::Type *TargetTy = F->getFunctionType()->getParamType(0);
+    Ops.push_back(Builder.CreateBitCast(Modifier, TargetTy));
+    for (unsigned I = 5; I < E->getNumArgs(); ++I)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    Value *Val = Builder.CreateCall(F, Ops);
+    Value *LastStore = nullptr;
+    for (unsigned I = 0; I < 4; ++I) {
+      Value *OutVal = Builder.CreateExtractValue(Val, I);
+      Value *OutAddr = EmitLValue(E->getArg(I)).getPointer(*this);
+      LastStore = Builder.CreateDefaultAlignedStore(OutVal, OutAddr);
+    }
+    return LastStore;
+  }
+  case AIE::BI__builtin_aie4_insert_staging_MXINT_1152:
+  case AIE::BI__builtin_aie4_insert_staging_MXFP_1056: {
+    SmallVector<Value *, 5> Ops;
+    for (unsigned I = 0; I < E->getNumArgs(); ++I)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    return Builder.CreateCall(F, Ops);
+  }
+  case AIE::BI__builtin_aie4_vshuffle_MXINT576_MXINT576_MXINT576:
+  case AIE::BI__builtin_aie4_vshuffle_MXFP528_MXFP528_MXFP528: {
+    SmallVector<Value *, 5> Ops;
+    for (unsigned I = 0; I < 5; ++I)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    Value *Val = Builder.CreateCall(F, Ops);
+
+    Value *Out0 = Builder.CreateExtractValue(Val, 0);
+    Value *Out1 = Builder.CreateExtractValue(Val, 1);
+    Value *Addr0 = EmitLValue(E->getArg(5)).getPointer(*this);
+    Value *Addr1 = EmitLValue(E->getArg(6)).getPointer(*this);
+    Builder.CreateDefaultAlignedStore(Out0, Addr0);
+    return Builder.CreateDefaultAlignedStore(Out1, Addr1);
+  }
+  case AIE::BI__builtin_aie4_MXFP8_528_ACC2048_mmac:
+  case AIE::BI__builtin_aie4_MXINT8_576_ACC2048_mmac: {
+    SmallVector<Value *, 4> Ops;
+    for (unsigned I = 0; I < E->getNumArgs(); ++I)
+      Ops.push_back(EmitScalarExpr(E->getArg(I)));
+
+    llvm::Intrinsic::ID IntrinsicID = getAIEIntrinsicFunction(BuiltinID, Arch);
+    assert(IntrinsicID != Intrinsic::not_intrinsic);
+    Function *F = CGM.getIntrinsic(IntrinsicID);
+    return Builder.CreateCall(F, Ops);
   }
   default:
     break;
@@ -1533,6 +2282,162 @@ Value *CodeGenFunction::EmitAIE2PSBuiltinExpr(unsigned BuiltinID,
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_1d_byte:
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_2d_byte:
   case AIE::BI__builtin_aie2ps_fifo_st_flush_conv_3d_byte: {
+    return this->EmitAIEBuiltinExpr(BuiltinID, E, Arch);
+  }
+  default:
+    break;
+  }
+  return nullptr;
+}
+
+Value *CodeGenFunction::EmitAIE4BuiltinExpr(unsigned BuiltinID,
+                                            const CallExpr *E,
+                                            llvm::Triple::ArchType Arch) {
+  switch (BuiltinID) {
+  case AIE::BI__builtin_aie4_float_to_fp8: {
+    // Emit the intrinsic call
+    Value *FloatVal = EmitScalarExpr(E->getArg(0));
+    Function *F = CGM.getIntrinsic(Intrinsic::aie4_float_to_fp8);
+    Value *Result = Builder.CreateCall(F, {FloatVal});
+    return Result;
+  }
+  case AIE::BI__builtin_aie4_vshuffle_MXINT576_MXINT576_MXINT576:
+  case AIE::BI__builtin_aie4_vshuffle_MXFP528_MXFP528_MXFP528:
+  case AIE::BI__builtin_aie4_MXFP8_528_ACC2048_mmac:
+  case AIE::BI__builtin_aie4_MXINT8_576_ACC2048_mmac:
+  case AIE::BI__builtin_aie4_add_2d:
+  case AIE::BI__builtin_aie4_add_3d:
+  case AIE::BI__builtin_aie4_vshuffle_MX768_MX768_MX768:
+  case AIE::BI__builtin_aie4_vabs8_512:
+  case AIE::BI__builtin_aie4_vabs16_512:
+  case AIE::BI__builtin_aie4_vabs32_512:
+  case AIE::BI__builtin_aie4_vabs8_1024:
+  case AIE::BI__builtin_aie4_vabs16_1024:
+  case AIE::BI__builtin_aie4_vabs32_1024:
+  case AIE::BI__builtin_aie4_vadd8_512:
+  case AIE::BI__builtin_aie4_vaddfloat8_512:
+  case AIE::BI__builtin_aie4_vadd16_512:
+  case AIE::BI__builtin_aie4_vaddbfloat16_512:
+  case AIE::BI__builtin_aie4_vaddfloat16_512:
+  case AIE::BI__builtin_aie4_vadd32_512:
+  case AIE::BI__builtin_aie4_vaddfloat_512:
+  case AIE::BI__builtin_aie4_vadd8_1024:
+  case AIE::BI__builtin_aie4_vaddfloat8_1024:
+  case AIE::BI__builtin_aie4_vadd16_1024:
+  case AIE::BI__builtin_aie4_vaddbfloat16_1024:
+  case AIE::BI__builtin_aie4_vaddfloat16_1024:
+  case AIE::BI__builtin_aie4_vadd32_1024:
+  case AIE::BI__builtin_aie4_vaddfloat_1024:
+  case AIE::BI__builtin_aie4_insert_exp:
+  case AIE::BI__builtin_aie4_insert_exp_mxfp:
+  case AIE::BI__builtin_aie4_insert_exp_wide_mxfp:
+  case AIE::BI__builtin_aie4_divstep:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mx6b:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mx6b:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs8:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs8:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs16:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs16:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxint8_ebs32:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxint8_ebs32:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp8:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp8:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp6:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp6:
+  case AIE::BI__builtin_aie4_v32accfloat_to_v32mxfp4:
+  case AIE::BI__builtin_aie4_v64accfloat_to_v64mxfp4:
+  case AIE::BI__builtin_aie4_fifo_ld_fill:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_512_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_1024_unaligned:
+  case AIE::BI__builtin_aie4_fifo_ld_fillx:
+  case AIE::BI__builtin_aie4_fifo_ld_popx:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_1d:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_2d:
+  case AIE::BI__builtin_aie4_fifo_ld_popx_3d:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_32:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_512:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_1024:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_1d_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_2d_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP6_800:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MXFP4_544:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_3d_MX6_1536:
+  case AIE::BI__builtin_aie4_fifo_fill_ss:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_4x:
+  case AIE::BI__builtin_aie4_fifo_ld_pop_ss_unpack_8x:
+  case AIE::BI__builtin_aie4_fifo_st_push_512:
+  case AIE::BI__builtin_aie4_fifo_st_push_1024:
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_192:
+  case AIE::BI__builtin_aie4_fifo_st_push_FP6_384:
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_384:
+  case AIE::BI__builtin_aie4_fifo_st_push_MX6_192:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_576:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXINT8_288:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_528:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP8_264:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_400:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP6_200:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_272:
+  case AIE::BI__builtin_aie4_fifo_st_push_MXFP4_136:
+  case AIE::BI__builtin_aie4_fifo_st_flush:
+  case AIE::BI__builtin_aie4_fifo_st_flush_1d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_2d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_3d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_1d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_2d_byte:
+  case AIE::BI__builtin_aie4_fifo_st_flush_conv_3d_byte:
+  case AIE::BI__builtin_aie4_put_ms_v32mxfp_i264:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxint8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxint8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp6:
+  case AIE::BI__builtin_aie4_insert_magnitude_v64mxfp4:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp8:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp6:
+  case AIE::BI__builtin_aie4_insert_magnitude_v128mxfp4:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxint8:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp8:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp6:
+  case AIE::BI__builtin_aie4_insert_exponent_v64mxfp4:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp8:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp6:
+  case AIE::BI__builtin_aie4_insert_exponent_v128mxfp4:
+  case AIE::BI__builtin_aie4_insert_staging_MXINT_1152:
+  case AIE::BI__builtin_aie4_insert_staging_MXFP_1056: {
     return this->EmitAIEBuiltinExpr(BuiltinID, E, Arch);
   }
   default:

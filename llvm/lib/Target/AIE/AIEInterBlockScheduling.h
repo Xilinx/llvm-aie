@@ -21,6 +21,7 @@
 #include "AIEBundle.h"
 #include "AIEDataDependenceHelper.h"
 #include "AIEHazardRecognizer.h"
+#include "AIEIndexRegisterAnalysis.h"
 #include "AIEPostPipeliner.h"
 #include "AIERegDefUseTracker.h"
 #include "AIESchedulingTypes.h"
@@ -453,6 +454,9 @@ class InterBlockScheduling {
   std::vector<MachineBasicBlock *> MBBSequence;
   unsigned NextInOrder = 0;
 
+  /// Symbolic index register analysis results for the current function.
+  AIE::IndexRegAnalysis IdxRegAnalysis;
+
   // True during the global first pass where regions are gathered for every
   // block before any block is actually scheduled.
   // Once all blocks have been visited this flag is cleared to begin
@@ -608,6 +612,10 @@ public:
   void recordPostDepths(MachineBasicBlock *BB);
 
   AIEAlternateDescriptors &getSelectedAltDescs() { return SelectedAltDescs; }
+
+  const AIE::IndexRegAnalysis &getIndexRegAnalysis() const {
+    return IdxRegAnalysis;
+  }
 
   const MachineSchedContext *getContext() const { return Context; }
   bool isGatheringPhase() const { return IsGatheringPhase; }

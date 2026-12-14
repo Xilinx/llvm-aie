@@ -1,0 +1,210 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSEL_16_vec_add_select
+    $x3 = VSEL_16_vec_add_select $x10, $x1, $r29, implicit $crfporder
+    $x0 = VSEL_16_vec_add_select $x7, $x7, $r28, implicit $crfporder
+    $x5 = VSEL_16_vec_add_select $x2, $x4, $r23, implicit $crfporder
+    $x9 = VSEL_16_vec_add_select $x13, $x12, $r19, implicit $crfporder
+    $x6 = VSEL_16_vec_add_select $x14, $x11, $r18, implicit $crfporder
+    $x2 = VSEL_16_vec_add_select $x11, $x5, $r21, implicit $crfporder
+    $x12 = VSEL_16_vec_add_select $x12, $x10, $r27, implicit $crfporder
+    $x13 = VSEL_16_vec_add_select $x0, $x8, $r24, implicit $crfporder
+    $x14 = VSEL_16_vec_add_select $x5, $x13, $r25, implicit $crfporder
+    $x10 = VSEL_16_vec_add_select $x3, $x14, $r30, implicit $crfporder
+    $x4 = VSEL_16_vec_add_select $x9, $x6, $r26, implicit $crfporder
+    $x11 = VSEL_16_vec_add_select $x4, $x3, $r22, implicit $crfporder
+    $x8 = VSEL_16_vec_add_select $x15, $x0, $r16, implicit $crfporder
+    $x1 = VSEL_16_vec_add_select $x1, $x2, $r20, implicit $crfporder
+    $x7 = VSEL_16_vec_add_select $x6, $x15, $r17, implicit $crfporder
+    $x15 = VSEL_16_vec_add_select $x8, $x9, $r31, implicit $crfporder
+
+    ; VSEL_16_vec_add_select_y
+    $y4 = VSEL_16_vec_add_select_y $y4, $y4, $l5, implicit $crfporder
+    $y0 = VSEL_16_vec_add_select_y $y2, $y6, $l8, implicit $crfporder
+    $y6 = VSEL_16_vec_add_select_y $y5, $y1, $l14, implicit $crfporder
+    $y2 = VSEL_16_vec_add_select_y $y6, $y7, $l0, implicit $crfporder
+    $y5 = VSEL_16_vec_add_select_y $y0, $y2, $l9, implicit $crfporder
+    $y1 = VSEL_16_vec_add_select_y $y7, $y3, $l15, implicit $crfporder
+    $y3 = VSEL_16_vec_add_select_y $y3, $y5, $l10, implicit $crfporder
+    $y7 = VSEL_16_vec_add_select_y $y1, $y0, $l7, implicit $crfporder
+    $y4 = VSEL_16_vec_add_select_y $y4, $y4, $l13, implicit $crfporder
+    $y0 = VSEL_16_vec_add_select_y $y2, $y6, $l4, implicit $crfporder
+    $y6 = VSEL_16_vec_add_select_y $y5, $y1, $l1, implicit $crfporder
+    $y2 = VSEL_16_vec_add_select_y $y6, $y7, $l11, implicit $crfporder
+    $y5 = VSEL_16_vec_add_select_y $y0, $y2, $l12, implicit $crfporder
+    $y1 = VSEL_16_vec_add_select_y $y7, $y3, $l6, implicit $crfporder
+    $y3 = VSEL_16_vec_add_select_y $y3, $y5, $l3, implicit $crfporder
+    $y7 = VSEL_16_vec_add_select_y $y1, $y0, $l2, implicit $crfporder
+
+    ; VSEL_32_vec_add_select
+    $x11 = VSEL_32_vec_add_select $x14, $x5, $r22, implicit $crfporder
+    $x2 = VSEL_32_vec_add_select $x5, $x11, $r30, implicit $crfporder
+    $x5 = VSEL_32_vec_add_select $x13, $x12, $r17, implicit $crfporder
+    $x7 = VSEL_32_vec_add_select $x8, $x9, $r19, implicit $crfporder
+    $x3 = VSEL_32_vec_add_select $x10, $x13, $r24, implicit $crfporder
+    $x0 = VSEL_32_vec_add_select $x3, $x1, $r23, implicit $crfporder
+    $x9 = VSEL_32_vec_add_select $x15, $x15, $r29, implicit $crfporder
+    $x13 = VSEL_32_vec_add_select $x2, $x4, $r31, implicit $crfporder
+    $x1 = VSEL_32_vec_add_select $x11, $x6, $r18, implicit $crfporder
+    $x6 = VSEL_32_vec_add_select $x7, $x10, $r25, implicit $crfporder
+    $x12 = VSEL_32_vec_add_select $x1, $x3, $r16, implicit $crfporder
+    $x10 = VSEL_32_vec_add_select $x0, $x0, $r27, implicit $crfporder
+    $x8 = VSEL_32_vec_add_select $x4, $x2, $r26, implicit $crfporder
+    $x4 = VSEL_32_vec_add_select $x9, $x8, $r28, implicit $crfporder
+    $x15 = VSEL_32_vec_add_select $x12, $x14, $r20, implicit $crfporder
+    $x14 = VSEL_32_vec_add_select $x6, $x7, $r21, implicit $crfporder
+
+    ; VSEL_32_vec_add_select_y
+    $y1 = VSEL_32_vec_add_select_y $y7, $y0, $r29, implicit $crfporder
+    $y6 = VSEL_32_vec_add_select_y $y1, $y7, $r24, implicit $crfporder
+    $y4 = VSEL_32_vec_add_select_y $y6, $y1, $r30, implicit $crfporder
+    $y0 = VSEL_32_vec_add_select_y $y3, $y3, $r20, implicit $crfporder
+    $y2 = VSEL_32_vec_add_select_y $y2, $y4, $r31, implicit $crfporder
+    $y7 = VSEL_32_vec_add_select_y $y5, $y2, $r16, implicit $crfporder
+    $y5 = VSEL_32_vec_add_select_y $y0, $y6, $r23, implicit $crfporder
+    $y3 = VSEL_32_vec_add_select_y $y4, $y5, $r27, implicit $crfporder
+    $y1 = VSEL_32_vec_add_select_y $y7, $y0, $r26, implicit $crfporder
+    $y6 = VSEL_32_vec_add_select_y $y1, $y7, $r17, implicit $crfporder
+    $y4 = VSEL_32_vec_add_select_y $y6, $y1, $r28, implicit $crfporder
+    $y0 = VSEL_32_vec_add_select_y $y3, $y3, $r22, implicit $crfporder
+    $y2 = VSEL_32_vec_add_select_y $y2, $y4, $r25, implicit $crfporder
+    $y7 = VSEL_32_vec_add_select_y $y5, $y2, $r18, implicit $crfporder
+    $y5 = VSEL_32_vec_add_select_y $y0, $y6, $r21, implicit $crfporder
+    $y3 = VSEL_32_vec_add_select_y $y4, $y5, $r19, implicit $crfporder
+
+    ; VSEL_8_vec_add_select
+    $x15 = VSEL_8_vec_add_select $x7, $x10, $l2, implicit $crfporder
+    $x0 = VSEL_8_vec_add_select $x0, $x2, $l15, implicit $crfporder
+    $x14 = VSEL_8_vec_add_select $x5, $x1, $l5, implicit $crfporder
+    $x5 = VSEL_8_vec_add_select $x11, $x4, $l14, implicit $crfporder
+    $x7 = VSEL_8_vec_add_select $x2, $x5, $l1, implicit $crfporder
+    $x10 = VSEL_8_vec_add_select $x8, $x11, $l8, implicit $crfporder
+    $x6 = VSEL_8_vec_add_select $x13, $x15, $l4, implicit $crfporder
+    $x13 = VSEL_8_vec_add_select $x14, $x12, $l7, implicit $crfporder
+    $x2 = VSEL_8_vec_add_select $x3, $x13, $l6, implicit $crfporder
+    $x8 = VSEL_8_vec_add_select $x6, $x9, $l12, implicit $crfporder
+    $x4 = VSEL_8_vec_add_select $x10, $x6, $l9, implicit $crfporder
+    $x9 = VSEL_8_vec_add_select $x4, $x8, $l11, implicit $crfporder
+    $x1 = VSEL_8_vec_add_select $x12, $x3, $l0, implicit $crfporder
+    $x12 = VSEL_8_vec_add_select $x15, $x0, $l13, implicit $crfporder
+    $x3 = VSEL_8_vec_add_select $x1, $x7, $l10, implicit $crfporder
+    $x11 = VSEL_8_vec_add_select $x9, $x14, $l3, implicit $crfporder
+
+    ; VSEL_8_vec_add_select_y
+    $y0 = VSEL_8_vec_add_select_y $y6, $y6, $x0, implicit $crfporder
+    $y3 = VSEL_8_vec_add_select_y $y3, $y4, $x0, implicit $crfporder
+    $y7 = VSEL_8_vec_add_select_y $y1, $y1, $x0, implicit $crfporder
+    $y2 = VSEL_8_vec_add_select_y $y2, $y2, $x0, implicit $crfporder
+    $y4 = VSEL_8_vec_add_select_y $y5, $y0, $x0, implicit $crfporder
+    $y6 = VSEL_8_vec_add_select_y $y0, $y7, $x0, implicit $crfporder
+    $y5 = VSEL_8_vec_add_select_y $y7, $y5, $x0, implicit $crfporder
+    $y1 = VSEL_8_vec_add_select_y $y4, $y3, $x0, implicit $crfporder
+...
+
+# CHECK: 0: 7c 04 1d 3a vsel.16 x3, x10, x1, r29
+# CHECK: 4: 7c 04 7c 07 vsel.16 x0, x7, x7, r28
+# CHECK: 8: 7c 04 47 52 vsel.16 x5, x2, x4, r23
+# CHECK: c: 7c 04 c3 9d vsel.16 x9, x13, x12, r19
+# CHECK: 10: 7c 04 b2 6e vsel.16 x6, x14, x11, r18
+# CHECK: 14: 7c 04 55 2b vsel.16 x2, x11, x5, r21
+# CHECK: 18: 7c 04 ab cc vsel.16 x12, x12, x10, r27
+# CHECK: 1c: 7c 04 88 d0 vsel.16 x13, x0, x8, r24
+# CHECK: 20: 7c 04 d9 e5 vsel.16 x14, x5, x13, r25
+# CHECK: 24: 7c 04 ee a3 vsel.16 x10, x3, x14, r30
+# CHECK: 28: 7c 04 6a 49 vsel.16 x4, x9, x6, r26
+# CHECK: 2c: 7c 04 36 b4 vsel.16 x11, x4, x3, r22
+# CHECK: 30: 7c 04 00 8f vsel.16 x8, x15, x0, r16
+# CHECK: 34: 7c 04 24 11 vsel.16 x1, x1, x2, r20
+# CHECK: 38: 7c 04 f1 76 vsel.16 x7, x6, x15, r17
+# CHECK: 3c: 7c 04 9f f8 vsel.16 x15, x8, x9, r31
+# CHECK: 40: 7c d8 28 92 vsel.16 y4, y4, y4, r11:r10
+# CHECK: 44: 7c d8 40 0b vsel.16 y0, y2, y6, r17:r16
+# CHECK: 48: 7c d8 f0 d4 vsel.16 y6, y5, y1, r29:r28
+# CHECK: 4c: 7c d8 80 5b vsel.16 y2, y6, y7, r1:r0
+# CHECK: 50: 7c d8 48 a1 vsel.16 y5, y0, y2, r19:r18
+# CHECK: 54: 7c d8 f8 3d vsel.16 y1, y7, y3, r31:r30
+# CHECK: 58: 7c d8 d0 6e vsel.16 y3, y3, y5, r21:r20
+# CHECK: 5c: 7c d8 38 e4 vsel.16 y7, y1, y0, r15:r14
+# CHECK: 60: 7c d8 68 92 vsel.16 y4, y4, y4, r27:r26
+# CHECK: 64: 7c d8 20 0b vsel.16 y0, y2, y6, r9:r8
+# CHECK: 68: 7c d8 88 d4 vsel.16 y6, y5, y1, r3:r2
+# CHECK: 6c: 7c d8 d8 5b vsel.16 y2, y6, y7, r23:r22
+# CHECK: 70: 7c d8 60 a1 vsel.16 y5, y0, y2, r25:r24
+# CHECK: 74: 7c d8 b0 3d vsel.16 y1, y7, y3, r13:r12
+# CHECK: 78: 7c d8 98 6e vsel.16 y3, y3, y5, r7:r6
+# CHECK: 7c: 7c d8 10 e4 vsel.16 y7, y1, y0, r5:r4
+# CHECK: 80: 7c 44 56 be vsel.32 x11, x14, x5, r22
+# CHECK: 84: 7c 44 be 25 vsel.32 x2, x5, x11, r30
+# CHECK: 88: 7c 44 c1 5d vsel.32 x5, x13, x12, r17
+# CHECK: 8c: 7c 44 93 78 vsel.32 x7, x8, x9, r19
+# CHECK: 90: 7c 44 d8 3a vsel.32 x3, x10, x13, r24
+# CHECK: 94: 7c 44 17 03 vsel.32 x0, x3, x1, r23
+# CHECK: 98: 7c 44 fd 9f vsel.32 x9, x15, x15, r29
+# CHECK: 9c: 7c 44 4f d2 vsel.32 x13, x2, x4, r31
+# CHECK: a0: 7c 44 62 1b vsel.32 x1, x11, x6, r18
+# CHECK: a4: 7c 44 a9 67 vsel.32 x6, x7, x10, r25
+# CHECK: a8: 7c 44 30 c1 vsel.32 x12, x1, x3, r16
+# CHECK: ac: 7c 44 0b a0 vsel.32 x10, x0, x0, r27
+# CHECK: b0: 7c 44 2a 84 vsel.32 x8, x4, x2, r26
+# CHECK: b4: 7c 44 8c 49 vsel.32 x4, x9, x8, r28
+# CHECK: b8: 7c 44 e4 fc vsel.32 x15, x12, x14, r20
+# CHECK: bc: 7c 44 75 e6 vsel.32 x14, x6, x7, r21
+# CHECK: c0: 7c d8 6a 3c vsel.32 y1, y7, y0, r29
+# CHECK: c4: 7c d8 c2 c7 vsel.32 y6, y1, y7, r24
+# CHECK: c8: 7c d8 f2 98 vsel.32 y4, y6, y1, r30
+# CHECK: cc: 7c d8 a2 0d vsel.32 y0, y3, y3, r20
+# CHECK: d0: 7c d8 7a 4a vsel.32 y2, y2, y4, r31
+# CHECK: d4: 7c d8 02 f5 vsel.32 y7, y5, y2, r16
+# CHECK: d8: 7c d8 3a a3 vsel.32 y5, y0, y6, r23
+# CHECK: dc: 7c d8 da 72 vsel.32 y3, y4, y5, r27
+# CHECK: e0: 7c d8 52 3c vsel.32 y1, y7, y0, r26
+# CHECK: e4: 7c d8 8a c7 vsel.32 y6, y1, y7, r17
+# CHECK: e8: 7c d8 e2 98 vsel.32 y4, y6, y1, r28
+# CHECK: ec: 7c d8 b2 0d vsel.32 y0, y3, y3, r22
+# CHECK: f0: 7c d8 4a 4a vsel.32 y2, y2, y4, r25
+# CHECK: f4: 7c d8 12 f5 vsel.32 y7, y5, y2, r18
+# CHECK: f8: 7c d8 2a a3 vsel.32 y5, y0, y6, r21
+# CHECK: fc: 7c d8 9a 72 vsel.32 y3, y4, y5, r19
+# CHECK: 100: 7c 84 a2 f7 vsel.8 x15, x7, x10, r5:r4
+# CHECK: 104: 7c 84 2f 00 vsel.8 x0, x0, x2, r31:r30
+# CHECK: 108: 7c 84 15 e5 vsel.8 x14, x5, x1, r11:r10
+# CHECK: 10c: 7c 84 4e 5b vsel.8 x5, x11, x4, r29:r28
+# CHECK: 110: 7c 84 51 72 vsel.8 x7, x2, x5, r3:r2
+# CHECK: 114: 7c 84 b8 a8 vsel.8 x10, x8, x11, r17:r16
+# CHECK: 118: 7c 84 f4 6d vsel.8 x6, x13, x15, r9:r8
+# CHECK: 11c: 7c 84 c7 de vsel.8 x13, x14, x12, r15:r14
+# CHECK: 120: 7c 84 d6 23 vsel.8 x2, x3, x13, r13:r12
+# CHECK: 124: 7c 84 9c 86 vsel.8 x8, x6, x9, r25:r24
+# CHECK: 128: 7c 84 69 4a vsel.8 x4, x10, x6, r19:r18
+# CHECK: 12c: 7c 84 8b 94 vsel.8 x9, x4, x8, r23:r22
+# CHECK: 130: 7c 84 30 1c vsel.8 x1, x12, x3, r1:r0
+# CHECK: 134: 7c 84 0d cf vsel.8 x12, x15, x0, r27:r26
+# CHECK: 138: 7c 84 7a 31 vsel.8 x3, x1, x7, r21:r20
+# CHECK: 13c: 7c 84 e3 b9 vsel.8 x11, x9, x14, r7:r6
+# CHECK: 140: 7c d8 04 1b vsel.8 y0, y6, y6, x0
+# CHECK: 144: 7c d8 04 6e vsel.8 y3, y3, y4, x0
+# CHECK: 148: 7c d8 84 e4 vsel.8 y7, y1, y1, x0
+# CHECK: 14c: 7c d8 04 49 vsel.8 y2, y2, y2, x0
+# CHECK: 150: 7c d8 04 94 vsel.8 y4, y5, y0, x0
+# CHECK: 154: 7c d8 84 c3 vsel.8 y6, y0, y7, x0
+# CHECK: 158: 7c d8 84 be vsel.8 y5, y7, y5, x0
+# CHECK: 15c: 7c d8 84 31 vsel.8 y1, y4, y3, x0

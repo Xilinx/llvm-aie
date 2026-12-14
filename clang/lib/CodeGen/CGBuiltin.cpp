@@ -133,6 +133,8 @@ static Value *EmitTargetArchBuiltinExpr(CodeGenFunction *CGF,
     return CGF->EmitAIE2PBuiltinExpr(BuiltinID, E, Arch);
   case llvm::Triple::aie2ps:
     return CGF->EmitAIE2PSBuiltinExpr(BuiltinID, E, Arch);
+  case llvm::Triple::aie4:
+    return CGF->EmitAIE4BuiltinExpr(BuiltinID, E, Arch);
   case llvm::Triple::spirv32:
   case llvm::Triple::spirv64:
     if (CGF->getTarget().getTriple().getOS() == llvm::Triple::OSType::AMDHSA)

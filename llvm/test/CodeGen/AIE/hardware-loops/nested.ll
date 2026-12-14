@@ -12,6 +12,8 @@
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2P
 ; RUN: llc -O2 -mtriple=aie2ps --issue-limit=1 --enable-aie-zero-overhead-loops=false \
 ; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: llc -O2 -mtriple=aie4 --issue-limit=1 --enable-aie-zero-overhead-loops=false \
+; RUN:    --aie-force-hl-gen=true %s -o - | FileCheck %s --check-prefix=AIE4
 
 ; Check that we recognize the two level nested loops as hardware loop candidates.
 ; In the LLVM IR input, the loop guards have been removed to allow for a simpler
@@ -169,6 +171,51 @@ define void @nested(ptr nocapture %out, ptr nocapture readonly %in, i32 noundef 
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
+;
+; AIE4-LABEL: nested:
+; AIE4:       // %bb.0: // %for.cond3.preheader.lr.ph
+; AIE4-NEXT:    nopa ; nopx ; addm.nc r4, r1, #-1; nopb ; nops
+; AIE4-NEXT:    mova r6, #0
+; AIE4-NEXT:    addm.nc r0, r0, #-1
+; AIE4-NEXT:    mova r16, #2
+; AIE4-NEXT:    lda r2, [p0, #0]
+; AIE4-NEXT:  .LBB0_1: // Block address taken
+; AIE4-NEXT:    // %for.cond3.preheader
+; AIE4-NEXT:    // =>This Loop Header: Depth=1
+; AIE4-NEXT:    // Child Loop BB0_2 Depth 2
+; AIE4-NEXT:    nopa ; lshl r18, r6, r16; nopm ; nopb ; nops
+; AIE4-NEXT:    movs dj0, r18
+; AIE4-NEXT:    lda p2, [p1, dj0]
+; AIE4-NEXT:    mov r20, r4
+; AIE4-NEXT:    mova r18, #0
+; AIE4-NEXT:  .LBB0_2: // Block address taken
+; AIE4-NEXT:    // %for.body6
+; AIE4-NEXT:    // Parent Loop BB0_1 Depth=1
+; AIE4-NEXT:    // => This Inner Loop Header: Depth=2
+; AIE4-NEXT:    lshl r22, r18, r16
+; AIE4-NEXT:    mov dj0, r22
+; AIE4-NEXT:    lda r22, [p2, dj0]
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jnzd r20, r20, pc[#.LBB0_2]; nopv ; nopv2
+; AIE4-NEXT:    nopx // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    add r18, r18, #1 // Delay Slot 3
+; AIE4-NEXT:    add r2, r2, r22 // Delay Slot 2
+; AIE4-NEXT:    st r2, [p0, #0] // Delay Slot 1
+; AIE4-NEXT:  // %bb.3: // %for.cond3.for.cond.cleanup5_crit_edge
+; AIE4-NEXT:    // in Loop: Header=BB0_1 Depth=1
+; AIE4-NEXT:    jnzd r0, r0, pc[#.LBB0_1]
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    add r6, r6, #1 // Delay Slot 1
+; AIE4-NEXT:  // %bb.4: // %for.cond.cleanup
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
 for.cond3.preheader.lr.ph:
   %out.promoted22 = load i32, ptr %out, align 4
   br label %for.cond3.preheader

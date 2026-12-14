@@ -4,10 +4,12 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2025 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s -check-prefix=AIE4
 
 ---
 name:            512bit_splat_vector_8bit_elt
@@ -32,6 +34,14 @@ body:             |
     ; AIE2PS-NEXT: [[VBCST_8_:%[0-9]+]]:vec512 = VBCST_8 [[COPY]]
     ; AIE2PS-NEXT: $x0 = COPY [[VBCST_8_]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $x0
+    ;
+    ; AIE4-LABEL: name: 512bit_splat_vector_8bit_elt
+    ; AIE4: liveins: $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VBCST_8_vec_broadcast_x:%[0-9]+]]:vec512 = VBCST_8_vec_broadcast_x [[COPY]]
+    ; AIE4-NEXT: $x0 = COPY [[VBCST_8_vec_broadcast_x]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:vregbank(<64 x s8>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(s32)
     $x0 = COPY %1:vregbank(<64 x s8>)
@@ -61,6 +71,14 @@ body:             |
     ; AIE2PS-NEXT: [[VBCST_16_:%[0-9]+]]:vec512 = VBCST_16 [[COPY]]
     ; AIE2PS-NEXT: $x0 = COPY [[VBCST_16_]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $x0
+    ;
+    ; AIE4-LABEL: name: 512bit_splat_vector_16bit_elt
+    ; AIE4: liveins: $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VBCST_16_vec_broadcast_x:%[0-9]+]]:vec512 = VBCST_16_vec_broadcast_x [[COPY]]
+    ; AIE4-NEXT: $x0 = COPY [[VBCST_16_vec_broadcast_x]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:vregbank(<32 x s16>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(s32)
     $x0 = COPY %1:vregbank(<32 x s16>)
@@ -90,6 +108,14 @@ body:             |
     ; AIE2PS-NEXT: [[VBCST_32_:%[0-9]+]]:vec512 = VBCST_32 [[COPY]]
     ; AIE2PS-NEXT: $x0 = COPY [[VBCST_32_]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit $x0
+    ;
+    ; AIE4-LABEL: name: 512bit_splat_vector_32bit_elt
+    ; AIE4: liveins: $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; AIE4-NEXT: [[VBCST_32_vec_broadcast_x:%[0-9]+]]:vec512 = VBCST_32_vec_broadcast_x [[COPY]]
+    ; AIE4-NEXT: $x0 = COPY [[VBCST_32_vec_broadcast_x]]
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:vregbank(<16 x s32>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(s32)
     $x0 = COPY %1:vregbank(<16 x s32>)

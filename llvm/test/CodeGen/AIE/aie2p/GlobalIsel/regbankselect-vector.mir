@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2p -run-pass=regbankselect -regbankselect-greedy %s -verify-machineinstrs -o - | FileCheck --check-prefix=GREEDY %s
 # RUN: llc -mtriple aie2p -run-pass=regbankselect -regbankselect-fast %s -verify-machineinstrs -o - | FileCheck --check-prefix=FAST %s
 # RUN: llc -mtriple aie2ps -run-pass=regbankselect -regbankselect-fast %s -verify-machineinstrs -o - | FileCheck --check-prefix=FAST %s
+# RUN: llc -mtriple aie4 -run-pass=regbankselect %s -verify-machineinstrs -o - | FileCheck --check-prefix=FAST %s
+# RUN: llc -mtriple aie4a -run-pass=regbankselect %s -verify-machineinstrs -o - | FileCheck --check-prefix=FAST %s
 ---
 name:            test_v32int32_store
 legalized:       true

@@ -232,7 +232,16 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .widenScalarToNextPow2(0)
       .clampScalar(1, S32, S64);
 
-  getActionDefinitionsBuilder(G_FABS).customFor({S16, S32, S64}).scalarize(0);
+  getActionDefinitionsBuilder(G_FABS)
+      .customFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S16})
+      .scalarize(0);
+
+  // Scalars: lower to G_XOR + sign mask (LegalizerHelper G_FNEG case).
+  // Vectors: custom lowering via G_AIE_BROADCAST_VECTOR + G_XOR.
+  getActionDefinitionsBuilder(G_FNEG)
+      .lowerFor({S16, S32, S64})
+      .customFor({V16S32, V32S32, V32S16, V64S8, V64S16, V128S8});
 
   getActionDefinitionsBuilder(G_FMUL)
       .legalFor({V64S16, V32S16})
@@ -276,19 +285,29 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .clampScalar(0, S32, S32);
   // FIXME: (s|z|any)ext s20 to s64 is broken.
 
+  // 64-bit vectors are held in two 32-bit scalar registers: bitwise operations
+  // on them are split into their 32-bit halves.
+  const auto HalveElements = [=](const LegalityQuery &Query) {
+    const LLT &SrcTy = Query.Types[0];
+    return std::make_pair(0, LLT::fixed_vector(SrcTy.getNumElements() / 2,
+                                               SrcTy.getElementType()));
+  };
   getActionDefinitionsBuilder({G_AND, G_OR})
       .legalFor({S32, V2S16, V4S8})
       .legalFor(AIE2PVectorTypes)
       .widenScalarToNextPow2(0)
       .clampScalar(0, S32, S32)
       .scalarizeIf(typeIs(0, V2S32), 0)
-      .fewerElementsIf(typeInSet(0, {V4S16, V8S8}),
-                       [=](const LegalityQuery &Query) {
-                         const LLT &SrcTy = Query.Types[0];
-                         return std::make_pair(
-                             0, LLT::fixed_vector(SrcTy.getNumElements() / 2,
-                                                  SrcTy.getElementType()));
-                       });
+      .fewerElementsIf(typeInSet(0, {V4S16, V8S8}), HalveElements)
+      // 128-bit vectors are computed in a 512-bit vector, see legalizeBinOp.
+      .customFor({V16S8, V8S16, V4S32})
+      // Bitwise operations do not depend on the element size: compute vectors
+      // of 64-bit elements on 32-bit elements.
+      .bitcastIf(typeInSet(0, {AccV4S64, AccV8S64, AccV16S64, AccV32S64}),
+                 bitcastAccToVectorType(0))
+      .clampMaxNumElements(0, S8, 128)
+      .clampMaxNumElements(0, S16, 64)
+      .clampMaxNumElements(0, S32, 32);
 
   getActionDefinitionsBuilder(G_SEXT_INREG).custom();
 
@@ -393,19 +412,39 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .clampMaxNumElements(0, S16, 32)
       .clampMaxNumElements(0, S32, 16);
 
-  getActionDefinitionsBuilder({G_ADD, G_SUB, G_XOR})
+  getActionDefinitionsBuilder({G_ADD, G_SUB})
       .legalFor({S32})
       .legalFor({V16S32, V32S16, V64S8})
       .widenScalarToNextPow2(0)
       .clampScalar(0, S32, S32)
-      // AIE ISA supports only 512-bit vector add/sub/xor
+      .scalarizeIf(typeIs(0, V2S32), 0)
+      // The vector unit adds 64-bit lanes only in accumulators: add them one
+      // by one.
+      .scalarizeIf(elementTypeIs(0, S64), 0)
+      // AIE ISA supports only 512-bit vector add/sub
       .clampMaxNumElements(0, S8, 64)
       .clampMaxNumElements(0, S16, 32)
       .clampMaxNumElements(0, S32, 16)
-      // moreElements action could have used here, but it generate code more
-      // like scalarization. We can use G_CONCAT_VECTORS and unmerge to do this
-      // more optimally.
-      .customIf(vectorSmallerThan(0, 512));
+      // Narrower vectors are computed in a 512-bit vector, see legalizeBinOp.
+      .customFor({V4S8, V2S16, V8S8, V4S16, V16S8, V8S16, V4S32, V32S8, V16S16,
+                  V8S32});
+
+  getActionDefinitionsBuilder(G_XOR)
+      .legalFor({S32, V2S16, V4S8})
+      .legalFor({V16S32, V32S16, V64S8})
+      .widenScalarToNextPow2(0)
+      .clampScalar(0, S32, S32)
+      .scalarizeIf(typeIs(0, V2S32), 0)
+      .fewerElementsIf(typeInSet(0, {V4S16, V8S8}), HalveElements)
+      .bitcastIf(typeInSet(0, {AccV4S64, AccV8S64, AccV16S64, AccV32S64}),
+                 bitcastAccToVectorType(0))
+      // AIE ISA supports only 512-bit vector xor
+      .clampMaxNumElements(0, S8, 64)
+      .clampMaxNumElements(0, S16, 32)
+      .clampMaxNumElements(0, S32, 16)
+      // 128- and 256-bit vectors are computed in a 512-bit vector, see
+      // legalizeBinOp.
+      .customFor({V16S8, V8S16, V4S32, V32S8, V16S16, V8S32});
 
   // FIXME: G_SADDE/G_SSUBE doesn't support lowering. To support this properly,
   // the action needs to be implemented
@@ -495,6 +534,8 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
       .legalFor({{S20, P0}})
       .widenScalarToNextPow2(0)
       .clampScalar(0, S20, S20);
+
+  getActionDefinitionsBuilder(G_PTRMASK).custom();
 
   // We support pointer arithmetic on both GPRs (32-bits) and pointer regs
   // (20-bits, where the scalar addend resides in a MOD register). To allow
@@ -867,6 +908,8 @@ bool AIE2PLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FPEXT(Helper, MI);
   case TargetOpcode::G_FABS:
     return AIEHelper.legalizeG_FABS(Helper, MI);
+  case TargetOpcode::G_FNEG:
+    return AIEHelper.legalizeG_FNEG(Helper, MI);
   case TargetOpcode::G_FADD:
   case TargetOpcode::G_FSUB:
     return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
@@ -880,6 +923,8 @@ bool AIE2PLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_UNMERGE_VALUES(Helper, MI);
   case TargetOpcode::G_SEXT_INREG:
     return AIEHelper.legalizeG_SEXT_INREG(Helper, MI);
+  case TargetOpcode::G_PTRMASK:
+    return AIEHelper.legalizeG_PTRMASK(Helper, MI);
   case TargetOpcode::G_SELECT:
     return AIEHelper.legalizeG_SELECT(Helper, MI, /* MaxBitSize */ 512);
   case TargetOpcode::G_CONCAT_VECTORS:
@@ -889,6 +934,8 @@ bool AIE2PLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_ZEXT_G_ANYEXT(Helper, MI);
   case TargetOpcode::G_ADD:
   case TargetOpcode::G_SUB:
+  case TargetOpcode::G_AND:
+  case TargetOpcode::G_OR:
   case TargetOpcode::G_XOR:
     return AIEHelper.legalizeBinOp(Helper, MI);
   case TargetOpcode::G_TRUNC:

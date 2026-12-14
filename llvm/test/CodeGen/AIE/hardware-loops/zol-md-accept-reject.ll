@@ -10,6 +10,8 @@
 ; RUN:    --enable-aie-zero-overhead-loops %s -o - | FileCheck %s
 ; RUN: llc -O2 -stop-after=hardware-loops -mtriple=aie2ps \
 ; RUN:    --enable-aie-zero-overhead-loops %s -o - | FileCheck %s
+; RUN: llc -O2 -stop-after=hardware-loops -mtriple=aie4 \
+; RUN:    --enable-aie-zero-overhead-loops %s -o - | FileCheck %s
 
 ; Hardware-loop decisions for the declared minimum iteration count and for the
 ; per-loop hint llvm.loop.hint.enable-aie-hardware-loops. An accepted loop sets

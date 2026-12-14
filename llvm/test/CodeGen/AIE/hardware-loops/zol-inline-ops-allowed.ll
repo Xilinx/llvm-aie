@@ -5,17 +5,21 @@
 ;
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -O2 --mtriple=aie2 %s -o - --stop-before=irtranslator | \
-; RUN:   FileCheck %s
+; RUN:   FileCheck %s --check-prefixes=CHECK,FCMP-LIBCALL
 ; RUN: llc -O2 --mtriple=aie2 %s -o - --stop-after=legalizer | \
-; RUN:   FileCheck %s --check-prefix=LEGAL
+; RUN:   FileCheck %s --check-prefixes=LEGAL,LEGAL-FCMP-LIBCALL
 ; RUN: llc -O2 --mtriple=aie2p %s -o - --stop-before=irtranslator | \
-; RUN:   FileCheck %s
+; RUN:   FileCheck %s --check-prefixes=CHECK,FCMP-LIBCALL
 ; RUN: llc -O2 --mtriple=aie2p %s -o - --stop-after=legalizer | \
-; RUN:   FileCheck %s --check-prefix=LEGAL
+; RUN:   FileCheck %s --check-prefixes=LEGAL,LEGAL-FCMP-LIBCALL
 ; RUN: llc -O2 --mtriple=aie2ps %s -o - --stop-before=irtranslator | \
-; RUN:   FileCheck %s
+; RUN:   FileCheck %s --check-prefixes=CHECK,FCMP-LIBCALL
 ; RUN: llc -O2 --mtriple=aie2ps %s -o - --stop-after=legalizer | \
-; RUN:   FileCheck %s --check-prefix=LEGAL
+; RUN:   FileCheck %s --check-prefixes=LEGAL,LEGAL-FCMP-LIBCALL
+; RUN: llc -O2 --mtriple=aie4 %s -o - --stop-before=irtranslator | \
+; RUN:   FileCheck %s --check-prefixes=CHECK,FCMP-NATIVE
+; RUN: llc -O2 --mtriple=aie4 %s -o - --stop-after=legalizer | \
+; RUN:   FileCheck %s --check-prefixes=LEGAL,LEGAL-FCMP-NATIVE
 
 ; Operations that lower inline on every AIE target with hardware loops, even
 ; though their neighbours are libcalls: scalar f32 add/sub/neg, and integer
@@ -112,11 +116,14 @@ for.cond.cleanup:
   ret i32 %d
 }
 
-; f32 compares lower to __*sf2 libcalls.
+; f32 compares lower to __*sf2 libcalls, except on AIE4, which compares f32
+; natively.
 ; CHECK-LABEL: f32_fcmp
-; CHECK-NOT: call void @llvm.set.loop.iterations
+; FCMP-LIBCALL-NOT: call void @llvm.set.loop.iterations
+; FCMP-NATIVE: call void @llvm.set.loop.iterations
 ; LEGAL-LABEL: name: f32_fcmp
-; LEGAL: PseudoJL &__ltsf2
+; LEGAL-FCMP-LIBCALL: PseudoJL &__ltsf2
+; LEGAL-FCMP-NATIVE-NOT: PseudoJL
 define dso_local float @f32_fcmp(i32 noundef %n, float %y) local_unnamed_addr {
 entry:
   br label %for.body

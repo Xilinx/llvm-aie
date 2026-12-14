@@ -146,6 +146,13 @@ bool AIE2RegisterInfo::isReservedStickyReg(MCRegister PhysReg) const {
   }
 }
 
+bool AIE2RegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
+                                          PhysRegProperty Prop) const {
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return AIE2::mCRmRegClass.contains(PhysReg);
+  return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
+}
+
 const uint32_t *AIE2RegisterInfo::getNoPreservedMask() const {
   return CSR_NoRegs_RegMask;
 }
@@ -408,6 +415,14 @@ AIE2RegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2RegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2::mCRmRegClass.contains(PhysReg);
+}
+
+bool AIE2RegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2::mSRmRegClass.contains(PhysReg);
+}
+
 const TargetRegisterClass *
 AIE2RegisterInfo::getLargestLegalSuperClass(const TargetRegisterClass *RC,
                                             const MachineFunction &MF) const {
@@ -577,4 +592,21 @@ AIE2RegisterInfo::matchControlRegisterBitwidth(Register CtrlReg,
 
 Register AIE2RegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2::crUnpackSign;
+}
+
+std::optional<int64_t>
+AIE2RegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE2::crSRSSign:
+  case AIE2::crUPSSign:
+  case AIE2::crPackSign:
+  case AIE2::crUnpackSign:
+  case AIE2::crVaddSign:
+    return 0;
+  case AIE2::crMCDEn:
+  case AIE2::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
 }

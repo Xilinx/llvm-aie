@@ -5,9 +5,11 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
-# RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
-# RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie2 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE2
+# RUN: llc -mtriple aie2p -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE2
+# RUN: llc -mtriple aie2ps -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE2
+# RUN: llc -mtriple aie4 -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE4
+# RUN: llc -mtriple aie4a -run-pass=legalizer %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,AIE4
 
 ---
 name:            test_cmp_true
@@ -55,21 +57,30 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_oeq
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__eqsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_oeq
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__eqsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_oeq
+    ; AIE4: liveins: $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(oeq), [[COPY]](s32), [[COPY1]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(oeq), %1(s32), %2
@@ -82,21 +93,30 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_oge
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__gesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sge), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_oge
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__gesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sge), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_oge
+    ; AIE4: liveins: $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(oge), [[COPY]](s32), [[COPY1]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(oge), %1(s32), %2
@@ -109,21 +129,30 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_ogt
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ogt
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_ogt
+    ; AIE4: liveins: $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(ogt), [[COPY]](s32), [[COPY1]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ogt), %1(s32), %2
@@ -136,21 +165,30 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_ole
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__lesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sle), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ole
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__lesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sle), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_ole
+    ; AIE4: liveins: $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(ole), [[COPY]](s32), [[COPY1]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ole), %1(s32), %2
@@ -163,21 +201,30 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_olt
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_olt
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_olt
+    ; AIE4: liveins: $r1, $r2
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(olt), [[COPY]](s32), [[COPY1]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(olt), %1(s32), %2
@@ -190,21 +237,32 @@ body:             |
   bb.1.entry:
     liveins: $r1
 
-    ; CHECK-LABEL: name: test_ord
-    ; CHECK: liveins: $r1
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ord
+    ; AIE2: liveins: $r1
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_ord
+    ; CHECK-AIE4: liveins: $r1
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(oeq), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(oeq), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[AND:%[0-9]+]]:_(s32) = G_AND [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[AND]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ord), %1(s32), %2
@@ -217,21 +275,34 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_uge
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sge), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_uge
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sge), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_uge
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(oge), [[COPY]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(uge), %1(s32), %2
@@ -244,21 +315,34 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_ugt
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__lesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ugt
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__lesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_ugt
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(olt), [[COPY1]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ugt), %1(s32), %2
@@ -271,21 +355,34 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_ule
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sle), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ule
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sle), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_ule
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(oge), [[COPY1]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ule), %1(s32), %2
@@ -298,21 +395,34 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_ult
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__gesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ult
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__gesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_ult
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(olt), [[COPY]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(ult), %1(s32), %2
@@ -325,21 +435,34 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_une
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__nesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_une
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__nesf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_une
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(une), %1(s32), %2
@@ -352,21 +475,32 @@ body:             |
   bb.1.entry:
     liveins: $r1, $r2
 
-    ; CHECK-LABEL: name: test_uno
-    ; CHECK: liveins: $r1, $r2
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[COPY1]](s32)
-    ; CHECK-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_uno
+    ; AIE2: liveins: $r1, $r2
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[COPY1]](s32)
+    ; AIE2-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[ICMP]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_uno
+    ; CHECK-AIE4: liveins: $r1, $r2
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r2
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY1]](s32), [[COPY1]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = COPY $r2
     %0:_(s1) = G_FCMP floatpred(uno), %1(s32), %2
@@ -379,29 +513,38 @@ body:             |
   bb.1.entry:
     liveins: $r1
 
-    ; CHECK-LABEL: name: test_one
-    ; CHECK: liveins: $r1
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[C]](s32)
-    ; CHECK-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY1]](s32), [[C1]]
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[C]](s32)
-    ; CHECK-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C1]]
-    ; CHECK-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[ICMP]], [[ICMP1]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_one
+    ; AIE2: liveins: $r1
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[C]](s32)
+    ; AIE2-NEXT: PseudoJL &__gtsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(sgt), [[COPY1]](s32), [[C1]]
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[C]](s32)
+    ; AIE2-NEXT: PseudoJL &__ltsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(slt), [[COPY2]](s32), [[C1]]
+    ; AIE2-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[ICMP]], [[ICMP1]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; AIE4-LABEL: name: test_one
+    ; AIE4: liveins: $r1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
+    ; AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[C]]
+    ; AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[FCMP]](s32)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = G_FCONSTANT float 0x7FF0000000000000
     %3:_(s1) = G_FCMP floatpred(one), %1(s32), %2
@@ -414,29 +557,42 @@ body:             |
   bb.1.entry:
     liveins: $r1
 
-    ; CHECK-LABEL: name: test_ueq
-    ; CHECK: liveins: $r1
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
-    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[C]](s32)
-    ; CHECK-NEXT: PseudoJL &__eqsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
-    ; CHECK-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY1]](s32), [[C1]]
-    ; CHECK-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: $r1 = COPY [[COPY]](s32)
-    ; CHECK-NEXT: $r2 = COPY [[C]](s32)
-    ; CHECK-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
-    ; CHECK-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
-    ; CHECK-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C1]]
-    ; CHECK-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[ICMP]], [[ICMP1]]
-    ; CHECK-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s32)
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ; AIE2-LABEL: name: test_ueq
+    ; AIE2: liveins: $r1
+    ; AIE2-NEXT: {{  $}}
+    ; AIE2-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; AIE2-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[C]](s32)
+    ; AIE2-NEXT: PseudoJL &__eqsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY1:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[C1:%[0-9]+]]:_(s32) = G_CONSTANT i32 0
+    ; AIE2-NEXT: [[ICMP:%[0-9]+]]:_(s32) = G_ICMP intpred(eq), [[COPY1]](s32), [[C1]]
+    ; AIE2-NEXT: ADJCALLSTACKUP 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: $r1 = COPY [[COPY]](s32)
+    ; AIE2-NEXT: $r2 = COPY [[C]](s32)
+    ; AIE2-NEXT: PseudoJL &__unordsf2, {{csr_aie[0-9a-z]*}}, implicit-def $lr, implicit $r1, implicit $r2, implicit-def $r0
+    ; AIE2-NEXT: [[COPY2:%[0-9]+]]:_(s32) = COPY $r0
+    ; AIE2-NEXT: ADJCALLSTACKDOWN 0, 0, implicit-def $sp, implicit $sp
+    ; AIE2-NEXT: [[ICMP1:%[0-9]+]]:_(s32) = G_ICMP intpred(ne), [[COPY2]](s32), [[C1]]
+    ; AIE2-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[ICMP]], [[ICMP1]]
+    ; AIE2-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR]](s32)
+    ; AIE2-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
+    ;
+    ; CHECK-AIE4-LABEL: name: test_ueq
+    ; CHECK-AIE4: liveins: $r1
+    ; CHECK-AIE4-NEXT: {{  $}}
+    ; CHECK-AIE4-NEXT: [[COPY:%[0-9]+]]:_(s32) = COPY $r1
+    ; CHECK-AIE4-NEXT: [[C:%[0-9]+]]:_(s32) = G_CONSTANT i32 2139095040
+    ; CHECK-AIE4-NEXT: [[FCMP:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[COPY]](s32), [[COPY]]
+    ; CHECK-AIE4-NEXT: [[FCMP1:%[0-9]+]]:_(s32) = G_FCMP floatpred(one), [[C]](s32), [[C]]
+    ; CHECK-AIE4-NEXT: [[OR:%[0-9]+]]:_(s32) = G_OR [[FCMP]], [[FCMP1]]
+    ; CHECK-AIE4-NEXT: [[FCMP2:%[0-9]+]]:_(s32) = G_FCMP floatpred(oeq), [[COPY]](s32), [[C]]
+    ; CHECK-AIE4-NEXT: [[OR1:%[0-9]+]]:_(s32) = G_OR [[OR]], [[FCMP2]]
+    ; CHECK-AIE4-NEXT: [[TRUNC:%[0-9]+]]:_(s1) = G_TRUNC [[OR1]](s32)
+    ; CHECK-AIE4-NEXT: PseudoRET implicit $lr, implicit [[TRUNC]](s1)
     %1:_(s32) = COPY $r1
     %2:_(s32) = G_FCONSTANT float 0x7FF0000000000000
     %3:_(s1) = G_FCMP floatpred(ueq), %1(s32), %2

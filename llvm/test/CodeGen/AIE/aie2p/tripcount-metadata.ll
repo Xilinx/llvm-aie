@@ -4,7 +4,7 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 ; Attaching min iteration count to metadata
 ; RUN: opt -mtriple=aie2p -passes=hardware-loops %s -S -o - | FileCheck %s
 
@@ -130,6 +130,40 @@ for.body.i:                                       ; preds = %for.body.i, %entry
 _Z3sumiPi.exit:                                   ; preds = %for.body.i
   ret i32 %add.i
 }
+; A loop that counts an i32 to wraparound runs 2^32 times, which does not fit
+; the 32-bit metadata operand. SCEV reports it as unknown rather than letting
+; the count wrap to zero, so no range is attached.
+define dso_local void @wraparoundTripCount(ptr %p) local_unnamed_addr #1 {
+; CHECK-LABEL: define dso_local void @wraparoundTripCount(
+; CHECK-SAME: ptr [[P:%.*]]) local_unnamed_addr #[[ATTR0]] {
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 0)
+; CHECK-NEXT:    br label [[FOR_BODY:%.*]]
+; CHECK:       for.body:
+; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[INC:%.*]], [[FOR_BODY]] ]
+; CHECK-NEXT:    [[ADDR:%.*]] = getelementptr inbounds i32, ptr [[P]], i32 [[I]]
+; CHECK-NEXT:    store i32 [[I]], ptr [[ADDR]], align 4
+; CHECK-NEXT:    [[INC]] = add i32 [[I]], 1
+; CHECK-NEXT:    [[TMP0:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; CHECK-NEXT:    br i1 [[TMP0]], label [[FOR_BODY]], label [[EXIT:%.*]]
+; CHECK:       exit:
+; CHECK-NEXT:    ret void
+;
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %addr = getelementptr inbounds i32, ptr %p, i32 %i
+  store i32 %i, ptr %addr, align 4
+  %inc = add i32 %i, 1
+  %exitcond = icmp eq i32 %inc, 0
+  br i1 %exitcond, label %exit, label %for.body
+
+exit:
+  ret void
+}
+
 ;.
 ; CHECK: [[TBAA2]] = !{[[META3:![0-9]+]], [[META3]], i64 0}
 ; CHECK: [[META3]] = !{!"int", [[META4:![0-9]+]], i64 0}
@@ -138,8 +172,8 @@ _Z3sumiPi.exit:                                   ; preds = %for.body.i
 ; CHECK: [[LOOP6]] = distinct !{[[LOOP6]], [[META7:![0-9]+]], [[META8:![0-9]+]], [[META9:![0-9]+]]}
 ; CHECK: [[META7]] = !{!"llvm.loop.mustprogress"}
 ; CHECK: [[META8]] = !{!"llvm.loop.unroll.disable"}
-; CHECK: [[META9]] = !{!"llvm.loop.itercount.range", i32 6}
+; CHECK: [[META9]] = !{!"llvm.loop.itercount.range", i32 6, i32 6}
 ; CHECK: [[LOOP10]] = distinct !{[[LOOP10]], [[META7]], [[META8]], [[META11:![0-9]+]]}
-; CHECK: [[META11]] = !{!"llvm.loop.itercount.range", i32 7}
+; CHECK: [[META11]] = !{!"llvm.loop.itercount.range", i32 7, i32 7}
 ; CHECK: [[LOOP12]] = distinct !{[[LOOP12]], [[META9]]}
 ;.

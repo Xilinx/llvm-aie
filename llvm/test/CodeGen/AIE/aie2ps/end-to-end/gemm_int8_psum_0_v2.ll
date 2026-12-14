@@ -169,15 +169,15 @@ define dso_local void @gemm_int8_psum_0_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    vldb.3d x8, [p0], d0; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x9, r8
 ; CHECK-NEXT:    vshuffle x7, x10, x10, r4; vmac dm0, dm0, x6, x9, r8
 ; CHECK-NEXT:    vlda bmll5, [p4], #64; vshuffle x9, x7, x7, r6; vmac dm5, dm5, x8, x5, r8
-; CHECK-NEXT:    vlda bmlh5, [p4], #64; mov s0, r20; vmac dm2, dm2, x6, x5, r8
-; CHECK-NEXT:    vlda bmhl5, [p4], #64; mov s0, r18; vmac dm1, dm1, x8, x9, r8
-; CHECK-NEXT:    vlda bmhh5, [p4], #64; mov srssign0, r16; vmac dm0, dm0, x6, x9, r8
+; CHECK-NEXT:    vlda bmlh5, [p4], #64; mov s0, r20; vmac dm7, dm2, x6, x5, r8
+; CHECK-NEXT:    vlda bmhl5, [p4], #64; mov s0, r18; vmac dm6, dm1, x8, x9, r8
+; CHECK-NEXT:    vlda bmhh5, [p4], #64; mov srssign0, r16; vmac dm3, dm0, x6, x9, r8
 ; CHECK-NEXT:    vlda bmll2, [p4], #64
 ; CHECK-NEXT:    vlda bmlh2, [p4], #64
 ; CHECK-NEXT:    vlda bmhl2, [p4], #64; vst.srs.4x dm5, s0, srssign0, [p2], #64
-; CHECK-NEXT:    vlda bmhh2, [p4], #64; vst.srs.4x dm2, s0, srssign0, [p2], m5
-; CHECK-NEXT:    vlda bmll1, [p4], #64; vst.srs.4x dm1, s0, srssign0, [p2], #64
-; CHECK-NEXT:    vlda bmlh1, [p4], #64; vst.2d.srs.4x dm0, s0, srssign0, [p2], d2; movx srssign0, #0; mov s0, r1
+; CHECK-NEXT:    vlda bmhh2, [p4], #64; vst.srs.4x dm7, s0, srssign0, [p2], m5
+; CHECK-NEXT:    vlda bmll1, [p4], #64; vst.srs.4x dm6, s0, srssign0, [p2], #64
+; CHECK-NEXT:    vlda bmlh1, [p4], #64; vst.2d.srs.4x dm3, s0, srssign0, [p2], d2; movx srssign0, #0; mov s0, r1
 ; CHECK-NEXT:    vlda bmhl1, [p4], #64; vsrs.2x wl10, bmll4, s0, srssign1
 ; CHECK-NEXT:    vlda bmhh1, [p4], #64
 ; CHECK-NEXT:    vlda bmll0, [p4], #64

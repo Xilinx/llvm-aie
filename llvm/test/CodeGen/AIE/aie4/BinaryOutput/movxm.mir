@@ -1,0 +1,222 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOVXM_lng_cg
+    $p4 = MOVXM_lng_cg 0
+    $dj7 = MOVXM_lng_cg 1
+    $dc5 = MOVXM_lng_cg 2147483647
+    $dc0 = MOVXM_lng_cg -2147483648
+    $r24 = MOVXM_lng_cg 0
+    $m4 = MOVXM_lng_cg 1
+    $r31 = MOVXM_lng_cg 2147483647
+    $r10 = MOVXM_lng_cg -2147483648
+    $m7 = MOVXM_lng_cg 0
+    $m0 = MOVXM_lng_cg 1
+    $dj1 = MOVXM_lng_cg 2147483647
+    $p2 = MOVXM_lng_cg -2147483648
+    $unpacksign0 = MOVXM_lng_cg 0
+    $packsign0 = MOVXM_lng_cg 1
+    $r16 = MOVXM_lng_cg 2147483647
+    $lc = MOVXM_lng_cg -2147483648
+    $packsign1 = MOVXM_lng_cg 0
+    $r8 = MOVXM_lng_cg 1
+    $m2 = MOVXM_lng_cg 2147483647
+    $s2 = MOVXM_lng_cg -2147483648
+    $r26 = MOVXM_lng_cg 0
+    $dn5 = MOVXM_lng_cg 1
+    $p0 = MOVXM_lng_cg 2147483647
+    $m6 = MOVXM_lng_cg -2147483648
+    $p6 = MOVXM_lng_cg 0
+    $r29 = MOVXM_lng_cg 1
+    $dj2 = MOVXM_lng_cg 2147483647
+    $upssign1 = MOVXM_lng_cg -2147483648
+    $dn1 = MOVXM_lng_cg 0
+    $dn4 = MOVXM_lng_cg 1
+    $r11 = MOVXM_lng_cg 2147483647
+    $dc2 = MOVXM_lng_cg -2147483648
+    $dj6 = MOVXM_lng_cg 0
+    $dn7 = MOVXM_lng_cg 1
+    $s0 = MOVXM_lng_cg 2147483647
+    $r7 = MOVXM_lng_cg -2147483648
+    $dc1 = MOVXM_lng_cg 0
+    $lr = MOVXM_lng_cg 1
+    $dc6 = MOVXM_lng_cg 2147483647
+    $r15 = MOVXM_lng_cg -2147483648
+    $r18 = MOVXM_lng_cg 0
+    $s3 = MOVXM_lng_cg 1
+    $p3 = MOVXM_lng_cg 2147483647
+    $p1 = MOVXM_lng_cg -2147483648
+    $m5 = MOVXM_lng_cg 0
+    $dc4 = MOVXM_lng_cg 1
+    $dn3 = MOVXM_lng_cg 2147483647
+    $dc7 = MOVXM_lng_cg -2147483648
+    $dj0 = MOVXM_lng_cg 0
+    $r9 = MOVXM_lng_cg 1
+    $dj4 = MOVXM_lng_cg 2147483647
+    $dj5 = MOVXM_lng_cg -2147483648
+    $m3 = MOVXM_lng_cg 0
+    $r23 = MOVXM_lng_cg 1
+    $m1 = MOVXM_lng_cg 2147483647
+    $r6 = MOVXM_lng_cg -2147483648
+    $dn0 = MOVXM_lng_cg 0
+    $r14 = MOVXM_lng_cg 1
+    $r5 = MOVXM_lng_cg 2147483647
+    $vaddsign0 = MOVXM_lng_cg -2147483648
+    $r27 = MOVXM_lng_cg 0
+    $p7 = MOVXM_lng_cg 1
+    $s1 = MOVXM_lng_cg 2147483647
+    $srssign1 = MOVXM_lng_cg -2147483648
+    $r4 = MOVXM_lng_cg 0
+    $r21 = MOVXM_lng_cg 1
+    $r0 = MOVXM_lng_cg 2147483647
+    $r22 = MOVXM_lng_cg -2147483648
+    $r3 = MOVXM_lng_cg 0
+    $r17 = MOVXM_lng_cg 1
+    $r28 = MOVXM_lng_cg 2147483647
+    $r30 = MOVXM_lng_cg -2147483648
+    $p5 = MOVXM_lng_cg 0
+    $r20 = MOVXM_lng_cg 1
+    $vaddsign1 = MOVXM_lng_cg 2147483647
+    $r19 = MOVXM_lng_cg -2147483648
+    $srssign0 = MOVXM_lng_cg 0
+    $r25 = MOVXM_lng_cg 1
+    $upssign0 = MOVXM_lng_cg 2147483647
+    $dn2 = MOVXM_lng_cg -2147483648
+    $sp = MOVXM_lng_cg 0
+    $r13 = MOVXM_lng_cg 1
+    $r12 = MOVXM_lng_cg 2147483647
+    $dn6 = MOVXM_lng_cg -2147483648
+    $unpacksign1 = MOVXM_lng_cg 0
+    $r2 = MOVXM_lng_cg 1
+    $dc3 = MOVXM_lng_cg 2147483647
+    $dj3 = MOVXM_lng_cg -2147483648
+    $r1 = MOVXM_lng_cg 0
+
+    ; MOVXM_lng_cg_le_abs
+    MOVXM_lng_cg_le_abs 1, implicit-def $le
+    MOVXM_lng_cg_le_abs 1048574, implicit-def $le
+    MOVXM_lng_cg_le_abs 1048575, implicit-def $le
+    MOVXM_lng_cg_le_abs 0, implicit-def $le
+
+    ; MOVXM_lng_cg_ls_abs
+    MOVXM_lng_cg_ls_abs 0, implicit-def $ls
+    MOVXM_lng_cg_ls_abs 1, implicit-def $ls
+    MOVXM_lng_cg_ls_abs 1048575, implicit-def $ls
+    MOVXM_lng_cg_ls_abs 1048574, implicit-def $ls
+...
+
+# CHECK: 0: f4 00 00 00 60 04 00 00 movxm p4, #0
+# CHECK: 8: f4 00 00 02 80 07 00 00 movxm dj7, #1
+# CHECK: 10: f4 00 00 fe cf fd ff 7f movxm dc5, #2147483647
+# CHECK: 18: f4 00 00 00 c0 00 00 80 movxm dc0, #-2147483648
+# CHECK: 20: f4 00 00 00 10 06 00 00 movxm r24, #0
+# CHECK: 28: f4 00 00 02 00 04 00 00 movxm m4, #1
+# CHECK: 30: f4 00 00 fe df ff ff 7f movxm r31, #2147483647
+# CHECK: 38: f4 00 00 00 90 02 00 80 movxm r10, #-2147483648
+# CHECK: 40: f4 00 00 00 00 07 00 00 movxm m7, #0
+# CHECK: 48: f4 00 00 02 00 00 00 00 movxm m0, #1
+# CHECK: 50: f4 00 00 fe 8f f9 ff 7f movxm dj1, #2147483647
+# CHECK: 58: f4 00 00 00 60 02 00 80 movxm p2, #-2147483648
+# CHECK: 60: f4 00 00 00 a0 01 00 00 movxm unpacksign0, #0
+# CHECK: 68: f4 00 00 02 20 00 00 00 movxm packsign0, #1
+# CHECK: 70: f4 00 00 fe 1f fc ff 7f movxm r16, #2147483647
+# CHECK: 78: f4 00 00 00 e0 01 00 80 movxm lc, #-2147483648
+# CHECK: 80: f4 00 00 00 20 04 00 00 movxm packsign1, #0
+# CHECK: 88: f4 00 00 02 10 02 00 00 movxm r8, #1
+# CHECK: 90: f4 00 00 fe 0f fa ff 7f movxm m2, #2147483647
+# CHECK: 98: f4 00 00 00 e0 04 00 80 movxm s2, #-2147483648
+# CHECK: a0: f4 00 00 00 90 06 00 00 movxm r26, #0
+# CHECK: a8: f4 00 00 02 40 05 00 00 movxm dn5, #1
+# CHECK: b0: f4 00 00 fe 6f f8 ff 7f movxm p0, #2147483647
+# CHECK: b8: f4 00 00 00 00 06 00 80 movxm m6, #-2147483648
+# CHECK: c0: f4 00 00 00 60 06 00 00 movxm p6, #0
+# CHECK: c8: f4 00 00 02 50 07 00 00 movxm r29, #1
+# CHECK: d0: f4 00 00 fe 8f fa ff 7f movxm dj2, #2147483647
+# CHECK: d8: f4 00 00 00 20 05 00 80 movxm upssign1, #-2147483648
+# CHECK: e0: f4 00 00 00 40 01 00 00 movxm dn1, #0
+# CHECK: e8: f4 00 00 02 40 04 00 00 movxm dn4, #1
+# CHECK: f0: f4 00 00 fe df fa ff 7f movxm r11, #2147483647
+# CHECK: f8: f4 00 00 00 c0 02 00 80 movxm dc2, #-2147483648
+# CHECK: 100: f4 00 00 00 80 06 00 00 movxm dj6, #0
+# CHECK: 108: f4 00 00 02 40 07 00 00 movxm dn7, #1
+# CHECK: 110: f4 00 00 fe ef f8 ff 7f movxm s0, #2147483647
+# CHECK: 118: f4 00 00 00 d0 01 00 80 movxm r7, #-2147483648
+# CHECK: 120: f4 00 00 00 c0 01 00 00 movxm dc1, #0
+# CHECK: 128: f4 00 00 02 e0 03 00 00 movxm lr, #1
+# CHECK: 130: f4 00 00 fe cf fe ff 7f movxm dc6, #2147483647
+# CHECK: 138: f4 00 00 00 d0 03 00 80 movxm r15, #-2147483648
+# CHECK: 140: f4 00 00 00 90 04 00 00 movxm r18, #0
+# CHECK: 148: f4 00 00 02 e0 06 00 00 movxm s3, #1
+# CHECK: 150: f4 00 00 fe 6f fb ff 7f movxm p3, #2147483647
+# CHECK: 158: f4 00 00 00 60 01 00 80 movxm p1, #-2147483648
+# CHECK: 160: f4 00 00 00 00 05 00 00 movxm m5, #0
+# CHECK: 168: f4 00 00 02 c0 04 00 00 movxm dc4, #1
+# CHECK: 170: f4 00 00 fe 4f fb ff 7f movxm dn3, #2147483647
+# CHECK: 178: f4 00 00 00 c0 07 00 80 movxm dc7, #-2147483648
+# CHECK: 180: f4 00 00 00 80 00 00 00 movxm dj0, #0
+# CHECK: 188: f4 00 00 02 50 02 00 00 movxm r9, #1
+# CHECK: 190: f4 00 00 fe 8f fc ff 7f movxm dj4, #2147483647
+# CHECK: 198: f4 00 00 00 80 05 00 80 movxm dj5, #-2147483648
+# CHECK: 1a0: f4 00 00 00 00 03 00 00 movxm m3, #0
+# CHECK: 1a8: f4 00 00 02 d0 05 00 00 movxm r23, #1
+# CHECK: 1b0: f4 00 00 fe 0f f9 ff 7f movxm m1, #2147483647
+# CHECK: 1b8: f4 00 00 00 90 01 00 80 movxm r6, #-2147483648
+# CHECK: 1c0: f4 00 00 00 40 00 00 00 movxm dn0, #0
+# CHECK: 1c8: f4 00 00 02 90 03 00 00 movxm r14, #1
+# CHECK: 1d0: f4 00 00 fe 5f f9 ff 7f movxm r5, #2147483647
+# CHECK: 1d8: f4 00 00 00 20 02 00 80 movxm vaddsign0, #-2147483648
+# CHECK: 1e0: f4 00 00 00 d0 06 00 00 movxm r27, #0
+# CHECK: 1e8: f4 00 00 02 60 07 00 00 movxm p7, #1
+# CHECK: 1f0: f4 00 00 fe ef fa ff 7f movxm s1, #2147483647
+# CHECK: 1f8: f4 00 00 00 a0 04 00 80 movxm srssign1, #-2147483648
+# CHECK: 200: f4 00 00 00 10 01 00 00 movxm r4, #0
+# CHECK: 208: f4 00 00 02 50 05 00 00 movxm r21, #1
+# CHECK: 210: f4 00 00 fe 1f f8 ff 7f movxm r0, #2147483647
+# CHECK: 218: f4 00 00 00 90 05 00 80 movxm r22, #-2147483648
+# CHECK: 220: f4 00 00 00 d0 00 00 00 movxm r3, #0
+# CHECK: 228: f4 00 00 02 50 04 00 00 movxm r17, #1
+# CHECK: 230: f4 00 00 fe 1f ff ff 7f movxm r28, #2147483647
+# CHECK: 238: f4 00 00 00 90 07 00 80 movxm r30, #-2147483648
+# CHECK: 240: f4 00 00 00 60 05 00 00 movxm p5, #0
+# CHECK: 248: f4 00 00 02 10 05 00 00 movxm r20, #1
+# CHECK: 250: f4 00 00 fe 2f fe ff 7f movxm vaddsign1, #2147483647
+# CHECK: 258: f4 00 00 00 d0 04 00 80 movxm r19, #-2147483648
+# CHECK: 260: f4 00 00 00 a0 00 00 00 movxm srssign0, #0
+# CHECK: 268: f4 00 00 02 50 06 00 00 movxm r25, #1
+# CHECK: 270: f4 00 00 fe 2f f9 ff 7f movxm upssign0, #2147483647
+# CHECK: 278: f4 00 00 00 40 02 00 80 movxm dn2, #-2147483648
+# CHECK: 280: f4 00 00 00 e0 05 00 00 movxm sp, #0
+# CHECK: 288: f4 00 00 02 50 03 00 00 movxm r13, #1
+# CHECK: 290: f4 00 00 fe 1f fb ff 7f movxm r12, #2147483647
+# CHECK: 298: f4 00 00 00 40 06 00 80 movxm dn6, #-2147483648
+# CHECK: 2a0: f4 00 00 00 a0 05 00 00 movxm unpacksign1, #0
+# CHECK: 2a8: f4 00 00 02 90 00 00 00 movxm r2, #1
+# CHECK: 2b0: f4 00 00 fe cf fb ff 7f movxm dc3, #2147483647
+# CHECK: 2b8: f4 00 00 00 80 03 00 80 movxm dj3, #-2147483648
+# CHECK: 2c0: f4 00 00 00 50 00 00 00 movxm r1, #0
+# CHECK: 2c8: f4 00 00 03 90 00 00 00 movxm le, #1
+# CHECK: 2d0: f4 00 00 03 10 ff ff 07 movxm le, #1048574
+# CHECK: 2d8: f4 00 00 03 90 ff ff 07 movxm le, #1048575
+# CHECK: 2e0: f4 00 00 03 10 00 00 00 movxm le, #0
+# CHECK: 2e8: f4 00 00 03 14 00 00 00 movxm ls, #0
+# CHECK: 2f0: f4 00 00 03 94 00 00 00 movxm ls, #1
+# CHECK: 2f8: f4 00 00 03 94 ff ff 07 movxm ls, #1048575
+# CHECK: 300: f4 00 00 03 14 ff ff 07 movxm ls, #1048574

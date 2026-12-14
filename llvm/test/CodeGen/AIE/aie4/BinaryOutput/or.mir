@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; OR
+    $r31 = OR $r8, $r23
+    $r14 = OR $r15, $r2
+    $r24 = OR $r28, $r8
+    $r1 = OR $r27, $r21
+    $r30 = OR $r29, $r13
+    $r10 = OR $r9, $r7
+    $r22 = OR $r7, $r0
+    $r26 = OR $r3, $r1
+    $r3 = OR $r10, $r14
+    $r28 = OR $r6, $r9
+    $r21 = OR $r4, $r4
+    $r7 = OR $r23, $r30
+    $r8 = OR $r1, $r18
+    $r29 = OR $r5, $r28
+    $r19 = OR $r26, $r6
+    $r17 = OR $r12, $r24
+    $r23 = OR $r2, $r11
+    $r2 = OR $r17, $r17
+    $r12 = OR $r24, $r20
+    $r18 = OR $r31, $r26
+    $r20 = OR $r13, $r3
+    $r13 = OR $r25, $r12
+    $r6 = OR $r20, $r22
+    $r9 = OR $r16, $r27
+    $r11 = OR $r21, $r19
+    $r16 = OR $r0, $r5
+    $r4 = OR $r19, $r15
+    $r15 = OR $r11, $r29
+    $r27 = OR $r30, $r16
+    $r25 = OR $r18, $r31
+    $r5 = OR $r22, $r10
+    $r0 = OR $r14, $r25
+...
+
+# CHECK: 0: bc a2 ee 47 or r31, r8, r23
+# CHECK: 4: bc a2 84 7b or r14, r15, r2
+# CHECK: 8: bc a2 10 e6 or r24, r28, r8
+# CHECK: c: bc a2 6a d8 or r1, r27, r21
+# CHECK: 10: bc a2 9a ef or r30, r29, r13
+# CHECK: 14: bc a2 8e 4a or r10, r9, r7
+# CHECK: 18: bc a2 80 3d or r22, r7, r0
+# CHECK: 1c: bc a2 82 1e or r26, r3, r1
+# CHECK: 20: bc a2 dc 50 or r3, r10, r14
+# CHECK: 24: bc a2 12 37 or r28, r6, r9
+# CHECK: 28: bc a2 48 25 or r21, r4, r4
+# CHECK: 2c: bc a2 fc b9 or r7, r23, r30
+# CHECK: 30: bc a2 24 0a or r8, r1, r18
+# CHECK: 34: bc a2 78 2f or r29, r5, r28
+# CHECK: 38: bc a2 cc d4 or r19, r26, r6
+# CHECK: 3c: bc a2 70 64 or r17, r12, r24
+# CHECK: 40: bc a2 d6 15 or r23, r2, r11
+# CHECK: 44: bc a2 a2 88 or r2, r17, r17
+# CHECK: 48: bc a2 28 c3 or r12, r24, r20
+# CHECK: 4c: bc a2 b4 fc or r18, r31, r26
+# CHECK: 50: bc a2 06 6d or r20, r13, r3
+# CHECK: 54: bc a2 58 cb or r13, r25, r12
+# CHECK: 58: bc a2 ac a1 or r6, r20, r22
+# CHECK: 5c: bc a2 76 82 or r9, r16, r27
+# CHECK: 60: bc a2 e6 aa or r11, r21, r19
+# CHECK: 64: bc a2 0a 04 or r16, r0, r5
+# CHECK: 68: bc a2 1e 99 or r4, r19, r15
+# CHECK: 6c: bc a2 fa 5b or r15, r11, r29
+# CHECK: 70: bc a2 e0 f6 or r27, r30, r16
+# CHECK: 74: bc a2 7e 96 or r25, r18, r31
+# CHECK: 78: bc a2 54 b1 or r5, r22, r10
+# CHECK: 7c: bc a2 32 70 or r0, r14, r25

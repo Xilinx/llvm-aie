@@ -53,23 +53,7 @@ public:
     return false;
   }
 
-  MCFixupKindInfo getFixupKindInfo(MCFixupKind Kind) const override {
-    // If the kind is a base LLVM Fixup
-    if (!AIEMCFixupKinds::isTargetFixup(Kind))
-      return MCAsmBackend::getFixupKindInfo(Kind);
-
-    // Otherwise the Kind is target specific. In AIE, MCFixupKindInfo is not
-    // sufficient to fully describe a fixup (which targets possibly multiple
-    // fields). Thus, this method must not be used to retrieve the fixup's
-    // semantic. Instead, we rely on the FixupField structure to describe each
-    // independent patch.
-
-    // getFixupKindInfo() is called by the MCAssembler when evaluating the
-    // fixups, even though they will not be relaxed. This is why we can't put
-    // an unreachable here and we always return a Dummy value with a "0" flag.
-    static MCFixupKindInfo Dummy = {"", 0, 0, 0};
-    return Dummy;
-  }
+  MCFixupKindInfo getFixupKindInfo(MCFixupKind Kind) const override;
 
   bool writeNopData(raw_ostream &OS, uint64_t Count,
                     const MCSubtargetInfo *STI) const override = 0;

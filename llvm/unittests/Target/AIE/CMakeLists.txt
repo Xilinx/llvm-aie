@@ -35,6 +35,7 @@ add_llvm_target_unittest(AIETests
   AIETestTarget.cpp
   BundleTest.cpp
   BlockStateInsertMapsTest.cpp
+  IndexExprTest.cpp
   HazardRecognizerTest.cpp
   InterBlockEdgesTest.cpp
   StaticBitSetTest.cpp

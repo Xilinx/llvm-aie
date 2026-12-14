@@ -1,0 +1,286 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; EXTEND_s16
+    $r13 = EXTEND_s16 $r11
+    $r29 = EXTEND_s16 $r30
+    $r22 = EXTEND_s16 $r26
+    $r24 = EXTEND_s16 $r27
+    $r10 = EXTEND_s16 $r14
+    $r7 = EXTEND_s16 $r15
+    $r26 = EXTEND_s16 $r12
+    $r20 = EXTEND_s16 $r6
+    $r21 = EXTEND_s16 $r21
+    $r9 = EXTEND_s16 $r31
+    $r2 = EXTEND_s16 $r9
+    $r30 = EXTEND_s16 $r22
+    $r6 = EXTEND_s16 $r24
+    $r25 = EXTEND_s16 $r23
+    $r27 = EXTEND_s16 $r4
+    $r8 = EXTEND_s16 $r10
+    $r4 = EXTEND_s16 $r3
+    $r0 = EXTEND_s16 $r18
+    $r19 = EXTEND_s16 $r7
+    $r12 = EXTEND_s16 $r19
+    $r15 = EXTEND_s16 $r25
+    $r5 = EXTEND_s16 $r29
+    $r18 = EXTEND_s16 $r17
+    $r11 = EXTEND_s16 $r1
+    $r23 = EXTEND_s16 $r8
+    $r16 = EXTEND_s16 $r0
+    $r3 = EXTEND_s16 $r28
+    $r17 = EXTEND_s16 $r20
+    $r1 = EXTEND_s16 $r2
+    $r31 = EXTEND_s16 $r16
+    $r14 = EXTEND_s16 $r13
+    $r28 = EXTEND_s16 $r5
+
+    ; EXTEND_s8
+    $r13 = EXTEND_s8 $r3
+    $r21 = EXTEND_s8 $r29
+    $r17 = EXTEND_s8 $r12
+    $r23 = EXTEND_s8 $r22
+    $r6 = EXTEND_s8 $r17
+    $r27 = EXTEND_s8 $r25
+    $r1 = EXTEND_s8 $r20
+    $r26 = EXTEND_s8 $r21
+    $r3 = EXTEND_s8 $r8
+    $r2 = EXTEND_s8 $r23
+    $r30 = EXTEND_s8 $r24
+    $r25 = EXTEND_s8 $r9
+    $r19 = EXTEND_s8 $r30
+    $r7 = EXTEND_s8 $r4
+    $r18 = EXTEND_s8 $r16
+    $r28 = EXTEND_s8 $r13
+    $r16 = EXTEND_s8 $r6
+    $r22 = EXTEND_s8 $r28
+    $r11 = EXTEND_s8 $r31
+    $r20 = EXTEND_s8 $r0
+    $r29 = EXTEND_s8 $r14
+    $r0 = EXTEND_s8 $r15
+    $r31 = EXTEND_s8 $r11
+    $r9 = EXTEND_s8 $r27
+    $r8 = EXTEND_s8 $r18
+    $r4 = EXTEND_s8 $r26
+    $r14 = EXTEND_s8 $r19
+    $r12 = EXTEND_s8 $r10
+    $r24 = EXTEND_s8 $r5
+    $r10 = EXTEND_s8 $r1
+    $r15 = EXTEND_s8 $r2
+    $r5 = EXTEND_s8 $r7
+
+    ; EXTEND_u16
+    $r19 = EXTEND_u16 $r0
+    $r2 = EXTEND_u16 $r31
+    $r17 = EXTEND_u16 $r17
+    $r16 = EXTEND_u16 $r14
+    $r1 = EXTEND_u16 $r9
+    $r8 = EXTEND_u16 $r8
+    $r26 = EXTEND_u16 $r16
+    $r11 = EXTEND_u16 $r28
+    $r3 = EXTEND_u16 $r23
+    $r4 = EXTEND_u16 $r10
+    $r18 = EXTEND_u16 $r20
+    $r13 = EXTEND_u16 $r24
+    $r31 = EXTEND_u16 $r4
+    $r12 = EXTEND_u16 $r2
+    $r7 = EXTEND_u16 $r27
+    $r14 = EXTEND_u16 $r3
+    $r6 = EXTEND_u16 $r12
+    $r20 = EXTEND_u16 $r30
+    $r24 = EXTEND_u16 $r6
+    $r5 = EXTEND_u16 $r26
+    $r23 = EXTEND_u16 $r29
+    $r28 = EXTEND_u16 $r13
+    $r22 = EXTEND_u16 $r5
+    $r0 = EXTEND_u16 $r15
+    $r25 = EXTEND_u16 $r7
+    $r10 = EXTEND_u16 $r18
+    $r15 = EXTEND_u16 $r1
+    $r30 = EXTEND_u16 $r11
+    $r27 = EXTEND_u16 $r21
+    $r9 = EXTEND_u16 $r25
+    $r29 = EXTEND_u16 $r19
+    $r21 = EXTEND_u16 $r22
+
+    ; EXTEND_u8
+    $r28 = EXTEND_u8 $r14
+    $r7 = EXTEND_u8 $r3
+    $r11 = EXTEND_u8 $r2
+    $r25 = EXTEND_u8 $r18
+    $r16 = EXTEND_u8 $r28
+    $r9 = EXTEND_u8 $r21
+    $r14 = EXTEND_u8 $r26
+    $r13 = EXTEND_u8 $r12
+    $r30 = EXTEND_u8 $r15
+    $r23 = EXTEND_u8 $r22
+    $r26 = EXTEND_u8 $r13
+    $r22 = EXTEND_u8 $r24
+    $r3 = EXTEND_u8 $r19
+    $r21 = EXTEND_u8 $r23
+    $r4 = EXTEND_u8 $r17
+    $r6 = EXTEND_u8 $r7
+    $r31 = EXTEND_u8 $r0
+    $r19 = EXTEND_u8 $r30
+    $r5 = EXTEND_u8 $r31
+    $r8 = EXTEND_u8 $r8
+    $r20 = EXTEND_u8 $r5
+    $r2 = EXTEND_u8 $r6
+    $r27 = EXTEND_u8 $r4
+    $r18 = EXTEND_u8 $r11
+    $r24 = EXTEND_u8 $r25
+    $r12 = EXTEND_u8 $r29
+    $r0 = EXTEND_u8 $r1
+    $r17 = EXTEND_u8 $r27
+    $r10 = EXTEND_u8 $r20
+    $r1 = EXTEND_u8 $r16
+    $r15 = EXTEND_u8 $r9
+    $r29 = EXTEND_u8 $r10
+...
+
+# CHECK: 0: bc ba 4d 5b extend.s16 r13, r11
+# CHECK: 4: bc ba 4d f7 extend.s16 r29, r30
+# CHECK: 8: bc ba 8d d5 extend.s16 r22, r26
+# CHECK: c: bc ba 0d de extend.s16 r24, r27
+# CHECK: 10: bc ba 8d 72 extend.s16 r10, r14
+# CHECK: 14: bc ba cd 79 extend.s16 r7, r15
+# CHECK: 18: bc ba 8d 66 extend.s16 r26, r12
+# CHECK: 1c: bc ba 0d 35 extend.s16 r20, r6
+# CHECK: 20: bc ba 4d ad extend.s16 r21, r21
+# CHECK: 24: bc ba 4d fa extend.s16 r9, r31
+# CHECK: 28: bc ba 8d 48 extend.s16 r2, r9
+# CHECK: 2c: bc ba 8d b7 extend.s16 r30, r22
+# CHECK: 30: bc ba 8d c1 extend.s16 r6, r24
+# CHECK: 34: bc ba 4d be extend.s16 r25, r23
+# CHECK: 38: bc ba cd 26 extend.s16 r27, r4
+# CHECK: 3c: bc ba 0d 52 extend.s16 r8, r10
+# CHECK: 40: bc ba 0d 19 extend.s16 r4, r3
+# CHECK: 44: bc ba 0d 90 extend.s16 r0, r18
+# CHECK: 48: bc ba cd 3c extend.s16 r19, r7
+# CHECK: 4c: bc ba 0d 9b extend.s16 r12, r19
+# CHECK: 50: bc ba cd cb extend.s16 r15, r25
+# CHECK: 54: bc ba 4d e9 extend.s16 r5, r29
+# CHECK: 58: bc ba 8d 8c extend.s16 r18, r17
+# CHECK: 5c: bc ba cd 0a extend.s16 r11, r1
+# CHECK: 60: bc ba cd 45 extend.s16 r23, r8
+# CHECK: 64: bc ba 0d 04 extend.s16 r16, r0
+# CHECK: 68: bc ba cd e0 extend.s16 r3, r28
+# CHECK: 6c: bc ba 4d a4 extend.s16 r17, r20
+# CHECK: 70: bc ba 4d 10 extend.s16 r1, r2
+# CHECK: 74: bc ba cd 87 extend.s16 r31, r16
+# CHECK: 78: bc ba 8d 6b extend.s16 r14, r13
+# CHECK: 7c: bc ba 0d 2f extend.s16 r28, r5
+# CHECK: 80: bc ba 49 1b extend.s8 r13, r3
+# CHECK: 84: bc ba 49 ed extend.s8 r21, r29
+# CHECK: 88: bc ba 49 64 extend.s8 r17, r12
+# CHECK: 8c: bc ba c9 b5 extend.s8 r23, r22
+# CHECK: 90: bc ba 89 89 extend.s8 r6, r17
+# CHECK: 94: bc ba c9 ce extend.s8 r27, r25
+# CHECK: 98: bc ba 49 a0 extend.s8 r1, r20
+# CHECK: 9c: bc ba 89 ae extend.s8 r26, r21
+# CHECK: a0: bc ba c9 40 extend.s8 r3, r8
+# CHECK: a4: bc ba 89 b8 extend.s8 r2, r23
+# CHECK: a8: bc ba 89 c7 extend.s8 r30, r24
+# CHECK: ac: bc ba 49 4e extend.s8 r25, r9
+# CHECK: b0: bc ba c9 f4 extend.s8 r19, r30
+# CHECK: b4: bc ba c9 21 extend.s8 r7, r4
+# CHECK: b8: bc ba 89 84 extend.s8 r18, r16
+# CHECK: bc: bc ba 09 6f extend.s8 r28, r13
+# CHECK: c0: bc ba 09 34 extend.s8 r16, r6
+# CHECK: c4: bc ba 89 e5 extend.s8 r22, r28
+# CHECK: c8: bc ba c9 fa extend.s8 r11, r31
+# CHECK: cc: bc ba 09 05 extend.s8 r20, r0
+# CHECK: d0: bc ba 49 77 extend.s8 r29, r14
+# CHECK: d4: bc ba 09 78 extend.s8 r0, r15
+# CHECK: d8: bc ba c9 5f extend.s8 r31, r11
+# CHECK: dc: bc ba 49 da extend.s8 r9, r27
+# CHECK: e0: bc ba 09 92 extend.s8 r8, r18
+# CHECK: e4: bc ba 09 d1 extend.s8 r4, r26
+# CHECK: e8: bc ba 89 9b extend.s8 r14, r19
+# CHECK: ec: bc ba 09 53 extend.s8 r12, r10
+# CHECK: f0: bc ba 09 2e extend.s8 r24, r5
+# CHECK: f4: bc ba 89 0a extend.s8 r10, r1
+# CHECK: f8: bc ba c9 13 extend.s8 r15, r2
+# CHECK: fc: bc ba 49 39 extend.s8 r5, r7
+# CHECK: 100: bc ba d5 04 extend.u16 r19, r0
+# CHECK: 104: bc ba 95 f8 extend.u16 r2, r31
+# CHECK: 108: bc ba 55 8c extend.u16 r17, r17
+# CHECK: 10c: bc ba 15 74 extend.u16 r16, r14
+# CHECK: 110: bc ba 55 48 extend.u16 r1, r9
+# CHECK: 114: bc ba 15 42 extend.u16 r8, r8
+# CHECK: 118: bc ba 95 86 extend.u16 r26, r16
+# CHECK: 11c: bc ba d5 e2 extend.u16 r11, r28
+# CHECK: 120: bc ba d5 b8 extend.u16 r3, r23
+# CHECK: 124: bc ba 15 51 extend.u16 r4, r10
+# CHECK: 128: bc ba 95 a4 extend.u16 r18, r20
+# CHECK: 12c: bc ba 55 c3 extend.u16 r13, r24
+# CHECK: 130: bc ba d5 27 extend.u16 r31, r4
+# CHECK: 134: bc ba 15 13 extend.u16 r12, r2
+# CHECK: 138: bc ba d5 d9 extend.u16 r7, r27
+# CHECK: 13c: bc ba 95 1b extend.u16 r14, r3
+# CHECK: 140: bc ba 95 61 extend.u16 r6, r12
+# CHECK: 144: bc ba 15 f5 extend.u16 r20, r30
+# CHECK: 148: bc ba 15 36 extend.u16 r24, r6
+# CHECK: 14c: bc ba 55 d1 extend.u16 r5, r26
+# CHECK: 150: bc ba d5 ed extend.u16 r23, r29
+# CHECK: 154: bc ba 15 6f extend.u16 r28, r13
+# CHECK: 158: bc ba 95 2d extend.u16 r22, r5
+# CHECK: 15c: bc ba 15 78 extend.u16 r0, r15
+# CHECK: 160: bc ba 55 3e extend.u16 r25, r7
+# CHECK: 164: bc ba 95 92 extend.u16 r10, r18
+# CHECK: 168: bc ba d5 0b extend.u16 r15, r1
+# CHECK: 16c: bc ba 95 5f extend.u16 r30, r11
+# CHECK: 170: bc ba d5 ae extend.u16 r27, r21
+# CHECK: 174: bc ba 55 ca extend.u16 r9, r25
+# CHECK: 178: bc ba 55 9f extend.u16 r29, r19
+# CHECK: 17c: bc ba 55 b5 extend.u16 r21, r22
+# CHECK: 180: bc ba 11 77 extend.u8 r28, r14
+# CHECK: 184: bc ba d1 19 extend.u8 r7, r3
+# CHECK: 188: bc ba d1 12 extend.u8 r11, r2
+# CHECK: 18c: bc ba 51 96 extend.u8 r25, r18
+# CHECK: 190: bc ba 11 e4 extend.u8 r16, r28
+# CHECK: 194: bc ba 51 aa extend.u8 r9, r21
+# CHECK: 198: bc ba 91 d3 extend.u8 r14, r26
+# CHECK: 19c: bc ba 51 63 extend.u8 r13, r12
+# CHECK: 1a0: bc ba 91 7f extend.u8 r30, r15
+# CHECK: 1a4: bc ba d1 b5 extend.u8 r23, r22
+# CHECK: 1a8: bc ba 91 6e extend.u8 r26, r13
+# CHECK: 1ac: bc ba 91 c5 extend.u8 r22, r24
+# CHECK: 1b0: bc ba d1 98 extend.u8 r3, r19
+# CHECK: 1b4: bc ba 51 bd extend.u8 r21, r23
+# CHECK: 1b8: bc ba 11 89 extend.u8 r4, r17
+# CHECK: 1bc: bc ba 91 39 extend.u8 r6, r7
+# CHECK: 1c0: bc ba d1 07 extend.u8 r31, r0
+# CHECK: 1c4: bc ba d1 f4 extend.u8 r19, r30
+# CHECK: 1c8: bc ba 51 f9 extend.u8 r5, r31
+# CHECK: 1cc: bc ba 11 42 extend.u8 r8, r8
+# CHECK: 1d0: bc ba 11 2d extend.u8 r20, r5
+# CHECK: 1d4: bc ba 91 30 extend.u8 r2, r6
+# CHECK: 1d8: bc ba d1 26 extend.u8 r27, r4
+# CHECK: 1dc: bc ba 91 5c extend.u8 r18, r11
+# CHECK: 1e0: bc ba 11 ce extend.u8 r24, r25
+# CHECK: 1e4: bc ba 11 eb extend.u8 r12, r29
+# CHECK: 1e8: bc ba 11 08 extend.u8 r0, r1
+# CHECK: 1ec: bc ba 51 dc extend.u8 r17, r27
+# CHECK: 1f0: bc ba 91 a2 extend.u8 r10, r20
+# CHECK: 1f4: bc ba 51 80 extend.u8 r1, r16
+# CHECK: 1f8: bc ba d1 4b extend.u8 r15, r9
+# CHECK: 1fc: bc ba 51 57 extend.u8 r29, r10

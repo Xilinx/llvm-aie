@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2 -DER=er %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=er %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE2P -DER=mlockid_reg %s
 
 ---
 name: zext_load_s32_s8
@@ -30,7 +32,7 @@ body: |
     ; AIE2P-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2P-NEXT: [[LDA_s8_idx_imm:%[0-9]+]]:[[ER]] = LDA_s8_idx_imm [[COPY]], 0 :: (load (s8), align 4)
     ; AIE2P-NEXT: $r0 = COPY [[LDA_s8_idx_imm]]
-
+    ;
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = G_SEXTLOAD %0 :: (load (s8), align 4)
     $r0 = COPY %1
@@ -57,7 +59,7 @@ body: |
     ; AIE2P-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2P-NEXT: [[LDA_s16_idx_imm:%[0-9]+]]:[[ER]] = LDA_s16_idx_imm [[COPY]], 0 :: (load (s16), align 4)
     ; AIE2P-NEXT: $r0 = COPY [[LDA_s16_idx_imm]]
-
+    ;
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = G_SEXTLOAD %0 :: (load (s16), align 4)
     $r0 = COPY %1

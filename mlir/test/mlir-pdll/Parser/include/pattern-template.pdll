@@ -1,0 +1,8 @@
+#once
+
+Constraint Earlier() { return op<arith.addf>; }
+template Pattern Lower<Find> {
+  let compute = Find();
+  let absent = Earlier();
+  erase compute;
+}

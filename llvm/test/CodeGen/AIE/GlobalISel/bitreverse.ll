@@ -8,6 +8,8 @@
 ;
 ; RUN: llc -O2 -mtriple=aie2p %s -o - | FileCheck %s --check-prefix=AIE2P
 ; RUN: llc -O2 -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=AIE2PS
+; RUN: llc -O2 -mtriple=aie4 %s -o - | FileCheck %s --check-prefix=AIE4
+; RUN: llc -O2 -mtriple=aie4a %s -o - | FileCheck %s --check-prefix=AIE4
 
 declare i10 @llvm.bitreverse.i10(i10)
 
@@ -79,6 +81,41 @@ define i10 @test_bitreverse_i10(i10 %a) {
 ; AIE2PS-NEXT:    mova r4, #-22; lshl r2, r6, r2 // Delay Slot 3
 ; AIE2PS-NEXT:    lshl r0, r0, r4 // Delay Slot 2
 ; AIE2PS-NEXT:    or r0, r2, r0 // Delay Slot 1
+;
+; AIE4-LABEL: test_bitreverse_i10:
+; AIE4:       // %bb.0:
+; AIE4-NEXT:    mova r0, #24; nopxm ; nops
+; AIE4-NEXT:    mova r2, #-24; lshl r0, r1, r0
+; AIE4-NEXT:    lshl r2, r1, r2
+; AIE4-NEXT:    or r0, r2, r0
+; AIE4-NEXT:    movxm r2, #65280
+; AIE4-NEXT:    mova r4, #8; and r6, r1, r2
+; AIE4-NEXT:    lshl r4, r6, r4
+; AIE4-NEXT:    mova r4, #-8; or r0, r0, r4
+; AIE4-NEXT:    lshl r4, r1, r4
+; AIE4-NEXT:    and r2, r4, r2
+; AIE4-NEXT:    or r0, r0, r2
+; AIE4-NEXT:    movxm r2, #-252645136
+; AIE4-NEXT:    mova r16, #4; and r4, r0, r2
+; AIE4-NEXT:    mova r6, #-4; lshl r0, r0, r16
+; AIE4-NEXT:    lshl r4, r4, r6
+; AIE4-NEXT:    and r0, r0, r2
+; AIE4-NEXT:    movxm r2, #-858993460
+; AIE4-NEXT:    or r0, r4, r0
+; AIE4-NEXT:    mova r16, #2; and r4, r0, r2
+; AIE4-NEXT:    mova r6, #-2; lshl r0, r0, r16
+; AIE4-NEXT:    lshl r4, r4, r6
+; AIE4-NEXT:    and r0, r0, r2
+; AIE4-NEXT:    movxm r2, #-1431655766
+; AIE4-NEXT:    or r0, r4, r0
+; AIE4-NEXT:    mova r4, #1; and r6, r0, r2
+; AIE4-NEXT:    lshl r0, r0, r4
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    mova r2, #-23; and r0, r0, r2 // Delay Slot 5
+; AIE4-NEXT:    mova r4, #-22; lshl r2, r6, r2 // Delay Slot 4
+; AIE4-NEXT:    lshl r0, r0, r4 // Delay Slot 3
+; AIE4-NEXT:    or r0, r2, r0 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
   %result = call i10 @llvm.bitreverse.i10(i10 %a)
   ret i10 %result
 }

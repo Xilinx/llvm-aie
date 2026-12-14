@@ -1,0 +1,1738 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSRS_2x_mv_w_srs_x_srsSign0
+    $wl11 = VSRS_2x_mv_w_srs_x_srsSign0 $x12, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_2x_mv_w_srs_x_srsSign0 $x3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_2x_mv_w_srs_x_srsSign0 $x11, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_2x_mv_w_srs_x_srsSign0 $x13, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_2x_mv_w_srs_x_srsSign0 $x4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_2x_mv_w_srs_x_srsSign0 $x0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_2x_mv_w_srs_x_srsSign0 $x1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_2x_mv_w_srs_x_srsSign0 $x15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12 = VSRS_2x_mv_w_srs_x_srsSign0 $x14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_2x_mv_w_srs_x_srsSign0 $x2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_2x_mv_w_srs_x_srsSign0 $x9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_2x_mv_w_srs_x_srsSign0 $x7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_2x_mv_w_srs_x_srsSign0 $x10, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15 = VSRS_2x_mv_w_srs_x_srsSign0 $x5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_2x_mv_w_srs_x_srsSign0 $x8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_2x_mv_w_srs_x_srsSign0 $x6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_2x_mv_w_srs_x_srsSign0 $x12, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_2x_mv_w_srs_x_srsSign0 $x3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_2x_mv_w_srs_x_srsSign0 $x11, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_2x_mv_w_srs_x_srsSign0 $x13, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_2x_mv_w_srs_x_srsSign0 $x4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_2x_mv_w_srs_x_srsSign0 $x0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_2x_mv_w_srs_x_srsSign0 $x1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_2x_mv_w_srs_x_srsSign0 $x15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_2x_mv_w_srs_x_srsSign0 $x14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_2x_mv_w_srs_x_srsSign0 $x2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_2x_mv_w_srs_x_srsSign0 $x9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5 = VSRS_2x_mv_w_srs_x_srsSign0 $x7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_2x_mv_w_srs_x_srsSign0 $x10, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_2x_mv_w_srs_x_srsSign0 $x5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_2x_mv_w_srs_x_srsSign0 $x8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_2x_mv_w_srs_x_srsSign0 $x6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_2x_mv_w_srs_x_srsSign1
+    $wl8 = VSRS_2x_mv_w_srs_x_srsSign1 $x6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_2x_mv_w_srs_x_srsSign1 $x2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_2x_mv_w_srs_x_srsSign1 $x13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_2x_mv_w_srs_x_srsSign1 $x7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_2x_mv_w_srs_x_srsSign1 $x5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_2x_mv_w_srs_x_srsSign1 $x1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_2x_mv_w_srs_x_srsSign1 $x3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_2x_mv_w_srs_x_srsSign1 $x12, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_2x_mv_w_srs_x_srsSign1 $x4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6 = VSRS_2x_mv_w_srs_x_srsSign1 $x10, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_2x_mv_w_srs_x_srsSign1 $x14, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_2x_mv_w_srs_x_srsSign1 $x9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_2x_mv_w_srs_x_srsSign1 $x11, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_2x_mv_w_srs_x_srsSign1 $x15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_2x_mv_w_srs_x_srsSign1 $x8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_2x_mv_w_srs_x_srsSign1 $x0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_2x_mv_w_srs_x_srsSign1 $x6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0 = VSRS_2x_mv_w_srs_x_srsSign1 $x2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13 = VSRS_2x_mv_w_srs_x_srsSign1 $x13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4 = VSRS_2x_mv_w_srs_x_srsSign1 $x7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_2x_mv_w_srs_x_srsSign1 $x5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_2x_mv_w_srs_x_srsSign1 $x1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_2x_mv_w_srs_x_srsSign1 $x3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_2x_mv_w_srs_x_srsSign1 $x12, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_2x_mv_w_srs_x_srsSign1 $x4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_2x_mv_w_srs_x_srsSign1 $x10, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_2x_mv_w_srs_x_srsSign1 $x14, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_2x_mv_w_srs_x_srsSign1 $x9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_2x_mv_w_srs_x_srsSign1 $x11, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_2x_mv_w_srs_x_srsSign1 $x15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_2x_mv_w_srs_x_srsSign1 $x8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_2x_mv_w_srs_x_srsSign1 $x0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_2x_mv_x_srs_y_srsSign0
+    $x12 = VSRS_2x_mv_x_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_2x_mv_x_srs_y_srsSign0 $y3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_2x_mv_x_srs_y_srsSign0 $y0, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_2x_mv_x_srs_y_srsSign0 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_2x_mv_x_srs_y_srsSign0 $y1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_2x_mv_x_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_2x_mv_x_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_2x_mv_x_srs_y_srsSign0 $y6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_2x_mv_x_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_2x_mv_x_srs_y_srsSign0 $y3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_2x_mv_x_srs_y_srsSign0 $y0, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5 = VSRS_2x_mv_x_srs_y_srsSign0 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_2x_mv_x_srs_y_srsSign0 $y1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6 = VSRS_2x_mv_x_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_2x_mv_x_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_2x_mv_x_srs_y_srsSign0 $y6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_2x_mv_x_srs_y_srsSign1
+    $x5 = VSRS_2x_mv_x_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_2x_mv_x_srs_y_srsSign1 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_2x_mv_x_srs_y_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_2x_mv_x_srs_y_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_2x_mv_x_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_2x_mv_x_srs_y_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_2x_mv_x_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_2x_mv_x_srs_y_srsSign1 $y3, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2 = VSRS_2x_mv_x_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_2x_mv_x_srs_y_srsSign1 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_2x_mv_x_srs_y_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_2x_mv_x_srs_y_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_2x_mv_x_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10 = VSRS_2x_mv_x_srs_y_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_2x_mv_x_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_2x_mv_x_srs_y_srsSign1 $y3, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma20, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma10, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb14, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma16, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma26, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb30, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb11, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb23, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb4, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma27, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb9, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb31, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma29, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb29, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb21, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma13, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma12, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma31, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb27, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma9, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma11, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb17, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb16, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma23, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb24, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb26, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb10, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma24, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb28, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb19, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma0, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb7, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma19, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb15, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma25, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma14, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb18, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb22, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma18, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma28, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma17, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma30, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dma22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign0 $dmb8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb26, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma24, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb24, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma15, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb9, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma31, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma29, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb18, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb0, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma18, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb29, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma14, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb15, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb10, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb11, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb20, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma3, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma27, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma23, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb30, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma4, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma30, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma26, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma10, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb7, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma16, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb14, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb31, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb23, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma11, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb4, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb28, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb19, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb16, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb27, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma9, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma22, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb12, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb21, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma0, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb5, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma19, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb25, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma28, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma5, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dmb22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_mDM_imm_srsSign1 $dma25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0
+    $y2, $idx5 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4, $idx0 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3, $idx6 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6, $idx4 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0, $idx2 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1, $idx3 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7, $idx1 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y5, $idx7 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1
+    $y0, $idx4 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7, $idx1 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y4, $idx7 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5, $idx5 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2, $idx3 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1, $idx2 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3, $idx6 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6, $idx0 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0
+    $y5 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y4 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y7 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y1 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y0 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y6 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y3 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $y2 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1
+    $y4 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y1 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y3 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y5 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y7 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y0 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y6 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $y2 = VSRS_2x_mv_y_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_4x_mv_w_srs_y_srsSign0
+    $wh15 = VSRS_4x_mv_w_srs_y_srsSign0 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_4x_mv_w_srs_y_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12 = VSRS_4x_mv_w_srs_y_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_4x_mv_w_srs_y_srsSign0 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_4x_mv_w_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_4x_mv_w_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_4x_mv_w_srs_y_srsSign0 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_4x_mv_w_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_4x_mv_w_srs_y_srsSign0 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_4x_mv_w_srs_y_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_4x_mv_w_srs_y_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_4x_mv_w_srs_y_srsSign0 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_4x_mv_w_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_4x_mv_w_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_4x_mv_w_srs_y_srsSign0 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_4x_mv_w_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_4x_mv_w_srs_y_srsSign0 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5 = VSRS_4x_mv_w_srs_y_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_4x_mv_w_srs_y_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_4x_mv_w_srs_y_srsSign0 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_4x_mv_w_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_4x_mv_w_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_4x_mv_w_srs_y_srsSign0 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_4x_mv_w_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_4x_mv_w_srs_y_srsSign0 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_4x_mv_w_srs_y_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl11 = VSRS_4x_mv_w_srs_y_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_4x_mv_w_srs_y_srsSign0 $y4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_4x_mv_w_srs_y_srsSign0 $y2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_4x_mv_w_srs_y_srsSign0 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_4x_mv_w_srs_y_srsSign0 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_4x_mv_w_srs_y_srsSign0 $y7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_4x_mv_w_srs_y_srsSign1
+    $wl4 = VSRS_4x_mv_w_srs_y_srsSign1 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_4x_mv_w_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_4x_mv_w_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_4x_mv_w_srs_y_srsSign1 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_4x_mv_w_srs_y_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_4x_mv_w_srs_y_srsSign1 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_4x_mv_w_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_4x_mv_w_srs_y_srsSign1 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_4x_mv_w_srs_y_srsSign1 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8 = VSRS_4x_mv_w_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_4x_mv_w_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_4x_mv_w_srs_y_srsSign1 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_4x_mv_w_srs_y_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13 = VSRS_4x_mv_w_srs_y_srsSign1 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_4x_mv_w_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_4x_mv_w_srs_y_srsSign1 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_4x_mv_w_srs_y_srsSign1 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_4x_mv_w_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_4x_mv_w_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_4x_mv_w_srs_y_srsSign1 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_4x_mv_w_srs_y_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_4x_mv_w_srs_y_srsSign1 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_4x_mv_w_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_4x_mv_w_srs_y_srsSign1 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_4x_mv_w_srs_y_srsSign1 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_4x_mv_w_srs_y_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_4x_mv_w_srs_y_srsSign1 $y2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0 = VSRS_4x_mv_w_srs_y_srsSign1 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_4x_mv_w_srs_y_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_4x_mv_w_srs_y_srsSign1 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6 = VSRS_4x_mv_w_srs_y_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_4x_mv_w_srs_y_srsSign1 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb11, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma31, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma16, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb5, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb27, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma10, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma1, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma22, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb20, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma15, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma23, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma11, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma28, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma25, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma27, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma5, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb24, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb16, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma26, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb29, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb13, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb9, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb19, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma19, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma0, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb28, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb31, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma8, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb30, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb10, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma9, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma30, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb21, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma18, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb23, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb14, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb26, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb3, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma13, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma21, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma3, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb18, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dmb6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma24, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign0 $dma29, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma28, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma18, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb24, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma12, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma19, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma5, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma24, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb11, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma27, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma26, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb23, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma30, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb29, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma11, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb17, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma31, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma7, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb19, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb30, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma29, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb31, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma13, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb10, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb4, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb12, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb13, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb28, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma1, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb14, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma23, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma25, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb0, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb16, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb26, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb2, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb18, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb15, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma16, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma10, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dma15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb27, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10 = VSRS_4x_mv_x_srs_dm_mDM_imm_srsSign1 $dmb25, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0
+    $x1, $idx1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11, $idx7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15, $idx4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10, $idx6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7, $idx2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3, $idx3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x6, $idx5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0, $idx0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13, $idx1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2, $idx7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5, $idx4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14, $idx6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4, $idx2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9, $idx3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12, $idx5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8, $idx0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1
+    $x12, $idx6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15, $idx3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11, $idx0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8, $idx7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5, $idx4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6, $idx1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0, $idx2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7, $idx5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x10, $idx6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9, $idx3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1, $idx0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13, $idx7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14, $idx4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2, $idx1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3, $idx2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4, $idx5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0
+    $x6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x9 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x14 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x13 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x10 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x15 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x8 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x12 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x11 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $x4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1
+    $x10 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x4 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x1 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x6 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x5 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x12 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x15 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x3 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x7 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x9 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x2 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x8 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x0 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x14 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x13 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $x11 = VSRS_4x_mv_x_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb27, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb29, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb24, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma13, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb19, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma19, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb15, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma16, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb0, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb31, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb23, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb10, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma1, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb13, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma21, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb30, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma26, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb8, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma22, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb1, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb12, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma15, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma11, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb18, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma23, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma27, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma6, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb26, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma28, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb22, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb20, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma10, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb14, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb11, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma17, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma29, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma18, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma24, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma9, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma31, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma20, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb28, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb17, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb16, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma30, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dmb4, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign0 $dma25, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma10, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma15, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma19, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma16, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma31, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma24, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb22, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma6, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb10, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma21, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma29, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma11, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb29, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma5, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb16, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma20, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma1, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb17, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma13, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma12, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb1, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb24, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb23, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma28, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma26, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma27, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma22, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma17, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb26, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb13, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb28, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma25, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb19, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb14, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb9, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb11, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb20, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb30, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma14, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb2, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma18, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma30, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma9, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb8, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma23, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb12, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma7, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb27, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb31, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb15, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dmb18, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_mDM_imm_srsSign1 $dma0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0
+    $wh14, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl11, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx3, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx1, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx7, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx5, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1
+    $wh9, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4, $idx5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx5, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7, $idx2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0, $idx6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10, $idx7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx7, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7, $idx1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11, $idx0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3, $idx4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8, $idx3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx2, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx4, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s0, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s3, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx0, $s1, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx6, $s2, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1
+    $wh6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx0, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx2, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s2, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx6, $s0, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s3, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_8x_mv_w_srs_dm_div8_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx4, $s1, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; VSRS_8x_mv_w_srs_y_div8_srsSign0
+    $wl11 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl9 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl2 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl13 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl4 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl12 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl7 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh3 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh4 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl0 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh6 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh15 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl1 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh0 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl14 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh10 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl8 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh11 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh1 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl15 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl3 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh2 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh5 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh9 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh13 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y3, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl5 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y2, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh8 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y6, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl10 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y5, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh7 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y7, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh14 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y0, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wh12 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y4, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $wl6 = VSRS_8x_mv_w_srs_y_div8_srsSign0 $y1, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+
+    ; VSRS_8x_mv_w_srs_y_div8_srsSign1
+    $wh0 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh15 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh11 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl8 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh1 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl13 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl15 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl0 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh5 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl3 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh14 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl1 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl12 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl10 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl11 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh8 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh2 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl4 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl14 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh3 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh9 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh13 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh12 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl9 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl7 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y3, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh6 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y1, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl2 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y5, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl6 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y0, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh7 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y6, $s1, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wl5 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y4, $s3, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh10 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y2, $s2, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $wh4 = VSRS_8x_mv_w_srs_y_div8_srsSign1 $y7, $s0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+...
+
+# CHECK: 0: bc 2c 47 b6 vsrs.2x wl11, x12, s2, srssign0
+# CHECK: 4: bc 2c 87 d9 vsrs.2x wh13, x3, s0, srssign0
+# CHECK: 8: bc 2c a7 9d vsrs.2x wh9, x11, s1, srssign0
+# CHECK: c: bc 2c e7 f6 vsrs.2x wl15, x13, s3, srssign0
+# CHECK: 10: bc 2c 47 7a vsrs.2x wh7, x4, s2, srssign0
+# CHECK: 14: bc 2c 07 e0 vsrs.2x wl14, x0, s0, srssign0
+# CHECK: 18: bc 2c a7 40 vsrs.2x wl4, x1, s1, srssign0
+# CHECK: 1c: bc 2c e7 5f vsrs.2x wh5, x15, s3, srssign0
+# CHECK: 20: bc 2c 47 c7 vsrs.2x wl12, x14, s2, srssign0
+# CHECK: 24: bc 2c 07 09 vsrs.2x wh0, x2, s0, srssign0
+# CHECK: 28: bc 2c a7 24 vsrs.2x wl2, x9, s1, srssign0
+# CHECK: 2c: bc 2c e7 63 vsrs.2x wl6, x7, s3, srssign0
+# CHECK: 30: bc 2c 47 8d vsrs.2x wh8, x10, s2, srssign0
+# CHECK: 34: bc 2c 87 fa vsrs.2x wh15, x5, s0, srssign0
+# CHECK: 38: bc 2c 27 ac vsrs.2x wh10, x8, s1, srssign0
+# CHECK: 3c: bc 2c 67 13 vsrs.2x wl1, x6, s3, srssign0
+# CHECK: 40: bc 2c 47 86 vsrs.2x wl8, x12, s2, srssign0
+# CHECK: 44: bc 2c 87 e9 vsrs.2x wh14, x3, s0, srssign0
+# CHECK: 48: bc 2c a7 35 vsrs.2x wl3, x11, s1, srssign0
+# CHECK: 4c: bc 2c e7 3e vsrs.2x wh3, x13, s3, srssign0
+# CHECK: 50: bc 2c 47 2a vsrs.2x wh2, x4, s2, srssign0
+# CHECK: 54: bc 2c 07 a0 vsrs.2x wl10, x0, s0, srssign0
+# CHECK: 58: bc 2c a7 d0 vsrs.2x wl13, x1, s1, srssign0
+# CHECK: 5c: bc 2c e7 cf vsrs.2x wh12, x15, s3, srssign0
+# CHECK: 60: bc 2c 47 97 vsrs.2x wl9, x14, s2, srssign0
+# CHECK: 64: bc 2c 07 19 vsrs.2x wh1, x2, s0, srssign0
+# CHECK: 68: bc 2c a7 6c vsrs.2x wh6, x9, s1, srssign0
+# CHECK: 6c: bc 2c e7 53 vsrs.2x wl5, x7, s3, srssign0
+# CHECK: 70: bc 2c 47 75 vsrs.2x wl7, x10, s2, srssign0
+# CHECK: 74: bc 2c 87 02 vsrs.2x wl0, x5, s0, srssign0
+# CHECK: 78: bc 2c 27 4c vsrs.2x wh4, x8, s1, srssign0
+# CHECK: 7c: bc 2c 67 bb vsrs.2x wh11, x6, s3, srssign0
+# CHECK: 80: bc 2c 57 83 vsrs.2x wl8, x6, s2, srssign1
+# CHECK: 84: bc 2c 77 59 vsrs.2x wh5, x2, s3, srssign1
+# CHECK: 88: bc 2c 97 fe vsrs.2x wh15, x13, s0, srssign1
+# CHECK: 8c: bc 2c b7 3b vsrs.2x wh3, x7, s1, srssign1
+# CHECK: 90: bc 2c d7 1a vsrs.2x wh1, x5, s2, srssign1
+# CHECK: 94: bc 2c f7 c8 vsrs.2x wh12, x1, s3, srssign1
+# CHECK: 98: bc 2c 97 79 vsrs.2x wh7, x3, s0, srssign1
+# CHECK: 9c: bc 2c 37 4e vsrs.2x wh4, x12, s1, srssign1
+# CHECK: a0: bc 2c 57 c2 vsrs.2x wl12, x4, s2, srssign1
+# CHECK: a4: bc 2c 77 6d vsrs.2x wh6, x10, s3, srssign1
+# CHECK: a8: bc 2c 17 97 vsrs.2x wl9, x14, s0, srssign1
+# CHECK: ac: bc 2c b7 54 vsrs.2x wl5, x9, s1, srssign1
+# CHECK: b0: bc 2c d7 75 vsrs.2x wl7, x11, s2, srssign1
+# CHECK: b4: bc 2c f7 8f vsrs.2x wh8, x15, s3, srssign1
+# CHECK: b8: bc 2c 17 ec vsrs.2x wh14, x8, s0, srssign1
+# CHECK: bc: bc 2c 37 e0 vsrs.2x wl14, x0, s1, srssign1
+# CHECK: c0: bc 2c 57 2b vsrs.2x wh2, x6, s2, srssign1
+# CHECK: c4: bc 2c 77 09 vsrs.2x wh0, x2, s3, srssign1
+# CHECK: c8: bc 2c 97 d6 vsrs.2x wl13, x13, s0, srssign1
+# CHECK: cc: bc 2c b7 43 vsrs.2x wl4, x7, s1, srssign1
+# CHECK: d0: bc 2c d7 f2 vsrs.2x wl15, x5, s2, srssign1
+# CHECK: d4: bc 2c f7 60 vsrs.2x wl6, x1, s3, srssign1
+# CHECK: d8: bc 2c 97 a9 vsrs.2x wh10, x3, s0, srssign1
+# CHECK: dc: bc 2c 37 b6 vsrs.2x wl11, x12, s1, srssign1
+# CHECK: e0: bc 2c 57 9a vsrs.2x wh9, x4, s2, srssign1
+# CHECK: e4: bc 2c 77 05 vsrs.2x wl0, x10, s3, srssign1
+# CHECK: e8: bc 2c 17 bf vsrs.2x wh11, x14, s0, srssign1
+# CHECK: ec: bc 2c b7 dc vsrs.2x wh13, x9, s1, srssign1
+# CHECK: f0: bc 2c d7 a5 vsrs.2x wl10, x11, s2, srssign1
+# CHECK: f4: bc 2c f7 17 vsrs.2x wl1, x15, s3, srssign1
+# CHECK: f8: bc 2c 17 34 vsrs.2x wl3, x8, s0, srssign1
+# CHECK: fc: bc 2c 37 20 vsrs.2x wl2, x0, s1, srssign1
+# CHECK: 100: bc ac b1 ce vsrs.2x x12, y7, s1, srssign0
+# CHECK: 104: bc ac 31 06 vsrs.2x x0, y3, s0, srssign0
+# CHECK: 108: bc ac 31 b1 vsrs.2x x11, y0, s2, srssign0
+# CHECK: 10c: bc ac b1 79 vsrs.2x x7, y4, s3, srssign0
+# CHECK: 110: bc ac b1 92 vsrs.2x x9, y1, s1, srssign0
+# CHECK: 114: bc ac 31 d4 vsrs.2x x13, y2, s0, srssign0
+# CHECK: 118: bc ac 31 1b vsrs.2x x1, y5, s2, srssign0
+# CHECK: 11c: bc ac b1 fd vsrs.2x x15, y6, s3, srssign0
+# CHECK: 120: bc ac b1 2e vsrs.2x x2, y7, s1, srssign0
+# CHECK: 124: bc ac 31 46 vsrs.2x x4, y3, s0, srssign0
+# CHECK: 128: bc ac 31 a1 vsrs.2x x10, y0, s2, srssign0
+# CHECK: 12c: bc ac b1 59 vsrs.2x x5, y4, s3, srssign0
+# CHECK: 130: bc ac b1 32 vsrs.2x x3, y1, s1, srssign0
+# CHECK: 134: bc ac 31 64 vsrs.2x x6, y2, s0, srssign0
+# CHECK: 138: bc ac 31 eb vsrs.2x x14, y5, s2, srssign0
+# CHECK: 13c: bc ac b1 8d vsrs.2x x8, y6, s3, srssign0
+# CHECK: 140: bc ac f1 55 vsrs.2x x5, y2, s3, srssign1
+# CHECK: 144: bc ac f1 18 vsrs.2x x1, y4, s1, srssign1
+# CHECK: 148: bc ac 71 30 vsrs.2x x3, y0, s0, srssign1
+# CHECK: 14c: bc ac 71 eb vsrs.2x x14, y5, s2, srssign1
+# CHECK: 150: bc ac f1 63 vsrs.2x x6, y1, s3, srssign1
+# CHECK: 154: bc ac f1 fc vsrs.2x x15, y6, s1, srssign1
+# CHECK: 158: bc ac 71 ce vsrs.2x x12, y7, s0, srssign1
+# CHECK: 15c: bc ac 71 77 vsrs.2x x7, y3, s2, srssign1
+# CHECK: 160: bc ac f1 25 vsrs.2x x2, y2, s3, srssign1
+# CHECK: 164: bc ac f1 d8 vsrs.2x x13, y4, s1, srssign1
+# CHECK: 168: bc ac 71 80 vsrs.2x x8, y0, s0, srssign1
+# CHECK: 16c: bc ac 71 4b vsrs.2x x4, y5, s2, srssign1
+# CHECK: 170: bc ac f1 b3 vsrs.2x x11, y1, s3, srssign1
+# CHECK: 174: bc ac f1 ac vsrs.2x x10, y6, s1, srssign1
+# CHECK: 178: bc ac 71 0e vsrs.2x x0, y7, s0, srssign1
+# CHECK: 17c: bc ac 71 97 vsrs.2x x9, y3, s2, srssign1
+# CHECK: 180: bc ac 68 54 vsrs.2x y2, dma20, s3, srssign0
+# CHECK: 184: bc ac 48 aa vsrs.2x y5, dma10, s2, srssign0
+# CHECK: 188: bc ac 08 c1 vsrs.2x y6, dma1, s0, srssign0
+# CHECK: 18c: bc ac a8 2e vsrs.2x y1, dmb14, s1, srssign0
+# CHECK: 190: bc ac 68 83 vsrs.2x y4, dma3, s3, srssign0
+# CHECK: 194: bc ac 48 10 vsrs.2x y0, dma16, s2, srssign0
+# CHECK: 198: bc ac 88 65 vsrs.2x y3, dmb5, s0, srssign0
+# CHECK: 19c: bc ac 28 fa vsrs.2x y7, dma26, s1, srssign0
+# CHECK: 1a0: bc ac e8 5e vsrs.2x y2, dmb30, s3, srssign0
+# CHECK: 1a4: bc ac c8 ab vsrs.2x y5, dmb11, s2, srssign0
+# CHECK: 1a8: bc ac 08 c5 vsrs.2x y6, dma5, s0, srssign0
+# CHECK: 1ac: bc ac a8 37 vsrs.2x y1, dmb23, s1, srssign0
+# CHECK: 1b0: bc ac 68 87 vsrs.2x y4, dma7, s3, srssign0
+# CHECK: 1b4: bc ac c8 14 vsrs.2x y0, dmb20, s2, srssign0
+# CHECK: 1b8: bc ac 88 64 vsrs.2x y3, dmb4, s0, srssign0
+# CHECK: 1bc: bc ac 28 fb vsrs.2x y7, dma27, s1, srssign0
+# CHECK: 1c0: bc ac e8 43 vsrs.2x y2, dmb3, s3, srssign0
+# CHECK: 1c4: bc ac c8 a9 vsrs.2x y5, dmb9, s2, srssign0
+# CHECK: 1c8: bc ac 88 df vsrs.2x y6, dmb31, s0, srssign0
+# CHECK: 1cc: bc ac 28 28 vsrs.2x y1, dma8, s1, srssign0
+# CHECK: 1d0: bc ac e8 81 vsrs.2x y4, dmb1, s3, srssign0
+# CHECK: 1d4: bc ac 48 1d vsrs.2x y0, dma29, s2, srssign0
+# CHECK: 1d8: bc ac 88 6d vsrs.2x y3, dmb13, s0, srssign0
+# CHECK: 1dc: bc ac a8 fd vsrs.2x y7, dmb29, s1, srssign0
+# CHECK: 1e0: bc ac e8 55 vsrs.2x y2, dmb21, s3, srssign0
+# CHECK: 1e4: bc ac 48 ad vsrs.2x y5, dma13, s2, srssign0
+# CHECK: 1e8: bc ac 88 cc vsrs.2x y6, dmb12, s0, srssign0
+# CHECK: 1ec: bc ac 28 2c vsrs.2x y1, dma12, s1, srssign0
+# CHECK: 1f0: bc ac e8 99 vsrs.2x y4, dmb25, s3, srssign0
+# CHECK: 1f4: bc ac 48 04 vsrs.2x y0, dma4, s2, srssign0
+# CHECK: 1f8: bc ac 08 7f vsrs.2x y3, dma31, s0, srssign0
+# CHECK: 1fc: bc ac a8 e0 vsrs.2x y7, dmb0, s1, srssign0
+# CHECK: 200: bc ac 68 4f vsrs.2x y2, dma15, s3, srssign0
+# CHECK: 204: bc ac c8 bb vsrs.2x y5, dmb27, s2, srssign0
+# CHECK: 208: bc ac 08 c9 vsrs.2x y6, dma9, s0, srssign0
+# CHECK: 20c: bc ac 28 2b vsrs.2x y1, dma11, s1, srssign0
+# CHECK: 210: bc ac e8 91 vsrs.2x y4, dmb17, s3, srssign0
+# CHECK: 214: bc ac 48 15 vsrs.2x y0, dma21, s2, srssign0
+# CHECK: 218: bc ac 88 70 vsrs.2x y3, dmb16, s0, srssign0
+# CHECK: 21c: bc ac 28 f7 vsrs.2x y7, dma23, s1, srssign0
+# CHECK: 220: bc ac e8 58 vsrs.2x y2, dmb24, s3, srssign0
+# CHECK: 224: bc ac 48 a2 vsrs.2x y5, dma2, s2, srssign0
+# CHECK: 228: bc ac 88 da vsrs.2x y6, dmb26, s0, srssign0
+# CHECK: 22c: bc ac a8 2a vsrs.2x y1, dmb10, s1, srssign0
+# CHECK: 230: bc ac e8 86 vsrs.2x y4, dmb6, s3, srssign0
+# CHECK: 234: bc ac 48 18 vsrs.2x y0, dma24, s2, srssign0
+# CHECK: 238: bc ac 88 7c vsrs.2x y3, dmb28, s0, srssign0
+# CHECK: 23c: bc ac a8 f3 vsrs.2x y7, dmb19, s1, srssign0
+# CHECK: 240: bc ac 68 40 vsrs.2x y2, dma0, s3, srssign0
+# CHECK: 244: bc ac c8 a7 vsrs.2x y5, dmb7, s2, srssign0
+# CHECK: 248: bc ac 08 d3 vsrs.2x y6, dma19, s0, srssign0
+# CHECK: 24c: bc ac a8 2f vsrs.2x y1, dmb15, s1, srssign0
+# CHECK: 250: bc ac 68 86 vsrs.2x y4, dma6, s3, srssign0
+# CHECK: 254: bc ac 48 19 vsrs.2x y0, dma25, s2, srssign0
+# CHECK: 258: bc ac 08 6e vsrs.2x y3, dma14, s0, srssign0
+# CHECK: 25c: bc ac a8 f2 vsrs.2x y7, dmb18, s1, srssign0
+# CHECK: 260: bc ac e8 56 vsrs.2x y2, dmb22, s3, srssign0
+# CHECK: 264: bc ac 48 b2 vsrs.2x y5, dma18, s2, srssign0
+# CHECK: 268: bc ac 08 dc vsrs.2x y6, dma28, s0, srssign0
+# CHECK: 26c: bc ac 28 31 vsrs.2x y1, dma17, s1, srssign0
+# CHECK: 270: bc ac 68 9e vsrs.2x y4, dma30, s3, srssign0
+# CHECK: 274: bc ac c8 02 vsrs.2x y0, dmb2, s2, srssign0
+# CHECK: 278: bc ac 08 76 vsrs.2x y3, dma22, s0, srssign0
+# CHECK: 27c: bc ac a8 e8 vsrs.2x y7, dmb8, s1, srssign0
+# CHECK: 280: bc ac b8 9a vsrs.2x y4, dmb26, s1, srssign1
+# CHECK: 284: bc ac 98 2d vsrs.2x y1, dmb13, s0, srssign1
+# CHECK: 288: bc ac 58 58 vsrs.2x y2, dma24, s2, srssign1
+# CHECK: 28c: bc ac f8 f8 vsrs.2x y7, dmb24, s3, srssign1
+# CHECK: 290: bc ac 38 af vsrs.2x y5, dma15, s1, srssign1
+# CHECK: 294: bc ac 98 09 vsrs.2x y0, dmb9, s0, srssign1
+# CHECK: 298: bc ac 58 7f vsrs.2x y3, dma31, s2, srssign1
+# CHECK: 29c: bc ac 78 c1 vsrs.2x y6, dma1, s3, srssign1
+# CHECK: 2a0: bc ac 38 9d vsrs.2x y4, dma29, s1, srssign1
+# CHECK: 2a4: bc ac 18 2c vsrs.2x y1, dma12, s0, srssign1
+# CHECK: 2a8: bc ac d8 52 vsrs.2x y2, dmb18, s2, srssign1
+# CHECK: 2ac: bc ac f8 e0 vsrs.2x y7, dmb0, s3, srssign1
+# CHECK: 2b0: bc ac 38 b2 vsrs.2x y5, dma18, s1, srssign1
+# CHECK: 2b4: bc ac 98 08 vsrs.2x y0, dmb8, s0, srssign1
+# CHECK: 2b8: bc ac d8 7d vsrs.2x y3, dmb29, s2, srssign1
+# CHECK: 2bc: bc ac 78 c2 vsrs.2x y6, dma2, s3, srssign1
+# CHECK: 2c0: bc ac 38 8e vsrs.2x y4, dma14, s1, srssign1
+# CHECK: 2c4: bc ac 18 2d vsrs.2x y1, dma13, s0, srssign1
+# CHECK: 2c8: bc ac d8 4f vsrs.2x y2, dmb15, s2, srssign1
+# CHECK: 2cc: bc ac 78 e6 vsrs.2x y7, dma6, s3, srssign1
+# CHECK: 2d0: bc ac b8 aa vsrs.2x y5, dmb10, s1, srssign1
+# CHECK: 2d4: bc ac 98 0b vsrs.2x y0, dmb11, s0, srssign1
+# CHECK: 2d8: bc ac 58 71 vsrs.2x y3, dma17, s2, srssign1
+# CHECK: 2dc: bc ac f8 d4 vsrs.2x y6, dmb20, s3, srssign1
+# CHECK: 2e0: bc ac b8 81 vsrs.2x y4, dmb1, s1, srssign1
+# CHECK: 2e4: bc ac 18 23 vsrs.2x y1, dma3, s0, srssign1
+# CHECK: 2e8: bc ac 58 5b vsrs.2x y2, dma27, s2, srssign1
+# CHECK: 2ec: bc ac 78 f7 vsrs.2x y7, dma23, s3, srssign1
+# CHECK: 2f0: bc ac b8 be vsrs.2x y5, dmb30, s1, srssign1
+# CHECK: 2f4: bc ac 18 04 vsrs.2x y0, dma4, s0, srssign1
+# CHECK: 2f8: bc ac 58 7e vsrs.2x y3, dma30, s2, srssign1
+# CHECK: 2fc: bc ac f8 c6 vsrs.2x y6, dmb6, s3, srssign1
+# CHECK: 300: bc ac 38 9a vsrs.2x y4, dma26, s1, srssign1
+# CHECK: 304: bc ac 18 2a vsrs.2x y1, dma10, s0, srssign1
+# CHECK: 308: bc ac d8 47 vsrs.2x y2, dmb7, s2, srssign1
+# CHECK: 30c: bc ac 78 f0 vsrs.2x y7, dma16, s3, srssign1
+# CHECK: 310: bc ac b8 ae vsrs.2x y5, dmb14, s1, srssign1
+# CHECK: 314: bc ac 18 08 vsrs.2x y0, dma8, s0, srssign1
+# CHECK: 318: bc ac d8 7f vsrs.2x y3, dmb31, s2, srssign1
+# CHECK: 31c: bc ac f8 d7 vsrs.2x y6, dmb23, s3, srssign1
+# CHECK: 320: bc ac 38 8b vsrs.2x y4, dma11, s1, srssign1
+# CHECK: 324: bc ac 98 24 vsrs.2x y1, dmb4, s0, srssign1
+# CHECK: 328: bc ac d8 51 vsrs.2x y2, dmb17, s2, srssign1
+# CHECK: 32c: bc ac f8 fc vsrs.2x y7, dmb28, s3, srssign1
+# CHECK: 330: bc ac b8 b3 vsrs.2x y5, dmb19, s1, srssign1
+# CHECK: 334: bc ac 98 10 vsrs.2x y0, dmb16, s0, srssign1
+# CHECK: 338: bc ac 58 74 vsrs.2x y3, dma20, s2, srssign1
+# CHECK: 33c: bc ac f8 db vsrs.2x y6, dmb27, s3, srssign1
+# CHECK: 340: bc ac b8 83 vsrs.2x y4, dmb3, s1, srssign1
+# CHECK: 344: bc ac 18 29 vsrs.2x y1, dma9, s0, srssign1
+# CHECK: 348: bc ac 58 56 vsrs.2x y2, dma22, s2, srssign1
+# CHECK: 34c: bc ac f8 ec vsrs.2x y7, dmb12, s3, srssign1
+# CHECK: 350: bc ac b8 a2 vsrs.2x y5, dmb2, s1, srssign1
+# CHECK: 354: bc ac 98 15 vsrs.2x y0, dmb21, s0, srssign1
+# CHECK: 358: bc ac 58 60 vsrs.2x y3, dma0, s2, srssign1
+# CHECK: 35c: bc ac f8 c5 vsrs.2x y6, dmb5, s3, srssign1
+# CHECK: 360: bc ac 38 87 vsrs.2x y4, dma7, s1, srssign1
+# CHECK: 364: bc ac 18 33 vsrs.2x y1, dma19, s0, srssign1
+# CHECK: 368: bc ac d8 59 vsrs.2x y2, dmb25, s2, srssign1
+# CHECK: 36c: bc ac 78 fc vsrs.2x y7, dma28, s3, srssign1
+# CHECK: 370: bc ac 38 a5 vsrs.2x y5, dma5, s1, srssign1
+# CHECK: 374: bc ac 98 16 vsrs.2x y0, dmb22, s0, srssign1
+# CHECK: 378: bc ac 58 75 vsrs.2x y3, dma21, s2, srssign1
+# CHECK: 37c: bc ac 78 d9 vsrs.2x y6, dma25, s3, srssign1
+# CHECK: 380: bc ac 06 54 vsrs.2x y2, dma[i5++], s0, srssign0
+# CHECK: 384: bc ac c6 81 vsrs.2x y4, dmb[i0++], s3, srssign0
+# CHECK: 388: bc ac 86 78 vsrs.2x y3, dma[i6++], s2, srssign0
+# CHECK: 38c: bc ac 46 d1 vsrs.2x y6, dmb[i4++], s1, srssign0
+# CHECK: 390: bc ac 06 08 vsrs.2x y0, dma[i2++], s0, srssign0
+# CHECK: 394: bc ac c6 2d vsrs.2x y1, dmb[i3++], s3, srssign0
+# CHECK: 398: bc ac 86 e4 vsrs.2x y7, dma[i1++], s2, srssign0
+# CHECK: 39c: bc ac 46 bd vsrs.2x y5, dmb[i7++], s1, srssign0
+# CHECK: 3a0: bc ac 26 10 vsrs.2x y0, dma[i4++], s0, srssign1
+# CHECK: 3a4: bc ac a6 e5 vsrs.2x y7, dmb[i1++], s2, srssign1
+# CHECK: 3a8: bc ac e6 9c vsrs.2x y4, dma[i7++], s3, srssign1
+# CHECK: 3ac: bc ac 66 b5 vsrs.2x y5, dmb[i5++], s1, srssign1
+# CHECK: 3b0: bc ac 26 4c vsrs.2x y2, dma[i3++], s0, srssign1
+# CHECK: 3b4: bc ac a6 29 vsrs.2x y1, dmb[i2++], s2, srssign1
+# CHECK: 3b8: bc ac e6 78 vsrs.2x y3, dma[i6++], s3, srssign1
+# CHECK: 3bc: bc ac 66 c1 vsrs.2x y6, dmb[i0++], s1, srssign1
+# CHECK: 3c0: bc ac 06 b3 vsrs.2x y5, dmb[i4], s0, srssign0
+# CHECK: 3c4: bc ac 86 9a vsrs.2x y4, dma[i6], s2, srssign0
+# CHECK: 3c8: bc ac 46 e3 vsrs.2x y7, dmb[i0], s1, srssign0
+# CHECK: 3cc: bc ac c6 26 vsrs.2x y1, dma[i1], s3, srssign0
+# CHECK: 3d0: bc ac 06 0b vsrs.2x y0, dmb[i2], s0, srssign0
+# CHECK: 3d4: bc ac 86 d6 vsrs.2x y6, dma[i5], s2, srssign0
+# CHECK: 3d8: bc ac 46 7f vsrs.2x y3, dmb[i7], s1, srssign0
+# CHECK: 3dc: bc ac c6 4e vsrs.2x y2, dma[i3], s3, srssign0
+# CHECK: 3e0: bc ac e6 9b vsrs.2x y4, dmb[i6], s3, srssign1
+# CHECK: 3e4: bc ac 26 22 vsrs.2x y1, dma[i0], s0, srssign1
+# CHECK: 3e8: bc ac 66 67 vsrs.2x y3, dmb[i1], s1, srssign1
+# CHECK: 3ec: bc ac a6 aa vsrs.2x y5, dma[i2], s2, srssign1
+# CHECK: 3f0: bc ac e6 f7 vsrs.2x y7, dmb[i5], s3, srssign1
+# CHECK: 3f4: bc ac 26 12 vsrs.2x y0, dma[i4], s0, srssign1
+# CHECK: 3f8: bc ac 66 cf vsrs.2x y6, dmb[i3], s1, srssign1
+# CHECK: 3fc: bc ac a6 5e vsrs.2x y2, dma[i7], s2, srssign1
+# CHECK: 400: bc ac 12 f8 vsrs.4x wh15, y0, s0, srssign0
+# CHECK: 404: bc ac 92 1e vsrs.4x wh1, y6, s2, srssign0
+# CHECK: 408: bc ac d2 c3 vsrs.4x wl12, y3, s3, srssign0
+# CHECK: 40c: bc ac 52 7c vsrs.4x wh7, y4, s1, srssign0
+# CHECK: 410: bc ac 12 ba vsrs.4x wh11, y2, s0, srssign0
+# CHECK: 414: bc ac 92 2d vsrs.4x wh2, y5, s2, srssign0
+# CHECK: 418: bc ac d2 39 vsrs.4x wh3, y1, s3, srssign0
+# CHECK: 41c: bc ac 52 47 vsrs.4x wl4, y7, s1, srssign0
+# CHECK: 420: bc ac 12 88 vsrs.4x wh8, y0, s0, srssign0
+# CHECK: 424: bc ac 92 06 vsrs.4x wl0, y6, s2, srssign0
+# CHECK: 428: bc ac d2 ab vsrs.4x wh10, y3, s3, srssign0
+# CHECK: 42c: bc ac 52 24 vsrs.4x wl2, y4, s1, srssign0
+# CHECK: 430: bc ac 12 82 vsrs.4x wl8, y2, s0, srssign0
+# CHECK: 434: bc ac 92 9d vsrs.4x wh9, y5, s2, srssign0
+# CHECK: 438: bc ac d2 69 vsrs.4x wh6, y1, s3, srssign0
+# CHECK: 43c: bc ac 52 df vsrs.4x wh13, y7, s1, srssign0
+# CHECK: 440: bc ac 12 10 vsrs.4x wl1, y0, s0, srssign0
+# CHECK: 444: bc ac 92 56 vsrs.4x wl5, y6, s2, srssign0
+# CHECK: 448: bc ac d2 eb vsrs.4x wh14, y3, s3, srssign0
+# CHECK: 44c: bc ac 52 94 vsrs.4x wl9, y4, s1, srssign0
+# CHECK: 450: bc ac 12 5a vsrs.4x wh5, y2, s0, srssign0
+# CHECK: 454: bc ac 92 cd vsrs.4x wh12, y5, s2, srssign0
+# CHECK: 458: bc ac d2 09 vsrs.4x wh0, y1, s3, srssign0
+# CHECK: 45c: bc ac 52 37 vsrs.4x wl3, y7, s1, srssign0
+# CHECK: 460: bc ac 12 a0 vsrs.4x wl10, y0, s0, srssign0
+# CHECK: 464: bc ac 92 f6 vsrs.4x wl15, y6, s2, srssign0
+# CHECK: 468: bc ac d2 b3 vsrs.4x wl11, y3, s3, srssign0
+# CHECK: 46c: bc ac 52 d4 vsrs.4x wl13, y4, s1, srssign0
+# CHECK: 470: bc ac 12 72 vsrs.4x wl7, y2, s0, srssign0
+# CHECK: 474: bc ac 92 65 vsrs.4x wl6, y5, s2, srssign0
+# CHECK: 478: bc ac d2 e1 vsrs.4x wl14, y1, s3, srssign0
+# CHECK: 47c: bc ac 52 4f vsrs.4x wh4, y7, s1, srssign0
+# CHECK: 480: bc ac 72 40 vsrs.4x wl4, y0, s1, srssign1
+# CHECK: 484: bc ac 32 37 vsrs.4x wl3, y7, s0, srssign1
+# CHECK: 488: bc ac f2 12 vsrs.4x wl1, y2, s3, srssign1
+# CHECK: 48c: bc ac b2 c4 vsrs.4x wl12, y4, s2, srssign1
+# CHECK: 490: bc ac 72 8b vsrs.4x wh8, y3, s1, srssign1
+# CHECK: 494: bc ac 32 f5 vsrs.4x wl15, y5, s0, srssign1
+# CHECK: 498: bc ac f2 71 vsrs.4x wl7, y1, s3, srssign1
+# CHECK: 49c: bc ac b2 ee vsrs.4x wh14, y6, s2, srssign1
+# CHECK: 4a0: bc ac 72 d8 vsrs.4x wh13, y0, s1, srssign1
+# CHECK: 4a4: bc ac 32 87 vsrs.4x wl8, y7, s0, srssign1
+# CHECK: 4a8: bc ac f2 4a vsrs.4x wh4, y2, s3, srssign1
+# CHECK: 4ac: bc ac b2 94 vsrs.4x wl9, y4, s2, srssign1
+# CHECK: 4b0: bc ac 72 5b vsrs.4x wh5, y3, s1, srssign1
+# CHECK: 4b4: bc ac 32 d5 vsrs.4x wl13, y5, s0, srssign1
+# CHECK: 4b8: bc ac f2 b9 vsrs.4x wh11, y1, s3, srssign1
+# CHECK: 4bc: bc ac b2 66 vsrs.4x wl6, y6, s2, srssign1
+# CHECK: 4c0: bc ac 72 b0 vsrs.4x wl11, y0, s1, srssign1
+# CHECK: 4c4: bc ac 32 af vsrs.4x wh10, y7, s0, srssign1
+# CHECK: 4c8: bc ac f2 9a vsrs.4x wh9, y2, s3, srssign1
+# CHECK: 4cc: bc ac b2 24 vsrs.4x wl2, y4, s2, srssign1
+# CHECK: 4d0: bc ac 72 03 vsrs.4x wl0, y3, s1, srssign1
+# CHECK: 4d4: bc ac 32 2d vsrs.4x wh2, y5, s0, srssign1
+# CHECK: 4d8: bc ac f2 a1 vsrs.4x wl10, y1, s3, srssign1
+# CHECK: 4dc: bc ac b2 3e vsrs.4x wh3, y6, s2, srssign1
+# CHECK: 4e0: bc ac 72 c8 vsrs.4x wh12, y0, s1, srssign1
+# CHECK: 4e4: bc ac 32 1f vsrs.4x wh1, y7, s0, srssign1
+# CHECK: 4e8: bc ac f2 7a vsrs.4x wh7, y2, s3, srssign1
+# CHECK: 4ec: bc ac b2 0c vsrs.4x wh0, y4, s2, srssign1
+# CHECK: 4f0: bc ac 72 53 vsrs.4x wl5, y3, s1, srssign1
+# CHECK: 4f4: bc ac 32 e5 vsrs.4x wl14, y5, s0, srssign1
+# CHECK: 4f8: bc ac f2 69 vsrs.4x wh6, y1, s3, srssign1
+# CHECK: 4fc: bc ac b2 fe vsrs.4x wh15, y6, s2, srssign1
+# CHECK: 500: bc 2c f2 55 vsrs.4x x5, dmb11, s3, srssign0
+# CHECK: 504: bc 2c 42 c4 vsrs.4x x12, dmb8, s0, srssign0
+# CHECK: 508: bc 2c a2 7f vsrs.4x x7, dma31, s2, srssign0
+# CHECK: 50c: bc 2c d2 03 vsrs.4x x0, dmb7, s1, srssign0
+# CHECK: 510: bc 2c 72 d1 vsrs.4x x13, dmb2, s3, srssign0
+# CHECK: 514: bc 2c 42 86 vsrs.4x x8, dmb12, s0, srssign0
+# CHECK: 518: bc 2c 22 18 vsrs.4x x1, dma16, s2, srssign0
+# CHECK: 51c: bc 2c d2 92 vsrs.4x x9, dmb5, s1, srssign0
+# CHECK: 520: bc 2c 32 b2 vsrs.4x x11, dma4, s3, srssign0
+# CHECK: 524: bc 2c c2 2d vsrs.4x x2, dmb27, s0, srssign0
+# CHECK: 528: bc 2c 22 65 vsrs.4x x6, dma10, s2, srssign0
+# CHECK: 52c: bc 2c 92 e0 vsrs.4x x14, dma1, s1, srssign0
+# CHECK: 530: bc 2c 32 3b vsrs.4x x3, dma22, s3, srssign0
+# CHECK: 534: bc 2c 42 4a vsrs.4x x4, dmb20, s0, srssign0
+# CHECK: 538: bc 2c a2 f7 vsrs.4x x15, dma15, s2, srssign0
+# CHECK: 53c: bc 2c 92 ab vsrs.4x x10, dma23, s1, srssign0
+# CHECK: 540: bc 2c 32 51 vsrs.4x x5, dma2, s3, srssign0
+# CHECK: 544: bc 2c 82 c5 vsrs.4x x12, dma11, s0, srssign0
+# CHECK: 548: bc 2c 22 77 vsrs.4x x7, dma14, s2, srssign0
+# CHECK: 54c: bc 2c 52 00 vsrs.4x x0, dmb0, s1, srssign0
+# CHECK: 550: bc 2c 32 de vsrs.4x x13, dma28, s3, srssign0
+# CHECK: 554: bc 2c 82 8c vsrs.4x x8, dma25, s0, srssign0
+# CHECK: 558: bc 2c a2 1d vsrs.4x x1, dma27, s2, srssign0
+# CHECK: 55c: bc 2c 52 92 vsrs.4x x9, dmb4, s1, srssign0
+# CHECK: 560: bc 2c b2 b2 vsrs.4x x11, dma5, s3, srssign0
+# CHECK: 564: bc 2c 42 2c vsrs.4x x2, dmb24, s0, srssign0
+# CHECK: 568: bc 2c a2 68 vsrs.4x x6, dma17, s2, srssign0
+# CHECK: 56c: bc 2c 52 e8 vsrs.4x x14, dmb16, s1, srssign0
+# CHECK: 570: bc 2c 32 3d vsrs.4x x3, dma26, s3, srssign0
+# CHECK: 574: bc 2c c2 4e vsrs.4x x4, dmb29, s0, srssign0
+# CHECK: 578: bc 2c e2 f8 vsrs.4x x15, dmb17, s2, srssign0
+# CHECK: 57c: bc 2c d2 a6 vsrs.4x x10, dmb13, s1, srssign0
+# CHECK: 580: bc 2c f2 54 vsrs.4x x5, dmb9, s3, srssign0
+# CHECK: 584: bc 2c 42 cb vsrs.4x x12, dmb22, s0, srssign0
+# CHECK: 588: bc 2c e2 79 vsrs.4x x7, dmb19, s2, srssign0
+# CHECK: 58c: bc 2c 92 09 vsrs.4x x0, dma19, s1, srssign0
+# CHECK: 590: bc 2c 32 d0 vsrs.4x x13, dma0, s3, srssign0
+# CHECK: 594: bc 2c c2 80 vsrs.4x x8, dmb1, s0, srssign0
+# CHECK: 598: bc 2c 62 1e vsrs.4x x1, dmb28, s2, srssign0
+# CHECK: 59c: bc 2c d2 9f vsrs.4x x9, dmb31, s1, srssign0
+# CHECK: 5a0: bc 2c f2 bc vsrs.4x x11, dmb25, s3, srssign0
+# CHECK: 5a4: bc 2c 02 26 vsrs.4x x2, dma12, s0, srssign0
+# CHECK: 5a8: bc 2c 22 64 vsrs.4x x6, dma8, s2, srssign0
+# CHECK: 5ac: bc 2c 52 ef vsrs.4x x14, dmb30, s1, srssign0
+# CHECK: 5b0: bc 2c f2 37 vsrs.4x x3, dmb15, s3, srssign0
+# CHECK: 5b4: bc 2c 42 45 vsrs.4x x4, dmb10, s0, srssign0
+# CHECK: 5b8: bc 2c a2 f4 vsrs.4x x15, dma9, s2, srssign0
+# CHECK: 5bc: bc 2c 12 af vsrs.4x x10, dma30, s1, srssign0
+# CHECK: 5c0: bc 2c f2 5a vsrs.4x x5, dmb21, s3, srssign0
+# CHECK: 5c4: bc 2c 02 c9 vsrs.4x x12, dma18, s0, srssign0
+# CHECK: 5c8: bc 2c e2 7b vsrs.4x x7, dmb23, s2, srssign0
+# CHECK: 5cc: bc 2c 12 03 vsrs.4x x0, dma6, s1, srssign0
+# CHECK: 5d0: bc 2c 72 d7 vsrs.4x x13, dmb14, s3, srssign0
+# CHECK: 5d4: bc 2c 42 8d vsrs.4x x8, dmb26, s0, srssign0
+# CHECK: 5d8: bc 2c e2 11 vsrs.4x x1, dmb3, s2, srssign0
+# CHECK: 5dc: bc 2c 92 96 vsrs.4x x9, dma13, s1, srssign0
+# CHECK: 5e0: bc 2c b2 b3 vsrs.4x x11, dma7, s3, srssign0
+# CHECK: 5e4: bc 2c 82 2a vsrs.4x x2, dma21, s0, srssign0
+# CHECK: 5e8: bc 2c a2 61 vsrs.4x x6, dma3, s2, srssign0
+# CHECK: 5ec: bc 2c 52 e9 vsrs.4x x14, dmb18, s1, srssign0
+# CHECK: 5f0: bc 2c 72 33 vsrs.4x x3, dmb6, s3, srssign0
+# CHECK: 5f4: bc 2c 02 4c vsrs.4x x4, dma24, s0, srssign0
+# CHECK: 5f8: bc 2c 22 fa vsrs.4x x15, dma20, s2, srssign0
+# CHECK: 5fc: bc 2c 92 ae vsrs.4x x10, dma29, s1, srssign0
+# CHECK: 600: bc 2c 3a 2e vsrs.4x x2, dma28, s3, srssign1
+# CHECK: 604: bc 2c 9a 54 vsrs.4x x5, dma9, s1, srssign1
+# CHECK: 608: bc 2c 0a d9 vsrs.4x x13, dma18, s0, srssign1
+# CHECK: 60c: bc 2c 6a fc vsrs.4x x15, dmb24, s2, srssign1
+# CHECK: 610: bc 2c ba 81 vsrs.4x x8, dma3, s3, srssign1
+# CHECK: 614: bc 2c 1a c6 vsrs.4x x12, dma12, s1, srssign1
+# CHECK: 618: bc 2c 0a eb vsrs.4x x14, dma22, s0, srssign1
+# CHECK: 61c: bc 2c aa 99 vsrs.4x x9, dma19, s2, srssign1
+# CHECK: 620: bc 2c ba 62 vsrs.4x x6, dma5, s3, srssign1
+# CHECK: 624: bc 2c da 14 vsrs.4x x1, dmb9, s1, srssign1
+# CHECK: 628: bc 2c 0a 4c vsrs.4x x4, dma24, s0, srssign1
+# CHECK: 62c: bc 2c ea 75 vsrs.4x x7, dmb11, s2, srssign1
+# CHECK: 630: bc 2c ba bd vsrs.4x x11, dma27, s3, srssign1
+# CHECK: 634: bc 2c 1a 3d vsrs.4x x3, dma26, s1, srssign1
+# CHECK: 638: bc 2c ca 0b vsrs.4x x0, dmb23, s0, srssign1
+# CHECK: 63c: bc 2c 2a aa vsrs.4x x10, dma20, s2, srssign1
+# CHECK: 640: bc 2c fa 21 vsrs.4x x2, dmb3, s3, srssign1
+# CHECK: 644: bc 2c da 53 vsrs.4x x5, dmb7, s1, srssign1
+# CHECK: 648: bc 2c ca d2 vsrs.4x x13, dmb5, s0, srssign1
+# CHECK: 64c: bc 2c 2a ff vsrs.4x x15, dma30, s2, srssign1
+# CHECK: 650: bc 2c fa 8e vsrs.4x x8, dmb29, s3, srssign1
+# CHECK: 654: bc 2c 9a c5 vsrs.4x x12, dma11, s1, srssign1
+# CHECK: 658: bc 2c 0a e4 vsrs.4x x14, dma8, s0, srssign1
+# CHECK: 65c: bc 2c 2a 97 vsrs.4x x9, dma14, s2, srssign1
+# CHECK: 660: bc 2c fa 68 vsrs.4x x6, dmb17, s3, srssign1
+# CHECK: 664: bc 2c 9a 1f vsrs.4x x1, dma31, s1, srssign1
+# CHECK: 668: bc 2c 4a 4b vsrs.4x x4, dmb22, s0, srssign1
+# CHECK: 66c: bc 2c aa 73 vsrs.4x x7, dma7, s2, srssign1
+# CHECK: 670: bc 2c fa b9 vsrs.4x x11, dmb19, s3, srssign1
+# CHECK: 674: bc 2c 5a 3f vsrs.4x x3, dmb30, s1, srssign1
+# CHECK: 678: bc 2c 8a 0e vsrs.4x x0, dma29, s0, srssign1
+# CHECK: 67c: bc 2c 2a a2 vsrs.4x x10, dma4, s2, srssign1
+# CHECK: 680: bc 2c fa 2f vsrs.4x x2, dmb31, s3, srssign1
+# CHECK: 684: bc 2c 9a 56 vsrs.4x x5, dma13, s1, srssign1
+# CHECK: 688: bc 2c 4a d5 vsrs.4x x13, dmb10, s0, srssign1
+# CHECK: 68c: bc 2c aa f8 vsrs.4x x15, dma17, s2, srssign1
+# CHECK: 690: bc 2c fa 80 vsrs.4x x8, dmb1, s3, srssign1
+# CHECK: 694: bc 2c 1a c1 vsrs.4x x12, dma2, s1, srssign1
+# CHECK: 698: bc 2c 4a e2 vsrs.4x x14, dmb4, s0, srssign1
+# CHECK: 69c: bc 2c 6a 9a vsrs.4x x9, dmb20, s2, srssign1
+# CHECK: 6a0: bc 2c 7a 66 vsrs.4x x6, dmb12, s3, srssign1
+# CHECK: 6a4: bc 2c da 16 vsrs.4x x1, dmb13, s1, srssign1
+# CHECK: 6a8: bc 2c 4a 4e vsrs.4x x4, dmb28, s0, srssign1
+# CHECK: 6ac: bc 2c aa 70 vsrs.4x x7, dma1, s2, srssign1
+# CHECK: 6b0: bc 2c 7a b7 vsrs.4x x11, dmb14, s3, srssign1
+# CHECK: 6b4: bc 2c 9a 3b vsrs.4x x3, dma23, s1, srssign1
+# CHECK: 6b8: bc 2c 8a 0c vsrs.4x x0, dma25, s0, srssign1
+# CHECK: 6bc: bc 2c ea aa vsrs.4x x10, dmb21, s2, srssign1
+# CHECK: 6c0: bc 2c 7a 20 vsrs.4x x2, dmb0, s3, srssign1
+# CHECK: 6c4: bc 2c 5a 58 vsrs.4x x5, dmb16, s1, srssign1
+# CHECK: 6c8: bc 2c 4a dd vsrs.4x x13, dmb26, s0, srssign1
+# CHECK: 6cc: bc 2c 2a f3 vsrs.4x x15, dma6, s2, srssign1
+# CHECK: 6d0: bc 2c 7a 83 vsrs.4x x8, dmb6, s3, srssign1
+# CHECK: 6d4: bc 2c 1a c0 vsrs.4x x12, dma0, s1, srssign1
+# CHECK: 6d8: bc 2c 4a e1 vsrs.4x x14, dmb2, s0, srssign1
+# CHECK: 6dc: bc 2c aa 9a vsrs.4x x9, dma21, s2, srssign1
+# CHECK: 6e0: bc 2c 7a 69 vsrs.4x x6, dmb18, s3, srssign1
+# CHECK: 6e4: bc 2c da 17 vsrs.4x x1, dmb15, s1, srssign1
+# CHECK: 6e8: bc 2c 0a 48 vsrs.4x x4, dma16, s0, srssign1
+# CHECK: 6ec: bc 2c 2a 75 vsrs.4x x7, dma10, s2, srssign1
+# CHECK: 6f0: bc 2c ba b7 vsrs.4x x11, dma15, s3, srssign1
+# CHECK: 6f4: bc 2c 5a 34 vsrs.4x x3, dmb8, s1, srssign1
+# CHECK: 6f8: bc 2c ca 0d vsrs.4x x0, dmb27, s0, srssign1
+# CHECK: 6fc: bc 2c ea ac vsrs.4x x10, dmb25, s2, srssign1
+# CHECK: 700: bc 2c ef 12 vsrs.4x x1, dmb[i1++], s3, srssign0
+# CHECK: 704: bc 2c 2f be vsrs.4x x11, dma[i7++], s1, srssign0
+# CHECK: 708: bc 2c 8f f8 vsrs.4x x15, dmb[i4++], s0, srssign0
+# CHECK: 70c: bc 2c 4f ac vsrs.4x x10, dma[i6++], s2, srssign0
+# CHECK: 710: bc 2c ef 74 vsrs.4x x7, dmb[i2++], s3, srssign0
+# CHECK: 714: bc 2c 2f 36 vsrs.4x x3, dma[i3++], s1, srssign0
+# CHECK: 718: bc 2c 8f 6a vsrs.4x x6, dmb[i5++], s0, srssign0
+# CHECK: 71c: bc 2c 4f 00 vsrs.4x x0, dma[i0++], s2, srssign0
+# CHECK: 720: bc 2c ef d2 vsrs.4x x13, dmb[i1++], s3, srssign0
+# CHECK: 724: bc 2c 2f 2e vsrs.4x x2, dma[i7++], s1, srssign0
+# CHECK: 728: bc 2c 8f 58 vsrs.4x x5, dmb[i4++], s0, srssign0
+# CHECK: 72c: bc 2c 4f ec vsrs.4x x14, dma[i6++], s2, srssign0
+# CHECK: 730: bc 2c ef 44 vsrs.4x x4, dmb[i2++], s3, srssign0
+# CHECK: 734: bc 2c 2f 96 vsrs.4x x9, dma[i3++], s1, srssign0
+# CHECK: 738: bc 2c 8f ca vsrs.4x x12, dmb[i5++], s0, srssign0
+# CHECK: 73c: bc 2c 4f 80 vsrs.4x x8, dma[i0++], s2, srssign0
+# CHECK: 740: bc 2c df cc vsrs.4x x12, dmb[i6++], s2, srssign1
+# CHECK: 744: bc 2c 1f f6 vsrs.4x x15, dma[i3++], s0, srssign1
+# CHECK: 748: bc 2c ff b0 vsrs.4x x11, dmb[i0++], s3, srssign1
+# CHECK: 74c: bc 2c 3f 8e vsrs.4x x8, dma[i7++], s1, srssign1
+# CHECK: 750: bc 2c df 58 vsrs.4x x5, dmb[i4++], s2, srssign1
+# CHECK: 754: bc 2c 1f 62 vsrs.4x x6, dma[i1++], s0, srssign1
+# CHECK: 758: bc 2c ff 04 vsrs.4x x0, dmb[i2++], s3, srssign1
+# CHECK: 75c: bc 2c 3f 7a vsrs.4x x7, dma[i5++], s1, srssign1
+# CHECK: 760: bc 2c df ac vsrs.4x x10, dmb[i6++], s2, srssign1
+# CHECK: 764: bc 2c 1f 96 vsrs.4x x9, dma[i3++], s0, srssign1
+# CHECK: 768: bc 2c ff 10 vsrs.4x x1, dmb[i0++], s3, srssign1
+# CHECK: 76c: bc 2c 3f de vsrs.4x x13, dma[i7++], s1, srssign1
+# CHECK: 770: bc 2c df e8 vsrs.4x x14, dmb[i4++], s2, srssign1
+# CHECK: 774: bc 2c 1f 22 vsrs.4x x2, dma[i1++], s0, srssign1
+# CHECK: 778: bc 2c ff 34 vsrs.4x x3, dmb[i2++], s3, srssign1
+# CHECK: 77c: bc 2c 3f 4a vsrs.4x x4, dma[i5++], s1, srssign1
+# CHECK: 780: bc 2c af 6f vsrs.4x x6, dmb[i7], s1, srssign0
+# CHECK: 784: bc 2c 4f 39 vsrs.4x x3, dma[i4], s2, srssign0
+# CHECK: 788: bc 2c 8f 9d vsrs.4x x9, dmb[i6], s0, srssign0
+# CHECK: 78c: bc 2c 6f 25 vsrs.4x x2, dma[i2], s3, srssign0
+# CHECK: 790: bc 2c af 5b vsrs.4x x5, dmb[i5], s1, srssign0
+# CHECK: 794: bc 2c 4f 07 vsrs.4x x0, dma[i3], s2, srssign0
+# CHECK: 798: bc 2c 8f e1 vsrs.4x x14, dmb[i0], s0, srssign0
+# CHECK: 79c: bc 2c 6f 73 vsrs.4x x7, dma[i1], s3, srssign0
+# CHECK: 7a0: bc 2c af df vsrs.4x x13, dmb[i7], s1, srssign0
+# CHECK: 7a4: bc 2c 4f a9 vsrs.4x x10, dma[i4], s2, srssign0
+# CHECK: 7a8: bc 2c 8f fd vsrs.4x x15, dmb[i6], s0, srssign0
+# CHECK: 7ac: bc 2c 6f 85 vsrs.4x x8, dma[i2], s3, srssign0
+# CHECK: 7b0: bc 2c af 1b vsrs.4x x1, dmb[i5], s1, srssign0
+# CHECK: 7b4: bc 2c 4f c7 vsrs.4x x12, dma[i3], s2, srssign0
+# CHECK: 7b8: bc 2c 8f b1 vsrs.4x x11, dmb[i0], s0, srssign0
+# CHECK: 7bc: bc 2c 6f 43 vsrs.4x x4, dma[i1], s3, srssign0
+# CHECK: 7c0: bc 2c 3f a9 vsrs.4x x10, dma[i4], s1, srssign1
+# CHECK: 7c4: bc 2c 9f 47 vsrs.4x x4, dmb[i3], s0, srssign1
+# CHECK: 7c8: bc 2c 5f 1b vsrs.4x x1, dma[i5], s2, srssign1
+# CHECK: 7cc: bc 2c ff 61 vsrs.4x x6, dmb[i0], s3, srssign1
+# CHECK: 7d0: bc 2c 3f 5d vsrs.4x x5, dma[i6], s1, srssign1
+# CHECK: 7d4: bc 2c 9f c3 vsrs.4x x12, dmb[i1], s0, srssign1
+# CHECK: 7d8: bc 2c 5f ff vsrs.4x x15, dma[i7], s2, srssign1
+# CHECK: 7dc: bc 2c ff 35 vsrs.4x x3, dmb[i2], s3, srssign1
+# CHECK: 7e0: bc 2c 3f 79 vsrs.4x x7, dma[i4], s1, srssign1
+# CHECK: 7e4: bc 2c 9f 97 vsrs.4x x9, dmb[i3], s0, srssign1
+# CHECK: 7e8: bc 2c 5f 2b vsrs.4x x2, dma[i5], s2, srssign1
+# CHECK: 7ec: bc 2c ff 81 vsrs.4x x8, dmb[i0], s3, srssign1
+# CHECK: 7f0: bc 2c 3f 0d vsrs.4x x0, dma[i6], s1, srssign1
+# CHECK: 7f4: bc 2c 9f e3 vsrs.4x x14, dmb[i1], s0, srssign1
+# CHECK: 7f8: bc 2c 5f df vsrs.4x x13, dma[i7], s2, srssign1
+# CHECK: 7fc: bc 2c ff b5 vsrs.4x x11, dmb[i2], s3, srssign1
+# CHECK: 800: bc a8 f2 56 vsrs.8x wl5, dmb27, s2, srssign0
+# CHECK: 804: bc a8 7a ef vsrs.8x wh14, dmb29, s3, srssign0
+# CHECK: 808: bc a8 2a 9e vsrs.8x wh9, dmb24, s1, srssign0
+# CHECK: 80c: bc a8 42 bb vsrs.8x wh11, dma13, s0, srssign0
+# CHECK: 810: bc a8 f2 74 vsrs.8x wl7, dmb19, s2, srssign0
+# CHECK: 814: bc a8 da b4 vsrs.8x wl11, dma19, s3, srssign0
+# CHECK: 818: bc a8 ea 23 vsrs.8x wl2, dmb15, s1, srssign0
+# CHECK: 81c: bc a8 02 d4 vsrs.8x wl13, dma16, s0, srssign0
+# CHECK: 820: bc a8 32 58 vsrs.8x wh5, dmb0, s2, srssign0
+# CHECK: 824: bc a8 fa f7 vsrs.8x wl15, dmb31, s3, srssign0
+# CHECK: 828: bc a8 ea 15 vsrs.8x wl1, dmb23, s1, srssign0
+# CHECK: 82c: bc a8 a2 32 vsrs.8x wl3, dmb10, s0, srssign0
+# CHECK: 830: bc a8 52 78 vsrs.8x wh7, dma1, s2, srssign0
+# CHECK: 834: bc a8 da 18 vsrs.8x wh1, dma3, s3, srssign0
+# CHECK: 838: bc a8 6a ab vsrs.8x wh10, dmb13, s1, srssign0
+# CHECK: 83c: bc a8 42 fd vsrs.8x wh15, dma21, s0, srssign0
+# CHECK: 840: bc a8 b2 4f vsrs.8x wh4, dmb30, s2, srssign0
+# CHECK: 844: bc a8 9a 86 vsrs.8x wl8, dma26, s3, srssign0
+# CHECK: 848: bc a8 ca 39 vsrs.8x wh3, dma7, s1, srssign0
+# CHECK: 84c: bc a8 22 c2 vsrs.8x wl12, dmb8, s0, srssign0
+# CHECK: 850: bc a8 92 00 vsrs.8x wl0, dma2, s2, srssign0
+# CHECK: 854: bc a8 9a 95 vsrs.8x wl9, dma22, s3, srssign0
+# CHECK: 858: bc a8 6a e2 vsrs.8x wl14, dmb9, s1, srssign0
+# CHECK: 85c: bc a8 e2 a1 vsrs.8x wl10, dmb7, s0, srssign0
+# CHECK: 860: bc a8 72 40 vsrs.8x wl4, dmb1, s2, srssign0
+# CHECK: 864: bc a8 7a 2e vsrs.8x wh2, dmb25, s3, srssign0
+# CHECK: 868: bc a8 2a 8b vsrs.8x wh8, dmb12, s1, srssign0
+# CHECK: 86c: bc a8 c2 6b vsrs.8x wh6, dma15, s0, srssign0
+# CHECK: 870: bc a8 92 0b vsrs.8x wh0, dma14, s2, srssign0
+# CHECK: 874: bc a8 da ca vsrs.8x wh12, dma11, s3, srssign0
+# CHECK: 878: bc a8 aa d9 vsrs.8x wh13, dmb6, s1, srssign0
+# CHECK: 87c: bc a8 a2 64 vsrs.8x wl6, dmb18, s0, srssign0
+# CHECK: 880: bc a8 b2 50 vsrs.8x wl5, dmb2, s2, srssign0
+# CHECK: 884: bc a8 da ed vsrs.8x wh14, dma23, s3, srssign0
+# CHECK: 888: bc a8 ca 9e vsrs.8x wh9, dma27, s1, srssign0
+# CHECK: 88c: bc a8 82 b9 vsrs.8x wh11, dma6, s0, srssign0
+# CHECK: 890: bc a8 72 75 vsrs.8x wl7, dmb21, s2, srssign0
+# CHECK: 894: bc a8 ba b6 vsrs.8x wl11, dmb26, s3, srssign0
+# CHECK: 898: bc a8 0a 27 vsrs.8x wl2, dma28, s1, srssign0
+# CHECK: 89c: bc a8 a2 d5 vsrs.8x wl13, dmb22, s0, srssign0
+# CHECK: 8a0: bc a8 32 5d vsrs.8x wh5, dmb20, s2, srssign0
+# CHECK: 8a4: bc a8 fa f0 vsrs.8x wl15, dmb3, s3, srssign0
+# CHECK: 8a8: bc a8 8a 12 vsrs.8x wl1, dma10, s1, srssign0
+# CHECK: 8ac: bc a8 a2 33 vsrs.8x wl3, dmb14, s0, srssign0
+# CHECK: 8b0: bc a8 f2 7a vsrs.8x wh7, dmb11, s2, srssign0
+# CHECK: 8b4: bc a8 5a 1c vsrs.8x wh1, dma17, s3, srssign0
+# CHECK: 8b8: bc a8 4a af vsrs.8x wh10, dma29, s1, srssign0
+# CHECK: 8bc: bc a8 82 fc vsrs.8x wh15, dma18, s0, srssign0
+# CHECK: 8c0: bc a8 12 4e vsrs.8x wh4, dma24, s2, srssign0
+# CHECK: 8c4: bc a8 5a 82 vsrs.8x wl8, dma9, s3, srssign0
+# CHECK: 8c8: bc a8 0a 3a vsrs.8x wh3, dma8, s1, srssign0
+# CHECK: 8cc: bc a8 02 c3 vsrs.8x wl12, dma12, s0, srssign0
+# CHECK: 8d0: bc a8 d2 07 vsrs.8x wl0, dma31, s2, srssign0
+# CHECK: 8d4: bc a8 1a 95 vsrs.8x wl9, dma20, s3, srssign0
+# CHECK: 8d8: bc a8 0a e1 vsrs.8x wl14, dma4, s1, srssign0
+# CHECK: 8dc: bc a8 22 a7 vsrs.8x wl10, dmb28, s0, srssign0
+# CHECK: 8e0: bc a8 72 44 vsrs.8x wl4, dmb17, s2, srssign0
+# CHECK: 8e4: bc a8 3a 2c vsrs.8x wh2, dmb16, s3, srssign0
+# CHECK: 8e8: bc a8 0a 88 vsrs.8x wh8, dma0, s1, srssign0
+# CHECK: 8ec: bc a8 62 69 vsrs.8x wh6, dmb5, s0, srssign0
+# CHECK: 8f0: bc a8 52 09 vsrs.8x wh0, dma5, s2, srssign0
+# CHECK: 8f4: bc a8 9a cf vsrs.8x wh12, dma30, s3, srssign0
+# CHECK: 8f8: bc a8 2a d9 vsrs.8x wh13, dmb4, s1, srssign0
+# CHECK: 8fc: bc a8 42 66 vsrs.8x wl6, dma25, s0, srssign0
+# CHECK: 900: bc a8 76 d5 vsrs.8x wl13, dmb21, s2, srssign1
+# CHECK: 904: bc a8 8e 32 vsrs.8x wl3, dma10, s1, srssign1
+# CHECK: 908: bc a8 de 6b vsrs.8x wh6, dma15, s3, srssign1
+# CHECK: 90c: bc a8 c6 c4 vsrs.8x wl12, dma19, s0, srssign1
+# CHECK: 910: bc a8 16 7c vsrs.8x wh7, dma16, s2, srssign1
+# CHECK: 914: bc a8 ce 5f vsrs.8x wh5, dma31, s1, srssign1
+# CHECK: 918: bc a8 7e e6 vsrs.8x wl14, dmb25, s3, srssign1
+# CHECK: 91c: bc a8 26 d8 vsrs.8x wh13, dmb0, s0, srssign1
+# CHECK: 920: bc a8 16 46 vsrs.8x wl4, dma24, s2, srssign1
+# CHECK: 924: bc a8 ae cd vsrs.8x wh12, dmb22, s1, srssign1
+# CHECK: 928: bc a8 9e 81 vsrs.8x wl8, dma6, s3, srssign1
+# CHECK: 92c: bc a8 a6 0a vsrs.8x wh0, dmb10, s0, srssign1
+# CHECK: 930: bc a8 56 b5 vsrs.8x wl11, dma21, s2, srssign1
+# CHECK: 934: bc a8 4e 07 vsrs.8x wl0, dma29, s1, srssign1
+# CHECK: 938: bc a8 de fa vsrs.8x wh15, dma11, s3, srssign1
+# CHECK: 93c: bc a8 66 9f vsrs.8x wh9, dmb29, s0, srssign1
+# CHECK: 940: bc a8 76 19 vsrs.8x wh1, dmb5, s2, srssign1
+# CHECK: 944: bc a8 4e 39 vsrs.8x wh3, dma5, s1, srssign1
+# CHECK: 948: bc a8 3e 74 vsrs.8x wl7, dmb16, s3, srssign1
+# CHECK: 94c: bc a8 06 8d vsrs.8x wh8, dma20, s0, srssign1
+# CHECK: 950: bc a8 56 e8 vsrs.8x wh14, dma1, s2, srssign1
+# CHECK: 954: bc a8 6e 2c vsrs.8x wh2, dmb17, s1, srssign1
+# CHECK: 958: bc a8 5e f3 vsrs.8x wl15, dma13, s3, srssign1
+# CHECK: 95c: bc a8 06 ab vsrs.8x wh10, dma12, s0, srssign1
+# CHECK: 960: bc a8 76 60 vsrs.8x wl6, dmb1, s2, srssign1
+# CHECK: 964: bc a8 2e 4e vsrs.8x wh4, dmb24, s1, srssign1
+# CHECK: 968: bc a8 fe 55 vsrs.8x wl5, dmb23, s3, srssign1
+# CHECK: 96c: bc a8 06 17 vsrs.8x wl1, dma28, s0, srssign1
+# CHECK: 970: bc a8 96 26 vsrs.8x wl2, dma26, s2, srssign1
+# CHECK: 974: bc a8 0e ba vsrs.8x wh11, dma8, s1, srssign1
+# CHECK: 978: bc a8 de 90 vsrs.8x wl9, dma3, s3, srssign1
+# CHECK: 97c: bc a8 c6 a6 vsrs.8x wl10, dma27, s0, srssign1
+# CHECK: 980: bc a8 96 d5 vsrs.8x wl13, dma22, s2, srssign1
+# CHECK: 984: bc a8 8e 30 vsrs.8x wl3, dma2, s1, srssign1
+# CHECK: 988: bc a8 5e 6c vsrs.8x wh6, dma17, s3, srssign1
+# CHECK: 98c: bc a8 a6 c6 vsrs.8x wl12, dmb26, s0, srssign1
+# CHECK: 990: bc a8 76 7b vsrs.8x wh7, dmb13, s2, srssign1
+# CHECK: 994: bc a8 2e 5f vsrs.8x wh5, dmb28, s1, srssign1
+# CHECK: 998: bc a8 5e e6 vsrs.8x wl14, dma25, s3, srssign1
+# CHECK: 99c: bc a8 e6 dc vsrs.8x wh13, dmb19, s0, srssign1
+# CHECK: 9a0: bc a8 b6 43 vsrs.8x wl4, dmb14, s2, srssign1
+# CHECK: 9a4: bc a8 6e ca vsrs.8x wh12, dmb9, s1, srssign1
+# CHECK: 9a8: bc a8 fe 82 vsrs.8x wl8, dmb11, s3, srssign1
+# CHECK: 9ac: bc a8 26 0d vsrs.8x wh0, dmb20, s0, srssign1
+# CHECK: 9b0: bc a8 b6 b7 vsrs.8x wl11, dmb30, s2, srssign1
+# CHECK: 9b4: bc a8 8e 03 vsrs.8x wl0, dma14, s1, srssign1
+# CHECK: 9b8: bc a8 be f8 vsrs.8x wh15, dmb2, s3, srssign1
+# CHECK: 9bc: bc a8 e6 99 vsrs.8x wh9, dmb7, s0, srssign1
+# CHECK: 9c0: bc a8 b6 19 vsrs.8x wh1, dmb6, s2, srssign1
+# CHECK: 9c4: bc a8 ee 38 vsrs.8x wh3, dmb3, s1, srssign1
+# CHECK: 9c8: bc a8 9e 74 vsrs.8x wl7, dma18, s3, srssign1
+# CHECK: 9cc: bc a8 86 8f vsrs.8x wh8, dma30, s0, srssign1
+# CHECK: 9d0: bc a8 56 ea vsrs.8x wh14, dma9, s2, srssign1
+# CHECK: 9d4: bc a8 2e 2a vsrs.8x wh2, dmb8, s1, srssign1
+# CHECK: 9d8: bc a8 3e f1 vsrs.8x wl15, dmb4, s3, srssign1
+# CHECK: 9dc: bc a8 c6 ad vsrs.8x wh10, dma23, s0, srssign1
+# CHECK: 9e0: bc a8 36 63 vsrs.8x wl6, dmb12, s2, srssign1
+# CHECK: 9e4: bc a8 ce 49 vsrs.8x wh4, dma7, s1, srssign1
+# CHECK: 9e8: bc a8 fe 56 vsrs.8x wl5, dmb27, s3, srssign1
+# CHECK: 9ec: bc a8 e6 17 vsrs.8x wl1, dmb31, s0, srssign1
+# CHECK: 9f0: bc a8 16 21 vsrs.8x wl2, dma4, s2, srssign1
+# CHECK: 9f4: bc a8 ee bb vsrs.8x wh11, dmb15, s1, srssign1
+# CHECK: 9f8: bc a8 be 94 vsrs.8x wl9, dmb18, s3, srssign1
+# CHECK: 9fc: bc a8 06 a0 vsrs.8x wl10, dma0, s0, srssign1
+# CHECK: a00: bc 2c 04 eb vsrs.8x wh14, dma[i3++], s0, srssign0
+# CHECK: a04: bc 2c 74 40 vsrs.8x wl4, dmb[i0++], s3, srssign0
+# CHECK: a08: bc 2c 24 8c vsrs.8x wh8, dma[i4++], s2, srssign0
+# CHECK: a0c: bc 2c 54 be vsrs.8x wh11, dmb[i6++], s1, srssign0
+# CHECK: a10: bc 2c 04 02 vsrs.8x wl0, dma[i2++], s0, srssign0
+# CHECK: a14: bc 2c 74 c9 vsrs.8x wh12, dmb[i1++], s3, srssign0
+# CHECK: a18: bc 2c 24 df vsrs.8x wh13, dma[i7++], s2, srssign0
+# CHECK: a1c: bc 2c 54 65 vsrs.8x wl6, dmb[i5++], s1, srssign0
+# CHECK: a20: bc 2c 04 d3 vsrs.8x wl13, dma[i3++], s0, srssign0
+# CHECK: a24: bc 2c 74 50 vsrs.8x wl5, dmb[i0++], s3, srssign0
+# CHECK: a28: bc 2c 24 4c vsrs.8x wh4, dma[i4++], s2, srssign0
+# CHECK: a2c: bc 2c 54 1e vsrs.8x wh1, dmb[i6++], s1, srssign0
+# CHECK: a30: bc 2c 04 9a vsrs.8x wh9, dma[i2++], s0, srssign0
+# CHECK: a34: bc 2c 74 a1 vsrs.8x wl10, dmb[i1++], s3, srssign0
+# CHECK: a38: bc 2c 24 ff vsrs.8x wh15, dma[i7++], s2, srssign0
+# CHECK: a3c: bc 2c 54 35 vsrs.8x wl3, dmb[i5++], s1, srssign0
+# CHECK: a40: bc 2c 04 5b vsrs.8x wh5, dma[i3++], s0, srssign0
+# CHECK: a44: bc 2c 74 c0 vsrs.8x wl12, dmb[i0++], s3, srssign0
+# CHECK: a48: bc 2c 24 b4 vsrs.8x wl11, dma[i4++], s2, srssign0
+# CHECK: a4c: bc 2c 54 16 vsrs.8x wl1, dmb[i6++], s1, srssign0
+# CHECK: a50: bc 2c 04 72 vsrs.8x wl7, dma[i2++], s0, srssign0
+# CHECK: a54: bc 2c 74 21 vsrs.8x wl2, dmb[i1++], s3, srssign0
+# CHECK: a58: bc 2c 24 2f vsrs.8x wh2, dma[i7++], s2, srssign0
+# CHECK: a5c: bc 2c 54 85 vsrs.8x wl8, dmb[i5++], s1, srssign0
+# CHECK: a60: bc 2c 04 ab vsrs.8x wh10, dma[i3++], s0, srssign0
+# CHECK: a64: bc 2c 74 08 vsrs.8x wh0, dmb[i0++], s3, srssign0
+# CHECK: a68: bc 2c 24 3c vsrs.8x wh3, dma[i4++], s2, srssign0
+# CHECK: a6c: bc 2c 54 e6 vsrs.8x wl14, dmb[i6++], s1, srssign0
+# CHECK: a70: bc 2c 04 92 vsrs.8x wl9, dma[i2++], s0, srssign0
+# CHECK: a74: bc 2c 74 f1 vsrs.8x wl15, dmb[i1++], s3, srssign0
+# CHECK: a78: bc 2c 24 7f vsrs.8x wh7, dma[i7++], s2, srssign0
+# CHECK: a7c: bc 2c 54 6d vsrs.8x wh6, dmb[i5++], s1, srssign0
+# CHECK: a80: bc 2c 0c 9d vsrs.8x wh9, dma[i5++], s0, srssign1
+# CHECK: a84: bc 2c 7c 82 vsrs.8x wl8, dmb[i2++], s3, srssign1
+# CHECK: a88: bc 2c 2c be vsrs.8x wh11, dma[i6++], s2, srssign1
+# CHECK: a8c: bc 2c 5c e7 vsrs.8x wl14, dmb[i7++], s1, srssign1
+# CHECK: a90: bc 2c 0c f1 vsrs.8x wl15, dma[i1++], s0, srssign1
+# CHECK: a94: bc 2c 7c d0 vsrs.8x wl13, dmb[i0++], s3, srssign1
+# CHECK: a98: bc 2c 2c 94 vsrs.8x wl9, dma[i4++], s2, srssign1
+# CHECK: a9c: bc 2c 5c c3 vsrs.8x wl12, dmb[i3++], s1, srssign1
+# CHECK: aa0: bc 2c 0c fd vsrs.8x wh15, dma[i5++], s0, srssign1
+# CHECK: aa4: bc 2c 7c 12 vsrs.8x wl1, dmb[i2++], s3, srssign1
+# CHECK: aa8: bc 2c 2c a6 vsrs.8x wl10, dma[i6++], s2, srssign1
+# CHECK: aac: bc 2c 5c 1f vsrs.8x wh1, dmb[i7++], s1, srssign1
+# CHECK: ab0: bc 2c 0c 69 vsrs.8x wh6, dma[i1++], s0, srssign1
+# CHECK: ab4: bc 2c 7c d8 vsrs.8x wh13, dmb[i0++], s3, srssign1
+# CHECK: ab8: bc 2c 2c 64 vsrs.8x wl6, dma[i4++], s2, srssign1
+# CHECK: abc: bc 2c 5c cb vsrs.8x wh12, dmb[i3++], s1, srssign1
+# CHECK: ac0: bc 2c 0c 2d vsrs.8x wh2, dma[i5++], s0, srssign1
+# CHECK: ac4: bc 2c 7c 5a vsrs.8x wh5, dmb[i2++], s3, srssign1
+# CHECK: ac8: bc 2c 2c 26 vsrs.8x wl2, dma[i6++], s2, srssign1
+# CHECK: acc: bc 2c 5c 3f vsrs.8x wh3, dmb[i7++], s1, srssign1
+# CHECK: ad0: bc 2c 0c e9 vsrs.8x wh14, dma[i1++], s0, srssign1
+# CHECK: ad4: bc 2c 7c 50 vsrs.8x wl5, dmb[i0++], s3, srssign1
+# CHECK: ad8: bc 2c 2c 44 vsrs.8x wl4, dma[i4++], s2, srssign1
+# CHECK: adc: bc 2c 5c 03 vsrs.8x wl0, dmb[i3++], s1, srssign1
+# CHECK: ae0: bc 2c 0c 4d vsrs.8x wh4, dma[i5++], s0, srssign1
+# CHECK: ae4: bc 2c 7c 72 vsrs.8x wl7, dmb[i2++], s3, srssign1
+# CHECK: ae8: bc 2c 2c 0e vsrs.8x wh0, dma[i6++], s2, srssign1
+# CHECK: aec: bc 2c 5c af vsrs.8x wh10, dmb[i7++], s1, srssign1
+# CHECK: af0: bc 2c 0c 79 vsrs.8x wh7, dma[i1++], s0, srssign1
+# CHECK: af4: bc 2c 7c b0 vsrs.8x wl11, dmb[i0++], s3, srssign1
+# CHECK: af8: bc 2c 2c 34 vsrs.8x wl3, dma[i4++], s2, srssign1
+# CHECK: afc: bc 2c 5c 8b vsrs.8x wh8, dmb[i3++], s1, srssign1
+# CHECK: b00: bc 2c c4 c2 vsrs.8x wl12, dmb[i2], s0, srssign0
+# CHECK: b04: bc 2c b4 fc vsrs.8x wh15, dma[i4], s3, srssign0
+# CHECK: b08: bc 2c d4 2b vsrs.8x wh2, dmb[i3], s1, srssign0
+# CHECK: b0c: bc 2c a4 85 vsrs.8x wl8, dma[i5], s2, srssign0
+# CHECK: b10: bc 2c c4 a9 vsrs.8x wh10, dmb[i1], s0, srssign0
+# CHECK: b14: bc 2c b4 57 vsrs.8x wl5, dma[i7], s3, srssign0
+# CHECK: b18: bc 2c d4 08 vsrs.8x wh0, dmb[i0], s1, srssign0
+# CHECK: b1c: bc 2c a4 6e vsrs.8x wh6, dma[i6], s2, srssign0
+# CHECK: b20: bc 2c c4 72 vsrs.8x wl7, dmb[i2], s0, srssign0
+# CHECK: b24: bc 2c b4 ec vsrs.8x wh14, dma[i4], s3, srssign0
+# CHECK: b28: bc 2c d4 a3 vsrs.8x wl10, dmb[i3], s1, srssign0
+# CHECK: b2c: bc 2c a4 25 vsrs.8x wl2, dma[i5], s2, srssign0
+# CHECK: b30: bc 2c c4 91 vsrs.8x wl9, dmb[i1], s0, srssign0
+# CHECK: b34: bc 2c b4 37 vsrs.8x wl3, dma[i7], s3, srssign0
+# CHECK: b38: bc 2c d4 b8 vsrs.8x wh11, dmb[i0], s1, srssign0
+# CHECK: b3c: bc 2c a4 e6 vsrs.8x wl14, dma[i6], s2, srssign0
+# CHECK: b40: bc 2c c4 42 vsrs.8x wl4, dmb[i2], s0, srssign0
+# CHECK: b44: bc 2c b4 7c vsrs.8x wh7, dma[i4], s3, srssign0
+# CHECK: b48: bc 2c d4 cb vsrs.8x wh12, dmb[i3], s1, srssign0
+# CHECK: b4c: bc 2c a4 3d vsrs.8x wh3, dma[i5], s2, srssign0
+# CHECK: b50: bc 2c c4 59 vsrs.8x wh5, dmb[i1], s0, srssign0
+# CHECK: b54: bc 2c b4 d7 vsrs.8x wl13, dma[i7], s3, srssign0
+# CHECK: b58: bc 2c d4 98 vsrs.8x wh9, dmb[i0], s1, srssign0
+# CHECK: b5c: bc 2c a4 8e vsrs.8x wh8, dma[i6], s2, srssign0
+# CHECK: b60: bc 2c c4 da vsrs.8x wh13, dmb[i2], s0, srssign0
+# CHECK: b64: bc 2c b4 14 vsrs.8x wl1, dma[i4], s3, srssign0
+# CHECK: b68: bc 2c d4 03 vsrs.8x wl0, dmb[i3], s1, srssign0
+# CHECK: b6c: bc 2c a4 b5 vsrs.8x wl11, dma[i5], s2, srssign0
+# CHECK: b70: bc 2c c4 f1 vsrs.8x wl15, dmb[i1], s0, srssign0
+# CHECK: b74: bc 2c b4 1f vsrs.8x wh1, dma[i7], s3, srssign0
+# CHECK: b78: bc 2c d4 48 vsrs.8x wh4, dmb[i0], s1, srssign0
+# CHECK: b7c: bc 2c a4 66 vsrs.8x wl6, dma[i6], s2, srssign0
+# CHECK: b80: bc 2c ec 6d vsrs.8x wh6, dmb[i5], s2, srssign1
+# CHECK: b84: bc 2c 8c f9 vsrs.8x wh15, dma[i1], s0, srssign1
+# CHECK: b88: bc 2c fc 28 vsrs.8x wh2, dmb[i0], s3, srssign1
+# CHECK: b8c: bc 2c 9c 92 vsrs.8x wl9, dma[i2], s1, srssign1
+# CHECK: b90: bc 2c ec 0b vsrs.8x wh0, dmb[i3], s2, srssign1
+# CHECK: b94: bc 2c 8c 1e vsrs.8x wh1, dma[i6], s0, srssign1
+# CHECK: b98: bc 2c fc c7 vsrs.8x wl12, dmb[i7], s3, srssign1
+# CHECK: b9c: bc 2c 9c 4c vsrs.8x wh4, dma[i4], s1, srssign1
+# CHECK: ba0: bc 2c ec 85 vsrs.8x wl8, dmb[i5], s2, srssign1
+# CHECK: ba4: bc 2c 8c 61 vsrs.8x wl6, dma[i1], s0, srssign1
+# CHECK: ba8: bc 2c fc e8 vsrs.8x wh14, dmb[i0], s3, srssign1
+# CHECK: bac: bc 2c 9c 12 vsrs.8x wl1, dma[i2], s1, srssign1
+# CHECK: bb0: bc 2c ec 03 vsrs.8x wl0, dmb[i3], s2, srssign1
+# CHECK: bb4: bc 2c 8c 5e vsrs.8x wh5, dma[i6], s0, srssign1
+# CHECK: bb8: bc 2c fc f7 vsrs.8x wl15, dmb[i7], s3, srssign1
+# CHECK: bbc: bc 2c 9c a4 vsrs.8x wl10, dma[i4], s1, srssign1
+# CHECK: bc0: bc 2c ec 8d vsrs.8x wh8, dmb[i5], s2, srssign1
+# CHECK: bc4: bc 2c 8c 21 vsrs.8x wl2, dma[i1], s0, srssign1
+# CHECK: bc8: bc 2c fc 38 vsrs.8x wh3, dmb[i0], s3, srssign1
+# CHECK: bcc: bc 2c 9c aa vsrs.8x wh10, dma[i2], s1, srssign1
+# CHECK: bd0: bc 2c ec 73 vsrs.8x wl7, dmb[i3], s2, srssign1
+# CHECK: bd4: bc 2c 8c 56 vsrs.8x wl5, dma[i6], s0, srssign1
+# CHECK: bd8: bc 2c fc bf vsrs.8x wh11, dmb[i7], s3, srssign1
+# CHECK: bdc: bc 2c 9c 9c vsrs.8x wh9, dma[i4], s1, srssign1
+# CHECK: be0: bc 2c ec b5 vsrs.8x wl11, dmb[i5], s2, srssign1
+# CHECK: be4: bc 2c 8c 79 vsrs.8x wh7, dma[i1], s0, srssign1
+# CHECK: be8: bc 2c fc 40 vsrs.8x wl4, dmb[i0], s3, srssign1
+# CHECK: bec: bc 2c 9c e2 vsrs.8x wl14, dma[i2], s1, srssign1
+# CHECK: bf0: bc 2c ec cb vsrs.8x wh12, dmb[i3], s2, srssign1
+# CHECK: bf4: bc 2c 8c de vsrs.8x wh13, dma[i6], s0, srssign1
+# CHECK: bf8: bc 2c fc d7 vsrs.8x wl13, dmb[i7], s3, srssign1
+# CHECK: bfc: bc 2c 9c 34 vsrs.8x wl3, dma[i4], s1, srssign1
+# CHECK: c00: bc ac ca b3 vsrs.8x wl11, y3, s3, srssign0
+# CHECK: c04: bc ac 4a 92 vsrs.8x wl9, y2, s1, srssign0
+# CHECK: c08: bc ac 8a 26 vsrs.8x wl2, y6, s2, srssign0
+# CHECK: c0c: bc ac 0a d5 vsrs.8x wl13, y5, s0, srssign0
+# CHECK: c10: bc ac ca 47 vsrs.8x wl4, y7, s3, srssign0
+# CHECK: c14: bc ac 4a c0 vsrs.8x wl12, y0, s1, srssign0
+# CHECK: c18: bc ac 8a 74 vsrs.8x wl7, y4, s2, srssign0
+# CHECK: c1c: bc ac 0a 39 vsrs.8x wh3, y1, s0, srssign0
+# CHECK: c20: bc ac ca 4b vsrs.8x wh4, y3, s3, srssign0
+# CHECK: c24: bc ac 4a 02 vsrs.8x wl0, y2, s1, srssign0
+# CHECK: c28: bc ac 8a 6e vsrs.8x wh6, y6, s2, srssign0
+# CHECK: c2c: bc ac 0a fd vsrs.8x wh15, y5, s0, srssign0
+# CHECK: c30: bc ac ca 17 vsrs.8x wl1, y7, s3, srssign0
+# CHECK: c34: bc ac 4a 08 vsrs.8x wh0, y0, s1, srssign0
+# CHECK: c38: bc ac 8a e4 vsrs.8x wl14, y4, s2, srssign0
+# CHECK: c3c: bc ac 0a a9 vsrs.8x wh10, y1, s0, srssign0
+# CHECK: c40: bc ac ca 83 vsrs.8x wl8, y3, s3, srssign0
+# CHECK: c44: bc ac 4a ba vsrs.8x wh11, y2, s1, srssign0
+# CHECK: c48: bc ac 8a 1e vsrs.8x wh1, y6, s2, srssign0
+# CHECK: c4c: bc ac 0a f5 vsrs.8x wl15, y5, s0, srssign0
+# CHECK: c50: bc ac ca 37 vsrs.8x wl3, y7, s3, srssign0
+# CHECK: c54: bc ac 4a 28 vsrs.8x wh2, y0, s1, srssign0
+# CHECK: c58: bc ac 8a 5c vsrs.8x wh5, y4, s2, srssign0
+# CHECK: c5c: bc ac 0a 99 vsrs.8x wh9, y1, s0, srssign0
+# CHECK: c60: bc ac ca db vsrs.8x wh13, y3, s3, srssign0
+# CHECK: c64: bc ac 4a 52 vsrs.8x wl5, y2, s1, srssign0
+# CHECK: c68: bc ac 8a 8e vsrs.8x wh8, y6, s2, srssign0
+# CHECK: c6c: bc ac 0a a5 vsrs.8x wl10, y5, s0, srssign0
+# CHECK: c70: bc ac ca 7f vsrs.8x wh7, y7, s3, srssign0
+# CHECK: c74: bc ac 4a e8 vsrs.8x wh14, y0, s1, srssign0
+# CHECK: c78: bc ac 8a cc vsrs.8x wh12, y4, s2, srssign0
+# CHECK: c7c: bc ac 0a 61 vsrs.8x wl6, y1, s0, srssign0
+# CHECK: c80: bc ac 6a 0b vsrs.8x wh0, y3, s1, srssign1
+# CHECK: c84: bc ac ea f9 vsrs.8x wh15, y1, s3, srssign1
+# CHECK: c88: bc ac aa bd vsrs.8x wh11, y5, s2, srssign1
+# CHECK: c8c: bc ac 2a 80 vsrs.8x wl8, y0, s0, srssign1
+# CHECK: c90: bc ac 6a 1e vsrs.8x wh1, y6, s1, srssign1
+# CHECK: c94: bc ac ea d4 vsrs.8x wl13, y4, s3, srssign1
+# CHECK: c98: bc ac aa f2 vsrs.8x wl15, y2, s2, srssign1
+# CHECK: c9c: bc ac 2a 07 vsrs.8x wl0, y7, s0, srssign1
+# CHECK: ca0: bc ac 6a 5b vsrs.8x wh5, y3, s1, srssign1
+# CHECK: ca4: bc ac ea 31 vsrs.8x wl3, y1, s3, srssign1
+# CHECK: ca8: bc ac aa ed vsrs.8x wh14, y5, s2, srssign1
+# CHECK: cac: bc ac 2a 10 vsrs.8x wl1, y0, s0, srssign1
+# CHECK: cb0: bc ac 6a c6 vsrs.8x wl12, y6, s1, srssign1
+# CHECK: cb4: bc ac ea a4 vsrs.8x wl10, y4, s3, srssign1
+# CHECK: cb8: bc ac aa b2 vsrs.8x wl11, y2, s2, srssign1
+# CHECK: cbc: bc ac 2a 8f vsrs.8x wh8, y7, s0, srssign1
+# CHECK: cc0: bc ac 6a 2b vsrs.8x wh2, y3, s1, srssign1
+# CHECK: cc4: bc ac ea 41 vsrs.8x wl4, y1, s3, srssign1
+# CHECK: cc8: bc ac aa e5 vsrs.8x wl14, y5, s2, srssign1
+# CHECK: ccc: bc ac 2a 38 vsrs.8x wh3, y0, s0, srssign1
+# CHECK: cd0: bc ac 6a 9e vsrs.8x wh9, y6, s1, srssign1
+# CHECK: cd4: bc ac ea dc vsrs.8x wh13, y4, s3, srssign1
+# CHECK: cd8: bc ac aa ca vsrs.8x wh12, y2, s2, srssign1
+# CHECK: cdc: bc ac 2a 97 vsrs.8x wl9, y7, s0, srssign1
+# CHECK: ce0: bc ac 6a 73 vsrs.8x wl7, y3, s1, srssign1
+# CHECK: ce4: bc ac ea 69 vsrs.8x wh6, y1, s3, srssign1
+# CHECK: ce8: bc ac aa 25 vsrs.8x wl2, y5, s2, srssign1
+# CHECK: cec: bc ac 2a 60 vsrs.8x wl6, y0, s0, srssign1
+# CHECK: cf0: bc ac 6a 7e vsrs.8x wh7, y6, s1, srssign1
+# CHECK: cf4: bc ac ea 54 vsrs.8x wl5, y4, s3, srssign1
+# CHECK: cf8: bc ac aa aa vsrs.8x wh10, y2, s2, srssign1
+# CHECK: cfc: bc ac 2a 4f vsrs.8x wh4, y7, s0, srssign1

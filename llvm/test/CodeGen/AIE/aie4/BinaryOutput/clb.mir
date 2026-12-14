@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CLB
+    $r2 = CLB $r30
+    $r29 = CLB $r26
+    $r21 = CLB $r29
+    $r25 = CLB $r6
+    $r11 = CLB $r15
+    $r7 = CLB $r31
+    $r27 = CLB $r28
+    $r13 = CLB $r18
+    $r1 = CLB $r7
+    $r14 = CLB $r16
+    $r30 = CLB $r25
+    $r26 = CLB $r4
+    $r19 = CLB $r12
+    $r3 = CLB $r21
+    $r10 = CLB $r3
+    $r20 = CLB $r1
+    $r15 = CLB $r20
+    $r12 = CLB $r23
+    $r31 = CLB $r5
+    $r4 = CLB $r13
+    $r6 = CLB $r27
+    $r18 = CLB $r10
+    $r9 = CLB $r22
+    $r16 = CLB $r14
+    $r5 = CLB $r11
+    $r17 = CLB $r17
+    $r24 = CLB $r19
+    $r28 = CLB $r2
+    $r22 = CLB $r0
+    $r8 = CLB $r9
+    $r23 = CLB $r24
+    $r0 = CLB $r8
+...
+
+# CHECK: 0: bc ba 81 f0 clb r2, r30
+# CHECK: 4: bc ba 41 d7 clb r29, r26
+# CHECK: 8: bc ba 41 ed clb r21, r29
+# CHECK: c: bc ba 41 36 clb r25, r6
+# CHECK: 10: bc ba c1 7a clb r11, r15
+# CHECK: 14: bc ba c1 f9 clb r7, r31
+# CHECK: 18: bc ba c1 e6 clb r27, r28
+# CHECK: 1c: bc ba 41 93 clb r13, r18
+# CHECK: 20: bc ba 41 38 clb r1, r7
+# CHECK: 24: bc ba 81 83 clb r14, r16
+# CHECK: 28: bc ba 81 cf clb r30, r25
+# CHECK: 2c: bc ba 81 26 clb r26, r4
+# CHECK: 30: bc ba c1 64 clb r19, r12
+# CHECK: 34: bc ba c1 a8 clb r3, r21
+# CHECK: 38: bc ba 81 1a clb r10, r3
+# CHECK: 3c: bc ba 01 0d clb r20, r1
+# CHECK: 40: bc ba c1 a3 clb r15, r20
+# CHECK: 44: bc ba 01 bb clb r12, r23
+# CHECK: 48: bc ba c1 2f clb r31, r5
+# CHECK: 4c: bc ba 01 69 clb r4, r13
+# CHECK: 50: bc ba 81 d9 clb r6, r27
+# CHECK: 54: bc ba 81 54 clb r18, r10
+# CHECK: 58: bc ba 41 b2 clb r9, r22
+# CHECK: 5c: bc ba 01 74 clb r16, r14
+# CHECK: 60: bc ba 41 59 clb r5, r11
+# CHECK: 64: bc ba 41 8c clb r17, r17
+# CHECK: 68: bc ba 01 9e clb r24, r19
+# CHECK: 6c: bc ba 01 17 clb r28, r2
+# CHECK: 70: bc ba 81 05 clb r22, r0
+# CHECK: 74: bc ba 01 4a clb r8, r9
+# CHECK: 78: bc ba c1 c5 clb r23, r24
+# CHECK: 7c: bc ba 01 40 clb r0, r8

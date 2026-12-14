@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; XOR
+    $r4 = XOR $r19, $r30
+    $r10 = XOR $r20, $r5
+    $r24 = XOR $r21, $r21
+    $r25 = XOR $r7, $r11
+    $r8 = XOR $r3, $r19
+    $r14 = XOR $r0, $r3
+    $r17 = XOR $r16, $r25
+    $r13 = XOR $r18, $r12
+    $r28 = XOR $r30, $r24
+    $r7 = XOR $r10, $r26
+    $r20 = XOR $r4, $r8
+    $r30 = XOR $r11, $r13
+    $r23 = XOR $r22, $r10
+    $r26 = XOR $r14, $r18
+    $r29 = XOR $r15, $r28
+    $r11 = XOR $r2, $r22
+    $r0 = XOR $r6, $r0
+    $r16 = XOR $r26, $r27
+    $r21 = XOR $r8, $r4
+    $r18 = XOR $r9, $r2
+    $r12 = XOR $r17, $r29
+    $r6 = XOR $r24, $r15
+    $r27 = XOR $r5, $r20
+    $r19 = XOR $r29, $r14
+    $r15 = XOR $r23, $r7
+    $r9 = XOR $r25, $r17
+    $r5 = XOR $r13, $r6
+    $r1 = XOR $r1, $r1
+    $r2 = XOR $r31, $r23
+    $r3 = XOR $r27, $r9
+    $r22 = XOR $r28, $r16
+    $r31 = XOR $r12, $r31
+...
+
+# CHECK: 0: bc c2 3c 99 xor r4, r19, r30
+# CHECK: 4: bc c2 8a a2 xor r10, r20, r5
+# CHECK: 8: bc c2 2a ae xor r24, r21, r21
+# CHECK: c: bc c2 56 3e xor r25, r7, r11
+# CHECK: 10: bc c2 26 1a xor r8, r3, r19
+# CHECK: 14: bc c2 86 03 xor r14, r0, r3
+# CHECK: 18: bc c2 72 84 xor r17, r16, r25
+# CHECK: 1c: bc c2 58 93 xor r13, r18, r12
+# CHECK: 20: bc c2 30 f7 xor r28, r30, r24
+# CHECK: 24: bc c2 f4 51 xor r7, r10, r26
+# CHECK: 28: bc c2 10 25 xor r20, r4, r8
+# CHECK: 2c: bc c2 9a 5f xor r30, r11, r13
+# CHECK: 30: bc c2 d4 b5 xor r23, r22, r10
+# CHECK: 34: bc c2 a4 76 xor r26, r14, r18
+# CHECK: 38: bc c2 78 7f xor r29, r15, r28
+# CHECK: 3c: bc c2 ec 12 xor r11, r2, r22
+# CHECK: 40: bc c2 00 30 xor r0, r6, r0
+# CHECK: 44: bc c2 36 d4 xor r16, r26, r27
+# CHECK: 48: bc c2 48 45 xor r21, r8, r4
+# CHECK: 4c: bc c2 84 4c xor r18, r9, r2
+# CHECK: 50: bc c2 3a 8b xor r12, r17, r29
+# CHECK: 54: bc c2 9e c1 xor r6, r24, r15
+# CHECK: 58: bc c2 e8 2e xor r27, r5, r20
+# CHECK: 5c: bc c2 dc ec xor r19, r29, r14
+# CHECK: 60: bc c2 ce bb xor r15, r23, r7
+# CHECK: 64: bc c2 62 ca xor r9, r25, r17
+# CHECK: 68: bc c2 4c 69 xor r5, r13, r6
+# CHECK: 6c: bc c2 42 08 xor r1, r1, r1
+# CHECK: 70: bc c2 ae f8 xor r2, r31, r23
+# CHECK: 74: bc c2 d2 d8 xor r3, r27, r9
+# CHECK: 78: bc c2 a0 e5 xor r22, r28, r16
+# CHECK: 7c: bc c2 fe 67 xor r31, r12, r31

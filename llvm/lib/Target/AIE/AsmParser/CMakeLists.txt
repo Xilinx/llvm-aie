@@ -10,6 +10,7 @@ add_llvm_component_library(LLVMAIEAsmParser
   AIE2AsmParser.cpp
   AIE2PAsmParser.cpp
   AIE2PSAsmParser.cpp
+  AIE4AsmParser.cpp
   AIEBaseOperand.cpp
 
   LINK_COMPONENTS

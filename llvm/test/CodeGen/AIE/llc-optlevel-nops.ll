@@ -11,6 +11,8 @@
 ; RUN: llc -mtriple=aie2p -O2 < %s | FileCheck %s --check-prefix=AIE2P-O2
 ; RUN: llc -mtriple=aie2ps -O0 < %s | FileCheck %s --check-prefix=AIE2P-O0
 ; RUN: llc -mtriple=aie2ps -O2 < %s | FileCheck %s --check-prefix=AIE2P-O2
+; RUN: llc -mtriple=aie4 -O0 < %s | FileCheck %s --check-prefix=AIE4-O0
+; RUN: llc -mtriple=aie4 -O2 < %s | FileCheck %s --check-prefix=AIE4-O2
 
 ; Verify that architecturally-required delay are properly inserted at O0 and O2
 
@@ -60,6 +62,27 @@ define i32 @load_ptr(i8 *%a) {
 ; AIE2P-O2-NEXT:    nop // Delay Slot 3
 ; AIE2P-O2-NEXT:    nop // Delay Slot 2
 ; AIE2P-O2-NEXT:    nop // Delay Slot 1
+;
+; AIE4-O0-LABEL: load_ptr:
+; AIE4-O0:       // %bb.0:
+; AIE4-O0-NEXT:    mova m0, #1; nopx
+; AIE4-O0-NEXT:    paddb [p0], m0
+; AIE4-O0-NEXT:    lda.s8 r0, [p0, #0]
+; AIE4-O0-NEXT:    ret lr
+; AIE4-O0-NEXT:    nop // Delay Slot 5
+; AIE4-O0-NEXT:    nop // Delay Slot 4
+; AIE4-O0-NEXT:    nop // Delay Slot 3
+; AIE4-O0-NEXT:    extend.s8 r0, r0 // Delay Slot 2
+; AIE4-O0-NEXT:    nop // Delay Slot 1
+;
+; AIE4-O2-LABEL: load_ptr:
+; AIE4-O2:       // %bb.0:
+; AIE4-O2-NEXT:    lda.s8 r0, [p0, #1]; ret lr
+; AIE4-O2-NEXT:    nopa ; nopxm ; nopb ; nops // Delay Slot 5
+; AIE4-O2-NEXT:    nop // Delay Slot 4
+; AIE4-O2-NEXT:    nop // Delay Slot 3
+; AIE4-O2-NEXT:    nop // Delay Slot 2
+; AIE4-O2-NEXT:    nop // Delay Slot 1
   %1 = getelementptr i8, i8* %a, i32 1
   %2 = load i8, i8* %1
   %3 = sext i8 %2 to i32
@@ -112,6 +135,27 @@ define i32 @load_ptr_optnone(i8 *%a) noinline optnone {
 ; AIE2P-O2-NEXT:    nop // Delay Slot 3
 ; AIE2P-O2-NEXT:    nop // Delay Slot 2
 ; AIE2P-O2-NEXT:    nop // Delay Slot 1
+;
+; AIE4-O0-LABEL: load_ptr_optnone:
+; AIE4-O0:       // %bb.0:
+; AIE4-O0-NEXT:    mova m0, #1; nopx
+; AIE4-O0-NEXT:    paddb [p0], m0
+; AIE4-O0-NEXT:    lda.s8 r0, [p0, #0]
+; AIE4-O0-NEXT:    ret lr
+; AIE4-O0-NEXT:    nop // Delay Slot 5
+; AIE4-O0-NEXT:    nop // Delay Slot 4
+; AIE4-O0-NEXT:    nop // Delay Slot 3
+; AIE4-O0-NEXT:    extend.s8 r0, r0 // Delay Slot 2
+; AIE4-O0-NEXT:    nop // Delay Slot 1
+;
+; AIE4-O2-LABEL: load_ptr_optnone:
+; AIE4-O2:       // %bb.0:
+; AIE4-O2-NEXT:    lda.s8 r0, [p0, #1]; ret lr
+; AIE4-O2-NEXT:    nopa ; nopxm ; nopb ; nops // Delay Slot 5
+; AIE4-O2-NEXT:    nop // Delay Slot 4
+; AIE4-O2-NEXT:    nop // Delay Slot 3
+; AIE4-O2-NEXT:    nop // Delay Slot 2
+; AIE4-O2-NEXT:    nop // Delay Slot 1
   %1 = getelementptr i8, i8* %a, i32 1
   %2 = load i8, i8* %1
   %3 = sext i8 %2 to i32

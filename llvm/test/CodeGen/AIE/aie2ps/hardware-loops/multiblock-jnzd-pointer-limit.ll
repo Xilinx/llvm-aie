@@ -229,6 +229,6 @@ exit:
 }
 ;.
 ; CHECK: [[LOOP0]] = distinct !{[[LOOP0]], [[META1:![0-9]+]]}
-; CHECK: [[META1]] = !{!"llvm.loop.itercount.range", i32 16}
+; CHECK: [[META1]] = !{!"llvm.loop.itercount.range", i32 16, i32 16}
 ; CHECK: [[LOOP2]] = distinct !{[[LOOP2]], [[META1]]}
 ;.

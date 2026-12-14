@@ -50,5 +50,5 @@ namespace llvm {
 AIEMachineFunctionInfo::AIEMachineFunctionInfo(const Function &F,
                                                const TargetSubtargetInfo *STI,
                                                const TargetMachine &TM)
-    : TileMemory(TM) {}
+    : TileMemory(TM), Stream(TM) {}
 } // namespace llvm

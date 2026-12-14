@@ -18,6 +18,7 @@
 #include "AIE2PSRegisterInfo.h"
 #include "AIE2PSTargetMachine.h"
 #include "AIEBaseInstructionSelector.h"
+#include "AIEControlRegisterValues.h"
 #include "MCTargetDesc/aie2ps/AIE2PSMCTargetDesc.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
@@ -104,13 +105,6 @@ public:
 
   static const char *getName() { return DEBUG_TYPE; }
 
-  // Setup per-MF selector state.
-  void setupMF(MachineFunction &MF, GISelValueTracking *VT,
-               CodeGenCoverage *CoverageInfo, ProfileSummaryInfo *PSI,
-               BlockFrequencyInfo *BFI) override {
-    InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
-    MIB.setMF(MF);
-  }
   Register createDRegSequence(Register ModifierReg, Register IncrReg,
                               Register SizeReg, Register CountReg,
                               MachineRegisterInfo &MRI) override {
@@ -345,7 +339,8 @@ private:
       std::optional<APInt> Immediate, bool IsSigned) override;
   bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
                             MachineRegisterInfo &MRI) override;
-  bool setUnpackSizeRegister(MachineIRBuilder &MIB,
+  bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                             MachineRegisterInfo &MRI,
                              Intrinsic::ID IntrinsicID) override;
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodeUPS(const MachineInstr &MemOp, const MachineInstr &CombOp,
@@ -364,7 +359,7 @@ private:
   bool selectG_LOAD(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectG_STORE(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectWideG_AIE_LOAD_STORE(MachineInstr &I, LoadStoreOpcodes &LSO,
-                                  AddressingModeInfo &AMI,
+                                  AddressingModeInfo &AMInfo,
                                   MachineRegisterInfo &MRI);
   bool selectVLD_FIFO_Common(MachineInstr &I, MachineRegisterInfo &MRI,
                              unsigned Opcode, bool HasVecOut, bool HasExtra,
@@ -1146,28 +1141,29 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_STORE(
       selectG_AIE_STORE_PACK(I, MRI))
     return true;
 
-  std::optional<AddressingModeInfo> AMI = getOrDefineAddressingRegister(I, MRI);
-  if (!AMI)
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(I, MRI);
+  if (!AMInfo)
     return false;
 
   LoadStoreOpcodes LSO =
-      getLoadStoreOpcode(AMI->MemI, MRI, RBI, AMI->ImmediateOffset);
+      getLoadStoreOpcode(AMInfo->MemI, MRI, RBI, AMInfo->ImmediateOffset);
 
-  LLT SrcDstTy = MRI.getType(AMI->SrcDstOp.getReg());
+  LLT SrcDstTy = MRI.getType(AMInfo->SrcDstOp.getReg());
   auto SrcDstTySize = SrcDstTy.getSizeInBits();
   if ((SrcDstTySize == 1024) || (SrcDstTySize == 2048))
-    return selectWideG_AIE_LOAD_STORE(I, LSO, *AMI, MRI);
+    return selectWideG_AIE_LOAD_STORE(I, LSO, *AMInfo, MRI);
 
   MachineInstrBuilder NewInstr = MIB.buildInstr(LSO.ISelOpcode);
-  for (auto Def : AMI->MemI.defs())
+  for (auto Def : AMInfo->MemI.defs())
     NewInstr.addDef(Def.getReg());
 
   if (I.mayStore())
-    NewInstr.addUse(AMI->SrcDstOp.getReg());
+    NewInstr.addUse(AMInfo->SrcDstOp.getReg());
 
-  addAddressingMode(NewInstr, *AMI, LSO.FitsImmediateRange, true, MRI);
-  NewInstr.cloneMemRefs(AMI->MemI);
-  AMI->MemI.eraseFromParent();
+  addAddressingMode(NewInstr, *AMInfo, LSO.FitsImmediateRange, true, MRI);
+  NewInstr.cloneMemRefs(AMInfo->MemI);
+  AMInfo->MemI.eraseFromParent();
 
   return constrainSelectedInstRegOperands(*NewInstr, TII, TRI, RBI);
 }
@@ -1796,8 +1792,10 @@ bool AIE2PSInstructionSelector::selectBFP16_ADDMAC_CONF(
 bool AIE2PSInstructionSelector::select(MachineInstr &I) {
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
+  AssumedCtrlRegKeeper KeepAssumedCtrlRegs(*this, I, MRI);
   if (!I.isPreISelOpcode()) {
-
+    if (I.isCall() || I.isReturn())
+      setCtrlRegsAcrossCall(I, MRI);
     if (I.isCopy())
       return selectCopy(I, MRI);
 
@@ -2174,8 +2172,7 @@ bool AIE2PSInstructionSelector::selectVSRS(MachineInstr &I,
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE2PS::crSRSMode, crSRSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE2PS::crSRSMode, crSRSModeVal);
 
   if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
     // Handle constant sign through instruction patterns
@@ -2205,8 +2202,7 @@ bool AIE2PSInstructionSelector::selectVUPS(MachineInstr &I,
   // Selects the mode of the accumulator for UPS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  MIB.setInstr(I);
-  setCtrlRegister(MIB, AIE2PS::crUPSMode, crUPSModeVal);
+  setRestoreCtrlRegister(MIB, I, MRI, AIE2PS::crUPSMode, crUPSModeVal);
 
   if (auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI)) {
     // Handle constant sign through instruction patterns
@@ -2233,12 +2229,10 @@ bool AIE2PSInstructionSelector::selectVUNPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   bool Is8Bit = IntrinsicID == Intrinsic::aie2ps_unpack_I1024_I16_I8 ||
                 IntrinsicID == Intrinsic::aie2ps_unpack_I512_I16_I8;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the UNPACK instructions
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
-  setCtrlRegister(MIB, AIE2PS::crUnpackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2PS::crUnpackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2250,12 +2244,10 @@ bool AIE2PSInstructionSelector::selectVPACK(MachineInstr &I,
   const auto IntrinsicID = cast<GIntrinsic>(I).getIntrinsicID();
   const bool Is8Bit = IntrinsicID == Intrinsic::aie2ps_pack_I512_I8_I16 ||
                       IntrinsicID == Intrinsic::aie2ps_pack_I1024_I8_I16;
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(*MI);
   // Selects the size of the Pack instructions
   // 0 – Destination is 4 bits
   // 1 – Destination is 8 bits
-  setCtrlRegister(MIB, AIE2PS::crPackSize, (unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2PS::crPackSize, Is8Bit);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2707,20 +2699,26 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_CONV(
 
   assert(ConvOp && "Expected SSA.");
 
-  if (!canCombineCONVStore(StoreI, *ConvOp) ||
-      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+  if (StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
     return false;
 
-  std::optional<AddressingModeInfo> AMI =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMI)
-    return false;
-
+  // The fused VST.CONV executes at the store.
+  const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMI->ImmediateOffset);
+      getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
+  if (!LSO || !canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AMInfo)
+    return false;
+
+  LSO = getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMInfo->ImmediateOffset);
 
   assert(LSO && "Unexpected VST.CONV combine failure");
 
+  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   for (auto Def : StoreI.defs())
@@ -2730,7 +2728,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_CONV(
   Register SrcReg = ConvOp->getOperand(2).getReg();
   NewInstr.addUse(SrcReg);
 
-  addAddressingMode(NewInstr, *AMI, LSO->FitsImmediateRange, false, MRI);
+  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(StoreI);
 
@@ -3144,15 +3142,27 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
   if (!canCombineSRS(StoreI, *SrsOp, MRI))
     return false;
 
-  std::optional<AddressingModeInfo> AMI =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMI)
-    return false;
-
   // Note: Operand 1 is the ID of the intrinsic
   Register SrcReg = SrsOp->getOperand(2).getReg();
   Register ShftReg = SrsOp->getOperand(3).getReg();
   Register SignReg = SrsOp->getOperand(4).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for unsigned
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+
+  // The fused VST.SRS executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodeSRS(StoreI, *SrsOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*SrsOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AMInfo)
+    return false;
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
   TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
@@ -3162,33 +3172,11 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
            (SrcRegSize == 1024 || SrcRegSize == 2048))) &&
          "Unexpected VST.SRS size");
 
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for unsigned
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeSRS(StoreI, *SrsOp, AMI->ImmediateOffset,
-                           ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO = getCombinedOpcodeSRS(StoreI, *SrsOp, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VST.SRS combine failure");
 
-  // Selects the mode of the accumulator for SRS instructions
-  // 0 – 32-bit accumulator lane
-  // 1 – 64-bit accumulator lane
-  MIB.setInstr(StoreI);
-  switch (cast<GIntrinsic>(SrsOp)->getIntrinsicID()) {
-  case Intrinsic::aie2ps_I512_v64_acc32_srs:
-  case Intrinsic::aie2ps_I512_v32_acc32_srs:
-  case Intrinsic::aie2ps_I256_v16_acc32_srs:
-  case Intrinsic::aie2ps_I256_v32_acc32_srs:
-    setCtrlRegister(MIB, AIE2PS::crSRSMode, 0);
-    break;
-  case Intrinsic::aie2ps_I512_v32_acc64_srs:
-  case Intrinsic::aie2ps_I512_v16_acc64_srs:
-  case Intrinsic::aie2ps_I256_v8_acc64_srs:
-  case Intrinsic::aie2ps_I256_v16_acc64_srs:
-    setCtrlRegister(MIB, AIE2PS::crSRSMode, 1);
-    break;
-  }
+  carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
@@ -3198,9 +3186,27 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
   NewInstr.addUse(SrcReg);
   NewInstr.addUse(ShftReg);
 
-  addAddressingMode(NewInstr, *AMI, LSO->FitsImmediateRange, false, MRI);
+  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(StoreI);
+
+  // Selects the mode of the accumulator for SRS instructions
+  // 0 – 32-bit accumulator lane
+  // 1 – 64-bit accumulator lane
+  switch (cast<GIntrinsic>(SrsOp)->getIntrinsicID()) {
+  case Intrinsic::aie2ps_I512_v64_acc32_srs:
+  case Intrinsic::aie2ps_I512_v32_acc32_srs:
+  case Intrinsic::aie2ps_I256_v16_acc32_srs:
+  case Intrinsic::aie2ps_I256_v32_acc32_srs:
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crSRSMode, 0);
+    break;
+  case Intrinsic::aie2ps_I512_v32_acc64_srs:
+  case Intrinsic::aie2ps_I512_v16_acc64_srs:
+  case Intrinsic::aie2ps_I256_v8_acc64_srs:
+  case Intrinsic::aie2ps_I256_v16_acc64_srs:
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crSRSMode, 1);
+    break;
+  }
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::srsSign0, SignReg);
@@ -3447,14 +3453,26 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
   if (!canCombinePACK(StoreI, *PackOp, MRI))
     return false;
 
-  std::optional<AddressingModeInfo> AMI =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMI)
-    return false;
-
   // Note: Operand 1 is the ID of the intrinsic
   Register SrcReg = PackOp->getOperand(2).getReg();
   Register SignReg = PackOp->getOperand(3).getReg();
+
+  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
+  bool ConstantSign = SignVal ? true : false;
+  // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+
+  // The fused VST.PACK executes at the store.
+  const std::optional<APInt> NoImmediate = {};
+  std::optional<LoadStoreOpcodes> LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, NoImmediate, IsSigned);
+  if (!LSO || !canDelayCtrlRegReader(*PackOp, StoreI, TII.get(LSO->ISelOpcode)))
+    return false;
+
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(StoreI, MRI);
+  if (!AMInfo)
+    return false;
 
   unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
   TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
@@ -3462,14 +3480,12 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
           (MemOpLoadStoreSize == 512 && SrcRegSize == 1024)) &&
          "Unexpected VST.PACK size");
 
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  std::optional<LoadStoreOpcodes> LSO = getCombinedOpcodePACK(
-      StoreI, *PackOp, AMI->ImmediateOffset,
-      ConstantSign ? SignVal.value().Value == 0x1 : false);
+  LSO =
+      getCombinedOpcodePACK(StoreI, *PackOp, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VST.PACK combine failure");
+
+  carryCtrlRegs(*PackOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
 
   // Note: the output size (I8 or I4) is not encoded as part of the instruction,
   // but it is read from the crPackSize register.
@@ -3480,7 +3496,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
 
   NewInstr.addUse(SrcReg);
 
-  addAddressingMode(NewInstr, *AMI, LSO->FitsImmediateRange, false, MRI);
+  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(StoreI);
 
@@ -3493,9 +3509,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
                       cast<GIntrinsic>(PackOp)->getIntrinsicID() ==
                           Intrinsic::aie2ps_pack_I1024_I8_I16;
 
-  auto Opcode = TII.getMvSclMultiSlotPseudoOpcode();
-  MIB.setInstr(*NewInstr);
-  MIB.buildInstr(Opcode, {AIE2PS::crPackSize}, {}).addImm((unsigned)Is8Bit);
+  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crPackSize, Is8Bit);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::packSign0, SignReg);
@@ -3717,18 +3731,19 @@ bool AIE2PSInstructionSelector::canCombineUNPACKLoad(MachineInstr &MemOp,
 }
 
 bool AIE2PSInstructionSelector::setUnpackSizeRegister(
-    MachineIRBuilder &MIB, Intrinsic::ID IntrinsicID) {
+    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
+    Intrinsic::ID IntrinsicID) {
   // Selects the size of the UNPACK instructions based on source size
   // 0 – Source is 4 bits
   // 1 – Source is 8 bits
   switch (IntrinsicID) {
   case Intrinsic::aie2ps_unpack_I512_I8_I4:
   case Intrinsic::aie2ps_unpack_I1024_I8_I4:
-    setCtrlRegister(MIB, AIE2PS::crUnpackSize, 0);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2PS::crUnpackSize, 0);
     break;
   case Intrinsic::aie2ps_unpack_I512_I16_I8:
   case Intrinsic::aie2ps_unpack_I1024_I16_I8:
-    setCtrlRegister(MIB, AIE2PS::crUnpackSize, 1);
+    setRestoreCtrlRegister(MIB, I, MRI, AIE2PS::crUnpackSize, 1);
     break;
   default:
     return false;
@@ -4151,30 +4166,8 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
 
   assert(LoadOp && "Expected SSA.");
 
-  // Do not try to combine if one of the load's defs is used by another
-  // instruction between the load and the VUPS or if there is a store
-  // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
-    // If we cannot delay the load, we can try to advance the combined
-    // instruction to the load's position.
-    if (canAdvanceOp(*LoadOp, UPSI, MRI, /*SideEffectsAreChecked=*/true))
-      InsertionPoint = LoadOp;
-    else
-      return false;
-  }
-
   if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
     return false;
-
-  assert(getLoadStoreSize(*LoadOp) == 256 || getLoadStoreSize(*LoadOp) == 512);
-
-  MIB.setInstr(*InsertionPoint);
-  std::optional<AddressingModeInfo> AMI =
-      getOrDefineAddressingRegister(*LoadOp, MRI);
-  if (!AMI) {
-    MIB.setInstr(UPSI);
-    return false;
-  }
 
   Register DstReg = UPSI.getOperand(0).getReg();
   // In this case of G_INTRINSIC_W_SIDE_EFFECTS operand 1 is target intrinsic
@@ -4185,9 +4178,37 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
   auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
   bool ConstantSign = SignVal ? true : false;
   // SignVal = 1 for signed and 0 for dynamically signed
+  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
+  const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeUPS(*LoadOp, UPSI, AMI->ImmediateOffset,
-                           ConstantSign ? SignVal.value().Value == 0x1 : false);
+      getCombinedOpcodeUPS(*LoadOp, UPSI, NoImmediate, IsSigned);
+  if (!LSO)
+    return false;
+
+  // Do not try to combine if one of the load's defs is used by another
+  // instruction between the load and the VUPS or if there is a store
+  // between the load and the VUPS.
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI)) {
+    // If we cannot delay the load, we can try to advance the combined
+    // instruction to the load's position.
+    if (canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),
+                     /*SideEffectsAreChecked=*/true))
+      InsertionPoint = LoadOp;
+    else
+      return false;
+  }
+
+  assert(getLoadStoreSize(*LoadOp) == 256 || getLoadStoreSize(*LoadOp) == 512);
+
+  MIB.setInstr(*InsertionPoint);
+  std::optional<AddressingModeInfo> AMInfo =
+      getOrDefineAddressingRegister(*LoadOp, MRI);
+  if (!AMInfo) {
+    MIB.setInstr(UPSI);
+    return false;
+  }
+
+  LSO = getCombinedOpcodeUPS(*LoadOp, UPSI, AMInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
 
@@ -4199,11 +4220,6 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
            (DstRegSize != 1024 || DstRegSize != 2048))) &&
          "Unexpected VLDA.UPS size");
 
-  // Selects the mode of the accumulator for UPS instructions
-  // 0 – 32-bit accumulator lane
-  // 1 – 64-bit accumulator lane
-  setCtrlRegister(MIB, AIE2PS::crUPSMode, *crUPSModeVal);
-
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 
   NewInstr.addDef(DstReg);
@@ -4214,9 +4230,14 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
 
   NewInstr.addUse(ShftReg);
 
-  addAddressingMode(NewInstr, *AMI, LSO->FitsImmediateRange, false, MRI);
+  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
 
   NewInstr.cloneMemRefs(*LoadOp);
+
+  // Selects the mode of the accumulator for UPS instructions
+  // 0 – 32-bit accumulator lane
+  // 1 – 64-bit accumulator lane
+  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::upsSign0, SignReg);
@@ -4232,12 +4253,12 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
 }
 
 bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
-    MachineInstr &I, LoadStoreOpcodes &LSO, AddressingModeInfo &AMI,
+    MachineInstr &I, LoadStoreOpcodes &LSO, AddressingModeInfo &AMInfo,
     MachineRegisterInfo &MRI) {
-  LLT SrcDstTy = MRI.getType(AMI.SrcDstOp.getReg());
+  LLT SrcDstTy = MRI.getType(AMInfo.SrcDstOp.getReg());
   const unsigned SrcDstTySize = SrcDstTy.getSizeInBits();
   const unsigned SplitFactor = (SrcDstTySize == 1024) ? 2 : 4;
-  const unsigned OpIdx = AMI.MemI.mayStore() ? I.getNumExplicitDefs() : 0;
+  const unsigned OpIdx = AMInfo.MemI.mayStore() ? I.getNumExplicitDefs() : 0;
   const unsigned RBID = deriveRegBankID(I.getOperand(OpIdx).getReg(), MRI, RBI);
   const TargetRegisterClass *RC512 = nullptr;
   const TargetRegisterClass *RC1024 = nullptr;
@@ -4262,12 +4283,13 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
     SubRegs[I] = MRI.createVirtualRegister(RC512);
   }
 
+  // Instrs holds the parts lowest address first.
   auto handleSplitMemOperands = [&](auto &Instrs) {
     if (SrcDstTySize == 1024) {
-      addSplitMemOperands(AMI.MemI, Instrs[1], Instrs[0], 0, 2);
+      addSplitMemOperands(AMInfo.MemI, Instrs[1], Instrs[0], 0, 2);
     } else { // SrcDstTySize == 2048
-      addSplitMemOperands(AMI.MemI, Instrs[3], Instrs[2], 128, 4);
-      addSplitMemOperands(AMI.MemI, Instrs[1], Instrs[0], 0, 4);
+      addSplitMemOperands(AMInfo.MemI, Instrs[3], Instrs[2], 128, 4);
+      addSplitMemOperands(AMInfo.MemI, Instrs[1], Instrs[0], 0, 4);
     }
   };
 
@@ -4277,8 +4299,18 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
     });
   };
 
+  // Each piece of a split access is a 512-bit memory access. The pointer a
+  // piece uses is obtained through getAccessPointer, given the opcode of the
+  // piece and its byte offset relative to the pointer operand of the original
+  // access.
+  const unsigned PieceBytes = 64;
+  auto GetPiecePtr = [&](unsigned PieceOpcode, int64_t PieceByteOffset) {
+    return getAccessPointer(AMInfo.PtrOp.getReg(), PieceOpcode, PieceByteOffset,
+                            PieceBytes);
+  };
+
   SmallVector<MachineInstrBuilder, 4> SplitInstrs;
-  switch (AMI.MemI.getOpcode()) {
+  switch (AMInfo.MemI.getOpcode()) {
   case AIE2PS::G_STORE:
   case AIE2PS::G_AIE_POSTINC_STORE:
   case AIE2PS::G_AIE_POSTINC_2D_STORE:
@@ -4288,23 +4320,25 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
     for (int SubRegIdx = SplitFactor - 1; SubRegIdx >= 0; SubRegIdx--) {
       const unsigned Offset = SubRegIdx * 64;
       auto Copy = MIB.buildInstr(TargetOpcode::COPY, {SubRegs[SubRegIdx]}, {})
-                      .addReg(AMI.SrcDstOp.getReg(), 0,
+                      .addReg(AMInfo.SrcDstOp.getReg(), 0,
                               SubRegIdxes[SubRegIdx % SubRegIdxes.size()]);
       MachineInstrBuilder StoreInstr;
       if (SubRegIdx == 0) {
         StoreInstr = MIB.buildInstr(LSO.ISelOpcode, {}, {});
-        for (auto Def : AMI.MemI.defs())
+        for (auto Def : AMInfo.MemI.defs())
           StoreInstr.addDef(Def.getReg());
         StoreInstr.addReg(Copy.getReg(0));
-        addAddressingMode(StoreInstr, AMI, LSO.FitsImmediateRange, false, MRI);
+        addAddressingMode(StoreInstr, AMInfo, LSO.FitsImmediateRange, false,
+                          MRI, PieceBytes);
       } else {
 
         StoreInstr = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                          .addReg(Copy.getReg(0))
-                         .addReg(AMI.PtrOp.getReg())
+                         .addReg(GetPiecePtr(*LSO.OffsetOpcode, Offset))
                          .addImm(Offset);
       }
-      SplitInstrs.push_back(StoreInstr);
+      // Built highest part first.
+      SplitInstrs.insert(SplitInstrs.begin(), StoreInstr);
     }
     handleSplitMemOperands(SplitInstrs);
     break;
@@ -4312,22 +4346,25 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
   case AIE2PS::G_AIE_OFFSET_STORE: {
     if (!LSO.FitsImmediateRange) {
       // Emit an PTR_ADD to evaluate the offset
-      insertPtrAddForOffset(MRI, AMI.MemI);
+      insertPtrAddForOffset(MRI, AMInfo.MemI);
     }
     for (unsigned SubRegIdx = 0; SubRegIdx < SplitFactor; ++SubRegIdx) {
       const unsigned Offset = SubRegIdx * 64;
       auto Copy = MIB.buildInstr(TargetOpcode::COPY, {SubRegs[SubRegIdx]}, {})
-                      .addReg(AMI.SrcDstOp.getReg(), 0,
+                      .addReg(AMInfo.SrcDstOp.getReg(), 0,
                               SubRegIdxes[SubRegIdx % SubRegIdxes.size()]);
       MachineInstrBuilder StoreInstr;
       if (SubRegIdx == 0) {
         StoreInstr = MIB.buildInstr(LSO.ISelOpcode, {}, {});
         StoreInstr.addReg(Copy.getReg(0));
 
-        StoreInstr.addUse(AMI.PtrOp.getReg());
+        StoreInstr.addUse(GetPiecePtr(
+            LSO.ISelOpcode, LSO.FitsImmediateRange
+                                ? AMInfo.ImmediateOffset->getSExtValue()
+                                : 0));
 
         if (LSO.FitsImmediateRange) {
-          StoreInstr.addImm(AMI.ImmediateOffset->getSExtValue()); // Offset
+          StoreInstr.addImm(AMInfo.ImmediateOffset->getSExtValue()); // Offset
         } else {
           // In this case we have already inserted a PTR_ADD to add the offset
           // to the base pointer
@@ -4335,16 +4372,17 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
         }
       } else { // SubRegIdx != 0
         if (LSO.FitsImmediateRange) {
+          const int64_t PieceOffset =
+              AMInfo.ImmediateOffset->getSExtValue() + Offset;
           StoreInstr = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                            .addReg(Copy.getReg(0))
-                           .addReg(AMI.PtrOp.getReg())
-                           .addImm(AMI.ImmediateOffset->getSExtValue() +
-                                   Offset); // Offset
+                           .addReg(GetPiecePtr(*LSO.OffsetOpcode, PieceOffset))
+                           .addImm(PieceOffset);
         } else {
           StoreInstr = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                            .addReg(Copy.getReg(0))
-                           .addReg(AMI.PtrOp.getReg())
-                           .addImm(Offset); // Offset
+                           .addReg(GetPiecePtr(*LSO.OffsetOpcode, Offset))
+                           .addImm(Offset);
         }
       }
       SplitInstrs.push_back(StoreInstr);
@@ -4362,25 +4400,27 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
       MachineInstrBuilder Load;
       if (SubRegIdx == 0) {
         Load = MIB.buildInstr(LSO.ISelOpcode, {SubRegs[0]}, {});
-        for (auto *Def = AMI.MemI.defs().begin() + 1;
-             Def != AMI.MemI.defs().end(); Def++) {
+        for (auto *Def = AMInfo.MemI.defs().begin() + 1;
+             Def != AMInfo.MemI.defs().end(); Def++) {
           Load.addDef(Def->getReg());
         }
-        addAddressingMode(Load, AMI, LSO.FitsImmediateRange, false, MRI);
+        addAddressingMode(Load, AMInfo, LSO.FitsImmediateRange, false, MRI,
+                          PieceBytes);
       } else {
         Load = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                    .addDef(SubRegs[SubRegIdx])
-                   .addUse(AMI.PtrOp.getReg())
+                   .addUse(GetPiecePtr(*LSO.OffsetOpcode, SubRegIdx * 64))
                    .addImm(SubRegIdx * 64);
       }
-      SplitInstrs.push_back(Load);
+      // Built highest part first.
+      SplitInstrs.insert(SplitInstrs.begin(), Load);
     }
     auto RegSeq =
-        MIB.buildInstr(AIE2PS::REG_SEQUENCE, {AMI.SrcDstOp.getReg()}, {});
+        MIB.buildInstr(AIE2PS::REG_SEQUENCE, {AMInfo.SrcDstOp.getReg()}, {});
     for (unsigned SubRegIdx = 0; SubRegIdx < SplitFactor; ++SubRegIdx) {
       RegSeq.addReg(SubRegs[SubRegIdx]).addImm(SubRegIdxes[SubRegIdx]);
     }
-    const Register SrcDstReg = AMI.SrcDstOp.getReg();
+    const Register SrcDstReg = AMInfo.SrcDstOp.getReg();
     if (!RBI.constrainGenericRegister(
             SrcDstReg, *(SrcDstTySize == 2048 ? RC2048 : RC1024), MRI))
       return false;
@@ -4391,15 +4431,19 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
   case AIE2PS::G_AIE_OFFSET_LOAD: {
     if (!LSO.FitsImmediateRange) {
       // Emit an PTR_ADD to evaluate the offset
-      insertPtrAddForOffset(MRI, AMI.MemI);
+      insertPtrAddForOffset(MRI, AMInfo.MemI);
     }
     for (unsigned SubRegIdx = 0; SubRegIdx < SplitFactor; ++SubRegIdx) {
       MachineInstrBuilder Load;
       if (SubRegIdx == 0) {
-        Load = MIB.buildInstr(LSO.ISelOpcode, {SubRegs[0]}, {})
-                   .addUse(AMI.PtrOp.getReg());
+        Load =
+            MIB.buildInstr(LSO.ISelOpcode, {SubRegs[0]}, {})
+                .addUse(GetPiecePtr(LSO.ISelOpcode,
+                                    LSO.FitsImmediateRange
+                                        ? AMInfo.ImmediateOffset->getSExtValue()
+                                        : 0));
         if (LSO.FitsImmediateRange) {
-          Load.addImm(AMI.ImmediateOffset->getSExtValue()); // Offset
+          Load.addImm(AMInfo.ImmediateOffset->getSExtValue()); // Offset
         } else {
           // In this case we have already inserted a PTR_ADD to add the offset
           // to the base pointer
@@ -4407,26 +4451,27 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
         }
       } else { // SubRegIdx != 0
         if (LSO.FitsImmediateRange) {
+          const int64_t PieceOffset =
+              AMInfo.ImmediateOffset->getSExtValue() + SubRegIdx * 64;
           Load = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                      .addDef(SubRegs[SubRegIdx])
-                     .addUse(AMI.PtrOp.getReg())
-                     .addImm(AMI.ImmediateOffset->getSExtValue() +
-                             SubRegIdx * 64); // Offset
+                     .addUse(GetPiecePtr(*LSO.OffsetOpcode, PieceOffset))
+                     .addImm(PieceOffset);
         } else {
           Load = MIB.buildInstr(*LSO.OffsetOpcode, {}, {})
                      .addDef(SubRegs[SubRegIdx])
-                     .addUse(AMI.PtrOp.getReg())
-                     .addImm(SubRegIdx * 64); // Offset
+                     .addUse(GetPiecePtr(*LSO.OffsetOpcode, SubRegIdx * 64))
+                     .addImm(SubRegIdx * 64);
         }
       }
       SplitInstrs.push_back(Load);
     }
     auto RegSeq =
-        MIB.buildInstr(AIE2PS::REG_SEQUENCE, {AMI.SrcDstOp.getReg()}, {});
+        MIB.buildInstr(AIE2PS::REG_SEQUENCE, {AMInfo.SrcDstOp.getReg()}, {});
     for (unsigned SubRegIdx = 0; SubRegIdx < SplitFactor; ++SubRegIdx) {
       RegSeq.addReg(SubRegs[SubRegIdx]).addImm(SubRegIdxes[SubRegIdx]);
     }
-    const Register SrcDstReg = AMI.SrcDstOp.getReg();
+    const Register SrcDstReg = AMInfo.SrcDstOp.getReg();
     if (!RBI.constrainGenericRegister(
             SrcDstReg, *(SrcDstTySize == 2048 ? RC2048 : RC1024), MRI))
       return false;
@@ -4438,7 +4483,7 @@ bool AIE2PSInstructionSelector::selectWideG_AIE_LOAD_STORE(
     return false;
   }
 
-  AMI.MemI.eraseFromParent();
+  AMInfo.MemI.eraseFromParent();
   return constrainInstRegOps(SplitInstrs);
 }
 
@@ -4502,6 +4547,12 @@ bool AIE2PSInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
     if (!MRI.hasOneNonDBGUse(Component))
       return false;
   }
+
+  // The fused VST.PUSH.CONV executes at the push.
+  if (!canDelayCtrlRegReader(*VConvOp, StoreI, TII.get(FusedOpcode),
+                             &TII.get(getStoreFifoOpcode(StoreI))))
+    return false;
+  carryCtrlRegs(*VConvOp, StoreI, TII.get(FusedOpcode), MRI);
 
   // The accumulator source follows the defs and the intrinsic ID.
   const Register SrcReg = VConvOp->getOperand(NumComponents + 1).getReg();

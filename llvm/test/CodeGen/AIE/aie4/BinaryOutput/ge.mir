@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; GE
+    $r8 = GE $r29, $r8, implicit $crfporder
+    $r16 = GE $r27, $r2, implicit $crfporder
+    $r15 = GE $r26, $r24, implicit $crfporder
+    $r10 = GE $r19, $r6, implicit $crfporder
+    $r14 = GE $r3, $r16, implicit $crfporder
+    $r21 = GE $r1, $r5, implicit $crfporder
+    $r18 = GE $r20, $r12, implicit $crfporder
+    $r7 = GE $r14, $r25, implicit $crfporder
+    $r9 = GE $r24, $r17, implicit $crfporder
+    $r12 = GE $r10, $r11, implicit $crfporder
+    $r1 = GE $r6, $r26, implicit $crfporder
+    $r3 = GE $r2, $r9, implicit $crfporder
+    $r23 = GE $r8, $r29, implicit $crfporder
+    $r27 = GE $r12, $r14, implicit $crfporder
+    $r31 = GE $r23, $r15, implicit $crfporder
+    $r30 = GE $r9, $r20, implicit $crfporder
+    $r4 = GE $r21, $r21, implicit $crfporder
+    $r20 = GE $r18, $r10, implicit $crfporder
+    $r19 = GE $r16, $r0, implicit $crfporder
+    $r2 = GE $r13, $r1, implicit $crfporder
+    $r6 = GE $r11, $r22, implicit $crfporder
+    $r13 = GE $r5, $r4, implicit $crfporder
+    $r5 = GE $r25, $r28, implicit $crfporder
+    $r0 = GE $r7, $r31, implicit $crfporder
+    $r17 = GE $r4, $r18, implicit $crfporder
+    $r25 = GE $r17, $r7, implicit $crfporder
+    $r11 = GE $r30, $r30, implicit $crfporder
+    $r24 = GE $r22, $r19, implicit $crfporder
+    $r26 = GE $r0, $r13, implicit $crfporder
+    $r22 = GE $r28, $r3, implicit $crfporder
+    $r29 = GE $r31, $r27, implicit $crfporder
+    $r28 = GE $r15, $r23, implicit $crfporder
+
+    ; GE_f
+    $r25 = GE_f $r2, $r8, implicit $crfporder
+    $r24 = GE_f $r13, $r9, implicit $crfporder
+    $r16 = GE_f $r6, $r5, implicit $crfporder
+    $r11 = GE_f $r31, $r7, implicit $crfporder
+    $r15 = GE_f $r24, $r12, implicit $crfporder
+    $r7 = GE_f $r26, $r4, implicit $crfporder
+    $r3 = GE_f $r17, $r25, implicit $crfporder
+    $r31 = GE_f $r12, $r26, implicit $crfporder
+    $r29 = GE_f $r5, $r17, implicit $crfporder
+    $r22 = GE_f $r10, $r29, implicit $crfporder
+    $r5 = GE_f $r1, $r11, implicit $crfporder
+    $r30 = GE_f $r30, $r19, implicit $crfporder
+    $r28 = GE_f $r27, $r14, implicit $crfporder
+    $r1 = GE_f $r29, $r22, implicit $crfporder
+    $r19 = GE_f $r7, $r18, implicit $crfporder
+    $r20 = GE_f $r3, $r1, implicit $crfporder
+    $r0 = GE_f $r14, $r27, implicit $crfporder
+    $r17 = GE_f $r11, $r2, implicit $crfporder
+    $r2 = GE_f $r19, $r24, implicit $crfporder
+    $r23 = GE_f $r22, $r15, implicit $crfporder
+    $r13 = GE_f $r15, $r3, implicit $crfporder
+    $r21 = GE_f $r23, $r31, implicit $crfporder
+    $r6 = GE_f $r16, $r28, implicit $crfporder
+    $r12 = GE_f $r25, $r13, implicit $crfporder
+    $r8 = GE_f $r9, $r21, implicit $crfporder
+    $r9 = GE_f $r0, $r16, implicit $crfporder
+    $r27 = GE_f $r21, $r23, implicit $crfporder
+    $r26 = GE_f $r8, $r0, implicit $crfporder
+    $r4 = GE_f $r4, $r6, implicit $crfporder
+    $r10 = GE_f $r28, $r10, implicit $crfporder
+    $r18 = GE_f $r20, $r20, implicit $crfporder
+    $r14 = GE_f $r18, $r30, implicit $crfporder
+...
+
+# CHECK: 0: bc 22 11 ea ge r8, r29, r8
+# CHECK: 4: bc 22 05 dc ge r16, r27, r2
+# CHECK: 8: bc 22 f1 d3 ge r15, r26, r24
+# CHECK: c: bc 22 8d 9a ge r10, r19, r6
+# CHECK: 10: bc 22 a1 1b ge r14, r3, r16
+# CHECK: 14: bc 22 4b 0d ge r21, r1, r5
+# CHECK: 18: bc 22 99 a4 ge r18, r20, r12
+# CHECK: 1c: bc 22 f3 71 ge r7, r14, r25
+# CHECK: 20: bc 22 63 c2 ge r9, r24, r17
+# CHECK: 24: bc 22 17 53 ge r12, r10, r11
+# CHECK: 28: bc 22 75 30 ge r1, r6, r26
+# CHECK: 2c: bc 22 d3 10 ge r3, r2, r9
+# CHECK: 30: bc 22 fb 45 ge r23, r8, r29
+# CHECK: 34: bc 22 dd 66 ge r27, r12, r14
+# CHECK: 38: bc 22 df bf ge r31, r23, r15
+# CHECK: 3c: bc 22 a9 4f ge r30, r9, r20
+# CHECK: 40: bc 22 2b a9 ge r4, r21, r21
+# CHECK: 44: bc 22 15 95 ge r20, r18, r10
+# CHECK: 48: bc 22 c1 84 ge r19, r16, r0
+# CHECK: 4c: bc 22 83 68 ge r2, r13, r1
+# CHECK: 50: bc 22 ad 59 ge r6, r11, r22
+# CHECK: 54: bc 22 49 2b ge r13, r5, r4
+# CHECK: 58: bc 22 79 c9 ge r5, r25, r28
+# CHECK: 5c: bc 22 3f 38 ge r0, r7, r31
+# CHECK: 60: bc 22 65 24 ge r17, r4, r18
+# CHECK: 64: bc 22 4f 8e ge r25, r17, r7
+# CHECK: 68: bc 22 fd f2 ge r11, r30, r30
+# CHECK: 6c: bc 22 27 b6 ge r24, r22, r19
+# CHECK: 70: bc 22 9b 06 ge r26, r0, r13
+# CHECK: 74: bc 22 87 e5 ge r22, r28, r3
+# CHECK: 78: bc 22 77 ff ge r29, r31, r27
+# CHECK: 7c: bc 22 2f 7f ge r28, r15, r23
+# CHECK: 80: bc 8a 50 16 ge.f r25, r2, r8
+# CHECK: 84: bc 8a 12 6e ge.f r24, r13, r9
+# CHECK: 88: bc 8a 0a 34 ge.f r16, r6, r5
+# CHECK: 8c: bc 8a ce fa ge.f r11, r31, r7
+# CHECK: 90: bc 8a d8 c3 ge.f r15, r24, r12
+# CHECK: 94: bc 8a c8 d1 ge.f r7, r26, r4
+# CHECK: 98: bc 8a f2 88 ge.f r3, r17, r25
+# CHECK: 9c: bc 8a f4 67 ge.f r31, r12, r26
+# CHECK: a0: bc 8a 62 2f ge.f r29, r5, r17
+# CHECK: a4: bc 8a ba 55 ge.f r22, r10, r29
+# CHECK: a8: bc 8a 56 09 ge.f r5, r1, r11
+# CHECK: ac: bc 8a a6 f7 ge.f r30, r30, r19
+# CHECK: b0: bc 8a 1c df ge.f r28, r27, r14
+# CHECK: b4: bc 8a 6c e8 ge.f r1, r29, r22
+# CHECK: b8: bc 8a e4 3c ge.f r19, r7, r18
+# CHECK: bc: bc 8a 02 1d ge.f r20, r3, r1
+# CHECK: c0: bc 8a 36 70 ge.f r0, r14, r27
+# CHECK: c4: bc 8a 44 5c ge.f r17, r11, r2
+# CHECK: c8: bc 8a b0 98 ge.f r2, r19, r24
+# CHECK: cc: bc 8a de b5 ge.f r23, r22, r15
+# CHECK: d0: bc 8a 46 7b ge.f r13, r15, r3
+# CHECK: d4: bc 8a 7e bd ge.f r21, r23, r31
+# CHECK: d8: bc 8a b8 81 ge.f r6, r16, r28
+# CHECK: dc: bc 8a 1a cb ge.f r12, r25, r13
+# CHECK: e0: bc 8a 2a 4a ge.f r8, r9, r21
+# CHECK: e4: bc 8a 60 02 ge.f r9, r0, r16
+# CHECK: e8: bc 8a ee ae ge.f r27, r21, r23
+# CHECK: ec: bc 8a 80 46 ge.f r26, r8, r0
+# CHECK: f0: bc 8a 0c 21 ge.f r4, r4, r6
+# CHECK: f4: bc 8a 94 e2 ge.f r10, r28, r10
+# CHECK: f8: bc 8a a8 a4 ge.f r18, r20, r20
+# CHECK: fc: bc 8a bc 93 ge.f r14, r18, r30

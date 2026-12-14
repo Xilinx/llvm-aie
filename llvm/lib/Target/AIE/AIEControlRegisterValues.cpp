@@ -1,0 +1,240 @@
+//===- AIEControlRegisterValues.cpp - Values of control registers ---------===//
+//
+// This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+//
+//===----------------------------------------------------------------------===//
+
+#include "AIEControlRegisterValues.h"
+#include "AIEBaseInstrInfo.h"
+#include "AIEBaseRegisterInfo.h"
+#include "llvm/CodeGen/GlobalISel/Utils.h"
+#include "llvm/CodeGen/MachineBasicBlock.h"
+#include "llvm/CodeGen/MachineFunction.h"
+#include "llvm/CodeGen/MachineInstr.h"
+#include "llvm/CodeGen/MachineRegisterInfo.h"
+#include "llvm/MC/MCInstrDesc.h"
+#include <optional>
+
+using namespace llvm;
+
+namespace {
+
+const AIEBaseInstrInfo &getTII(const MachineFunction &MF) {
+  return *static_cast<const AIEBaseInstrInfo *>(
+      MF.getSubtarget().getInstrInfo());
+}
+
+const AIEBaseRegisterInfo &getTRI(const MachineFunction &MF) {
+  return *static_cast<const AIEBaseRegisterInfo *>(
+      MF.getSubtarget().getRegisterInfo());
+}
+
+/// \return the argument \p N of the intrinsic \p MI.
+const MachineOperand &getIntrinsicArg(const MachineInstr &MI, unsigned N) {
+  // The arguments follow the results and the intrinsic ID.
+  return MI.getOperand(MI.getNumExplicitDefs() + 1 + N);
+}
+
+/// \return the control register, or the status register if \p Status, that
+/// \p MI accesses, if its index is a constant that selects one.
+std::optional<MCRegister> getAccessedReg(const MachineInstr &MI, bool Status) {
+  const std::optional<ValueAndVReg> Idx = getIConstantVRegValWithLookThrough(
+      getIntrinsicArg(MI, 0).getReg(), MI.getMF()->getRegInfo());
+  if (!Idx)
+    return std::nullopt;
+  const AIEBaseRegisterInfo &TRI = getTRI(*MI.getMF());
+  const unsigned Index = Idx->Value.getZExtValue();
+  return Status ? TRI.getStatusRegister(Index) : TRI.getControlRegister(Index);
+}
+
+enum class CtrlRegWrite {
+  None,
+  /// A set_ctrl_reg of the register.
+  Known,
+  /// Another write that may change it, e.g. a call.
+  Unknown,
+};
+
+/// \return how \p MI may write the control register \p Reg as the program sees
+/// it. Writes of selected instructions are ignored: selection restores the
+/// program's value after its instruction where the program may observe it (see
+/// getCtrlRegsAccessedByFunction).
+CtrlRegWrite getCtrlRegWrite(const MachineInstr &MI, MCRegister Reg) {
+  if (MI.isCall() || MI.isInlineAsm())
+    return CtrlRegWrite::Unknown;
+  if (!getTII(*MI.getMF()).isSetCtrlReg(MI))
+    return CtrlRegWrite::None;
+  const std::optional<MCRegister> Target = getAccessedReg(MI, /*Status=*/false);
+  if (!Target)
+    return CtrlRegWrite::Unknown;
+  return *Target == Reg ? CtrlRegWrite::Known : CtrlRegWrite::None;
+}
+
+/// \return the last instruction in [\p Begin, \p End) that may write the
+/// control register \p Reg, if any.
+const MachineInstr *getLastWrite(MCRegister Reg,
+                                 MachineBasicBlock::const_instr_iterator Begin,
+                                 MachineBasicBlock::const_instr_iterator End) {
+  while (End != Begin)
+    if (getCtrlRegWrite(*--End, Reg) != CtrlRegWrite::None)
+      return &*End;
+  return nullptr;
+}
+
+/// \return the last instruction before \p MI in its block that may write the
+/// control register \p Reg, if any.
+const MachineInstr *getLastWrite(MCRegister Reg, const MachineInstr &MI) {
+  return getLastWrite(Reg, MI.getParent()->instr_begin(), MI.getIterator());
+}
+
+/// \return the value that \p Write gives \p Reg, if it is a set_ctrl_reg.
+Register getWrittenValue(const MachineInstr *Write, MCRegister Reg) {
+  if (!Write || getCtrlRegWrite(*Write, Reg) != CtrlRegWrite::Known)
+    return Register();
+  return getIntrinsicArg(*Write, 1).getReg();
+}
+
+/// \return true if \p MI may read one of the sticky \p Flags, or write it other
+/// than by accumulating into it, as an implicit def does.
+bool mayAccessFlags(const MachineInstr &MI, ArrayRef<MCRegister> Flags) {
+  if (Flags.empty() || MI.isDebugInstr())
+    return false;
+  if (MI.isCall() || MI.isInlineAsm())
+    return true;
+  if (getTII(*MI.getMF()).accessesStatusReg(MI)) {
+    const std::optional<MCRegister> Status =
+        getAccessedReg(MI, /*Status=*/true);
+    return !Status || is_contained(Flags, *Status);
+  }
+  return any_of(MI.operands(), [&](const MachineOperand &MO) {
+    return MO.isReg() && MO.getReg().isPhysical() &&
+           is_contained(Flags, MO.getReg().asMCReg()) &&
+           !(MO.isDef() && MO.isImplicit());
+  });
+}
+
+/// \return the control registers that \p Desc reads.
+SmallVector<MCRegister, 4> getModes(const MCInstrDesc &Desc,
+                                    const AIEBaseRegisterInfo &TRI) {
+  SmallVector<MCRegister, 4> Modes;
+  for (const MCPhysReg Reg : Desc.implicit_uses())
+    if (TRI.isControlRegister(Reg))
+      Modes.push_back(Reg);
+  return Modes;
+}
+
+/// \return true if an instruction executing as \p FusedDesc can move across
+/// \p Crossed, ignoring the flags that \p DestDesc sets, see
+/// canDelayCtrlRegReader.
+bool canCross(iterator_range<MachineBasicBlock::const_instr_iterator> Crossed,
+              const MCInstrDesc &FusedDesc, const MCInstrDesc *DestDesc,
+              const AIEBaseRegisterInfo &TRI) {
+  const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
+  SmallVector<MCRegister, 4> Flags;
+  for (const MCPhysReg Reg : FusedDesc.implicit_defs())
+    if (TRI.isStatusRegister(Reg) &&
+        !(DestDesc && is_contained(DestDesc->implicit_defs(), Reg)))
+      Flags.push_back(Reg);
+  if (any_of(Flags,
+             [&](MCRegister Flag) { return !TRI.isReservedStickyReg(Flag); }))
+    return false;
+  return none_of(Crossed, [&](const MachineInstr &MI) {
+    return mayAccessFlags(MI, Flags) || any_of(Modes, [&](MCRegister Mode) {
+             return getCtrlRegWrite(MI, Mode) == CtrlRegWrite::Unknown;
+           });
+  });
+}
+
+} // namespace
+
+bool llvm::isCtrlRegAccess(const MachineInstr &MI) {
+  const AIEBaseInstrInfo &TII = getTII(*MI.getMF());
+  return TII.isSetCtrlReg(MI) || TII.isGetCtrlReg(MI) ||
+         TII.accessesStatusReg(MI);
+}
+
+bool llvm::canDelayCtrlRegReader(const MachineInstr &Reader,
+                                 const MachineInstr &Dest,
+                                 const MCInstrDesc &FusedDesc,
+                                 const MCInstrDesc *DestDesc) {
+  return Reader.getParent() == Dest.getParent() &&
+         canCross(
+             make_range(std::next(Reader.getIterator()), Dest.getIterator()),
+             FusedDesc, DestDesc, getTRI(*Reader.getMF()));
+}
+
+bool llvm::canAdvanceCtrlRegReader(const MachineInstr &Reader,
+                                   const MachineInstr &Dest,
+                                   const MCInstrDesc &FusedDesc) {
+  if (Reader.getParent() != Dest.getParent())
+    return false;
+  const AIEBaseRegisterInfo &TRI = getTRI(*Reader.getMF());
+  const auto Crossed = make_range(Dest.getIterator(), Reader.getIterator());
+  const SmallVector<MCRegister, 4> Modes = getModes(FusedDesc, TRI);
+  if (!canCross(Crossed, FusedDesc, /*DestDesc=*/nullptr, TRI))
+    return false;
+  return none_of(Crossed, [&](const MachineInstr &MI) {
+    return any_of(Modes, [&](MCRegister Mode) {
+      return getCtrlRegWrite(MI, Mode) != CtrlRegWrite::None;
+    });
+  });
+}
+
+static BitVector getCtrlRegsUsedByFunction(const MachineFunction &MF,
+                                           bool Reads) {
+  const AIEBaseInstrInfo &TII = getTII(MF);
+  const AIEBaseRegisterInfo &TRI = getTRI(MF);
+  BitVector Regs(TRI.getNumRegs());
+  for (const MachineBasicBlock &MBB : MF)
+    for (const MachineInstr &MI : MBB) {
+      if (MI.isInlineAsm()) {
+        if (Reads)
+          return Regs.set();
+        for (const MachineOperand &MO : MI.all_defs())
+          if (MO.getReg().isPhysical())
+            for (MCRegAliasIterator AI(MO.getReg(), &TRI, true); AI.isValid();
+                 ++AI)
+              Regs.set(*AI);
+        continue;
+      }
+      if (!TII.isSetCtrlReg(MI) && !(Reads && TII.isGetCtrlReg(MI)))
+        continue;
+      const std::optional<MCRegister> Reg =
+          getAccessedReg(MI, /*Status=*/false);
+      if (!Reg)
+        return Regs.set();
+      Regs.set(*Reg);
+    }
+  return Regs;
+}
+
+BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
+  return getCtrlRegsUsedByFunction(MF, /*Reads=*/true);
+}
+
+BitVector llvm::getCtrlRegsWrittenByFunction(const MachineFunction &MF) {
+  return getCtrlRegsUsedByFunction(MF, /*Reads=*/false);
+}
+
+SmallVector<CarriedCtrlReg, 4>
+llvm::getCtrlRegsToCarry(const MachineInstr &Reader, const MachineInstr &Dest,
+                         const MCInstrDesc &FusedDesc) {
+  SmallVector<CarriedCtrlReg, 4> Carried;
+  for (const MCRegister Reg : getModes(FusedDesc, getTRI(*Reader.getMF()))) {
+    const MachineInstr *WriteAtDest;
+    if (Reader.getParent() == Dest.getParent()) {
+      WriteAtDest = getLastWrite(Reg, Reader.getIterator(), Dest.getIterator());
+      if (!WriteAtDest)
+        continue;
+    } else {
+      WriteAtDest = getLastWrite(Reg, Dest);
+    }
+    Carried.push_back({Reg, getWrittenValue(getLastWrite(Reg, Reader), Reg),
+                       getWrittenValue(WriteAtDest, Reg)});
+  }
+  return Carried;
+}

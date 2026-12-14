@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -35,6 +35,7 @@ StringRef Triple::getArchTypeName(ArchType Kind) {
   case aie2:           return "aie2";
   case aie2p:          return "aie2p";
   case aie2ps:         return "aie2ps";
+  case aie4:           return "aie4";
   case amdgcn:         return "amdgcn";
   case amdil64:        return "amdil64";
   case amdil:          return "amdil";
@@ -192,6 +193,7 @@ StringRef Triple::getArchTypePrefix(ArchType Kind) {
   case aie2:        return "aie2";
   case aie2p:       return "aie2p";
   case aie2ps:      return "aie2ps";
+  case aie4:        return "aie4";
 
   case arc:         return "arc";
 
@@ -471,6 +473,9 @@ Triple::ArchType Triple::getArchTypeForLLVMName(StringRef Name) {
       .Case("aie2", aie2)
       .Case("aie2p", aie2p)
       .Case("aie2ps", aie2ps)
+      .Case("aie4", aie4)
+      .Case("aie4a", aie4)
+      .Case("aie4b", aie4)
       .Case("arc", arc)
       .Case("arm64", aarch64) // "arm64" is an alias for "aarch64"
       .Case("arm64_32", aarch64_32)
@@ -623,6 +628,9 @@ static Triple::ArchType parseArch(StringRef ArchName) {
           .Case("aie2", Triple::aie2)
           .Case("aie2p", Triple::aie2p)
           .Case("aie2ps", Triple::aie2ps)
+          .Case("aie4", Triple::aie4)
+          .Case("aie4a", Triple::aie4)
+          .Case("aie4b", Triple::aie4)
           .Case("arc", Triple::arc)
           .Case("arm64", Triple::aarch64)
           .Case("arm64_32", Triple::aarch64_32)
@@ -1008,6 +1016,7 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
   case Triple::aie2:
   case Triple::aie2p:
   case Triple::aie2ps:
+  case Triple::aie4:
   case Triple::amdgcn:
   case Triple::amdil64:
   case Triple::amdil:
@@ -1746,6 +1755,7 @@ unsigned Triple::getArchPointerBitWidth(llvm::Triple::ArchType Arch) {
   case llvm::Triple::aie2:
   case llvm::Triple::aie2p:
   case llvm::Triple::aie2ps:
+  case llvm::Triple::aie4:
     return 20;
   case llvm::Triple::aarch64_32:
   case llvm::Triple::amdil:
@@ -1862,6 +1872,7 @@ Triple Triple::get32BitArchVariant() const {
   case Triple::aie2:
   case Triple::aie2p:
   case Triple::aie2ps:
+  case Triple::aie4:
   case Triple::amdil:
   case Triple::arc:
   case Triple::arm:
@@ -1938,6 +1949,7 @@ Triple Triple::get64BitArchVariant() const {
   case Triple::aie2:
   case Triple::aie2p:
   case Triple::aie2ps:
+  case Triple::aie4:
   case Triple::arc:
   case Triple::avr:
   case Triple::csky:
@@ -2028,6 +2040,7 @@ Triple Triple::getBigEndianArchVariant() const {
   case Triple::aie2:
   case Triple::aie2p:
   case Triple::aie2ps:
+  case Triple::aie4:
   case Triple::amdgcn:
   case Triple::amdil64:
   case Triple::amdil:
@@ -2142,6 +2155,7 @@ bool Triple::isLittleEndian() const {
   case Triple::aie2:
   case Triple::aie2p:
   case Triple::aie2ps:
+  case Triple::aie4:
   case Triple::amdgcn:
   case Triple::amdil64:
   case Triple::amdil:

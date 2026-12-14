@@ -1,0 +1,88 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; LTU
+    $r30 = LTU $r31, $r20, implicit $crfporder
+    $r6 = LTU $r18, $r28, implicit $crfporder
+    $r0 = LTU $r29, $r19, implicit $crfporder
+    $r14 = LTU $r27, $r7, implicit $crfporder
+    $r13 = LTU $r13, $r6, implicit $crfporder
+    $r25 = LTU $r5, $r30, implicit $crfporder
+    $r27 = LTU $r16, $r13, implicit $crfporder
+    $r31 = LTU $r11, $r18, implicit $crfporder
+    $r5 = LTU $r6, $r3, implicit $crfporder
+    $r26 = LTU $r4, $r26, implicit $crfporder
+    $r16 = LTU $r8, $r1, implicit $crfporder
+    $r18 = LTU $r0, $r2, implicit $crfporder
+    $r11 = LTU $r23, $r4, implicit $crfporder
+    $r7 = LTU $r12, $r29, implicit $crfporder
+    $r29 = LTU $r24, $r15, implicit $crfporder
+    $r24 = LTU $r30, $r8, implicit $crfporder
+    $r22 = LTU $r10, $r5, implicit $crfporder
+    $r15 = LTU $r17, $r0, implicit $crfporder
+    $r8 = LTU $r14, $r27, implicit $crfporder
+    $r10 = LTU $r3, $r25, implicit $crfporder
+    $r28 = LTU $r1, $r14, implicit $crfporder
+    $r19 = LTU $r9, $r24, implicit $crfporder
+    $r21 = LTU $r20, $r11, implicit $crfporder
+    $r23 = LTU $r21, $r21, implicit $crfporder
+    $r3 = LTU $r22, $r9, implicit $crfporder
+    $r4 = LTU $r28, $r23, implicit $crfporder
+    $r2 = LTU $r2, $r12, implicit $crfporder
+    $r1 = LTU $r25, $r17, implicit $crfporder
+    $r12 = LTU $r26, $r16, implicit $crfporder
+    $r9 = LTU $r15, $r10, implicit $crfporder
+    $r20 = LTU $r7, $r31, implicit $crfporder
+    $r17 = LTU $r19, $r22, implicit $crfporder
+...
+
+# CHECK: 0: bc 82 a9 ff ltu r30, r31, r20
+# CHECK: 4: bc 82 b9 91 ltu r6, r18, r28
+# CHECK: 8: bc 82 27 e8 ltu r0, r29, r19
+# CHECK: c: bc 82 8f db ltu r14, r27, r7
+# CHECK: 10: bc 82 4d 6b ltu r13, r13, r6
+# CHECK: 14: bc 82 7d 2e ltu r25, r5, r30
+# CHECK: 18: bc 82 db 86 ltu r27, r16, r13
+# CHECK: 1c: bc 82 e5 5f ltu r31, r11, r18
+# CHECK: 20: bc 82 47 31 ltu r5, r6, r3
+# CHECK: 24: bc 82 b5 26 ltu r26, r4, r26
+# CHECK: 28: bc 82 03 44 ltu r16, r8, r1
+# CHECK: 2c: bc 82 85 04 ltu r18, r0, r2
+# CHECK: 30: bc 82 c9 ba ltu r11, r23, r4
+# CHECK: 34: bc 82 fb 61 ltu r7, r12, r29
+# CHECK: 38: bc 82 5f c7 ltu r29, r24, r15
+# CHECK: 3c: bc 82 11 f6 ltu r24, r30, r8
+# CHECK: 40: bc 82 8b 55 ltu r22, r10, r5
+# CHECK: 44: bc 82 c1 8b ltu r15, r17, r0
+# CHECK: 48: bc 82 37 72 ltu r8, r14, r27
+# CHECK: 4c: bc 82 b3 1a ltu r10, r3, r25
+# CHECK: 50: bc 82 1d 0f ltu r28, r1, r14
+# CHECK: 54: bc 82 f1 4c ltu r19, r9, r24
+# CHECK: 58: bc 82 57 a5 ltu r21, r20, r11
+# CHECK: 5c: bc 82 eb ad ltu r23, r21, r21
+# CHECK: 60: bc 82 d3 b0 ltu r3, r22, r9
+# CHECK: 64: bc 82 2f e1 ltu r4, r28, r23
+# CHECK: 68: bc 82 99 10 ltu r2, r2, r12
+# CHECK: 6c: bc 82 63 c8 ltu r1, r25, r17
+# CHECK: 70: bc 82 21 d3 ltu r12, r26, r16
+# CHECK: 74: bc 82 55 7a ltu r9, r15, r10
+# CHECK: 78: bc 82 3f 3d ltu r20, r7, r31
+# CHECK: 7c: bc 82 6d 9c ltu r17, r19, r22

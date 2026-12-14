@@ -8,7 +8,8 @@
 
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck -check-prefixes=CHECK,AIE2P -DER=er %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck -check-prefixes=CHECK,AIE2PS -DER=mlockid_reg %s
-
+# RUN: llc -mtriple aie4 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefixes=CHECK,AIE4 -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefixes=CHECK,AIE4 -DER=mlockid_reg %s
 ---
 name: pre-inc-load
 legalized:       true
@@ -54,6 +55,26 @@ body: |
     ; AIE2PS-NEXT: [[LDA_dms_lda_idx4:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo]] :: (load (p0), align 4)
     ; AIE2PS-NEXT: [[LDA_dms_lda_idx5:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo1]] :: (load (p0), align 4)
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[LDA_dms_lda_idx]], implicit [[LDA_dms_lda_idx_imm]], implicit [[LDA_dms_lda_idx_imm1]], implicit [[LDA_dms_lda_idx1]], implicit [[LDA_dms_lda_idx2]], implicit [[LDA_dms_lda_idx3]], implicit [[LDA_dms_lda_idx_imm2]], implicit [[LDA_dms_lda_idx_imm3]], implicit [[LDA_dms_lda_idx4]], implicit [[LDA_dms_lda_idx5]]
+
+    ; AIE4-LABEL: name: pre-inc-load
+    ; AIE4: liveins: $p0, $p1, $m0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:edj = COPY $m0
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo -3
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo -36
+    ; AIE4-NEXT: [[LDA_dms_lda_idx:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx [[COPY]], [[COPY1]] :: (load (s32))
+    ; AIE4-NEXT: [[LDA_dms_lda_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 28 :: (load (s32))
+    ; AIE4-NEXT: [[LDA_dms_lda_idx_imm1:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], -32 :: (load (s32))
+    ; AIE4-NEXT: [[LDA_dms_lda_idx1:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo]] :: (load (s32))
+    ; AIE4-NEXT: [[LDA_dms_lda_idx2:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo1]] :: (load (s32))
+    ; AIE4-NEXT: [[LDA_dms_lda_idx3:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx [[COPY]], [[COPY1]] :: (load (p0), align 4)
+    ; AIE4-NEXT: [[LDA_dms_lda_idx_imm2:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 28 :: (load (p0), align 4)
+    ; AIE4-NEXT: [[LDA_dms_lda_idx_imm3:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], -32 :: (load (p0), align 4)
+    ; AIE4-NEXT: [[LDA_dms_lda_idx4:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo]] :: (load (p0), align 4)
+    ; AIE4-NEXT: [[LDA_dms_lda_idx5:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx [[COPY]], [[MOV_PD_imm11_pseudo1]] :: (load (p0), align 4)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[LDA_dms_lda_idx]], implicit [[LDA_dms_lda_idx_imm]], implicit [[LDA_dms_lda_idx_imm1]], implicit [[LDA_dms_lda_idx1]], implicit [[LDA_dms_lda_idx2]], implicit [[LDA_dms_lda_idx3]], implicit [[LDA_dms_lda_idx_imm2]], implicit [[LDA_dms_lda_idx_imm3]], implicit [[LDA_dms_lda_idx4]], implicit [[LDA_dms_lda_idx5]]
+
 
     %0:ptrregbank(p0) = COPY $p0
     %5:modregbank(s20) = COPY $m0

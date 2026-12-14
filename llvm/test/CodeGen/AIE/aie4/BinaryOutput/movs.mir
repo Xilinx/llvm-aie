@@ -1,0 +1,186 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; MOVS_mv_idx_cg_s
+    $idx2 = MOVS_mv_idx_cg_s 30
+    $idx6 = MOVS_mv_idx_cg_s 1
+    $idx3 = MOVS_mv_idx_cg_s 0
+    $idx0 = MOVS_mv_idx_cg_s 31
+    $idx5 = MOVS_mv_idx_cg_s 30
+    $idx7 = MOVS_mv_idx_cg_s 1
+    $idx1 = MOVS_mv_idx_cg_s 0
+    $idx4 = MOVS_mv_idx_cg_s 31
+
+    ; MOVS_mvs_agu
+    $p7 = MOVS_mvs_agu $p5
+    $m0 = MOVS_mvs_agu $dn2
+    $dc3 = MOVS_mvs_agu $r5
+    $dc5 = MOVS_mvs_agu $r9
+    $p2 = MOVS_mvs_agu $m2
+    $dn3 = MOVS_mvs_agu $m0
+    $p5 = MOVS_mvs_agu $r4
+    $m7 = MOVS_mvs_agu $dc3
+    $dn4 = MOVS_mvs_agu $m3
+    $m4 = MOVS_mvs_agu $r11
+    $dj7 = MOVS_mvs_agu $m6
+    $dn6 = MOVS_mvs_agu $p0
+    $p4 = MOVS_mvs_agu $dc7
+    $dc2 = MOVS_mvs_agu $dj2
+    $dn2 = MOVS_mvs_agu $dj6
+    $dn0 = MOVS_mvs_agu $m4
+    $dc6 = MOVS_mvs_agu $r31
+    $dj3 = MOVS_mvs_agu $r3
+    $dj6 = MOVS_mvs_agu $dn7
+    $m1 = MOVS_mvs_agu $r26
+    $m5 = MOVS_mvs_agu $r28
+    $p0 = MOVS_mvs_agu $m7
+    $m2 = MOVS_mvs_agu $dj7
+    $dn1 = MOVS_mvs_agu $r13
+    $p6 = MOVS_mvs_agu $r24
+    $dn5 = MOVS_mvs_agu $dc5
+    $m3 = MOVS_mvs_agu $dc2
+    $dj0 = MOVS_mvs_agu $dc0
+    $dj2 = MOVS_mvs_agu $dn0
+    $p1 = MOVS_mvs_agu $r29
+    $dj5 = MOVS_mvs_agu $dn3
+    $dn7 = MOVS_mvs_agu $r15
+    $m6 = MOVS_mvs_agu $r10
+    $dc7 = MOVS_mvs_agu $dn6
+    $dj4 = MOVS_mvs_agu $r25
+    $dj1 = MOVS_mvs_agu $r2
+    $dc0 = MOVS_mvs_agu $r30
+    $p3 = MOVS_mvs_agu $p7
+    $dc1 = MOVS_mvs_agu $dn5
+    $dc4 = MOVS_mvs_agu $dc1
+    $p7 = MOVS_mvs_agu $dj4
+    $m0 = MOVS_mvs_agu $dn1
+    $dc3 = MOVS_mvs_agu $r18
+    $dc5 = MOVS_mvs_agu $r22
+    $p2 = MOVS_mvs_agu $m5
+    $dn3 = MOVS_mvs_agu $m1
+    $p5 = MOVS_mvs_agu $dn4
+    $m7 = MOVS_mvs_agu $dj5
+    $dn4 = MOVS_mvs_agu $dc6
+    $m4 = MOVS_mvs_agu $r27
+    $dj7 = MOVS_mvs_agu $dj1
+    $dn6 = MOVS_mvs_agu $r23
+    $p4 = MOVS_mvs_agu $p2
+    $dc2 = MOVS_mvs_agu $r17
+    $dn2 = MOVS_mvs_agu $r1
+    $dn0 = MOVS_mvs_agu $dc4
+    $dc6 = MOVS_mvs_agu $r20
+    $dj3 = MOVS_mvs_agu $r14
+    $dj6 = MOVS_mvs_agu $r6
+    $m1 = MOVS_mvs_agu $r16
+    $m5 = MOVS_mvs_agu $r21
+    $p0 = MOVS_mvs_agu $p1
+    $m2 = MOVS_mvs_agu $r19
+    $dn1 = MOVS_mvs_agu $dj0
+    $p6 = MOVS_mvs_agu $p6
+    $dn5 = MOVS_mvs_agu $r0
+    $m3 = MOVS_mvs_agu $p4
+    $dj0 = MOVS_mvs_agu $p3
+    $dj2 = MOVS_mvs_agu $r12
+    $p1 = MOVS_mvs_agu $r7
+    $dj5 = MOVS_mvs_agu $r8
+    $dn7 = MOVS_mvs_agu $dj3
+...
+
+# CHECK: 0: bc ac 3d 5e movs i2, #30
+# CHECK: 4: bc ac 3d c1 movs i6, #1
+# CHECK: 8: bc ac 3d 60 movs i3, #0
+# CHECK: c: bc ac 3d 1f movs i0, #31
+# CHECK: 10: bc ac 3d be movs i5, #30
+# CHECK: 14: bc ac 3d e1 movs i7, #1
+# CHECK: 18: bc ac 3d 20 movs i1, #0
+# CHECK: 1c: bc ac 3d 9f movs i4, #31
+# CHECK: 20: bc dc 52 f0 movs p7, p5
+# CHECK: 24: bc dc 29 0c movs m0, dn2
+# CHECK: 28: bc dc 14 60 movs dc3, r5
+# CHECK: 2c: bc dc 24 a0 movs dc5, r9
+# CHECK: 30: bc dc 2d 50 movs p2, m2
+# CHECK: 34: bc dc 0d 68 movs dn3, m0
+# CHECK: 38: bc dc 10 b0 movs p5, r4
+# CHECK: 3c: bc dc 31 ec movs m7, dc3
+# CHECK: 40: bc dc 3d 88 movs dn4, m3
+# CHECK: 44: bc dc 2c 8c movs m4, r11
+# CHECK: 48: bc dc 6d e4 movs dj7, m6
+# CHECK: 4c: bc dc 02 c8 movs dn6, p0
+# CHECK: 50: bc dc 71 90 movs p4, dc7
+# CHECK: 54: bc dc 25 40 movs dc2, dj2
+# CHECK: 58: bc dc 65 48 movs dn2, dj6
+# CHECK: 5c: bc dc 4d 08 movs dn0, m4
+# CHECK: 60: bc dc 7c c0 movs dc6, r31
+# CHECK: 64: bc dc 0c 64 movs dj3, r3
+# CHECK: 68: bc dc 79 c4 movs dj6, dn7
+# CHECK: 6c: bc dc 68 2c movs m1, r26
+# CHECK: 70: bc dc 70 ac movs m5, r28
+# CHECK: 74: bc dc 7d 10 movs p0, m7
+# CHECK: 78: bc dc 75 4c movs m2, dj7
+# CHECK: 7c: bc dc 34 28 movs dn1, r13
+# CHECK: 80: bc dc 60 d0 movs p6, r24
+# CHECK: 84: bc dc 51 a8 movs dn5, dc5
+# CHECK: 88: bc dc 21 6c movs m3, dc2
+# CHECK: 8c: bc dc 01 04 movs dj0, dc0
+# CHECK: 90: bc dc 09 44 movs dj2, dn0
+# CHECK: 94: bc dc 74 30 movs p1, r29
+# CHECK: 98: bc dc 39 a4 movs dj5, dn3
+# CHECK: 9c: bc dc 3c e8 movs dn7, r15
+# CHECK: a0: bc dc 28 cc movs m6, r10
+# CHECK: a4: bc dc 69 e0 movs dc7, dn6
+# CHECK: a8: bc dc 64 84 movs dj4, r25
+# CHECK: ac: bc dc 08 24 movs dj1, r2
+# CHECK: b0: bc dc 78 00 movs dc0, r30
+# CHECK: b4: bc dc 72 70 movs p3, p7
+# CHECK: b8: bc dc 59 20 movs dc1, dn5
+# CHECK: bc: bc dc 11 80 movs dc4, dc1
+# CHECK: c0: bc dc 45 f0 movs p7, dj4
+# CHECK: c4: bc dc 19 0c movs m0, dn1
+# CHECK: c8: bc dc 48 60 movs dc3, r18
+# CHECK: cc: bc dc 58 a0 movs dc5, r22
+# CHECK: d0: bc dc 5d 50 movs p2, m5
+# CHECK: d4: bc dc 1d 68 movs dn3, m1
+# CHECK: d8: bc dc 49 b0 movs p5, dn4
+# CHECK: dc: bc dc 55 ec movs m7, dj5
+# CHECK: e0: bc dc 61 88 movs dn4, dc6
+# CHECK: e4: bc dc 6c 8c movs m4, r27
+# CHECK: e8: bc dc 15 e4 movs dj7, dj1
+# CHECK: ec: bc dc 5c c8 movs dn6, r23
+# CHECK: f0: bc dc 22 90 movs p4, p2
+# CHECK: f4: bc dc 44 40 movs dc2, r17
+# CHECK: f8: bc dc 04 48 movs dn2, r1
+# CHECK: fc: bc dc 41 08 movs dn0, dc4
+# CHECK: 100: bc dc 50 c0 movs dc6, r20
+# CHECK: 104: bc dc 38 64 movs dj3, r14
+# CHECK: 108: bc dc 18 c4 movs dj6, r6
+# CHECK: 10c: bc dc 40 2c movs m1, r16
+# CHECK: 110: bc dc 54 ac movs m5, r21
+# CHECK: 114: bc dc 12 10 movs p0, p1
+# CHECK: 118: bc dc 4c 4c movs m2, r19
+# CHECK: 11c: bc dc 05 28 movs dn1, dj0
+# CHECK: 120: bc dc 62 d0 movs p6, p6
+# CHECK: 124: bc dc 00 a8 movs dn5, r0
+# CHECK: 128: bc dc 42 6c movs m3, p4
+# CHECK: 12c: bc dc 32 04 movs dj0, p3
+# CHECK: 130: bc dc 30 44 movs dj2, r12
+# CHECK: 134: bc dc 1c 30 movs p1, r7
+# CHECK: 138: bc dc 20 a4 movs dj5, r8
+# CHECK: 13c: bc dc 35 e8 movs dn7, dj3

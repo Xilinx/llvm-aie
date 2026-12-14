@@ -11,6 +11,8 @@
 ; RUN:   | FileCheck %s --check-prefixes=AIE2P
 ; RUN: llc -mtriple=aie2ps --issue-limit=1 -verify-machineinstrs -o - < %s \
 ; RUN:   | FileCheck %s --check-prefixes=AIE2PS
+; RUN: llc -mtriple=aie4 --issue-limit=1 -verify-machineinstrs -o - < %s \
+; RUN:   | FileCheck %s --check-prefixes=AIE4
 
 define void @test_simple_dyn_alloca(i32 noundef %n) {
 ; AIE2-LABEL: test_simple_dyn_alloca:
@@ -111,6 +113,38 @@ define void @test_simple_dyn_alloca(i32 noundef %n) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    paddxm [sp], #-64 // Delay Slot 1
+;
+; AIE4-LABEL: test_simple_dyn_alloca:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    paddxm [sp], #128
+; AIE4-NEXT:    movx r2, #2
+; AIE4-NEXT:    lshl r0, r0, r2
+; AIE4-NEXT:    mov r2, #127
+; AIE4-NEXT:    mov p1, sp
+; AIE4-NEXT:    st p7, [sp, #-124] // 4-byte Folded Spill
+; AIE4-NEXT:    st lr, [sp, #-128] // 4-byte Folded Spill
+; AIE4-NEXT:    mov p7, sp
+; AIE4-NEXT:    add r0, r0, r2
+; AIE4-NEXT:    mova r2, #-128
+; AIE4-NEXT:    movs p0, p1
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; jl #extern_call; nopv ; nopv2
+; AIE4-NEXT:    and r0, r0, r2 // Delay Slot 5
+; AIE4-NEXT:    movs m0, r0 // Delay Slot 4
+; AIE4-NEXT:    paddb [p1], m0 // Delay Slot 3
+; AIE4-NEXT:    mov sp, p1 // Delay Slot 2
+; AIE4-NEXT:    padds [p7], #-128 // Delay Slot 1
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; mov sp, p7; nopv ; nopv2
+; AIE4-NEXT:    nopb ; lda lr, [sp, #-128] // 4-byte Folded Reload
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    lda p7, [sp, #-124] // 4-byte Folded Reload
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    paddxm [sp], #-128 // Delay Slot 1
 entry:
   %0 = trunc i32 %n to i20
   %vla = alloca i32, i20 %0, align 4
@@ -297,6 +331,65 @@ define void @test_loop_dyn_alloca(i32 noundef %n) {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    paddxm [sp], #-64 // Delay Slot 1
+;
+; AIE4-LABEL: test_loop_dyn_alloca:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nop ; paddxm [sp], #128; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    st lr, [sp, #-128] // 4-byte Folded Spill
+; AIE4-NEXT:    st r9:r8, [sp, #-120] // 8-byte Folded Spill
+; AIE4-NEXT:    st r11:r10, [sp, #-112] // 8-byte Folded Spill
+; AIE4-NEXT:    st r13:r12, [sp, #-104] // 8-byte Folded Spill
+; AIE4-NEXT:    st p6, [sp, #-92] // 4-byte Folded Spill
+; AIE4-NEXT:    st p7, [sp, #-88] // 4-byte Folded Spill
+; AIE4-NEXT:    st r14, [sp, #-96] // 4-byte Folded Spill
+; AIE4-NEXT:    mov p7, sp
+; AIE4-NEXT:    movx r8, #1
+; AIE4-NEXT:    movx r10, #0
+; AIE4-NEXT:    movx r12, #10
+; AIE4-NEXT:    movx r14, #2
+; AIE4-NEXT:    movx r9, #127
+; AIE4-NEXT:    movx r11, #-128
+; AIE4-NEXT:    movx r13, #0
+; AIE4-NEXT:    paddb [p7], #-128
+; AIE4-NEXT:  .LBB1_1: // %for.body
+; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
+; AIE4-NEXT:    mov p1, sp
+; AIE4-NEXT:    mov p6, sp
+; AIE4-NEXT:    lshl r0, r10, r14
+; AIE4-NEXT:    add r0, r0, r9
+; AIE4-NEXT:    mov p0, p1
+; AIE4-NEXT:    jl #extern_call
+; AIE4-NEXT:    and r0, r0, r11 // Delay Slot 5
+; AIE4-NEXT:    mov m0, r0 // Delay Slot 4
+; AIE4-NEXT:    padda [p1], m0 // Delay Slot 3
+; AIE4-NEXT:    mov sp, p1 // Delay Slot 2
+; AIE4-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 1
+; AIE4-NEXT:    nopa ; nopb ; add r10, r10, #1; nopm
+; AIE4-NEXT:    ltu r0, r10, r8
+; AIE4-NEXT:    add r13, r13, r0
+; AIE4-NEXT:    xor r0, r10, r12
+; AIE4-NEXT:    or r0, r0, r13
+; AIE4-NEXT:    jnz r0, #.LBB1_1
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    mov sp, p6 // Delay Slot 1
+; AIE4-NEXT:  // %bb.2: // %for.cond.cleanup
+; AIE4-NEXT:    mov sp, p7
+; AIE4-NEXT:    lda p7, [sp, #-88] // 4-byte Folded Reload
+; AIE4-NEXT:    lda p6, [sp, #-92] // 4-byte Folded Reload
+; AIE4-NEXT:    lda lr, [sp, #-128] // 4-byte Folded Reload
+; AIE4-NEXT:    lda r14, [sp, #-96] // 4-byte Folded Reload
+; AIE4-NEXT:    lda r13:r12, [sp, #-104] // 8-byte Folded Reload
+; AIE4-NEXT:    lda r11:r10, [sp, #-112] // 8-byte Folded Reload
+; AIE4-NEXT:    lda r9:r8, [sp, #-120] // 8-byte Folded Reload
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    paddxm [sp], #-128 // Delay Slot 1
 entry:
   br label %for.body
 
@@ -522,6 +615,74 @@ define  void @test_huge_stack(i32 noundef %n) #0 {
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
 ; AIE2PS-NEXT:    paddxm [sp], #-40064 // Delay Slot 1
+;
+; AIE4-LABEL: test_huge_stack:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nop ; paddxm [sp], #40064; nopb ; nops ; nopxm ; nopv ; nopv2
+; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; movxm m0, #-40064; nopv ; nopv2
+; AIE4-NEXT:    mova r1, #0
+; AIE4-NEXT:    mova r2, #2
+; AIE4-NEXT:    mova r4, #127
+; AIE4-NEXT:    st lr, [sp, #-32] // 4-byte Folded Spill
+; AIE4-NEXT:    mov p0, sp
+; AIE4-NEXT:    mov p1, sp
+; AIE4-NEXT:    st p6, [sp, #-24] // 4-byte Folded Spill
+; AIE4-NEXT:    st p7, [sp, #-20] // 4-byte Folded Spill
+; AIE4-NEXT:    st r8, [sp, #-28] // 4-byte Folded Spill
+; AIE4-NEXT:    mov p7, sp
+; AIE4-NEXT:    paddb [p7], m0
+; AIE4-NEXT:    mova m0, #-36
+; AIE4-NEXT:    mov p2, p7
+; AIE4-NEXT:    mov p6, p7
+; AIE4-NEXT:    paddb [p2], m0
+; AIE4-NEXT:    st r0, [p2, #0]
+; AIE4-NEXT:    movxm m0, #-40048
+; AIE4-NEXT:    lda r0, [p2, #0]
+; AIE4-NEXT:    mov p2, p7
+; AIE4-NEXT:    paddb [p2], m0
+; AIE4-NEXT:    mova m0, #-40
+; AIE4-NEXT:    mov r8, p2
+; AIE4-NEXT:    paddb [p6], m0
+; AIE4-NEXT:    mov p2, p7
+; AIE4-NEXT:    st p0, [p6, #0]
+; AIE4-NEXT:    movs p0, p1
+; AIE4-NEXT:    lshl r2, r0, r2
+; AIE4-NEXT:    add r2, r2, r4
+; AIE4-NEXT:    mova r4, #-128
+; AIE4-NEXT:    and r2, r2, r4
+; AIE4-NEXT:    movs m0, r2
+; AIE4-NEXT:    paddb [p1], m0
+; AIE4-NEXT:    mova m0, #-48
+; AIE4-NEXT:    jl #extern_call
+; AIE4-NEXT:    paddb [p2], m0 // Delay Slot 5
+; AIE4-NEXT:    st r1:r0, [p2, #0] // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    mov sp, p1 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:    nopa ; nopb ; nops ; jl #extern_call; nopv ; nopv2
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    mov p0, r8 // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:    lda p0, [p6, #0]; nopxm ; nops
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    mov sp, p0
+; AIE4-NEXT:    mov sp, p7
+; AIE4-NEXT:    lda lr, [sp, #-32] // 4-byte Folded Reload
+; AIE4-NEXT:    nop
+; AIE4-NEXT:    lda p7, [sp, #-20] // 4-byte Folded Reload
+; AIE4-NEXT:    lda p6, [sp, #-24] // 4-byte Folded Reload
+; AIE4-NEXT:    lda r8, [sp, #-28] // 4-byte Folded Reload
+; AIE4-NEXT:    ret lr
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    paddxm [sp], #-40064 // Delay Slot 1
 entry:
   %n.addr = alloca i32, align 4
   %t = alloca [10000 x i32], align 16

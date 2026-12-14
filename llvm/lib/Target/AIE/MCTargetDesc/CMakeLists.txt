@@ -39,6 +39,12 @@ add_llvm_component_library(LLVMAIEDesc
   aie2ps/AIE2PSAsmBackend.cpp
   aie2ps/AIE2PSMCFixupKinds.cpp
   aie2ps/AIE2PSMCCodeEmitter.cpp
+  # aie4
+  aie4/AIE4MCTargetDesc.cpp
+  aie4/AIE4MCFormats.cpp
+  aie4/AIE4AsmBackend.cpp
+  aie4/AIE4MCFixupKinds.cpp
+  aie4/AIE4MCCodeEmitter.cpp
 
   LINK_COMPONENTS
   MC

@@ -372,6 +372,64 @@ bodies. The lambda body of a Pattern expects a single
 Pattern => replace op<my_dialect.foo>(operands: ValueRange) with operands;
 ```
 
+#### Pattern templates
+
+A pattern template takes named constraints or rewrites as arguments. An
+instantiation substitutes those callables and emits an ordinary PDL pattern.
+Give each instantiation a name to identify the generated pattern in debug
+output. Set the benefit on each instantiation to control its priority among
+patterns that match the same root.
+
+```pdll
+Constraint AtProducer(compute: Op) { return compute; }
+Constraint AtConversion(compute: Op) {
+  return op<arith.fptosi>(compute.0);
+}
+
+template Pattern LowerProduct<SelectRoot> {
+  let compute = op<arith.mulf>(_: ValueRange);
+  let root = SelectRoot(compute);
+  erase root;
+}
+instantiate LowerProducer = LowerProduct<AtProducer> with benefit(8);
+instantiate LowerConversion = LowerProduct<AtConversion> with benefit(12);
+```
+
+These declarations generate `LowerProducer` rooted at `arith.mulf` and
+`LowerConversion` rooted at `arith.fptosi`. Each instantiation uses the
+operation passed to its rewrite statement as its root.
+
+To generate these two variants with the same metadata, replace the two
+instantiation declarations with a list and a single instantiation:
+
+```pdll
+let Roots = [Producer: AtProducer, Converted: AtConversion];
+instantiate Lower = LowerProduct<each Roots> with benefit(12);
+```
+
+A module-level `let` names a nonempty list of previously declared constraints
+or rewrites. Each entry can supply a label of the form `Label: Callable`. An
+unlabeled entry uses its callable name as its label. Labels must be unique
+within the list.
+
+An `each` argument instantiates the template once per list entry. Several
+`each` arguments produce the Cartesian product in list order, with the last
+argument varying fastest. Each generated pattern name consists of the
+instantiation name followed by the selected labels separated by underscores.
+Generated names must be unique among module declarations.
+
+`template`, `instantiate`, and `each` are contextual keywords. They
+remain available as identifiers, for example as the name of a constraint.
+
+The template body is checked separately for each instantiation, with the
+signatures of the selected callables. Template parameters bind those callables
+for the body only. Other references to named PDLL declarations resolve as of
+the template definition. An included file can supply templates and lists to later
+declarations in the including file.
+
+The list example emits `Lower_Producer` rooted at `arith.mulf` and
+`Lower_Converted` rooted at `arith.fptosi`, both with benefit 12.
+
 ### Variables
 
 Variables in PDLL represent specific instances of IR entities, such as `Value`s,
@@ -827,6 +885,73 @@ let trueConstant = op<arith.constant> {value = true};
 
 let falseConstant = op<arith.constant> {value = false};
 ```
+
+Integer and floating-point attributes can be written as a numeric literal
+followed by `:` and a type, without the `attr<"...">` wrapper. Numeric literals
+may have a leading `-`. Floating-point literals contain a decimal point and may
+include an exponent:
+
+```pdll
+let integerConstant = op<arith.constant> {value = -1 : i64};
+
+let floatConstant = op<arith.constant> {value = 1.2 : f32};
+
+let negativeFloatConstant = op<arith.constant> {value = -1.25e-2 : f64};
+```
+
+The `+` operator also concatenates string attributes:
+
+```pdll
+let helloWorld = "Hello " + "world!";
+```
+
+Both operands must be ordinary string attributes (`NoneType`); explicitly typed
+strings are not supported. Strings are not implicitly converted to or from
+numeric attributes. Concatenation is available in both match and rewrite
+contexts; in an explicit rewrite section, assign the result using `let`, as with
+numeric arithmetic.
+
+### Conditional Expression
+
+A conditional expression `condition ? trueValue : falseValue` selects one of two
+attributes. The condition must be a boolean attribute (`BoolAttr`).
+`true` selects `trueValue`, and `false` selects `falseValue`. Both alternatives
+must have PDLL type `Attr`. The alternatives may have different MLIR attribute
+types; selection returns the chosen attribute without conversion.
+
+```pdll
+let selected = condition ? firstAttribute : secondAttribute;
+let number = condition ? -1 : i64 : 1.2 : f32;
+```
+
+Like callable arguments, both alternatives are evaluated eagerly. An unselected
+alternative can still cause matching or rewriting to fail or perform rewrite
+effects. The expression does not introduce conditional execution or guarantee
+left-to-right evaluation. A non-boolean condition causes execution to fail.
+
+The conditional operator has lower precedence than the other expression
+operators and associates to the right:
+
+```pdll
+let arithmetic = condition ? a + b : a * b;
+// Equivalent to: first ? a : (second ? b : c).
+let nested = first ? a : second ? b : c;
+let nestedTrue = first ? second ? a : b : c;
+```
+
+In the middle operand, a `:` after an identifier separates the alternatives
+rather than introducing an inline variable declaration. Use an explicit delimiter
+to introduce such a declaration, for example `condition ? (value: Attr) : other`.
+Numeric literals always consume their required `: type` annotation first.
+
+Conditional expressions are available in both match and rewrite contexts. In an
+explicit rewrite section, assign the result using `let`, as with arithmetic
+operators. Existing equality constraints do not produce boolean attributes and
+cannot be used directly as conditions.
+
+As with other fallible native rewrites, failure during rewriting requires a
+pattern rewriter that supports recovery, such as dialect conversion. The greedy
+rewrite driver does not support recovery.
 
 ### Type Expression
 

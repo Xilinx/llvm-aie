@@ -9,6 +9,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name:            test_brjt
@@ -35,6 +37,12 @@ body:             |
     ; AIE2P-NEXT: {{  $}}
     ; AIE2P-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2P-NEXT: PseudoJ_jump_ind [[COPY]]
+    ;
+    ; AIE4-LABEL: name: test_brjt
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: PseudoJ_jump_ind [[COPY]]
     %0:ptrregbank(p0) = COPY $p0
     G_BRINDIRECT %0(p0)
 

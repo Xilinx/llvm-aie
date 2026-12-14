@@ -1,0 +1,272 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: not --crash llc -mtriple=aie4 -run-pass machineverifier -o - %s 2>&1 | FileCheck %s
+
+---
+name:      tied_ok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-NOT: Bad machine code
+    $p0, $dc0, $dc4 = VST_3D_128 $wl0, $p0, $d0_3d
+    $p1, $dc1, $dc5 = VST_3D_dmx_sts_x $x0, $p1, $d1_3d
+    $p2, $dc2, $dc6 = VST_3D_dmy_sts_y $y0, $p2, $d2_3d
+    $p3, $dc3, $dc7 = VST_3D_dmw_sts_w $wl0, $p3, $d3_3d
+    $p0, $dc0, $dc4 = VST_3D_dmy_sts_cm_mCM_imm $cmbl16, $p0, $d0_3d
+    $p1, $dc1, $dc5 = VST_3D_PACK_dmw_sts_pack_packSign0 $x0, $p1, $d1_3d, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    $p2, $dc2, $dc6 = VST_3D_PACK_dmw_sts_pack_packSign1 $x0, $p2, $d2_3d, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    $p3, $dc3, $dc7 = VST_3D_PACK_dmx_sts_pack_packSign0 $y0, $p3, $d3_3d, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    $p0, $dc0, $dc4 = VST_3D_PACK_dmx_sts_pack_packSign1 $y0, $p0, $d0_3d, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    $p1, $dc1, $dc5 = VST_3D_CONV_bf16_fp32_dmw_sts_srs_bf16_x $x0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc2, $dc6 = VST_3D_CONV_bf16_fp32_dmx_sts_srs_bf16_y $y0, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc3, $dc7 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_mDM_imm $dmb19, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc0, $dc4 = VST_3D_CONV_fp16_fp32_dmw_sts_srs_fp16_x $x0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc1, $dc5 = VST_3D_CONV_fp16_fp32_dmx_sts_srs_fp16_y $y0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc2, $dc6 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_mDM_imm $dmb19, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc3, $dc7 = VST_3D_CONV_fp4_fp32_dmv_sts_srs_fp4_y $y0, $s0, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc0, $dc4 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_mDM_imm $dmb19, $s0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc1, $dc5 = VST_3D_CONV_fp8_bf16 $y0, $s0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc2, $dc6 = VST_3D_CONV_fp8_fp16 $y0, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc3, $dc7 = VST_3D_CONV_fp8_fp32_dmw_sts_srs_fp8_y $y0, $s0, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc0, $dc4 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_mDM_imm $dmb19, $s0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc1, $dc5 = VST_3D_CONV_i16_bf16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc1, $dc5 = VST_3D_CONV_i16_bf16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc2, $dc6 = VST_3D_CONV_i16_fp16_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc2, $dc6 = VST_3D_CONV_i16_fp16_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc3, $dc7 = VST_3D_CONV_i16_fp32_srsSign0 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p3, $dc3, $dc7 = VST_3D_CONV_i16_fp32_srsSign1 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p0, $dc0, $dc4 = VST_3D_CONV_i32_fp32_srsSign0 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p0, $dc0, $dc4 = VST_3D_CONV_i32_fp32_srsSign1 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p1, $dc1, $dc5 = VST_3D_CONV_i4_bf16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc1, $dc5 = VST_3D_CONV_i4_bf16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc2, $dc6 = VST_3D_CONV_i4_fp16_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc2, $dc6 = VST_3D_CONV_i4_fp16_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc3, $dc7 = VST_3D_CONV_i4_fp32_srsSign0 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p3, $dc3, $dc7 = VST_3D_CONV_i4_fp32_srsSign1 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p0, $dc0, $dc4 = VST_3D_CONV_i8_bf16_srsSign0 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p0, $dc0, $dc4 = VST_3D_CONV_i8_bf16_srsSign1 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p1, $dc1, $dc5 = VST_3D_CONV_i8_fp16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc1, $dc5 = VST_3D_CONV_i8_fp16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc2, $dc6 = VST_3D_CONV_i8_fp32_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc2, $dc6 = VST_3D_CONV_i8_fp32_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc3, $dc7 = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign0 $x0, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc3, $dc7 = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign1 $x0, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p0, $dc0, $dc4 = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign0 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p0, $dc0, $dc4 = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign1 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p1, $dc1, $dc5 = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p1, $dc1, $dc5 = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p2, $dc2, $dc6 = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign0 $y0, $s0, $p2, $d2_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p2, $dc2, $dc6 = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign1 $y0, $s0, $p2, $d2_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p3, $dc3, $dc7 = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc3, $dc7 = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p0, $dc0, $dc4 = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign0 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p0, $dc0, $dc4 = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign1 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p1, $dc1, $dc5 = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p1, $dc1, $dc5 = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    ; IDX variants - all 16 instructions
+    $idx0, $p0, $dc0, $dc4 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_pm_ID $idx0, $p0, $d0_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc1, $dc5 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_raw_ID $idx1, $p1, $d1_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx2, $p2, $dc2, $dc6 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_pm_ID $idx2, $p2, $d2_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc3, $dc7 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_raw_ID $idx3, $p3, $d3_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx4, $p4, $dc0, $dc4 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_pm_ID $idx4, $s0, $p4, $d0_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p5, $dc1, $dc5 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_raw_ID $idx5, $s0, $p5, $d1_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx6, $p6, $dc2, $dc6 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_pm_ID $idx6, $s0, $p6, $d2_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p7, $dc3, $dc7 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_raw_ID $idx7, $s0, $p7, $d3_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx0, $p0, $dc0, $dc4 = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_pm_ID $idx0, $p0, $d0_3d, $cmal
+    $p1, $dc1, $dc5 = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_raw_ID $idx1, $p1, $d1_3d, $cmbl
+    $idx2, $p2, $dc2, $dc6 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $p2, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx2, $p2, $dc2, $dc6 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s0, $p2, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p3, $dc3, $dc7 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx3, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc3, $dc7 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx3, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $idx4, $p4, $dc0, $dc4 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx4, $s0, $p4, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx4, $p4, $dc0, $dc4 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx4, $s0, $p4, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p5, $dc1, $dc5 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s0, $p5, $d1_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p5, $dc1, $dc5 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s0, $p5, $d1_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $idx6, $p6, $dc2, $dc6 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s0, $p6, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx6, $p6, $dc2, $dc6 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s0, $p6, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p7, $dc3, $dc7 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s0, $p7, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p7, $dc3, $dc7 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s0, $p7, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+...
+
+---
+name:      virtual_ok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-NOT: Bad machine code
+    %0:ep = COPY $p0
+    %10:eds = COPY $d0_3d
+    %20:ep, %21:edcl, %22:edch = VST_3D_128 $wl0, %0, %10
+    %30:ep, %31:edcl, %32:edch = VST_3D_dmx_sts_x $x0, %0, %10
+    %40:ep, %41:edcl, %42:edch = VST_3D_dmy_sts_y $y0, %0, %10
+    %50:ep, %51:edcl, %52:edch = VST_3D_PACK_dmw_sts_pack_packSign0 $x0, %0, %10, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    %60:ep, %61:edcl, %62:edch = VST_3D_CONV_bf16_fp32_dmw_sts_srs_bf16_x $x0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %70:ep, %71:edcl, %72:edch = VST_3D_CONV_i16_bf16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %570:ep, %571:edcl, %572:edch = VST_3D_CONV_i16_bf16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %80:ep, %81:edcl, %82:edch = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign0 $x0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %580:ep, %581:edcl, %582:edch = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign1 $x0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    ; Complete all missing basic, PACK, CONV, SRS variants to reach 54 total
+    %85:ep, %86:edcl, %87:edch = VST_3D_dmw_sts_w $wl0, %0, %10
+    %90:ep, %91:edcl, %92:edch = VST_3D_dmy_sts_cm_mCM_imm $cmbl16, %0, %10
+    %95:ep, %96:edcl, %97:edch = VST_3D_PACK_dmw_sts_pack_packSign1 $x0, %0, %10, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    %100:ep, %101:edcl, %102:edch = VST_3D_PACK_dmx_sts_pack_packSign0 $y0, %0, %10, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    %105:ep, %106:edcl, %107:edch = VST_3D_PACK_dmx_sts_pack_packSign1 $y0, %0, %10, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    %110:ep, %111:edcl, %112:edch = VST_3D_CONV_bf16_fp32_dmx_sts_srs_bf16_y $y0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %115:ep, %116:edcl, %117:edch = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_mDM_imm $dma0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %120:ep, %121:edcl, %122:edch = VST_3D_CONV_fp16_fp32_dmw_sts_srs_fp16_x $x0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %125:ep, %126:edcl, %127:edch = VST_3D_CONV_fp16_fp32_dmx_sts_srs_fp16_y $y0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %130:ep, %131:edcl, %132:edch = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_mDM_imm $dma0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %135:ep, %136:edcl, %137:edch = VST_3D_CONV_fp4_fp32_dmv_sts_srs_fp4_y $y0, $s0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %140:ep, %141:edcl, %142:edch = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_mDM_imm $dma0, $s0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %145:ep, %146:edcl, %147:edch = VST_3D_CONV_fp8_bf16 $y0, $s0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %150:ep, %151:edcl, %152:edch = VST_3D_CONV_fp8_fp16 $y0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %155:ep, %156:edcl, %157:edch = VST_3D_CONV_fp8_fp32_dmw_sts_srs_fp8_y $y0, $s0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %160:ep, %161:edcl, %162:edch = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_mDM_imm $dma0, $s0, %0, %10, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %165:ep, %166:edcl, %167:edch = VST_3D_CONV_i16_fp16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %665:ep, %666:edcl, %667:edch = VST_3D_CONV_i16_fp16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %170:ep, %171:edcl, %172:edch = VST_3D_CONV_i16_fp32_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %670:ep, %671:edcl, %672:edch = VST_3D_CONV_i16_fp32_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %175:ep, %176:edcl, %177:edch = VST_3D_CONV_i32_fp32_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %675:ep, %676:edcl, %677:edch = VST_3D_CONV_i32_fp32_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %180:ep, %181:edcl, %182:edch = VST_3D_CONV_i4_bf16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %680:ep, %681:edcl, %682:edch = VST_3D_CONV_i4_bf16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %185:ep, %186:edcl, %187:edch = VST_3D_CONV_i4_fp16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %685:ep, %686:edcl, %687:edch = VST_3D_CONV_i4_fp16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %190:ep, %191:edcl, %192:edch = VST_3D_CONV_i4_fp32_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %690:ep, %691:edcl, %692:edch = VST_3D_CONV_i4_fp32_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %195:ep, %196:edcl, %197:edch = VST_3D_CONV_i8_bf16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %695:ep, %696:edcl, %697:edch = VST_3D_CONV_i8_bf16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %200:ep, %201:edcl, %202:edch = VST_3D_CONV_i8_fp16_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %700:ep, %701:edcl, %702:edch = VST_3D_CONV_i8_fp16_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %205:ep, %206:edcl, %207:edch = VST_3D_CONV_i8_fp32_srsSign0 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    %705:ep, %706:edcl, %707:edch = VST_3D_CONV_i8_fp32_srsSign1 $y0, $s3, %0, %10, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    %210:ep, %211:edcl, %212:edch = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign0 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %710:ep, %711:edcl, %712:edch = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign1 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %215:ep, %216:edcl, %217:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign0 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %715:ep, %716:edcl, %717:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign1 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %220:ep, %221:edcl, %222:edch = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign0 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %720:ep, %721:edcl, %722:edch = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign1 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %225:ep, %226:edcl, %227:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign0 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %725:ep, %726:edcl, %727:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign1 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %230:ep, %231:edcl, %232:edch = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign0 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %730:ep, %731:edcl, %732:edch = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign1 $y0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %235:ep, %236:edcl, %237:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign0 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %735:ep, %736:edcl, %737:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign1 $dma0, $s0, %0, %10, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+   
+    ; IDX variants
+    %240:ei = COPY $idx0
+    %250:edmclass = COPY $dma
+    %255:ecmclass = COPY $cmbl
+    %260:ei, %261:ep, %262:edcl, %263:edch = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_pm_ID %240, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %270:ep, %271:edcl, %272:edch = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_raw_ID %240, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %280:ei, %281:ep, %282:edcl, %283:edch = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_pm_ID %240, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %290:ep, %291:edcl, %292:edch = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_raw_ID %240, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %300:ei, %301:ep, %302:edcl, %303:edch = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_pm_ID %240, $s0, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %310:ep, %311:edcl, %312:edch = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_raw_ID %240, $s0, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %320:ei, %321:ep, %322:edcl, %323:edch = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_pm_ID %240, $s0, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %330:ep, %331:edcl, %332:edch = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_raw_ID %240, $s0, %0, %10, %250, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %340:ei, %341:ep, %342:edcl, %343:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %840:ei, %841:ep, %842:edcl, %843:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %350:ep, %351:edcl, %352:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %850:ep, %851:edcl, %852:edch = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %360:ei, %361:ep, %362:edcl, %363:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %860:ei, %861:ep, %862:edcl, %863:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %370:ep, %371:edcl, %372:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %870:ep, %871:edcl, %872:edch = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %380:ei, %381:ep, %382:edcl, %383:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %880:ei, %881:ep, %882:edcl, %883:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %390:ep, %391:edcl, %392:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    %890:ep, %891:edcl, %892:edch = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 %240, $s0, %0, %10, %250, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    %400:ei, %401:ep, %402:edcl, %403:edch = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_pm_ID %240, %0, %10, %255, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    %410:ep, %411:edcl, %412:edch = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_raw_ID %240, %0, %10, %255, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+...
+
+---
+name:      tied_nok
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; CHECK-COUNT-77: Bad machine code: Tied physical registers must match
+    $p0, $dc1, $dc5 = VST_3D_128 $wl0, $p0, $d0_3d
+    $p1, $dc2, $dc6 = VST_3D_dmx_sts_x $x0, $p1, $d1_3d
+    $p2, $dc3, $dc7 = VST_3D_dmy_sts_y $y0, $p2, $d2_3d
+    $p3, $dc0, $dc4 = VST_3D_dmw_sts_w $wl0, $p3, $d3_3d
+    $p0, $dc1, $dc5 = VST_3D_dmy_sts_cm_mCM_imm $cmbl16, $p0, $d0_3d
+    $p1, $dc2, $dc6 = VST_3D_PACK_dmw_sts_pack_packSign0 $x0, $p1, $d1_3d, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    $p2, $dc3, $dc7 = VST_3D_PACK_dmw_sts_pack_packSign1 $x0, $p2, $d2_3d, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    $p3, $dc0, $dc4 = VST_3D_PACK_dmx_sts_pack_packSign0 $y0, $p3, $d3_3d, implicit $crpacksize, implicit $crsat, implicit $packsign0
+    $p0, $dc1, $dc5 = VST_3D_PACK_dmx_sts_pack_packSign1 $y0, $p0, $d0_3d, implicit $crpacksize, implicit $crsat, implicit $packsign1
+    $p1, $dc2, $dc6 = VST_3D_CONV_bf16_fp32_dmw_sts_srs_bf16_x $x0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc3, $dc7 = VST_3D_CONV_bf16_fp32_dmx_sts_srs_bf16_y $y0, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc0, $dc4 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_mDM_imm $dmb19, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc1, $dc5 = VST_3D_CONV_fp16_fp32_dmw_sts_srs_fp16_x $x0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc2, $dc6 = VST_3D_CONV_fp16_fp32_dmx_sts_srs_fp16_y $y0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc3, $dc7 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_mDM_imm $dmb19, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc0, $dc4 = VST_3D_CONV_fp4_fp32_dmv_sts_srs_fp4_y $y0, $s0, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc1, $dc5 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_mDM_imm $dmb19, $s0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc2, $dc6 = VST_3D_CONV_fp8_bf16 $y0, $s0, $p1, $d1_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p2, $dc3, $dc7 = VST_3D_CONV_fp8_fp16 $y0, $p2, $d2_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc0, $dc4 = VST_3D_CONV_fp8_fp32_dmw_sts_srs_fp8_y $y0, $s0, $p3, $d3_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p0, $dc1, $dc5 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_mDM_imm $dmb19, $s0, $p0, $d0_3d, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc2, $dc6 = VST_3D_CONV_i16_bf16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc2, $dc6 = VST_3D_CONV_i16_bf16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc3, $dc7 = VST_3D_CONV_i16_fp16_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc3, $dc7 = VST_3D_CONV_i16_fp16_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc0, $dc4 = VST_3D_CONV_i16_fp32_srsSign0 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p3, $dc0, $dc4 = VST_3D_CONV_i16_fp32_srsSign1 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p0, $dc1, $dc5 = VST_3D_CONV_i32_fp32_srsSign0 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p0, $dc1, $dc5 = VST_3D_CONV_i32_fp32_srsSign1 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p1, $dc2, $dc6 = VST_3D_CONV_i4_bf16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc2, $dc6 = VST_3D_CONV_i4_bf16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc3, $dc7 = VST_3D_CONV_i4_fp16_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc3, $dc7 = VST_3D_CONV_i4_fp16_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc0, $dc4 = VST_3D_CONV_i4_fp32_srsSign0 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p3, $dc0, $dc4 = VST_3D_CONV_i4_fp32_srsSign1 $y0, $s3, $p3, $d3_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p0, $dc1, $dc5 = VST_3D_CONV_i8_bf16_srsSign0 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p0, $dc1, $dc5 = VST_3D_CONV_i8_bf16_srsSign1 $y0, $s3, $p0, $d0_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p1, $dc2, $dc6 = VST_3D_CONV_i8_fp16_srsSign0 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p1, $dc2, $dc6 = VST_3D_CONV_i8_fp16_srsSign1 $y0, $s3, $p1, $d1_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p2, $dc3, $dc7 = VST_3D_CONV_i8_fp32_srsSign0 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign0
+    $p2, $dc3, $dc7 = VST_3D_CONV_i8_fp32_srsSign1 $y0, $s3, $p2, $d2_3d, implicit-def $srf2iflags, implicit $crf2imask, implicit $crrnd, implicit $crsat, implicit $srssign1
+    $p3, $dc0, $dc4 = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign0 $x0, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc0, $dc4 = VST_3D_SRS_2x_dmw_sts_srs_x_srsSign1 $x0, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p0, $dc1, $dc5 = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign0 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p0, $dc1, $dc5 = VST_3D_SRS_2x_dmx_sts_srs_y_srsSign1 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p1, $dc2, $dc6 = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p1, $dc2, $dc6 = VST_3D_SRS_2x_dmy_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p2, $dc3, $dc7 = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign0 $y0, $s0, $p2, $d2_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p2, $dc3, $dc7 = VST_3D_SRS_4x_dmw_sts_srs_y_srsSign1 $y0, $s0, $p2, $d2_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p3, $dc0, $dc4 = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc0, $dc4 = VST_3D_SRS_4x_dmx_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p3, $d3_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p0, $dc1, $dc5 = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign0 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p0, $dc1, $dc5 = VST_3D_SRS_8x_dmv_sts_srs_y_srsSign1 $y0, $s0, $p0, $d0_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p1, $dc2, $dc6 = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign0 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p1, $dc2, $dc6 = VST_3D_SRS_8x_dmw_sts_srs_dm_mDM_imm_srsSign1 $dmb19, $s0, $p1, $d1_3d, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+
+    ; IDX variants
+    $idx0, $p2, $dc5, $dc2 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_pm_ID $idx0, $p2, $d2_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc6, $dc3 = VST_3D_CONV_bf16_fp32_dmy_sts_srs_bf16_idx_mDM_idx_mI_idx_raw_ID $idx1, $p3, $d3_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx2, $p0, $dc7, $dc0 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_pm_ID $idx2, $p0, $d0_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc0, $dc1 = VST_3D_CONV_fp16_fp32_dmy_sts_srs_fp16_idx_mDM_idx_mI_idx_raw_ID $idx3, $p1, $d1_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx4, $p2, $dc1, $dc2 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_pm_ID $idx4, $s0, $p2, $d2_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc2, $dc3 = VST_3D_CONV_fp4_fp32_dmw_sts_srs_fp4_idx_mDM_idx_mI_idx_raw_ID $idx5, $s0, $p3, $d3_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx6, $p0, $dc3, $dc0 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_pm_ID $idx6, $s0, $p0, $d0_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p1, $dc4, $dc1 = VST_3D_CONV_fp8_fp32_dmx_sts_srs_fp8_idx_mDM_idx_mI_idx_raw_ID $idx7, $s0, $p1, $d1_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $idx0, $p2, $dc5, $dc2 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx0, $s0, $p2, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx0, $p2, $dc5, $dc2 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx0, $s0, $p2, $d2_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p3, $dc6, $dc3 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx1, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc6, $dc3 = VST_3D_SRS_2x_dmy_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx1, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $idx2, $p0, $dc7, $dc0 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx2, $s0, $p0, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx2, $p0, $dc7, $dc0 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx2, $s0, $p0, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p3, $dc2, $dc3 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx5, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p3, $dc2, $dc3 = VST_3D_SRS_4x_dmx_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx5, $s0, $p3, $d3_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $idx6, $p0, $dc3, $dc0 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign0 $idx6, $s0, $p0, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $idx6, $p0, $dc3, $dc0 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_pm_ID_srsSign1 $idx6, $s0, $p0, $d0_3d, $dma, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $p1, $dc4, $dc1 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign0 $idx7, $s0, $p1, $d1_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign0
+    $p1, $dc4, $dc1 = VST_3D_SRS_8x_dmw_sts_srs_dm_idx_mDM_idx_mI_idx_raw_ID_srsSign1 $idx7, $s0, $p1, $d1_3d, $dmb, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $idx2, $p2, $dc5, $dc2 = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_pm_ID $idx2, $p2, $d2_3d, $dma, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+    $p3, $dc6, $dc3 = VST_3D_dmy_sts_cm_idx_mCM_idx_mI_idx_raw_ID $idx3, $p3, $d3_3d, $dmb, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+...

@@ -1,0 +1,96 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: aie
+# RUN: yaml2obj %s -o %t.o
+# RUN: ld.lld -Ttext=0x1000 %t.o -o %t
+# RUN: obj2yaml %t | FileCheck %s
+# RUN: llvm-objdump -d --triple=aie4 %t | FileCheck -check-prefix=CHECK-ASM %s
+#
+## Test R_AIE_26: PC-relative jump in 8-byte (iword[8]) bundle
+##
+## This test verifies PC-relative relocation (R_AIE_26) for a function call.
+## R_AIE_26 is the smallest PC-relative relocation format (8-byte bundle).
+##
+## Memory layout after linking at 0x1000:
+##   0x1000: bar() - 32 bytes (0x20)
+##   0x1020: foo() - will be placed here by linker
+##
+## PC-relative calculation for jump at offset 0x0 in bar():
+##   Val = (foo_addr - jump_addr) = (0x1020 - 0x1000) = 0x20 = 32 bytes
+##
+## After relocation, the jump instruction should encode offset of 0x20 (32 bytes)
+
+# Verify the .text content after relocation
+# The PC-relative field should be patched with the calculated offset
+# CHECK:  - Name:            .text
+# CHECK:    Content:         {{[0-9A-F]}}
+
+# Verify the disassembly shows the correct PC-relative offset
+# The jump should show pc[#0x20] indicating +32 bytes forward
+# CHECK-ASM: <_Z3barv>:
+# CHECK-ASM: j	pc[#0x20]
+
+--- !ELF
+FileHeader:
+  Class:           ELFCLASS32
+  Data:            ELFDATA2LSB
+  Type:            ET_REL
+  Machine:         EM_AIE
+  Flags:           [ EF_AIE_AIE4 ]
+  SectionHeaderStringTable: .strtab
+Sections:
+  - Name:            .text
+    Type:            SHT_PROGBITS
+    Flags:           [ SHF_ALLOC, SHF_EXECINSTR ]
+    AddressAlign:    0x20
+    # bar() function: 32 bytes
+    # Offset 0x00-0x07: 8-byte bundle with PC-relative jump to _Z3fooii (R_AIE_26)
+    # Offset 0x08-0x1F: Padding (nops)
+    Content:         f40000030C0000000C000C000C000C000C000C000C000C000C000C000C000C00
+  - Name:            .text.foo
+    Type:            SHT_PROGBITS
+    Flags:           [ SHF_ALLOC, SHF_EXECINSTR ]
+    AddressAlign:    0x20
+    # foo(int, int) function: Simple 32-byte function
+    # This is the target of the PC-relative jump
+    Content:         0C000C000C000C000C000C000C000C000C000C000C000C000C000C000C000C00
+  - Name:            .rela.text
+    Type:            SHT_RELA
+    Flags:           [ SHF_INFO_LINK ]
+    Link:            .symtab
+    AddressAlign:    0x4
+    Info:            .text
+    Relocations:
+      # PC-relative jump from bar() to foo()
+      # R_AIE_26: PC-relative in iword[8] @5
+      # Formula: (symbol_addr + addend) - item_addr
+      - Offset:        0x0
+        Symbol:        _Z3fooii
+        Type:          R_AIE_26
+        Addend:        0
+  - Type:            SectionHeaderTable
+    Sections:
+      - Name:            .strtab
+      - Name:            .text
+      - Name:            .text.foo
+      - Name:            .rela.text
+      - Name:            .symtab
+Symbols:
+  - Name:            bar.ll
+    Type:            STT_FILE
+    Index:           SHN_ABS
+  - Name:            _Z3barv
+    Type:            STT_FUNC
+    Section:         .text
+    Binding:         STB_GLOBAL
+    Size:            0x20
+  - Name:            _Z3fooii
+    Type:            STT_FUNC
+    Section:         .text.foo
+    Binding:         STB_GLOBAL
+    Size:            0x20
+...

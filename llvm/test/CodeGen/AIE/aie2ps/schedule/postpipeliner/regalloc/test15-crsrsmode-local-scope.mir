@@ -36,11 +36,10 @@
 # CHECK: FINAL LIVE RANGES
 # CHECK: Total live ranges: 4
 # CHECK-EMPTY:
-# CHECK-NEXT: Live Range #{{[0-9]+}} for crSRSMode:
+# CHECK-NEXT: Live Range #{{[0-9]+}} for x0:
 # CHECK-NEXT:   Definitions (1):
-# CHECK-NEXT:     [0] Register: crSRSMode $crsrsmode = MOVX_mvx_cr_imm 0
-# CHECK-NEXT:   Uses (1):
-# CHECK-NEXT:     [0] Register: crSRSMode $x0 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml0, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# CHECK-NEXT:     [0] Register: x0 $x0 = VSRS_4x_mv_x_srs_dm_srsSign1 $dm5, $s2, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+# CHECK-NEXT:   Uses (0):
 # CHECK-EMPTY:
 # CHECK-NEXT: Live Range #{{[0-9]+}} for crSRSMode:
 # CHECK-NEXT:   Definitions (1):
@@ -53,10 +52,11 @@
 # CHECK-NEXT:     [0] Register: x0 $x0 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml0, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
 # CHECK-NEXT:   Uses (0):
 # CHECK-EMPTY:
-# CHECK-NEXT: Live Range #{{[0-9]+}} for x0:
+# CHECK-NEXT: Live Range #{{[0-9]+}} for crSRSMode:
 # CHECK-NEXT:   Definitions (1):
-# CHECK-NEXT:     [0] Register: x0 $x0 = VSRS_4x_mv_x_srs_dm_srsSign1 $dm5, $s2, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
-# CHECK-NEXT:   Uses (0):
+# CHECK-NEXT:     [0] Register: crSRSMode $crsrsmode = MOVX_mvx_cr_imm 0
+# CHECK-NEXT:   Uses (1):
+# CHECK-NEXT:     [0] Register: crSRSMode $x0 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml0, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
 
 --- |
   define void @test_crsrsmode_local_scope() {

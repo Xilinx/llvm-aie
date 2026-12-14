@@ -61,6 +61,11 @@ public:
 #include "AIE2PSGenFormats.inc"
 #undef GET_FORMATS_SLOTKINDS
   };
+  enum AIE4SlotKind : int {
+#define GET_FORMATS_SLOTKINDS
+#include "AIE4GenFormats.inc"
+#undef GET_FORMATS_SLOTKINDS
+  };
 
   /// Ctor with SlotKind initialization.
   constexpr MCSlotKind(int Kind) : Kind(Kind) {}
@@ -447,6 +452,19 @@ public:
 };
 
 class AIE2PSMCFormats : public AIEBaseMCFormats {
+public:
+  const std::vector<unsigned int> *
+  getAlternateInstsOpcode(unsigned int Opcode) const override;
+  std::optional<unsigned int>
+  getFormatDescIndex(unsigned int Opcode) const override;
+  const MCSlotInfo *getSlotInfo(const MCSlotKind Kind) const override;
+  const MCFormatDesc *getMCFormats() const override;
+  const PacketFormats &getPacketFormats() const override;
+  ArrayRef<bool> getIsFormatAvailable() const override;
+  SmallVector<MCSlotKind, 2> getLoadSlotKinds() const override;
+};
+
+class AIE4MCFormats : public AIEBaseMCFormats {
 public:
   const std::vector<unsigned int> *
   getAlternateInstsOpcode(unsigned int Opcode) const override;

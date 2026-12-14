@@ -9,6 +9,11 @@
 ; RUN:     -aie-enable-post-inc-chain=true \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-phi-normalization=false \
+; RUN:     -aie-enable-post-inc-chain=true \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s
 ;
 ; Regression test: buildPostIncChain must not move a GEP past instructions
 ; that use it. In this test, %ptr.next is used by a load that appears between

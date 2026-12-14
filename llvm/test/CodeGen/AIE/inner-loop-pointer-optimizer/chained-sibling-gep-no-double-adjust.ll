@@ -9,6 +9,11 @@
 ; RUN:     -aie-enable-post-inc-chain=false \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 \
+; RUN:     -aie-enable-phi-normalization=true \
+; RUN:     -aie-enable-post-inc-chain=false \
+; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
+; RUN:     -o - %s 2>&1 | FileCheck %s
 ;
 ; Regression test: when normalizePhiToLoadBase shifts a PHI by Stride,
 ; only GEPs whose pointer operand is the PHI itself should have their

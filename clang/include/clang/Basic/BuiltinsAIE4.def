@@ -1,0 +1,686 @@
+//==- BuiltinsAIE4.def - AIE Builtin function database ----*- C++ -*-==//
+//
+// This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+// (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+//
+//===----------------------------------------------------------------------===//
+//
+// This file defines the AIE-specific builtin function database.  Users of
+// this file must define the BUILTIN macro to make use of this information.
+//
+//===----------------------------------------------------------------------===//
+
+// The format of this database matches clang/Basic/Builtins.def.
+// In addition to the default type specifiers (second argument to the macro),
+// we support the following identifiers on AIE:
+//  n -> acc32
+//  Ln -> acc48
+//  LLn -> acc64
+//  g -> accfloat
+
+// In LLVM/gMIR, 'g/n' and 'f/i' share the same representation. AIE4 lacks 
+// support for accumulator ops, even with accumulator types. To ensure 
+// consistency and match the backend, replace 'g' and 'n' with 'f' and 'i'.
+
+BUILTIN(__builtin_aie4_event, "vi", "nc")
+
+// Get Core ID
+BUILTIN(__builtin_aie4_get_coreid, "i", "nc")
+//bitcounting
+BUILTIN(__builtin_aie4_clb, "UiUi", "nc")
+//semaphores
+BUILTIN(__builtin_aie4_acquire, "vUiUi", "nc")
+BUILTIN(__builtin_aie4_acquire_cond, "vUiUii", "nc")
+BUILTIN(__builtin_aie4_acquire_ptr, "vvC*UiUi", "nc")
+BUILTIN(__builtin_aie4_acquire_cond_ptr, "vvC*UiUii", "nc")
+BUILTIN(__builtin_aie4_release, "vUii", "nc")
+BUILTIN(__builtin_aie4_release_cond, "vUiii", "nc")
+BUILTIN(__builtin_aie4_release_ptr, "vv*Uii", "nc")
+BUILTIN(__builtin_aie4_release_cond_ptr, "vv*Uiii", "nc")
+BUILTIN(__builtin_aie4_done, "v", "n")
+// Scheduling barrier
+BUILTIN(__builtin_aie4_sched_barrier, "v", "n")
+
+// Delayed scalar moves (mov.d1 .. mov.d6)
+BUILTIN(__builtin_aie4_delay1, "ii", "nc")
+BUILTIN(__builtin_aie4_delay2, "ii", "nc")
+BUILTIN(__builtin_aie4_delay3, "ii", "nc")
+BUILTIN(__builtin_aie4_delay4, "ii", "nc")
+BUILTIN(__builtin_aie4_delay5, "ii", "nc")
+BUILTIN(__builtin_aie4_delay6, "ii", "nc")
+// Delayed pointer moves (mov.d1 .. mov.d6), pointer register path
+BUILTIN(__builtin_aie4_ptr_delay1, "v*v*", "nc")
+BUILTIN(__builtin_aie4_ptr_delay2, "v*v*", "nc")
+BUILTIN(__builtin_aie4_ptr_delay3, "v*v*", "nc")
+BUILTIN(__builtin_aie4_ptr_delay4, "v*v*", "nc")
+BUILTIN(__builtin_aie4_ptr_delay5, "v*v*", "nc")
+BUILTIN(__builtin_aie4_ptr_delay6, "v*v*", "nc")
+
+// Read/Write for Tile Memory Map
+BUILTIN(__builtin_aie4_read_tm, "iv*", "nc")
+BUILTIN(__builtin_aie4_write_tm, "viv*", "nc")
+
+// flt2fix and fix2flt
+BUILTIN(__builtin_aie4_fx2flt, "fii", "nc")
+BUILTIN(__builtin_aie4_flt2fx, "ifi", "nc")
+BUILTIN(__builtin_aie4_float_to_fp8, "if", "ncE")
+
+// non-linear fp ops
+BUILTIN(__builtin_aie4_sqrtf, "ff", "nc")
+BUILTIN(__builtin_aie4_inv, "ff", "nc")
+BUILTIN(__builtin_aie4_invsqrt, "ff", "nc")
+BUILTIN(__builtin_aie4_exp2, "V32yV32g", "nc")
+BUILTIN(__builtin_aie4_exp2_bf20, "V32gV32g", "nc")
+BUILTIN(__builtin_aie4_tanh, "V32yV32g", "nc")
+
+//division/mod
+BUILTIN(__builtin_aie4_divstep, "vUi&Ui&Ui", "nc")
+
+// Mode Settings
+// Set Control Registers
+BUILTIN(__builtin_aie4_set_ctrl_reg, "vUiCUi", "nc")
+// Get Control Registers
+BUILTIN(__builtin_aie4_get_ctrl_reg, "UiUi", "nc")
+// Set Status Registers
+BUILTIN(__builtin_aie4_set_status_reg, "vUiCUi", "nc")
+// Get Status Registers
+BUILTIN(__builtin_aie4_get_status_reg, "UiUi", "nc")
+
+//ups
+BUILTIN(__builtin_aie4_acc32_v16_I256_ups, "V16iV16sii", "nc")
+BUILTIN(__builtin_aie4_acc32_v32_I256_ups, "V32iV32cii", "nc")
+BUILTIN(__builtin_aie4_acc32_v32_I512_ups, "V32iV32sii", "nc")
+BUILTIN(__builtin_aie4_acc64_v16_I256_ups, "V16LLiV16sii", "nc")
+BUILTIN(__builtin_aie4_acc64_v16_I512_ups, "V16LLiV16iii", "nc")
+BUILTIN(__builtin_aie4_acc64_v8_I256_ups,  "V8LLiV8iii", "nc")
+BUILTIN(__builtin_aie4_acc32_v64_I512_ups, "V64iV64cii", "nc")
+BUILTIN(__builtin_aie4_acc64_v32_I512_ups,  "V32LLiV32sii", "nc")
+BUILTIN(__builtin_aie4_acc32_v64_I1024_ups,  "V64nV64sii", "nc")
+BUILTIN(__builtin_aie4_acc64_v32_I1024_ups,  "V32LLnV32iii", "nc")
+BUILTIN(__builtin_aie4_v32bf16_to_v32accfloat, "V32gV32y", "nc")
+BUILTIN(__builtin_aie4_v64bf16_to_v64accfloat, "V64gV64y", "nc")
+BUILTIN(__builtin_aie4_v32float16_to_v32accfloat, "V32gV32x", "nc")
+BUILTIN(__builtin_aie4_v64float16_to_v64accfloat, "V64gV64x", "nc")
+BUILTIN(__builtin_aie4_v16float_to_v32accfloat, "V32gV16f", "nc")
+BUILTIN(__builtin_aie4_v128float4_to_v128float8, "V128cV64c", "nc")
+
+//scl2vec::shift-shiftx-shift_bytes
+BUILTIN(__builtin_aie4_vshift_I512_I512, "V16iV16iV16iii", "nc")
+BUILTIN(__builtin_aie4_vshift_bf512_bf512, "V32yV32yV32yii", "nc")
+//scl2vec::insert
+BUILTIN(__builtin_aie4_vinsert_bf32_bf512,"V32yV32yiV2y", "nc")
+BUILTIN(__builtin_aie4_vinsert_bf64_bf512,"V32yV32yiV4y", "nc")
+//scl2vec::broadcast:broadcast_zero:broadcast_one
+BUILTIN(__builtin_aie4_vbroadcast_bf32_bf512, "V32yV2y", "nc")
+BUILTIN(__builtin_aie4_vbroadcast_bf64_bf512, "V32yV4y", "nc")
+BUILTIN(__builtin_aie4_vbroadcast_bf32_bf1024, "V64yV2y", "nc")
+BUILTIN(__builtin_aie4_vbroadcast_bf64_bf1024, "V64yV4y", "nc")
+//scl2vec::broadcast_elem
+BUILTIN(__builtin_aie4_vextract_broadcast128_I512, "V16iV16ii", "nc")
+//scl2vec::vshuffle
+BUILTIN(__builtin_aie4_vshuffle,"V16iV16iV16iUi", "nc")
+BUILTIN(__builtin_aie4_vshuffle_MXINT576_MXINT576_MXINT576, "v.", "t")
+BUILTIN(__builtin_aie4_vshuffle_MXFP528_MXFP528_MXFP528, "v.", "t")
+BUILTIN(__builtin_aie4_vshuffle_MX768_MX768_MX768,"vV8iV8iV2iV2iiiiiV8iV8iV2iV2iiiiiiV8i&V8i&V2i&V2i&i&i&i&i&", "nc")
+//scl2vec::vbcstshfl
+BUILTIN(__builtin_aie4_vbcst_shuffle8,"V16iiUi", "nc")
+BUILTIN(__builtin_aie4_vbcst_shuffle16,"V16iiUi", "nc")
+BUILTIN(__builtin_aie4_vbcst_shuffle32,"V16iiUi", "nc")
+BUILTIN(__builtin_aie4_vbcst_shuffle64,"V16iV2iUi", "nc")
+// vabs
+BUILTIN(__builtin_aie4_vabs8_512, "V64cV64ciiUWi&", "nc")
+BUILTIN(__builtin_aie4_vabs16_512, "V32sV32siiUi&", "nc")
+BUILTIN(__builtin_aie4_vabs32_512, "V16iV16iiiUi&", "nc")
+BUILTIN(__builtin_aie4_vabs8_1024, "V128cV128ciiV16Ui&", "nc")
+BUILTIN(__builtin_aie4_vabs16_1024, "V64sV64siiUWi&", "nc")
+BUILTIN(__builtin_aie4_vabs32_1024, "V32iV32iiiUi&", "nc")
+
+BUILTIN(__builtin_aie4_vadd8_512, "V64cV64cV64ciiiUWi&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat8_512, "V64cV64cV64ciiiUWi&", "nc")
+BUILTIN(__builtin_aie4_vadd16_512, "V32sV32sV32siiiUi&", "nc")
+BUILTIN(__builtin_aie4_vaddbfloat16_512, "V32yV32yV32yiiiUi&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat16_512, "V32xV32xV32xiiiUi&", "nc")
+BUILTIN(__builtin_aie4_vadd32_512, "V16iV16iV16iiiiUi&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat_512, "V16fV16fV16fiiiUi&", "nc")
+
+BUILTIN(__builtin_aie4_vadd8_1024, "V128cV128cV128ciiiV16Ui&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat8_1024, "V128cV128cV128ciiiV16Ui&", "nc")
+BUILTIN(__builtin_aie4_vadd16_1024, "V64sV64sV64siiiUWi&", "nc")
+BUILTIN(__builtin_aie4_vaddbfloat16_1024, "V64yV64yV64yiiiUWi&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat16_1024, "V64xV64xV64xiiiUWi&", "nc")
+BUILTIN(__builtin_aie4_vadd32_1024, "V32iV32iV32iiiiUi&", "nc")
+BUILTIN(__builtin_aie4_vaddfloat_1024, "V32fV32fV32fiiiUi&", "nc")
+
+BUILTIN(__builtin_aie4_vadd8_mask_512, "V64cV64cV64ciiUWii", "nc")
+BUILTIN(__builtin_aie4_vadd16_mask_512, "V32sV32sV32siiii", "nc")
+BUILTIN(__builtin_aie4_vadd32_mask_512, "V16iV16iV16iiiii", "nc")
+BUILTIN(__builtin_aie4_vadd8_mask_1024, "V128cV128cV128ciiV16ii", "nc")
+BUILTIN(__builtin_aie4_vadd16_mask_1024, "V64sV64sV64siiUWii", "nc")
+BUILTIN(__builtin_aie4_vadd32_mask_1024, "V32iV32iV32iiiii", "nc")
+
+// Streams
+// Cascade stream read
+BUILTIN(__builtin_aie4_scd_read_vec, "V16ii", "nc")
+
+// Cascade stream write
+BUILTIN(__builtin_aie4_mcd_write_vec, "vV16ii", "nc")
+
+// stream mem
+BUILTIN(__builtin_aie4_get_ss, "V32ii", "nc")
+BUILTIN(__builtin_aie4_get_ss_activation, "V32ii", "nc")
+BUILTIN(__builtin_aie4_get_ss_weight, "V32ii", "nc")
+BUILTIN(__builtin_aie4_getl_wss, "V16ii", "nc")
+BUILTIN(__builtin_aie4_get_tlast, "ii", "nc")
+BUILTIN(__builtin_aie4_get_ss_conflict, "ii", "nc")
+BUILTIN(__builtin_aie4_get_ss_tkeep, "ii", "nc")
+BUILTIN(__builtin_aie4_set_tlast, "vii", "nc")
+BUILTIN(__builtin_aie4_set_ss_conflict, "vii", "nc")
+BUILTIN(__builtin_aie4_set_ss_tkeep, "vii", "nc")
+BUILTIN(__builtin_aie4_get_ss_m64x64int8, "vii", "n")
+BUILTIN(__builtin_aie4_get_ss_m128x64int4, "vii", "n")
+BUILTIN(__builtin_aie4_get_ss_m64x64float8, "vi", "n")
+
+// Scalar stream write
+BUILTIN(__builtin_aie4_put_ms, "vii", "nc")
+BUILTIN(__builtin_aie4_put_ms_v4, "vV4ii", "nc")
+BUILTIN(__builtin_aie4_put_ms_v8, "vV8ii", "nc")
+BUILTIN(__builtin_aie4_put_ms_v16, "vV16ii", "nc")
+BUILTIN(__builtin_aie4_put_ms_v32mx6, "vV4iissi", "nc")
+BUILTIN(__builtin_aie4_put_ms_v64mx6, "vV8iV2iiii", "nc")
+BUILTIN(__builtin_aie4_put_ms_v32mxfp, "vV8icii", "nc")
+// put_ms for v32mxfp types taking i264 directly
+BUILTIN(__builtin_aie4_put_ms_v32mxfp_i264, "v.", "t")
+BUILTIN(__builtin_aie4_put_ms_mxf, "vV32gii", "nc")
+BUILTIN(__builtin_aie4_put_ms_mxi, "vV32gii", "nc")
+
+// Stream write: Packet header and control packet header
+BUILTIN(__builtin_aie4_packet_header, "UiiUiUi", "nc")
+BUILTIN(__builtin_aie4_ctrl_packet_header, "UiiUiUiUiUi", "nc")
+
+//addr
+BUILTIN(__builtin_aie4_add_2d, "v*v*iiii&", "nc")
+BUILTIN(__builtin_aie4_add_3d, "v*v*iiiii&ii&", "nc")
+
+BUILTIN(__builtin_aie4_load_4x16_lo, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_load_4x16_hi, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_load_4x32_lo, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_load_4x32_hi, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_load_4x64_lo, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_load_4x64_hi, "V8iV8i", "nc")
+BUILTIN(__builtin_aie4_insert_exp_mxfp, "vV2cV16iV8i&V8i&c&c&", "nc")
+BUILTIN(__builtin_aie4_insert_exp_wide_mxfp, "vV4cV32iV8i&V8i&V8i&V8i&c&c&c&c&", "nc")
+BUILTIN(__builtin_aie4_insert_exp, "vV8cV16iV8i&V8i&V4c&V4c&", "nc")
+
+//staging to matrix.
+BUILTIN(__builtin_aie4_staging_to_matrix_I32768, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_I4_I32768, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_FP32768, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_MXINT8, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_MXFP8, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_sparse_I38912, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_sparse_FP43008, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_MX6, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_sparse_MX6_61440, "v", "n")
+BUILTIN(__builtin_aie4_staging_to_matrix_sparse_6144, "v", "n")
+
+//upd matrix
+BUILTIN(__builtin_aie4_insert_staging_bf16_I1024, "vV64yii", "n")
+BUILTIN(__builtin_aie4_insert_staging_int_I1024, "vV128cii", "n")
+BUILTIN(__builtin_aie4_insert_staging_fp8_I1024, "vV128ci", "n")
+BUILTIN(__builtin_aie4_insert_staging_sparsity_int32_I1024 , "vv*", "n")
+BUILTIN(__builtin_aie4_load_staging_int8_int32_I1024, "vv*v*", "n")
+BUILTIN(__builtin_aie4_load_staging_fp8_int32_I1024, "vv*v*", "n")
+BUILTIN(__builtin_aie4_load_staging_sparse_int32_I1024, "vv*", "n")
+BUILTIN(__builtin_aie4_insert_staging_MX6_1536, "vV8iV8iV8iV8iV2iV2iV2iV2iiiiiiiiii", "n")
+BUILTIN(__builtin_aie4_insert_staging_MXINT_1152, "v.", "t")
+BUILTIN(__builtin_aie4_insert_staging_MXFP_1056, "v.", "t")
+
+//mac-mul
+BUILTIN(__builtin_aie4_add_fp32, "fff", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_bf16_I1024_mul_ewise_64b_conf, "V64yV64yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_bf16_I1024_negmul_ewise_64b_conf, "V64yV64yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_fp16_I1024_mul_ewise_64_conf, "V64xV64yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_fp16_I1024_negmul_ewise_64_conf, "V64xV64yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_I1024_bf16_I1024_mul_ewise_64b_conf, "V64yV64yV64yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_I1024_bf16_I1024_negmul_ewise_64b_conf, "V64yV64yV64yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_I1024_fp16_I1024_mul_ewise_64_conf, "V64xV64yV64yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_bf16_I1024_fp16_I1024_negmul_ewise_64_conf, "V64xV64yV64yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_bf16_I1024_mul_ewise_64b_conf, "V64yV64yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_bf16_I1024_negmul_ewise_64b_conf, "V64yV64yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_fp16_I1024_mul_ewise_64_conf, "V64xV64yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_fp16_I1024_negmul_ewise_64_conf, "V64xV64yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_I1024_bf16_I1024_mul_ewise_64b_conf, "V64yV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_I1024_bf16_I1024_negmul_ewise_64b_conf, "V64yV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_I1024_fp16_I1024_mul_ewise_64_conf, "V64xV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_bf16_I1024_fp16_I1024_fp16_I1024_negmul_ewise_64_conf, "V64xV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_ACC2048_mmac, "V64gV64gV32yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_ACC1024_fp_mac_ewise_conf, "V32fV32yyV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_ACC1024_fp_msc_ewise_conf, "V32fV32yyV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_ACC1024_fp_mul_ewise_conf, "V32fV32yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_ACC1024_fp_negmul_ewise_conf, "V32fV32yyi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_ACC1024_fp_mac_ewise_conf, "V32fV32yV32yV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_ACC1024_fp_msc_ewise_conf, "V32fV32yV32yV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_ACC1024_fp_mul_ewise_conf, "V32fV32yV32yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_ACC1024_fp_negmul_ewise_conf, "V32fV32yV32yi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_ACC1024_fp_mac_ewise_conf, "V32fV32yxV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_ACC1024_fp_msc_ewise_conf, "V32fV32yxV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_ACC1024_fp_mul_ewise_conf, "V32fV32yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_ACC1024_fp_negmul_ewise_conf, "V32fV32yxi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_ACC1024_fp_mac_ewise_conf, "V32fV32yV32xV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_ACC1024_fp_msc_ewise_conf, "V32fV32yV32xV32fi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_ACC1024_fp_mul_ewise_conf, "V32fV32yV32xi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_ACC1024_fp_negmul_ewise_conf, "V32fV32yV32xi", "nc")
+BUILTIN(__builtin_aie4_expand_f8x8_8x8, "vV64c", "nc")
+BUILTIN(__builtin_aie4_expand_fconvo_ph0, "vV128c", "nc")
+BUILTIN(__builtin_aie4_expand_fconvo_ph1, "vV64c", "nc")
+BUILTIN(__builtin_aie4_expand_i8x8_8x8, "vV64c", "nc")
+BUILTIN(__builtin_aie4_expand_iconvo_ph0, "vV128c", "nc")
+BUILTIN(__builtin_aie4_expand_iconvo_ph1, "vV64c", "nc")
+BUILTIN(__builtin_aie4_vmov_to_q_row, "vIiV32Ui", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_bf16_I1024_mul_ewise_64b_conf, "V64yV64xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_bf16_I1024_negmul_ewise_64b_conf, "V64yV64xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_fp16_I1024_mul_ewise_64_conf, "V64xV64xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_fp16_I1024_negmul_ewise_64_conf, "V64xV64xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_I1024_bf16_I1024_mul_ewise_64b_conf, "V64yV64xV64yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_I1024_bf16_I1024_negmul_ewise_64b_conf, "V64yV64xV64yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_I1024_fp16_I1024_mul_ewise_64_conf, "V64xV64xV64yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_bf16_I1024_fp16_I1024_negmul_ewise_64_conf, "V64xV64xV64yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_bf16_I1024_mul_ewise_64b_conf, "V64yV64xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_bf16_I1024_negmul_ewise_64b_conf, "V64yV64xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_fp16_I1024_mul_ewise_64_conf, "V64xV64xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_fp16_I1024_negmul_ewise_64_conf, "V64xV64xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_I1024_bf16_I1024_mul_ewise_64b_conf, "V64yV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_I1024_bf16_I1024_negmul_ewise_64b_conf, "V64yV64yV64xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_I1024_fp16_I1024_mul_ewise_64_conf, "V64xV64xV64xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I1024_fp16_I1024_fp16_I1024_negmul_ewise_64_conf, "V64xV64xV64xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_ACC1024_fp_mac_ewise_conf, "V32fV32xyV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_ACC1024_fp_msc_ewise_conf, "V32fV32xyV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_ACC1024_fp_mul_ewise_conf, "V32fV32xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_ACC1024_fp_negmul_ewise_conf, "V32fV32xyi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_ACC1024_fp_mac_ewise_conf, "V32fV32xV32yV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_ACC1024_fp_msc_ewise_conf, "V32fV32xV32yV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_ACC1024_fp_mul_ewise_conf, "V32fV32xV32yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_ACC1024_fp_negmul_ewise_conf, "V32fV32xV32yi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32xV32yfi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_bf16_I512_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32xV32yfi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_ACC1024_fp_mac_ewise_conf, "V32fV32xxV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_ACC1024_fp_msc_ewise_conf, "V32fV32xxV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_ACC1024_fp_mul_ewise_conf, "V32fV32xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_ACC1024_fp_negmul_ewise_conf, "V32fV32xxi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_ACC1024_fp_mac_ewise_conf, "V32fV32xV32xV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_ACC1024_fp_msc_ewise_conf, "V32fV32xV32xV32fi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_ACC1024_fp_mul_ewise_conf, "V32fV32xV32xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_ACC1024_fp_negmul_ewise_conf, "V32fV32xV32xi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32xV32xfi", "nc")
+BUILTIN(__builtin_aie4_fp16_I512_fp16_I512_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32xV32xfi", "nc")
+BUILTIN(__builtin_aie4_fp8_I1024_ACC2048_mac_c, "V64gV64gV128ci", "nc")
+BUILTIN(__builtin_aie4_fp8_I1024_ACC2048_mmac, "V64gV64gV128ci", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_ACC1024_fp_mac_ewise_conf, "V32fV32ciV32fi", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_ACC1024_fp_msc_ewise_conf, "V32fV32ciV32fi", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_ACC1024_fp_mul_ewise_conf, "V32fV32cii", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_ACC1024_fp_negmul_ewise_conf, "V32fV32cii", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_ACC1024_fp_mac_ewise_conf, "V32fV32cV32cV32fi", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_ACC1024_fp_msc_ewise_conf, "V32fV32cV32cV32fi", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_ACC1024_fp_mul_ewise_conf, "V32fV32cV32ci", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_ACC1024_fp_negmul_ewise_conf, "V32fV32cV32ci", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32cV32cfi", "nc")
+BUILTIN(__builtin_aie4_fp8_I256_fp8_I256_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32cV32cfi", "nc")
+BUILTIN(__builtin_aie4_fp8_I512_ACC2048_mmac, "V64gV64gV64ci", "nc")
+BUILTIN(__builtin_aie4_I1024_ACC2048_mac_c, "V64nV64nV128ci", "nc")
+BUILTIN(__builtin_aie4_I1024_ACC2048_mmac, "V64nV64nV128ci", "nc")
+BUILTIN(__builtin_aie4_I1024_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32ffV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32ffV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_fp32_ACC1024_fp_mul_ewise_conf, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_I1024_fp32_ACC1024_fp_negmul_ewise_conf, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_ACC1024_fp_mac_ewise_conf, "V32fV32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_ACC1024_fp_msc_ewise_conf, "V32fV32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_ACC1024_fp_mul_ewise_conf, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_ACC1024_fp_negmul_ewise_conf, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_I1024_I1024_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32yV32xfi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_fp16_I512_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32yV32xfi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_fp32_ACC1024_fp_mac_ewise_conf, "V32fV32yV32yfi", "nc")
+BUILTIN(__builtin_aie4_bf16_I512_bf16_I512_fp32_ACC1024_fp_msc_ewise_conf, "V32fV32yV32yfi", "nc")
+BUILTIN(__builtin_aie4_I256_char_ACC1024_mac_ewise_conf, "V32iV32cUiV32ii", "nc")
+BUILTIN(__builtin_aie4_I256_char_ACC1024_msc_ewise_conf, "V32iV32cUiV32ii", "nc")
+BUILTIN(__builtin_aie4_I256_char_ACC1024_mul_ewise_conf, "V32iV32cii", "nc")
+BUILTIN(__builtin_aie4_I256_char_ACC1024_negmul_ewise_conf, "V32iV32cii", "nc")
+BUILTIN(__builtin_aie4_I256_I256_ACC1024_mac_ewise_conf, "V32iV32cV32cV32ii", "nc")
+BUILTIN(__builtin_aie4_I256_I256_ACC1024_msc_ewise_conf, "V32iV32cV32cV32ii", "nc")
+BUILTIN(__builtin_aie4_I256_I256_ACC1024_mul_ewise_conf, "V32iV32cV32ci", "nc")
+BUILTIN(__builtin_aie4_I256_I256_ACC1024_negmul_ewise_conf, "V32iV32cV32ci", "nc")
+BUILTIN(__builtin_aie4_I256_I256_I32_ACC1024_mac_ewise_conf, "V32iV32cV32cii", "nc")
+BUILTIN(__builtin_aie4_I256_I256_I32_ACC1024_msc_ewise_conf, "V32iV32cV32cii", "nc")
+BUILTIN(__builtin_aie4_I512_ACC2048_mmac, "V64nV64nV64ci", "nc")
+BUILTIN(__builtin_aie4_I512_I256_ACC1024_mac_ewise_conf, "V16LLiV16iV16sV16LLii", "nc")
+BUILTIN(__builtin_aie4_I512_I256_ACC1024_msc_ewise_conf, "V16LLiV16iV16sV16LLii", "nc")
+BUILTIN(__builtin_aie4_I512_I256_ACC1024_mul_ewise_conf, "V16LLiV16iV16si", "nc")
+BUILTIN(__builtin_aie4_I512_I256_ACC1024_negmul_ewise_conf, "V16LLiV16iV16si", "nc")
+BUILTIN(__builtin_aie4_I512_I256_I64_ACC1024_mac_ewise_conf, "V16LLiV16iV16sV2ii", "nc")
+BUILTIN(__builtin_aie4_I512_I256_I64_ACC1024_msc_ewise_conf, "V16LLiV16iV16sV2ii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_ACC1024_mac_ewise_conf, "V32iV32sV32sV32ii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_ACC1024_msc_ewise_conf, "V32iV32sV32sV32ii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_ACC1024_mul_ewise_conf, "V32iV32sV32si", "nc")
+BUILTIN(__builtin_aie4_I512_I512_ACC1024_negmul_ewise_conf, "V32iV32sV32si", "nc")
+BUILTIN(__builtin_aie4_I512_I512_I32_ACC1024_mac_ewise_conf, "V32iV32sV32sii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_I32_ACC1024_msc_ewise_conf, "V32iV32sV32sii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_I64_ACC1024_mac_ewise_conf, "V16LLiV32sV32sV2ii", "nc")
+BUILTIN(__builtin_aie4_I512_I512_I64_ACC1024_msc_ewise_conf, "V16LLiV32sV32sV2ii", "nc")
+BUILTIN(__builtin_aie4_I512_int_ACC1024_mac_ewise_conf, "V16LLiV16iiV16LLii", "nc")
+BUILTIN(__builtin_aie4_I512_int_ACC1024_msc_ewise_conf, "V16LLiV16iiV16LLii", "nc")
+BUILTIN(__builtin_aie4_I512_int_ACC1024_mul_ewise_conf, "V16LLiV16iii", "nc")
+BUILTIN(__builtin_aie4_I512_int_ACC1024_negmul_ewise_conf, "V16LLiV16iii", "nc")
+BUILTIN(__builtin_aie4_I512_short_ACC1024_mac_ewise_conf, "V32iV32siV32ii", "nc")
+BUILTIN(__builtin_aie4_I512_short_ACC1024_msc_ewise_conf, "V32iV32siV32ii", "nc")
+BUILTIN(__builtin_aie4_I512_short_ACC1024_mul_ewise_conf, "V32iV32sii", "nc")
+BUILTIN(__builtin_aie4_I512_short_ACC1024_negmul_ewise_conf, "V32iV32sii", "nc")
+BUILTIN(__builtin_aie4_mac_fp32, "ffff", "nc")
+BUILTIN(__builtin_aie4_msc_fp32, "ffff", "nc")
+BUILTIN(__builtin_aie4_mul_fp32, "fff", "nc")
+BUILTIN(__builtin_aie4_MX1536_ACC2048_mmac, "V64gV64gV8iV8iV8iV8iV2iV2iV2iV2iiiiiiiiii", "nc")
+BUILTIN(__builtin_aie4_MX768_ACC2048_mmac, "V64gV64gV8iV8iV2iV2iiiiii", "nc")
+BUILTIN(__builtin_aie4_MXFP8_528_ACC2048_mmac, "V64g.", "t")
+BUILTIN(__builtin_aie4_MXINT8_576_ACC2048_mmac, "V64g.", "t")
+BUILTIN(__builtin_aie4_negmul_fp32, "fff", "nc")
+BUILTIN(__builtin_aie4_sub_fp32, "fff", "nc")
+BUILTIN(__builtin_aie4_vadd32f_I1024_I1024, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vadd32f_I1024_fp32, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_vadd32f_ACC1024_ACC1024, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vadd32f_ACC1024_fp32, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_vadd32_I1024_I1024, "V32iV32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vadd32_ACC1024_ACC1024, "V32iV32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vadd32_I1024_I32, "V32iV32iii", "nc")
+BUILTIN(__builtin_aie4_vadd32_ACC1024_I32, "V32iV32iii", "nc")
+BUILTIN(__builtin_aie4_vadd64_ACC1024_ACC1024, "V16LLiV16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vadd64_ACC1024_I64, "V16LLiV16LLiV2ii", "nc")
+BUILTIN(__builtin_aie4_vadd64_I1024_I1024, "V16LLiV16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vadd64_I1024_I64, "V16LLiV16LLiV2ii", "nc")
+BUILTIN(__builtin_aie4_vadd_s32, "V32iV32iV32i", "nc")
+BUILTIN(__builtin_aie4_vneg32f_I1024, "V32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vneg32f_ACC1024, "V32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vneg32s_I1024, "V32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vneg64s_I1024, "V16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vneg32s_ACC1024, "V32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vneg64s_ACC1024, "V16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vneg_s32, "V32iV32i", "nc")
+BUILTIN(__builtin_aie4_vsub32_I1024_I1024, "V32iV32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vsub32_I1024_I32, "V32iV32iii", "nc")
+BUILTIN(__builtin_aie4_vsub32_ACC1024_I32, "V32iV32iii", "nc")
+BUILTIN(__builtin_aie4_vsub32_ACC1024_ACC1024, "V32iV32iV32ii", "nc")
+BUILTIN(__builtin_aie4_vsub32f_I1024_I1024, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vsub32f_I1024_fp32, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_vsub32f_ACC1024_ACC1024, "V32fV32fV32fi", "nc")
+BUILTIN(__builtin_aie4_vsub32f_ACC1024_fp32, "V32fV32ffi", "nc")
+BUILTIN(__builtin_aie4_vsub64_ACC1024_ACC1024, "V16LLiV16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vsub64_ACC1024_I64, "V16LLiV16LLiV2ii", "nc")
+BUILTIN(__builtin_aie4_vsub64_I1024_I1024, "V16LLiV16LLiV16LLii", "nc")
+BUILTIN(__builtin_aie4_vsub64_I1024_I64, "V16LLiV16LLiV2ii", "nc")
+BUILTIN(__builtin_aie4_vsub_s32, "V32iV32iV32i", "nc")
+
+//srs
+BUILTIN(__builtin_aie4_I128_v32_acc32_srs, "V16cV32iii", "nc")
+BUILTIN(__builtin_aie4_I128_v16_acc64_srs, "V16cV16LLiii", "nc")
+BUILTIN(__builtin_aie4_I256_v16_acc32_srs, "V16sV16iii", "nc")
+BUILTIN(__builtin_aie4_I256_v16_acc64_srs, "V16sV16LLiii", "nc")
+BUILTIN(__builtin_aie4_I256_v32_acc32_srs, "V32cV32iii", "nc")
+BUILTIN(__builtin_aie4_I256_v8_acc64_srs, "V8iV8LLiii", "nc")
+BUILTIN(__builtin_aie4_I256_v64_acc32_srs, "V32cV64iii", "nc")
+BUILTIN(__builtin_aie4_I256_v32_acc64_srs, "V32cV32LLiii", "nc")
+BUILTIN(__builtin_aie4_I512_v16_acc64_srs, "V16iV16LLiii", "nc")
+BUILTIN(__builtin_aie4_I512_v32_acc32_srs, "V32sV32iii", "nc")
+BUILTIN(__builtin_aie4_I512_v32_acc64_srs, "V32sV32LLiii", "nc")
+BUILTIN(__builtin_aie4_I512_v64_acc32_srs, "V64cV64nii", "nc")
+BUILTIN(__builtin_aie4_I1024_v32_acc64_srs, "V32iV32LLnii", "nc")
+BUILTIN(__builtin_aie4_I1024_v64_acc32_srs, "V64sV64nii", "nc")
+
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mx6, "vV64gV8i&V2i&i&i&", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mx6b, "vV64gV8i&V2i&i&i&", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mx6, "vV32gV4i&i&s&s&", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mx6b, "vV32gV4i&i&s&s&", "nc")
+
+BUILTIN(__builtin_aie4_v16accfloat_to_v16bfloat16, "V16yV16g", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32bfloat16, "V32yV32g", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64bfloat16, "V64yV64g", "nc")
+BUILTIN(__builtin_aie4_v16accfloat_to_v16float16, "V16xV16g", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32float16, "V32xV32g", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64float16, "V64xV64g", "nc")
+
+BUILTIN(__builtin_aie4_v32accfloat_to_v32float8, "V32cV32gi", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64float8, "V64cV64gi", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32float6, "V32cV32gi", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64float6, "V64cV64gi", "nc")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32float4, "V32cV32gi", "nc")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64float4, "V32cV64gi", "nc")
+
+BUILTIN(__builtin_aie4_v64float16_to_v64float8, "V64cV64x", "nc")
+BUILTIN(__builtin_aie4_v64bfloat16_to_v64float8, "V64cV64yi", "nc")
+
+// MX type conversion builtins - output _BitInt types directly
+// v32 variants: (accfloat, exp_ref, out_i288_ref)
+// v64 variants: (accfloat, exp_ref, out_i288_ref0, out_i288_ref1)
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxint8_ebs8, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxint8_ebs8, "v.", "t")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxint8_ebs16, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxint8_ebs16, "v.", "t")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxint8_ebs32, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxint8_ebs32, "v.", "t")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxfp8, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxfp8, "v.", "t")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxfp6, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxfp6, "v.", "t")
+BUILTIN(__builtin_aie4_v32accfloat_to_v32mxfp4, "v.", "t")
+BUILTIN(__builtin_aie4_v64accfloat_to_v64mxfp4, "v.", "t")
+
+BUILTIN(__builtin_aie4_max_exp_v32mxint8_v32accfloat, "iV32g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v64mxint8_v64accfloat, "V2iV64g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v32mxfp8_v32accfloat, "iV32g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v64mxfp8_v64accfloat, "V2iV64g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v32mxfp6_v32accfloat, "iV32g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v64mxfp6_v64accfloat, "V2iV64g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v32mxfp4_v32accfloat, "iV32g", "nc")
+BUILTIN(__builtin_aie4_max_exp_v64mxfp4_v64accfloat, "V2iV64g", "nc")
+
+// float to int
+// v32float / v32accfloat -> vNintM conversions
+BUILTIN(__builtin_aie4_v32float_to_v32int32, "V32iV32fii", "nc")
+BUILTIN(__builtin_aie4_v32float_to_v32int16, "V32sV32fii", "nc")
+BUILTIN(__builtin_aie4_v32float_to_v32int8, "V32cV32fii", "nc")
+BUILTIN(__builtin_aie4_v32float_to_v32int4, "V16cV32fii", "nc")
+// v16float / v16accfloat -> vNintM conversions
+BUILTIN(__builtin_aie4_v16float_to_v16int32, "V16iV16fii", "nc")
+BUILTIN(__builtin_aie4_v16float_to_v16int16, "V16sV16fii", "nc")
+// v64float16 -> vNintM conversions
+BUILTIN(__builtin_aie4_v64float16_to_v64int16, "V64sV64xii", "nc")
+BUILTIN(__builtin_aie4_v64float16_to_v64int8, "V64cV64xii", "nc")
+BUILTIN(__builtin_aie4_v64float16_to_v64int4, "V32cV64xii", "nc")
+// v32float16 -> vNintM conversions
+BUILTIN(__builtin_aie4_v32float16_to_v32int16, "V32sV32xii", "nc")
+// v64bfloat16 -> vNintM conversions
+BUILTIN(__builtin_aie4_v64bfloat16_to_v64int16, "V64sV64yii", "nc")
+BUILTIN(__builtin_aie4_v64bfloat16_to_v64int8, "V64cV64yii", "nc")
+BUILTIN(__builtin_aie4_v64bfloat16_to_v64int4, "V32cV64yii", "nc")
+// v32bfloat16 -> vNintM conversions
+BUILTIN(__builtin_aie4_v32bfloat16_to_v32int16, "V32sV32yii", "nc")
+
+//accumulator matrix
+BUILTIN(__builtin_aie4_m32x64acc32_v64acc32_ext, "V64nV2048ni", "nc")
+BUILTIN(__builtin_aie4_m32x64acc32_v64acc32_upd, "V2048nV2048nV64gi", "nc")
+
+// reduce - min
+BUILTIN(__builtin_aie4_min_reduce_I1024, "iV32ii", "nc")
+BUILTIN(__builtin_aie4_min_reduce_FP1024, "fV32f", "nc")
+BUILTIN(__builtin_aie4_min_reduce_FP1024_scl, "fV32ff", "nc")
+// reduce - max
+BUILTIN(__builtin_aie4_max_reduce_I1024, "iV32ii", "nc")
+BUILTIN(__builtin_aie4_max_reduce_FP1024, "fV32f", "nc")
+BUILTIN(__builtin_aie4_max_reduce_FP1024_scl, "fV32ff", "nc")
+// reduce - add
+BUILTIN(__builtin_aie4_add_reduce_I1024, "iV32ii", "nc")
+BUILTIN(__builtin_aie4_add_reduce_FP1024, "fV32f", "nc")
+BUILTIN(__builtin_aie4_add_reduce_FP1024_scl, "fV32ff", "nc")
+// reduce - abs_min
+BUILTIN(__builtin_aie4_abs_min_reduce_I1024, "iV32ii", "nc")
+BUILTIN(__builtin_aie4_abs_min_reduce_FP1024, "fV32f", "nc")
+BUILTIN(__builtin_aie4_abs_min_reduce_FP1024_scl, "fV32ff", "nc")
+// reduce - abs_max
+BUILTIN(__builtin_aie4_abs_max_reduce_I1024, "iV32ii", "nc")
+BUILTIN(__builtin_aie4_abs_max_reduce_FP1024, "fV32f", "nc")
+BUILTIN(__builtin_aie4_abs_max_reduce_FP1024_scl, "fV32ff", "nc")
+// arg_min / arg_max
+BUILTIN(__builtin_aie4_arg_min_I1024, "iV32i", "nc")
+BUILTIN(__builtin_aie4_arg_min_FP1024, "iV32f", "nc")
+BUILTIN(__builtin_aie4_arg_max_I1024, "iV32i", "nc")
+BUILTIN(__builtin_aie4_arg_max_FP1024, "iV32f", "nc")
+
+// Pack-Unpack
+BUILTIN(__builtin_aie4_pack_I512_I8_I16, "V32cV32si", "nc")
+BUILTIN(__builtin_aie4_pack_I512_I4_I8, "V32cV64ci", "nc")
+BUILTIN(__builtin_aie4_pack_I1024_I8_I16, "V64cV64si", "nc")
+BUILTIN(__builtin_aie4_pack_I1024_I4_I8, "V64cV128ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I512_I16_I8, "V32sV32ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I512_I8_I4, "V64cV32ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I512_I4_I2, "V64cV32ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I16_I8, "V64sV64ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I8_I4, "V128cV64ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I4_I2, "V128cV64ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I4_I1, "V128cV32ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I8_I2, "V128cV32ci", "nc")
+BUILTIN(__builtin_aie4_unpack_I1024_I8_I1, "V128cV16ci", "nc")
+
+// Unaligned and MX loads
+BUILTIN(__builtin_aie4_fifo_ld_fill, "vv*&V64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_512_unaligned, "V64cv*&V64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1024_unaligned, "V128cv*&V64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MXINT8_1152,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MXINT8_EBS8_1152,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MXFP8_1056,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MXFP6_800,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MXFP4_544,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_MX6_1536,
+        "vv*&V64i&i&V8i&V8i&V8i&V8i&V2i&V2i&V2i&V2i&i&i&i&i&i&i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_512_unaligned, "V64cv*&V64i&i&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_1024_unaligned, "V128cv*&V64i&i&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MXINT8_1152,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MXINT8_EBS8_1152,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MXFP8_1056,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MXFP6_800,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MXFP4_544,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_1d_MX6_1536,
+        "vv*&V64i&i&iV8i&V8i&V8i&V8i&V2i&V2i&V2i&V2i&i&i&i&i&i&i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_512_unaligned, "V64cv*&V64i&i&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_1024_unaligned, "V128cv*&V64i&i&iii&i",
+        "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MXINT8_1152,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MXINT8_EBS8_1152,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MXFP8_1056,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MXFP6_800,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MXFP4_544,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_2d_MX6_1536,
+        "vv*&V64i&i&iii&iV8i&V8i&V8i&V8i&V2i&V2i&V2i&V2i&i&i&i&i&i&i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_512_unaligned, "V64cv*&V64i&i&iii&iii&i",
+        "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_1024_unaligned,
+        "V128cv*&V64i&i&iii&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MXINT8_1152,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MXINT8_EBS8_1152,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MXFP8_1056,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MXFP6_800,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MXFP4_544,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_3d_MX6_1536,
+        "vv*&V64i&i&iii&iii&iV8i&V8i&V8i&V8i&V2i&V2i&V2i&V2i&i&i&i&i&i&i&i&i&",
+        "t")
+// Unaligned and MX loads with extra storage
+BUILTIN(__builtin_aie4_fifo_ld_fillx, "vv*&V64i&i&V32i&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_popx, "V64cv*&V64i&i&V32i&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_popx_1d, "V64cv*&V64i&i&V32i&ii", "t")
+BUILTIN(__builtin_aie4_fifo_ld_popx_2d, "V64cv*&V64i&i&V32i&iiii&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_popx_3d, "V64cv*&V64i&i&V32i&iiii&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_32, "iiV64i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_512, "V64ciV64i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_1024, "V128ciV64i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MXINT8_1152,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MXINT8_EBS8_1152,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&V4c&V4c&V4c&V4c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MXFP8_1056,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MXFP6_800,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MXFP4_544,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&c&c&c&c&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_MX6_1536,
+        "vV64i&i&i&V8i&V8i&V8i&V8i&V2i&V2i&V2i&V2i&i&i&i&i&i&i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_fill_ss, "viV64i&i&i&", "t")
+
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_unpack_4x, "V128ciiV64i&i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_ld_pop_ss_unpack_8x, "V128ciiV64i&i&i&", "t")
+
+// Unaligned and MX stores
+BUILTIN(__builtin_aie4_fifo_st_push_512,     "vv*&V16iV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_1024,     "vv*&V32iV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_FP6_192,     "vv*&V8iV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_FP6_384,     "vv*&V16iV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MX6_384,     "vv*&V8iV2iiiV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MX6_192,     "vv*&V4iissV64i&i&", "t")
+
+BUILTIN(__builtin_aie4_fifo_st_push_MXINT8_576,     "v.", "t")
+
+// Insert magnitude/exponent builtins for new _BitInt-based mx types
+// These use "t" attribute so type strings don't have to match exactly
+BUILTIN(__builtin_aie4_insert_magnitude_v64mxint8,   "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v128mxint8,  "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v64mxfp8,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v64mxfp6,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v64mxfp4,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v128mxfp8,   "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v128mxfp6,   "v.", "t")
+BUILTIN(__builtin_aie4_insert_magnitude_v128mxfp4,   "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v64mxint8,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v64mxfp8,     "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v64mxfp6,     "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v64mxfp4,     "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v128mxfp8,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v128mxfp6,    "v.", "t")
+BUILTIN(__builtin_aie4_insert_exponent_v128mxfp4,    "v.", "t")
+
+
+
+BUILTIN(__builtin_aie4_fifo_st_push_MXINT8_288,     "vv*&V8iV4cV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP8_528,     "vv*&V8iV8iccV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP8_264,     "vv*&V8icV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP6_400,     "vv*&V8iV8iccV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP6_200,     "vv*&V8icV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP4_272,     "vv*&V8iV8iccV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_push_MXFP4_136,     "vv*&V8icV64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush,              "vv*&V64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_1d_byte,      "vv*&V64i&i&i", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_2d_byte,      "vv*&V64i&i&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_3d_byte,      "vv*&V64i&i&iii&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_conv,         "vv*&V64i&i&", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_conv_1d_byte, "vv*&V64i&i&i", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_conv_2d_byte, "vv*&V64i&i&iii&i", "t")
+BUILTIN(__builtin_aie4_fifo_st_flush_conv_3d_byte, "vv*&V64i&i&iii&iii&i", "t")

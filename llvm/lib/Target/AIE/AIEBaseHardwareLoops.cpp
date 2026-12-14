@@ -328,6 +328,13 @@ bool splitLoopEndJump(MachineBasicBlock &MBB, const AIEBaseInstrInfo *TII) {
 
   NewBB->addSuccessor(FBB);
   MBB.addSuccessor(NewBB);
+
+  // The new block only holds a jump, so it is live-in exactly what its
+  // successor is. Liveness is tracked from here on, and consumers such as the
+  // loop-aware scheduler and the post-pipeliner derive the live-outs of the
+  // loop from the live-ins of its successors.
+  for (const MachineBasicBlock::RegisterMaskPair &LiveIn : FBB->liveins())
+    NewBB->addLiveIn(LiveIn);
   return true;
 }
 } // namespace
@@ -353,6 +360,20 @@ bool AIEBaseHardwareLoops::runOnMachineFunction(MachineFunction &mf) {
     if (ML->isOutermost())
       Changed |= processLoop(ML);
   }
+
+  // Every JNZD pseudo must be expanded by this pass. A leftover one has no
+  // scheduling information and would make a later pass fail.
+  for (const MachineBasicBlock &MBB : *MF) {
+    for (const MachineInstr &MI : MBB) {
+      if (!TII->isHardwareLoopDec(MI.getOpcode()) &&
+          !TII->isHardwareLoopJNZ(MI.getOpcode()))
+        continue;
+      LLVM_DEBUG(dbgs() << "AIE Loops: Unlowered " << MI);
+      report_fatal_error(Twine("AIE Loops: JNZD loop in %bb.") +
+                         Twine(MBB.getNumber()) + " of " + MF->getName() +
+                         " could not be lowered");
+    }
+  }
   return Changed;
 }
 
@@ -364,16 +385,22 @@ bool AIEBaseHardwareLoops::processLoop(MachineLoop *ML) {
   for (MachineLoop *L : *ML)
     Changed |= processLoop(L);
 
-  MachineBasicBlock *LastMBB = ML->findLoopControlBlock();
-  // More than one exit, don't generate ZOL.
-  // NOTE: These early returns are assumed to match decisions upstream.
-  // When we return here, there should not be anything to expand, so either
+  // A ZOL needs a single block that controls the loop. A JNZD does not: when
+  // the header of an enclosing loop gets deleted, MachineLoopInfo merges that
+  // loop with the JNZD loop into one with several latches, and the JNZD, a
+  // decrementing branch in one of them, can still be lowered in place.
+  // NOTE: The ZOL early return is assumed to match decisions upstream.
+  // When we return there, there should not be anything to expand, so either
   // the LLVM IR should not have created hwloop intrinsics or code selection
   // should have lowered them.
-  if (!LastMBB)
-    return Changed;
-  MachineBasicBlock::iterator LastI = LastMBB->getFirstTerminator();
-  if (LastI == LastMBB->end())
+  MachineBasicBlock *LastMBB = ML->findLoopControlBlock();
+  const bool HasControlBlock =
+      LastMBB && LastMBB->getFirstTerminator() != LastMBB->end();
+  if (!HasControlBlock && none_of(ML->blocks(), [&](MachineBasicBlock *MBB) {
+        return any_of(*MBB, [&](const MachineInstr &MI) {
+          return TII->isHardwareLoopJNZ(MI.getOpcode());
+        });
+      }))
     return Changed;
 
   LowOverheadLoop LoLoop(*ML, *MLI, *TRI, *TII);
@@ -398,10 +425,11 @@ bool AIEBaseHardwareLoops::processLoop(MachineLoop *ML) {
     return nullptr;
   };
 
-  if (!LoLoop.Preheader)
-    return Changed;
-
-  LoLoop.Start = FindLoopStart(LoLoop.Preheader);
+  // Only the ZOL LoopStart search needs a preheader. A JNZD is built from its
+  // LoopDec and LoopJNZ alone, and the JNZ fallback checks for a preheader
+  // itself.
+  if (LoLoop.Preheader)
+    LoLoop.Start = FindLoopStart(LoLoop.Preheader);
   // Find the low-overhead loop components
   for (auto *MBB : reverse(ML->getBlocks())) {
     for (auto &MI : *MBB) {
@@ -430,6 +458,8 @@ bool AIEBaseHardwareLoops::processLoop(MachineLoop *ML) {
 
   LLVM_DEBUG(LoLoop.dump());
   if (!LoLoop.foundAllComponents())
+    return Changed;
+  if (!HasControlBlock && !LoLoop.isJNZDLoop())
     return Changed;
 
   // Check that the only instruction using LoopDec is LoopEnd
@@ -817,6 +847,10 @@ bool AIEBaseHardwareLoops::canFallBackToJNZ(
   MachineBasicBlock *Latch = End->getParent();
   MachineBasicBlock *Header = LoLoop.ML.getHeader();
   MachineBasicBlock *Preheader = LoLoop.ML.getLoopPreheader();
+  // The other latches of a merged loop re-enter the header without the
+  // decrement, so the counter cannot be shifted by one through the loop.
+  if (LoLoop.ML.getLoopLatch() != Latch)
+    return false;
   // The user asked the outer loop pipeliner for a JNZD, through
   // -aie-outer-loop-type=hw or its loop hint.
   if (AIELoopUtils::isOuterLoopPipelined(*Latch) &&

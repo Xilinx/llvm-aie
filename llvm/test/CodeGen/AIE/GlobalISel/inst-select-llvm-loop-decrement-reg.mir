@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=AIE4
 
 ---
 name:            llvm_loop_decrement_reg
@@ -46,6 +48,15 @@ body: |
     ; AIE2PS-NEXT: [[LoopDec:%[0-9]+]]:mlockid_reg = LoopDec [[COPY]], implicit-def $srcarry
     ; AIE2PS-NEXT: LoopJNZ [[LoopDec]], [[MOVXM_lng_cg]]
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: llvm_loop_decrement_reg
+    ; AIE4: successors: %bb.0(0x80000000)
+    ; AIE4-NEXT: liveins: $r0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:er = COPY $r0
+    ; AIE4-NEXT: [[LoopDec:%[0-9]+]]:er = LoopDec [[COPY]], implicit-def $srcarry
+    ; AIE4-NEXT: LoopJNZ_imm [[LoopDec]], %bb.0
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:gprregbank(s32) = G_CONSTANT i32 0
     %1:gprregbank(s32) = G_CONSTANT i32 1
     %2:gprregbank(s32) = COPY $r0

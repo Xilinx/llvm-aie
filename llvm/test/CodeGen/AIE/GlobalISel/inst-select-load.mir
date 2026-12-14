@@ -8,6 +8,9 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck  --check-prefixes=CHECK,AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck  --check-prefixes=CHECK,AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck  --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck --check-prefix=AIE4 %s
+
 ---
 name: load_s32
 legalized: true
@@ -15,6 +18,7 @@ regBankSelected: true
 body: |
   bb.0:
     liveins: $p0
+
     ; CHECK-LABEL: name: load_s32
     ; CHECK: liveins: $p0
     ; CHECK-NEXT: {{  $}}
@@ -28,6 +32,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s32))
     ; AIE2PS-NEXT: $r0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_s32
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s32))
+    ; AIE4-NEXT: $r0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = G_LOAD %0 :: (load (s32), align 4)
     $r0 = COPY %1
@@ -59,6 +70,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_s8_idx_imm:%[0-9]+]]:mlockid_reg = LDA_s8_idx_imm [[COPY]], 0 :: (load (s8))
     ; AIE2PS-NEXT: $r0 = COPY [[LDA_s8_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_ext_s8
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_s8_idx_imm:%[0-9]+]]:mlockid_reg = LDA_s8_idx_imm [[COPY]], 0 :: (load (s8))
+    ; AIE4-NEXT: $r0 = COPY [[LDA_s8_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = G_LOAD %0 :: (load (s8), align 1)
     $r0 = COPY %1
@@ -90,6 +108,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_s16_idx_imm:%[0-9]+]]:mlockid_reg = LDA_s16_idx_imm [[COPY]], 0 :: (load (s16))
     ; AIE2PS-NEXT: $r0 = COPY [[LDA_s16_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_ext_s16
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_s16_idx_imm:%[0-9]+]]:mlockid_reg = LDA_s16_idx_imm [[COPY]], 0 :: (load (s16))
+    ; AIE4-NEXT: $r0 = COPY [[LDA_s16_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s32) = G_LOAD %0 :: (load (s16), align 2)
     $r0 = COPY %1
@@ -101,6 +126,7 @@ regBankSelected: true
 body: |
   bb.0:
     liveins: $p0
+
     ; CHECK-LABEL: name: load_p0_ptr
     ; CHECK: liveins: $p0
     ; CHECK-NEXT: {{  $}}
@@ -114,17 +140,27 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_p0_ptr
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = G_LOAD %0 :: (load (p0), align 4)
     $p0 = COPY %1
 ...
+
 ---
 name: load_p0_ptr_as_32bits
 legalized: true
 regBankSelected: true
+
 body: |
   bb.0:
     liveins: $p0
+
     ; CHECK-LABEL: name: load_p0_ptr_as_32bits
     ; CHECK: liveins: $p0
     ; CHECK-NEXT: {{  $}}
@@ -138,17 +174,27 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep_as_32bit = COPY $p0
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_p0_ptr_as_32bits
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep_as_32bit = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:ep_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
     %0:ep_as_32bit(p0) = COPY $p0
     %1:ptrregbank(p0) = G_LOAD %0 :: (load (p0), align 4)
     $p0 = COPY %1
 ...
+
 ---
 name: load_p0_gpr
 legalized: true
 regBankSelected: true
+
 body: |
   bb.0:
     liveins: $p0
+
     ; CHECK-LABEL: name: load_p0_gpr
     ; CHECK: liveins: $p0
     ; CHECK-NEXT: {{  $}}
@@ -162,10 +208,18 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
     ; AIE2PS-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_p0_gpr
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (p0), align 4)
+    ; AIE4-NEXT: $p0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(p0) = G_LOAD %0 :: (load (p0), align 4)
     $p0 = COPY %1
 ...
+
 ---
 name: load_s20
 legalized: true
@@ -217,6 +271,21 @@ body: |
     ; AIE2PS-NEXT: $dn2 = COPY [[LDA_dms_lda_scalar_ld_idx_imm3]]
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm4:%[0-9]+]]:em_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
     ; AIE2PS-NEXT: $m0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm4]]
+    ;
+    ; AIE4-LABEL: name: load_s20
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:magusrc_and_mdm = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $m1 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm1:%[0-9]+]]:edc_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $dc0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm1]]
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm2:%[0-9]+]]:edj_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $dj1 = COPY [[LDA_dms_lda_scalar_ld_idx_imm2]]
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm3:%[0-9]+]]:edn_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $dn2 = COPY [[LDA_dms_lda_scalar_ld_idx_imm3]]
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm4:%[0-9]+]]:em_as_32bit = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $m0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm4]]
     %0:ptrregbank(p0) = COPY $p0
     %1:modregbank(s20) = G_LOAD %0 :: (load (s20), align 4)
     $m1 = COPY %1
@@ -233,9 +302,12 @@ body: |
 name: load_s20_gpr
 legalized: true
 regBankSelected: true
+
 body: |
   bb.0:
     liveins: $m0
+
+
     ; CHECK-LABEL: name: load_s20_gpr
     ; CHECK: liveins: $m0
     ; CHECK-NEXT: {{  $}}
@@ -249,6 +321,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
     ; AIE2PS-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
     ; AIE2PS-NEXT: $m0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
+    ;
+    ; AIE4-LABEL: name: load_s20_gpr
+    ; AIE4: liveins: $m0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[LDA_dms_lda_scalar_ld_idx_imm:%[0-9]+]]:er = LDA_dms_lda_scalar_ld_idx_imm [[COPY]], 0 :: (load (s20), align 4)
+    ; AIE4-NEXT: $m0 = COPY [[LDA_dms_lda_scalar_ld_idx_imm]]
     %0:ptrregbank(p0) = COPY $p0
     %1:gprregbank(s20) = G_LOAD %0 :: (load (s20), align 4)
     $m0 = COPY %1

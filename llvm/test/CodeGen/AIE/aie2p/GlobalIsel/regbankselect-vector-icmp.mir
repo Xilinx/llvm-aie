@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2p -run-pass=regbankselect -regbankselect-fast %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=COMMON
 # RUN: llc -mtriple aie2p -run-pass=regbankselect -regbankselect-greedy %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=COMMON
 # RUN: llc -mtriple aie2ps -run-pass=regbankselect -regbankselect-fast %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=COMMON
+# RUN: llc -mtriple aie4 -run-pass=regbankselect %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=COMMON
+# RUN: llc -mtriple aie4a -run-pass=regbankselect %s -verify-machineinstrs -o - | FileCheck %s --check-prefixes=COMMON
 
 ---
 name: test_icmp_V16S32

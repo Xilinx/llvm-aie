@@ -71,6 +71,8 @@ struct AIE2RegisterInfo : public AIE2GenRegisterInfo {
 
   Register getStackPointerRegister() const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
+  bool isControlRegister(MCRegister PhysReg) const override;
+  bool isStatusRegister(MCRegister PhysReg) const override;
 
   const TargetRegisterClass *
   getLargestLegalSuperClass(const TargetRegisterClass *RC,
@@ -86,6 +88,8 @@ struct AIE2RegisterInfo : public AIE2GenRegisterInfo {
   getCoveringSubRegs(const TargetRegisterClass &RC) const override;
   bool isSimplifiableReservedReg(MCRegister PhysReg) const override;
   bool isReservedStickyReg(MCRegister PhysReg) const override;
+  bool hasPhysRegProperty(MCRegister PhysReg,
+                          PhysRegProperty Prop) const override;
 
   const TargetRegisterClass *get2DIteratorRegClass() const override {
     return &AIE2::eDRegClass;
@@ -105,6 +109,7 @@ struct AIE2RegisterInfo : public AIE2GenRegisterInfo {
                                         unsigned SrcConstVal) const override;
 
   Register getUnpackSignCtrlReg() const override;
+  std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 };
 } // namespace llvm
 

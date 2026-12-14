@@ -3,7 +3,7 @@
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-// Modifications (c) Copyright 2025 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -30,4 +30,114 @@ Pattern TestNotBuiltinDialect {
         let newOp = op<some_unknown_test.other_operation>()-> (type<"!test.test_type">);
         replace op with op<some_unknown_test.another_operation>(newOp.0);
     };
+}
+
+// Native constraints cannot return attributes in the generated C++ interface.
+// Wrap the diagnostic in a PDLL constraint to observe evaluation of each
+// alternative without modifying the IR during matching.
+Constraint TraceSelectAlternative(root: Op, value: Attr) [{
+  root->emitRemark() << "eager match alternative " << root->getAttr("case")
+                     << ": " << value;
+  return success();
+}];
+
+Constraint MatchSelectAlternative(root: Op, value: Attr) -> Attr {
+  TraceSelectAlternative(root, value);
+  return value;
+}
+
+Rewrite RewriteSelectAlternative(root: Op, value: Attr) -> Attr [{
+  root->emitRemark() << "eager rewrite alternative " << root->getAttr("case")
+                     << ": " << value;
+  return value;
+}];
+
+Pattern TestSelectMatch {
+  let root = op<test.select_match> {
+    condition = condition: Attr, true_value = trueValue: Attr,
+    false_value = falseValue: Attr, expected = expected: Attr
+  };
+  let selected = condition ? MatchSelectAlternative(root, trueValue)
+                           : MatchSelectAlternative(root, falseValue);
+  selected == expected;
+  replace root with op<test.success> {value = selected};
+}
+
+Pattern TestSelectRewrite {
+  let root = op<test.select_rewrite> {
+    condition = condition: Attr, true_value = trueValue: Attr,
+    false_value = falseValue: Attr
+  };
+  rewrite root with {
+    let selected = condition ? RewriteSelectAlternative(root, trueValue)
+                             : RewriteSelectAlternative(root, falseValue);
+    replace root with op<test.success> {value = selected};
+  };
+}
+
+Constraint RejectSelectAlternative(root: Op) [{
+  return failure();
+}];
+
+Constraint FailingSelectAlternative(root: Op) -> Attr {
+  RejectSelectAlternative(root);
+  return attr<"0 : i32">;
+}
+
+// Even an unselected failing alternative must prevent a match.
+Pattern TestSelectUnselectedFalseFailure {
+  let root = op<test.select_unselected_false_failure>;
+  let selected = attr<"true"> ? attr<"1 : i32">
+                              : FailingSelectAlternative(root);
+  replace root with op<test.success> {value = selected};
+}
+
+Pattern TestSelectUnselectedTrueFailure {
+  let root = op<test.select_unselected_true_failure>;
+  let selected = attr<"false"> ? FailingSelectAlternative(root)
+                               : attr<"1 : i32">;
+  replace root with op<test.success> {value = selected};
+}
+
+Pattern TestSelectNested {
+  let root = op<test.select_nested> {
+    outer = outer: Attr, inner = inner: Attr
+  };
+  let selected = outer ? attr<"1 : i32">
+                       : inner ? attr<"\"nested\""> : attr<"2 : i64">;
+  replace root with op<test.success> {value = selected};
+}
+
+Pattern TestSelectInvalidMatchCondition {
+  let root = op<test.select_invalid_match> {condition = condition: Attr};
+  let selected = condition ? attr<"1 : i32"> : attr<"\"fallback\"">;
+  replace root with op<test.success> {value = selected};
+}
+
+Pattern TestStringConcatLiteral {
+  let helloWorld = "Hello " + "world!";
+  replace op<test.concat_literal> with op<test.success> {value = helloWorld};
+}
+
+Constraint ConcatStrings(lhs: Attr, rhs: Attr) -> Attr {
+  return lhs + rhs;
+}
+
+Pattern TestStringConcatMatch {
+  let root = op<test.concat_match> {lhs = lhs: Attr, rhs = rhs: Attr};
+  let concatenated = ConcatStrings(lhs, rhs);
+  replace root with op<test.success> {value = concatenated};
+}
+
+Rewrite ConcatStringsRewrite(lhs: Attr, rhs: Attr) -> Attr {
+  let concatenated = lhs + rhs + "";
+  return concatenated;
+}
+
+Pattern TestStringConcatRewrite {
+  let root = op<test.concat_rewrite> {lhs = lhs: Attr, rhs = rhs: Attr};
+  rewrite root with {
+    let concatenated = ConcatStringsRewrite(lhs, rhs);
+    replace root with op<test.success> {value = concatenated};
+  };
 }

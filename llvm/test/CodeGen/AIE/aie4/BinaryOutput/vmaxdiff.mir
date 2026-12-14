@@ -1,0 +1,334 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0
+    $x15, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x10, $x14, implicit $vaddsign0
+    $x4, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x13, $x8, implicit $vaddsign0
+    $x3, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x6, $x15, implicit $vaddsign0
+    $x2, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x8, $x1, implicit $vaddsign0
+    $x14, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x11, $x9, implicit $vaddsign0
+    $x8, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x0, $x6, implicit $vaddsign0
+    $x13, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x5, $x10, implicit $vaddsign0
+    $x0, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x9, $x11, implicit $vaddsign0
+    $x10, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x3, $x7, implicit $vaddsign0
+    $x5, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x12, $x4, implicit $vaddsign0
+    $x1, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x15, $x5, implicit $vaddsign0
+    $x11, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x7, $x12, implicit $vaddsign0
+    $x6, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x4, $x3, implicit $vaddsign0
+    $x7, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x14, $x0, implicit $vaddsign0
+    $x12, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x2, $x2, implicit $vaddsign0
+    $x9, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign0 $x1, $x13, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1
+    $x3, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x7, $x3, implicit $vaddsign1
+    $x5, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x13, $x6, implicit $vaddsign1
+    $x11, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x4, $x5, implicit $vaddsign1
+    $x10, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x3, $x12, implicit $vaddsign1
+    $x1, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x10, $x7, implicit $vaddsign1
+    $x2, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x6, $x1, implicit $vaddsign1
+    $x13, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x9, $x15, implicit $vaddsign1
+    $x9, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x8, $x8, implicit $vaddsign1
+    $x4, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x11, $x2, implicit $vaddsign1
+    $x0, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x2, $x14, implicit $vaddsign1
+    $x15, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x12, $x0, implicit $vaddsign1
+    $x14, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x1, $x4, implicit $vaddsign1
+    $x8, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x15, $x9, implicit $vaddsign1
+    $x12, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x5, $x10, implicit $vaddsign1
+    $x7, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x14, $x11, implicit $vaddsign1
+    $x6, $r16 = VMAXDIFF_LT_16_vec_sub_min_max_vaddSign1 $x0, $x13, implicit $vaddsign1
+
+    ; VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0
+    $y7, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y0, $y5, implicit $vaddsign0
+    $y3, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y1, $y0, implicit $vaddsign0
+    $y6, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y3, $y4, implicit $vaddsign0
+    $y1, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y6, $y2, implicit $vaddsign0
+    $y0, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y5, $y7, implicit $vaddsign0
+    $y2, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y7, $y6, implicit $vaddsign0
+    $y4, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y4, $y3, implicit $vaddsign0
+    $y5, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 $y2, $y1, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1
+    $y2, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y0, $y5, implicit $vaddsign1
+    $y7, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y2, $y4, implicit $vaddsign1
+    $y0, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y6, $y2, implicit $vaddsign1
+    $y6, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y3, $y6, implicit $vaddsign1
+    $y3, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y1, $y0, implicit $vaddsign1
+    $y4, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $y1, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y5, $y7, implicit $vaddsign1
+    $y5, $l8 = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+
+    ; VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0
+    $x6, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x15, $x2, implicit $vaddsign0
+    $x11, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x5, $x3, implicit $vaddsign0
+    $x14, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x8, $x11, implicit $vaddsign0
+    $x1, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x3, $x6, implicit $vaddsign0
+    $x15, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x4, $x14, implicit $vaddsign0
+    $x3, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x12, $x4, implicit $vaddsign0
+    $x5, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x0, $x0, implicit $vaddsign0
+    $x8, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x14, $x9, implicit $vaddsign0
+    $x10, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x1, $x5, implicit $vaddsign0
+    $x13, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x7, $x10, implicit $vaddsign0
+    $x9, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x6, $x8, implicit $vaddsign0
+    $x0, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x2, $x1, implicit $vaddsign0
+    $x7, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x11, $x15, implicit $vaddsign0
+    $x12, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x13, $x13, implicit $vaddsign0
+    $x4, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x9, $x7, implicit $vaddsign0
+    $x2, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign0 $x10, $x12, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1
+    $x5, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x5, $x6, implicit $vaddsign1
+    $x4, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x14, $x8, implicit $vaddsign1
+    $x1, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x8, $x13, implicit $vaddsign1
+    $x15, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x0, $x1, implicit $vaddsign1
+    $x6, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x11, $x7, implicit $vaddsign1
+    $x9, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x4, $x3, implicit $vaddsign1
+    $x8, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x6, $x15, implicit $vaddsign1
+    $x0, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x1, $x4, implicit $vaddsign1
+    $x10, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x9, $x10, implicit $vaddsign1
+    $x13, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x10, $x14, implicit $vaddsign1
+    $x12, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x2, $x5, implicit $vaddsign1
+    $x3, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x13, $x0, implicit $vaddsign1
+    $x7, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x7, $x2, implicit $vaddsign1
+    $x2, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x15, $x12, implicit $vaddsign1
+    $x14, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x12, $x9, implicit $vaddsign1
+    $x11, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_vaddSign1 $x3, $x11, implicit $vaddsign1
+
+    ; VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0
+    $y0, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y0, $y5, implicit $vaddsign0
+    $y5, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y4, $y0, implicit $vaddsign0
+    $y1, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y2, $y7, implicit $vaddsign0
+    $y2, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y5, $y6, implicit $vaddsign0
+    $y6, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y7, $y1, implicit $vaddsign0
+    $y7, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y3, $y2, implicit $vaddsign0
+    $y4, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y6, $y4, implicit $vaddsign0
+    $y3, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 $y1, $y3, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1
+    $y2, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y4, $y3, implicit $vaddsign1
+    $y3, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y3, $y4, implicit $vaddsign1
+    $y1, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y1, $y0, implicit $vaddsign1
+    $y5, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y5, $y5, implicit $vaddsign1
+    $y6, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y7, $y1, implicit $vaddsign1
+    $y4, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y2, $y2, implicit $vaddsign1
+    $y7, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y6, $y7, implicit $vaddsign1
+    $y0, $r16 = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign1 $y0, $y6, implicit $vaddsign1
+
+    ; VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0
+    $x15, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x3, $x5, implicit $vaddsign0
+    $x10, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x12, $x2, implicit $vaddsign0
+    $x2, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x10, $x8, implicit $vaddsign0
+    $x7, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x4, $x9, implicit $vaddsign0
+    $x13, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x13, $x0, implicit $vaddsign0
+    $x6, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x0, $x14, implicit $vaddsign0
+    $x0, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x6, $x11, implicit $vaddsign0
+    $x4, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x9, $x7, implicit $vaddsign0
+    $x1, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x8, $x12, implicit $vaddsign0
+    $x8, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x1, $x4, implicit $vaddsign0
+    $x11, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x14, $x1, implicit $vaddsign0
+    $x14, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x2, $x13, implicit $vaddsign0
+    $x12, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x5, $x3, implicit $vaddsign0
+    $x9, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x15, $x6, implicit $vaddsign0
+    $x3, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x7, $x15, implicit $vaddsign0
+    $x5, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0 $x11, $x10, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1
+    $x8, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x11, $x12, implicit $vaddsign1
+    $x9, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x4, $x11, implicit $vaddsign1
+    $x0, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x9, $x2, implicit $vaddsign1
+    $x13, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x6, $x13, implicit $vaddsign1
+    $x1, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x1, $x6, implicit $vaddsign1
+    $x6, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x15, $x3, implicit $vaddsign1
+    $x11, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x14, $x14, implicit $vaddsign1
+    $x12, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x2, $x10, implicit $vaddsign1
+    $x3, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x12, $x7, implicit $vaddsign1
+    $x15, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x10, $x9, implicit $vaddsign1
+    $x7, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x5, $x0, implicit $vaddsign1
+    $x4, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x3, $x8, implicit $vaddsign1
+    $x14, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x0, $x15, implicit $vaddsign1
+    $x2, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x8, $x5, implicit $vaddsign1
+    $x5, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x7, $x1, implicit $vaddsign1
+    $x10, $l8 = VMAXDIFF_LT_8_vec_sub_min_max_vaddSign1 $x13, $x4, implicit $vaddsign1
+
+    ; VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0
+    $y5, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y0, $y1, implicit $vaddsign0
+    $y7, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y6, $y2, implicit $vaddsign0
+    $y1, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y5, $y3, implicit $vaddsign0
+    $y6, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y4, $y4, implicit $vaddsign0
+    $y3, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y7, $y0, implicit $vaddsign0
+    $y2, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y1, $y5, implicit $vaddsign0
+    $y4, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y3, $y7, implicit $vaddsign0
+    $y0, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 $y2, $y6, implicit $vaddsign0
+
+    ; VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1
+    $y0, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y2, $y6, implicit $vaddsign1
+    $y2, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y5, $y0, implicit $vaddsign1
+    $y1, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y3, $y4, implicit $vaddsign1
+    $y6, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y0, $y2, implicit $vaddsign1
+    $y5, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y6, $y5, implicit $vaddsign1
+    $y4, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y1, $y7, implicit $vaddsign1
+    $y3, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y7, $y3, implicit $vaddsign1
+    $y7, $x0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign1 $y4, $y1, implicit $vaddsign1
+...
+
+# CHECK: 0: 7c 16 e0 fa vmaxdiff_lt.16 x15, r16, x10, x14, vaddsign0
+# CHECK: 4: 7c 16 80 4d vmaxdiff_lt.16 x4, r16, x13, x8, vaddsign0
+# CHECK: 8: 7c 16 f0 36 vmaxdiff_lt.16 x3, r16, x6, x15, vaddsign0
+# CHECK: c: 7c 16 10 28 vmaxdiff_lt.16 x2, r16, x8, x1, vaddsign0
+# CHECK: 10: 7c 16 90 eb vmaxdiff_lt.16 x14, r16, x11, x9, vaddsign0
+# CHECK: 14: 7c 16 60 80 vmaxdiff_lt.16 x8, r16, x0, x6, vaddsign0
+# CHECK: 18: 7c 16 a0 d5 vmaxdiff_lt.16 x13, r16, x5, x10, vaddsign0
+# CHECK: 1c: 7c 16 b0 09 vmaxdiff_lt.16 x0, r16, x9, x11, vaddsign0
+# CHECK: 20: 7c 16 70 a3 vmaxdiff_lt.16 x10, r16, x3, x7, vaddsign0
+# CHECK: 24: 7c 16 40 5c vmaxdiff_lt.16 x5, r16, x12, x4, vaddsign0
+# CHECK: 28: 7c 16 50 1f vmaxdiff_lt.16 x1, r16, x15, x5, vaddsign0
+# CHECK: 2c: 7c 16 c0 b7 vmaxdiff_lt.16 x11, r16, x7, x12, vaddsign0
+# CHECK: 30: 7c 16 30 64 vmaxdiff_lt.16 x6, r16, x4, x3, vaddsign0
+# CHECK: 34: 7c 16 00 7e vmaxdiff_lt.16 x7, r16, x14, x0, vaddsign0
+# CHECK: 38: 7c 16 20 c2 vmaxdiff_lt.16 x12, r16, x2, x2, vaddsign0
+# CHECK: 3c: 7c 16 d0 91 vmaxdiff_lt.16 x9, r16, x1, x13, vaddsign0
+# CHECK: 40: 7c 56 30 37 vmaxdiff_lt.16 x3, r16, x7, x3, vaddsign1
+# CHECK: 44: 7c 56 60 5d vmaxdiff_lt.16 x5, r16, x13, x6, vaddsign1
+# CHECK: 48: 7c 56 50 b4 vmaxdiff_lt.16 x11, r16, x4, x5, vaddsign1
+# CHECK: 4c: 7c 56 c0 a3 vmaxdiff_lt.16 x10, r16, x3, x12, vaddsign1
+# CHECK: 50: 7c 56 70 1a vmaxdiff_lt.16 x1, r16, x10, x7, vaddsign1
+# CHECK: 54: 7c 56 10 26 vmaxdiff_lt.16 x2, r16, x6, x1, vaddsign1
+# CHECK: 58: 7c 56 f0 d9 vmaxdiff_lt.16 x13, r16, x9, x15, vaddsign1
+# CHECK: 5c: 7c 56 80 98 vmaxdiff_lt.16 x9, r16, x8, x8, vaddsign1
+# CHECK: 60: 7c 56 20 4b vmaxdiff_lt.16 x4, r16, x11, x2, vaddsign1
+# CHECK: 64: 7c 56 e0 02 vmaxdiff_lt.16 x0, r16, x2, x14, vaddsign1
+# CHECK: 68: 7c 56 00 fc vmaxdiff_lt.16 x15, r16, x12, x0, vaddsign1
+# CHECK: 6c: 7c 56 40 e1 vmaxdiff_lt.16 x14, r16, x1, x4, vaddsign1
+# CHECK: 70: 7c 56 90 8f vmaxdiff_lt.16 x8, r16, x15, x9, vaddsign1
+# CHECK: 74: 7c 56 a0 c5 vmaxdiff_lt.16 x12, r16, x5, x10, vaddsign1
+# CHECK: 78: 7c 56 b0 7e vmaxdiff_lt.16 x7, r16, x14, x11, vaddsign1
+# CHECK: 7c: 7c 56 d0 60 vmaxdiff_lt.16 x6, r16, x0, x13, vaddsign1
+# CHECK: 80: 7c ca 80 e2 vmaxdiff_lt.16 y7, r17:r16, y0, y5, vaddsign0
+# CHECK: 84: 7c ca 00 64 vmaxdiff_lt.16 y3, r17:r16, y1, y0, vaddsign0
+# CHECK: 88: 7c ca 00 ce vmaxdiff_lt.16 y6, r17:r16, y3, y4, vaddsign0
+# CHECK: 8c: 7c ca 00 39 vmaxdiff_lt.16 y1, r17:r16, y6, y2, vaddsign0
+# CHECK: 90: 7c ca 80 17 vmaxdiff_lt.16 y0, r17:r16, y5, y7, vaddsign0
+# CHECK: 94: 7c ca 00 5f vmaxdiff_lt.16 y2, r17:r16, y7, y6, vaddsign0
+# CHECK: 98: 7c ca 80 91 vmaxdiff_lt.16 y4, r17:r16, y4, y3, vaddsign0
+# CHECK: 9c: 7c ca 80 a8 vmaxdiff_lt.16 y5, r17:r16, y2, y1, vaddsign0
+# CHECK: a0: 7c ca 82 42 vmaxdiff_lt.16 y2, r17:r16, y0, y5, vaddsign1
+# CHECK: a4: 7c ca 02 ea vmaxdiff_lt.16 y7, r17:r16, y2, y4, vaddsign1
+# CHECK: a8: 7c ca 02 19 vmaxdiff_lt.16 y0, r17:r16, y6, y2, vaddsign1
+# CHECK: ac: 7c ca 02 cf vmaxdiff_lt.16 y6, r17:r16, y3, y6, vaddsign1
+# CHECK: b0: 7c ca 02 64 vmaxdiff_lt.16 y3, r17:r16, y1, y0, vaddsign1
+# CHECK: b4: 7c ca 82 91 vmaxdiff_lt.16 y4, r17:r16, y4, y3, vaddsign1
+# CHECK: b8: 7c ca 82 37 vmaxdiff_lt.16 y1, r17:r16, y5, y7, vaddsign1
+# CHECK: bc: 7c ca 82 bc vmaxdiff_lt.16 y5, r17:r16, y7, y1, vaddsign1
+# CHECK: c0: 7c 16 24 6f vmaxdiff_lt.32 x6, r16, x15, x2, vaddsign0
+# CHECK: c4: 7c 16 34 b5 vmaxdiff_lt.32 x11, r16, x5, x3, vaddsign0
+# CHECK: c8: 7c 16 b4 e8 vmaxdiff_lt.32 x14, r16, x8, x11, vaddsign0
+# CHECK: cc: 7c 16 64 13 vmaxdiff_lt.32 x1, r16, x3, x6, vaddsign0
+# CHECK: d0: 7c 16 e4 f4 vmaxdiff_lt.32 x15, r16, x4, x14, vaddsign0
+# CHECK: d4: 7c 16 44 3c vmaxdiff_lt.32 x3, r16, x12, x4, vaddsign0
+# CHECK: d8: 7c 16 04 50 vmaxdiff_lt.32 x5, r16, x0, x0, vaddsign0
+# CHECK: dc: 7c 16 94 8e vmaxdiff_lt.32 x8, r16, x14, x9, vaddsign0
+# CHECK: e0: 7c 16 54 a1 vmaxdiff_lt.32 x10, r16, x1, x5, vaddsign0
+# CHECK: e4: 7c 16 a4 d7 vmaxdiff_lt.32 x13, r16, x7, x10, vaddsign0
+# CHECK: e8: 7c 16 84 96 vmaxdiff_lt.32 x9, r16, x6, x8, vaddsign0
+# CHECK: ec: 7c 16 14 02 vmaxdiff_lt.32 x0, r16, x2, x1, vaddsign0
+# CHECK: f0: 7c 16 f4 7b vmaxdiff_lt.32 x7, r16, x11, x15, vaddsign0
+# CHECK: f4: 7c 16 d4 cd vmaxdiff_lt.32 x12, r16, x13, x13, vaddsign0
+# CHECK: f8: 7c 16 74 49 vmaxdiff_lt.32 x4, r16, x9, x7, vaddsign0
+# CHECK: fc: 7c 16 c4 2a vmaxdiff_lt.32 x2, r16, x10, x12, vaddsign0
+# CHECK: 100: 7c 56 64 55 vmaxdiff_lt.32 x5, r16, x5, x6, vaddsign1
+# CHECK: 104: 7c 56 84 4e vmaxdiff_lt.32 x4, r16, x14, x8, vaddsign1
+# CHECK: 108: 7c 56 d4 18 vmaxdiff_lt.32 x1, r16, x8, x13, vaddsign1
+# CHECK: 10c: 7c 56 14 f0 vmaxdiff_lt.32 x15, r16, x0, x1, vaddsign1
+# CHECK: 110: 7c 56 74 6b vmaxdiff_lt.32 x6, r16, x11, x7, vaddsign1
+# CHECK: 114: 7c 56 34 94 vmaxdiff_lt.32 x9, r16, x4, x3, vaddsign1
+# CHECK: 118: 7c 56 f4 86 vmaxdiff_lt.32 x8, r16, x6, x15, vaddsign1
+# CHECK: 11c: 7c 56 44 01 vmaxdiff_lt.32 x0, r16, x1, x4, vaddsign1
+# CHECK: 120: 7c 56 a4 a9 vmaxdiff_lt.32 x10, r16, x9, x10, vaddsign1
+# CHECK: 124: 7c 56 e4 da vmaxdiff_lt.32 x13, r16, x10, x14, vaddsign1
+# CHECK: 128: 7c 56 54 c2 vmaxdiff_lt.32 x12, r16, x2, x5, vaddsign1
+# CHECK: 12c: 7c 56 04 3d vmaxdiff_lt.32 x3, r16, x13, x0, vaddsign1
+# CHECK: 130: 7c 56 24 77 vmaxdiff_lt.32 x7, r16, x7, x2, vaddsign1
+# CHECK: 134: 7c 56 c4 2f vmaxdiff_lt.32 x2, r16, x15, x12, vaddsign1
+# CHECK: 138: 7c 56 94 ec vmaxdiff_lt.32 x14, r16, x12, x9, vaddsign1
+# CHECK: 13c: 7c 56 b4 b3 vmaxdiff_lt.32 x11, r16, x3, x11, vaddsign1
+# CHECK: 140: 7c ca a0 02 vmaxdiff_lt.32 y0, r16, y0, y5, vaddsign0
+# CHECK: 144: 7c ca 20 b0 vmaxdiff_lt.32 y5, r16, y4, y0, vaddsign0
+# CHECK: 148: 7c ca a0 2b vmaxdiff_lt.32 y1, r16, y2, y7, vaddsign0
+# CHECK: 14c: 7c ca 20 57 vmaxdiff_lt.32 y2, r16, y5, y6, vaddsign0
+# CHECK: 150: 7c ca a0 dc vmaxdiff_lt.32 y6, r16, y7, y1, vaddsign0
+# CHECK: 154: 7c ca 20 ed vmaxdiff_lt.32 y7, r16, y3, y2, vaddsign0
+# CHECK: 158: 7c ca 20 9a vmaxdiff_lt.32 y4, r16, y6, y4, vaddsign0
+# CHECK: 15c: 7c ca a0 65 vmaxdiff_lt.32 y3, r16, y1, y3, vaddsign0
+# CHECK: 160: 7c ca a2 51 vmaxdiff_lt.32 y2, r16, y4, y3, vaddsign1
+# CHECK: 164: 7c ca 22 6e vmaxdiff_lt.32 y3, r16, y3, y4, vaddsign1
+# CHECK: 168: 7c ca 22 24 vmaxdiff_lt.32 y1, r16, y1, y0, vaddsign1
+# CHECK: 16c: 7c ca a2 b6 vmaxdiff_lt.32 y5, r16, y5, y5, vaddsign1
+# CHECK: 170: 7c ca a2 dc vmaxdiff_lt.32 y6, r16, y7, y1, vaddsign1
+# CHECK: 174: 7c ca 22 89 vmaxdiff_lt.32 y4, r16, y2, y2, vaddsign1
+# CHECK: 178: 7c ca a2 fb vmaxdiff_lt.32 y7, r16, y6, y7, vaddsign1
+# CHECK: 17c: 7c ca 22 03 vmaxdiff_lt.32 y0, r16, y0, y6, vaddsign1
+# CHECK: 180: 7c 16 58 f3 vmaxdiff_lt.8 x15, r17:r16, x3, x5, vaddsign0
+# CHECK: 184: 7c 16 28 ac vmaxdiff_lt.8 x10, r17:r16, x12, x2, vaddsign0
+# CHECK: 188: 7c 16 88 2a vmaxdiff_lt.8 x2, r17:r16, x10, x8, vaddsign0
+# CHECK: 18c: 7c 16 98 74 vmaxdiff_lt.8 x7, r17:r16, x4, x9, vaddsign0
+# CHECK: 190: 7c 16 08 dd vmaxdiff_lt.8 x13, r17:r16, x13, x0, vaddsign0
+# CHECK: 194: 7c 16 e8 60 vmaxdiff_lt.8 x6, r17:r16, x0, x14, vaddsign0
+# CHECK: 198: 7c 16 b8 06 vmaxdiff_lt.8 x0, r17:r16, x6, x11, vaddsign0
+# CHECK: 19c: 7c 16 78 49 vmaxdiff_lt.8 x4, r17:r16, x9, x7, vaddsign0
+# CHECK: 1a0: 7c 16 c8 18 vmaxdiff_lt.8 x1, r17:r16, x8, x12, vaddsign0
+# CHECK: 1a4: 7c 16 48 81 vmaxdiff_lt.8 x8, r17:r16, x1, x4, vaddsign0
+# CHECK: 1a8: 7c 16 18 be vmaxdiff_lt.8 x11, r17:r16, x14, x1, vaddsign0
+# CHECK: 1ac: 7c 16 d8 e2 vmaxdiff_lt.8 x14, r17:r16, x2, x13, vaddsign0
+# CHECK: 1b0: 7c 16 38 c5 vmaxdiff_lt.8 x12, r17:r16, x5, x3, vaddsign0
+# CHECK: 1b4: 7c 16 68 9f vmaxdiff_lt.8 x9, r17:r16, x15, x6, vaddsign0
+# CHECK: 1b8: 7c 16 f8 37 vmaxdiff_lt.8 x3, r17:r16, x7, x15, vaddsign0
+# CHECK: 1bc: 7c 16 a8 5b vmaxdiff_lt.8 x5, r17:r16, x11, x10, vaddsign0
+# CHECK: 1c0: 7c 56 c8 8b vmaxdiff_lt.8 x8, r17:r16, x11, x12, vaddsign1
+# CHECK: 1c4: 7c 56 b8 94 vmaxdiff_lt.8 x9, r17:r16, x4, x11, vaddsign1
+# CHECK: 1c8: 7c 56 28 09 vmaxdiff_lt.8 x0, r17:r16, x9, x2, vaddsign1
+# CHECK: 1cc: 7c 56 d8 d6 vmaxdiff_lt.8 x13, r17:r16, x6, x13, vaddsign1
+# CHECK: 1d0: 7c 56 68 11 vmaxdiff_lt.8 x1, r17:r16, x1, x6, vaddsign1
+# CHECK: 1d4: 7c 56 38 6f vmaxdiff_lt.8 x6, r17:r16, x15, x3, vaddsign1
+# CHECK: 1d8: 7c 56 e8 be vmaxdiff_lt.8 x11, r17:r16, x14, x14, vaddsign1
+# CHECK: 1dc: 7c 56 a8 c2 vmaxdiff_lt.8 x12, r17:r16, x2, x10, vaddsign1
+# CHECK: 1e0: 7c 56 78 3c vmaxdiff_lt.8 x3, r17:r16, x12, x7, vaddsign1
+# CHECK: 1e4: 7c 56 98 fa vmaxdiff_lt.8 x15, r17:r16, x10, x9, vaddsign1
+# CHECK: 1e8: 7c 56 08 75 vmaxdiff_lt.8 x7, r17:r16, x5, x0, vaddsign1
+# CHECK: 1ec: 7c 56 88 43 vmaxdiff_lt.8 x4, r17:r16, x3, x8, vaddsign1
+# CHECK: 1f0: 7c 56 f8 e0 vmaxdiff_lt.8 x14, r17:r16, x0, x15, vaddsign1
+# CHECK: 1f4: 7c 56 58 28 vmaxdiff_lt.8 x2, r17:r16, x8, x5, vaddsign1
+# CHECK: 1f8: 7c 56 18 57 vmaxdiff_lt.8 x5, r17:r16, x7, x1, vaddsign1
+# CHECK: 1fc: 7c 56 48 ad vmaxdiff_lt.8 x10, r17:r16, x13, x4, vaddsign1
+# CHECK: 200: 7c ca c0 a0 vmaxdiff_lt.8 y5, x0, y0, y1, vaddsign0
+# CHECK: 204: 7c ca 40 f9 vmaxdiff_lt.8 y7, x0, y6, y2, vaddsign0
+# CHECK: 208: 7c ca c0 35 vmaxdiff_lt.8 y1, x0, y5, y3, vaddsign0
+# CHECK: 20c: 7c ca 40 d2 vmaxdiff_lt.8 y6, x0, y4, y4, vaddsign0
+# CHECK: 210: 7c ca 40 7c vmaxdiff_lt.8 y3, x0, y7, y0, vaddsign0
+# CHECK: 214: 7c ca c0 46 vmaxdiff_lt.8 y2, x0, y1, y5, vaddsign0
+# CHECK: 218: 7c ca c0 8f vmaxdiff_lt.8 y4, x0, y3, y7, vaddsign0
+# CHECK: 21c: 7c ca 40 0b vmaxdiff_lt.8 y0, x0, y2, y6, vaddsign0
+# CHECK: 220: 7c ca 42 0b vmaxdiff_lt.8 y0, x0, y2, y6, vaddsign1
+# CHECK: 224: 7c ca 42 54 vmaxdiff_lt.8 y2, x0, y5, y0, vaddsign1
+# CHECK: 228: 7c ca 42 2e vmaxdiff_lt.8 y1, x0, y3, y4, vaddsign1
+# CHECK: 22c: 7c ca 42 c1 vmaxdiff_lt.8 y6, x0, y0, y2, vaddsign1
+# CHECK: 230: 7c ca c2 ba vmaxdiff_lt.8 y5, x0, y6, y5, vaddsign1
+# CHECK: 234: 7c ca c2 87 vmaxdiff_lt.8 y4, x0, y1, y7, vaddsign1
+# CHECK: 238: 7c ca c2 7d vmaxdiff_lt.8 y3, x0, y7, y3, vaddsign1
+# CHECK: 23c: 7c ca c2 f0 vmaxdiff_lt.8 y7, x0, y4, y1, vaddsign1

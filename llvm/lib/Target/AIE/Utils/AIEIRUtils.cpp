@@ -19,6 +19,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/IR/PatternMatch.h"
 #include "llvm/Support/KnownBits.h"
@@ -53,6 +54,8 @@ Intrinsic::ID getLoopVersionThresholdIntrinsic(const Triple &TT) {
     return Intrinsic::aie2p_loop_version_threshold;
   if (TT.isAIE2PS())
     return Intrinsic::aie2ps_loop_version_threshold;
+  if (TT.isAIE4())
+    return Intrinsic::aie4_loop_version_threshold;
   return Intrinsic::not_intrinsic;
 }
 

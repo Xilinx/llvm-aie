@@ -1,0 +1,220 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VSHUFFLE_vec_shuffle_mxf
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r25
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r3
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r18
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r8
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r16
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r10
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r2
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r4
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r1
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r0
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r15
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r14
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r31
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r29
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r6
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r7
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r20
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r11
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r5
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r9
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r17
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r23
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r19
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r28
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r30
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r27
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r22
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r24
+    $mxf_x3 = VSHUFFLE_vec_shuffle_mxf $mxf_x1, $mxf_x3, $r21
+    $mxf_x2 = VSHUFFLE_vec_shuffle_mxf $mxf_x0, $mxf_x1, $r26
+    $mxf_x0 = VSHUFFLE_vec_shuffle_mxf $mxf_x3, $mxf_x2, $r12
+    $mxf_x1 = VSHUFFLE_vec_shuffle_mxf $mxf_x2, $mxf_x0, $r13
+
+    ; VSHUFFLE_vec_shuffle_mxi
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r13
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r29
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r27
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r6
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r26
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r1
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r3
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r22
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r4
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r25
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r7
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r18
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r20
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r24
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r17
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r23
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r21
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r19
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r14
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r30
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r5
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r9
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r15
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r10
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r11
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r31
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r0
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r8
+    $mxi_x3 = VSHUFFLE_vec_shuffle_mxi $mxi_x3, $mxi_x3, $r2
+    $mxi_x1 = VSHUFFLE_vec_shuffle_mxi $mxi_x0, $mxi_x2, $r28
+    $mxi_x0 = VSHUFFLE_vec_shuffle_mxi $mxi_x1, $mxi_x0, $r12
+    $mxi_x2 = VSHUFFLE_vec_shuffle_mxi $mxi_x2, $mxi_x1, $r16
+
+    ; VSHUFFLE_vec_shuffle_x
+    $x10 = VSHUFFLE_vec_shuffle_x $x2, $x7, $r9
+    $x6 = VSHUFFLE_vec_shuffle_x $x10, $x13, $r6
+    $x7 = VSHUFFLE_vec_shuffle_x $x15, $x4, $r11
+    $x15 = VSHUFFLE_vec_shuffle_x $x4, $x1, $r15
+    $x2 = VSHUFFLE_vec_shuffle_x $x0, $x9, $r1
+    $x0 = VSHUFFLE_vec_shuffle_x $x14, $x5, $r28
+    $x14 = VSHUFFLE_vec_shuffle_x $x11, $x8, $r29
+    $x9 = VSHUFFLE_vec_shuffle_x $x5, $x6, $r2
+    $x11 = VSHUFFLE_vec_shuffle_x $x7, $x12, $r20
+    $x8 = VSHUFFLE_vec_shuffle_x $x3, $x15, $r22
+    $x1 = VSHUFFLE_vec_shuffle_x $x1, $x14, $r3
+    $x3 = VSHUFFLE_vec_shuffle_x $x8, $x2, $r25
+    $x4 = VSHUFFLE_vec_shuffle_x $x12, $x10, $r18
+    $x12 = VSHUFFLE_vec_shuffle_x $x13, $x3, $r17
+    $x5 = VSHUFFLE_vec_shuffle_x $x9, $x11, $r23
+    $x13 = VSHUFFLE_vec_shuffle_x $x6, $x0, $r26
+    $x10 = VSHUFFLE_vec_shuffle_x $x2, $x7, $r24
+    $x6 = VSHUFFLE_vec_shuffle_x $x10, $x13, $r4
+    $x7 = VSHUFFLE_vec_shuffle_x $x15, $x4, $r10
+    $x15 = VSHUFFLE_vec_shuffle_x $x4, $x1, $r16
+    $x2 = VSHUFFLE_vec_shuffle_x $x0, $x9, $r7
+    $x0 = VSHUFFLE_vec_shuffle_x $x14, $x5, $r13
+    $x14 = VSHUFFLE_vec_shuffle_x $x11, $x8, $r30
+    $x9 = VSHUFFLE_vec_shuffle_x $x5, $x6, $r0
+    $x11 = VSHUFFLE_vec_shuffle_x $x7, $x12, $r5
+    $x8 = VSHUFFLE_vec_shuffle_x $x3, $x15, $r8
+    $x1 = VSHUFFLE_vec_shuffle_x $x1, $x14, $r31
+    $x3 = VSHUFFLE_vec_shuffle_x $x8, $x2, $r19
+    $x4 = VSHUFFLE_vec_shuffle_x $x12, $x10, $r21
+    $x12 = VSHUFFLE_vec_shuffle_x $x13, $x3, $r14
+    $x5 = VSHUFFLE_vec_shuffle_x $x9, $x11, $r12
+    $x13 = VSHUFFLE_vec_shuffle_x $x6, $x0, $r27
+...
+
+# CHECK: 0: 7c 6a 37 df vshuffle mxf_x3, mxf_x1, mxf_x3, r25
+# CHECK: 4: 7c 6a 77 84 vshuffle mxf_x2, mxf_x0, mxf_x1, r3
+# CHECK: 8: 7c 6a 57 3a vshuffle mxf_x0, mxf_x3, mxf_x2, r18
+# CHECK: c: 7c 6a 17 61 vshuffle mxf_x1, mxf_x2, mxf_x0, r8
+# CHECK: 10: 7c 6a 17 de vshuffle mxf_x3, mxf_x1, mxf_x3, r16
+# CHECK: 14: 7c 6a 57 85 vshuffle mxf_x2, mxf_x0, mxf_x1, r10
+# CHECK: 18: 7c 6a 57 38 vshuffle mxf_x0, mxf_x3, mxf_x2, r2
+# CHECK: 1c: 7c 6a 97 60 vshuffle mxf_x1, mxf_x2, mxf_x0, r4
+# CHECK: 20: 7c 6a 37 dc vshuffle mxf_x3, mxf_x1, mxf_x3, r1
+# CHECK: 24: 7c 6a 17 84 vshuffle mxf_x2, mxf_x0, mxf_x1, r0
+# CHECK: 28: 7c 6a f7 39 vshuffle mxf_x0, mxf_x3, mxf_x2, r15
+# CHECK: 2c: 7c 6a d7 61 vshuffle mxf_x1, mxf_x2, mxf_x0, r14
+# CHECK: 30: 7c 6a f7 df vshuffle mxf_x3, mxf_x1, mxf_x3, r31
+# CHECK: 34: 7c 6a b7 87 vshuffle mxf_x2, mxf_x0, mxf_x1, r29
+# CHECK: 38: 7c 6a d7 38 vshuffle mxf_x0, mxf_x3, mxf_x2, r6
+# CHECK: 3c: 7c 6a f7 60 vshuffle mxf_x1, mxf_x2, mxf_x0, r7
+# CHECK: 40: 7c 6a 97 de vshuffle mxf_x3, mxf_x1, mxf_x3, r20
+# CHECK: 44: 7c 6a 77 85 vshuffle mxf_x2, mxf_x0, mxf_x1, r11
+# CHECK: 48: 7c 6a b7 38 vshuffle mxf_x0, mxf_x3, mxf_x2, r5
+# CHECK: 4c: 7c 6a 37 61 vshuffle mxf_x1, mxf_x2, mxf_x0, r9
+# CHECK: 50: 7c 6a 37 de vshuffle mxf_x3, mxf_x1, mxf_x3, r17
+# CHECK: 54: 7c 6a f7 86 vshuffle mxf_x2, mxf_x0, mxf_x1, r23
+# CHECK: 58: 7c 6a 77 3a vshuffle mxf_x0, mxf_x3, mxf_x2, r19
+# CHECK: 5c: 7c 6a 97 63 vshuffle mxf_x1, mxf_x2, mxf_x0, r28
+# CHECK: 60: 7c 6a d7 df vshuffle mxf_x3, mxf_x1, mxf_x3, r30
+# CHECK: 64: 7c 6a 77 87 vshuffle mxf_x2, mxf_x0, mxf_x1, r27
+# CHECK: 68: 7c 6a d7 3a vshuffle mxf_x0, mxf_x3, mxf_x2, r22
+# CHECK: 6c: 7c 6a 17 63 vshuffle mxf_x1, mxf_x2, mxf_x0, r24
+# CHECK: 70: 7c 6a b7 de vshuffle mxf_x3, mxf_x1, mxf_x3, r21
+# CHECK: 74: 7c 6a 57 87 vshuffle mxf_x2, mxf_x0, mxf_x1, r26
+# CHECK: 78: 7c 6a 97 39 vshuffle mxf_x0, mxf_x3, mxf_x2, r12
+# CHECK: 7c: 7c 6a b7 61 vshuffle mxf_x1, mxf_x2, mxf_x0, r13
+# CHECK: 80: 7c 6a af fd vshuffle mxi_x3, mxi_x3, mxi_x3, r13
+# CHECK: 84: 7c 6a af 4b vshuffle mxi_x1, mxi_x0, mxi_x2, r29
+# CHECK: 88: 7c 6a 6f 13 vshuffle mxi_x0, mxi_x1, mxi_x0, r27
+# CHECK: 8c: 7c 6a cf a4 vshuffle mxi_x2, mxi_x2, mxi_x1, r6
+# CHECK: 90: 7c 6a 4f ff vshuffle mxi_x3, mxi_x3, mxi_x3, r26
+# CHECK: 94: 7c 6a 2f 48 vshuffle mxi_x1, mxi_x0, mxi_x2, r1
+# CHECK: 98: 7c 6a 6f 10 vshuffle mxi_x0, mxi_x1, mxi_x0, r3
+# CHECK: 9c: 7c 6a cf a6 vshuffle mxi_x2, mxi_x2, mxi_x1, r22
+# CHECK: a0: 7c 6a 8f fc vshuffle mxi_x3, mxi_x3, mxi_x3, r4
+# CHECK: a4: 7c 6a 2f 4b vshuffle mxi_x1, mxi_x0, mxi_x2, r25
+# CHECK: a8: 7c 6a ef 10 vshuffle mxi_x0, mxi_x1, mxi_x0, r7
+# CHECK: ac: 7c 6a 4f a6 vshuffle mxi_x2, mxi_x2, mxi_x1, r18
+# CHECK: b0: 7c 6a 8f fe vshuffle mxi_x3, mxi_x3, mxi_x3, r20
+# CHECK: b4: 7c 6a 0f 4b vshuffle mxi_x1, mxi_x0, mxi_x2, r24
+# CHECK: b8: 7c 6a 2f 12 vshuffle mxi_x0, mxi_x1, mxi_x0, r17
+# CHECK: bc: 7c 6a ef a6 vshuffle mxi_x2, mxi_x2, mxi_x1, r23
+# CHECK: c0: 7c 6a af fe vshuffle mxi_x3, mxi_x3, mxi_x3, r21
+# CHECK: c4: 7c 6a 6f 4a vshuffle mxi_x1, mxi_x0, mxi_x2, r19
+# CHECK: c8: 7c 6a cf 11 vshuffle mxi_x0, mxi_x1, mxi_x0, r14
+# CHECK: cc: 7c 6a cf a7 vshuffle mxi_x2, mxi_x2, mxi_x1, r30
+# CHECK: d0: 7c 6a af fc vshuffle mxi_x3, mxi_x3, mxi_x3, r5
+# CHECK: d4: 7c 6a 2f 49 vshuffle mxi_x1, mxi_x0, mxi_x2, r9
+# CHECK: d8: 7c 6a ef 11 vshuffle mxi_x0, mxi_x1, mxi_x0, r15
+# CHECK: dc: 7c 6a 4f a5 vshuffle mxi_x2, mxi_x2, mxi_x1, r10
+# CHECK: e0: 7c 6a 6f fd vshuffle mxi_x3, mxi_x3, mxi_x3, r11
+# CHECK: e4: 7c 6a ef 4b vshuffle mxi_x1, mxi_x0, mxi_x2, r31
+# CHECK: e8: 7c 6a 0f 10 vshuffle mxi_x0, mxi_x1, mxi_x0, r0
+# CHECK: ec: 7c 6a 0f a5 vshuffle mxi_x2, mxi_x2, mxi_x1, r8
+# CHECK: f0: 7c 6a 4f fc vshuffle mxi_x3, mxi_x3, mxi_x3, r2
+# CHECK: f4: 7c 6a 8f 4b vshuffle mxi_x1, mxi_x0, mxi_x2, r28
+# CHECK: f8: 7c 6a 8f 11 vshuffle mxi_x0, mxi_x1, mxi_x0, r12
+# CHECK: fc: 7c 6a 0f a6 vshuffle mxi_x2, mxi_x2, mxi_x1, r16
+# CHECK: 100: 7c e8 74 a2 vshuffle x10, x2, x7, r9
+# CHECK: 104: 7c 68 d3 6a vshuffle x6, x10, x13, r6
+# CHECK: 108: 7c e8 45 7f vshuffle x7, x15, x4, r11
+# CHECK: 10c: 7c e8 17 f4 vshuffle x15, x4, x1, r15
+# CHECK: 110: 7c e8 90 20 vshuffle x2, x0, x9, r1
+# CHECK: 114: 7c 68 5e 0e vshuffle x0, x14, x5, r28
+# CHECK: 118: 7c e8 8e eb vshuffle x14, x11, x8, r29
+# CHECK: 11c: 7c 68 61 95 vshuffle x9, x5, x6, r2
+# CHECK: 120: 7c 68 ca b7 vshuffle x11, x7, x12, r20
+# CHECK: 124: 7c 68 fb 83 vshuffle x8, x3, x15, r22
+# CHECK: 128: 7c e8 e1 11 vshuffle x1, x1, x14, r3
+# CHECK: 12c: 7c e8 2c 38 vshuffle x3, x8, x2, r25
+# CHECK: 130: 7c 68 a9 4c vshuffle x4, x12, x10, r18
+# CHECK: 134: 7c e8 38 cd vshuffle x12, x13, x3, r17
+# CHECK: 138: 7c e8 bb 59 vshuffle x5, x9, x11, r23
+# CHECK: 13c: 7c 68 0d d6 vshuffle x13, x6, x0, r26
+# CHECK: 140: 7c 68 7c a2 vshuffle x10, x2, x7, r24
+# CHECK: 144: 7c 68 d2 6a vshuffle x6, x10, x13, r4
+# CHECK: 148: 7c 68 45 7f vshuffle x7, x15, x4, r10
+# CHECK: 14c: 7c 68 18 f4 vshuffle x15, x4, x1, r16
+# CHECK: 150: 7c e8 93 20 vshuffle x2, x0, x9, r7
+# CHECK: 154: 7c e8 56 0e vshuffle x0, x14, x5, r13
+# CHECK: 158: 7c 68 8f eb vshuffle x14, x11, x8, r30
+# CHECK: 15c: 7c 68 60 95 vshuffle x9, x5, x6, r0
+# CHECK: 160: 7c e8 c2 b7 vshuffle x11, x7, x12, r5
+# CHECK: 164: 7c 68 f4 83 vshuffle x8, x3, x15, r8
+# CHECK: 168: 7c e8 ef 11 vshuffle x1, x1, x14, r31
+# CHECK: 16c: 7c e8 29 38 vshuffle x3, x8, x2, r19
+# CHECK: 170: 7c e8 aa 4c vshuffle x4, x12, x10, r21
+# CHECK: 174: 7c 68 37 cd vshuffle x12, x13, x3, r14
+# CHECK: 178: 7c 68 b6 59 vshuffle x5, x9, x11, r12
+# CHECK: 17c: 7c e8 0d d6 vshuffle x13, x6, x0, r27

@@ -9,6 +9,7 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name: add_s32
@@ -49,6 +50,14 @@ body: |
     ; AIE2PS-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
     ; AIE2PS-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[COPY1]], implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
+    ;
+    ; AIE4-LABEL: name: add_s32
+    ; AIE4: liveins: $r6, $r7
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r7
+    ; AIE4-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[COPY1]], implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = COPY $r7
     %2:gprregbank(s32) = G_ADD %0, %1
@@ -90,6 +99,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
     ; AIE2PS-NEXT: [[ADD_add_r_ri:%[0-9]+]]:mlockid_reg = ADD_add_r_ri [[COPY]], 63, implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ADD_add_r_ri]]
+    ;
+    ; AIE4-LABEL: name: add_s32_const_umax
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[ADD_add_r_ri:%[0-9]+]]:mlockid_reg = ADD_add_r_ri [[COPY]], 63, implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ADD_add_r_ri]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 63
     %2:gprregbank(s32) = G_ADD %0, %1
@@ -131,6 +147,13 @@ body: |
     ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
     ; AIE2PS-NEXT: [[ADD_add_r_ri:%[0-9]+]]:mlockid_reg = ADD_add_r_ri [[COPY]], -64, implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ADD_add_r_ri]]
+    ;
+    ; AIE4-LABEL: name: add_s32_const_smax
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[ADD_add_r_ri:%[0-9]+]]:mlockid_reg = ADD_add_r_ri [[COPY]], -64, implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ADD_add_r_ri]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 -64
     %2:gprregbank(s32) = G_ADD %0, %1
@@ -176,6 +199,14 @@ body: |
     ; AIE2PS-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 64
     ; AIE2PS-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[MOV_RLC_imm11_pseudo]], implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
+    ;
+    ; AIE4-LABEL: name: add_s32_const_umax_plus_1
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 64
+    ; AIE4-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[MOV_RLC_imm11_pseudo]], implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 64
     %2:gprregbank(s32) = G_ADD %0, %1
@@ -221,6 +252,14 @@ body: |
     ; AIE2PS-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -65
     ; AIE2PS-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[MOV_RLC_imm11_pseudo]], implicit-def dead $srcarry
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
+    ;
+    ; AIE4-LABEL: name: add_s32_const_smax_minus_one
+    ; AIE4: liveins: $r6
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r6
+    ; AIE4-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo -65
+    ; AIE4-NEXT: [[ADD_alu_r_rr:%[0-9]+]]:mlockid_reg = ADD_alu_r_rr [[COPY]], [[MOV_RLC_imm11_pseudo]], implicit-def dead $srcarry
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[ADD_alu_r_rr]]
     %0:gprregbank(s32) = COPY $r6
     %1:gprregbank(s32) = G_CONSTANT i32 -65
     %2:gprregbank(s32) = G_ADD %0, %1

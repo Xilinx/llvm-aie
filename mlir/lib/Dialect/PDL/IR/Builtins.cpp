@@ -282,6 +282,19 @@ LogicalResult static binaryOp(PatternRewriter &rewriter, PDLResultList &results,
     results.push_back(rewriter.getFloatAttr(floatType, resultVal));
     return success();
   }
+
+  if (auto lhsStringAttr = dyn_cast_or_null<StringAttr>(lhsAttr)) {
+    auto rhsStringAttr = dyn_cast_or_null<StringAttr>(rhsAttr);
+    if (!rhsStringAttr || !isa<NoneType>(lhsStringAttr.getType()) ||
+        !isa<NoneType>(rhsStringAttr.getType()))
+      return failure();
+
+    if constexpr (T == BinaryOpKind::add) {
+      results.push_back(rewriter.getStringAttr(lhsStringAttr.getValue() +
+                                               rhsStringAttr.getValue()));
+      return success();
+    }
+  }
   return failure();
 }
 
@@ -324,6 +337,17 @@ LogicalResult abs(PatternRewriter &rewriter, PDLResultList &results,
   return unaryOp<UnaryOpKind::abs>(rewriter, results, args);
 }
 
+LogicalResult select(PatternRewriter &, PDLResultList &results,
+                     ArrayRef<PDLValue> args) {
+  assert(args.size() == 3 && "Expected three operands for select operation");
+  auto condition = dyn_cast_or_null<BoolAttr>(args[0].cast<Attribute>());
+  if (!condition)
+    return failure();
+
+  results.push_back(args[condition.getValue() ? 1 : 2].cast<Attribute>());
+  return success();
+}
+
 LogicalResult equals(mlir::PatternRewriter &, mlir::Attribute lhs,
                      mlir::Attribute rhs) {
   // Attribute::operator== considers 0.0f and -0.0f to be not equal.
@@ -363,6 +387,7 @@ void registerBuiltins(PDLPatternModule &pdlPattern) {
   pdlPattern.registerRewriteFunction("__builtin_log2Rewrite", log2);
   pdlPattern.registerRewriteFunction("__builtin_exp2Rewrite", exp2);
   pdlPattern.registerRewriteFunction("__builtin_absRewrite", abs);
+  pdlPattern.registerRewriteFunction("__builtin_selectRewrite", select);
   pdlPattern.registerConstraintFunction("__builtin_mulConstraint", mul);
   pdlPattern.registerConstraintFunction("__builtin_divConstraint", div);
   pdlPattern.registerConstraintFunction("__builtin_modConstraint", mod);
@@ -371,6 +396,7 @@ void registerBuiltins(PDLPatternModule &pdlPattern) {
   pdlPattern.registerConstraintFunction("__builtin_log2Constraint", log2);
   pdlPattern.registerConstraintFunction("__builtin_exp2Constraint", exp2);
   pdlPattern.registerConstraintFunction("__builtin_absConstraint", abs);
+  pdlPattern.registerConstraintFunction("__builtin_selectConstraint", select);
   pdlPattern.registerConstraintFunction("__builtin_equals", equals);
 }
 } // namespace mlir::pdl

@@ -10,12 +10,12 @@
 # which is non-allocatable. The post-pipeliner must narrow that class before
 # createVirtualRegister instead of asserting.
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2 -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2 -O2 \
 # RUN:     --start-before=postmisched %s \
 # RUN:     --aie-postpipeliner-vreg-mode=false \
 # RUN:     --aie-postpipeliner-phys-mode=true \
 # RUN:     -o - | FileCheck %s --check-prefix=PHYS
-# RUN: llc -verify-machineinstrs --mtriple=aie2 -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2 -O2 \
 # RUN:     --start-before=postmisched %s \
 # RUN:     --aie-postpipeliner-vreg-mode=true \
 # RUN:     --aie-postpipeliner-phys-mode=false \

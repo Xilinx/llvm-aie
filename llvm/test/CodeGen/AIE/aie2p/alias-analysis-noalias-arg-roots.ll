@@ -10,6 +10,10 @@
 ;
 ; RUN: opt -mtriple=aie2p -passes=aa-eval -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true -disable-output < %s 2>&1 | FileCheck %s --check-prefix=ON
 ; RUN: opt -mtriple=aie2p -passes=aa-eval -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=false -disable-output < %s 2>&1 | FileCheck %s --check-prefix=OFF
+; Run the AIE AA in isolation (-aa-pipeline=aie-aa) so BasicAA does not
+; recurse into PHI incomings and hide the loop-latch skip; this exercises
+; mergePhiEntryRoots directly (see config_copy_loop).
+; RUN: opt -mtriple=aie2p -passes=aa-eval -aa-pipeline=aie-aa -print-all-alias-modref-info --aie-alias-analysis-noalias-arg-roots=true -disable-output < %s 2>&1 | FileCheck %s --check-prefix=AIE-AA
 
 ;--- io_buffer: inner data pointers loaded from distinct noalias args --------
 
@@ -214,6 +218,13 @@ entry:
 ; OFF-LABEL: Function: config_copy_loop
 ; OFF: MayAlias:{{.*}}%ip{{.*}},{{.*}}%op
 
+; Loop-carried pointer PHIs: the entry edges load from distinct noalias args
+; and the latch edges are GEPs of the PHIs themselves. With aie-aa alone,
+; skipping the latch back-edge in mergePhiEntryRoots lets %ip / %op resolve to
+; %input / %output; without the skip the recurrent edge blocks unification.
+; AIE-AA-LABEL: Function: config_copy_loop
+; AIE-AA: NoAlias:{{.*}}%ip{{.*}},{{.*}}%op
+
 define void @config_copy_loop(ptr noalias %input, ptr noalias %output) {
 entry:
   %ip0 = load ptr, ptr %input, align 4
@@ -233,5 +244,114 @@ for.body:
   br i1 %done, label %exit, label %for.body
 
 exit:
+  ret void
+}
+
+;--- One noalias arg + one plain arg: both roots must be noalias -------------
+
+; ON-LABEL: Function: mixed_noalias_plain_root
+; ON: MayAlias:{{.*}}%pa{{.*}},{{.*}}%pb
+
+; OFF-LABEL: Function: mixed_noalias_plain_root
+; OFF: MayAlias:{{.*}}%pa{{.*}},{{.*}}%pb
+
+define void @mixed_noalias_plain_root(ptr noalias %a, ptr %b) {
+entry:
+  %pa = load ptr, ptr %a, align 8
+  %pb = load ptr, ptr %b, align 8
+  load i32, ptr %pa, align 4
+  store i32 0, ptr %pb, align 4
+  ret void
+}
+
+;--- Convergent select paths through the same io_buffer meta pointer ---------
+
+; ON-LABEL: Function: convergent_select_same_root
+; ON: NoAlias:{{.*}}%p{{.*}},{{.*}}%pb
+
+; OFF-LABEL: Function: convergent_select_same_root
+; OFF: MayAlias:{{.*}}%p{{.*}},{{.*}}%pb
+
+define void @convergent_select_same_root(ptr noalias %buf_a, ptr noalias %buf_b) {
+entry:
+  %meta_a1 = getelementptr i8, ptr %buf_a, i64 8
+  %meta_a2 = getelementptr i8, ptr %buf_a, i64 4
+  %p1 = load ptr, ptr %meta_a1, align 8
+  %p2 = load ptr, ptr %meta_a2, align 8
+  %pb = load ptr, ptr %buf_b, align 8
+  %p = select i1 true, ptr %p1, ptr %p2
+  load i32, ptr %p, align 4
+  store i32 0, ptr %pb, align 4
+  ret void
+}
+
+;--- fifo.ld result pointer threaded through extractvalue -------------------
+;
+; llvm.aie2p.fifo.ld.fill is overloaded on its pointer type, so the fifo-load
+; recognition must resolve the callee by (mangled) function name rather than by
+; Intrinsic::getName(ID), which asserts for overloaded intrinsics.
+
+declare { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.ld.fill(ptr, <32 x i32>, i32)
+
+; ON-LABEL: Function: fifo_extractvalue_data_root
+; ON: NoAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+; OFF-LABEL: Function: fifo_extractvalue_data_root
+; OFF: MayAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+define void @fifo_extractvalue_data_root(ptr noalias %in, ptr noalias %out) {
+entry:
+  %ld = call { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.ld.fill(
+      ptr %in, <32 x i32> zeroinitializer, i32 0)
+  %pIn = extractvalue { ptr, <32 x i32>, i32 } %ld, 0
+  %pOut = load ptr, ptr %out, align 8
+  load i32, ptr %pIn, align 4
+  store i32 0, ptr %pOut, align 4
+  ret void
+}
+
+;--- fifo.ld state phi: updated pointer field in a loop ---------------------
+
+; ON-LABEL: Function: fifo_loop_phi_data_root
+; ON: NoAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+; OFF-LABEL: Function: fifo_loop_phi_data_root
+; OFF: MayAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+define void @fifo_loop_phi_data_root(ptr noalias %in, ptr noalias %out, i1 %cond) {
+entry:
+  %init = call { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.ld.fill(
+      ptr %in, <32 x i32> zeroinitializer, i32 0)
+  br label %loop
+
+loop:
+  %state = phi { ptr, <32 x i32>, i32 } [ %init, %entry ], [ %next, %loop ]
+  %pIn = extractvalue { ptr, <32 x i32>, i32 } %state, 0
+  %next = call { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.ld.fill(
+      ptr %pIn, <32 x i32> zeroinitializer, i32 0)
+  %pOut = load ptr, ptr %out, align 8
+  load i32, ptr %pIn, align 4
+  store i32 0, ptr %pOut, align 4
+  br i1 %cond, label %loop, label %exit
+
+exit:
+  ret void
+}
+
+;--- insertvalue: pointer field inserted into aggregate then extracted ---------
+
+; ON-LABEL: Function: insertvalue_data_root
+; ON: NoAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+; OFF-LABEL: Function: insertvalue_data_root
+; OFF: MayAlias:{{.*}}%pIn{{.*}},{{.*}}%pOut
+
+define void @insertvalue_data_root(ptr noalias %in, ptr noalias %out) {
+entry:
+  %agg = insertvalue { ptr, i32 } poison, ptr %in, 0
+  %pIn = extractvalue { ptr, i32 } %agg, 0
+  %pOut = load ptr, ptr %out, align 8
+  load i32, ptr %pIn, align 4
+  store i32 0, ptr %pOut, align 4
   ret void
 }

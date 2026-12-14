@@ -1,0 +1,280 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VMOVX_mv_ss2q_b
+    $zqa_r1 = VMOVX_mv_ss2q_b $p3
+    $zqa_r0 = VMOVX_mv_ss2q_b $p4
+    $zqa_r2 = VMOVX_mv_ss2q_b $p2
+    $zqa_r3 = VMOVX_mv_ss2q_b $p6
+    $zqa_r4 = VMOVX_mv_ss2q_b $p1
+    $zqa_r5 = VMOVX_mv_ss2q_b $p0
+    $zqa_r1 = VMOVX_mv_ss2q_b $p5
+    $zqa_r0 = VMOVX_mv_ss2q_b $p7
+
+    ; VMOVX_mv_ss2y
+    $y5 = VMOVX_mv_ss2y $p5
+    $y6 = VMOVX_mv_ss2y $p3
+    $y1 = VMOVX_mv_ss2y $p6
+    $y0 = VMOVX_mv_ss2y $p7
+    $y2 = VMOVX_mv_ss2y $p1
+    $y4 = VMOVX_mv_ss2y $p0
+    $y3 = VMOVX_mv_ss2y $p4
+    $y7 = VMOVX_mv_ss2y $p2
+
+    ; VMOVX_mv_ss2z_fp8_b
+    $f_za10 = VMOVX_mv_ss2z_fp8_b $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za21 = VMOVX_mv_ss2z_fp8_b $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za0 = VMOVX_mv_ss2z_fp8_b $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za31 = VMOVX_mv_ss2z_fp8_b $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za29 = VMOVX_mv_ss2z_fp8_b $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za12 = VMOVX_mv_ss2z_fp8_b $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za2 = VMOVX_mv_ss2z_fp8_b $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za11 = VMOVX_mv_ss2z_fp8_b $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za6 = VMOVX_mv_ss2z_fp8_b $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za13 = VMOVX_mv_ss2z_fp8_b $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za15 = VMOVX_mv_ss2z_fp8_b $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za14 = VMOVX_mv_ss2z_fp8_b $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za20 = VMOVX_mv_ss2z_fp8_b $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za19 = VMOVX_mv_ss2z_fp8_b $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za8 = VMOVX_mv_ss2z_fp8_b $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za27 = VMOVX_mv_ss2z_fp8_b $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za17 = VMOVX_mv_ss2z_fp8_b $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za30 = VMOVX_mv_ss2z_fp8_b $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za5 = VMOVX_mv_ss2z_fp8_b $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za18 = VMOVX_mv_ss2z_fp8_b $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za9 = VMOVX_mv_ss2z_fp8_b $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za4 = VMOVX_mv_ss2z_fp8_b $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za25 = VMOVX_mv_ss2z_fp8_b $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za7 = VMOVX_mv_ss2z_fp8_b $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za1 = VMOVX_mv_ss2z_fp8_b $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za3 = VMOVX_mv_ss2z_fp8_b $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za24 = VMOVX_mv_ss2z_fp8_b $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za26 = VMOVX_mv_ss2z_fp8_b $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za28 = VMOVX_mv_ss2z_fp8_b $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za16 = VMOVX_mv_ss2z_fp8_b $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za22 = VMOVX_mv_ss2z_fp8_b $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $f_za23 = VMOVX_mv_ss2z_fp8_b $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+
+    ; VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5
+    $idx0 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx0, $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx3 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx3, $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx4 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx4, $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx7 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx7, $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx5 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx5, $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx2 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx2, $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx6 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx6, $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    $idx1 = VMOVX_mv_ss2z_fp8_idx_b_mI_idx_pm_E5 $idx1, $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+
+    ; VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx2, $p0, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx5, $p6, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx1, $p5, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx3, $p7, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx4, $p4, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx0, $p1, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx7, $p3, implicit-def $na, implicit-def $za, implicit-def $zsa
+    VMOVX_mv_ss2z_fp8_idx_b_mI_idx_raw_E5 $idx6, $p2, implicit-def $na, implicit-def $za, implicit-def $zsa
+
+    ; VMOVX_mv_ss2z_int_b
+    VMOVX_mv_ss2z_int_b 1, $p4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 31, $p5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 30, $p1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 0, $p3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 1, $p2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 31, $p0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 30, $p6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_b 0, $p7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+
+    ; VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5
+    $idx7 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx7, $p5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx0 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx0, $p2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx5 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx5, $p4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx1 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx1, $p6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx6 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx6, $p3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx2 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx2, $p7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx4 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx4, $p0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    $idx3 = VMOVX_mv_ss2z_int_idx_b_mI_idx_pm_E5 $idx3, $p1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+
+    ; VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx7, $p6, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx5, $p7, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx1, $p4, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx3, $p0, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx6, $p5, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx2, $p3, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx0, $p1, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+    VMOVX_mv_ss2z_int_idx_b_mI_idx_raw_E5 $idx4, $p2, implicit-def $za, implicit-def $zsa, implicit-def $zta, implicit $crintmmode
+
+    ; VMOVX_mv_wssm2v
+    $x10 = VMOVX_mv_wssm2v $p4
+    $x3 = VMOVX_mv_wssm2v $p1
+    $x8 = VMOVX_mv_wssm2v $p5
+    $x0 = VMOVX_mv_wssm2v $p3
+    $x1 = VMOVX_mv_wssm2v $p6
+    $x6 = VMOVX_mv_wssm2v $p7
+    $x13 = VMOVX_mv_wssm2v $p0
+    $x7 = VMOVX_mv_wssm2v $p2
+    $x2 = VMOVX_mv_wssm2v $p4
+    $x15 = VMOVX_mv_wssm2v $p1
+    $x12 = VMOVX_mv_wssm2v $p5
+    $x11 = VMOVX_mv_wssm2v $p3
+    $x4 = VMOVX_mv_wssm2v $p6
+    $x5 = VMOVX_mv_wssm2v $p7
+    $x9 = VMOVX_mv_wssm2v $p0
+    $x14 = VMOVX_mv_wssm2v $p2
+
+    ; VMOVX_swapx_mv_f_z
+    VMOVX_swapx_mv_f_z implicit-def $f_zb, implicit-def $nb, implicit $f_za, implicit $na
+
+    ; VMOVX_swapx_mv_i4_z
+    VMOVX_swapx_mv_i4_z implicit-def $zb, implicit-def $zsb, implicit-def $ztb, implicit $za, implicit $zsa, implicit $zta
+
+    ; VMOVX_swapx_mv_mxf_z
+    VMOVX_swapx_mv_mxf_z implicit-def $mxf_zb, implicit-def $nb, implicit $mxf_za, implicit $na
+
+    ; VMOVX_swapx_mv_mxi_z
+    VMOVX_swapx_mv_mxi_z implicit-def $mxi_zb, implicit $mxi_za
+
+    ; VMOVX_swapx_mv_q
+    VMOVX_swapx_mv_q implicit-def $zqb, implicit $zqa
+
+    ; VMOVX_swapx_mv_q_z
+    VMOVX_swapx_mv_q_z implicit-def $q_zb, implicit $q_za
+
+    ; VMOVX_swapx_mv_qf_z
+    VMOVX_swapx_mv_qf_z implicit-def $nb, implicit-def $qf_zb, implicit $na, implicit $qf_za
+
+    ; VMOVX_swapx_mv_z
+    VMOVX_swapx_mv_z implicit-def $zb, implicit $za
+...
+
+# CHECK: 0: bc 1a 60 e1 vmovx zqa.r1, ss[p3]
+# CHECK: 4: bc 1a 80 e0 vmovx zqa.r0, ss[p4]
+# CHECK: 8: bc 1a 40 e2 vmovx zqa.r2, ss[p2]
+# CHECK: c: bc 1a c0 e3 vmovx zqa.r3, ss[p6]
+# CHECK: 10: bc 1a 20 e4 vmovx zqa.r4, ss[p1]
+# CHECK: 14: bc 1a 00 e5 vmovx zqa.r5, ss[p0]
+# CHECK: 18: bc 1a a0 e1 vmovx zqa.r1, ss[p5]
+# CHECK: 1c: bc 1a e0 e0 vmovx zqa.r0, ss[p7]
+# CHECK: 20: bc 1a ed 00 vmovx y5, ss[p5]
+# CHECK: 24: bc 1a de 00 vmovx y6, ss[p3]
+# CHECK: 28: bc 1a f1 00 vmovx y1, ss[p6]
+# CHECK: 2c: bc 1a f8 00 vmovx y0, ss[p7]
+# CHECK: 30: bc 1a ca 00 vmovx y2, ss[p1]
+# CHECK: 34: bc 1a c4 00 vmovx y4, ss[p0]
+# CHECK: 38: bc 1a e3 00 vmovx y3, ss[p4]
+# CHECK: 3c: bc 1a d7 00 vmovx y7, ss[p2]
+# CHECK: 40: bc 1a 98 12 vmovx f_za10, ss[p3]
+# CHECK: 44: bc 1a 70 15 vmovx f_za21, ss[p6]
+# CHECK: 48: bc 1a 00 10 vmovx f_za0, ss[p0]
+# CHECK: 4c: bc 1a c8 17 vmovx f_za31, ss[p1]
+# CHECK: 50: bc 1a 78 17 vmovx f_za29, ss[p7]
+# CHECK: 54: bc 1a 10 13 vmovx f_za12, ss[p2]
+# CHECK: 58: bc 1a a8 10 vmovx f_za2, ss[p5]
+# CHECK: 5c: bc 1a e0 12 vmovx f_za11, ss[p4]
+# CHECK: 60: bc 1a 98 11 vmovx f_za6, ss[p3]
+# CHECK: 64: bc 1a 70 13 vmovx f_za13, ss[p6]
+# CHECK: 68: bc 1a c0 13 vmovx f_za15, ss[p0]
+# CHECK: 6c: bc 1a 88 13 vmovx f_za14, ss[p1]
+# CHECK: 70: bc 1a 38 15 vmovx f_za20, ss[p7]
+# CHECK: 74: bc 1a d0 14 vmovx f_za19, ss[p2]
+# CHECK: 78: bc 1a 28 12 vmovx f_za8, ss[p5]
+# CHECK: 7c: bc 1a e0 16 vmovx f_za27, ss[p4]
+# CHECK: 80: bc 1a 58 14 vmovx f_za17, ss[p3]
+# CHECK: 84: bc 1a b0 17 vmovx f_za30, ss[p6]
+# CHECK: 88: bc 1a 40 11 vmovx f_za5, ss[p0]
+# CHECK: 8c: bc 1a 88 14 vmovx f_za18, ss[p1]
+# CHECK: 90: bc 1a 78 12 vmovx f_za9, ss[p7]
+# CHECK: 94: bc 1a 10 11 vmovx f_za4, ss[p2]
+# CHECK: 98: bc 1a 68 16 vmovx f_za25, ss[p5]
+# CHECK: 9c: bc 1a e0 11 vmovx f_za7, ss[p4]
+# CHECK: a0: bc 1a 58 10 vmovx f_za1, ss[p3]
+# CHECK: a4: bc 1a f0 10 vmovx f_za3, ss[p6]
+# CHECK: a8: bc 1a 00 16 vmovx f_za24, ss[p0]
+# CHECK: ac: bc 1a 88 16 vmovx f_za26, ss[p1]
+# CHECK: b0: bc 1a 38 17 vmovx f_za28, ss[p7]
+# CHECK: b4: bc 1a 10 14 vmovx f_za16, ss[p2]
+# CHECK: b8: bc 1a a8 15 vmovx f_za22, ss[p5]
+# CHECK: bc: bc 1a e0 15 vmovx f_za23, ss[p4]
+# CHECK: c0: bc 1a 40 60 vmovx f_za[i0++], ss[p4]
+# CHECK: c4: bc 1a 00 63 vmovx f_za[i3++], ss[p0]
+# CHECK: c8: bc 1a 10 64 vmovx f_za[i4++], ss[p1]
+# CHECK: cc: bc 1a 60 67 vmovx f_za[i7++], ss[p6]
+# CHECK: d0: bc 1a 70 65 vmovx f_za[i5++], ss[p7]
+# CHECK: d4: bc 1a 20 62 vmovx f_za[i2++], ss[p2]
+# CHECK: d8: bc 1a 50 66 vmovx f_za[i6++], ss[p5]
+# CHECK: dc: bc 1a 30 61 vmovx f_za[i1++], ss[p3]
+# CHECK: e0: bc 1a 80 62 vmovx f_za[i2], ss[p0]
+# CHECK: e4: bc 1a e0 65 vmovx f_za[i5], ss[p6]
+# CHECK: e8: bc 1a d0 61 vmovx f_za[i1], ss[p5]
+# CHECK: ec: bc 1a f0 63 vmovx f_za[i3], ss[p7]
+# CHECK: f0: bc 1a c0 64 vmovx f_za[i4], ss[p4]
+# CHECK: f4: bc 1a 90 60 vmovx f_za[i0], ss[p1]
+# CHECK: f8: bc 1a b0 67 vmovx f_za[i7], ss[p3]
+# CHECK: fc: bc 1a a0 66 vmovx f_za[i6], ss[p2]
+# CHECK: 100: bc 1a 60 08 vmovx za1, ss[p4]
+# CHECK: 104: bc 1a e8 0f vmovx za31, ss[p5]
+# CHECK: 108: bc 1a 88 0f vmovx za30, ss[p1]
+# CHECK: 10c: bc 1a 18 08 vmovx za0, ss[p3]
+# CHECK: 110: bc 1a 50 08 vmovx za1, ss[p2]
+# CHECK: 114: bc 1a c0 0f vmovx za31, ss[p0]
+# CHECK: 118: bc 1a b0 0f vmovx za30, ss[p6]
+# CHECK: 11c: bc 1a 38 08 vmovx za0, ss[p7]
+# CHECK: 120: bc 1a 50 3f vmovx za[i7++], ss[p5]
+# CHECK: 124: bc 1a 20 38 vmovx za[i0++], ss[p2]
+# CHECK: 128: bc 1a 40 3d vmovx za[i5++], ss[p4]
+# CHECK: 12c: bc 1a 60 39 vmovx za[i1++], ss[p6]
+# CHECK: 130: bc 1a 30 3e vmovx za[i6++], ss[p3]
+# CHECK: 134: bc 1a 70 3a vmovx za[i2++], ss[p7]
+# CHECK: 138: bc 1a 00 3c vmovx za[i4++], ss[p0]
+# CHECK: 13c: bc 1a 10 3b vmovx za[i3++], ss[p1]
+# CHECK: 140: bc 1a e0 3f vmovx za[i7], ss[p6]
+# CHECK: 144: bc 1a f0 3d vmovx za[i5], ss[p7]
+# CHECK: 148: bc 1a c0 39 vmovx za[i1], ss[p4]
+# CHECK: 14c: bc 1a 80 3b vmovx za[i3], ss[p0]
+# CHECK: 150: bc 1a d0 3e vmovx za[i6], ss[p5]
+# CHECK: 154: bc 1a b0 3a vmovx za[i2], ss[p3]
+# CHECK: 158: bc 1a 90 38 vmovx za[i0], ss[p1]
+# CHECK: 15c: bc 1a a0 3c vmovx za[i4], ss[p2]
+# CHECK: 160: bc 1a 65 00 vmovx x10, ss[p4]
+# CHECK: 164: bc 9a 49 00 vmovx x3, ss[p1]
+# CHECK: 168: bc 1a 6c 00 vmovx x8, ss[p5]
+# CHECK: 16c: bc 1a 58 00 vmovx x0, ss[p3]
+# CHECK: 170: bc 9a 70 00 vmovx x1, ss[p6]
+# CHECK: 174: bc 1a 7b 00 vmovx x6, ss[p7]
+# CHECK: 178: bc 9a 46 00 vmovx x13, ss[p0]
+# CHECK: 17c: bc 9a 53 00 vmovx x7, ss[p2]
+# CHECK: 180: bc 1a 61 00 vmovx x2, ss[p4]
+# CHECK: 184: bc 9a 4f 00 vmovx x15, ss[p1]
+# CHECK: 188: bc 1a 6e 00 vmovx x12, ss[p5]
+# CHECK: 18c: bc 9a 5d 00 vmovx x11, ss[p3]
+# CHECK: 190: bc 1a 72 00 vmovx x4, ss[p6]
+# CHECK: 194: bc 9a 7a 00 vmovx x5, ss[p7]
+# CHECK: 198: bc 9a 44 00 vmovx x9, ss[p0]
+# CHECK: 19c: bc 1a 57 00 vmovx x14, ss[p2]
+# CHECK: 1a0: bc fa bf 03 vmovx f_zb, f_za
+# CHECK: 1a4: bc fa bf 13 vmovx i4_zb, i4_za
+# CHECK: 1a8: bc fa bf 33 vmovx mxf_zb, mxf_za
+# CHECK: 1ac: bc fa bf 43 vmovx mxi_zb, mxi_za
+# CHECK: 1b0: bc fa bf 53 vmovx zqb, zqa
+# CHECK: 1b4: bc fa bf 63 vmovx q_zb, q_za
+# CHECK: 1b8: bc fa bf 73 vmovx qf_zb, qf_za
+# CHECK: 1bc: bc fa bf 93 vmovx zb, za

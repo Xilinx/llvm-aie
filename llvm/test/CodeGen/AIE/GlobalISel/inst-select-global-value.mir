@@ -8,6 +8,8 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2 %s
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2P %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE2PS %s
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck --check-prefix=AIE4 %s
 
 ---
 name: global_value_ptr
@@ -27,6 +29,10 @@ body: |
     ; AIE2PS-LABEL: name: global_value_ptr
     ; AIE2PS: [[MOVXM_lng_cg:%[0-9]+]]:ep_as_32bit = MOVXM_lng_cg target-flags(aie2ps-global) &x
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[MOVXM_lng_cg]]
+    ;
+    ; AIE4-LABEL: name: global_value_ptr
+    ; AIE4: [[MOVXM_lng_cg:%[0-9]+]]:ep_as_32bit = MOVXM_lng_cg target-flags(aie4-global) &x
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[MOVXM_lng_cg]]
     %0:ptrregbank(p0) = G_GLOBAL_VALUE &x
     PseudoRET implicit $lr, implicit %0
 ...
@@ -49,6 +55,10 @@ body: |
     ; AIE2PS-LABEL: name: global_value_gpr
     ; AIE2PS: [[MOVXM_lng_cg:%[0-9]+]]:er = MOVXM_lng_cg target-flags(aie2ps-global) &x
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[MOVXM_lng_cg]]
+    ;
+    ; AIE4-LABEL: name: global_value_gpr
+    ; AIE4: [[MOVXM_lng_cg:%[0-9]+]]:er = MOVXM_lng_cg target-flags(aie4-global) &x
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[MOVXM_lng_cg]]
     %0:gprregbank(p0) = G_GLOBAL_VALUE &x
     PseudoRET implicit $lr, implicit %0
 ...

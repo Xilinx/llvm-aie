@@ -12,6 +12,8 @@
 ; RUN:   llvm-objdump -t --triple=aie2p - | FileCheck %s --check-prefixes=AIE
 ; RUN: llc -mtriple=aie2ps -data-sections %s --filetype=obj -o - | \
 ; RUN:   llvm-objdump -t --triple=aie2ps - | FileCheck %s --check-prefixes=AIE
+; RUN: llc -mtriple=aie4 -data-sections %s --filetype=obj -o - | \
+; RUN:   llvm-objdump -t --triple=aie4 - | FileCheck %s --check-prefixes=AIE
 
 ; Similar to elf-sections.ll but when requesting unique section names through
 ; -data-sections. The option should overrule the AIE-default behavior shown

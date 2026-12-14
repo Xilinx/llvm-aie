@@ -1,0 +1,279 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+# NOTE: I had to edit the automatically generated check lines, because they used
+# move instructions instead of the add instruction with an offset of 0
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; ADD_NC_add_lc_ri
+    $lc = ADD_NC_add_lc_ri $r13, 0
+    $lc = ADD_NC_add_lc_ri $r23, 1
+    $lc = ADD_NC_add_lc_ri $r0, 63
+    $lc = ADD_NC_add_lc_ri $r22, -64
+    $lc = ADD_NC_add_lc_ri $r1, 0
+    $lc = ADD_NC_add_lc_ri $r21, 1
+    $lc = ADD_NC_add_lc_ri $r16, 63
+    $lc = ADD_NC_add_lc_ri $r8, -64
+    $lc = ADD_NC_add_lc_ri $r28, 0
+    $lc = ADD_NC_add_lc_ri $r20, 1
+    $lc = ADD_NC_add_lc_ri $r17, 63
+    $lc = ADD_NC_add_lc_ri $r14, -64
+    $lc = ADD_NC_add_lc_ri $r31, 0
+    $lc = ADD_NC_add_lc_ri $r9, 1
+    $lc = ADD_NC_add_lc_ri $r15, 63
+    $lc = ADD_NC_add_lc_ri $r2, -64
+    $lc = ADD_NC_add_lc_ri $r29, 0
+    $lc = ADD_NC_add_lc_ri $r30, 1
+    $lc = ADD_NC_add_lc_ri $r11, 63
+    $lc = ADD_NC_add_lc_ri $r18, -64
+    $lc = ADD_NC_add_lc_ri $r3, 0
+    $lc = ADD_NC_add_lc_ri $r27, 1
+    $lc = ADD_NC_add_lc_ri $r10, 63
+    $lc = ADD_NC_add_lc_ri $r5, -64
+    $lc = ADD_NC_add_lc_ri $r4, 0
+    $lc = ADD_NC_add_lc_ri $r19, 1
+    $lc = ADD_NC_add_lc_ri $r25, 63
+    $lc = ADD_NC_add_lc_ri $r24, -64
+    $lc = ADD_NC_add_lc_ri $r7, 0
+    $lc = ADD_NC_add_lc_ri $r6, 1
+    $lc = ADD_NC_add_lc_ri $r12, 63
+    $lc = ADD_NC_add_lc_ri $r26, -64
+
+    ; ADD_NC_alu_cg_or_alu_cg_le_rel
+    ADD_NC_alu_cg_or_alu_cg_le_rel 0, implicit-def $le, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_le_rel 2047, implicit-def $le, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_le_rel 2046, implicit-def $le, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_le_rel 1, implicit-def $le, implicit $pc
+
+    ; ADD_NC_alu_cg_or_alu_cg_ls_rel
+    ADD_NC_alu_cg_or_alu_cg_ls_rel 1, implicit-def $ls, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_ls_rel 0, implicit-def $ls, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_ls_rel 2046, implicit-def $ls, implicit $pc
+    ADD_NC_alu_cg_or_alu_cg_ls_rel 2047, implicit-def $ls, implicit $pc
+
+    ; ADD_add_idx
+    $idx1 = ADD_add_idx $idx6, 31
+    $idx3 = ADD_add_idx $idx5, 0
+    $idx4 = ADD_add_idx $idx4, 30
+    $idx0 = ADD_add_idx $idx7, 1
+    $idx6 = ADD_add_idx $idx2, 31
+    $idx5 = ADD_add_idx $idx0, 0
+    $idx7 = ADD_add_idx $idx1, 30
+    $idx2 = ADD_add_idx $idx3, 1
+
+    ; ADD_add_r_ri
+    $r2 = ADD_add_r_ri $r2, -64, implicit-def $srcarry
+    $r18 = ADD_add_r_ri $r7, 63, implicit-def $srcarry
+    $r16 = ADD_add_r_ri $r0, 1, implicit-def $srcarry
+    $r0 = ADD_add_r_ri $r19, 0, implicit-def $srcarry
+    $r6 = ADD_add_r_ri $r20, -64, implicit-def $srcarry
+    $r31 = ADD_add_r_ri $r11, 63, implicit-def $srcarry
+    $r11 = ADD_add_r_ri $r4, 1, implicit-def $srcarry
+    $r5 = ADD_add_r_ri $r6, 0, implicit-def $srcarry
+    $r3 = ADD_add_r_ri $r3, -64, implicit-def $srcarry
+    $r24 = ADD_add_r_ri $r18, 63, implicit-def $srcarry
+    $r28 = ADD_add_r_ri $r13, 1, implicit-def $srcarry
+    $r22 = ADD_add_r_ri $r15, 0, implicit-def $srcarry
+    $r25 = ADD_add_r_ri $r5, -64, implicit-def $srcarry
+    $r14 = ADD_add_r_ri $r17, 63, implicit-def $srcarry
+    $r8 = ADD_add_r_ri $r1, 1, implicit-def $srcarry
+    $r9 = ADD_add_r_ri $r12, 0, implicit-def $srcarry
+    $r1 = ADD_add_r_ri $r16, -64, implicit-def $srcarry
+    $r20 = ADD_add_r_ri $r22, 63, implicit-def $srcarry
+    $r30 = ADD_add_r_ri $r24, 1, implicit-def $srcarry
+    $r4 = ADD_add_r_ri $r14, 0, implicit-def $srcarry
+    $r21 = ADD_add_r_ri $r31, -64, implicit-def $srcarry
+    $r27 = ADD_add_r_ri $r25, 63, implicit-def $srcarry
+    $r13 = ADD_add_r_ri $r9, 1, implicit-def $srcarry
+    $r23 = ADD_add_r_ri $r30, 0, implicit-def $srcarry
+    $r19 = ADD_add_r_ri $r21, -64, implicit-def $srcarry
+    $r10 = ADD_add_r_ri $r10, 63, implicit-def $srcarry
+    $r15 = ADD_add_r_ri $r28, 1, implicit-def $srcarry
+    $r29 = ADD_add_r_ri $r27, 0, implicit-def $srcarry
+    $r7 = ADD_add_r_ri $r23, -64, implicit-def $srcarry
+    $r26 = ADD_add_r_ri $r29, 63, implicit-def $srcarry
+    $r12 = ADD_add_r_ri $r26, 1, implicit-def $srcarry
+    $r17 = ADD_add_r_ri $r8, 0, implicit-def $srcarry
+
+    ; ADD_alu_r_rr
+    $r28 = ADD_alu_r_rr $r23, $r20, implicit-def $srcarry
+    $r20 = ADD_alu_r_rr $r13, $r4, implicit-def $srcarry
+    $r13 = ADD_alu_r_rr $r6, $r26, implicit-def $srcarry
+    $r30 = ADD_alu_r_rr $r15, $r3, implicit-def $srcarry
+    $r0 = ADD_alu_r_rr $r29, $r18, implicit-def $srcarry
+    $r29 = ADD_alu_r_rr $r18, $r22, implicit-def $srcarry
+    $r15 = ADD_alu_r_rr $r14, $r30, implicit-def $srcarry
+    $r16 = ADD_alu_r_rr $r22, $r8, implicit-def $srcarry
+    $r6 = ADD_alu_r_rr $r31, $r6, implicit-def $srcarry
+    $r11 = ADD_alu_r_rr $r7, $r0, implicit-def $srcarry
+    $r27 = ADD_alu_r_rr $r17, $r21, implicit-def $srcarry
+    $r18 = ADD_alu_r_rr $r0, $r15, implicit-def $srcarry
+    $r21 = ADD_alu_r_rr $r25, $r25, implicit-def $srcarry
+    $r2 = ADD_alu_r_rr $r11, $r31, implicit-def $srcarry
+    $r10 = ADD_alu_r_rr $r1, $r5, implicit-def $srcarry
+    $r5 = ADD_alu_r_rr $r5, $r23, implicit-def $srcarry
+    $r3 = ADD_alu_r_rr $r27, $r9, implicit-def $srcarry
+    $r26 = ADD_alu_r_rr $r16, $r1, implicit-def $srcarry
+    $r9 = ADD_alu_r_rr $r12, $r27, implicit-def $srcarry
+    $r4 = ADD_alu_r_rr $r8, $r29, implicit-def $srcarry
+    $r31 = ADD_alu_r_rr $r20, $r17, implicit-def $srcarry
+    $r17 = ADD_alu_r_rr $r24, $r13, implicit-def $srcarry
+    $r22 = ADD_alu_r_rr $r19, $r12, implicit-def $srcarry
+    $r7 = ADD_alu_r_rr $r28, $r11, implicit-def $srcarry
+    $r24 = ADD_alu_r_rr $r9, $r24, implicit-def $srcarry
+    $r23 = ADD_alu_r_rr $r26, $r28, implicit-def $srcarry
+    $r19 = ADD_alu_r_rr $r2, $r7, implicit-def $srcarry
+    $r8 = ADD_alu_r_rr $r10, $r14, implicit-def $srcarry
+    $r1 = ADD_alu_r_rr $r21, $r16, implicit-def $srcarry
+    $r12 = ADD_alu_r_rr $r30, $r10, implicit-def $srcarry
+    $r25 = ADD_alu_r_rr $r4, $r2, implicit-def $srcarry
+    $r14 = ADD_alu_r_rr $r3, $r19, implicit-def $srcarry
+
+    ; ADD_f
+    $r3 = ADD_f $r1, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r4 = ADD_f $r0, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r3 = ADD_f $r1, $r1, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r0 = ADD_f $r2, $r0, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = ADD_f $r2, $r2, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = ADD_f $r3, $r4, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r1 = ADD_f $r3, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+    $r2 = ADD_f $r4, $r3, implicit-def $srfpvflags, implicit $crfpvmask, implicit $crvecrnd
+...
+
+# CHECK: 0: bc 72 e0 68 add.nc lc, r13, #0
+# CHECK: 4: bc f2 e0 b8 add.nc lc, r23, #1
+# CHECK: 8: bc f2 ff 00 add.nc lc, r0, #63
+# CHECK: c: bc 72 e0 b1 add.nc lc, r22, #-64
+# CHECK: 10: bc 72 e0 08 add.nc lc, r1, #0
+# CHECK: 14: bc f2 e0 a8 add.nc lc, r21, #1
+# CHECK: 18: bc f2 ff 80 add.nc lc, r16, #63
+# CHECK: 1c: bc 72 e0 41 add.nc lc, r8, #-64
+# CHECK: 20: bc 72 e0 e0 add.nc lc, r28, #0
+# CHECK: 24: bc f2 e0 a0 add.nc lc, r20, #1
+# CHECK: 28: bc f2 ff 88 add.nc lc, r17, #63
+# CHECK: 2c: bc 72 e0 71 add.nc lc, r14, #-64
+# CHECK: 30: bc 72 e0 f8 add.nc lc, r31, #0
+# CHECK: 34: bc f2 e0 48 add.nc lc, r9, #1
+# CHECK: 38: bc f2 ff 78 add.nc lc, r15, #63
+# CHECK: 3c: bc 72 e0 11 add.nc lc, r2, #-64
+# CHECK: 40: bc 72 e0 e8 add.nc lc, r29, #0
+# CHECK: 44: bc f2 e0 f0 add.nc lc, r30, #1
+# CHECK: 48: bc f2 ff 58 add.nc lc, r11, #63
+# CHECK: 4c: bc 72 e0 91 add.nc lc, r18, #-64
+# CHECK: 50: bc 72 e0 18 add.nc lc, r3, #0
+# CHECK: 54: bc f2 e0 d8 add.nc lc, r27, #1
+# CHECK: 58: bc f2 ff 50 add.nc lc, r10, #63
+# CHECK: 5c: bc 72 e0 29 add.nc lc, r5, #-64
+# CHECK: 60: bc 72 e0 20 add.nc lc, r4, #0
+# CHECK: 64: bc f2 e0 98 add.nc lc, r19, #1
+# CHECK: 68: bc f2 ff c8 add.nc lc, r25, #63
+# CHECK: 6c: bc 72 e0 c1 add.nc lc, r24, #-64
+# CHECK: 70: bc 72 e0 38 add.nc lc, r7, #0
+# CHECK: 74: bc f2 e0 30 add.nc lc, r6, #1
+# CHECK: 78: bc f2 ff 60 add.nc lc, r12, #63
+# CHECK: 7c: bc 72 e0 d1 add.nc lc, r26, #-64
+# CHECK: 80: bc 32 60 00 add.nc le, pc, #0
+# CHECK: 84: bc b2 7f f8 add.nc le, pc, #2047
+# CHECK: 88: bc 32 7f f8 add.nc le, pc, #2046
+# CHECK: 8c: bc b2 60 00 add.nc le, pc, #1
+# CHECK: 90: bc b2 60 01 add.nc ls, pc, #1
+# CHECK: 94: bc 32 60 01 add.nc ls, pc, #0
+# CHECK: 98: bc 32 7f f9 add.nc ls, pc, #2046
+# CHECK: 9c: bc b2 7f f9 add.nc ls, pc, #2047
+# CHECK: a0: bc da e0 3b add i1, i6, #31
+# CHECK: a4: bc da 00 74 add i3, i5, #0
+# CHECK: a8: bc da c0 93 add i4, i4, #30
+# CHECK: ac: bc da 20 1c add i0, i7, #1
+# CHECK: b0: bc da e0 cb add i6, i2, #31
+# CHECK: b4: bc da 00 a0 add i5, i0, #0
+# CHECK: b8: bc da c0 e7 add i7, i1, #30
+# CHECK: bc: bc da 20 4c add i2, i3, #1
+# CHECK: c0: bc 12 90 10 add r2, r2, #-64
+# CHECK: c4: bc d2 8f 3c add r18, r7, #63
+# CHECK: c8: bc 52 00 04 add r16, r0, #1
+# CHECK: cc: bc 12 00 98 add r0, r19, #0
+# CHECK: d0: bc 12 90 a1 add r6, r20, #-64
+# CHECK: d4: bc d2 cf 5f add r31, r11, #63
+# CHECK: d8: bc 52 c0 22 add r11, r4, #1
+# CHECK: dc: bc 12 40 31 add r5, r6, #0
+# CHECK: e0: bc 12 d0 18 add r3, r3, #-64
+# CHECK: e4: bc d2 0f 96 add r24, r18, #63
+# CHECK: e8: bc 52 00 6f add r28, r13, #1
+# CHECK: ec: bc 12 80 7d add r22, r15, #0
+# CHECK: f0: bc 12 50 2e add r25, r5, #-64
+# CHECK: f4: bc d2 8f 8b add r14, r17, #63
+# CHECK: f8: bc 52 00 0a add r8, r1, #1
+# CHECK: fc: bc 12 40 62 add r9, r12, #0
+# CHECK: 100: bc 12 50 80 add r1, r16, #-64
+# CHECK: 104: bc d2 0f b5 add r20, r22, #63
+# CHECK: 108: bc 52 80 c7 add r30, r24, #1
+# CHECK: 10c: bc 12 00 71 add r4, r14, #0
+# CHECK: 110: bc 12 50 fd add r21, r31, #-64
+# CHECK: 114: bc d2 cf ce add r27, r25, #63
+# CHECK: 118: bc 52 40 4b add r13, r9, #1
+# CHECK: 11c: bc 12 c0 f5 add r23, r30, #0
+# CHECK: 120: bc 12 d0 ac add r19, r21, #-64
+# CHECK: 124: bc d2 8f 52 add r10, r10, #63
+# CHECK: 128: bc 52 c0 e3 add r15, r28, #1
+# CHECK: 12c: bc 12 40 df add r29, r27, #0
+# CHECK: 130: bc 12 d0 b9 add r7, r23, #-64
+# CHECK: 134: bc d2 8f ee add r26, r29, #63
+# CHECK: 138: bc 52 00 d3 add r12, r26, #1
+# CHECK: 13c: bc 12 40 44 add r17, r8, #0
+# CHECK: 140: bc 02 28 bf add r28, r23, r20
+# CHECK: 144: bc 02 08 6d add r20, r13, r4
+# CHECK: 148: bc 02 74 33 add r13, r6, r26
+# CHECK: 14c: bc 02 86 7f add r30, r15, r3
+# CHECK: 150: bc 02 24 e8 add r0, r29, r18
+# CHECK: 154: bc 02 6c 97 add r29, r18, r22
+# CHECK: 158: bc 02 fc 73 add r15, r14, r30
+# CHECK: 15c: bc 02 10 b4 add r16, r22, r8
+# CHECK: 160: bc 02 8c f9 add r6, r31, r6
+# CHECK: 164: bc 02 c0 3a add r11, r7, r0
+# CHECK: 168: bc 02 ea 8e add r27, r17, r21
+# CHECK: 16c: bc 02 9e 04 add r18, r0, r15
+# CHECK: 170: bc 02 72 cd add r21, r25, r25
+# CHECK: 174: bc 02 be 58 add r2, r11, r31
+# CHECK: 178: bc 02 8a 0a add r10, r1, r5
+# CHECK: 17c: bc 02 6e 29 add r5, r5, r23
+# CHECK: 180: bc 02 d2 d8 add r3, r27, r9
+# CHECK: 184: bc 02 82 86 add r26, r16, r1
+# CHECK: 188: bc 02 76 62 add r9, r12, r27
+# CHECK: 18c: bc 02 3a 41 add r4, r8, r29
+# CHECK: 190: bc 02 e2 a7 add r31, r20, r17
+# CHECK: 194: bc 02 5a c4 add r17, r24, r13
+# CHECK: 198: bc 02 98 9d add r22, r19, r12
+# CHECK: 19c: bc 02 d6 e1 add r7, r28, r11
+# CHECK: 1a0: bc 02 30 4e add r24, r9, r24
+# CHECK: 1a4: bc 02 f8 d5 add r23, r26, r28
+# CHECK: 1a8: bc 02 ce 14 add r19, r2, r7
+# CHECK: 1ac: bc 02 1c 52 add r8, r10, r14
+# CHECK: 1b0: bc 02 60 a8 add r1, r21, r16
+# CHECK: 1b4: bc 02 14 f3 add r12, r30, r10
+# CHECK: 1b8: bc 02 44 26 add r25, r4, r2
+# CHECK: 1bc: bc 02 a6 1b add r14, r3, r19
+# CHECK: 1c0: 5c 91 00 64 add.f r3, r1, r2
+# CHECK: 1c4: 5c 51 00 80 add.f r4, r0, r1
+# CHECK: 1c8: 5c 51 00 64 add.f r3, r1, r1
+# CHECK: 1cc: 5c 11 00 08 add.f r0, r2, r0
+# CHECK: 1d0: 5c 91 00 48 add.f r2, r2, r2
+# CHECK: 1d4: 5c 11 01 2c add.f r1, r3, r4
+# CHECK: 1d8: 5c d1 00 2c add.f r1, r3, r3
+# CHECK: 1dc: 5c d1 00 50 add.f r2, r4, r3

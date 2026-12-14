@@ -7,7 +7,8 @@
 # (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2p -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck -check-prefixes=CHECK,AIE2P -DER=er %s
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select -o - -verify-machineinstrs %s | FileCheck -check-prefixes=CHECK,AIE2PS -DER=mlockid_reg %s
-
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck -check-prefixes=CHECK,AIE4 -DER=mlockid_reg %s
+# RUN: llc -mtriple aie4a -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck -check-prefixes=CHECK,AIE4 -DER=mlockid_reg %s
 
 
 ---
@@ -53,6 +54,24 @@ body: |
     ; AIE2PS-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY2]], [[COPY]], 16 :: (store (s32))
     ; AIE2PS-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], [[COPY]], 16 :: (store (p0), align 4)
     ; AIE2PS-NEXT: PseudoRET implicit $lr
+
+    ; AIE4-LABEL: name: pre-inc-store
+    ; AIE4: liveins: $p0, $p1, $r0, $r1
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; AIE4-NEXT: [[COPY1:%[0-9]+]]:ep_as_32bit = COPY $p1
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 32
+    ; AIE4-NEXT: [[MOV_PD_imm11_pseudo1:%[0-9]+]]:edj = MOV_PD_imm11_pseudo 10
+    ; AIE4-NEXT: [[COPY2:%[0-9]+]]:er = COPY $r0
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY2]], [[COPY]], -32 :: (store (s32))
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY2]], [[COPY]], 28 :: (store (s32))
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx [[COPY2]], [[COPY]], [[MOV_PD_imm11_pseudo]] :: (store (s32))
+    ; AIE4-NEXT: [[COPY3:%[0-9]+]]:edj = COPY [[COPY2]]
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx [[COPY2]], [[COPY]], [[COPY3]] :: (store (s32))
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx [[COPY2]], [[COPY]], [[MOV_PD_imm11_pseudo1]] :: (store (s32))
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY2]], [[COPY]], 16 :: (store (s32))
+    ; AIE4-NEXT: ST_dms_sts_scalar_st_idx_imm [[COPY1]], [[COPY]], 16 :: (store (p0), align 4)
+    ; AIE4-NEXT: PseudoRET implicit $lr
     %0:ptrregbank(p0) = COPY $p0
     %8:ptrregbank(p0) = COPY $p1
     %1:modregbank(s20) = G_CONSTANT i20 -32

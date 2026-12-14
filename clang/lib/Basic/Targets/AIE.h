@@ -17,8 +17,8 @@
 
 #include "clang/Basic/TargetInfo.h"
 #include "clang/Basic/TargetOptions.h"
-#include "llvm/TargetParser/Triple.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/TargetParser/Triple.h"
 
 namespace clang {
 namespace targets {
@@ -31,8 +31,13 @@ class LLVM_LIBRARY_VISIBILITY AIETargetInfo : public TargetInfo {
   static bool isAIE2P(const llvm::Triple &TT) {
     return TT.getArch() == llvm::Triple::aie2p;
   }
+
   static bool isAIE2PS(const llvm::Triple &TT) {
     return TT.getArch() == llvm::Triple::aie2ps;
+  }
+
+  static bool isAIE4(const llvm::Triple &TT) {
+    return TT.getArch() == llvm::Triple::aie4;
   }
 
 public:
@@ -48,10 +53,13 @@ public:
     IntPtrType = SignedInt;
     UseZeroLengthBitfieldAlignment = true;
 
-    // On AIE2p and AIE2ps, vector types have a maximum alignment of 64 bytes,
-    // whereas on AIE1 and AIE2, the maximum alignment is 32 bytes.
+    // On AIE2p and AIE2ps, vector types have a maximum alignment of 64 bytes.
+    // On AIE4, it is 128 bytes. On AIE1 and AIE2,
+    // the maximum alignment is 32 bytes.
     if (isAIE2P(getTriple()) || isAIE2PS(getTriple()))
       MaxVectorAlign = 512;
+    else if (isAIE4(getTriple()))
+      MaxVectorAlign = 1024;
     else
       MaxVectorAlign = 256;
 
@@ -108,13 +116,17 @@ public:
   }
   bool hasBitIntType() const override { return true; }
   bool hasBFloat16Type() const override {
-    return isAIE2(getTriple()) || isAIE2P(getTriple()) || isAIE2PS(getTriple());
+    return isAIE2(getTriple()) || isAIE2P(getTriple()) ||
+           isAIE2PS(getTriple()) || isAIE4(getTriple());
   }
-  bool hasFloat16Type() const override { return isAIE2PS(getTriple()); }
+  bool hasFloat16Type() const override {
+    return isAIE2PS(getTriple()) || isAIE4(getTriple());
+  }
   bool hasFastHalfType() const override { return hasFloat16Type(); }
   bool hasInt128Type() const override { return isAIE2(getTriple()); }
   bool isCLZForZeroUndef() const override {
-    if (isAIE2(getTriple()) || isAIE2P(getTriple()) || isAIE2PS(getTriple()))
+    if (isAIE2(getTriple()) || isAIE2P(getTriple()) || isAIE2PS(getTriple()) ||
+        isAIE4(getTriple()))
       return false;
     return true;
   }
@@ -129,6 +141,13 @@ public:
   const char *getFloat16Mangling() const override { return "7float16"; }
 
   bool treatFloat16AsVendorType() const override { return true; }
+
+  size_t getMaxBitIntWidth() const override {
+    // AIE4 needs larger _BitInt types for MX types
+    if (isAIE4(getTriple()))
+      return 288;
+    return 128;
+  }
 };
 
 } // namespace targets

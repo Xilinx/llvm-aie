@@ -11,6 +11,7 @@
 // RUN: %clang -O2 %s --target=aie2 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefixes=CHECK-AIE2
 // RUN: %clang -O2 %s --target=aie2p -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefixes=CHECK-AIE2P
 // RUN: %clang -O2 %s --target=aie2ps -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefixes=CHECK-AIE2PS
+// RUN: %clang -O2 %s --target=aie4 -nostdlibinc -S -emit-llvm -o - | FileCheck %s -check-prefixes=CHECK-AIE4
 
 // Identical back-to-back tm writes are not redundant.
 // CHECK-AIE2-LABEL: define dso_local void @_Z17preserve_write_tmjj(
@@ -42,6 +43,16 @@
 // CHECK-AIE2PS-NEXT:    tail call void @llvm.aie2ps.write.tm(i32 [[TASK]], ptr [[TMP1]])
 // CHECK-AIE2PS-NEXT:    tail call void @llvm.aie2ps.write.tm(i32 [[TASK]], ptr [[TMP1]])
 // CHECK-AIE2PS-NEXT:    ret void
+//
+// CHECK-AIE4-LABEL: define dso_local void @_Z17preserve_write_tmjj(
+// CHECK-AIE4-SAME: i32 noundef [[QUEUE:%.*]], i32 noundef [[TASK:%.*]]) local_unnamed_addr #[[ATTR0:[0-9]+]] {
+// CHECK-AIE4-NEXT:  [[ENTRY:.*:]]
+// CHECK-AIE4-NEXT:    [[SUB_I:%.*]] = add i32 [[QUEUE]], 688128
+// CHECK-AIE4-NEXT:    [[CONV_I:%.*]] = trunc i32 [[SUB_I]] to i20
+// CHECK-AIE4-NEXT:    [[TMP0:%.*]] = inttoptr i20 [[CONV_I]] to ptr
+// CHECK-AIE4-NEXT:    tail call void @llvm.aie4.write.tm(i32 [[TASK]], ptr [[TMP0]])
+// CHECK-AIE4-NEXT:    tail call void @llvm.aie4.write.tm(i32 [[TASK]], ptr [[TMP0]])
+// CHECK-AIE4-NEXT:    ret void
 //
 void preserve_write_tm(uint32 queue, uint32 task) {
   write_tm(task, queue);

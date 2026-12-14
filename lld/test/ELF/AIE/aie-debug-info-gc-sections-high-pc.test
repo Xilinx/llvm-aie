@@ -17,6 +17,9 @@
 # RUN: yaml2obj -DFLAGS=EF_AIE_AIE2PS -DRELOC=R_AIE_135 %s -o %t.aie2ps.o
 # RUN: ld.lld --gc-sections -e live_fn -z dead-reloc-in-nonalloc=.debug_info=0xfffff %t.aie2ps.o -o %t.aie2ps
 # RUN: llvm-dwarfdump --debug-info %t.aie2ps | FileCheck %s
+# RUN: yaml2obj -DFLAGS=EF_AIE_AIE4 -DRELOC=R_AIE_57 %s -o %t.aie4.o
+# RUN: ld.lld --gc-sections -e live_fn -z dead-reloc-in-nonalloc=.debug_info=0xfffff %t.aie4.o -o %t.aie4
+# RUN: llvm-dwarfdump --debug-info %t.aie4 | FileCheck %s
 
 # CHECK:      DW_TAG_subprogram
 # CHECK-NEXT:   DW_AT_low_pc (0x000fffff)

@@ -58,6 +58,10 @@ public:
 
   bool enableSubRegLiveness() const override { return true; }
 
+  /// See AIEBaseSubtarget::getFifoLoadAliasRootPtrOperand.
+  static bool getFifoLoadAliasRootPtrOperand(const CallBase *Call,
+                                             unsigned &InPtrIdx);
+
   void ParseSubtargetFeatures(StringRef CPU, StringRef TuneCPU, StringRef FS);
 
   const AIE2PSFrameLowering *getFrameLowering() const override {

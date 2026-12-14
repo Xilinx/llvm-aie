@@ -16,6 +16,7 @@
 #define LLVM_LIB_TARGET_AIE_AIEBASEINSTRRINFO_H
 
 #include "AIE.h"
+#include "AIEIndexRegisterAnalysis.h"
 #include "AIEMIRFormatter.h"
 #include "AIETiedRegOperands.h"
 #include "MCTargetDesc/AIEFormat.h"
@@ -25,6 +26,8 @@
 #include "llvm/CodeGen/ScheduleDAG.h"
 #include "llvm/CodeGen/TargetInstrInfo.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
+#include "llvm/CodeGenTypes/LowLevelType.h"
+#include "llvm/Support/Alignment.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <optional>
 #include <set>
@@ -63,6 +66,43 @@ struct OperandRegInfo {
   // Full constructor with both Register and RegisterClass.
   OperandRegInfo(Register R, const TargetRegisterClass *RegClass)
       : Reg(R), RC(RegClass) {}
+};
+
+/// Operand indices for one AIE autoinc index channel on \c MI: pre-use at
+/// \c PreUseIdx, post-def at \c PostDefIdx.
+struct AutoIncIdxOperandIndices {
+  unsigned PreUseIdx;
+  unsigned PostDefIdx;
+};
+
+/// One index channel of an AIE indexed instruction that can be promoted to
+/// auto-incrementing. \c IdxUseIdx is the operand index of the index input on
+/// the instruction as it stands, \c AutoIncOpcode is the opcode it becomes once
+/// this channel increments, and \c PostIncDefIdx is where the new
+/// post-increment def belongs in that opcode's def list. An instruction with
+/// two index channels (e.g. a matrix intrinsic reading and writing the
+/// accumulator at independent indices) reports one entry per channel that is
+/// still index-only.
+struct IndexedAutoIncChannel {
+  unsigned IdxUseIdx;
+  unsigned AutoIncOpcode;
+  unsigned PostIncDefIdx;
+};
+
+/// Operand indices of the address of a generic indexed load or store. The
+/// access reads its address from the use operand \c PtrUseIdx, optionally adds
+/// the offset operand \c OffsetUseIdx to it, and optionally defines the
+/// incremented address in the def operand \c PtrDefIdx.
+class IndexedMemAddrOperands {
+public:
+  unsigned PtrUseIdx;
+  std::optional<unsigned> OffsetUseIdx;
+  std::optional<unsigned> PtrDefIdx;
+  IndexedMemAddrOperands(unsigned PtrUseIdx,
+                         std::optional<unsigned> OffsetUseIdx,
+                         std::optional<unsigned> PtrDefIdx)
+      : PtrUseIdx(PtrUseIdx), OffsetUseIdx(OffsetUseIdx), PtrDefIdx(PtrDefIdx) {
+  }
 };
 
 // Structure representing a schedule class variant.
@@ -141,16 +181,20 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     // The distance between setup and the start of the loop, in units
     // of bundles.
     unsigned LoopSetupDistance;
-    // Minimum distance in bytes from any JUMP instruction to the
+    // Minimum distance in bytes from any JUMP or JL (call) to the
     // end-of-loop label. 0 means no additional constraint beyond
-    // LoopSetupDistance. When set, delay slot bundles of branches
-    // preceding a ZOL preheader are forced to full alignment boundaries.
+    // LoopSetupDistance. When set, delay slot bundles of branches/calls
+    // preceding a ZOL preheader (or in the fall-through preheader) are
+    // forced to full alignment boundaries.
     // Any remaining gap could be padded in the preheader but that is not needed
     // at the moment since the last bundle of the loop body is always aligned.
     unsigned JumpToLoopEndDistanceInBytes = 0;
     // If true, the loop setup distance is enforced as a byte distance:
     // bundles between setup and LEND are elongated to alignment boundaries.
     bool LoopSetupRequiresByteDistance = true;
+    // If true, the lc write must be scheduled after ls/le writes.
+    // This is an AIE4-specific architectural constraint.
+    bool LCWriteAfterLSLE = false;
   };
 
   class JNZDSupport {
@@ -340,6 +384,17 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
                                                    int64_t Imm) const {
     llvm_unreachable("Target didn't implement getMoveImmOperand");
   }
+
+  /// \return true if \p MI is a set_ctrl_reg intrinsic. Its first argument
+  /// indexes the control register, see AIEBaseRegisterInfo::getControlRegister.
+  virtual bool isSetCtrlReg(const MachineInstr &MI) const { return false; }
+  /// \return true if \p MI is a get_ctrl_reg intrinsic. Its first argument
+  /// indexes the control register.
+  virtual bool isGetCtrlReg(const MachineInstr &MI) const { return false; }
+  /// \return true if \p MI is a set_status_reg or get_status_reg intrinsic. Its
+  /// first argument indexes the status register, see
+  /// AIEBaseRegisterInfo::getStatusRegister.
+  virtual bool accessesStatusReg(const MachineInstr &MI) const { return false; }
   /// Return the 3-address integer ADD opcode
   virtual unsigned getAddSclOpcode() const {
     llvm_unreachable("Target didn't implement getAddSclOpcode");
@@ -386,11 +441,23 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   virtual unsigned getGenericVSelOpcode() const {
     llvm_unreachable("Target didn't implement getGenericVSelOpcode!");
   }
+  /// Return the gMIR opcode for a combined vector select and max/min reduce.
+  /// \p IsMax selects max vs min; \p IsInt selects integer vs floating-point.
+  virtual unsigned getGenericVSelMinMaxReduceOpcode(bool IsMax,
+                                                    bool IsInt) const {
+    llvm_unreachable(
+        "Target didn't implement getGenericVSelMinMaxReduceOpcode!");
+  }
   virtual unsigned getGenericVShiftOpcode() const {
     llvm_unreachable("Target didn't implement getGenericVShiftOpcode!");
   }
   virtual unsigned getGenericShuffleVectorOpcode() const {
     llvm_unreachable("Target didn't implement getGenericShuffleVectorOpcode!");
+  }
+  /// Return the VSHUFFLE mode whose result interleaves the 128-bit blocks of
+  /// its operands a and b: [a0 b0 a1 b1] (T128_2x4_lo).
+  virtual unsigned getShuffleModeInterleave128() const {
+    llvm_unreachable("Target didn't implement getShuffleModeInterleave128!");
   }
   /// Return true if Opcode is a VSHUFFLE with layout (dst, s1, s2, mode).
   virtual bool isVShuffle(unsigned Opcode) const { return false; }
@@ -411,6 +478,99 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   virtual unsigned getGenericIntegerComparisonOpcode() const {
     llvm_unreachable(
         "Target didn't implement getGenericIntegerComparisonOpcode!");
+  }
+
+  /// Return the opcode to be used for post-increment matrix insert.
+  virtual unsigned getGenericPostIncMatrixInsertOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericPostIncMatrixInsertOpcode!");
+  }
+  /// Return the opcode to be used for post-increment matrix extract.
+  virtual unsigned getGenericPostIncMatrixExtractOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericPostIncMatrixExtractOpcode!");
+  }
+
+  /// Return the opcode to be used for post-increment matrix insert.
+  virtual unsigned getGenericIndexedMatrixInsertOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedMatrixInsertOpcode!");
+  }
+  /// Return the opcode to be used for post-increment matrix extract.
+  virtual unsigned getGenericIndexedMatrixExtractOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedMatrixExtractOpcode!");
+  }
+
+  /// Return the opcode to be used for indexed matrix load/store.
+  virtual unsigned
+  getGenericIndexedMatrixLoadStoreOpcode(unsigned Opc, bool IsPostInc) const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedMatrixLoadStoreOpcode!");
+  }
+
+  /// Return the opcode for the indexed matrix DST_SRC operation (reads+writes
+  /// the accumulator at the same idx). \p HasSideEffects selects between the
+  /// W_SIDE_EFFECTS and side-effect-free variants.
+  virtual unsigned
+  getGenericIndexedMatrixDstSrcOpcode(bool HasSideEffects) const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedMatrixDstSrcOpcode!");
+  }
+  /// Post-increment (autoinc-on-dst) form of the indexed matrix DST_SRC.
+  virtual unsigned
+  getGenericPostIncMatrixDstSrcOpcode(bool HasSideEffects) const {
+    llvm_unreachable(
+        "Target didn't implement getGenericPostIncMatrixDstSrcOpcode!");
+  }
+
+  /// Return the opcode of the index register add (dst = src + imm, modulo the
+  /// range of the index registers).
+  virtual unsigned getGenericIndexAddOpcode() const {
+    llvm_unreachable("Target didn't implement getGenericIndexAddOpcode!");
+  }
+
+  /// Return the opcode to be used for indexed staging insert.
+  virtual unsigned getGenericIndexedStagingInsertOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedStagingInsertOpcode!");
+  }
+  /// Return the opcode to be used for post-increment staging insert.
+  virtual unsigned getGenericPostIncStagingInsertOpcode() const {
+    llvm_unreachable(
+        "Target didn't implement getGenericPostIncStagingInsertOpcode!");
+  }
+
+  /// Return the opcode to be used for indexed staging load.
+  virtual unsigned getGenericIndexedStagingLoadOpcode(unsigned Opc,
+                                                      bool IsPostInc) const {
+    llvm_unreachable(
+        "Target didn't implement getGenericIndexedStagingLoadOpcode!");
+  }
+
+  /// Return the operand index of the inserted value of the matrix or staging
+  /// insert \p Opcode, or std::nullopt if \p Opcode is not such an insert.
+  virtual std::optional<unsigned>
+  getUpdateValueOperandIdx(unsigned Opcode) const {
+    return std::nullopt;
+  }
+
+  /// Return the fused MX staging FIFO load opcode selected by \p NumDims (0 for
+  /// a plain pop, 1/2/3 for the 1D/2D/3D addressed pops), \p IsStreaming and
+  /// \p IsAutoInc, or std::nullopt on targets without MX staging FIFO loads.
+  virtual std::optional<unsigned>
+  getGenericMXStagingFifoLoadOpcode(unsigned NumDims, bool IsStreaming,
+                                    bool IsAutoInc) const {
+    return std::nullopt;
+  }
+
+  virtual bool isPostincIndexedLoadStoreOpcode(unsigned Opcode) const {
+    return false;
+  }
+  /// AIE4 support indexing mode on loaded accumulator value, return true if
+  /// Opcode is a non-indexed mode load.
+  virtual bool isNonIndexedModeLoadOpcode(unsigned Opcode) const {
+    llvm_unreachable("Target didn't implement isNonIndexedModeLoadOpcode!");
   }
 
   /// Check whether Opc represents a lock instruction
@@ -506,6 +666,13 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
 
   virtual bool isGenericOffsetMemOpcode(unsigned Opcode) const { return false; }
 
+  /// Check whether \p Opcode is a plain generic post-increment load or store.
+  /// Their operands are (data, ptr_out) = (ptr, offset) for loads and
+  /// (ptr_out) = (data, ptr, offset) for stores.
+  virtual bool isGenericPostIncMemOpcode(unsigned Opcode) const {
+    return false;
+  }
+
   /// Check whether \p Opcode is a generic memory opcode.
   virtual bool isGenericMemOpcode(unsigned Opcode) const { return false; }
 
@@ -513,6 +680,23 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   virtual unsigned getOffsetMemOpcode(unsigned BaseMemOpcode) const {
     llvm_unreachable("Target didn't implement getOffsetMemOpcode");
   }
+
+  /// Return the granularity H to which the hardware rounds down the address
+  /// of an access made by the selected (post-ISel) load or store instruction
+  /// \p Opcode, which accesses \p NumAccessBytes bytes: an access to address
+  /// A touches the bytes starting at A & ~(H - 1). Return std::nullopt if the
+  /// target gives no such guarantee.
+  ///
+  /// The default assumes that a vector access of a power of two number of
+  /// bytes, at least 16, ignores the address bits below its own width, which
+  /// is the natural-width model of the memory interface. A generic access
+  /// wider than getMaxLoadStoreSizeBytes() is selected as several accesses of
+  /// that size, so its granule is clamped to it. Targets override this for
+  /// opcodes that deviate.
+  virtual std::optional<Align>
+  getSelectedMemAccessAddrTruncation(unsigned Opcode,
+                                     unsigned NumAccessBytes) const;
+
   virtual std::optional<unsigned>
   getCombinedPostIncOpcode(MachineInstr &BaseMemI, MachineInstr &PtrAddI,
                            TypeSize Size) const {
@@ -539,6 +723,54 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   }
   virtual Register getUPSSignControlRegister() const {
     llvm_unreachable("Target didn't implement UPSSign control register");
+  }
+
+  /// Return the set of index registers for targets that support
+  /// indexed accumulator matrix access. Defaults to empty.
+  virtual ArrayRef<MCPhysReg> getIndexRegisters() const { return {}; }
+
+  /// Return the set of accumulator matrix super-registers whose
+  /// sub-register accesses are indexed by index registers.
+  virtual ArrayRef<MCPhysReg> getAccumulatorMatrixRegisters() const {
+    return {};
+  }
+
+  /// Classify the effect of \p MI on index registers.
+  virtual SmallVector<AIE::IndexRegEffect, 2>
+  classifyIndexRegEffects(const MachineInstr &MI) const {
+    return {};
+  }
+
+  /// One \c {PreUseIdx, PostDefIdx} per autoinc channel on \p MI; empty if
+  /// none. Multi-entry for dual-channel ops.
+  virtual SmallVector<AutoIncIdxOperandIndices, 2>
+  getAutoIncIdxPrePostPairs(const MachineInstr &MI) const {
+    return {};
+  }
+
+  /// Operand indices of all index-register operands (uses and defs) of \p MI;
+  /// empty if \p MI has none. Index operands are typed s5.
+  virtual SmallVector<unsigned, 4>
+  getIndexOperandIndices(const MachineInstr &MI) const {
+    return {};
+  }
+
+  /// One entry per index channel of \p MI that is still plain indexed and has
+  /// an auto-incrementing counterpart; empty if \p MI has none.
+  virtual SmallVector<IndexedAutoIncChannel, 2>
+  getIndexedAutoIncChannels(const MachineInstr &MI) const {
+    return {};
+  }
+
+  /// If \p MI is a generic indexed load or store (including the staging
+  /// loads) whose address is a pointer with an optional offset or
+  /// post-increment, return the operand indices of that address. The address
+  /// path is that of the corresponding plain access; the index register is
+  /// handled separately. Return std::nullopt for any other instruction,
+  /// including forms with several address dimensions.
+  virtual std::optional<IndexedMemAddrOperands>
+  getIndexedMemAddrOperands(const MachineInstr &MI) const {
+    return std::nullopt;
   }
 
   bool isLoopLatchBranchFixed(const MachineBasicBlock &MBB) const override;
@@ -675,6 +907,10 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     llvm_unreachable("Target didn't implement getUnpackSignCReg");
   }
 
+  virtual unsigned getExtractCallingConvArgOpcode() const {
+    llvm_unreachable("Target didn't implement getExtractCallingConvArgOpcode");
+  }
+
   /// Information about tied operands which cannot be modeled using TableGen
   /// constraints.
   virtual SmallVector<TiedRegOperands, 4>
@@ -683,6 +919,22 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   }
   SmallVector<TiedRegOperands, 4> getTiedRegInfo(const MachineInstr &MI) const {
     return getTiedRegInfo(MI.getOpcode());
+  }
+
+  /// True if operand \p OpIdx of \p MI belongs to a set of getTiedRegInfo().
+  /// Sets that only tie uses together, e.g. the sub-registers of one composite
+  /// register, are skipped unless \p IncludeUseOnly is set.
+  bool isInTiedRegSet(const MachineInstr &MI, unsigned OpIdx,
+                      bool IncludeUseOnly) const {
+    auto Contains = [OpIdx](ArrayRef<OperandSubRegMapping> Ops) {
+      return any_of(Ops, [OpIdx](const OperandSubRegMapping &Op) {
+        return Op.OpIdx == OpIdx;
+      });
+    };
+    return any_of(getTiedRegInfo(MI), [&](const TiedRegOperands &Set) {
+      return (IncludeUseOnly || !Set.DstOps.empty()) &&
+             (Contains(Set.DstOps) || Contains(Set.SrcOps));
+    });
   }
 
   /// Information about tied operands which can be splitted.
@@ -712,6 +964,11 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   struct PseudoBranchExpandInfo {
     unsigned TargetInstrOpCode;
     unsigned BarrierOpCode;
+
+    // Constructor allows using () instead of {} to avoid
+    // MSVC narrowing errors.
+    constexpr PseudoBranchExpandInfo(unsigned Target, unsigned Barrier)
+        : TargetInstrOpCode(Target), BarrierOpCode(Barrier) {}
   };
   virtual std::optional<PseudoBranchExpandInfo>
   getPseudoBranchExpandInfo(const MachineInstr &MI) const;
@@ -827,6 +1084,15 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   /// of the edge
   int getConservativeMemoryLatency(unsigned SrcSchedClass) const;
 
+  /// Returns the earliest pipeline stage at which any instruction can access
+  /// \p Reg (read or write).  Most registers are first accessed at E1
+  /// (stage 1).  Targets override this for register classes that are accessed
+  /// earlier, e.g. AIE4 index registers (eI) are both read and written at E0
+  /// (stage 0) by indexed-addressing and post-modify instructions.
+  /// Used by maxLatency() to compute per-operand RAW and WAR latency
+  /// adjustments for inter-block scheduling.
+  virtual unsigned getEarliestAccessStage(MCRegister Reg) const { return 1; }
+
   /// Returns cycle for the first memory operation of an instruction.
   /// This is usually the same as \p getLastMemoryCycle except for instructions
   /// that touch memory multiple times like AIE's read-modify-write part-word
@@ -889,6 +1155,14 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     return getLastMemoryCycle(SchedClass);
   }
 
+  /// Returns an explicit edge delay for the edge from a load-only predecessor
+  /// to a release lock, or std::nullopt to fall back to the standard
+  /// cycle-based formula based on getLastMemoryCycleForLockOrdering.
+  virtual std::optional<int>
+  getLoadReleaseLockOrderingDelay(unsigned SchedClass) const {
+    return std::nullopt;
+  }
+
   /// Returns the first memory cycle relevant for forward lock-ordering.
   /// By default delegates to getFirstMemoryCycle.  Override to return
   /// nullopt for instruction classes that do not use lckLdaRsrc / lckStRsrc.
@@ -908,20 +1182,20 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   /// (\p MemMI), so the memory op starts only after the core resumes. Selects
   /// the resume cycle by acquire/release and load/store and uses the
   /// lock-ordering memory cycle. Returns nullopt when the memory op holds no
-  /// lock-ordering constraint. The same value backs the in-region ordering edge
-  /// (LockDelays) and the cross-block exit edge (MaxLatencyFinder) so spacing
-  /// is identical regardless of an intervening MBB border.
+  /// lock-ordering constraint. Used by the LockDelays scheduler mutation to set
+  /// ordering-edge latencies in both single-block and inter-block DAGs.
   std::optional<int> getLockResumeDelay(const MachineInstr &Lock,
                                         const MachineInstr &MemMI) const;
 
-  /// Required latency from a memory operation (\p MemMI) to a following lock,
-  /// so the memory op retires before the core stalls. Uses the lock-ordering
-  /// memory cycle; the delay is constant for a given memory op (the stall
-  /// cycle is not split by acquire/release). Returns nullopt when the memory
-  /// op holds no lock-ordering constraint. The same value backs the in-region
-  /// ordering edge (LockDelays) and the cross-block exit edge
-  /// (MaxLatencyFinder) so spacing is identical regardless of an MBB border.
-  std::optional<int> getLockStallDelay(const MachineInstr &MemMI) const;
+  /// Required latency from a memory operation (\p MemMI) to a following lock
+  /// (\p Lock), so the memory op retires before the core stalls. Uses the
+  /// lock-ordering memory cycle; release locks may use a target-specific
+  /// shorter edge for load-only predecessors via
+  /// getLoadReleaseLockOrderingDelay. Returns nullopt when the memory op holds
+  /// no lock-ordering constraint. Used by the LockDelays scheduler mutation to
+  /// set ordering-edge latencies in both single-block and inter-block DAGs.
+  std::optional<int> getLockStallDelay(const MachineInstr &Lock,
+                                       const MachineInstr &MemMI) const;
 
   /// Returns true if \p Lock may need scheduler ordering (stall/resume delays)
   /// with \p Mem. Cannot use MachineInstr::mayAlias because locks lack
@@ -982,6 +1256,8 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
   virtual bool verifyMemOperand(const MachineInstr &MI,
                                 StringRef &ErrInfo) const;
   bool verifyTiedRegisters(const MachineInstr &MI, StringRef &ErrInfo) const;
+  /// The index operands of generic instructions are s5.
+  bool verifyIndexOperands(const MachineInstr &MI, StringRef &ErrInfo) const;
   static bool verifySameLaneTypes(const MachineInstr &MI, StringRef &ErrInfo);
   bool verifyImplicitOpsOrder(const MachineInstr &MI, StringRef &ErrInfo) const;
   bool hasAnnotativeMemOperands(const MachineInstr &MI) const override;
@@ -1044,10 +1320,16 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
     llvm_unreachable("Target didn't implement getVExtractOpInfo!");
   }
 
-  /// Return the maximun size for memory operations on this target.
+  /// Return the maximum size in bits of a single memory operation on this
+  /// target. Wider generic accesses are selected as several accesses of this
+  /// size.
   virtual unsigned getMaxLoadStoreSize() const {
     llvm_unreachable("Target didn't implement getMaxLoadStoreSize!");
   }
+
+  /// Return the maximum size in bytes of a single memory operation on this
+  /// target.
+  unsigned getMaxLoadStoreSizeBytes() const;
 
   /// Return true if this instruction can be combined with a memory operation.
   virtual bool canCombineWithLoadStore(const MachineInstr &MI) const {

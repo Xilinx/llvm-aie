@@ -14,6 +14,7 @@
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Metadata.h"
 #include "llvm/Support/Casting.h"
+#include "llvm/Support/ErrorHandling.h"
 #include "llvm/Transforms/Utils/LoopUtils.h"
 #include "llvm/Transforms/Utils/UnrollLoop.h"
 #include <optional>
@@ -29,6 +30,42 @@ cl::opt<int> LoopMinTripCount(
 } // namespace llvm
 
 namespace llvm::AIELoopUtils {
+
+/// When false, only loops with llvm.loop.hint.aie-force-prepipeliner are
+/// considered by the pre-RA MachinePipeliner. Default true preserves today's
+/// schedules. Does not override -enable-pipeliner=false or
+/// -aie-force-postpipeliner.
+static cl::opt<bool> EnableAIEPrePipeliner(
+    "aie-enable-prepipeliner", cl::Hidden, cl::init(true),
+    cl::desc("Enable the pre-RA MachinePipeliner for AIE loops; when false, "
+             "only loops with llvm.loop.hint.aie-force-prepipeliner are "
+             "pipelined"));
+
+static cl::opt<bool> PreSchedFollowsSkipPipeliner(
+    "aie-presched-follows-skip-pipeliner", cl::init(true),
+    cl::desc("Don't run the prescheduler if the pipeliner is skipped"));
+
+IterationCountRange parseIterationCountRange(const MDNode &Metadata) {
+  if (getMetadataKey(Metadata) != LLVMLoopIterCount ||
+      (Metadata.getNumOperands() != 2 && Metadata.getNumOperands() != 3))
+    return {};
+
+  const auto *MinValue =
+      mdconst::dyn_extract<ConstantInt>(Metadata.getOperand(1));
+  if (!MinValue)
+    return {};
+
+  std::optional<int64_t> Max;
+  if (Metadata.getNumOperands() == 3) {
+    const auto *MaxValue =
+        mdconst::dyn_extract<ConstantInt>(Metadata.getOperand(2));
+    if (!MaxValue)
+      return {};
+    Max = MaxValue->getSExtValue();
+  }
+  return IterationCountRange{MinValue->getSExtValue(), Max};
+}
+
 const MDNode *getLoopID(const MachineBasicBlock &LoopBlock) {
   const BasicBlock *BBLK = LoopBlock.getBasicBlock();
   if (!BBLK)
@@ -42,12 +79,59 @@ const MDNode *getLoopID(const MachineBasicBlock &LoopBlock) {
   return LoopID;
 }
 
+IterationCountRange getIterationCountRange(const MachineBasicBlock &LoopBlock) {
+  if (!isSingleMBBLoop(&LoopBlock))
+    return {};
+
+  auto Metadata = getLoopMetadata(getLoopID(LoopBlock), LLVMLoopIterCount);
+  const IterationCountRange Declared =
+      Metadata ? parseIterationCountRange(**Metadata) : IterationCountRange();
+
+  if (LoopMinTripCount <= Declared.getMin().value_or(0))
+    return Declared;
+
+  // Past the declared maximum the override stops raising a minimum and starts
+  // contradicting the bound that other queries derive from the same metadata.
+  // Nothing here can tell which of the two numbers is the false one, so refuse
+  // to pick: every answer built on either would be unsound.
+  if (Declared.getMax() && LoopMinTripCount > *Declared.getMax())
+    report_fatal_error("-aie-loop-min-tripcount=" + Twine(LoopMinTripCount) +
+                           " contradicts the iteration count metadata of " +
+                           Twine(LoopBlock.getFullName()) +
+                           ", which declares at most " +
+                           Twine(*Declared.getMax()) + " iterations",
+                       /*GenCrashDiag=*/false);
+
+  return IterationCountRange(LoopMinTripCount, Declared.getMax());
+}
+
+std::optional<int64_t>
+getIterationUpperBound(const MachineBasicBlock &LoopBlock) {
+  // TODO: a pipelined kernel runs NS-1 times fewer than the metadata declares,
+  // so subtracting the stage count would tighten this. The declared maximum is
+  // a correct upper bound either way.
+  return getIterationCountRange(LoopBlock).getPositiveMax();
+}
+
+std::optional<int64_t> getExactTripCount(const MachineBasicBlock &LoopBlock,
+                                         const AIEBaseInstrInfo &TII) {
+  const std::optional<int64_t> Declared =
+      getIterationCountRange(LoopBlock).getExact();
+  if (!Declared || *Declared <= 0)
+    return std::nullopt;
+
+  const std::optional<unsigned> StageCount = getSWPStageCount(LoopBlock, TII);
+  if (!StageCount)
+    return Declared;
+
+  const int64_t Peeled = static_cast<int64_t>(*StageCount) - 1;
+  if (*Declared <= Peeled)
+    return std::nullopt;
+  return *Declared - Peeled;
+}
+
 std::optional<int64_t> getMinTripCount(const MachineBasicBlock &LoopBlock) {
-  std::optional<int64_t> MinTripCount = getMinTripCount(getLoopID(LoopBlock));
-  if (LoopMinTripCount > MinTripCount.value_or(0)) {
-    MinTripCount = LoopMinTripCount;
-  }
-  return MinTripCount;
+  return getIterationCountRange(LoopBlock).getMin();
 }
 
 bool hasIIPragma(const MachineBasicBlock &LoopBlock) {
@@ -72,10 +156,37 @@ bool isLoopVersioned(const MachineBasicBlock &LoopBlock) {
   return Marker && *Marker > 0;
 }
 
+bool isPrePipelinerForced(const MachineBasicBlock &LoopBlock) {
+  return getLoopHintBool(LoopBlock, ForcePrePipelinerHintKey).value_or(false);
+}
+
+bool isPreSchedulerDisabled(const MachineBasicBlock &LoopBlock) {
+  return getLoopHintBool(LoopBlock, DisablePreSchedulerHintKey).value_or(false);
+}
+
 std::optional<bool> getPipelinerDisabled(const MachineBasicBlock &LoopBlock) {
   if (getLoopMetadata(getLoopID(LoopBlock), "llvm.loop.pipeline.disable"))
     return true;
   return std::nullopt;
+}
+
+bool isPrePipeliningAllowed(const MachineBasicBlock &LoopBlock) {
+  // pipeline(disable) and -aie-force-postpipeliner win over force-prepipeliner.
+  if (getPipelinerDisabled(LoopBlock))
+    return false;
+  if (!LoopBlock.getParent()->getSubtarget().enableMachinePipeliner())
+    return false;
+  if (!EnableAIEPrePipeliner && !isPrePipelinerForced(LoopBlock))
+    return false;
+  return true;
+}
+
+bool shouldSkipPreScheduling(const MachineBasicBlock &MBB) {
+  if (!isSingleMBBLoop(&MBB))
+    return false;
+  if (isPreSchedulerDisabled(MBB))
+    return true;
+  return PreSchedFollowsSkipPipeliner && !isPrePipeliningAllowed(MBB);
 }
 
 MachineBasicBlock *
@@ -370,19 +481,43 @@ bool isOuterLoopSpeculative(const MachineBasicBlock &LoopLatch) {
       .has_value();
 }
 
+std::optional<OLPPeelMode>
+getOuterLoopPeelMode(const MachineBasicBlock &LoopLatch) {
+  auto Val = getLoopHintString(LoopLatch, OuterLoopPeelModeKey);
+  if (!Val)
+    return std::nullopt;
+  for (OLPPeelMode Mode : {OLPPeelMode::PeelLast, OLPPeelMode::PeelFirst})
+    if (*Val == peelModeString(Mode))
+      return Mode;
+  return std::nullopt;
+}
+
 std::optional<OuterLoopStructure>
 OuterLoopStructure::tryBuildFrom(MachineBasicBlock &OuterLatch) {
-  // Verify this is an OLP latch
+  // Verify this is an OLP latch.
   if (!isOuterLoopPipelined(OuterLatch))
     return std::nullopt;
 
-  // Helper to find the first predecessor/successor that isn't the excluded one.
+  // Helper to find the only predecessor/successor that isn't the excluded one.
+  // Returns nullptr when there are several, rather than picking one of them.
   auto FindOther = [](auto &&Range,
                       MachineBasicBlock *Exclude) -> MachineBasicBlock * {
+    MachineBasicBlock *Found = nullptr;
     for (MachineBasicBlock *MBB : Range) {
-      if (MBB != Exclude)
-        return MBB;
+      if (MBB == Exclude || MBB == Found)
+        continue;
+      if (Found)
+        return nullptr;
+      Found = MBB;
     }
+    return Found;
+  };
+
+  // Helper to find the first single-block loop among the given blocks.
+  auto FindSingleBlockLoop = [](auto &&Range) -> MachineBasicBlock * {
+    for (MachineBasicBlock *MBB : Range)
+      if (isSingleMBBLoop(MBB))
+        return MBB;
     return nullptr;
   };
 
@@ -390,63 +525,117 @@ OuterLoopStructure::tryBuildFrom(MachineBasicBlock &OuterLatch) {
   OLS.SteadyBottom = &OuterLatch;
   OLS.Speculative = isOuterLoopSpeculative(OuterLatch);
 
+  // -- Common steady-state discovery (shared by both peel modes) --
+
   // SteadyInner is the single predecessor of the latch - always a single-block
   // loop in valid OLP output.
   OLS.SteadyInner = *OuterLatch.pred_begin();
   assert(isSingleMBBLoop(OLS.SteadyInner) &&
          "OLP latch predecessor must be a single-block inner loop");
 
-  // Find SteadyTop: predecessor of SteadyInner (not the loop back-edge)
+  // Find SteadyTop: predecessor of SteadyInner (not the loop back-edge).
   OLS.SteadyTop = FindOther(OLS.SteadyInner->predecessors(), OLS.SteadyInner);
   if (!OLS.SteadyTop)
     return std::nullopt;
   assert(OLS.SteadyTop->isPredecessor(&OuterLatch) &&
          "SteadyTop must have OuterLatch as back-edge predecessor");
 
-  // Find OuterPreheader: predecessor of SteadyTop that is not SteadyBottom
-  // (the back-edge). This is the entry block to the outer loop.
-  OLS.OuterPreheader =
-      FindOther(OLS.SteadyTop->predecessors(), OLS.SteadyBottom);
-  // OuterPreheader is optional - don't fail if not found
-
-  // For speculative loops, we're done - no peeled iteration region exists
+  // For speculative loops, we're done - no peeled iteration region exists.
+  // OuterPreheader is the non-back-edge predecessor of SteadyTop.
   if (OLS.Speculative) {
+    OLS.OuterPreheader =
+        FindOther(OLS.SteadyTop->predecessors(), OLS.SteadyBottom);
     LLVM_DEBUG(dbgs() << "Built speculative OLP structure: SteadyInner="
                       << OLS.SteadyInner->getName() << "\n");
     return OLS;
   }
 
-  // Find PeeledIterTop: non-looping successor of the outer latch
-  OLS.PeeledIterTop = FindOther(OuterLatch.successors(), OLS.SteadyTop);
-  if (!OLS.PeeledIterTop)
+  // Read the peel mode from the latch metadata. Loops pipelined before the
+  // mode was recorded are peel-last; a mode this code does not know is not a
+  // structure it can describe.
+  const std::optional<OLPPeelMode> PeelMode = getOuterLoopPeelMode(OuterLatch);
+  if (!PeelMode && getLoopHintString(OuterLatch, OuterLoopPeelModeKey))
     return std::nullopt;
+  OLS.PeelMode = PeelMode.value_or(OLPPeelMode::PeelLast);
 
-  // Find PeeledIterInner: successor of PeeledIterTop that is a single-block
-  // loop
-  for (MachineBasicBlock *Succ : OLS.PeeledIterTop->successors()) {
-    if (isSingleMBBLoop(Succ)) {
-      OLS.PeeledIterInner = Succ;
-      break;
-    }
+  // -- Discover peeled-iteration region and preheader per peel mode --
+
+  // Helper to discover the peeled-iteration triple (Top, Inner, Bottom) by
+  // walking backwards from the bottom block of the peeled region.
+  auto DiscoverPeeledRegionBackward =
+      [&](MachineBasicBlock *PeeledBottom) -> bool {
+    OLS.PeeledIterBottom = PeeledBottom;
+
+    // PeeledIterInner: the single-block-loop predecessor of PeeledIterBottom.
+    OLS.PeeledIterInner = FindSingleBlockLoop(PeeledBottom->predecessors());
+    if (!OLS.PeeledIterInner)
+      return false;
+
+    // PeeledIterTop: non-self predecessor of PeeledIterInner.
+    OLS.PeeledIterTop =
+        FindOther(OLS.PeeledIterInner->predecessors(), OLS.PeeledIterInner);
+    return OLS.PeeledIterTop != nullptr;
+  };
+
+  // Helper to discover the peeled-iteration triple (Top, Inner, Bottom) by
+  // walking forward from the top block of the peeled region.
+  auto DiscoverPeeledRegionForward = [&](MachineBasicBlock *PeeledTop) -> bool {
+    OLS.PeeledIterTop = PeeledTop;
+
+    // PeeledIterInner: successor of PeeledIterTop that is a single-block loop.
+    OLS.PeeledIterInner = FindSingleBlockLoop(PeeledTop->successors());
+    if (!OLS.PeeledIterInner)
+      return false;
+
+    // PeeledIterBottom: exit successor of PeeledIterInner.
+    OLS.PeeledIterBottom =
+        FindOther(OLS.PeeledIterInner->successors(), OLS.PeeledIterInner);
+    return OLS.PeeledIterBottom != nullptr;
+  };
+
+  if (OLS.PeelMode == OLPPeelMode::PeelFirst) {
+    // Peel-first: the peeled iteration sits before the steady loop.
+    // PeeledIterBottom is the non-back-edge predecessor of SteadyTop.
+    MachineBasicBlock *PeeledBottom =
+        FindOther(OLS.SteadyTop->predecessors(), OLS.SteadyBottom);
+    if (!PeeledBottom || !DiscoverPeeledRegionBackward(PeeledBottom))
+      return std::nullopt;
+
+    // OuterPreheader: the block before the first-iteration prologue. Left
+    // null rather than guessed when PeeledIterTop has several predecessors.
+    if (OLS.PeeledIterTop->pred_size() == 1)
+      OLS.OuterPreheader = *OLS.PeeledIterTop->pred_begin();
+
+    // ExitBlock: the epilogue after the steady latch exit.
+    OLS.ExitBlock = FindOther(OuterLatch.successors(), OLS.SteadyTop);
+  } else {
+    // Peel-last: the peeled iteration sits after the steady loop.
+    // OuterPreheader is the non-back-edge predecessor of SteadyTop.
+    OLS.OuterPreheader =
+        FindOther(OLS.SteadyTop->predecessors(), OLS.SteadyBottom);
+
+    // PeeledIterTop: non-looping successor of the outer latch.
+    MachineBasicBlock *PeeledTop =
+        FindOther(OuterLatch.successors(), OLS.SteadyTop);
+    if (!PeeledTop || !DiscoverPeeledRegionForward(PeeledTop))
+      return std::nullopt;
+
+    // ExitBlock: successor of PeeledIterBottom.
+    if (OLS.PeeledIterBottom->succ_size() == 1)
+      OLS.ExitBlock = *OLS.PeeledIterBottom->succ_begin();
   }
-  if (!OLS.PeeledIterInner)
-    return std::nullopt;
 
-  // Find PeeledIterBottom: exit successor of PeeledIterInner
-  OLS.PeeledIterBottom =
-      FindOther(OLS.PeeledIterInner->successors(), OLS.PeeledIterInner);
-  if (!OLS.PeeledIterBottom)
-    return std::nullopt;
-
-  LLVM_DEBUG(dbgs() << "Built OLP structure: SteadyInner="
-                    << OLS.SteadyInner->getName() << " PeeledIterInner="
-                    << OLS.PeeledIterInner->getName() << "\n");
+  LLVM_DEBUG(
+      dbgs() << "Built OLP structure (peel-"
+             << (OLS.PeelMode == OLPPeelMode::PeelFirst ? "first" : "last")
+             << "): SteadyInner=" << OLS.SteadyInner->getName()
+             << " PeeledIterInner=" << OLS.PeeledIterInner->getName() << "\n");
   return OLS;
 }
 
-bool OuterLoopStructure::isSafeForSiblingMerge() const {
-  // Sibling merge requires a peeled iteration region.
-  if (!hasPeeledIterRegion())
+bool OuterLoopStructure::isSafeToRotate() const {
+  // Sibling merge requires a peeled iteration region, after the steady loop.
+  if (!hasPeeledIterRegion() || isFirstIterationPeeled())
     return false;
 
   // P must exist and have exactly one successor (ST).

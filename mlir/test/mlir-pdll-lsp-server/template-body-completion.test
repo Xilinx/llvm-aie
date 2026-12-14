@@ -1,0 +1,37 @@
+// RUN: mlir-pdll-lsp-server -lit-test < %s | FileCheck %s
+{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"processId":123,"rootPath":"pdll","capabilities":{},"trace":"off"}}
+// -----
+{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{
+  "uri":"test:///template.pdll",
+  "languageId":"pdll",
+  "version":1,
+  "text":"template Pattern Lower<MatchRoot> {\n  let root = MatchRoot();\n  let value = attr<\"1 : i32\">;\n  erase root;\n}"
+}}}
+// -----
+// Completion at a token boundary inside the template.
+{"jsonrpc":"2.0","id":1,"method":"textDocument/completion","params":{
+  "textDocument":{"uri":"test:///template.pdll"},
+  "position":{"line":1,"character":23}
+}}
+// CHECK: "id": 1
+// CHECK: "items": []
+// -----
+// Completion inside a string in the template.
+{"jsonrpc":"2.0","id":2,"method":"textDocument/completion","params":{
+  "textDocument":{"uri":"test:///template.pdll"},
+  "position":{"line":2,"character":22}
+}}
+// CHECK: "id": 2
+// CHECK: "items": []
+// -----
+{"jsonrpc":"2.0","id":3,"method":"textDocument/signatureHelp","params":{
+  "textDocument":{"uri":"test:///template.pdll"},
+  "position":{"line":1,"character":23}
+}}
+// CHECK: "id": 3
+// CHECK: "signatures": []
+// -----
+{"jsonrpc":"2.0","id":4,"method":"shutdown"}
+// CHECK: "id": 4
+// -----
+{"jsonrpc":"2.0","method":"exit"}

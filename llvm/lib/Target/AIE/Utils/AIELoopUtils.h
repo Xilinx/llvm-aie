@@ -24,12 +24,59 @@ class MachineBasicBlock;
 
 namespace llvm::AIELoopUtils {
 
+class IterationCountRange {
+public:
+  IterationCountRange() = default;
+  IterationCountRange(std::optional<int64_t> Min, std::optional<int64_t> Max)
+      : Min(Min), Max(Max) {}
+
+  std::optional<int64_t> getMin() const { return Min; }
+  std::optional<int64_t> getMax() const { return Max; }
+
+  std::optional<int64_t> getExact() const {
+    if (Min == Max)
+      return Min;
+    return std::nullopt;
+  }
+
+  std::optional<int64_t> getPositiveMax() const {
+    return Max && *Max > 0 && (!Min || *Min <= *Max) ? Max : std::nullopt;
+  }
+
+private:
+  std::optional<int64_t> Min;
+  std::optional<int64_t> Max;
+};
+
+/// Parse an llvm.loop.itercount.range metadata entry. A node that is not one,
+/// or that carries non-constant bounds, yields a range with neither bound set.
+IterationCountRange parseIterationCountRange(const MDNode &Metadata);
+
 /// Get the LoopID from a single block loop or nullptr
 const MDNode *getLoopID(const MachineBasicBlock &LoopBlock);
 
-/// LoopBlock should hold the backedge. Since we generally call it for
-/// single block loops, that's automatically true.
+/// Single source for the iteration counts of \p LoopBlock: the declared range
+/// with -aie-loop-min-tripcount applied to its minimum.
+///
+/// Restricted to single-block loops. Prologue and epilogue blocks cloned by
+/// the modulo scheduler share the kernel's underlying IR block, so they would
+/// otherwise inherit counts that say nothing about the block at hand.
+IterationCountRange getIterationCountRange(const MachineBasicBlock &LoopBlock);
+
+/// Return the declared minimum iteration count of \p LoopBlock, raised to at
+/// least -aie-loop-min-tripcount when the flag is larger but never reduced
+/// below the declared value. Yields nothing for a block that is not a
+/// single-block loop, which is where the backedge and the metadata meet.
 std::optional<int64_t> getMinTripCount(const MachineBasicBlock &LoopBlock);
+
+/// Return a positive finite upper bound on the iterations of \p LoopBlock.
+std::optional<int64_t>
+getIterationUpperBound(const MachineBasicBlock &LoopBlock);
+
+/// Return how many times \p LoopBlock itself executes, when that is exactly
+/// known.
+std::optional<int64_t> getExactTripCount(const MachineBasicBlock &LoopBlock,
+                                         const AIEBaseInstrInfo &TII);
 
 bool hasIIPragma(const MachineBasicBlock &LoopBlock);
 
@@ -42,6 +89,18 @@ constexpr StringLiteral OuterLoopPipelinedKey{
 /// stage-0 prefetch is speculative.
 constexpr StringLiteral OuterLoopSpeculativeKey{
     "llvm.loop.hint.aie_outerloop_pipeliner_speculative"};
+
+/// Pipelining mode used by the outer-loop pipeliner.
+enum class OLPPeelMode { PeelLast, PeelFirst };
+
+/// Loop-hint key recording which pipelining mode was used.
+constexpr StringLiteral OuterLoopPeelModeKey{
+    "llvm.loop.hint.aie_outerloop_pipeliner_peel_mode"};
+
+/// Returns the peel mode string for embedding in loop metadata.
+inline StringRef peelModeString(OLPPeelMode Mode) {
+  return Mode == OLPPeelMode::PeelFirst ? "first" : "last";
+}
 
 bool isOuterLoopPipelined(const MachineBasicBlock &LoopLatch);
 
@@ -72,9 +131,40 @@ constexpr StringLiteral LoopVersionFallbackHintKey =
 /// marker, not the LoopVersioningHintKey request the IR pass consumes.
 bool isLoopVersioned(const MachineBasicBlock &LoopBlock);
 
+/// Loop-hint key that forces the pre-RA MachinePipeliner on a loop when
+/// -aie-enable-prepipeliner is false. Does not override pipeline(disable) or
+/// -aie-force-postpipeliner.
+constexpr StringLiteral ForcePrePipelinerHintKey{
+    "llvm.loop.hint.aie-force-prepipeliner"};
+
+/// True when \p LoopBlock carries ForcePrePipelinerHintKey with a non-zero
+/// integer.
+bool isPrePipelinerForced(const MachineBasicBlock &LoopBlock);
+
+/// Loop-hint key that always skips the pre-RA MachineScheduler on a
+/// single-block loop, regardless of -aie-presched-follows-skip-pipeliner.
+constexpr StringLiteral DisablePreSchedulerHintKey{
+    "llvm.loop.hint.aie-disable-prescheduler"};
+
+/// True when \p LoopBlock carries DisablePreSchedulerHintKey with a non-zero
+/// integer.
+bool isPreSchedulerDisabled(const MachineBasicBlock &LoopBlock);
+
 /// Returns true if this is a loop latch that has a pipeliner disable pragma,
 /// none otherwise.
 std::optional<bool> getPipelinerDisabled(const MachineBasicBlock &LoopBlock);
+
+/// True when the pre-RA MachinePipeliner is allowed for \p LoopBlock.
+/// False when pipeline(disable) is set, -aie-force-postpipeliner is on, or
+/// -aie-enable-prepipeliner is false without ForcePrePipelinerHintKey.
+/// pipeline(disable) and -aie-force-postpipeliner win over the force hint.
+bool isPrePipeliningAllowed(const MachineBasicBlock &LoopBlock);
+
+/// True when the pre-RA MachineScheduler should skip \p MBB.
+/// Only single-block loops are ever skipped. True for
+/// DisablePreSchedulerHintKey, or when -aie-presched-follows-skip-pipeliner is
+/// on and pre-pipelining is not allowed.
+bool shouldSkipPreScheduling(const MachineBasicBlock &MBB);
 
 /// Check that the single block loop represented by LoopBlock has a fallthrough
 /// preheader. Return the preheader if true, nullptr otherwise
@@ -180,36 +270,72 @@ std::optional<unsigned> getSWPStageCount(const MachineBasicBlock &LoopBB,
 /// In speculative mode, there's no separate peeled-iteration region.
 bool isOuterLoopSpeculative(const MachineBasicBlock &LoopLatch);
 
+/// Returns the peel mode recorded in the loop metadata, or nullopt if there is
+/// none or it names no known mode.
+std::optional<OLPPeelMode>
+getOuterLoopPeelMode(const MachineBasicBlock &LoopLatch);
+
 /// Structure representing an outer-loop-pipelined loop at MIR level.
 /// Built from the outer loop latch that has the OLP success marker.
 ///
-/// OLP creates the following CFG structure (non-speculative mode):
-///   [OuterPreheader] -> [SteadyTop] -> [SteadyInner] -> [SteadyBottom/Latch]
-///                            ^                                |
-///                            |________________________________|
-///                                        |
-///                                        v
-///   [PeeledIterTop] -> [PeeledIterInner] -> [PeeledIterBottom]
+/// Peel-last mode (default) creates this CFG:
+///
+///   [OuterPreheader] -> [SteadyTop] -> [SteadyInner] -> [SteadyBottom]
+///                            ^                               |
+///                            |_______________________________|
+///                                         |
+///                                         v
+///                       [PeeledIterTop] -> [PeeledIterInner]
+///                            -> [PeeledIterBottom] -> [ExitBlock]
+///
+/// Peel-first mode creates this CFG:
+///
+///   [OuterPreheader] -> [PeeledIterTop] -> [PeeledIterInner]
+///                            -> [PeeledIterBottom]
+///                                    |
+///                                    v
+///                       [SteadyTop] -> [SteadyInner] -> [SteadyBottom]
+///                            ^                               |
+///                            |_______________________________|
+///                                         |
+///                                         v
+///                                   [ExitBlock]
+///
+/// In speculative mode (peel-last only), there is no peeled iteration
+/// region; only the steady-state loop is populated.
 ///
 /// The SteadyInner and PeeledIterInner are the sibling inner loops that
 /// execute the same code but may have different register allocations.
 struct OuterLoopStructure {
-  /// Entry block to the outer loop.
+  /// Block before the first peeled iteration.
+  /// In peel-last mode this is the predecessor of SteadyTop (the stage-0
+  /// preheader block). In peel-first mode this is the single predecessor of
+  /// PeeledIterTop (the true entry before the first-iteration prologue), or
+  /// null if PeeledIterTop has several; it is then not a predecessor of
+  /// SteadyTop (see isFirstIterationPeeled()).
   MachineBasicBlock *OuterPreheader = nullptr;
 
-  /// First block inside the outer loop, entered from OuterPreheader.
+  /// First block inside the steady-state loop.
   MachineBasicBlock *SteadyTop = nullptr;
   /// The steady inner loop body.
   MachineBasicBlock *SteadyInner = nullptr;
-  /// The outer loop latch.
+  /// The outer loop latch (carries the OLP metadata).
   MachineBasicBlock *SteadyBottom = nullptr;
 
   /// First block of the peeled iteration region.
   MachineBasicBlock *PeeledIterTop = nullptr;
   /// The peeled iteration inner loop body.
   MachineBasicBlock *PeeledIterInner = nullptr;
-  /// Exit block of the peeled iteration region.
+  /// Last block of the peeled iteration region.
   MachineBasicBlock *PeeledIterBottom = nullptr;
+
+  /// Block reached after the steady loop exits.
+  /// In peel-last mode this is the successor of PeeledIterBottom.
+  /// In peel-first mode this is the epilogue block after the steady latch.
+  MachineBasicBlock *ExitBlock = nullptr;
+
+  /// Peel mode used by the pipeliner.
+  OLPPeelMode PeelMode = OLPPeelMode::PeelLast;
 
   /// True if speculative mode (no peeled iteration region).
   bool Speculative = false;
@@ -226,7 +352,13 @@ struct OuterLoopStructure {
   ///  - PT's only predecessor is SB.
   ///  - All blocks are laid out consecutively (each is the layout successor
   ///    of the previous one).
-  bool isSafeForSiblingMerge() const;
+  /// Peel-first structures are not supported.
+  bool isSafeToRotate() const;
+
+  /// Returns true if the first iteration was peeled (peel-first mode).
+  bool isFirstIterationPeeled() const {
+    return !Speculative && PeelMode == OLPPeelMode::PeelFirst;
+  }
 
   /// Try to build the structure from an outer loop latch that has OLP metadata.
   /// For speculative loops, only the steady-state region is populated and

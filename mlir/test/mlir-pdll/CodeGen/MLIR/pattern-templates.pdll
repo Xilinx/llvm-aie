@@ -1,0 +1,51 @@
+// RUN: mlir-pdll %s -x mlir | FileCheck %s
+
+Constraint MatchMul() {
+  let compute = op<arith.mulf>(_: ValueRange);
+  return compute;
+}
+Constraint MatchAdd() {
+  let compute = op<arith.addf>(_: ValueRange);
+  return compute;
+}
+Constraint AtProducer(compute: Op) { return compute; }
+Constraint AtConversion(compute: Op) {
+  let user = op<arith.fptosi>(compute.0);
+  return user;
+}
+Rewrite EraseRoot(root: Op) { erase root; }
+
+let Producers = [Mul: MatchMul, Add: MatchAdd];
+let Outputs = [Self: AtProducer, Converted: AtConversion];
+
+template Pattern Lower<MatchProducer, MatchOutput, LowerOutput> {
+  let producer = MatchProducer();
+  let root = MatchOutput(producer);
+  rewrite root with {
+    LowerOutput(root);
+  };
+}
+instantiate LowerArith = Lower<each Producers, each Outputs, EraseRoot>
+    with benefit(12);
+
+// CHECK-LABEL: pdl.pattern @LowerArith_Mul_Self : benefit(12)
+// CHECK: %[[MUL:.*]] = operation "arith.mulf"
+// CHECK-NEXT: rewrite %[[MUL]]
+// CHECK-NEXT: erase %[[MUL]]
+
+// CHECK-LABEL: pdl.pattern @LowerArith_Mul_Converted : benefit(12)
+// CHECK: operation "arith.mulf"
+// CHECK: %[[SI:.*]] = operation "arith.fptosi"
+// CHECK-NEXT: rewrite %[[SI]]
+// CHECK-NEXT: erase %[[SI]]
+
+// CHECK-LABEL: pdl.pattern @LowerArith_Add_Self : benefit(12)
+// CHECK: %[[ADD:.*]] = operation "arith.addf"
+// CHECK-NEXT: rewrite %[[ADD]]
+// CHECK-NEXT: erase %[[ADD]]
+
+// CHECK-LABEL: pdl.pattern @LowerArith_Add_Converted : benefit(12)
+// CHECK: operation "arith.addf"
+// CHECK: %[[SI:.*]] = operation "arith.fptosi"
+// CHECK-NEXT: rewrite %[[SI]]
+// CHECK-NEXT: erase %[[SI]]

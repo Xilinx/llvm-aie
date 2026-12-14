@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -705,6 +705,7 @@ void ScalarBitSetTraits<ELFYAML::ELF_EF>::bitset(IO &IO,
     BCaseMask(EF_AIE_AIE2, EF_AIE_AIEMASK);
     BCaseMask(EF_AIE_AIE2P, EF_AIE_AIEMASK);
     BCaseMask(EF_AIE_AIE2PS, EF_AIE_AIEMASK);
+    BCaseMask(EF_AIE_AIE4, EF_AIE_AIEMASK);
     break;
   default:
     BCase(EF_NONE_FLAG0);

@@ -1,0 +1,154 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; EQ
+    $r27 = EQ $r30, $r19, implicit $crfporder
+    $r11 = EQ $r14, $r20, implicit $crfporder
+    $r22 = EQ $r27, $r14, implicit $crfporder
+    $r23 = EQ $r19, $r22, implicit $crfporder
+    $r12 = EQ $r25, $r9, implicit $crfporder
+    $r7 = EQ $r6, $r17, implicit $crfporder
+    $r1 = EQ $r9, $r23, implicit $crfporder
+    $r24 = EQ $r1, $r11, implicit $crfporder
+    $r25 = EQ $r10, $r28, implicit $crfporder
+    $r10 = EQ $r2, $r16, implicit $crfporder
+    $r20 = EQ $r18, $r26, implicit $crfporder
+    $r21 = EQ $r21, $r7, implicit $crfporder
+    $r16 = EQ $r28, $r31, implicit $crfporder
+    $r28 = EQ $r15, $r3, implicit $crfporder
+    $r29 = EQ $r24, $r1, implicit $crfporder
+    $r2 = EQ $r22, $r10, implicit $crfporder
+    $r4 = EQ $r11, $r0, implicit $crfporder
+    $r26 = EQ $r13, $r25, implicit $crfporder
+    $r13 = EQ $r7, $r29, implicit $crfporder
+    $r5 = EQ $r12, $r24, implicit $crfporder
+    $r30 = EQ $r16, $r6, implicit $crfporder
+    $r0 = EQ $r23, $r12, implicit $crfporder
+    $r14 = EQ $r8, $r30, implicit $crfporder
+    $r31 = EQ $r0, $r5, implicit $crfporder
+    $r9 = EQ $r3, $r13, implicit $crfporder
+    $r3 = EQ $r4, $r4, implicit $crfporder
+    $r15 = EQ $r5, $r8, implicit $crfporder
+    $r8 = EQ $r31, $r21, implicit $crfporder
+    $r18 = EQ $r20, $r2, implicit $crfporder
+    $r19 = EQ $r26, $r15, implicit $crfporder
+    $r6 = EQ $r17, $r18, implicit $crfporder
+    $r17 = EQ $r29, $r27, implicit $crfporder
+
+    ; EQ_f
+    $r26 = EQ_f $r13, $r11, implicit $crfporder
+    $r1 = EQ_f $r15, $r23, implicit $crfporder
+    $r22 = EQ_f $r17, $r22, implicit $crfporder
+    $r16 = EQ_f $r27, $r13, implicit $crfporder
+    $r4 = EQ_f $r28, $r14, implicit $crfporder
+    $r25 = EQ_f $r1, $r26, implicit $crfporder
+    $r7 = EQ_f $r19, $r20, implicit $crfporder
+    $r21 = EQ_f $r8, $r31, implicit $crfporder
+    $r24 = EQ_f $r16, $r21, implicit $crfporder
+    $r10 = EQ_f $r29, $r15, implicit $crfporder
+    $r3 = EQ_f $r21, $r16, implicit $crfporder
+    $r18 = EQ_f $r3, $r24, implicit $crfporder
+    $r28 = EQ_f $r0, $r1, implicit $crfporder
+    $r5 = EQ_f $r6, $r17, implicit $crfporder
+    $r9 = EQ_f $r7, $r12, implicit $crfporder
+    $r31 = EQ_f $r4, $r3, implicit $crfporder
+    $r15 = EQ_f $r10, $r29, implicit $crfporder
+    $r19 = EQ_f $r11, $r10, implicit $crfporder
+    $r14 = EQ_f $r12, $r25, implicit $crfporder
+    $r13 = EQ_f $r20, $r18, implicit $crfporder
+    $r27 = EQ_f $r31, $r30, implicit $crfporder
+    $r20 = EQ_f $r22, $r19, implicit $crfporder
+    $r17 = EQ_f $r23, $r8, implicit $crfporder
+    $r12 = EQ_f $r26, $r0, implicit $crfporder
+    $r23 = EQ_f $r25, $r2, implicit $crfporder
+    $r2 = EQ_f $r18, $r7, implicit $crfporder
+    $r30 = EQ_f $r14, $r27, implicit $crfporder
+    $r29 = EQ_f $r30, $r4, implicit $crfporder
+    $r6 = EQ_f $r24, $r5, implicit $crfporder
+    $r11 = EQ_f $r9, $r6, implicit $crfporder
+    $r0 = EQ_f $r2, $r28, implicit $crfporder
+    $r8 = EQ_f $r5, $r9, implicit $crfporder
+...
+
+# CHECK: 0: bc e2 e6 f6 eq r27, r30, r19
+# CHECK: 4: bc e2 e8 72 eq r11, r14, r20
+# CHECK: 8: bc e2 9c dd eq r22, r27, r14
+# CHECK: c: bc e2 ec 9d eq r23, r19, r22
+# CHECK: 10: bc e2 12 cb eq r12, r25, r9
+# CHECK: 14: bc e2 e2 31 eq r7, r6, r17
+# CHECK: 18: bc e2 6e 48 eq r1, r9, r23
+# CHECK: 1c: bc e2 16 0e eq r24, r1, r11
+# CHECK: 20: bc e2 78 56 eq r25, r10, r28
+# CHECK: 24: bc e2 a0 12 eq r10, r2, r16
+# CHECK: 28: bc e2 34 95 eq r20, r18, r26
+# CHECK: 2c: bc e2 4e ad eq r21, r21, r7
+# CHECK: 30: bc e2 3e e4 eq r16, r28, r31
+# CHECK: 34: bc e2 06 7f eq r28, r15, r3
+# CHECK: 38: bc e2 42 c7 eq r29, r24, r1
+# CHECK: 3c: bc e2 94 b0 eq r2, r22, r10
+# CHECK: 40: bc e2 00 59 eq r4, r11, r0
+# CHECK: 44: bc e2 b2 6e eq r26, r13, r25
+# CHECK: 48: bc e2 7a 3b eq r13, r7, r29
+# CHECK: 4c: bc e2 70 61 eq r5, r12, r24
+# CHECK: 50: bc e2 8c 87 eq r30, r16, r6
+# CHECK: 54: bc e2 18 b8 eq r0, r23, r12
+# CHECK: 58: bc e2 bc 43 eq r14, r8, r30
+# CHECK: 5c: bc e2 ca 07 eq r31, r0, r5
+# CHECK: 60: bc e2 5a 1a eq r9, r3, r13
+# CHECK: 64: bc e2 c8 20 eq r3, r4, r4
+# CHECK: 68: bc e2 d0 2b eq r15, r5, r8
+# CHECK: 6c: bc e2 2a fa eq r8, r31, r21
+# CHECK: 70: bc e2 84 a4 eq r18, r20, r2
+# CHECK: 74: bc e2 de d4 eq r19, r26, r15
+# CHECK: 78: bc e2 a4 89 eq r6, r17, r18
+# CHECK: 7c: bc e2 76 ec eq r17, r29, r27
+# CHECK: 80: bc ca 96 6e eq.f r26, r13, r11
+# CHECK: 84: bc ca 6e 78 eq.f r1, r15, r23
+# CHECK: 88: bc ca ac 8d eq.f r22, r17, r22
+# CHECK: 8c: bc ca 1a dc eq.f r16, r27, r13
+# CHECK: 90: bc ca 1c e1 eq.f r4, r28, r14
+# CHECK: 94: bc ca 74 0e eq.f r25, r1, r26
+# CHECK: 98: bc ca e8 99 eq.f r7, r19, r20
+# CHECK: 9c: bc ca 7e 45 eq.f r21, r8, r31
+# CHECK: a0: bc ca 2a 86 eq.f r24, r16, r21
+# CHECK: a4: bc ca 9e ea eq.f r10, r29, r15
+# CHECK: a8: bc ca e0 a8 eq.f r3, r21, r16
+# CHECK: ac: bc ca b0 1c eq.f r18, r3, r24
+# CHECK: b0: bc ca 02 07 eq.f r28, r0, r1
+# CHECK: b4: bc ca 62 31 eq.f r5, r6, r17
+# CHECK: b8: bc ca 58 3a eq.f r9, r7, r12
+# CHECK: bc: bc ca c6 27 eq.f r31, r4, r3
+# CHECK: c0: bc ca fa 53 eq.f r15, r10, r29
+# CHECK: c4: bc ca d4 5c eq.f r19, r11, r10
+# CHECK: c8: bc ca b2 63 eq.f r14, r12, r25
+# CHECK: cc: bc ca 64 a3 eq.f r13, r20, r18
+# CHECK: d0: bc ca fc fe eq.f r27, r31, r30
+# CHECK: d4: bc ca 26 b5 eq.f r20, r22, r19
+# CHECK: d8: bc ca 50 bc eq.f r17, r23, r8
+# CHECK: dc: bc ca 00 d3 eq.f r12, r26, r0
+# CHECK: e0: bc ca c4 cd eq.f r23, r25, r2
+# CHECK: e4: bc ca 8e 90 eq.f r2, r18, r7
+# CHECK: e8: bc ca b6 77 eq.f r30, r14, r27
+# CHECK: ec: bc ca 48 f7 eq.f r29, r30, r4
+# CHECK: f0: bc ca 8a c1 eq.f r6, r24, r5
+# CHECK: f4: bc ca cc 4a eq.f r11, r9, r6
+# CHECK: f8: bc ca 38 10 eq.f r0, r2, r28
+# CHECK: fc: bc ca 12 2a eq.f r8, r5, r9

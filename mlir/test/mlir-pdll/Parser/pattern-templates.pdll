@@ -1,0 +1,16 @@
+// RUN: mlir-pdll %s -I %S -x ast | FileCheck %s
+
+#include "include/pattern-template.pdll"
+#include "include/pattern-template.pdll"
+
+Constraint each() { return op<arith.addf>; }
+Constraint template() { return op<arith.mulf>; }
+Constraint instantiate() { return op<arith.negf>; }
+Constraint absent() { return op<arith.negf>; }
+
+instantiate Direct = Lower<each>;
+// CHECK: PatternDecl {{.*}} Name<Direct>
+instantiate Multiply = Lower<template>;
+// CHECK: PatternDecl {{.*}} Name<Multiply>
+instantiate Negate = Lower<instantiate>;
+// CHECK: PatternDecl {{.*}} Name<Negate>

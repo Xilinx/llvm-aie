@@ -7,6 +7,9 @@
 ; RUN: llc -mtriple=aie2p -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
 ; RUN:     -aie-outer-loop-type=hw -stop-after=aie-outer-loop-pipeliner \
 ; RUN:     -o - %s | FileCheck %s
+; RUN: llc -mtriple=aie4 -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-type=hw -stop-after=aie-outer-loop-pipeliner \
+; RUN:     -o - %s | FileCheck %s
 
 ; The JNZD conversion leaves the old outer IV and its counting add as a use
 ; cycle. The cycle may only be broken when nothing else reads either of them.

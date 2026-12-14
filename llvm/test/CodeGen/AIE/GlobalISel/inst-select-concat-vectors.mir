@@ -9,6 +9,7 @@
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=CHECK --check-prefix=AIE2
 # RUN: llc -mtriple aie2p -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=CHECK --check-prefix=AIE2P
 # RUN: llc -mtriple aie2ps -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=CHECK --check-prefix=AIE2PS
+# RUN: llc -mtriple aie4 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s --check-prefix=CHECK --check-prefix=AIE4
 
 ---
 name:            vconcat_1024_32
@@ -57,6 +58,11 @@ body:             |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     ;
+    ; AIE4-LABEL: name: vconcat_512_32
+    ; AIE4: [[DEF:%[0-9]+]]:mwla = IMPLICIT_DEF
+    ; AIE4-NEXT: [[DEF1:%[0-9]+]]:mwha = IMPLICIT_DEF
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     %0:vregbank(<8 x s32>) = G_IMPLICIT_DEF
     %1:vregbank(<8 x s32>) = G_IMPLICIT_DEF
     %2:vregbank(<16 x s32>) = G_CONCAT_VECTORS %0(<8 x s32>), %1(<8 x s32>)
@@ -90,6 +96,11 @@ body:             |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     ;
+    ; AIE4-LABEL: name: vconcat_512_16
+    ; AIE4: [[DEF:%[0-9]+]]:mwla = IMPLICIT_DEF
+    ; AIE4-NEXT: [[DEF1:%[0-9]+]]:mwha = IMPLICIT_DEF
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     %0:vregbank(<16 x s16>) = G_IMPLICIT_DEF
     %1:vregbank(<16 x s16>) = G_IMPLICIT_DEF
     %2:vregbank(<32 x s16>) = G_CONCAT_VECTORS %0(<16 x s16>), %1(<16 x s16>)
@@ -143,6 +154,11 @@ body:             |
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     ;
+    ; AIE4-LABEL: name: vconcat_512_8
+    ; AIE4: [[DEF:%[0-9]+]]:mwla = IMPLICIT_DEF
+    ; AIE4-NEXT: [[DEF1:%[0-9]+]]:mwha = IMPLICIT_DEF
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec512 = REG_SEQUENCE [[DEF]], %subreg.sub_256_lo, [[DEF1]], %subreg.sub_256_hi
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     %0:vregbank(<32 x s8>) = G_IMPLICIT_DEF
     %1:vregbank(<32 x s8>) = G_IMPLICIT_DEF
     %2:vregbank(<64 x s8>) = G_CONCAT_VECTORS %0(<32 x s8>), %1(<32 x s8>)
@@ -193,6 +209,12 @@ body:             |
     ; AIE2PS-NEXT: [[DEF1:%[0-9]+]]:mmvbmsrc = IMPLICIT_DEF
     ; AIE2PS-NEXT: [[REG_SEQUENCE:%[0-9]+]]:acc1024 = REG_SEQUENCE [[DEF]], %subreg.sub_512_acc_lo, [[DEF1]], %subreg.sub_512_acc_hi
     ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
+    ;
+    ; AIE4-LABEL: name: vconcat_1024_acc64
+    ; AIE4: [[DEF:%[0-9]+]]:mbmm = IMPLICIT_DEF
+    ; AIE4-NEXT: [[DEF1:%[0-9]+]]:mbmm = IMPLICIT_DEF
+    ; AIE4-NEXT: [[REG_SEQUENCE:%[0-9]+]]:acc1024 = REG_SEQUENCE [[DEF]], %subreg.sub_512_acc_lo, [[DEF1]], %subreg.sub_512_acc_hi
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[REG_SEQUENCE]]
     %0:accregbank(<8 x s64>) = G_IMPLICIT_DEF
     %1:accregbank(<8 x s64>) = G_IMPLICIT_DEF
     %2:accregbank(<16 x s64>) = G_CONCAT_VECTORS %0(<8 x s64>), %1(<8 x s64>)

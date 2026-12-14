@@ -15,6 +15,7 @@
 
 #include "AIEBaseAliasAnalysis.h"
 #include "AIE.h"
+#include "AIEBaseSubtarget.h"
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/Analysis/AliasAnalysis.h"
 #include "llvm/Analysis/MemoryLocation.h"
@@ -28,6 +29,7 @@
 #include "llvm/IR/IntrinsicsAIE2.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
+#include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/Module.h"
 #include "llvm/Support/Casting.h"
 #include "llvm/Support/CommandLine.h"
@@ -129,6 +131,8 @@ static bool isAIEPtrAddIntrinsic(Intrinsic::ID ID, unsigned &InPtrIdx) {
   case Intrinsic::aie2p_add_3d:
   case Intrinsic::aie2ps_add_2d:
   case Intrinsic::aie2ps_add_3d:
+  case Intrinsic::aie4_add_2d:
+  case Intrinsic::aie4_add_3d:
     // FIXME: with 2d/3d addressig mode with fifo vectore store/load (vst/vld),
     // we currently can't determine what memory location we will change, which
     // may cause issues when non-fifo 2d/3d vst/vld are combined with fifo
@@ -149,10 +153,12 @@ static SmallVector<unsigned, 5> getAddIntrinsicOps(Intrinsic::ID ID) {
   case Intrinsic::aie2_add_2d:
   case Intrinsic::aie2p_add_2d:
   case Intrinsic::aie2ps_add_2d:
+  case Intrinsic::aie4_add_2d:
     return {1, 2, 3 /*,count*/};
   case Intrinsic::aie2_add_3d:
   case Intrinsic::aie2p_add_3d:
   case Intrinsic::aie2ps_add_3d:
+  case Intrinsic::aie4_add_3d:
     return {1, 2, 3, 4, /*,count1*/ 6,
             /*,count2*/};
   default:
@@ -168,10 +174,12 @@ static SmallVector<unsigned, 5> getAddIntrinsicCounterOps(Intrinsic::ID ID) {
   case Intrinsic::aie2_add_2d:
   case Intrinsic::aie2p_add_2d:
   case Intrinsic::aie2ps_add_2d:
+  case Intrinsic::aie4_add_2d:
     return {4};
   case Intrinsic::aie2_add_3d:
   case Intrinsic::aie2p_add_3d:
   case Intrinsic::aie2ps_add_3d:
+  case Intrinsic::aie4_add_3d:
     return {5, 7};
   default:
     llvm_unreachable("Unknown intrinsic");
@@ -875,20 +883,6 @@ static std::optional<int64_t> getGEPConstantOffset(const Value *V) {
 // index list means the value itself.
 using RootNode = std::pair<const Value *, ArrayRef<unsigned>>;
 
-// A fifo load returns the fifo with its pointer field updated. The pointer it
-// reads from is operand 0.
-static bool isFifoLoadPtrOperand(const CallBase *Call, unsigned &InPtrIdx) {
-  const Function *F = Call->getCalledFunction();
-  if (!F)
-    return false;
-  StringRef Name = F->getName();
-  if (!Name.starts_with("llvm.aie2p.fifo.ld") &&
-      !Name.starts_with("llvm.aie2ps.fifo.ld"))
-    return false;
-  InPtrIdx = 0;
-  return true;
-}
-
 // Append the nodes \p Node is derived from in one step, through
 // GEP/cast/phi/select/load, and through the fields of an aggregate built by
 // insertvalue or by a fifo load. Returns false if \p Node is not modelled.
@@ -926,9 +920,13 @@ static bool getArgRootInputs(RootNode Node, SmallVectorImpl<RootNode> &Inputs) {
       return true;
     }
     if (const auto *Call = dyn_cast<CallBase>(Val)) {
+      // A fifo load returns the fifo with its pointer field updated.
+      const Triple &TT = Call->getModule()->getTargetTriple();
       unsigned InPtrIdx = 0;
       if (Call->getIntrinsicID() != Intrinsic::not_intrinsic &&
-          isFifoLoadPtrOperand(Call, InPtrIdx) && InPtrIdx < Call->arg_size() &&
+          AIEBaseSubtarget::getFifoLoadAliasRootPtrOperand(TT, Call,
+                                                           InPtrIdx) &&
+          InPtrIdx < Call->arg_size() &&
           Call->getArgOperand(InPtrIdx)->getType()->isPointerTy()) {
         Inputs.emplace_back(Call->getArgOperand(InPtrIdx),
                             ArrayRef<unsigned>());

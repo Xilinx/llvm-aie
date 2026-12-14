@@ -115,6 +115,14 @@ bool AIE2PRegisterInfo::isSimplifiableReservedReg(MCRegister PhysReg) const {
           AIE2P::mCRFPRegClass.contains(PhysReg));
 }
 
+bool AIE2PRegisterInfo::hasPhysRegProperty(MCRegister PhysReg,
+                                           PhysRegProperty Prop) const {
+  if (Prop == PhysRegProperty::ReadByCallee)
+    return AIE2P::mCRmRegClass.contains(PhysReg) ||
+           AIE2P::mCRFPRegClass.contains(PhysReg);
+  return AIEBaseRegisterInfo::hasPhysRegProperty(PhysReg, Prop);
+}
+
 const uint32_t *AIE2PRegisterInfo::getNoPreservedMask() const {
   return CSR_NoRegs_RegMask;
 }
@@ -451,6 +459,15 @@ AIE2PRegisterInfo::getControlRegister(unsigned Idx) const {
   return It->second;
 }
 
+bool AIE2PRegisterInfo::isControlRegister(MCRegister PhysReg) const {
+  return AIE2P::mCRmRegClass.contains(PhysReg) ||
+         AIE2P::mCRFPRegClass.contains(PhysReg);
+}
+
+bool AIE2PRegisterInfo::isStatusRegister(MCRegister PhysReg) const {
+  return AIE2P::mSRmRegClass.contains(PhysReg);
+}
+
 std::optional<MCRegister>
 AIE2PRegisterInfo::getStatusRegister(unsigned Idx) const {
   // Status Register Map. Keys based on encoding.
@@ -644,6 +661,14 @@ bool AIE2PRegisterInfo::shouldCoalesce(
     const TargetRegisterClass *DstRC, unsigned DstSubReg,
     const TargetRegisterClass *NewRC, LiveIntervals &LIS) const {
 
+  // Don't coalesce into sub_ptr/sub_avail of the ePSRFLdF FIFO composite
+  // (plfr0/plfr1). It would make the whole composite live from the source's
+  // definition, where it can interfere with live p0/p1/r24/r25 (e.g. incoming
+  // arguments), causing FIFO spills or allocation failure.
+  if (AIE2P::ePSRFLdFRegClass.hasSubClassEq(NewRC) &&
+      SubReg != AIE2P::NoSubRegister && SubReg != AIE2P::sub_fifo)
+    return false;
+
   const unsigned SrcSize = getRegSizeInBits(*SrcRC);
   const unsigned DstSize = getRegSizeInBits(*DstRC);
   MachineFunction *MF = MI->getMF();
@@ -743,6 +768,28 @@ AIE2PRegisterInfo::matchStatusRegisterBitwidth(Register StatusReg,
 
 Register AIE2PRegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2P::unpackSign0;
+}
+
+std::optional<int64_t>
+AIE2PRegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
+  switch (Reg.id()) {
+  case AIE2P::srsSign0:
+  case AIE2P::upsSign0:
+  case AIE2P::packSign0:
+  case AIE2P::unpackSign0:
+  case AIE2P::vaddSign0:
+    return 0;
+  case AIE2P::srsSign1:
+  case AIE2P::upsSign1:
+  case AIE2P::packSign1:
+  case AIE2P::unpackSign1:
+  case AIE2P::vaddSign1:
+  case AIE2P::crMCDEn:
+  case AIE2P::crSCDEn:
+    return 1;
+  default:
+    return std::nullopt;
+  }
 }
 
 Register AIE2PRegisterInfo::getPackSignCtrlReg() const {

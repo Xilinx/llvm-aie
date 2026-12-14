@@ -1,0 +1,74 @@
+# CHECK lines automatically generated using update_encodings.py
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+#
+# RUN: llc %llcflags --filetype=obj -o %t
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+# RUN: llc %llcflags --filetype=asm -o %t2
+# RUN: llvm-mc -triple aie4 -filetype=obj -o %t %t2
+# RUN: llvm-objdump --triple=aie4 -dr --no-print-imm-hex %t | FileCheck %s
+#
+# Test file automatically generated using generate_instr_info_test.py
+# * Automatically generated file, do not edit! *
+
+---
+name:      test
+alignment:    16
+body:      |
+  bb.0 (align 16):
+    ; VBXOR_vec_log
+    $x15 = VBXOR_vec_log $x11, $x13, implicit $crfporder
+    $x12 = VBXOR_vec_log $x10, $x14, implicit $crfporder
+    $x0 = VBXOR_vec_log $x14, $x11, implicit $crfporder
+    $x10 = VBXOR_vec_log $x4, $x5, implicit $crfporder
+    $x4 = VBXOR_vec_log $x12, $x10, implicit $crfporder
+    $x8 = VBXOR_vec_log $x15, $x9, implicit $crfporder
+    $x5 = VBXOR_vec_log $x2, $x6, implicit $crfporder
+    $x9 = VBXOR_vec_log $x5, $x0, implicit $crfporder
+    $x14 = VBXOR_vec_log $x13, $x7, implicit $crfporder
+    $x13 = VBXOR_vec_log $x7, $x15, implicit $crfporder
+    $x2 = VBXOR_vec_log $x1, $x8, implicit $crfporder
+    $x1 = VBXOR_vec_log $x3, $x4, implicit $crfporder
+    $x3 = VBXOR_vec_log $x8, $x2, implicit $crfporder
+    $x6 = VBXOR_vec_log $x6, $x1, implicit $crfporder
+    $x11 = VBXOR_vec_log $x9, $x3, implicit $crfporder
+    $x7 = VBXOR_vec_log $x0, $x12, implicit $crfporder
+
+    ; VBXOR_vec_log_y
+    $y6 = VBXOR_vec_log_y $y6, $y1, implicit $crfporder
+    $y4 = VBXOR_vec_log_y $y4, $y0, implicit $crfporder
+    $y7 = VBXOR_vec_log_y $y3, $y5, implicit $crfporder
+    $y3 = VBXOR_vec_log_y $y5, $y7, implicit $crfporder
+    $y1 = VBXOR_vec_log_y $y7, $y2, implicit $crfporder
+    $y2 = VBXOR_vec_log_y $y0, $y3, implicit $crfporder
+    $y5 = VBXOR_vec_log_y $y2, $y6, implicit $crfporder
+    $y0 = VBXOR_vec_log_y $y1, $y4, implicit $crfporder
+...
+
+# CHECK: 0: 7c f8 da fb vbxor x15, x11, x13
+# CHECK: 4: 7c f8 ea ca vbxor x12, x10, x14
+# CHECK: 8: 7c f8 ba 0e vbxor x0, x14, x11
+# CHECK: c: 7c f8 5a a4 vbxor x10, x4, x5
+# CHECK: 10: 7c f8 aa 4c vbxor x4, x12, x10
+# CHECK: 14: 7c f8 9a 8f vbxor x8, x15, x9
+# CHECK: 18: 7c f8 6a 52 vbxor x5, x2, x6
+# CHECK: 1c: 7c f8 0a 95 vbxor x9, x5, x0
+# CHECK: 20: 7c f8 7a ed vbxor x14, x13, x7
+# CHECK: 24: 7c f8 fa d7 vbxor x13, x7, x15
+# CHECK: 28: 7c f8 8a 21 vbxor x2, x1, x8
+# CHECK: 2c: 7c f8 4a 13 vbxor x1, x3, x4
+# CHECK: 30: 7c f8 2a 38 vbxor x3, x8, x2
+# CHECK: 34: 7c f8 1a 66 vbxor x6, x6, x1
+# CHECK: 38: 7c f8 3a b9 vbxor x11, x9, x3
+# CHECK: 3c: 7c f8 ca 70 vbxor x7, x0, x12
+# CHECK: 40: 7c aa d7 d8 vbxor y6, y6, y1
+# CHECK: 44: 7c aa 57 90 vbxor y4, y4, y0
+# CHECK: 48: 7c aa d7 ee vbxor y7, y3, y5
+# CHECK: 4c: 7c aa d7 77 vbxor y3, y5, y7
+# CHECK: 50: 7c aa 57 3d vbxor y1, y7, y2
+# CHECK: 54: 7c aa d7 41 vbxor y2, y0, y3
+# CHECK: 58: 7c aa 57 ab vbxor y5, y2, y6
+# CHECK: 5c: 7c aa 57 06 vbxor y0, y1, y4

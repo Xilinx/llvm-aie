@@ -10,7 +10,7 @@
 # legal register, and finds none. That takes 10747 nodes.
 # REQUIRES: asserts
 
-# RUN: llc -verify-machineinstrs --mtriple=aie2ps -O2 \
+# RUN: llc -aie-add-unused-caller-saved-regs=false -verify-machineinstrs --mtriple=aie2ps -O2 \
 # RUN:   --start-before=postmisched %s \
 # RUN:   --aie-postpipeliner-vreg-mode=1 \
 # RUN:   --aie-postpipeliner-phys-mode=0 \

@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple=aie2ps -O2 --start-before=postmisched %s --verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -aie-add-unused-caller-saved-regs=false -mtriple=aie2ps -O2 --start-before=postmisched %s --verify-machineinstrs -o - | FileCheck %s
 
 # The post-pipeliner assigns the prologue clones' registers in cycle order.
 # Here the VMIN_GE and the VLD of the loop body both write x10. The VLD clone

@@ -147,7 +147,7 @@ Pattern {
 // -----
 
 Pattern {
-  // CHECK: expected colon after integer literal
+  // CHECK: expected colon after numeric literal
   let foo: ValueRange<10>;
 }
 
