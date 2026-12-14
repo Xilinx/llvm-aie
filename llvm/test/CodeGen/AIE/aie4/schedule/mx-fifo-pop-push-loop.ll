@@ -14,26 +14,23 @@
 define void @mx_pop_push_loop(ptr noalias %in, ptr noalias %out, <64 x i32> %fifo.in, <64 x i32> %fifo.out, i32 %avail) {
 ; CHECK-LABEL: mx_pop_push_loop:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov lfl0, cmal0; nopv ; nopv2
-; CHECK-NEXT:    nopa ; nopx ; vmov lfh0, cmah0
-; CHECK-NEXT:    vmov sfl, cmal1
-; CHECK-NEXT:    movxm ls, #.LBB0_1
-; CHECK-NEXT:    mova r2, #32; movxm le, #.L_LEnd0
-; CHECK-NEXT:    nop ; mova r24, #0; nopb ; movs p2, p1; add.nc lc, r2, #0; vmov sfh, cmah1; nopv ; nopv2
+; CHECK-NEXT:    mova r2, #32; nopb ; nops ; nopx ; vmov sfl, cmal1; nopv ; nopv2
+; CHECK-NEXT:    mova r24, #0; movxm ls, #.LBB0_1
+; CHECK-NEXT:    vlda.pop.ebs8 mxi_y0, [p0, lf0, r24]; movxm le, #.L_LEnd0
+; CHECK-NEXT:    add.nc lc, r2, #-2; vmov lfl0, cmal0
+; CHECK-NEXT:    vlda.pop.ebs8 mxi_y0, [p0, lf0, r24]; vmov lfh0, cmah0
+; CHECK-NEXT:    movs p2, p1; vmov sfh, cmah1
 ; CHECK-NEXT:  .LBB0_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vlda.pop.ebs8 mxi_y0, [p0, lf0, r24]; or r26, r0, r0; nopm ; nops ; nopb ; nopv
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vst.push.576 mxi_x0, [p2, sf, r26]
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop ; vlda.pop.ebs8 mxi_y0, [p0, lf0, r24]; nopb ; nops ; or r26, r0, r0; nopm ; nopv ; nopv2
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; vst.push.576 mxi_x0, [p2, sf, r26]; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:  // %bb.2: // %exit
-; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
+; CHECK-NEXT:    nopa ; or r26, r0, r0
+; CHECK-NEXT:    vst.push.576 mxi_x0, [p2, sf, r26]
+; CHECK-NEXT:    or r26, r0, r0
+; CHECK-NEXT:    vst.push.576 mxi_x0, [p2, sf, r26]; ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
