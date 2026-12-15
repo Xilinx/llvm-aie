@@ -655,6 +655,9 @@ class AIE4Scalar20RegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName
       : AIE4RegisterClassSpillSize<20, 32, 32, [i20], reglist, idx>;
 
 def eP : AIE4Scalar20RegisterClass<(add p0, p1, p2, p3, p4, p5, p6, p7)>;
+// Pointer registers that can hold an indirect tail call's target: not the
+// callee-saved p6 and p7, which the epilogue restores before the jump.
+def eP_TC : AIE4Scalar20RegisterClass<(add p0, p1, p2, p3, p4, p5)>;
 def ePS : AIE4Scalar20RegisterClass<(add p0, p1)>;
 def mPfs : AIE4Scalar20RegisterClass<(add p2)>;
 def mPa : AIE4Scalar20RegisterClass<(add eP)>;

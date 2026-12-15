@@ -13,12 +13,10 @@
 
 ; The target of an indirect tail call must not be in a callee-saved register
 ; (p6, p7): the epilogue restores it before the jump.
-; FIXME: ind6, ind5_p5_busy and ind5_target_arg put the target in p6, which
-; the epilogue restores before the jump.
 
 @tab = external global [4 x ptr], align 4
 
-; Five pointer arguments.
+; Five pointer arguments: the target takes p5.
 define void @ind5(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, i32 %k) {
   ; AIE2-LABEL: name: ind5
   ; AIE2: bb.0.entry:
@@ -70,67 +68,80 @@ entry:
   ret void
 }
 
-; Six pointer arguments take every pointer register that is not callee-saved.
+; Six pointer arguments take every pointer register that is not callee-saved:
+; no tail call.
 define void @ind6(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k) {
   ; AIE2-LABEL: name: ind6
   ; AIE2: bb.0.entry:
   ; AIE2-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $r0, $p6
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT:   frame-setup PADD_sp_imm_pseudo 32, implicit-def $sp, implicit $sp
-  ; AIE2-NEXT:   ST_dms_spill killed $p6, -32, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2-NEXT:   ST_dms_spill killed $lr, -32, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2-NEXT:   ST_dms_spill killed $p6, -28, implicit $sp :: (store (s32) into %stack.1)
   ; AIE2-NEXT:   renamable $r1 = MOV_RLC_imm10_pseudo 2
   ; AIE2-NEXT:   renamable $r0 = nsw LSHL killed renamable $r0, killed renamable $r1
   ; AIE2-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie2-global) @tab
   ; AIE2-NEXT:   renamable $dj0 = COPY killed renamable $r0
   ; AIE2-NEXT:   renamable $p6 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
-  ; AIE2-NEXT:   $p6 = LDA_dms_spill -32, implicit $sp :: (load (s32) from %stack.0)
+  ; AIE2-NEXT:   PseudoJL_IND killed renamable $p6, csr_aie2, implicit-def $lr, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2-NEXT:   $p6 = LDA_dms_spill -28, implicit $sp :: (load (s32) from %stack.1)
+  ; AIE2-NEXT:   $lr = LDA_dms_spill -32, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2-NEXT:   frame-destroy PADD_sp_imm_pseudo -32, implicit-def $sp, implicit $sp
-  ; AIE2-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2-NEXT:   PseudoRET implicit $lr
   ;
   ; AIE2P-LABEL: name: ind6
   ; AIE2P: bb.0.entry:
   ; AIE2P-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $r0, $p6
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT:   frame-setup PADDXM_pstm_sp_imm 64, implicit-def $sp, implicit $sp
-  ; AIE2P-NEXT:   ST_dms_sts_spill killed $p6, -64, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2P-NEXT:   ST_dms_sts_spill killed $lr, -64, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2P-NEXT:   ST_dms_sts_spill killed $p6, -60, implicit $sp :: (store (s32) into %stack.1)
   ; AIE2P-NEXT:   renamable $r1 = MOV_RLC_imm11_pseudo 2
   ; AIE2P-NEXT:   renamable $r0 = nsw LSHL killed renamable $r0, killed renamable $r1
   ; AIE2P-NEXT:   renamable $p6 = MOVXM target-flags(aie2p-global) @tab
   ; AIE2P-NEXT:   renamable $dj0 = COPY killed renamable $r0
   ; AIE2P-NEXT:   renamable $p6 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
-  ; AIE2P-NEXT:   $p6 = LDA_dms_lda_spill -64, implicit $sp :: (load (s32) from %stack.0)
+  ; AIE2P-NEXT:   PseudoJL_IND killed renamable $p6, csr_aie2p, implicit-def $lr, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2P-NEXT:   $p6 = LDA_dms_lda_spill -60, implicit $sp :: (load (s32) from %stack.1)
+  ; AIE2P-NEXT:   $lr = LDA_dms_lda_spill -64, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2P-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2P-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2p, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2P-NEXT:   PseudoRET implicit $lr
   ;
   ; AIE2PS-LABEL: name: ind6
   ; AIE2PS: bb.0.entry:
   ; AIE2PS-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $r0, $p6
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT:   frame-setup PADDXM_pstm_sp_imm 64, implicit-def $sp, implicit $sp
-  ; AIE2PS-NEXT:   ST_dms_sts_scalar_spill killed $p6, -64, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2PS-NEXT:   ST_dms_sts_scalar_spill killed $lr, -64, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE2PS-NEXT:   ST_dms_sts_scalar_spill killed $p6, -60, implicit $sp :: (store (s32) into %stack.1)
   ; AIE2PS-NEXT:   renamable $r2 = MOV_RLC_imm11_pseudo 2
   ; AIE2PS-NEXT:   renamable $r0 = nsw LSHL killed renamable $r0, killed renamable $r2
   ; AIE2PS-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie2ps-global) @tab
   ; AIE2PS-NEXT:   renamable $dj0 = COPY killed renamable $r0
   ; AIE2PS-NEXT:   renamable $p6 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
-  ; AIE2PS-NEXT:   $p6 = LDA_dms_lda_scalar_spill -64, implicit $sp :: (load (s32) from %stack.0)
+  ; AIE2PS-NEXT:   PseudoJL_IND killed renamable $p6, csr_aie2ps, implicit-def $lr, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2PS-NEXT:   $p6 = LDA_dms_lda_scalar_spill -60, implicit $sp :: (load (s32) from %stack.1)
+  ; AIE2PS-NEXT:   $lr = LDA_dms_lda_scalar_spill -64, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2PS-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2PS-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2ps, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE2PS-NEXT:   PseudoRET implicit $lr
   ;
   ; AIE4-LABEL: name: ind6
   ; AIE4: bb.0.entry:
   ; AIE4-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $r0, $p6
   ; AIE4-NEXT: {{  $}}
   ; AIE4-NEXT:   frame-setup PADDXM_pstm_sp_imm 128, implicit-def $sp, implicit $sp
-  ; AIE4-NEXT:   ST_dms_sts_scalar_spill killed $p6, -128, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE4-NEXT:   ST_dms_sts_scalar_spill killed $lr, -128, implicit $sp :: (store (s32) into %stack.0)
+  ; AIE4-NEXT:   ST_dms_sts_scalar_spill killed $p6, -124, implicit $sp :: (store (s32) into %stack.1)
   ; AIE4-NEXT:   renamable $r2 = MOV_RLC_imm11_pseudo 2
   ; AIE4-NEXT:   renamable $r0 = nsw LSHL killed renamable $r0, killed renamable $r2
   ; AIE4-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie4-global) @tab
   ; AIE4-NEXT:   renamable $dj0 = COPY killed renamable $r0
   ; AIE4-NEXT:   renamable $p6 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
-  ; AIE4-NEXT:   $p6 = LDA_dms_lda_scalar_spill -128, implicit $sp :: (load (s32) from %stack.0)
+  ; AIE4-NEXT:   PseudoJL_IND killed renamable $p6, csr_aie4, implicit-def $lr, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE4-NEXT:   $p6 = LDA_dms_lda_scalar_spill -124, implicit $sp :: (load (s32) from %stack.1)
+  ; AIE4-NEXT:   $lr = LDA_dms_lda_scalar_spill -128, implicit $sp :: (load (s32) from %stack.0)
   ; AIE4-NEXT:   frame-destroy PADDXM_pstm_sp_imm -128, implicit-def $sp, implicit $sp
-  ; AIE4-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie4, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4, implicit $p5
+  ; AIE4-NEXT:   PseudoRET implicit $lr
 entry:
   %arrayidx = getelementptr inbounds ptr, ptr @tab, i32 %k
   %t = load ptr, ptr %arrayidx, align 4
@@ -139,7 +150,7 @@ entry:
 }
 
 ; Five pointer arguments while the caller's sixth pointer, in p5, is still in
-; use when the target is loaded.
+; use when the target is loaded: the target takes p5 after that use.
 define void @ind5_p5_busy(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k) {
   ; AIE2-LABEL: name: ind5_p5_busy
   ; AIE2: bb.0.entry:
@@ -151,11 +162,12 @@ define void @ind5_p5_busy(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k
   ; AIE2-NEXT:   renamable $r1 = nsw LSHL renamable $r0, killed renamable $r1
   ; AIE2-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie2-global) @tab
   ; AIE2-NEXT:   renamable $dj0 = COPY killed renamable $r1
-  ; AIE2-NEXT:   renamable $p6 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
+  ; AIE2-NEXT:   renamable $r1 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
   ; AIE2-NEXT:   ST_dms_sts_idx_imm killed renamable $r0, killed renamable $p5, 0 :: (volatile store (s32) into %ir.f)
+  ; AIE2-NEXT:   renamable $p5 = COPY killed renamable $r1
   ; AIE2-NEXT:   $p6 = LDA_dms_spill -32, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2-NEXT:   frame-destroy PADD_sp_imm_pseudo -32, implicit-def $sp, implicit $sp
-  ; AIE2-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE2P-LABEL: name: ind5_p5_busy
   ; AIE2P: bb.0.entry:
@@ -167,11 +179,12 @@ define void @ind5_p5_busy(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k
   ; AIE2P-NEXT:   renamable $r1 = nsw LSHL renamable $r0, killed renamable $r1
   ; AIE2P-NEXT:   renamable $p6 = MOVXM target-flags(aie2p-global) @tab
   ; AIE2P-NEXT:   renamable $dj0 = COPY killed renamable $r1
-  ; AIE2P-NEXT:   renamable $p6 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
+  ; AIE2P-NEXT:   renamable $r1 = LDA_dms_lda_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
   ; AIE2P-NEXT:   ST_dms_sts_idx_imm killed renamable $r0, killed renamable $p5, 0 :: (volatile store (s32) into %ir.f)
+  ; AIE2P-NEXT:   renamable $p5 = COPY killed renamable $r1
   ; AIE2P-NEXT:   $p6 = LDA_dms_lda_spill -64, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2P-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2P-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2p, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2P-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2p, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE2PS-LABEL: name: ind5_p5_busy
   ; AIE2PS: bb.0.entry:
@@ -183,11 +196,12 @@ define void @ind5_p5_busy(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k
   ; AIE2PS-NEXT:   renamable $r2 = nsw LSHL renamable $r0, killed renamable $r2
   ; AIE2PS-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie2ps-global) @tab
   ; AIE2PS-NEXT:   renamable $dj0 = COPY killed renamable $r2
-  ; AIE2PS-NEXT:   renamable $p6 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
+  ; AIE2PS-NEXT:   renamable $r1 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
   ; AIE2PS-NEXT:   ST_dms_sts_scalar_st_idx_imm killed renamable $r0, killed renamable $p5, 0 :: (volatile store (s32) into %ir.f)
+  ; AIE2PS-NEXT:   renamable $p5 = COPY killed renamable $r1
   ; AIE2PS-NEXT:   $p6 = LDA_dms_lda_scalar_spill -64, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2PS-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2PS-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2ps, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2PS-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2ps, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE4-LABEL: name: ind5_p5_busy
   ; AIE4: bb.0.entry:
@@ -199,11 +213,12 @@ define void @ind5_p5_busy(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k
   ; AIE4-NEXT:   renamable $r2 = nsw LSHL renamable $r0, killed renamable $r2
   ; AIE4-NEXT:   renamable $p6 = MOVXM_lng_cg target-flags(aie4-global) @tab
   ; AIE4-NEXT:   renamable $dj0 = COPY killed renamable $r2
-  ; AIE4-NEXT:   renamable $p6 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
+  ; AIE4-NEXT:   renamable $r2 = LDA_dms_lda_scalar_ld_idx killed renamable $p6, killed renamable $dj0 :: (load (p0) from %ir.arrayidx, align 4)
   ; AIE4-NEXT:   ST_dms_sts_scalar_st_idx_imm killed renamable $r0, killed renamable $p5, 0 :: (volatile store (s32) into %ir.f)
+  ; AIE4-NEXT:   renamable $p5 = COPY killed renamable $r2
   ; AIE4-NEXT:   $p6 = LDA_dms_lda_scalar_spill -128, implicit $sp :: (load (s32) from %stack.0)
   ; AIE4-NEXT:   frame-destroy PADDXM_pstm_sp_imm -128, implicit-def $sp, implicit $sp
-  ; AIE4-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie4, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE4-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie4, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
 entry:
   %arrayidx = getelementptr inbounds ptr, ptr @tab, i32 %k
   %t = load ptr, ptr %arrayidx, align 4
@@ -212,39 +227,34 @@ entry:
   ret void
 }
 
-; The target arrives in p0 and the arguments move down to p0-p4.
+; The target arrives in p0 and the arguments move down to p0-p4: the target
+; moves to p5.
 define void @ind5_target_arg(ptr %t, ptr %a, ptr %b, ptr %c, ptr %d, ptr %e) {
   ; AIE2-LABEL: name: ind5_target_arg
   ; AIE2: bb.0.entry:
-  ; AIE2-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $p6
+  ; AIE2-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5
   ; AIE2-NEXT: {{  $}}
-  ; AIE2-NEXT:   frame-setup PADD_sp_imm_pseudo 32, implicit-def $sp, implicit $sp
-  ; AIE2-NEXT:   ST_dms_spill killed $p6, -32, implicit $sp :: (store (s32) into %stack.0)
-  ; AIE2-NEXT:   renamable $p6 = COPY $p0
+  ; AIE2-NEXT:   renamable $r0 = COPY $p0
   ; AIE2-NEXT:   renamable $p0 = COPY $p1
   ; AIE2-NEXT:   renamable $p1 = COPY $p2
   ; AIE2-NEXT:   renamable $p2 = COPY $p3
   ; AIE2-NEXT:   renamable $p3 = COPY $p4
   ; AIE2-NEXT:   renamable $p4 = COPY $p5
-  ; AIE2-NEXT:   $p6 = LDA_dms_spill -32, implicit $sp :: (load (s32) from %stack.0)
-  ; AIE2-NEXT:   frame-destroy PADD_sp_imm_pseudo -32, implicit-def $sp, implicit $sp
-  ; AIE2-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2-NEXT:   renamable $p5 = COPY killed renamable $r0
+  ; AIE2-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE2P-LABEL: name: ind5_target_arg
   ; AIE2P: bb.0.entry:
-  ; AIE2P-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5, $p6
+  ; AIE2P-NEXT:   liveins: $p0, $p1, $p2, $p3, $p4, $p5
   ; AIE2P-NEXT: {{  $}}
-  ; AIE2P-NEXT:   frame-setup PADDXM_pstm_sp_imm 64, implicit-def $sp, implicit $sp
-  ; AIE2P-NEXT:   ST_dms_sts_spill killed $p6, -64, implicit $sp :: (store (s32) into %stack.0)
-  ; AIE2P-NEXT:   renamable $p6 = COPY $p0
+  ; AIE2P-NEXT:   renamable $r0 = COPY $p0
   ; AIE2P-NEXT:   renamable $p0 = COPY $p1
   ; AIE2P-NEXT:   renamable $p1 = COPY $p2
   ; AIE2P-NEXT:   renamable $p2 = COPY $p3
   ; AIE2P-NEXT:   renamable $p3 = COPY $p4
   ; AIE2P-NEXT:   renamable $p4 = COPY $p5
-  ; AIE2P-NEXT:   $p6 = LDA_dms_lda_spill -64, implicit $sp :: (load (s32) from %stack.0)
-  ; AIE2P-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2P-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2p, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2P-NEXT:   renamable $p5 = COPY killed renamable $r0
+  ; AIE2P-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2p, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE2PS-LABEL: name: ind5_target_arg
   ; AIE2PS: bb.0.entry:
@@ -252,15 +262,16 @@ define void @ind5_target_arg(ptr %t, ptr %a, ptr %b, ptr %c, ptr %d, ptr %e) {
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT:   frame-setup PADDXM_pstm_sp_imm 64, implicit-def $sp, implicit $sp
   ; AIE2PS-NEXT:   ST_dms_sts_scalar_spill killed $p6, -64, implicit $sp :: (store (s32) into %stack.0)
-  ; AIE2PS-NEXT:   renamable $p6 = COPY $p0
+  ; AIE2PS-NEXT:   renamable $p6 = COPY $p2
+  ; AIE2PS-NEXT:   renamable $p2 = COPY $p3
+  ; AIE2PS-NEXT:   renamable $p3 = COPY $p4
+  ; AIE2PS-NEXT:   renamable $p4 = COPY $p5
+  ; AIE2PS-NEXT:   renamable $p5 = COPY $p0
   ; AIE2PS-NEXT:   renamable $p0 = COPY $p1
-  ; AIE2PS-NEXT:   $p1 = COPY killed renamable $p2
-  ; AIE2PS-NEXT:   $p2 = COPY killed renamable $p3
-  ; AIE2PS-NEXT:   $p3 = COPY killed renamable $p4
-  ; AIE2PS-NEXT:   $p4 = COPY killed renamable $p5
+  ; AIE2PS-NEXT:   $p1 = COPY killed renamable $p6
   ; AIE2PS-NEXT:   $p6 = LDA_dms_lda_scalar_spill -64, implicit $sp :: (load (s32) from %stack.0)
   ; AIE2PS-NEXT:   frame-destroy PADDXM_pstm_sp_imm -64, implicit-def $sp, implicit $sp
-  ; AIE2PS-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie2ps, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE2PS-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie2ps, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
   ;
   ; AIE4-LABEL: name: ind5_target_arg
   ; AIE4: bb.0.entry:
@@ -268,22 +279,23 @@ define void @ind5_target_arg(ptr %t, ptr %a, ptr %b, ptr %c, ptr %d, ptr %e) {
   ; AIE4-NEXT: {{  $}}
   ; AIE4-NEXT:   frame-setup PADDXM_pstm_sp_imm 128, implicit-def $sp, implicit $sp
   ; AIE4-NEXT:   ST_dms_sts_scalar_spill killed $p6, -128, implicit $sp :: (store (s32) into %stack.0)
-  ; AIE4-NEXT:   renamable $p6 = COPY $p0
+  ; AIE4-NEXT:   renamable $p6 = COPY $p2
+  ; AIE4-NEXT:   renamable $p2 = COPY $p3
+  ; AIE4-NEXT:   renamable $p3 = COPY $p4
+  ; AIE4-NEXT:   renamable $p4 = COPY $p5
+  ; AIE4-NEXT:   renamable $p5 = COPY $p0
   ; AIE4-NEXT:   renamable $p0 = COPY $p1
-  ; AIE4-NEXT:   $p1 = COPY killed renamable $p2
-  ; AIE4-NEXT:   $p2 = COPY killed renamable $p3
-  ; AIE4-NEXT:   $p3 = COPY killed renamable $p4
-  ; AIE4-NEXT:   $p4 = COPY killed renamable $p5
+  ; AIE4-NEXT:   $p1 = COPY killed renamable $p6
   ; AIE4-NEXT:   $p6 = LDA_dms_lda_scalar_spill -128, implicit $sp :: (load (s32) from %stack.0)
   ; AIE4-NEXT:   frame-destroy PADDXM_pstm_sp_imm -128, implicit-def $sp, implicit $sp
-  ; AIE4-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p6, csr_aie4, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
+  ; AIE4-NEXT:   PseudoJ_TCO_jump_ind killed renamable $p5, csr_aie4, implicit $p0, implicit $p1, implicit $p2, implicit $p3, implicit $p4
 entry:
   tail call void %t(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e)
   ret void
 }
 
 ; The returned pointer reserves p0, so the six pointer arguments take p1-p5
-; and the stack.
+; and the stack: the target takes p0.
 define ptr @ind6_ret_ptr(ptr %a, ptr %b, ptr %c, ptr %d, ptr %e, ptr %f, i32 %k) {
   ; AIE2-LABEL: name: ind6_ret_ptr
   ; AIE2: bb.0.entry:

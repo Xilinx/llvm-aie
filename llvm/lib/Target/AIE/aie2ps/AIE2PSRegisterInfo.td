@@ -254,6 +254,9 @@ foreach i = 0 - 7 in {
 
 def ePS : AIE2PS20BitRegisterClass<(add p0, p1)>;
 def eP : AIE2PS20BitRegisterClass<(add p0, p1, p2, p3, p4, p5, p6, p7)>;
+// Pointer registers that can hold an indirect tail call's target: not the
+// callee-saved p6 and p7, which the epilogue restores before the jump.
+def eP_TC : AIE2PS20BitRegisterClass<(add p0, p1, p2, p3, p4, p5)>;
 def mPfs : AIE2PS20BitRegisterClass<(add p2)>;
 def mPfb : AIE2PS20BitRegisterClass<(add ePS)>;
 def mPfa : AIE2PS20BitRegisterClass<(add ePS)>;
