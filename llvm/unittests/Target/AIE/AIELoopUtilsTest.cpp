@@ -35,7 +35,8 @@ MDNode *makeRange(LLVMContext &Context, StringRef Key,
   SmallVector<Metadata *, 3> Operands{MDString::get(Context, Key)};
   for (int64_t Bound : Bounds)
     Operands.push_back(ConstantAsMetadata::get(
-        ConstantInt::get(Type::getInt32Ty(Context), Bound)));
+        ConstantInt::get(Type::getInt32Ty(Context), Bound,
+                         /*IsSigned=*/true)));
   return MDNode::get(Context, Operands);
 }
 
