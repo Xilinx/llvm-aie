@@ -380,15 +380,15 @@ body:             |
   ; CHECK-NEXT: Args:
   ; CHECK-NEXT:   - String:          Schedule found
   ; CHECK-NEXT:   - Pipeliner:       postpipeliner
-  ; CHECK-NEXT:   - II:              '20'
+  ; CHECK-NEXT:   - II:              '18'
   ; CHECK-NEXT:   - NS:              '3'
   ; CHECK-NEXT:   - Loop:            bb.1.for.body
   ; CHECK-NEXT:   - Prologue:        bb.0.entry
-  ; CHECK-NEXT:   - PrologueBundles: '44'
+  ; CHECK-NEXT:   - PrologueBundles: '39'
   ; CHECK-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; CHECK-NEXT:   - EpilogueBundles: '30'
+  ; CHECK-NEXT:   - EpilogueBundles: '31'
   ; CHECK-NEXT:   - VregMode:        Virtual
-  ; CHECK-NEXT:   - SchedHeuristic:  Config_60_1_0_Latest_Sibling_Run0
+  ; CHECK-NEXT:   - SchedHeuristic:  Config_54_1_0_EffHeight_Latest_Run24
   ; CHECK-NEXT:   - AllocHeuristic:  scarce register class scoring
   ; CHECK-NEXT: ...
   ; NOHINT: --- !Passed

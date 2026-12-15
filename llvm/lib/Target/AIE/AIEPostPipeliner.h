@@ -328,6 +328,10 @@ class PostPipeliner {
   /// don't find a solution.
   int TargetII = 0;
 
+  /// The runs of each heuristic that converges: the
+  /// aie-postpipeliner-heuristic-runs option or its loop hint.
+  int ConvergingRuns = 0;
+
   /// The Preheader of the loop.
   MachineBasicBlock *Preheader = nullptr;
 
