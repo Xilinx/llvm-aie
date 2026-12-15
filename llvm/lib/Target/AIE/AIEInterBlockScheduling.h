@@ -148,6 +148,10 @@ public:
   int II = 0;
   // The number of II steps we've made from the minimum
   int IITries = 0;
+  // The largest II and the most II steps to try for this loop: the
+  // aie-postpipeliner-maxii / -maxtry-ii options or their loop hints.
+  int MaxII = 0;
+  int MaxIITries = 0;
   // Results from the convergence test
   int MaxLatencyExtent = 0;
   int MaxResourceExtent = 0;

@@ -225,16 +225,14 @@ body:             |
   ; CHECK-NEXT: Function:        few_iters_maxii
   ; CHECK-NEXT: Args:
   ; CHECK-NEXT:   - String:          Schedule found
-  ; CHECK-NEXT:   - Pipeliner:       postpipeliner
-  ; CHECK-NEXT:   - II:              '7'
-  ; CHECK-NEXT:   - NS:              '2'
+  ; CHECK-NEXT:   - Pipeliner:       loop-aware
+  ; CHECK-NEXT:   - II:              '14'
+  ; CHECK-NEXT:   - NS:              '1'
   ; CHECK-NEXT:   - Loop:            bb.1.for.body
   ; CHECK-NEXT:   - Prologue:        bb.0.entry
-  ; CHECK-NEXT:   - PrologueBundles: '7'
+  ; CHECK-NEXT:   - PrologueBundles: '6'
   ; CHECK-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; CHECK-NEXT:   - EpilogueBundles: '10'
-  ; CHECK-NEXT:   - VregMode:        Physical
-  ; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_21_1_0_NodeNum
+  ; CHECK-NEXT:   - EpilogueBundles: '6'
   ; CHECK-NEXT: ...
   bb.0.entry (align 16):
     successors: %bb.1(0x80000000)
@@ -275,16 +273,14 @@ body:             |
   ; CHECK-NEXT: Function:        few_iters_maxtry
   ; CHECK-NEXT: Args:
   ; CHECK-NEXT:   - String:          Schedule found
-  ; CHECK-NEXT:   - Pipeliner:       postpipeliner
-  ; CHECK-NEXT:   - II:              '7'
-  ; CHECK-NEXT:   - NS:              '2'
+  ; CHECK-NEXT:   - Pipeliner:       loop-aware
+  ; CHECK-NEXT:   - II:              '14'
+  ; CHECK-NEXT:   - NS:              '1'
   ; CHECK-NEXT:   - Loop:            bb.1.for.body
   ; CHECK-NEXT:   - Prologue:        bb.0.entry
-  ; CHECK-NEXT:   - PrologueBundles: '7'
+  ; CHECK-NEXT:   - PrologueBundles: '6'
   ; CHECK-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; CHECK-NEXT:   - EpilogueBundles: '10'
-  ; CHECK-NEXT:   - VregMode:        Physical
-  ; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_21_1_0_NodeNum
+  ; CHECK-NEXT:   - EpilogueBundles: '6'
   ; CHECK-NEXT: ...
   bb.0.entry (align 16):
     successors: %bb.1(0x80000000)
@@ -326,15 +322,15 @@ body:             |
   ; CHECK-NEXT: Args:
   ; CHECK-NEXT:   - String:          Schedule found
   ; CHECK-NEXT:   - Pipeliner:       postpipeliner
-  ; CHECK-NEXT:   - II:              '1'
-  ; CHECK-NEXT:   - NS:              '14'
+  ; CHECK-NEXT:   - II:              '4'
+  ; CHECK-NEXT:   - NS:              '4'
   ; CHECK-NEXT:   - Loop:            bb.1.for.body
   ; CHECK-NEXT:   - Prologue:        bb.0.entry
-  ; CHECK-NEXT:   - PrologueBundles: '13'
+  ; CHECK-NEXT:   - PrologueBundles: '12'
   ; CHECK-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; CHECK-NEXT:   - EpilogueBundles: '16'
+  ; CHECK-NEXT:   - EpilogueBundles: '13'
   ; CHECK-NEXT:   - VregMode:        Physical
-  ; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_15_1_0_NodeNum
+  ; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_20_1_0_NodeNum
   ; CHECK-NEXT: ...
   bb.0.entry (align 16):
     successors: %bb.1(0x80000000)
