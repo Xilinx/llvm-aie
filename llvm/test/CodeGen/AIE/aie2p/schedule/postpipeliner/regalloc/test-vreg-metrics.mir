@@ -28,13 +28,15 @@
 # NOTE: Status quo - II=6
 # METRICS: AIEPostRegAlloc::allocate for 14 live ranges, II=6
 # METRICS-NEXT: Available 26 register units
-# METRICS-NEXT: RC interference: VEC512 -> VEC1024 weight=200 (avg 12/6)
-# METRICS-NEXT: RC interference: VEC512 -> VEC576 weight=100 (avg 12/12)
-# METRICS-NEXT: RC interference: VEC1024 -> VEC512 weight=100 (avg 12/12)
-# METRICS-NEXT: RC interference: VEC1024 -> VEC576 weight=100 (avg 12/12)
-# METRICS-NEXT: RC interference: VEC576 -> VEC512 weight=100 (avg 12/12)
-# METRICS-NEXT: RC interference: VEC576 -> VEC1024 weight=200 (avg 12/6)
-# METRICS-NEXT: === Virtual Register Metrics Dump ===
+# The interference pairs print in the DenseSet order of their register class
+# ids.
+# METRICS-DAG: RC interference: VEC512 -> VEC1024 weight=200 (avg 12/6)
+# METRICS-DAG: RC interference: VEC512 -> VEC576 weight=100 (avg 12/12)
+# METRICS-DAG: RC interference: VEC1024 -> VEC512 weight=100 (avg 12/12)
+# METRICS-DAG: RC interference: VEC1024 -> VEC576 weight=100 (avg 12/12)
+# METRICS-DAG: RC interference: VEC576 -> VEC512 weight=100 (avg 12/12)
+# METRICS-DAG: RC interference: VEC576 -> VEC1024 weight=200 (avg 12/6)
+# METRICS: === Virtual Register Metrics Dump ===
 # METRICS-NEXT: Total Virtual Registers: 14
 # METRICS-EMPTY:
 # METRICS-NEXT: LRIdx     RegClass                 Avail  Pure  Alias  TotalUnits  MaxWidth  Duration
