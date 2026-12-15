@@ -61,6 +61,10 @@ let GeneratePressureSet = false in
   def SPARSEVEC640 : AIE2Vector640RegisterClass<(add eQQXEs, eQQXOs)>;
 
 let Namespace = "AIE2" in {
+  // Pointer registers that can hold an indirect tail call's target: not the
+  // callee-saved p6 and p7, which the epilogue restores before the jump.
+  def eP_TC : AIE220BitRegisterClass<(add p0, p1, p2, p3, p4, p5)>;
+
   // This is a strange class, but llvm would define it anyway by performing an
   // "AND" on e.g. the alu and eR register classes.
   // Here, we just give it a more explicit name.

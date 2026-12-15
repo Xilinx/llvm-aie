@@ -57,7 +57,7 @@ let hasDelaySlot = true, isBranch = true, isTerminator = true,
     let isCall = true, isReturn = true in {
     def PseudoJ_TCO_jump_imm : Pseudo<(outs), (ins cpmaddr:$cpmaddr)>,
         PreSchedInstExpansion<J_lng, DelayedSchedBarrier>;
-    def PseudoJ_TCO_jump_ind : Pseudo<(outs), (ins eP:$mPm)>,
+    def PseudoJ_TCO_jump_ind : Pseudo<(outs), (ins eP_TC:$mPm)>,
         PreSchedInstExpansion<J_alumv_or, DelayedSchedBarrier>;
     }
 }

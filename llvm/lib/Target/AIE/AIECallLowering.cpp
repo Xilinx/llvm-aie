@@ -760,6 +760,25 @@ determineCallPreservedMask(MachineFunction &MF,
   return CustomMask;
 }
 
+/// Return true if an indirect tail call whose arguments are in \p ArgRegs has a
+/// register left for its target: one of the indirect tail call pseudo's operand
+/// class that no argument occupies. That class leaves out the callee-saved
+/// registers, which the epilogue restores before the jump.
+static bool hasIndirectTailCallTargetReg(const MachineFunction &MF,
+                                         ArrayRef<Register> ArgRegs) {
+  const auto &TII =
+      *static_cast<const AIEBaseInstrInfo *>(MF.getSubtarget().getInstrInfo());
+  const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
+  const TargetRegisterClass *RC = TII.getRegClass(
+      TII.get(TII.getCallOpcode(MF, /*IsIndirect=*/true, /*IsTailCall=*/true)),
+      0);
+  assert(RC && "Indirect tail call without a register class for its target");
+  return any_of(*RC, [&](MCPhysReg Reg) {
+    return none_of(ArgRegs,
+                   [&](Register Arg) { return TRI.regsOverlap(Arg, Reg); });
+  });
+}
+
 bool AIECallLowering::areCalleeArgsTailCallable(
     CallLoweringInfo &Info, MachineFunction &MF,
     SmallVectorImpl<ArgInfo> &OrigInArgs,
@@ -810,6 +829,12 @@ bool AIECallLowering::areCalleeArgsTailCallable(
   if (!determineAssignments(CalleeAssigner, OutAA.getArgInfos(),
                             OutAA.getCCInfo()))
     return false;
+
+  if (Info.Callee.isReg() &&
+      !hasIndirectTailCallTargetReg(MF, OutAA.getAssignedRegisters())) {
+    LLVM_DEBUG(dbgs() << "No register left for the indirect call's target.\n");
+    return false;
+  }
 
   auto &FuncInfo = *MF.getInfo<AIEMachineFunctionInfo>();
   if (OutAA.getCCInfo().getStackSize() > FuncInfo.getBytesInStackArgArea()) {
