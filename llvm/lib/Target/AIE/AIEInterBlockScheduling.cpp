@@ -1333,44 +1333,30 @@ void addFixedInstrs(const InsertDescriptor &Fixed, InterBlockEdges &DAG,
   }
 }
 
-// Kernel instructions that Fixed.Clones were copied from. Those kernel MIs
-// already have a clone on this side; skip them when adding loop bundles.
-SmallPtrSet<const MachineInstr *, 16>
-originalsOfClones(const InsertDescriptor &Fixed,
-                  const MaterializationTracker &MatTracker) {
-  SmallPtrSet<const MachineInstr *, 16> Origs;
-  for (MachineInstr *Clone : Fixed.Clones)
-    Origs.insert(MatTracker.getUltimateOriginal(Clone));
-  return Origs;
-}
-
-// Add Bundles[Begin, End) from a pipelined loop, skipping originals that
-// already have a clone on this edge (Skip).
+// Add Bundles[Begin, End) from a pipelined loop. Every kernel instruction is
+// added, including those that have a prologue or epilogue clone on this edge:
+// the clone belongs to another iteration, so it does not carry the memory
+// accesses of the kernel copy, nor its register accesses once the clone has
+// been renamed.
 void addLoopBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                    int Begin, int End,
-                    const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+                    int Begin, int End) {
   for (int I = Begin; I < End; ++I)
     for (MachineInstr *MI : Bundles[I].getInstrs())
-      if (!Skip.contains(MI))
-        DAG.addNode(MI);
+      DAG.addNode(MI);
 }
 
-// First Horizon of the kernel, minus ops that have a prologue clone: TopFixed
-// on an edge into the loop (last-stage only).
+// First Horizon of the kernel: TopFixed on an edge into the loop.
 void addLoopHeadBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                        int Horizon,
-                        const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+                        int Horizon) {
   const int L = (int)Bundles.size();
-  addLoopBundles(DAG, Bundles, 0, std::min(L, Horizon), Skip);
+  addLoopBundles(DAG, Bundles, 0, std::min(L, Horizon));
 }
 
-// Last Horizon of the kernel, minus ops that have an epilogue clone: BotFixed
-// on an edge out of the loop (first-stage only).
+// Last Horizon of the kernel: BotFixed on an edge out of the loop.
 void addLoopTailBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                        int Horizon,
-                        const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+                        int Horizon) {
   const int L = (int)Bundles.size();
-  addLoopBundles(DAG, Bundles, std::max(0, L - Horizon), L, Skip);
+  addLoopBundles(DAG, Bundles, std::max(0, L - Horizon), L);
 }
 
 // Depth counts back from the end of the loop, so the last bundle is -1, one
@@ -1406,24 +1392,22 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
   // Each side is TopFixed, Free, BotFixed. A pipelined loop never contributes
   // free nodes: as predecessor its kernel is BotFixed; as successor its
   // kernel is TopFixed. Fixed nodes get edges to the free nodes only. Of the
-  // kernel, only the uncloned stage within ConflictHorizon is added:
-  // first-stage on the way out (no epilogue clone), last-stage on the way in
-  // (no prologue clone). BottomInsert / TopInsert contribute all their
+  // kernel, all instructions within ConflictHorizon of the boundary are
+  // added, of every stage. BottomInsert / TopInsert contribute all their
   // instructions, of every stage and iteration.
   //
   // Before the boundary this edge meets the predecessor's bottom region. A
-  // single-region pipelined predecessor contributes that first-stage kernel
-  // tail, all BotFixed. Any other one-region predecessor contributes its
-  // epilogue clones as TopFixed, then the bottom region's free instructions.
-  // A multi-region predecessor contributes only those free instructions.
+  // single-region pipelined predecessor contributes that kernel tail, all
+  // BotFixed. Any other one-region predecessor contributes its epilogue
+  // clones as TopFixed, then the bottom region's free instructions. A
+  // multi-region predecessor contributes only those free instructions.
   // Neither of the non-loop cases has a pre-depth.
   const bool PredOneRegion = &Pred.getTop() == &Pred.getBottom();
   const bool AddLoopTail = Pred.isPipelined() && PredOneRegion;
   if (AddLoopTail) {
     DAG.markFreeBegin();
     DAG.markFreeEnd();
-    addLoopTailBundles(DAG, Pred.getBottom().Bundles, HR->getConflictHorizon(),
-                       originalsOfClones(Succ.TopInsert, MatTracker));
+    addLoopTailBundles(DAG, Pred.getBottom().Bundles, HR->getConflictHorizon());
   } else {
     if (PredOneRegion)
       addFixedInstrs(Pred.TopInsert, DAG, PredBB);
@@ -1440,13 +1424,12 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
   DAG.markBoundary();
 
   // After the boundary. Epilogue clones as TopFixed. A pipelined successor
-  // contributes its last-stage kernel head as TopFixed with an empty free
-  // range; otherwise the successor's top-region free instructions. An empty
-  // region is an empty block, so it contributes no free nodes.
+  // contributes its kernel head as TopFixed with an empty free range;
+  // otherwise the successor's top-region free instructions. An empty region
+  // is an empty block, so it contributes no free nodes.
   addFixedInstrs(Succ.TopInsert, DAG, SuccBB);
   if (Succ.isPipelined()) {
-    addLoopHeadBundles(DAG, Succ.getTop().Bundles, HR->getConflictHorizon(),
-                       originalsOfClones(Pred.BottomInsert, MatTracker));
+    addLoopHeadBundles(DAG, Succ.getTop().Bundles, HR->getConflictHorizon());
     DAG.markFreeBegin();
     DAG.markFreeEnd();
   } else {

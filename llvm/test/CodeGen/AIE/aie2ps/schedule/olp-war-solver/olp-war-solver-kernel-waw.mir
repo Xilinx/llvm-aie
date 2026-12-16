@@ -39,9 +39,9 @@
   ; CHECK-NEXT:    // in Loop: Header=BB0_1 Depth=1
   ; CHECK-NEXT:    nopa ; nopb ; nopxm ; vmac dm0, dm3, x10, x5, r8
   ; CHECK-NEXT:    jnzd r3, r30, p5
-  ; CHECK-NEXT:    vmov cml3, cml5 // Delay Slot 5
-  ; CHECK-NEXT:    vmov cmh3, cmh5 // Delay Slot 4
-  ; CHECK-NEXT:    nop // Delay Slot 3
+  ; CHECK-NEXT:    nop // Delay Slot 5
+  ; CHECK-NEXT:    vmov cml3, cml5 // Delay Slot 4
+  ; CHECK-NEXT:    vmov cmh3, cmh5 // Delay Slot 3
   ; CHECK-NEXT:    nop // Delay Slot 2
   ; CHECK-NEXT:    vst.srs.4x dm0, s1, srssign0, [p3], #64 // Delay Slot 1
   ; CHECK-NEXT:  // %bb.4: // %exit
