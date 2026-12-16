@@ -259,6 +259,9 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .bitcastIf(typeInSet(0, {V4S16, V8S8}), Bitcast64BitVectorToV2S32)
       // 128-bit vectors are computed in a 512-bit vector, see legalizeBinOp.
       .customFor({V16S8, V8S16, V4S32})
+      // Bitwise operations do not depend on the element size: compute vectors
+      // of 64-bit elements on 32-bit elements.
+      .bitcastIf(typeInSet(0, AIE2AccumulatorTypes), bitcastAccToVectorType(0))
       .clampMaxNumElements(0, S8, 128)
       .clampMaxNumElements(0, S16, 64)
       .clampMaxNumElements(0, S32, 32);
@@ -270,6 +273,7 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .clampScalar(0, S32, S32)
       .scalarizeIf(typeIs(0, V2S32), 0)
       .bitcastIf(typeInSet(0, {V4S16, V8S8}), Bitcast64BitVectorToV2S32)
+      .bitcastIf(typeInSet(0, AIE2AccumulatorTypes), bitcastAccToVectorType(0))
       // AIE ISA supports only 512-bit vector xor
       .clampMaxNumElements(0, S8, 64)
       .clampMaxNumElements(0, S16, 32)

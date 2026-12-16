@@ -127,6 +127,40 @@ body:             |
     PseudoRET implicit $lr, implicit %2
 ...
 ---
+name:            and_vec_V4S64
+body:             |
+  bb.1.entry:
+    ; CHECK-LABEL: name: and_vec_V4S64
+    ; CHECK: [[DEF:%[0-9]+]]:_(<4 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF1:%[0-9]+]]:_(<4 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[DEF]](<4 x s64>)
+    ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<8 x s32>) = G_BITCAST [[DEF1]](<4 x s64>)
+    ; CHECK-NEXT: [[AND:%[0-9]+]]:_(<8 x s32>) = G_AND [[BITCAST]], [[BITCAST1]]
+    ; CHECK-NEXT: [[BITCAST2:%[0-9]+]]:_(<4 x s64>) = G_BITCAST [[AND]](<8 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<4 x s64>)
+    %0:_(<4 x s64>) = G_IMPLICIT_DEF
+    %1:_(<4 x s64>) = G_IMPLICIT_DEF
+    %2:_(<4 x s64>) = G_AND %0, %1
+    PseudoRET implicit $lr, implicit %2
+...
+---
+name:            and_vec_V8S64
+body:             |
+  bb.1.entry:
+    ; CHECK-LABEL: name: and_vec_V8S64
+    ; CHECK: [[DEF:%[0-9]+]]:_(<8 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF1:%[0-9]+]]:_(<8 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<16 x s32>) = G_BITCAST [[DEF]](<8 x s64>)
+    ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<16 x s32>) = G_BITCAST [[DEF1]](<8 x s64>)
+    ; CHECK-NEXT: [[AND:%[0-9]+]]:_(<16 x s32>) = G_AND [[BITCAST]], [[BITCAST1]]
+    ; CHECK-NEXT: [[BITCAST2:%[0-9]+]]:_(<8 x s64>) = G_BITCAST [[AND]](<16 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<8 x s64>)
+    %0:_(<8 x s64>) = G_IMPLICIT_DEF
+    %1:_(<8 x s64>) = G_IMPLICIT_DEF
+    %2:_(<8 x s64>) = G_AND %0, %1
+    PseudoRET implicit $lr, implicit %2
+...
+---
 name:            add_vec_V4S32
 body:             |
   bb.1.entry:
@@ -323,5 +357,43 @@ body:             |
     %0:_(<2 x s32>) = G_IMPLICIT_DEF
     %1:_(<2 x s32>) = G_IMPLICIT_DEF
     %2:_(<2 x s32>) = G_SUB %0, %1
+    PseudoRET implicit $lr, implicit %2
+...
+---
+name:            or_vec_V16S64
+body:             |
+  bb.1.entry:
+    ; CHECK-LABEL: name: or_vec_V16S64
+    ; CHECK: [[DEF:%[0-9]+]]:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF1:%[0-9]+]]:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[DEF]](<16 x s64>)
+    ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[DEF1]](<16 x s64>)
+    ; CHECK-NEXT: [[OR:%[0-9]+]]:_(<32 x s32>) = G_OR [[BITCAST]], [[BITCAST1]]
+    ; CHECK-NEXT: [[BITCAST2:%[0-9]+]]:_(<16 x s64>) = G_BITCAST [[OR]](<32 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<16 x s64>)
+    %0:_(<16 x s64>) = G_IMPLICIT_DEF
+    %1:_(<16 x s64>) = G_IMPLICIT_DEF
+    %2:_(<16 x s64>) = G_OR %0, %1
+    PseudoRET implicit $lr, implicit %2
+...
+---
+name:            xor_vec_V16S64
+body:             |
+  bb.1.entry:
+    ; CHECK-LABEL: name: xor_vec_V16S64
+    ; CHECK: [[DEF:%[0-9]+]]:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[DEF1:%[0-9]+]]:_(<16 x s64>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: [[BITCAST:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[DEF]](<16 x s64>)
+    ; CHECK-NEXT: [[BITCAST1:%[0-9]+]]:_(<32 x s32>) = G_BITCAST [[DEF1]](<16 x s64>)
+    ; CHECK-NEXT: [[UV:%[0-9]+]]:_(<16 x s32>), [[UV1:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[BITCAST]](<32 x s32>)
+    ; CHECK-NEXT: [[UV2:%[0-9]+]]:_(<16 x s32>), [[UV3:%[0-9]+]]:_(<16 x s32>) = G_UNMERGE_VALUES [[BITCAST1]](<32 x s32>)
+    ; CHECK-NEXT: [[XOR:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV]], [[UV2]]
+    ; CHECK-NEXT: [[XOR1:%[0-9]+]]:_(<16 x s32>) = G_XOR [[UV1]], [[UV3]]
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<32 x s32>) = G_CONCAT_VECTORS [[XOR]](<16 x s32>), [[XOR1]](<16 x s32>)
+    ; CHECK-NEXT: [[BITCAST2:%[0-9]+]]:_(<16 x s64>) = G_BITCAST [[CONCAT_VECTORS]](<32 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[BITCAST2]](<16 x s64>)
+    %0:_(<16 x s64>) = G_IMPLICIT_DEF
+    %1:_(<16 x s64>) = G_IMPLICIT_DEF
+    %2:_(<16 x s64>) = G_XOR %0, %1
     PseudoRET implicit $lr, implicit %2
 ...
