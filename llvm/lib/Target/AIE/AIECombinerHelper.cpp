@@ -4874,12 +4874,13 @@ bool llvm::matchFlattenNestedConcat(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
-/// Match G_AIE_PAD_VECTOR_UNDEF fed by G_AIE_UNPAD_VECTOR and combine to COPY.
+/// Match G_AIE_PAD_VECTOR_UNDEF fed by G_AIE_UNPAD_VECTOR and replace uses of
+/// the padded vector with the unpad source.
 /// Transforms:
 ///   %unpadded:_(<4 x s32>) = G_AIE_UNPAD_VECTOR %src(<16 x s32>)
 ///   %dst:_(<16 x s32>) = G_AIE_PAD_VECTOR_UNDEF %unpadded(<4 x s32>)
 /// Into:
-///   %dst:_(<16 x s32>) = COPY %src(<16 x s32>)
+///   uses of %dst replaced by %src
 bool llvm::matchUnpadPadToCopy(MachineInstr &MI, MachineRegisterInfo &MRI,
                                const AIEBaseInstrInfo &TII,
                                BuildFnTy &MatchInfo) {
@@ -4915,8 +4916,15 @@ bool llvm::matchUnpadPadToCopy(MachineInstr &MI, MachineRegisterInfo &MRI,
   if (!TII.isLegalTypeToPad(PadSrcTy) || !TII.isLegalTypeToUnpad(UnpadSrcTy))
     return false;
 
-  // Build the lambda that will create the copy
-  MatchInfo = [=](MachineIRBuilder &B) { B.buildCopy(PadDst, UnpadSrc); };
+  // Rewrite users directly: selection patterns (e.g. xor with a broadcast) do
+  // not look through a COPY.
+  MatchInfo = [=](MachineIRBuilder &B) {
+    MachineRegisterInfo &MRI = *B.getMRI();
+    GISelChangeObserver &Observer = *B.getObserver();
+    Observer.changingAllUsesOfReg(MRI, PadDst);
+    MRI.replaceRegWith(PadDst, UnpadSrc);
+    Observer.finishedChangingAllUsesOfReg();
+  };
 
   return true;
 }

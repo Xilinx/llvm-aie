@@ -289,12 +289,12 @@ define <16 x i32> @not_v16i32(<16 x i32> %a) {
 define <16 x i8> @not_v16i8(<16 x i8> %a) {
 ; CHECK-LABEL: not_v16i8:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    mova r0, #255; nopb ; ret lr ; nopm ; nops
-; CHECK-NEXT:    vbcst.8 x0, r0 // Delay Slot 5
-; CHECK-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; CHECK-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; CHECK-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 3
+; CHECK-NEXT:    or r0, r16, r16 // Delay Slot 2
+; CHECK-NEXT:    or r16, r0, r0 // Delay Slot 1
   %r = xor <16 x i8> %a, splat (i8 -1)
   ret <16 x i8> %r
 }
@@ -302,12 +302,12 @@ define <16 x i8> @not_v16i8(<16 x i8> %a) {
 define <8 x i32> @not_v8i32(<8 x i32> %a) {
 ; CHECK-LABEL: not_v8i32:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    mova r0, #-1; nopb ; ret lr ; nopm ; nops
-; CHECK-NEXT:    vbcst.32 x0, r0 // Delay Slot 5
-; CHECK-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; CHECK-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; CHECK-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
-; CHECK-NEXT:    nop // Delay Slot 1
+; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 3
+; CHECK-NEXT:    or r0, r16, r16 // Delay Slot 2
+; CHECK-NEXT:    or r16, r0, r0 // Delay Slot 1
   %r = xor <8 x i32> %a, splat (i32 -1)
   ret <8 x i32> %r
 }
