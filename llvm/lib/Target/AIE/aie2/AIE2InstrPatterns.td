@@ -838,6 +838,18 @@ def : Pat<(v16i32 (bcst_vector_node (v2i32 eL:$s0))), (VBCST_64 eL:$s0)>;
 def : Pat<(v8i64 (bcst_vector_node (v2i32 eL:$s0))),
            (COPY_TO_REGCLASS (VBCST_64 eL:$s0), ACC512)>;
 
+// Res = A xor all-ones --> Res = ~A (VBNEG_LTZ's compare result is unused).
+// The broadcast lanes take the low 8 / 16 / 32 bits of the i32 scalar.
+def ones_lo8  : ImmLeaf<i32, [{ return uint8_t(Imm) == 0xff; }]>;
+def ones_lo16 : ImmLeaf<i32, [{ return uint16_t(Imm) == 0xffff; }]>;
+def ones_lo32 : ImmLeaf<i32, [{ return uint32_t(Imm) == 0xffffffff; }]>;
+def : Pat<(xor v64i8:$src, (v64i8 (bcst_vector_node (i32 ones_lo8)))),
+          (VBNEG_LTZ_S32 v64i8:$src)>;
+def : Pat<(xor v32i16:$src, (v32i16 (bcst_vector_node (i32 ones_lo16)))),
+          (VBNEG_LTZ_S32 v32i16:$src)>;
+def : Pat<(xor v16i32:$src, (v16i32 (bcst_vector_node (i32 ones_lo32)))),
+          (VBNEG_LTZ_S32 v16i32:$src)>;
+
 // VCLR
 def : Pat<(int_aie2_vbroadcast_zero_acc1024), (VCLR_vclr)>;
 
