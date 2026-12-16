@@ -297,6 +297,65 @@ private:
 
   std::vector<unsigned> PSetThresholds;
 
+  /// Pressure sets whose limit the region exceeds in its original order.
+  /// Sets whose threshold collapses to 0 are left out.
+  BitVector ExcessPSets;
+
+  // Subtree heuristic: in a region exceeding a register limit, finish the DFS
+  // subtrees of the DAG (e.g. independent reduction chains) one at a time, in
+  // an order that ends the live ranges of excess registers early.
+
+  /// How scheduling an SU (bottom-up) opens live ranges of excess registers.
+  /// Lower is better.
+  enum SubtreeRank : unsigned {
+    /// Does not bring an excess pressure set near its limit.
+    NotCritical,
+    /// Ends the live range of an excess register it defines, i.e. continues
+    /// a subtree, like the next step of a reduction chain.
+    ContinuesSubtree,
+    /// Starts a subtree with an excess live-in that is already live:
+    /// completing the subtree lets the def of that live-in end its range.
+    StartsSubtreeWithLiveInput,
+    /// Starts a subtree without excess live-ins.
+    StartsIndependentSubtree,
+    /// Starts a subtree whose excess live-ins are also read by other
+    /// subtrees, so they stay live until those are scheduled too.
+    StartsSubtreeWithSharedInput,
+  };
+
+  /// An excess register that a subtree reads but another subtree defines.
+  struct SubtreeLiveIn {
+    Register Reg;
+    /// Whether nodes outside of the subtree also read Reg.
+    bool IsShared;
+  };
+
+  bool UseSubtreeHeuristic = false;
+
+  /// Excess live-ins of each DFS subtree, indexed by subtree ID.
+  std::vector<SmallVector<SubtreeLiveIn, 2>> SubtreeLiveIns;
+
+  /// Decide whether the subtree heuristic applies to the current region, and
+  /// if so, compute the DFS subtrees and their live-ins.
+  void initSubtreeHeuristic();
+
+  /// Fill SubtreeLiveIns from the DFS subtrees of the current region.
+  void computeSubtreeLiveIns();
+
+  /// Whether virtual register \p Reg contributes to an excess pressure set.
+  bool isExcessReg(Register Reg) const;
+
+  /// Whether scheduling \p SU brings an excess pressure set within
+  /// aie-premisched-near-critical-regs registers of its limit.
+  bool isNearExcessLimit(const SUnit &SU) const;
+
+  SubtreeRank getSubtreeRank(const SUnit &SU) const;
+
+  /// Find a node in \p Nodes with a better subtree rank than \p Rank, which
+  /// \p SU can wait for.
+  const SUnit *findBetterRankedNode(const SUnit &SU, SubtreeRank Rank,
+                                    ArrayRef<SUnit *> Nodes) const;
+
   AIEAlternateDescriptors SelectedAltDescs;
 };
 
