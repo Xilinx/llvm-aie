@@ -17,6 +17,7 @@
 #include "AIE2TargetMachine.h"
 #include "AIEMachineFunctionInfo.h"
 #include "InstPrinter/AIE2InstPrinter.h"
+#include "InstPrinter/AIE2PInstPrinter.h"
 #include "llvm/Analysis/OptimizationRemarkEmitter.h"
 #include "llvm/CodeGen/AsmPrinter.h"
 #include "llvm/CodeGen/MachineInstr.h"
@@ -33,6 +34,12 @@ using namespace llvm;
 // instructions) auto-generated.
 #include "AIE2GenMCPseudoLowering.inc"
 
+static const char *getRegisterName(const TargetMachine &TM, MCRegister Reg) {
+  if (TM.getTargetTriple().isAIE2P())
+    return AIE2PInstPrinter::getRegisterName(Reg);
+  return AIE2InstPrinter::getRegisterName(Reg);
+}
+
 bool AIE2AsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
                                      const char *ExtraCode, raw_ostream &OS) {
   // First try the generic code, which knows about modifiers like 'c' and 'n'.
@@ -45,7 +52,7 @@ bool AIE2AsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
     OS << MO.getImm();
     return false;
   case MachineOperand::MO_Register:
-    OS << AIE2InstPrinter::getRegisterName(MO.getReg());
+    OS << getRegisterName(TM, MO.getReg());
     return false;
   default:
     break;
@@ -64,7 +71,7 @@ bool AIE2AsmPrinter::PrintAsmMemoryOperand(const MachineInstr *MI,
     if (!MO.isReg())
       return true;
 
-    OS << "0(" << AIE2InstPrinter::getRegisterName(MO.getReg()) << ")";
+    OS << "0(" << getRegisterName(TM, MO.getReg()) << ")";
     return false;
   }
 

@@ -396,6 +396,11 @@ bool AIEBaseInstrInfo::isSchedulingBoundary(const MachineInstr &MI,
   if (MI.getOpcode() == TargetOpcode::INLINEASM_BR)
     return true;
 
+  // The hazard recognizer cannot see the instructions inside inline asm, so
+  // nothing may be scheduled across it.
+  if (MI.getOpcode() == TargetOpcode::INLINEASM)
+    return true;
+
   return false;
 }
 
@@ -631,9 +636,26 @@ const AIE::ConstMachineBundle AIEBaseInstrInfo::getAIEMachineBundle(
   return Bundle;
 }
 
+static bool isInlineAsmBundle(MachineBasicBlock::const_iterator MII) {
+  return MII->isBundle() && std::next(MII->getIterator())->isInlineAsm();
+}
+
 unsigned AIEBaseInstrInfo::getAIEMachineBundleSize(
     const MachineBasicBlock::const_iterator MII) const {
   if (MII->isBundle()) {
+    // Inline asm has no VLIW format. getInlineAsmLength counts every statement
+    // at the maximum instruction size, a whole number of alignment units. The
+    // asm text must end aligned as well (e.g. with .p2align), or the code after
+    // it is not where this size puts it.
+    if (isInlineAsmBundle(MII)) {
+      const MachineInstr &Asm = *std::next(MII->getIterator());
+      const unsigned Length =
+          getInlineAsmLength(Asm.getOperand(0).getSymbolName(),
+                             *Asm.getMF()->getTarget().getMCAsmInfo());
+      assert(Length % getMachineBlockAlignmentBytes() == 0 &&
+             "Inline asm length is not a whole number of alignment units");
+      return Length;
+    }
     AIE::ConstMachineBundle Bundle = getAIEMachineBundle(MII);
     const VLIWFormat *Format = Bundle.getFormatOrNull();
     assert(Format);
@@ -1998,6 +2020,16 @@ AIEBaseInstrInfo::getAlignmentBoundaries(MachineBasicBlock &MBB) const {
   }
 
   for (auto MI = MBB.begin(), End = MBB.end(); MI != End; ++MI) {
+    // Inline asm ends aligned by itself, so the code before it is a region of
+    // its own.
+    if (isInlineAsmBundle(MI)) {
+      // Hardware loops are not formed around inline asm, and a zero-overhead
+      // loop body needs exact byte distances.
+      assert(!IsZOLBody && "Inline asm in a zero-overhead loop body");
+      if (MI != MBB.begin() &&
+          (AlignmentBoundaries.empty() || AlignmentBoundaries.back() != MI))
+        AlignmentBoundaries.emplace_back(MI);
+    }
     if (MI->isBundle()) {
       // Return Address Candidate.
       IsCall = isCallBundle(MI);

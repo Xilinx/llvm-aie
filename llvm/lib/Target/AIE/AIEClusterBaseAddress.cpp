@@ -769,6 +769,9 @@ bool AIEClusterBaseAddress::hasMixedLoadStoreUse(
     for (const MachineInstr &UseMI : MRI->use_instructions(PtrReg)) {
       if (!UseMI.mayLoadOrStore())
         continue;
+      // An access without memoperands (e.g. inline asm) is of unknown type.
+      if (UseMI.memoperands_empty())
+        return true;
       if (UseMI.mayLoad())
         LoadCount++;
       else
