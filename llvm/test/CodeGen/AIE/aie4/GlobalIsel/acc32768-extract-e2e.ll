@@ -67,7 +67,7 @@ define dso_local void @lo_half_postinc_extract_in_loop(i1 %done) {
 ; CHECK:       // %bb.0:
 ; CHECK-NEXT:    mova r8, #0; mov r1, r8
 ; CHECK-NEXT:    movs i0, #0; vbcst.32 y0, r8
-; CHECK-NEXT:    nopa ; nopx ; vbcst.16 x2, r8; nops ; nopb ; nopv
+; CHECK-NEXT:    nopa ; nopx ; vbcst.32 x2, r8; nops ; nopb ; nopv
 ; CHECK-NEXT:    vmov cmal[i0], y0
 ; CHECK-NEXT:    mova r2, #1; vmov cmah[i0], y0
 ; CHECK-NEXT:    xor r0, r0, r2; vmov cmbl0, y0

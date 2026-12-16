@@ -17,8 +17,8 @@ define void @maxpool_multiloop() {
   ; CHECK: bb.0.entry:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   renamable $r0 = MOV_RLC_imm11_pseudo 0
   ; CHECK-NEXT:   renamable $p0 = MOV_PD_imm11_pseudo 0
+  ; CHECK-NEXT:   renamable $r0 = MOV_RLC_imm11_pseudo 0
   ; CHECK-NEXT:   renamable $x4 = VBCST_32 killed renamable $r0
   ; CHECK-NEXT:   renamable $r0 = MOV_RLC_imm11_pseudo 1
   ; CHECK-NEXT: {{  $}}

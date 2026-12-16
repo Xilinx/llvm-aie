@@ -20,27 +20,27 @@ define void @single_chain() {
 ; CHECK-NEXT:    nopa ; vldb.unpack x8, unpacksign0, [p0, #0]; movxm ls, #.LBB0_1; nops
 ; CHECK-NEXT:    movxm le, #.L_LEnd0
 ; CHECK-NEXT:    mova r1, #1; mov crsrsmode, #0
-; CHECK-NEXT:    mova r0, #0; vbcst.16 x0, r1
-; CHECK-NEXT:    vbcst.16 x2, r0
-; CHECK-NEXT:    vmov x7, x2
-; CHECK-NEXT:    vmov x6, x2
-; CHECK-NEXT:    vldb.unpack x8, unpacksign0, [p0, #0]; vmin_ge.16 x8, r16, x8, x0, vaddsign0
-; CHECK-NEXT:    vmax_lt.16 x8, r16, x8, x2, vaddsign0
+; CHECK-NEXT:    mova r0, #0; vbcst.16 x2, r1
+; CHECK-NEXT:    vbcst.32 x0, r0
+; CHECK-NEXT:    vmov x5, x0
+; CHECK-NEXT:    vmov x4, x0
+; CHECK-NEXT:    vldb.unpack x8, unpacksign0, [p0, #0]; vmin_ge.16 x8, r16, x8, x2, vaddsign0
+; CHECK-NEXT:    vmax_lt.16 x8, r16, x8, x0, vaddsign0
 ; CHECK-NEXT:    vmov x9, x8; vclr dm0
-; CHECK-NEXT:    vbcst.32 x4, r0
-; CHECK-NEXT:    vmov x5, x4; vmac dm1, dm0, y4, y3,r0
+; CHECK-NEXT:    vmov x6, x0
+; CHECK-NEXT:    vmov x7, x0; vmac dm1, dm0, y4, y2,r0
 ; CHECK-NEXT:    mova r1, #64; mov s0, r0
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc lc, r1, #-2; vmsc dm4, dm1, y2, y4,r0
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc lc, r1, #-2; vmsc dm4, dm1, y3, y4,r0
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nopa ; vldb.unpack x8, unpacksign0, [p0, #0]; nops ; nopx ; vmin_ge.16 x10, r16, x8, x0, vaddsign0; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmax_lt.16 x10, r16, x10, x2, vaddsign0; nopv
+; CHECK-NEXT:    nopa ; vldb.unpack x8, unpacksign0, [p0, #0]; nops ; nopx ; vmin_ge.16 x10, r16, x8, x2, vaddsign0; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmax_lt.16 x10, r16, x10, x0, vaddsign0; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov x11, x10; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; vmac dm3, dm0, y5, y3,r0
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; vmac dm3, dm0, y5, y2,r0
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nopa ; nopb ; vsrs.4x wh9, cml4, s0, srssign0; nopxm ; vmsc dm4, dm3, y2, y5,r0
+; CHECK-NEXT:    nopa ; nopb ; vsrs.4x wh9, cml4, s0, srssign0; nopxm ; vmsc dm4, dm3, y3, y5,r0
 ; CHECK-NEXT:  // %bb.2:
 ; CHECK-NEXT:    nopa ; ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5

@@ -33,7 +33,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMIN_GE_fp16_vec_f16_min_max1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VMIN_GE_fp16_vec_f16_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -103,7 +103,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp16_vec_f16_min_max:%[0-9]+]]:vec512, [[VMIN_GE_fp16_vec_f16_min_max1:%[0-9]+]]:mr16m = VMIN_GE_fp16_vec_f16_min_max [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VMIN_GE_fp16_vec_f16_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %4:gprregbank(s32) = COPY $r0
@@ -169,7 +169,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAX_LT_fp16_vec_f16_min_max1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VMAX_LT_fp16_vec_f16_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -239,7 +239,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp16_vec_f16_min_max:%[0-9]+]]:vec512, [[VMAX_LT_fp16_vec_f16_min_max1:%[0-9]+]]:mr16m = VMAX_LT_fp16_vec_f16_min_max [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VMAX_LT_fp16_vec_f16_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %4:gprregbank(s32) = COPY $r0
@@ -486,7 +486,7 @@ body:             |
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:el = COPY [[VMIN_GE_fp8_vec_f8_min_max1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY5]], [[COPY4]], 0 :: (store (s64))
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMIN_GE_fp8_vec_f8_min_max]], [[COPY]], 0 :: (store (<64 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<64 x s8>) = COPY $x0
     %2:vregbank(<64 x s8>) = COPY $x2
@@ -563,7 +563,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp8_vec_f8_min_max:%[0-9]+]]:vec512, [[VMIN_GE_fp8_vec_f8_min_max1:%[0-9]+]]:ml8m = VMIN_GE_fp8_vec_f8_min_max [[COPY1]], [[COPY2]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMIN_GE_fp8_vec_f8_min_max]], [[COPY]], 0 :: (store (<64 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<64 x s8>) = COPY $x0
     %2:vregbank(<64 x s8>) = COPY $x2
@@ -634,7 +634,7 @@ body:             |
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:el = COPY [[VMAX_LT_fp8_vec_f8_min_max1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY5]], [[COPY4]], 0 :: (store (s64))
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAX_LT_fp8_vec_f8_min_max]], [[COPY]], 0 :: (store (<64 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<64 x s8>) = COPY $x0
     %2:vregbank(<64 x s8>) = COPY $x2
@@ -711,7 +711,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp8_vec_f8_min_max:%[0-9]+]]:vec512, [[VMAX_LT_fp8_vec_f8_min_max1:%[0-9]+]]:ml8m = VMAX_LT_fp8_vec_f8_min_max [[COPY1]], [[COPY2]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAX_LT_fp8_vec_f8_min_max]], [[COPY]], 0 :: (store (<64 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<64 x s8>) = COPY $x0
     %2:vregbank(<64 x s8>) = COPY $x2
@@ -965,7 +965,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMIN_GE_fp32_vec_f32_min_max1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VMIN_GE_fp32_vec_f32_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -1035,7 +1035,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp32_vec_f32_min_max:%[0-9]+]]:vec512, [[VMIN_GE_fp32_vec_f32_min_max1:%[0-9]+]]:mr16m = VMIN_GE_fp32_vec_f32_min_max [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VMIN_GE_fp32_vec_f32_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %4:gprregbank(s32) = COPY $r0
@@ -1101,7 +1101,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAX_LT_fp32_vec_f32_min_max1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VMAX_LT_fp32_vec_f32_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -1171,7 +1171,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp32_vec_f32_min_max:%[0-9]+]]:vec512, [[VMAX_LT_fp32_vec_f32_min_max1:%[0-9]+]]:mr16m = VMAX_LT_fp32_vec_f32_min_max [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VMAX_LT_fp32_vec_f32_min_max]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %4:gprregbank(s32) = COPY $r0
@@ -1714,7 +1714,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VSUB_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -1786,7 +1786,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VSUB_GE_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -1858,7 +1858,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -1924,7 +1924,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -1994,7 +1994,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -2060,7 +2060,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -2130,7 +2130,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -2196,7 +2196,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMAX_LT_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -2446,7 +2446,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VABS_GTZ_8_vec_abs_y_vaddSign0_1]], [[COPY2]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -2506,7 +2506,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_8_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_8_vec_abs_y_vaddSign0_1:%[0-9]+]]:mx0 = VABS_GTZ_8_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -2658,7 +2658,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VLT_8_vec_compare_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -2692,7 +2692,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VGE_8_vec_compare_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -2726,7 +2726,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VGE_8_vec_compare_y_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -2760,7 +2760,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VLT_8_vec_compare_y_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -2878,7 +2878,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_8_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_8_vec_abs_y_vaddSign0_1:%[0-9]+]]:mx0 = VABS_GTZ_8_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_1]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -3254,7 +3254,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VSUB_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -3325,7 +3325,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VSUB_GE_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -3396,7 +3396,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -3461,7 +3461,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -3530,7 +3530,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -3595,7 +3595,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMIN_GE_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -3664,7 +3664,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -3729,7 +3729,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mx0 = VMAX_LT_8_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_8_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %2:vregbank(<128 x s8>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -3983,7 +3983,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VABS_GTZ_8_vec_abs_y_vaddSign0_1]], [[COPY2]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -4039,7 +4039,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_8_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_8_vec_abs_y_vaddSign0_1:%[0-9]+]]:mx0 = VABS_GTZ_8_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -4187,7 +4187,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VLT_8_vec_compare_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -4221,7 +4221,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VGE_8_vec_compare_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -4255,7 +4255,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VGE_8_vec_compare_y_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -4289,7 +4289,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_8_vec_compare_y_vaddSign0_:%[0-9]+]]:vec512 = VLT_8_vec_compare_y_vaddSign0 [[COPY1]], [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_8_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -4405,7 +4405,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_8_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_8_vec_abs_y_vaddSign0_1:%[0-9]+]]:mx0 = VABS_GTZ_8_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VABS_GTZ_8_vec_abs_y_vaddSign0_1]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<128 x s8>) = COPY $y2
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -4792,7 +4792,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -4868,7 +4868,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_GE_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -4944,7 +4944,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -5011,7 +5011,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -5084,7 +5084,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -5151,7 +5151,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -5224,7 +5224,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -5291,7 +5291,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMAX_LT_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -5552,7 +5552,7 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:el = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY3]], [[COPY2]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -5613,7 +5613,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_16_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_16_vec_abs_y_vaddSign0_1:%[0-9]+]]:ml8m = VABS_GTZ_16_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -5889,7 +5889,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -5964,7 +5964,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_GE_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -6039,7 +6039,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -6105,7 +6105,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -6177,7 +6177,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -6243,7 +6243,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMIN_GE_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -6315,7 +6315,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -6381,7 +6381,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:ml8m = VMAX_LT_16_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_16_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -6644,7 +6644,7 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:el = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY3]], [[COPY2]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -6701,7 +6701,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_16_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_16_vec_abs_y_vaddSign0_1:%[0-9]+]]:ml8m = VABS_GTZ_16_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_16_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -6968,7 +6968,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -7040,7 +7040,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_GE_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -7112,7 +7112,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -7178,7 +7178,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -7248,7 +7248,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -7314,7 +7314,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -7384,7 +7384,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -7450,7 +7450,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMAX_LT_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -7699,7 +7699,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VABS_GTZ_32_vec_abs_y_vaddSign0_1]], [[COPY2]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_32_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -7759,7 +7759,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_32_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_32_vec_abs_y_vaddSign0_1:%[0-9]+]]:mr16m = VABS_GTZ_32_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_32_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -8020,7 +8020,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8091,7 +8091,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_GE_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VSUB_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8162,7 +8162,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8227,7 +8227,7 @@ body:             |
     ; CHECK-NEXT: [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAXDIFF_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -8296,7 +8296,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8361,7 +8361,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMIN_GE_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -8430,7 +8430,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8495,7 +8495,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_:%[0-9]+]]:vec1024, [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_1:%[0-9]+]]:mr16m = VMAX_LT_32_vec_sub_min_max_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_32_vec_sub_min_max_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -8746,7 +8746,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VABS_GTZ_32_vec_abs_y_vaddSign0_1]], [[COPY2]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_32_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
     %5:gprregbank(s32) = G_ASSERT_ZEXT %4, 1
@@ -8802,7 +8802,7 @@ body:             |
     ; CHECK-NEXT: [[VABS_GTZ_32_vec_abs_y_vaddSign0_:%[0-9]+]]:vec1024, [[VABS_GTZ_32_vec_abs_y_vaddSign0_1:%[0-9]+]]:mr16m = VABS_GTZ_32_vec_abs_y_vaddSign0 [[COPY]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VABS_GTZ_32_vec_abs_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y3
     %3:gprregbank(s32) = COPY $r0
     %4:gprregbank(s32) = G_ASSERT_ZEXT %3, 1
@@ -8868,7 +8868,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMIN_GE_bf16_vec_f16_min_max_y1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_bf16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -8941,7 +8941,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_bf16_vec_f16_min_max_y:%[0-9]+]]:vec1024, [[VMIN_GE_bf16_vec_f16_min_max_y1:%[0-9]+]]:ml8m = VMIN_GE_bf16_vec_f16_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_bf16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -9008,7 +9008,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAX_LT_bf16_vec_f16_min_max_y1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_bf16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -9081,7 +9081,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_bf16_vec_f16_min_max_y:%[0-9]+]]:vec1024, [[VMAX_LT_bf16_vec_f16_min_max_y1:%[0-9]+]]:ml8m = VMAX_LT_bf16_vec_f16_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_bf16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -9345,7 +9345,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMIN_GE_fp16_vec_f16_min_max_y1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_fp16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -9418,7 +9418,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp16_vec_f16_min_max_y:%[0-9]+]]:vec1024, [[VMIN_GE_fp16_vec_f16_min_max_y1:%[0-9]+]]:ml8m = VMIN_GE_fp16_vec_f16_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_fp16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -9485,7 +9485,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAX_LT_fp16_vec_f16_min_max_y1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_fp16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -9558,7 +9558,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp16_vec_f16_min_max_y:%[0-9]+]]:vec1024, [[VMAX_LT_fp16_vec_f16_min_max_y1:%[0-9]+]]:ml8m = VMAX_LT_fp16_vec_f16_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_fp16_vec_f16_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y3
     %2:vregbank(<64 x s16>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -9822,7 +9822,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMIN_GE_fp8_vec_f8_min_max_y1]], [[COPY4]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: VST_dmy_sts_y_st_idx_imm [[VMIN_GE_fp8_vec_f8_min_max_y]], [[COPY]], 0 :: (store (<128 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
@@ -9896,7 +9896,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp8_vec_f8_min_max_y:%[0-9]+]]:vec1024, [[VMIN_GE_fp8_vec_f8_min_max_y1:%[0-9]+]]:mx0 = VMIN_GE_fp8_vec_f8_min_max_y [[COPY1]], [[COPY2]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmy_sts_y_st_idx_imm [[VMIN_GE_fp8_vec_f8_min_max_y]], [[COPY]], 0 :: (store (<128 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
@@ -9966,7 +9966,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmx_sts_x_st_idx_imm [[VMAX_LT_fp8_vec_f8_min_max_y1]], [[COPY4]], 0 :: (store (<16 x s32>))
     ; CHECK-NEXT: VST_dmy_sts_y_st_idx_imm [[VMAX_LT_fp8_vec_f8_min_max_y]], [[COPY]], 0 :: (store (<128 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
@@ -10040,7 +10040,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp8_vec_f8_min_max_y:%[0-9]+]]:vec1024, [[VMAX_LT_fp8_vec_f8_min_max_y1:%[0-9]+]]:mx0 = VMAX_LT_fp8_vec_f8_min_max_y [[COPY1]], [[COPY2]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: VST_dmy_sts_y_st_idx_imm [[VMAX_LT_fp8_vec_f8_min_max_y]], [[COPY]], 0 :: (store (<128 x s8>))
-    ; CHECK-NEXT: PseudoRET implicit $lr
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crfporder
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
@@ -10267,7 +10267,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VLT_fp8_vec_f8_compare_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10331,7 +10331,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VGE_fp8_vec_f8_compare_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10395,7 +10395,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VGE_fp8_vec_f8_compare_y [[COPY1]], [[COPY]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VGE_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10459,7 +10459,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VLT_fp8_vec_f8_compare_y [[COPY1]], [[COPY]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10525,7 +10525,7 @@ body:             |
     ; CHECK-NEXT: [[VLT_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VLT_fp8_vec_f8_compare_y [[COPY]], [[REG_SEQUENCE]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %8:gprregbank(s32) = G_CONSTANT i32 128
     %9:vregbank(<64 x s8>) = G_AIE_BROADCAST_VECTOR %8(s32)
@@ -10554,14 +10554,14 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:vec1024 = COPY $y2
     ; CHECK-NEXT: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 0
-    ; CHECK-NEXT: [[VBCST_8_vec_broadcast_x:%[0-9]+]]:exe = VBCST_8_vec_broadcast_x [[MOV_RLC_imm11_pseudo]]
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:exo = COPY [[VBCST_8_vec_broadcast_x]]
-    ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VBCST_8_vec_broadcast_x]], %subreg.sub_512_lo, [[COPY1]], %subreg.sub_512_hi
+    ; CHECK-NEXT: [[VBCST_32_vec_broadcast_x:%[0-9]+]]:exe = VBCST_32_vec_broadcast_x [[MOV_RLC_imm11_pseudo]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:exo = COPY [[VBCST_32_vec_broadcast_x]]
+    ; CHECK-NEXT: [[REG_SEQUENCE:%[0-9]+]]:vec1024 = REG_SEQUENCE [[VBCST_32_vec_broadcast_x]], %subreg.sub_512_lo, [[COPY1]], %subreg.sub_512_hi
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 1
     ; CHECK-NEXT: [[VLT_fp8_vec_f8_compare_y:%[0-9]+]]:vec512 = VLT_fp8_vec_f8_compare_y [[REG_SEQUENCE]], [[COPY]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $x0 = COPY [[VLT_fp8_vec_f8_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %8:gprregbank(s32) = G_CONSTANT i32 0
     %9:vregbank(<64 x s8>) = G_AIE_BROADCAST_VECTOR %8(s32)
@@ -10635,7 +10635,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[VBAND_vec_log:%[0-9]+]]:vec512 = VBAND_vec_log [[VGE_fp8_vec_f8_compare_y1]], [[VGE_fp8_vec_f8_compare_y]]
     ; CHECK-NEXT: $x0 = COPY [[VBAND_vec_log]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10709,7 +10709,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[VBOR_vec_log:%[0-9]+]]:vec512 = VBOR_vec_log [[VLT_fp8_vec_f8_compare_y1]], [[VLT_fp8_vec_f8_compare_y]]
     ; CHECK-NEXT: $x0 = COPY [[VBOR_vec_log]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $crfporder
     %1:vregbank(<128 x s8>) = COPY $y2
     %2:vregbank(<128 x s8>) = COPY $y3
     %4:gprregbank(s32) = COPY $r0
@@ -10814,7 +10814,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMIN_GE_fp32_vec_f32_min_max_y1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_fp32_vec_f32_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -10884,7 +10884,7 @@ body:             |
     ; CHECK-NEXT: [[VMIN_GE_fp32_vec_f32_min_max_y:%[0-9]+]]:vec1024, [[VMIN_GE_fp32_vec_f32_min_max_y1:%[0-9]+]]:mr16m = VMIN_GE_fp32_vec_f32_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMIN_GE_fp32_vec_f32_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -10950,7 +10950,7 @@ body:             |
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VMAX_LT_fp32_vec_f32_min_max_y1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_fp32_vec_f32_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %5:gprregbank(s32) = COPY $r0
@@ -11020,7 +11020,7 @@ body:             |
     ; CHECK-NEXT: [[VMAX_LT_fp32_vec_f32_min_max_y:%[0-9]+]]:vec1024, [[VMAX_LT_fp32_vec_f32_min_max_y1:%[0-9]+]]:mr16m = VMAX_LT_fp32_vec_f32_min_max_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $y2 = COPY [[VMAX_LT_fp32_vec_f32_min_max_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $crfporder
     %1:vregbank(<32 x s32>) = COPY $y3
     %2:vregbank(<32 x s32>) = COPY $y4
     %4:gprregbank(s32) = COPY $r0
@@ -11548,7 +11548,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $x0 = COPY [[VMAXDIFF_LT_8_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:vregbank(<64 x s8>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -11659,7 +11659,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_LT_8_vec_sub_min_max_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_LT_8_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:vregbank(<64 x s8>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -11731,7 +11731,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_LT_16_vec_sub_min_max_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_LT_16_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -11802,7 +11802,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_LT_32_vec_sub_min_max_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_LT_32_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -11874,7 +11874,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_GE_16_vec_sub_min_max_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_GE_16_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<32 x s16>) = COPY $x2
     %2:vregbank(<32 x s16>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -11946,7 +11946,7 @@ body:             |
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: ST_dms_sts_scalar_st_idx_imm [[VSUB_GE_32_vec_sub_min_max_vaddSign0_1]], [[COPY3]], 0 :: (store (s32))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_GE_32_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<16 x s32>) = COPY $x2
     %2:vregbank(<16 x s32>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -12181,7 +12181,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:el = COPY [[VSUB_GE_8_vec_sub_min_max_vaddSign0_1]]
     ; CHECK-NEXT: ST_dml_sts_scalar_st_idx_imm [[COPY4]], [[COPY3]], 0 :: (store (s64))
     ; CHECK-NEXT: $x0 = COPY [[VSUB_GE_8_vec_sub_min_max_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $vaddsign0
     %1:vregbank(<64 x s8>) = COPY $x2
     %2:vregbank(<64 x s8>) = COPY $x4
     %5:gprregbank(s32) = COPY $r0
@@ -12254,7 +12254,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY [[VGE_16_vec_compare_y_vaddSign0_]].sub_l_odd
     ; CHECK-NEXT: $r0 = COPY [[COPY3]]
     ; CHECK-NEXT: $r1 = COPY [[COPY4]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1, implicit $vaddsign0
     %1:vregbank(<64 x s16>) = COPY $y2
     %2:vregbank(<64 x s16>) = COPY $y3
     %4:gprregbank(s32) = COPY $r2
@@ -12319,7 +12319,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_32_vec_compare_y_vaddSign0_:%[0-9]+]]:mrs16m = VGE_32_vec_compare_y_vaddSign0 [[COPY]], [[COPY1]], implicit $vaddsign0
     ; CHECK-NEXT: $vaddsign0 = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $r0 = COPY [[VGE_32_vec_compare_y_vaddSign0_]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $vaddsign0
     %1:vregbank(<32 x s32>) = COPY $y2
     %2:vregbank(<32 x s32>) = COPY $y3
     %4:gprregbank(s32) = COPY $r1
@@ -12355,7 +12355,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY [[VGE_bf16_vec_f16_compare_y]].sub_l_odd
     ; CHECK-NEXT: $r0 = COPY [[COPY3]]
     ; CHECK-NEXT: $r1 = COPY [[COPY4]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y2
     %2:vregbank(<64 x s16>) = COPY $y3
     %4:gprregbank(s32) = COPY $r2
@@ -12394,7 +12394,7 @@ body:             |
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:er = COPY [[VGE_fp16_vec_f16_compare_y]].sub_l_odd
     ; CHECK-NEXT: $r0 = COPY [[COPY3]]
     ; CHECK-NEXT: $r1 = COPY [[COPY4]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $r1, implicit $crfporder
     %1:vregbank(<64 x s16>) = COPY $y2
     %2:vregbank(<64 x s16>) = COPY $y3
     %4:gprregbank(s32) = COPY $r2
@@ -12430,7 +12430,7 @@ body:             |
     ; CHECK-NEXT: [[VGE_fp32_vec_f32_compare_y:%[0-9]+]]:mrs16m = VGE_fp32_vec_f32_compare_y [[COPY]], [[COPY1]], implicit $crfporder
     ; CHECK-NEXT: $crfporder = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: $r0 = COPY [[VGE_fp32_vec_f32_compare_y]]
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $crfporder
     %1:vregbank(<32 x s32>) = COPY $y2
     %2:vregbank(<32 x s32>) = COPY $y3
     %4:gprregbank(s32) = COPY $r1

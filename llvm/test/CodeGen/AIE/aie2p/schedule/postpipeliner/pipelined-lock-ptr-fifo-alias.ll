@@ -178,16 +178,17 @@ for.exit:
 define void @pipelined_release_ptr_fifo_same(ptr noalias %io, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_release_ptr_fifo_same:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    lda r1, [p0, #4]; nopb ; nopx
+; CHECK-NEXT:    lda r1, [p0, #4]; nopx
 ; CHECK-NEXT:    lda r2, [p0, #8]
 ; CHECK-NEXT:    lda r27, [p0, #12]
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    movxm ls, #.LBB2_1
 ; CHECK-NEXT:    mova r4, #16; movxm le, #.L_LEnd2
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc lc, r4, #0; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; movx r26, #0; mov r3, #-1; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; vbcst.32 x0, r26; nopv
-; CHECK-NEXT:    mova r1, #1; nopb ; nops ; sel.eqz r2, r1, r2, r27; nopm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; movx r3, #-1; nopm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; nopm ; nopv
+; CHECK-NEXT:    mova r1, #0; nopb ; nops ; sel.eqz r2, r1, r2, r27; nopm ; nopv
+; CHECK-NEXT:    mova r1, #1; nopb ; nops ; movx r26, #0; vbcst.32 x0, r1; nopv
 ; CHECK-NEXT:  .LBB2_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    nopa ; nopb ; movs p2, r2; nopxm ; nopv
@@ -242,9 +243,9 @@ define void @pipelined_release_ptr_fifo_disjoint(ptr noalias %lock_io, ptr noali
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    mova r2, #-1; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    mova r26, #0; nopb ; nops ; acq r0, r2; nopm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vbcst.32 x0, r26; nopv
-; CHECK-NEXT:    mova r1, #1; nopb ; nops ; nopx ; mov p2, p1; nopv
+; CHECK-NEXT:    mova r1, #0; nopb ; nops ; acq r0, r2; nopm ; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vbcst.32 x0, r1; nopv
+; CHECK-NEXT:    mova r1, #1; nopb ; nops ; movx r26, #0; mov p2, p1; nopv
 ; CHECK-NEXT:  .LBB3_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:  .L_LEnd3:

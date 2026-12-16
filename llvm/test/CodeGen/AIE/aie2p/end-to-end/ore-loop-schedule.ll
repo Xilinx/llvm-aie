@@ -72,7 +72,7 @@ define void @shared_name(ptr %p) {
 ; CHECK-NEXT: Args:
 ; CHECK-NEXT:   - BasicBlock:      entry
 ; CHECK-NEXT:   - RegionIndex:     '0'
-; CHECK-NEXT:   - BundleCount:     '6'
+; CHECK-NEXT:   - BundleCount:     '5'
 ; CHECK-NEXT:   - ByteCount:       '32'
 ; CHECK-NEXT:   - Offset:          '0'
 ; CHECK-NEXT: ...

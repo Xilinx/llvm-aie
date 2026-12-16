@@ -11,43 +11,43 @@
 define void @sigmoid_int8_1() {
 ; CHECK-LABEL: sigmoid_int8_1:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nops ; mov crunpacksize, #1
+; CHECK-NEXT:    nopa ; nopb ; nopx ; mov crunpacksize, #1
 ; CHECK-NEXT:    movxm ls, #.LBB0_1
 ; CHECK-NEXT:    mova p0, #0; movxm le, #.L_LEnd0
-; CHECK-NEXT:    mova r1, #1; vldb.unpack x1, unpacksign0, [p0, #0]; mov crsrsmode, #0
-; CHECK-NEXT:    mova r0, #0; vbcst.16 x0, r1
-; CHECK-NEXT:    vbcst.16 x2, r0
-; CHECK-NEXT:    vbcst.32 x4, r0
-; CHECK-NEXT:    nopa ; vldb.unpack x1, unpacksign0, [p0, #0]; nops ; nopx ; add.nc lc, r0, #-4; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov x7, x2; nopv
-; CHECK-NEXT:    nops ; vmov x6, x2
-; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x0, vaddsign0
-; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x2, vaddsign0
+; CHECK-NEXT:    mova r0, #0; vldb.unpack x1, unpacksign0, [p0, #0]; mov crsrsmode, #0
+; CHECK-NEXT:    mova r1, #1; vbcst.32 x0, r0
+; CHECK-NEXT:    vbcst.16 x2, r1
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc lc, r0, #-4; nopv
+; CHECK-NEXT:    nopa ; vldb.unpack x1, unpacksign0, [p0, #0]; nops ; nopx ; vmov x6, x0; nopv
+; CHECK-NEXT:    vmov x5, x0
+; CHECK-NEXT:    vmov x4, x0
+; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x2, vaddsign0
+; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x0, vaddsign0
 ; CHECK-NEXT:    vmov x9, x8; vclr dm0
-; CHECK-NEXT:    vmov x5, x4
-; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x0, vaddsign0; vmac dm1, dm0, y4, y3,r0
-; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x2, vaddsign0
-; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y2, y4,r0
+; CHECK-NEXT:    vmov x7, x0
+; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x2, vaddsign0; vmac dm1, dm0, y4, y2,r0
+; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x0, vaddsign0
+; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y3, y4,r0
 ; CHECK-NEXT:    mov s0, r0
-; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x0, vaddsign0; vmac dm1, dm0, y4, y3,r0
+; CHECK-NEXT:    vmin_ge.16 x11, r16, x1, x2, vaddsign0; vmac dm1, dm0, y4, y2,r0
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x2, vaddsign0
-; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y2, y4,r0
+; CHECK-NEXT:    vldb.unpack x1, unpacksign0, [p0, #0]; vmax_lt.16 x8, r16, x11, x0, vaddsign0
+; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y3, y4,r0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nopa ; nopb ; vsrs.4x wl3, cml3, s0, srssign0; nopx ; vmin_ge.16 x11, r16, x1, x0, vaddsign0; vmac dm1, dm0, y4, y3,r0
+; CHECK-NEXT:    nopa ; nopb ; vsrs.4x wl3, cml3, s0, srssign0; nopx ; vmin_ge.16 x11, r16, x1, x2, vaddsign0; vmac dm1, dm0, y4, y2,r0
 ; CHECK-NEXT:  // %bb.2: // %for.cond.cleanup
-; CHECK-NEXT:    nops ; vmax_lt.16 x8, r16, x11, x2, vaddsign0
-; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y2, y4,r0
+; CHECK-NEXT:    nops ; vmax_lt.16 x8, r16, x11, x0, vaddsign0
+; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y3, y4,r0
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vsrs.4x wl3, cml3, s0, srssign0; vmin_ge.16 x11, r16, x1, x0, vaddsign0; vmac dm1, dm0, y4, y3,r0
-; CHECK-NEXT:    vmax_lt.16 x8, r16, x11, x2, vaddsign0
-; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y2, y4,r0
+; CHECK-NEXT:    vsrs.4x wl3, cml3, s0, srssign0; vmin_ge.16 x11, r16, x1, x2, vaddsign0; vmac dm1, dm0, y4, y2,r0
+; CHECK-NEXT:    vmax_lt.16 x8, r16, x11, x0, vaddsign0
+; CHECK-NEXT:    vmov x9, x8; vmsc dm3, dm1, y3, y4,r0
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vsrs.4x wl3, cml3, s0, srssign0; vmac dm1, dm0, y4, y3,r0
+; CHECK-NEXT:    vsrs.4x wl3, cml3, s0, srssign0; vmac dm1, dm0, y4, y2,r0
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmsc dm3, dm1, y2, y4,r0
+; CHECK-NEXT:    vmsc dm3, dm1, y3, y4,r0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    vsrs.4x wl3, cml3, s0, srssign0
 ; CHECK-NEXT:    nop

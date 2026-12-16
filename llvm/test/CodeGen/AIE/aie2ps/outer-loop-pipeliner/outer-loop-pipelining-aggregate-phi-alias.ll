@@ -27,7 +27,7 @@ declare i1 @llvm.loop.decrement.i32(i32)
 define void @drain_after_olp(ptr noalias %a, ptr noalias %c, ptr %out, i32 %n, i32 %m, i32 %k) {
 ; OLP-LABEL: drain_after_olp:
 ; OLP:       // %bb.0: // %entry
-; OLP-NEXT:    mova r4, #1; nopx
+; OLP-NEXT:    mova r4, #1
 ; OLP-NEXT:    geu r4, r4, r0
 ; OLP-NEXT:    jnz r4, #.LBB0_10
 ; OLP-NEXT:    nop // Delay Slot 5
@@ -37,8 +37,8 @@ define void @drain_after_olp(ptr noalias %a, ptr noalias %c, ptr %out, i32 %n, i
 ; OLP-NEXT:    nop // Delay Slot 1
 ; OLP-NEXT:  // %bb.1: // %outer.header.preheader
 ; OLP-NEXT:    mova r24, #0
-; OLP-NEXT:    vldb.pop x2, [p0, lf0, r24]; vbcst.32 x0, r24
-; OLP-NEXT:    nop
+; OLP-NEXT:    mova r4, #0; vldb.pop x2, [p0, lf0, r24]
+; OLP-NEXT:    vbcst.32 x0, r4
 ; OLP-NEXT:    vmov x1, x0
 ; OLP-NEXT:    vmov lfl0, x0
 ; OLP-NEXT:    add r0, r0, #-1; vmov lfh0, x1
@@ -124,7 +124,7 @@ define void @drain_after_olp(ptr noalias %a, ptr noalias %c, ptr %out, i32 %n, i
 ;
 ; NOOLP-LABEL: drain_after_olp:
 ; NOOLP:       // %bb.0: // %entry
-; NOOLP-NEXT:    mova r4, #1; nopb ; nopxm ; nops
+; NOOLP-NEXT:    mova r4, #1; nopb ; nopxm
 ; NOOLP-NEXT:    geu r4, r4, r0
 ; NOOLP-NEXT:    jnz r4, #.LBB0_8
 ; NOOLP-NEXT:    nop // Delay Slot 5
@@ -134,11 +134,11 @@ define void @drain_after_olp(ptr noalias %a, ptr noalias %c, ptr %out, i32 %n, i
 ; NOOLP-NEXT:    nop // Delay Slot 1
 ; NOOLP-NEXT:  // %bb.1: // %outer.header.preheader
 ; NOOLP-NEXT:    addm.nc r0, r0, #-1
-; NOOLP-NEXT:    mova r24, #0; movxm p4, #.LBB0_2
-; NOOLP-NEXT:    vbcst.32 x0, r24
+; NOOLP-NEXT:    mova r4, #0; movxm p4, #.LBB0_2
+; NOOLP-NEXT:    vbcst.32 x0, r4
 ; NOOLP-NEXT:    vmov x1, x0
 ; NOOLP-NEXT:    vmov lfl0, x0
-; NOOLP-NEXT:    vmov lfh0, x1
+; NOOLP-NEXT:    mova r24, #0; vmov lfh0, x1
 ; NOOLP-NEXT:  .LBB0_2: // Block address taken
 ; NOOLP-NEXT:    // %outer.header
 ; NOOLP-NEXT:    // =>This Loop Header: Depth=1
