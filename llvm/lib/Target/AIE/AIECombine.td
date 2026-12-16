@@ -763,7 +763,9 @@ def aie_postlegalizer_custom_shared_combines : GICombineGroup<[
   combine_offset_load_store_share_ptradd,
   combine_add_vector_elt_undef,
   combine_insert_extract_vector_elt_to_copy,
-  combine_split_concat_store
+  combine_split_concat_store,
+  combine_pad_unpad_to_copy,
+  combine_unpad_pad_to_copy
 ]>;
 
 def aie2_postlegalizer_custom_combines : GICombineGroup<[
@@ -778,8 +780,6 @@ def aie2p_plus_postlegalizer_custom_shared_combines : GICombineGroup<[
   combine_extract_vector_assert_combine,
   combine_extract_broadcast_to_scalar,
   combine_vshift_chain_to_copy,
-  combine_pad_unpad_to_copy,
-  combine_unpad_pad_to_copy,
   combine_cse_vector_ops,
   combine_redundant_widen_narrow_conversion
 ]>;

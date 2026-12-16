@@ -362,20 +362,20 @@ define <8 x i16> @or_v8i16(<8 x i16> %a, <8 x i16> %b) {
 define <16 x i8> @not_v16i8(<16 x i8> %a) {
 ; AIE2P-LABEL: not_v16i8:
 ; AIE2P:       // %bb.0:
-; AIE2P-NEXT:    mova r0, #255; nopb ; ret lr; nopm ; nops
-; AIE2P-NEXT:    vbcst.8 x0, r0 // Delay Slot 5
-; AIE2P-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; AIE2P-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; AIE2P-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 2
 ; AIE2P-NEXT:    nop // Delay Slot 1
 ;
 ; AIE2PS-LABEL: not_v16i8:
 ; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    mova r0, #255; nopb ; ret lr; nopm ; nops
-; AIE2PS-NEXT:    vbcst.8 x0, r0 // Delay Slot 5
-; AIE2PS-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; AIE2PS-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; AIE2PS-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
+; AIE2PS-NEXT:    ret lr
+; AIE2PS-NEXT:    nop // Delay Slot 5
+; AIE2PS-NEXT:    nop // Delay Slot 4
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: not_v16i8:
@@ -393,20 +393,20 @@ define <16 x i8> @not_v16i8(<16 x i8> %a) {
 define <8 x i32> @not_v8i32(<8 x i32> %a) {
 ; AIE2P-LABEL: not_v8i32:
 ; AIE2P:       // %bb.0:
-; AIE2P-NEXT:    mova r0, #-1; nopb ; ret lr; nopm ; nops
-; AIE2P-NEXT:    vbcst.32 x0, r0 // Delay Slot 5
-; AIE2P-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; AIE2P-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; AIE2P-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 2
 ; AIE2P-NEXT:    nop // Delay Slot 1
 ;
 ; AIE2PS-LABEL: not_v8i32:
 ; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    mova r0, #-1; nopb ; ret lr; nopm ; nops
-; AIE2PS-NEXT:    vbcst.32 x0, r0 // Delay Slot 5
-; AIE2PS-NEXT:    vband x4, x2, x0 // Delay Slot 4
-; AIE2PS-NEXT:    vbor x0, x2, x0 // Delay Slot 3
-; AIE2PS-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
+; AIE2PS-NEXT:    ret lr
+; AIE2PS-NEXT:    nop // Delay Slot 5
+; AIE2PS-NEXT:    nop // Delay Slot 4
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    vbneg_ltz.s32 x0, r16, x2 // Delay Slot 2
 ; AIE2PS-NEXT:    nop // Delay Slot 1
 ;
 ; AIE4-LABEL: not_v8i32:
