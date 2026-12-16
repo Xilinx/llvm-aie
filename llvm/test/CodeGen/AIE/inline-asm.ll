@@ -493,3 +493,80 @@ define void @load_latency(ptr %a) {
   call void asm sideeffect "add r1, $0, $0", "{r3},~{r1}"(i32 %v)
   ret void
 }
+
+; Inline asm in a later block that clobbers memory and a callee-saved register:
+; the spill store before it is a memory dependence of the asm.
+define void @later_block_spill(i32 %n) {
+; AIE2P-LABEL: later_block_spill:
+; AIE2P:       // %bb.0: // %entry
+; AIE2P-NEXT:    nopa ; nopb ; nops ; jz r0, #.LBB9_2; nopv
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    paddxm [sp], #64 // Delay Slot 3
+; AIE2P-NEXT:    st p6, [sp, #-64] // 4-byte Folded Spill Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+; AIE2P-NEXT:  // %bb.1: // %go
+; AIE2P-NEXT:    //APP
+; AIE2P-NEXT:    nop
+; AIE2P-EMPTY:
+; AIE2P-NEXT:    //NO_APP
+; AIE2P-NEXT:  .LBB9_2: // %done
+; AIE2P-NEXT:    lda p6, [sp, #-64]; nopb ; nopxm ; nops // 4-byte Folded Reload
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    paddxm [sp], #-64 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+;
+; AIE2PS-LABEL: later_block_spill:
+; AIE2PS:       // %bb.0: // %entry
+; AIE2PS-NEXT:    nopa ; nopb ; nops ; jz r0, #.LBB9_2; nopv
+; AIE2PS-NEXT:    nopx // Delay Slot 5
+; AIE2PS-NEXT:    nop // Delay Slot 4
+; AIE2PS-NEXT:    paddxm [sp], #64 // Delay Slot 3
+; AIE2PS-NEXT:    st p6, [sp, #-64] // 4-byte Folded Spill Delay Slot 2
+; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2PS-NEXT:  // %bb.1: // %go
+; AIE2PS-NEXT:    //APP
+; AIE2PS-NEXT:    nop
+; AIE2PS-EMPTY:
+; AIE2PS-NEXT:    //NO_APP
+; AIE2PS-NEXT:  .LBB9_2: // %done
+; AIE2PS-NEXT:    lda p6, [sp, #-64]; nopb ; nops ; nopxm ; nopv // 4-byte Folded Reload
+; AIE2PS-NEXT:    ret lr
+; AIE2PS-NEXT:    nop // Delay Slot 5
+; AIE2PS-NEXT:    nop // Delay Slot 4
+; AIE2PS-NEXT:    nop // Delay Slot 3
+; AIE2PS-NEXT:    nop // Delay Slot 2
+; AIE2PS-NEXT:    paddxm [sp], #-64 // Delay Slot 1
+;
+; AIE4-LABEL: later_block_spill:
+; AIE4:       // %bb.0: // %entry
+; AIE4-NEXT:    nopa ; jz r0, #.LBB9_2; nops ; nopb ; nopv
+; AIE4-NEXT:    paddxm [sp], #128 // Delay Slot 5
+; AIE4-NEXT:    st p6, [sp, #-128] // 4-byte Folded Spill Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 1
+; AIE4-NEXT:  // %bb.1: // %go
+; AIE4-NEXT:    //APP
+; AIE4-NEXT:    nop
+; AIE4-EMPTY:
+; AIE4-NEXT:    //NO_APP
+; AIE4-NEXT:  .LBB9_2: // %done
+; AIE4-NEXT:    lda p6, [sp, #-128]; nopb ; nops ; ret lr; nopm ; nopv ; nopv2 // 4-byte Folded Reload
+; AIE4-NEXT:    nop // Delay Slot 5
+; AIE4-NEXT:    nop // Delay Slot 4
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+entry:
+  %z = icmp eq i32 %n, 0
+  br i1 %z, label %done, label %go
+go:
+  call void asm sideeffect "nop", "~{p6},~{memory}"()
+  br label %done
+done:
+  ret void
+}
