@@ -643,18 +643,15 @@ static bool isInlineAsmBundle(MachineBasicBlock::const_iterator MII) {
 unsigned AIEBaseInstrInfo::getAIEMachineBundleSize(
     const MachineBasicBlock::const_iterator MII) const {
   if (MII->isBundle()) {
-    // Inline asm has no VLIW format. getInlineAsmLength counts every statement
-    // at the maximum instruction size, a whole number of alignment units. The
-    // asm text must end aligned as well (e.g. with .p2align), or the code after
-    // it is not where this size puts it.
+    // Inline asm has no VLIW format and only an estimated length. The asm text
+    // must end aligned (e.g. with .p2align), so count it as a whole number of
+    // alignment units.
     if (isInlineAsmBundle(MII)) {
       const MachineInstr &Asm = *std::next(MII->getIterator());
       const unsigned Length =
           getInlineAsmLength(Asm.getOperand(0).getSymbolName(),
                              *Asm.getMF()->getTarget().getMCAsmInfo());
-      assert(Length % getMachineBlockAlignmentBytes() == 0 &&
-             "Inline asm length is not a whole number of alignment units");
-      return Length;
+      return alignTo(Length, getMachineBlockAlignmentBytes());
     }
     AIE::ConstMachineBundle Bundle = getAIEMachineBundle(MII);
     const VLIWFormat *Format = Bundle.getFormatOrNull();

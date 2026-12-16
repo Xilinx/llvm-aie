@@ -18,6 +18,8 @@
 #include "AIEMachineFunctionInfo.h"
 #include "InstPrinter/AIE2InstPrinter.h"
 #include "InstPrinter/AIE2PInstPrinter.h"
+#include "InstPrinter/AIE2PSInstPrinter.h"
+#include "InstPrinter/AIE4InstPrinter.h"
 #include "llvm/Analysis/OptimizationRemarkEmitter.h"
 #include "llvm/CodeGen/AsmPrinter.h"
 #include "llvm/CodeGen/MachineInstr.h"
@@ -35,8 +37,13 @@ using namespace llvm;
 #include "AIE2GenMCPseudoLowering.inc"
 
 static const char *getRegisterName(const TargetMachine &TM, MCRegister Reg) {
-  if (TM.getTargetTriple().isAIE2P())
+  const Triple &TT = TM.getTargetTriple();
+  if (TT.isAIE2P())
     return AIE2PInstPrinter::getRegisterName(Reg);
+  if (TT.isAIE2PS())
+    return AIE2PSInstPrinter::getRegisterName(Reg);
+  if (TT.isAIE4())
+    return AIE4InstPrinter::getRegisterName(Reg);
   return AIE2InstPrinter::getRegisterName(Reg);
 }
 
