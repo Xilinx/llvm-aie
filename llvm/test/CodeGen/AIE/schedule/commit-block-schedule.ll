@@ -11,10 +11,10 @@ define void @test_commit_block_schedule(i1 %0) {
 ; CHECK-LABEL: test_commit_block_schedule:
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    mova r1, #0; nopb ; nopx
-; CHECK-NEXT:    vbcst.32 x0, r1
-; CHECK-NEXT:    vmov bmll0, x0
-; CHECK-NEXT:    mova r3, #1; vbcst.16 x0, r1
-; CHECK-NEXT:    mova r2, #10; and r0, r0, r3; vmov bmlh0, bmll0
+; CHECK-NEXT:    vbcst.32 x2, r1
+; CHECK-NEXT:    vbcst.16 x0, r1
+; CHECK-NEXT:    mova r3, #1; vmov bmll0, x2
+; CHECK-NEXT:    mova r2, #10; and r0, r0, r3; vmov bmlh0, x2
 ; CHECK-NEXT:  .LBB0_1: // %for.body41
 ; CHECK-NEXT:    // =>This Loop Header: Depth=1
 ; CHECK-NEXT:    // Child Loop BB0_2 Depth 2

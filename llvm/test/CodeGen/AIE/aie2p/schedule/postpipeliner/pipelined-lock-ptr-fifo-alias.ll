@@ -39,17 +39,16 @@ declare { ptr, <32 x i32>, i32 }
 define void @pipelined_acquire_ptr_fifo_same(ptr noalias %io, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_acquire_ptr_fifo_same:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    lda r1, [p0, #4]; nopb ; nopxm
-; CHECK-NEXT:    lda r2, [p0, #8]
+; CHECK-NEXT:    lda r1, [p0, #4]; nopxm
 ; CHECK-NEXT:    lda r27, [p0, #12]
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    mova r3, #-1
-; CHECK-NEXT:    mova r4, #16; movxm ls, #.LBB0_1
-; CHECK-NEXT:    movxm le, #.L_LEnd0
+; CHECK-NEXT:    lda r5, [p0, #8]
+; CHECK-NEXT:    mova r2, #0
+; CHECK-NEXT:    mova r3, #-1; movxm ls, #.LBB0_1
+; CHECK-NEXT:    mova r4, #16; movxm le, #.L_LEnd0
 ; CHECK-NEXT:    paddxm [sp], #64
-; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; add.nc lc, r4, #0; nopv
-; CHECK-NEXT:    mova r2, #0; nopb ; nops ; sel.eqz r1, r1, r2, r27; mov p1, sp; nopv
-; CHECK-NEXT:    mova r30, #63; paddb [p1], #-64; nops ; nopx ; mov r24, r2; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; or r24, r2, r2; add.nc lc, r4, #0; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; mov p1, sp; nopv
+; CHECK-NEXT:    mova r30, #63; paddb [p1], #-64; nops ; sel.eqz r1, r1, r5, r27; nopm ; nopv
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    nopa ; nopb ; movs p0, r1; nopxm ; nopv
@@ -179,13 +178,13 @@ define void @pipelined_release_ptr_fifo_same(ptr noalias %io, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_release_ptr_fifo_same:
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    lda r1, [p0, #4]; nopb ; nopx
-; CHECK-NEXT:    lda r2, [p0, #8]
 ; CHECK-NEXT:    lda r27, [p0, #12]
+; CHECK-NEXT:    lda r2, [p0, #8]
 ; CHECK-NEXT:    movxm ls, #.LBB2_1
 ; CHECK-NEXT:    mova r4, #16; movxm le, #.L_LEnd2
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; add.nc lc, r4, #0; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; movx r26, #0; mov r3, #-1; nopv
+; CHECK-NEXT:    nopa ; nopb ; nops ; movx r3, #-1; mov r26, #0; nopv
 ; CHECK-NEXT:    nopa ; nopb ; nops ; acq r0, r3; vbcst.32 x0, r26; nopv
 ; CHECK-NEXT:    mova r1, #1; nopb ; nops ; sel.eqz r2, r1, r2, r27; nopm ; nopv
 ; CHECK-NEXT:  .LBB2_1: // %for.body

@@ -4,7 +4,7 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -O2 -mtriple=aie2p --issue-limit=1 %s -o - | FileCheck %s --check-prefix=AIE2P
 
 ; 256-bit vectors
@@ -113,7 +113,6 @@ define i32 @extract_v64i32_dyn(<64 x i32> inreg %v, i32 %idx) nounwind {
 ; AIE2P:       // %bb.0:
 ; AIE2P-NEXT:    mova r0, #48; nopx
 ; AIE2P-NEXT:    mova r2, #32
-; AIE2P-NEXT:    mova r3, #0
 ; AIE2P-NEXT:    vmov x0, bmhh0
 ; AIE2P-NEXT:    vmov x2, bmlh0
 ; AIE2P-NEXT:    vmov x4, bmll0
@@ -123,16 +122,17 @@ define i32 @extract_v64i32_dyn(<64 x i32> inreg %v, i32 %idx) nounwind {
 ; AIE2P-NEXT:    sel.nez r0, r2, r0, r27
 ; AIE2P-NEXT:    lt r27, r1, r2
 ; AIE2P-NEXT:    mova r2, #16
-; AIE2P-NEXT:    add r17, r27, #-1
+; AIE2P-NEXT:    vsel.32 x0, x6, x0, r16
+; AIE2P-NEXT:    add r16, r27, #-1
 ; AIE2P-NEXT:    sel.nez r0, r2, r0, r27
 ; AIE2P-NEXT:    lt r27, r1, r2
-; AIE2P-NEXT:    vsel.32 x0, x6, x0, r16
-; AIE2P-NEXT:    add r18, r27, #-1
-; AIE2P-NEXT:    sel.nez r0, r3, r0, r27
+; AIE2P-NEXT:    mova r2, #0
+; AIE2P-NEXT:    vsel.32 x0, x2, x0, r16
+; AIE2P-NEXT:    add r16, r27, #-1
 ; AIE2P-NEXT:    ret lr
-; AIE2P-NEXT:    vsel.32 x0, x2, x0, r17 // Delay Slot 5
+; AIE2P-NEXT:    sel.nez r0, r2, r0, r27 // Delay Slot 5
 ; AIE2P-NEXT:    sub r0, r1, r0 // Delay Slot 4
-; AIE2P-NEXT:    vsel.32 x0, x4, x0, r18 // Delay Slot 3
+; AIE2P-NEXT:    vsel.32 x0, x4, x0, r16 // Delay Slot 3
 ; AIE2P-NEXT:    vextract.32 r0, x0, r0, vaddsign1 // Delay Slot 2
 ; AIE2P-NEXT:    nop // Delay Slot 1
   %1 = extractelement <64 x i32> %v, i32 %idx
@@ -157,7 +157,6 @@ define i64 @extract_v32i64_dyn(<32 x i64> inreg %v, i32 %idx) nounwind {
 ; AIE2P:       // %bb.0:
 ; AIE2P-NEXT:    mova r0, #24; nopx
 ; AIE2P-NEXT:    mova r1, #16
-; AIE2P-NEXT:    mova r3, #0
 ; AIE2P-NEXT:    vmov x0, bmhh0
 ; AIE2P-NEXT:    vmov x2, bmlh0
 ; AIE2P-NEXT:    vmov x4, bmll0
@@ -167,16 +166,17 @@ define i64 @extract_v32i64_dyn(<32 x i64> inreg %v, i32 %idx) nounwind {
 ; AIE2P-NEXT:    sel.nez r0, r1, r0, r27
 ; AIE2P-NEXT:    lt r27, r2, r1
 ; AIE2P-NEXT:    mova r1, #8
-; AIE2P-NEXT:    add r17, r27, #-1
+; AIE2P-NEXT:    vsel.32 x0, x6, x0, r16
+; AIE2P-NEXT:    add r16, r27, #-1
 ; AIE2P-NEXT:    sel.nez r0, r1, r0, r27
 ; AIE2P-NEXT:    lt r27, r2, r1
-; AIE2P-NEXT:    vsel.32 x0, x6, x0, r16
-; AIE2P-NEXT:    add r18, r27, #-1
-; AIE2P-NEXT:    sel.nez r0, r3, r0, r27
+; AIE2P-NEXT:    mova r1, #0
+; AIE2P-NEXT:    vsel.32 x0, x2, x0, r16
+; AIE2P-NEXT:    add r16, r27, #-1
 ; AIE2P-NEXT:    ret lr
-; AIE2P-NEXT:    vsel.32 x0, x2, x0, r17 // Delay Slot 5
+; AIE2P-NEXT:    sel.nez r0, r1, r0, r27 // Delay Slot 5
 ; AIE2P-NEXT:    sub r0, r2, r0 // Delay Slot 4
-; AIE2P-NEXT:    vsel.32 x0, x4, x0, r18 // Delay Slot 3
+; AIE2P-NEXT:    vsel.32 x0, x4, x0, r16 // Delay Slot 3
 ; AIE2P-NEXT:    vextract.64 r1:r0, x0, r0, vaddsign1 // Delay Slot 2
 ; AIE2P-NEXT:    nop // Delay Slot 1
   %1 = extractelement <32 x i64> %v, i32 %idx

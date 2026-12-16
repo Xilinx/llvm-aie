@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 //===----------------------------------------------------------------------===//
@@ -107,6 +107,8 @@ class AIE2P3BitReg<bits<3> Enc, string n, list<Register> subregs = []> : Registe
 
 class AIE2PRegisterClass <int size, int align, list<ValueType> regTypes, dag reglist, RegAltNameIndex idx = NoRegAltName> :
                AIEBaseRegisterClass<"AIE2P", regTypes, /*alignment*/size, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -123,6 +125,7 @@ class AIE2PRegisterClass <int size, int align, list<ValueType> regTypes, dag reg
     def r #i : AIE2PGPReg<i, "r" #i>;
   }
 
+  let GeneratePressureSet = true in
   def eR : AIE2PScalarRegisterClass<(add r0, r1, r2, r3, r4, r5, r6, r7, r8, r9,
                                     r10, r11, r12, r13, r14, r15, r16, r17, r18,
                                     r19, r20, r21, r22, r23, r24, r25, r26, r27,
@@ -141,13 +144,16 @@ class AIE2PRegisterClass <int size, int align, list<ValueType> regTypes, dag reg
   def mR26_fifo_st : AIE2PScalarRegisterClass<(add eR26)>;
   def mR26_lock : AIE2PScalarRegisterClass<(add eR26)>;
   def eR27 : AIE2PScalarRegisterClass<(add r27)>;
+  let GeneratePressureSet = true in
   def mR27_select : AIE2PScalarRegisterClass<(add eR27)>;
   def eR28 : AIE2PScalarRegisterClass<(add r28)>;
   def mR28_tlast : AIE2PScalarRegisterClass<(add eR28)>;
   def mMStream_tlast_reg : AIE2PScalarRegisterClass<(add eR28)>;
   def eR29 : AIE2PScalarRegisterClass<(add r29)>;
+  let GeneratePressureSet = true in
   def mR29_insert : AIE2PScalarRegisterClass<(add eR29)>;
   def eR31 : AIE2PScalarRegisterClass<(add r31)>;
+  let GeneratePressureSet = true in
   def mR31_divs : AIE2PScalarRegisterClass<(add eR31)>;
   def mR31_scd : AIE2PScalarRegisterClass<(add eR31)>;
   def mSCD_r : AIE2PScalarRegisterClass<(add eR31)>;
@@ -159,13 +165,16 @@ class AIE2PRegisterClass <int size, int align, list<ValueType> regTypes, dag reg
   def eR16 : AIE2PScalarRegisterClass<(add r16)>;
   def mR16_vcompare : AIE2PScalarRegisterClass<(add eR16)>;
 
+  let GeneratePressureSet = true in
   def eRS4 : AIE2PScalarRegisterClass<(add r16, r17, r18, r19)>;
+  let GeneratePressureSet = true in
   def eRS16
       : AIE2PScalarRegisterClass<(add r16, r17, r18, r19, r20, r21, r22,
                                  r23, r24, r25, r26, r27, r28, r29, r30,
                                  r31)>;
   def mRS16m : AIE2PScalarRegisterClass<(add eRS16)>;
 
+  let GeneratePressureSet = true in
   def eRF2 : AIE2PScalarRegisterClass<(add r24, r25)>;
   def mRF2a : AIE2PScalarRegisterClass<(add eRF2)>;
   def mRF2b : AIE2PScalarRegisterClass<(add eRF2)>;
@@ -214,6 +223,8 @@ class AIE2PRegisterClass <int size, int align, list<ValueType> regTypes, dag reg
 
 class AIE2P20BitRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> :
                  AIEBaseRegisterClass<"AIE2P", [i20], /*alignment*/ 32, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -223,6 +234,8 @@ class AIE2P20BitRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
 
 class AIE2PDim2DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> :
                  AIEBaseRegisterClass<"AIE2P", [i20], /*alignment*/ 32, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -231,6 +244,8 @@ class AIE2PDim2DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
 
 class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> :
                  AIEBaseRegisterClass<"AIE2P", [i20], /*alignment*/ 32, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -292,7 +307,9 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def eLdFifoReg : AIE2PVector1024RegisterClass<(add lf0, lf1)>;
 
   def mFifoHLReg : AIE2PVector512RegisterClass<(add sfh, sfl, lfh0, lfh1, lfl0, lfl1, lfe)>;
+  let GeneratePressureSet = true in
   def mFifoExtra : AIE2PVector512RegisterClass<(add lfe)>;
+  let GeneratePressureSet = true in
   def mStFifo :  AIE2PVector1024RegisterClass<(add sf)>;
   def mStFifoh : AIE2PVector512RegisterClass<(add sfh)>;
   def mStFifol : AIE2PVector512RegisterClass<(add sfl)>;
@@ -443,6 +460,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     }
   } // let SubRegIndices = [sub_512_acc_lo, sub_512_acc_hi], CoveredBySubRegs = 1
 
+  let GeneratePressureSet = true in
   def eCML : AIE2PAcc1024RegisterClass<(add cml0, cml1, cml2, cml3, cml4)>;
   def eCMH : AIE2PAcc1024RegisterClass<(add cmh0, cmh1, cmh2, cmh3, cmh4)>;
   def mCMLm : AIE2PAcc1024RegisterClass<(add eCML)>;
@@ -463,6 +481,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     }
   } // let SubRegIndices = [sub_1024_acc_lo, sub_1024_acc_hi], CoveredBySubRegs = 1
 
+  let GeneratePressureSet = true in
   def eDM : AIE2PAcc2048RegisterClass<(add dm0, dm1, dm2, dm3, dm4)>;
   def mDMa : AIE2PAcc2048RegisterClass<(add eDM)>;
   def mDMm : AIE2PAcc2048RegisterClass<(add eDM)>;
@@ -482,8 +501,11 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     def dn #i : AIE2P20BitReg<i, "dn" #i>;
   }
 
+  let GeneratePressureSet = true in
   def eP : AIE2P20BitRegisterClass<(add p0, p1, p2, p3, p4, p5, p6, p7)>;
+  let GeneratePressureSet = true in
   def ePS : AIE2P20BitRegisterClass<(add p0, p1)>;
+  let GeneratePressureSet = true in
   def mPfs : AIE2P20BitRegisterClass<(add p2)>;
   def mPfa : AIE2P20BitRegisterClass<(add ePS)>;
   def mPfb : AIE2P20BitRegisterClass<(add ePS)>;
@@ -505,6 +527,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def mDCLa : AIE2P20BitRegisterClass<(add eDCL)>;
   def mDCLb : AIE2P20BitRegisterClass<(add eDCL)>;
   def mDCLs : AIE2P20BitRegisterClass<(add eDCL)>;
+  let GeneratePressureSet = true in
   def eDJ
       : AIE2P20BitRegisterClass<(add dj0, dj1, dj2, dj3, dj4, dj5, dj6, dj7)>;
   def mDJa : AIE2P20BitRegisterClass<(add eDJ)>;
@@ -533,6 +556,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def mDNLa : AIE2P20BitRegisterClass<(add eDNL)>;
   def mDNLb : AIE2P20BitRegisterClass<(add eDNL)>;
   def mDNLs : AIE2P20BitRegisterClass<(add eDNL)>;
+  let GeneratePressureSet = true in
   def eM : AIE2P20BitRegisterClass<(add m0, m1, m2, m3, m4, m5, m6, m7)>;
   def mMa : AIE2P20BitRegisterClass<(add eM)>;
   def mMb : AIE2P20BitRegisterClass<(add eM)>;
@@ -553,6 +577,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     }
   } // let SubRegIndices = [sub_mod, sub_dim_size, sub_dim_stride, sub_dim_count], CoveredBySubRegs = 1
 
+  let GeneratePressureSet = true in
   def eD : AIE2PDim2DRegisterClass<(add d0, d1, d2, d3, d4, d5, d6, d7)>;
   def mDa : AIE2PDim2DRegisterClass<(add eD)>;
   def mDb : AIE2PDim2DRegisterClass<(add eD)>;
@@ -590,11 +615,14 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   foreach i = 0 - 3 in {
     def s #i : AIE2PShiftReg<i, "s" #i>;
   }
+  let GeneratePressureSet = true in
   def eS : AIE2PScalarRegisterClass<(add s0, s1, s2, s3)>;
   def mSs : AIE2PScalarRegisterClass<(add eS)>;
   def mSm : AIE2PScalarRegisterClass<(add eS)>;
   def mSa : AIE2PScalarRegisterClass<(add eS)>;
+  let GeneratePressureSet = true in
   def mS2 : AIE2PScalarRegisterClass<(add s2)>;
+  let GeneratePressureSet = true in
   def mS3 : AIE2PScalarRegisterClass<(add s3)>;
   def mFx2flt : AIE2PScalarRegisterClass<(add mS2)>;
   def mFlt2fx : AIE2PScalarRegisterClass<(add mS3)>;
@@ -636,6 +664,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def mWa : AIE2PVector256RegisterClass<(add eWhe, eWho, eWle, eWlo)>;
   def mWb : AIE2PVector256RegisterClass<(add eWhe, eWho, eWle, eWlo)>;
   def mWs : AIE2PVector256RegisterClass<(add eWhe, eWho, eWle, eWlo)>;
+  let GeneratePressureSet = true in
   def eWL : AIE2PVector256RegisterClass<(add eWle, eWlo)>;
   def eWH : AIE2PVector256RegisterClass<(add eWhe, eWho)>;
 
@@ -653,7 +682,9 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
     } // let SubRegIndices = [sub_512_lo, sub_512_hi], CoveredBySubRegs = 1
   }
 
+  let GeneratePressureSet = true in
   def eXe : AIE2PVector512RegisterClass<(add x0, x2, x4, x6, x8, x10)>;
+  let GeneratePressureSet = true in
   def eXo : AIE2PVector512RegisterClass<(add x1, x3, x5, x7, x9, x11)>;
   def mXem : AIE2PVector512RegisterClass<(add eXe)>;
   def mXom : AIE2PVector512RegisterClass<(add eXo)>;
@@ -671,6 +702,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   def mXb : AIE2PVector512RegisterClass<(add mXm)>;
   def mMcdXSrc : AIE2PVector512RegisterClass<(add mXm)>;
 
+  let GeneratePressureSet = true in
   def eY : AIE2PVector1024RegisterClass<(add y0, y1, y2, y3, y4, y5)>;
   def mYv : AIE2PVector1024RegisterClass<(add eY)>;
   def mYw : AIE2PVector1024RegisterClass<(add eY)>;
@@ -696,6 +728,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
 
   def eQQse : AIE2PVector128RegisterClass<(add q0, q2)>;
   def eQQso : AIE2PVector128RegisterClass<(add q1, q3)>;
+  let GeneratePressureSet = true in
   def mQQsa : AIE2PVector128RegisterClass<(add eQQse, eQQso)>;
   def mQQss : AIE2PVector128RegisterClass<(add mQQsa)>;
   def mQQsm : AIE2PVector128RegisterClass<(add mQQsa)>;
@@ -850,6 +883,7 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   class AIE2PVector1152RegisterClass<dag reglist, RegAltNameIndex idx = NoRegAltName>
       : AIE2PRegisterClass<1152, 512, [i32], reglist, idx>;
 
+  let GeneratePressureSet = true in
   def eEY : AIE2PVector1152RegisterClass<(add ey0, ey1, ey2, ey3, ey4, ey5)>;
   def mEYv : AIE2PVector1152RegisterClass<(add eEY)>;
   def mEYw : AIE2PVector1152RegisterClass<(add eEY)>;
@@ -950,6 +984,7 @@ def mMvBMXDst : AIE2PVector512RegisterClass<(add mBMs, mXm, mFifoHLReg)>;
 def mMvBMXSrc : AIE2PVector512RegisterClass<(add mMvBMXDst)>;
 }
 
+let GeneratePressureSet = true in
 def FIFO512 : AIE2PVector512RegisterClass<(add mFifoHLReg)>;
 def FIFO1024 : AIE2PVector1024RegisterClass<(add eLdFifoReg, sf)>;
 
@@ -969,6 +1004,7 @@ let SubRegIndices = [sub_ptr, sub_fifo, sub_avail], CoveredBySubRegs = 1 in {
   def plfr0 : AIE2P1BitReg<0b0, "plfr0", [p0, lf0, r24]>;
   def plfr1 : AIE2P1BitReg<0b1, "plfr1", [p1, lf1, r25]>;
 }
+let GeneratePressureSet = true in
 def ePSRFLdF : AIE2PVector1076FifoRegisterClass<(add plfr0, plfr1)>;
 
 def spill_eS_to_eR : AIE2PScalarRegisterClass<(add eS, eR)>;
