@@ -36,6 +36,75 @@ bool isExpandableRegister(Register Reg, const MachineRegisterInfo &MRI,
   return SubRegSplit.size() > 1;
 }
 
+/// Return the indices of \p SubRegSplit whose lanes are contained in the
+/// composite sub-register index \p SubRegIdx, provided that together they
+/// exactly cover \p SubRegIdx. Returns {} otherwise.
+/// E.g. for AIE2PS eDS, sub_lo_dim is covered by {sub_mod, sub_dim_size,
+/// sub_dim_stride, sub_dim_count}.
+static SmallVector<int, 8>
+getCoveringSplitSubRegs(unsigned SubRegIdx, const std::set<int> &SubRegSplit,
+                        const TargetRegisterInfo &TRI) {
+  const LaneBitmask Mask = TRI.getSubRegIndexLaneMask(SubRegIdx);
+  LaneBitmask Covered;
+  SmallVector<int, 8> Covering;
+  for (int SplitIdx : SubRegSplit) {
+    if (SplitIdx == 0)
+      continue;
+    const LaneBitmask SplitMask = TRI.getSubRegIndexLaneMask(SplitIdx);
+    if ((SplitMask & ~Mask).none()) {
+      Covered |= SplitMask;
+      Covering.push_back(SplitIdx);
+    }
+  }
+  if (Covered != Mask)
+    return {};
+  return Covering;
+}
+
+/// Return true if \p MI is not bundled, or if it is part of a bundle made only
+/// of COPY/KILL instructions. Such bundles can be expanded with
+/// expandCopyBundles() before rewriting.
+static bool isUnbundledOrInCopyBundle(const MachineInstr &MI) {
+  if (!MI.isBundled())
+    return true;
+  MachineBasicBlock::const_instr_iterator I = MI.getIterator();
+  while (I->isBundledWithPred())
+    --I;
+  for (;; ++I) {
+    if (!I->isCopy() && !I->isKill())
+      return false;
+    if (!I->isBundledWithSucc())
+      return true;
+  }
+}
+
+/// Return true if \p MI is a sub-register COPY between two virtual registers
+/// of the same super-reg split, using the same composite sub-register index
+/// on both sides, e.g.
+///   undef %A.sub_lo_dim:eds = COPY %B.sub_lo_dim:eds
+/// Such copies are created by SplitKit when splitting a super-register live
+/// range: it covers the live lanes with the largest possible indices. They
+/// can be expanded into one COPY per split sub-register.
+static bool isExpandableCompositeSubRegCopy(const MachineInstr &MI,
+                                            const MachineRegisterInfo &MRI,
+                                            const AIEBaseRegisterInfo &TRI) {
+  if (!MI.isCopy() || !isUnbundledOrInCopyBundle(MI))
+    return false;
+  const MachineOperand &DstMO = MI.getOperand(0);
+  const MachineOperand &SrcMO = MI.getOperand(1);
+  const unsigned SubRegIdx = DstMO.getSubReg();
+  if (!SubRegIdx || SrcMO.getSubReg() != SubRegIdx ||
+      !DstMO.getReg().isVirtual() || !SrcMO.getReg().isVirtual())
+    return false;
+  const std::set<int> &DstSplit =
+      TRI.getSubRegSplit(MRI.getRegClass(DstMO.getReg())->getID());
+  const std::set<int> &SrcSplit =
+      TRI.getSubRegSplit(MRI.getRegClass(SrcMO.getReg())->getID());
+  if (DstSplit.size() <= 1 || DstSplit != SrcSplit || DstSplit.count(SubRegIdx))
+    return false;
+  return !getCoveringSplitSubRegs(SubRegIdx, DstSplit, TRI).empty();
+}
+
 /// Returns the subreg indices that can be used to rewrite \p Reg into smaller
 /// regs. Returns {} if the rewrite isn't possible.
 SmallSet<int, 8> getRewritableSubRegs(Register Reg,
@@ -77,6 +146,12 @@ SmallSet<int, 8> getRewritableSubRegs(Register Reg,
         return {};
       }
       UsedSubRegs.insert(SubRegSplit.begin(), SubRegSplit.end());
+    } else if (isExpandableCompositeSubRegCopy(*RegOp.getParent(), MRI, TRI)) {
+      // The copy will be expanded into one copy per split sub-register by
+      // rewriteSuperReg. The other operand then only uses split indices,
+      // whether or not it gets rewritten itself.
+      for (int SplitIdx : getCoveringSplitSubRegs(SubReg, SubRegSplit, TRI))
+        UsedSubRegs.insert(SplitIdx);
     } else {
       // TODO: could we move further and handle cases like:
       // %A.sub_hi_dim:eds = COPY %B:ed.
@@ -94,6 +169,14 @@ SmallSet<int, 8> getRewritableSubRegs(Register Reg,
                                       const AIEBaseRegisterInfo &TRI) {
   std::set<Register> VisitedVRegs;
   return getRewritableSubRegs(Reg, MRI, TRI, VisitedVRegs);
+}
+
+bool hasExpandableCompositeSubRegCopy(Register Reg,
+                                      const MachineRegisterInfo &MRI,
+                                      const AIEBaseRegisterInfo &TRI) {
+  return llvm::any_of(MRI.reg_instructions(Reg), [&](const MachineInstr &MI) {
+    return isExpandableCompositeSubRegCopy(MI, MRI, TRI);
+  });
 }
 
 void expandCopyBundles(ArrayRef<Register> VRegs, MachineRegisterInfo &MRI,
@@ -200,6 +283,58 @@ void rewriteFullCopy(MachineInstr &CopyMI, LiveIntervals &LIS,
   CopyMI.eraseFromParent();
 
   // Update Liveinterval of all modified Registers
+  repairLiveIntervals(RegistersToRepair, VRM, LRM, LIS);
+}
+
+/// Expand a composite sub-register copy (see isExpandableCompositeSubRegCopy)
+/// into one copy per split sub-register, e.g.
+///   undef %A.sub_lo_dim:eds = COPY %B.sub_lo_dim:eds
+/// becomes
+///   undef %A.sub_mod:eds = COPY %B.sub_mod:eds
+///   %A.sub_dim_size:eds = COPY %B.sub_dim_size:eds
+///   ...
+static void expandCompositeSubRegCopy(MachineInstr &CopyMI, LiveIntervals &LIS,
+                                      const TargetInstrInfo &TII,
+                                      const AIEBaseRegisterInfo &TRI,
+                                      VirtRegMap &VRM, LiveRegMatrix &LRM) {
+  assert(!CopyMI.isBundled() && "Expand copy bundles first");
+  MachineRegisterInfo &MRI = CopyMI.getMF()->getRegInfo();
+  const SlotIndex CopyIndex = LIS.getInstructionIndex(CopyMI);
+  LLVM_DEBUG(dbgs() << "  Expanding composite copy at " << CopyIndex << ": "
+                    << CopyMI);
+  const Register DstReg = CopyMI.getOperand(0).getReg();
+  const Register SrcReg = CopyMI.getOperand(1).getReg();
+  const unsigned SubRegIdx = CopyMI.getOperand(0).getSubReg();
+  const LaneBitmask LiveSrcLanes = getLiveLanesAt(CopyIndex, SrcReg, LIS);
+  const std::set<int> &SubRegSplit =
+      TRI.getSubRegSplit(MRI.getRegClass(DstReg)->getID());
+
+  // Only the first emitted copy may read-undef the other lanes, and only if
+  // the original copy did.
+  unsigned UndefFlag = CopyMI.getOperand(0).isUndef() ? RegState::Undef : 0;
+  for (int SplitIdx : getCoveringSplitSubRegs(SubRegIdx, SubRegSplit, TRI)) {
+    if ((LiveSrcLanes & TRI.getSubRegIndexLaneMask(SplitIdx)).none()) {
+      LLVM_DEBUG(dbgs() << "        Skip undefined subreg "
+                        << TRI.getSubRegIndexName(SplitIdx) << "\n");
+      continue;
+    }
+    MachineInstr *PartCopy =
+        BuildMI(*CopyMI.getParent(), CopyMI, CopyMI.getDebugLoc(),
+                TII.get(TargetOpcode::COPY))
+            .addReg(DstReg, RegState::Define | UndefFlag, SplitIdx)
+            .addReg(SrcReg, 0, SplitIdx)
+            .getInstr();
+    UndefFlag = 0;
+    LIS.InsertMachineInstrInMaps(*PartCopy);
+    LLVM_DEBUG(dbgs() << "        to " << *PartCopy);
+  }
+
+  LIS.RemoveMachineInstrFromMaps(CopyMI);
+  CopyMI.eraseFromParent();
+
+  SmallSet<Register, 8> RegistersToRepair;
+  RegistersToRepair.insert(DstReg);
+  RegistersToRepair.insert(SrcReg);
   repairLiveIntervals(RegistersToRepair, VRM, LRM, LIS);
 }
 
@@ -421,10 +556,13 @@ void rewriteSuperReg(Register Reg, std::optional<Register> AssignedPhysReg,
   SmallMapVector<int, Register, 8> SubRegToVReg =
       createSubRegisterVRegs(Reg, SubRegs, AssignedPhysReg, MRI, TRI, MF);
 
-  // Step 2: Rewrite full copies into multiple copies using subregs
+  // Step 2: Rewrite full copies and composite sub-register copies into
+  // multiple copies using split subregs
   for (MachineInstr &MI : make_early_inc_range(MRI.reg_instructions(Reg))) {
     if (MI.isFullCopy())
       rewriteFullCopy(MI, LIS, *TII, TRI, VRM, LRM);
+    else if (isExpandableCompositeSubRegCopy(MI, MRI, TRI))
+      expandCompositeSubRegCopy(MI, LIS, *TII, TRI, VRM, LRM);
   }
 
   // Step 3: Rewrite operands to use the new subregister virtual registers

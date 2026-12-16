@@ -63,6 +63,13 @@ SmallSet<int, 8> getRewritableSubRegs(Register Reg,
                                       const MachineRegisterInfo &MRI,
                                       const AIEBaseRegisterInfo &TRI);
 
+/// Return true if \p Reg is used in a COPY on a composite sub-register index
+/// (e.g. sub_lo_dim) that rewriteSuperReg can expand into one copy per split
+/// sub-register.
+bool hasExpandableCompositeSubRegCopy(Register Reg,
+                                      const MachineRegisterInfo &MRI,
+                                      const AIEBaseRegisterInfo &TRI);
+
 /// Unbundle the COPY/KILL instruction bundles using any of \p VRegs.
 /// Bundled instructions are separated into individual instructions with
 /// updated slot indexes, and live intervals are repaired for affected
