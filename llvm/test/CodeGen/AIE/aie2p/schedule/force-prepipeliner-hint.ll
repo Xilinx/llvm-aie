@@ -48,7 +48,7 @@ define void @unforced(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; FLAG-OFF-NEXT:   - NS:              '1'
 ; FLAG-OFF-NEXT:   - Loop:            bb.1.loop
 ; FLAG-OFF-NEXT:   - Prologue:        bb.0.entry
-; FLAG-OFF-NEXT:   - PrologueBundles: '5'
+; FLAG-OFF-NEXT:   - PrologueBundles: '4'
 ; FLAG-OFF-NEXT:   - Epilogue:        bb.2.exit
 ; FLAG-OFF-NEXT:   - EpilogueBundles: '6'
 ; FLAG-OFF-NEXT: ...
@@ -63,7 +63,7 @@ define void @unforced(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; POST-NEXT:   - NS:              '1'
 ; POST-NEXT:   - Loop:            bb.1.loop
 ; POST-NEXT:   - Prologue:        bb.0.entry
-; POST-NEXT:   - PrologueBundles: '5'
+; POST-NEXT:   - PrologueBundles: '4'
 ; POST-NEXT:   - Epilogue:        bb.2.exit
 ; POST-NEXT:   - EpilogueBundles: '6'
 ; POST-NEXT: ...
@@ -132,7 +132,7 @@ define void @forced(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; POST-NEXT:   - NS:              '1'
 ; POST-NEXT:   - Loop:            bb.1.loop
 ; POST-NEXT:   - Prologue:        bb.0.entry
-; POST-NEXT:   - PrologueBundles: '5'
+; POST-NEXT:   - PrologueBundles: '4'
 ; POST-NEXT:   - Epilogue:        bb.2.exit
 ; POST-NEXT:   - EpilogueBundles: '6'
 ; POST-NEXT: ...
@@ -181,7 +181,7 @@ define void @forced_and_disabled(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; FLAG-OFF-NEXT:   - NS:              '1'
 ; FLAG-OFF-NEXT:   - Loop:            bb.1.loop
 ; FLAG-OFF-NEXT:   - Prologue:        bb.0.entry
-; FLAG-OFF-NEXT:   - PrologueBundles: '5'
+; FLAG-OFF-NEXT:   - PrologueBundles: '4'
 ; FLAG-OFF-NEXT:   - Epilogue:        bb.2.exit
 ; FLAG-OFF-NEXT:   - EpilogueBundles: '6'
 ; FLAG-OFF-NEXT: ...
@@ -196,7 +196,7 @@ define void @forced_and_disabled(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; POST-NEXT:   - NS:              '1'
 ; POST-NEXT:   - Loop:            bb.1.loop
 ; POST-NEXT:   - Prologue:        bb.0.entry
-; POST-NEXT:   - PrologueBundles: '5'
+; POST-NEXT:   - PrologueBundles: '4'
 ; POST-NEXT:   - Epilogue:        bb.2.exit
 ; POST-NEXT:   - EpilogueBundles: '6'
 ; POST-NEXT: ...

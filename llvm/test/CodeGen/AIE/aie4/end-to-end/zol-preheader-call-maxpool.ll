@@ -18,7 +18,7 @@ define i32 @_main(i32 %conv.i.i) {
 ; AIE4-NEXT:    st p6, [sp, #-52] // 4-byte Folded Spill
 ; AIE4-NEXT:    mova p6, #0; st lr, [sp, #-64] // 4-byte Folded Spill
 ; AIE4-NEXT:    nop ; mova r0, #0; nopb ; st r8, [sp, #-60]; jl p6; nopm ; nopv ; nopv2 // 4-byte Folded Spill
-; AIE4-NEXT:    nop ; nopa ; nopb ; st r10, [sp, #-56]; nopx ; vbcst.8 x0, r0; nopv ; nopv2 // 4-byte Folded Spill Delay Slot 5
+; AIE4-NEXT:    nop ; nopa ; nopb ; st r10, [sp, #-56]; nopx ; vbcst.32 x0, r0; nopv ; nopv2 // 4-byte Folded Spill Delay Slot 5
 ; AIE4-NEXT:    nop ; nopa ; nopb ; vst x0, [sp, #-128]; nopxm ; nopv ; nopv2 // 64-byte Folded Spill Delay Slot 4
 ; AIE4-NEXT:    nop ; mova p0, #0; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 3
 ; AIE4-NEXT:    nop ; mova p1, #0; nopb ; nops ; or r8, r1, r1; nopm ; nopv ; nopv2 // Delay Slot 2

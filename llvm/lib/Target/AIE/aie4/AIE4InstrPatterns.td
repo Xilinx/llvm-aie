@@ -965,6 +965,15 @@ def : Pat<(v128i8(bcst_vector_node(i32 eR : $s0))), (VBCST_8_vec_broadcast_y eR 
 def : Pat<(v64i16(bcst_vector_node(i32 eR : $s0))), (VBCST_16_vec_broadcast_y eR : $s0)>;
 def : Pat<(v32i32(bcst_vector_node(i32 eR : $s0))), (VBCST_32_vec_broadcast_y eR : $s0)>;
 
+// All-zero bits are identical for every lane width: use one opcode so
+// MachineCSE can share a single zero vector.
+foreach Ty = [v64i8, v32i16, v16i32] in
+def : Pat<(Ty (bcst_vector_node (i32 0))),
+          (VBCST_32_vec_broadcast_x (MOV_RLC_imm11_pseudo (i32 0)))>;
+foreach Ty = [v128i8, v64i16, v32i32] in
+def : Pat<(Ty (bcst_vector_node (i32 0))),
+          (VBCST_32_vec_broadcast_y (MOV_RLC_imm11_pseudo (i32 0)))>;
+
 // 32-bit src vector types are expected to supply defined values for each lane,
 // thus select the 32-bit VBCST
 def : Pat<(v64i8(bcst_vector_node(v4i8 eR : $s0))), (VBCST_32_vec_broadcast_x eR : $s0)>;

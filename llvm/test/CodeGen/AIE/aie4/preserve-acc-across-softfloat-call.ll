@@ -21,7 +21,7 @@ define void @_Z26qdq_gridsample_a16_wrapperItLi0ELi0ELi0E8bfloat16EvP12input_str
 ; CHECK-NEXT:    st r10, [sp, #-120]; jl #__floatsisf // 4-byte Folded Spill
 ; CHECK-NEXT:    mova r10, #0; st lr, [sp, #-128]; vmov cmal0, y1 // 4-byte Folded Spill Delay Slot 5
 ; CHECK-NEXT:    st r8, [sp, #-124]; vbcst.32 y0, r10 // 4-byte Folded Spill Delay Slot 4
-; CHECK-NEXT:    vbcst.16 x10, r10 // Delay Slot 3
+; CHECK-NEXT:    vbcst.32 x10, r10 // Delay Slot 3
 ; CHECK-NEXT:    or r1, r0, r0; mov r8, r1 // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
 ; CHECK-NEXT:    j #.LBB0_2

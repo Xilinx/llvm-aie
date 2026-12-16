@@ -4,7 +4,7 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its affiliates
+# (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its affiliates
 # RUN: llc -mtriple aie2 -run-pass=instruction-select %s -verify-machineinstrs -o - | FileCheck %s
 
 ---
@@ -56,8 +56,8 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[MOV_RLC_imm10_pseudo:%[0-9]+]]:er = MOV_RLC_imm10_pseudo 0
-  ; CHECK-NEXT:   [[VBCST_8_:%[0-9]+]]:vec512 = VBCST_8 [[MOV_RLC_imm10_pseudo]]
-  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:vec128 = COPY [[VBCST_8_]].sub_256_lo
+  ; CHECK-NEXT:   [[VBCST_32_:%[0-9]+]]:vec512 = VBCST_32 [[MOV_RLC_imm10_pseudo]]
+  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:vec128 = COPY [[VBCST_32_]].sub_256_lo
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
@@ -94,8 +94,8 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[MOV_RLC_imm10_pseudo:%[0-9]+]]:er = MOV_RLC_imm10_pseudo 0
-  ; CHECK-NEXT:   [[VBCST_16_:%[0-9]+]]:vec512 = VBCST_16 [[MOV_RLC_imm10_pseudo]]
-  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:vec128 = COPY [[VBCST_16_]].sub_256_lo
+  ; CHECK-NEXT:   [[VBCST_32_:%[0-9]+]]:vec512 = VBCST_32 [[MOV_RLC_imm10_pseudo]]
+  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:vec128 = COPY [[VBCST_32_]].sub_256_lo
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
   ; CHECK-NEXT:   successors: %bb.1(0x80000000)
