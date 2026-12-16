@@ -298,3 +298,16 @@ define <16 x i8> @not_v16i8(<16 x i8> %a) {
   %r = xor <16 x i8> %a, splat (i8 -1)
   ret <16 x i8> %r
 }
+
+define <8 x i32> @not_v8i32(<8 x i32> %a) {
+; CHECK-LABEL: not_v8i32:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    mova r0, #-1; nopb ; ret lr ; nopm ; nops
+; CHECK-NEXT:    vbcst.32 x0, r0 // Delay Slot 5
+; CHECK-NEXT:    vband x4, x2, x0 // Delay Slot 4
+; CHECK-NEXT:    vbor x0, x2, x0 // Delay Slot 3
+; CHECK-NEXT:    vsub.32 x0, x0, x4 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+  %r = xor <8 x i32> %a, splat (i32 -1)
+  ret <8 x i32> %r
+}
