@@ -14,6 +14,7 @@
 #ifndef LLVM_LIB_TARGET_AIE_AIESUPERREGUTILS_H
 #define LLVM_LIB_TARGET_AIE_AIESUPERREGUTILS_H
 
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallSet.h"
 #include <optional>
 
@@ -61,6 +62,14 @@ SmallSet<int, 8> getRewritableSubRegs(Register Reg,
 SmallSet<int, 8> getRewritableSubRegs(Register Reg,
                                       const MachineRegisterInfo &MRI,
                                       const AIEBaseRegisterInfo &TRI);
+
+/// Unbundle the COPY/KILL instruction bundles using any of \p VRegs.
+/// Bundled instructions are separated into individual instructions with
+/// updated slot indexes, and live intervals are repaired for affected
+/// registers.
+void expandCopyBundles(ArrayRef<Register> VRegs, MachineRegisterInfo &MRI,
+                       SlotIndexes &Indexes, LiveIntervals &LIS,
+                       VirtRegMap &VRM, LiveRegMatrix &LRM);
 
 /// Rewrite a full copy into multiple copies using the subregs in \p CopySubRegs
 void rewriteFullCopy(MachineInstr &MI, const std::set<int> &CopySubRegs,
