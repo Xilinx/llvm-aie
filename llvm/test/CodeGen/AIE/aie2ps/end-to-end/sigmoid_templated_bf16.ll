@@ -46,129 +46,137 @@ define void @sigmoid_templated(i20 %0, <32 x i16> %1) {
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - String:          Schedule found
 ; REMARKS-NEXT:   - Pipeliner:       prepipeliner
-; REMARKS-NEXT:   - II:              '43'
+; REMARKS-NEXT:   - II:              '46'
 ; REMARKS-NEXT:   - NS:              '2'
 ; REMARKS-NEXT:   - Loop:            bb.1._ZN3aie15parallel_lookupIjNS_3lutILj4EjjEELNS_6detail14lut_oor_policyE0EE5fetchITkNS_6VectorENS_6vectorIsLj16EEELj16EEENS7_IjXT0_EEERKT_.exit
 ; REMARKS-NEXT:   - Prologue:        bb.0.entry
-; REMARKS-NEXT:   - PrologueBundles: '49'
+; REMARKS-NEXT:   - PrologueBundles: '54'
 ; REMARKS-NEXT:   - Epilogue:        bb.2
 ; REMARKS-NEXT:   - EpilogueBundles: '17'
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: sigmoid_templated:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    nopa ; movxm p1, ##_ZN11sigmoid_lutILj0ELj256EE7data_abE
+; ASM-NEXT:    movxm p1, ##_ZN11sigmoid_lutILj0ELj256EE7data_abE
 ; ASM-NEXT:    movxm r2, #32704
-; ASM-NEXT:    vbcst.16 x2, r2
+; ASM-NEXT:    nopx ; vbcst.16 x2, r2
 ; ASM-NEXT:    movxm r2, #16256
-; ASM-NEXT:    paddxm [sp], #128; vbcst.16 x2, r2
-; ASM-NEXT:    vst x2, [sp, #-128]; mov r2, p1 // 64-byte Folded Spill
-; ASM-NEXT:    vbcst.32 x8, r2
+; ASM-NEXT:    paddxm [sp], #256; vbcst.16 x2, r2
+; ASM-NEXT:    vst x2, [sp, #-192]; mov r2, p1 // 64-byte Folded Spill
+; ASM-NEXT:    vbcst.32 x1, r2
 ; ASM-NEXT:    mova p0, #0; mov r2, p0
 ; ASM-NEXT:    vlda.ups.4x cml2, s0, upssign0, [p0, #0]
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
 ; ASM-NEXT:    mova r8, #0; mov r3, r8
-; ASM-NEXT:    mov s0, r8
-; ASM-NEXT:    movx crupsmode, #1
-; ASM-NEXT:    nop
-; ASM-NEXT:    vlda.ups.4x cml2, s0, upssign0, [p0, #0]; movx crsrsmode, #1
-; ASM-NEXT:    vsrs.2x x8, cml2, s0, srssign0
-; ASM-NEXT:    vbcst.32 x4, r8
-; ASM-NEXT:    or r16, r8, r8; vbcst.32 x1, r2
-; ASM-NEXT:    vsel.32 x7, x8, x1, r16
-; ASM-NEXT:    vmin_ge.32 x8, r16, x8, x4, vaddsign0
-; ASM-NEXT:    vadd.32 x8, x8, x7
-; ASM-NEXT:    nop
-; ASM-NEXT:    vldb.4x32.lo wl9, wl8
-; ASM-NEXT:    mova r0, #1; vldb.4x32.hi wh9, wl8; vsrs.2x x8, cml2, s0, srssign0
-; ASM-NEXT:    vldb.4x32.lo wl5, wh8; vbcst.32 x6, r0
-; ASM-NEXT:    vmov wh5, wl4
-; ASM-NEXT:    vldb wl5, [p0, #0]; vmov wh3, wl6
-; ASM-NEXT:    vldb wl8, [p0, #0]; vmin_ge.32 x8, r16, x8, x4, vaddsign0
-; ASM-NEXT:    vadd.32 x11, x8, x7
-; ASM-NEXT:    vmov x10, x6
-; ASM-NEXT:    vldb.4x32.lo wl8, wl11; vmov bmlh5, x4; vclr dm0
-; ASM-NEXT:    vldb.4x32.hi wh8, wl11; vshuffle x9, x9, x5, r8
-; ASM-NEXT:    vldb.4x32.lo wl11, wh11; vmov wh8, wl4; vadd.f dm3, dm3, dm0, r8
-; ASM-NEXT:    vconv.fp32.bf16 cml3, x5; vadd.f dm4, dm2, dm0, r8
-; ASM-NEXT:    vlda x6, [sp, #-128]; vconv.fp32.bf16 cml2, x8 // 64-byte Folded Reload
 ; ASM-NEXT:    vbcst.16 x2, r8
-; ASM-NEXT:    vst x2, [sp, #-64]; vbcst.16 x1, r0 // 64-byte Folded Spill
+; ASM-NEXT:    vst x2, [sp, #-128]; or r16, r8, r8; vbcst.32 x3, r2 // 64-byte Folded Spill
+; ASM-NEXT:    vsel.32 x2, x1, x3, r16
+; ASM-NEXT:    vst x2, [sp, #-256]; mov s0, r8 // 64-byte Folded Spill
+; ASM-NEXT:    vst x2, [sp, #-64]; movx crupsmode, #1 // 64-byte Folded Spill
+; ASM-NEXT:    vlda x2, [sp, #-64] // 64-byte Folded Reload
+; ASM-NEXT:    movx crsrsmode, #1
+; ASM-NEXT:    vsrs.2x x9, cml2, s0, srssign0
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    vbcst.32 x4, r8
+; ASM-NEXT:    vlda.ups.4x cml2, s0, upssign0, [p0, #0]; vmin_ge.32 x9, r16, x9, x4, vaddsign0
+; ASM-NEXT:    vadd.32 x9, x9, x2
+; ASM-NEXT:    nop
+; ASM-NEXT:    vldb.4x32.lo wl11, wl9
+; ASM-NEXT:    vldb.4x32.hi wh11, wl9
+; ASM-NEXT:    vldb.4x32.lo wl8, wh9
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    vsrs.2x x11, cml2, s0, srssign0
+; ASM-NEXT:    nop
+; ASM-NEXT:    vmov wh8, wl4
+; ASM-NEXT:    vldb wl8, [p0, #0]; vshuffle x9, x11, x8, r8
+; ASM-NEXT:    vldb wl5, [p0, #0]; vmin_ge.32 x11, r16, x11, x4, vaddsign0
+; ASM-NEXT:    vadd.32 x11, x11, x2
+; ASM-NEXT:    mova r0, #1
+; ASM-NEXT:    vldb.4x32.lo wl5, wl11; vbcst.32 x6, r0; vclr dm0
+; ASM-NEXT:    vldb.4x32.hi wh5, wl11; vmov wh5, wl4
+; ASM-NEXT:    vldb.4x32.lo wl11, wh11; vmov bmlh5, x4; vadd.f dm3, dm3, dm0, r8
+; ASM-NEXT:    vlda x10, [sp, #-192]; vconv.fp32.bf16 cml3, x8; vadd.f dm4, dm2, dm0, r8 // 64-byte Folded Reload
+; ASM-NEXT:    vlda x2, [sp, #-256]; vconv.fp32.bf16 cml2, x5 // 64-byte Folded Reload
+; ASM-NEXT:    vbcst.16 x1, r0
+; ASM-NEXT:    vmov wh3, wl6
 ; ASM-NEXT:    vmov wh11, wl4
-; ASM-NEXT:    vlda x6, [sp, #-64]; vshuffle x8, x8, x4, r8 // 64-byte Folded Reload
+; ASM-NEXT:    vlda x10, [sp, #-128]; vshuffle x5, x5, x4, r8 // 64-byte Folded Reload
 ; ASM-NEXT:    vconv.bf16.fp32 x11, cml3; vshuffle x11, x4, x11, r8
-; ASM-NEXT:    vconv.bf16.fp32 x8, cml4; vshuffle x9, x9, x4, r8
-; ASM-NEXT:    vconv.fp32.bf16 bmll5, wl11; vmac.f cml6, cml5, x2, x8, r8
-; ASM-NEXT:    vlt.bf16 r22, x11, x6
-; ASM-NEXT:    vlt.bf16 r18, x8, x2
-; ASM-NEXT:    add.nc ls, pc, #.LBB0_1; vge.bf16 r24, x8, x2
-; ASM-NEXT:    mova r1, #2; add.nc le, pc, #.L_LEnd0; vge.bf16 r20, x11, x6
-; ASM-NEXT:    mova p1, #0; add.nc lc, r1, #-1; vmov x11, x5
+; ASM-NEXT:    vconv.bf16.fp32 x5, cml4; vshuffle x7, x9, x4, r8
+; ASM-NEXT:    vconv.fp32.bf16 bmll5, wl11; vmac.f cml6, cml5, x2, x5, r8
+; ASM-NEXT:    vlt.bf16 r20, x11, x10
+; ASM-NEXT:    vlt.bf16 r22, x5, x2
+; ASM-NEXT:    add.nc ls, pc, #.LBB0_1; vge.bf16 r18, x5, x2
+; ASM-NEXT:    mova r1, #2; add.nc le, pc, #.L_LEnd0; vge.bf16 r24, x11, x10
+; ASM-NEXT:    mova p1, #0; add.nc lc, r1, #-1; vmov x11, x8
 ; ASM-NEXT:  .LBB0_1: // %_ZN3aie15parallel_lookupIjNS_3lutILj4EjjEELNS_6detail14lut_oor_policyE0EE5fetchITkNS_6VectorENS_6vectorIsLj16EEELj16EEENS7_IjXT0_EEERKT_.exit
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    vlda.ups.4x cml3, s0, upssign0, [p0, #0]; nopb ; nops ; nopxm ; nopv
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
 ; ASM-NEXT:    vlda.ups.4x cml1, s0, upssign0, [p0, #0]
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vsrs.2x x8, cml3, s0, srssign0
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vmin_ge.32 x8, r16, x8, x4, vaddsign0
-; ASM-NEXT:    vadd.32 x6, x8, x7
-; ASM-NEXT:    vldb wl5, [p0, #0]
-; ASM-NEXT:    vsrs.2x x9, cml1, s0, srssign0; vldb.4x32.lo wl11, wh6; vmac.f cml2, cml5, x11, x10, r8
-; ASM-NEXT:    vldb.4x32.hi wh8, wl6; vconv.fp32.bf16 bmll5, wl9
-; ASM-NEXT:    vldb.4x32.lo wl8, wl6
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vldb wl6, [p0, #0]; vmin_ge.32 x9, r16, x9, x4, vaddsign0
-; ASM-NEXT:    vadd.32 x9, x9, x7
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vconv.bf16.fp32 wl3, bmll2; vldb.4x32.hi wh6, wl9; vmov wh11, wh5
-; ASM-NEXT:    vldb.4x32.lo wl9, wh9; vconv.fp32.bf16 cml4, x5
-; ASM-NEXT:    vldb.4x32.lo wl6, wl9; vshuffle x8, x8, x11, r8
-; ASM-NEXT:    vsel.16 x11, x3, x0, r22
-; ASM-NEXT:    vmov wl5, wl6; vadd.f dm7, dm4, dm0, r8
-; ASM-NEXT:    vmov wh9, wh5
-; ASM-NEXT:    vsel.16 x11, x11, x2, r20; vadd.f dm1, dm1, dm0, r8
-; ASM-NEXT:    vconv.fp32.bf16 cml1, x5
-; ASM-NEXT:    vlda x11, [sp, #-64]; vconv.bf16.fp32 wl3, bmll6; vshuffle x9, x4, x9, r8 // 64-byte Folded Reload
-; ASM-NEXT:    vshuffle x6, x6, x4, r8
-; ASM-NEXT:    vconv.fp32.bf16 bmll5, wl9
-; ASM-NEXT:    vlda x9, [sp, #-128]; vconv.bf16.fp32 x6, cml7; vsel.16 x9, x3, x2, r18 // 64-byte Folded Reload
-; ASM-NEXT:    vsel.16 x9, x9, x1, r24
-; ASM-NEXT:    vconv.bf16.fp32 x6, cml1; vmac.f cml6, cml5, x2, x6, r8
-; ASM-NEXT:    vst wl11, [p1], #32; vge.bf16 r24, x6, x2
-; ASM-NEXT:    vlt.bf16 r18, x6, x2
-; ASM-NEXT:    vge.bf16 r20, x6, x11
-; ASM-NEXT:    vst wl9, [p1], #32; vmov x11, x5
-; ASM-NEXT:    vlt.bf16 r22, x6, x9
+; ASM-NEXT:    vlda x2, [sp, #-64] // 64-byte Folded Reload
+; ASM-NEXT:    nop
+; ASM-NEXT:    vsrs.2x x2, cml1, s0, srssign0
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    vldb wl3, [p0, #0]; vmin_ge.32 x5, r16, x2, x4, vaddsign0
+; ASM-NEXT:    vldb wl8, [p0, #0]; vadd.32 x5, x5, x2
+; ASM-NEXT:    vlda.ups.4x cml3, s0, upssign0, [p0, #0]
+; ASM-NEXT:    vldb.4x32.hi wh9, wl5
+; ASM-NEXT:    vldb.4x32.lo wl5, wh5
+; ASM-NEXT:    vldb.4x32.lo wl9, wl5
+; ASM-NEXT:    nop
+; ASM-NEXT:    vlda x7, [sp, #-256]; vconv.fp32.bf16 bmll5, wl7 // 64-byte Folded Reload
+; ASM-NEXT:    vconv.fp32.bf16 cml4, x8
+; ASM-NEXT:    vmov wl8, wl3; vadd.f dm7, dm4, dm0, r8
+; ASM-NEXT:    vmov wh5, wh8
+; ASM-NEXT:    vsrs.2x x5, cml3, s0, srssign0; vshuffle x5, x4, x5, r8; vmac.f cml2, cml5, x11, x6, r8
+; ASM-NEXT:    vshuffle x9, x9, x4, r8
+; ASM-NEXT:    vconv.fp32.bf16 cml1, x8
+; ASM-NEXT:    vconv.bf16.fp32 wl10, bmll6; vconv.fp32.bf16 bmll5, wl5; vmac.f cml6, cml5, x7, x9, r8
+; ASM-NEXT:    vmin_ge.32 x5, r16, x5, x4, vaddsign0
+; ASM-NEXT:    vconv.bf16.fp32 x10, cml7; vadd.32 x5, x5, x2; vadd.f dm1, dm1, dm0, r8
+; ASM-NEXT:    vlda x7, [sp, #-128]; vsel.16 x9, x10, x7, r22 // 64-byte Folded Reload
+; ASM-NEXT:    vconv.bf16.fp32 wl3, bmll2; vldb.4x32.hi wh6, wl5; vsel.16 x9, x9, x1, r18
+; ASM-NEXT:    vldb.4x32.lo wl6, wl5; vge.bf16 r18, x10, x7
+; ASM-NEXT:    vldb.4x32.lo wl5, wh5; vlt.bf16 r22, x10, x7
+; ASM-NEXT:    vlda x10, [sp, #-192]; vsel.16 x10, x3, x0, r20 // 64-byte Folded Reload
+; ASM-NEXT:    vmov x2, x1
+; ASM-NEXT:    vconv.bf16.fp32 x11, cml1; vsel.16 x10, x10, x7, r24
+; ASM-NEXT:    vmov x1, x6
+; ASM-NEXT:    vmov wh5, wh8
+; ASM-NEXT:    vge.bf16 r24, x11, x7
+; ASM-NEXT:    vst wl10, [p1], #32; vshuffle x6, x6, x5, r8
+; ASM-NEXT:    vlt.bf16 r20, x11, x10
+; ASM-NEXT:    vmov x11, x8
+; ASM-NEXT:    vshuffle x7, x6, x4, r8
+; ASM-NEXT:    vmov x6, x1
 ; ASM-NEXT:  .L_LEnd0:
-; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x9, x8, x4, r8; nopv
+; ASM-NEXT:    nopa ; nopb ; vst wl9, [p1], #32; nopx ; vmov x1, x2; nopv
 ; ASM-NEXT:  // %bb.2:
-; ASM-NEXT:    nopx ; vmac.f cml0, cml5, x5, x10, r8
-; ASM-NEXT:    vconv.fp32.bf16 bmll5, wl9
+; ASM-NEXT:    vmac.f cml0, cml5, x8, x6, r8
+; ASM-NEXT:    nopx ; vconv.fp32.bf16 bmll5, wl7
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
-; ASM-NEXT:    nop
+; ASM-NEXT:    vlda x2, [sp, #-256] // 64-byte Folded Reload
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    vconv.bf16.fp32 wl3, bmll0
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    vconv.bf16.fp32 wl4, bmll6
-; ASM-NEXT:    vsel.16 x0, x3, x0, r22
-; ASM-NEXT:    ret lr; vsel.16 x0, x0, x2, r20
-; ASM-NEXT:    vsel.16 x2, x4, x2, r18 // Delay Slot 5
-; ASM-NEXT:    vsel.16 x2, x2, x1, r24 // Delay Slot 4
+; ASM-NEXT:    vsel.16 x0, x3, x0, r20
+; ASM-NEXT:    ret lr; vsel.16 x0, x0, x2, r24
+; ASM-NEXT:    vsel.16 x2, x4, x2, r22 // Delay Slot 5
+; ASM-NEXT:    vsel.16 x2, x2, x1, r18 // Delay Slot 4
 ; ASM-NEXT:    vst wl0, [p1], #32 // Delay Slot 3
 ; ASM-NEXT:    vst wl2, [p1], #32 // Delay Slot 2
-; ASM-NEXT:    paddxm [sp], #-128; or r8, r3, r3 // Delay Slot 1
+; ASM-NEXT:    paddxm [sp], #-256; or r8, r3, r3 // Delay Slot 1
 entry:
   %2 = zext i20 ptrtoint (ptr @_ZN11sigmoid_lutILj0ELj256EE7data_abE to i20) to i32
   %splat.splatinsert = insertelement <16 x i32> zeroinitializer, i32 %2, i64 0

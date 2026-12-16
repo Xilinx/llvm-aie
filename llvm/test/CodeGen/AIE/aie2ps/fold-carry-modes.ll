@@ -94,16 +94,16 @@ define void @conv_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <
 define void @push_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <32 x i32> %acc, <16 x float> %facc, <32 x i16> %x16, <64 x float> %f64, <32 x i32> %fifo, i32 %avail, i32 %sh, i32 %a0, i32 %a1) {
 ; CHECK-LABEL: push_mode_change_reader_between:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    paddxm [sp], #128; nopb ; nopxm ; nops
-; CHECK-NEXT:    vst x6, [sp, #-128]; mov p2, sp // 64-byte Folded Spill
-; CHECK-NEXT:    vlda x0, [sp, #-128]; paddb [p2], #-384 // 64-byte Folded Reload
+; CHECK-NEXT:    paddxm [sp], #256; nopxm
+; CHECK-NEXT:    vst x6, [sp, #-256]; mov p2, sp // 64-byte Folded Spill
+; CHECK-NEXT:    vlda x0, [sp, #-256]; paddb [p2], #-512 // 64-byte Folded Reload
 ; CHECK-NEXT:    vlda bmhh0, [p2, #192]
 ; CHECK-NEXT:    vlda bmhl0, [p2, #128]
 ; CHECK-NEXT:    vlda bmlh0, [p2, #64]
-; CHECK-NEXT:    vlda bmll0, [p2, #0]; vst x7, [sp, #-64] // 64-byte Folded Spill
-; CHECK-NEXT:    vlda x1, [sp, #-64] // 64-byte Folded Reload
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda x0, [sp, #-128] // 64-byte Folded Reload
+; CHECK-NEXT:    vlda bmll0, [p2, #0]; vst x7, [sp, #-192] // 64-byte Folded Spill
+; CHECK-NEXT:    vlda x1, [sp, #-192] // 64-byte Folded Reload
+; CHECK-NEXT:    vst x6, [sp, #-128] // 64-byte Folded Spill
+; CHECK-NEXT:    vlda x0, [sp, #-128]; vst x7, [sp, #-64] // 64-byte Folded Reload64-byte Folded Spill
 ; CHECK-NEXT:    vlda x1, [sp, #-64] // 64-byte Folded Reload
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    or r26, r0, r0; mov p2, p0
@@ -114,7 +114,7 @@ define void @push_mode_change_reader_between(ptr noalias %d0, ptr noalias %d1, <
 ; CHECK-NEXT:    vmov sfh, x1 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
-; CHECK-NEXT:    paddxm [sp], #-128 // Delay Slot 1
+; CHECK-NEXT:    paddxm [sp], #-256 // Delay Slot 1
   call void @llvm.aie2ps.set.ctrl.reg(i32 1, i32 1)
   %v = call { <8 x i32>, <2 x i32>, i32, i32 } @llvm.aie2ps.v64accfloat.to.v64mx6(<64 x float> %f64)
   %vx0 = extractvalue { <8 x i32>, <2 x i32>, i32, i32 } %v, 0

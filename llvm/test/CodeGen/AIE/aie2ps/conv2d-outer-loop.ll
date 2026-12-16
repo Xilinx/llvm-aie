@@ -14,35 +14,35 @@
 define void @conv2d_outer_loop(ptr noalias %ifm, ptr noalias %wts, ptr noalias %ofm, ptr nonnull align 64 dereferenceable(384) %conv2d_params, ptr noalias %psum_0_tdm, ptr noalias %psum_1_tdm) #0 {
 ; CHECK-LABEL: conv2d_outer_loop:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    mova dj0, #92; nopb ; nopx
+; CHECK-NEXT:    mova dj0, #92; nopxm
 ; CHECK-NEXT:    lda r4, [p3, dj0]
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mova dj1, #18
 ; CHECK-NEXT:    lda.u8 r6, [p3, dj1]
-; CHECK-NEXT:    nop
 ; CHECK-NEXT:    movxm r0, #16777216
 ; CHECK-NEXT:    movxm r2, #33554431
 ; CHECK-NEXT:    mova r0, #-24; add r18, r4, r0
 ; CHECK-NEXT:    lshl r20, r18, r0
-; CHECK-NEXT:    ltu r2, r2, r18
-; CHECK-NEXT:    ltu r16, r20, r6
-; CHECK-NEXT:    eq r26, r20, r6
-; CHECK-NEXT:    mova r0, #0; and r27, r2, r16; mov r22, #3
-; CHECK-NEXT:    lda.u8 r24, [p3, #7]; sel.nez r2, r22, r0, r27; mov r16, #1
-; CHECK-NEXT:    eq r24, r20, r16
-; CHECK-NEXT:    lshl r28, r26, r16
-; CHECK-NEXT:    paddxm [sp], #64; ltu r27, r16, r6
-; CHECK-NEXT:    st p6, [sp, #-64]; or r24, r28, r24 // 4-byte Folded Spill
-; CHECK-NEXT:    mova m0, #96; st p7, [sp, #-60]; add r2, r24, r2 // 4-byte Folded Spill
+; CHECK-NEXT:    mova r16, #1; ltu r2, r2, r18
+; CHECK-NEXT:    eq r0, r20, r16
+; CHECK-NEXT:    eq r24, r20, r6
+; CHECK-NEXT:    ltu r28, r20, r6
+; CHECK-NEXT:    lda.u8 r26, [p3, #7]; lshl r22, r24, r16
+; CHECK-NEXT:    and r27, r2, r28
+; CHECK-NEXT:    mova r22, #3; or r26, r22, r0; mov r0, #0
+; CHECK-NEXT:    paddxm [sp], #64; sel.nez r2, r22, r0, r27
+; CHECK-NEXT:    st p6, [sp, #-64]; ltu r27, r16, r6 // 4-byte Folded Spill
+; CHECK-NEXT:    mova m0, #96; st p7, [sp, #-60]; add r2, r26, r2 // 4-byte Folded Spill
 ; CHECK-NEXT:    st r18, [p3, dj0]; paddb [p3], m0; sel.nez r18, r2, r0, r27; mov m0, #-20
-; CHECK-NEXT:    st.s8 r18, [p3], m0; eq r2, r24, r16
-; CHECK-NEXT:    and r26, r2, r26
+; CHECK-NEXT:    st.s8 r18, [p3], m0; eq r2, r26, r16
+; CHECK-NEXT:    and r26, r2, r24
 ; CHECK-NEXT:    jnz r26, #.LBB0_2
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
-; CHECK-NEXT:    mov r5, r8 // Delay Slot 3
-; CHECK-NEXT:    ltu r28, r16, r18; mov r7, r10 // Delay Slot 2
-; CHECK-NEXT:    mova r24, #1; st r28, [p3, #0]; or r17, r12, r12; mov r2, #5 // Delay Slot 1
+; CHECK-NEXT:    mov r3, r8 // Delay Slot 3
+; CHECK-NEXT:    ltu r28, r16, r18; mov r5, r10 // Delay Slot 2
+; CHECK-NEXT:    mova r2, #5; st r28, [p3, #0]; or r7, r12, r12; mov r24, #1 // Delay Slot 1
 ; CHECK-NEXT:  // %bb.1: // %if.else.i
 ; CHECK-NEXT:    mova dj0, #-48
 ; CHECK-NEXT:    lda.s8 r22, [p3, dj0]
@@ -53,17 +53,17 @@ define void @conv2d_outer_loop(ptr noalias %ifm, ptr noalias %wts, ptr noalias %
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    add r24, r22, #-4
-; CHECK-NEXT:    extend.u8 r28, r22
+; CHECK-NEXT:    mova r30, #4; extend.u8 r28, r22
+; CHECK-NEXT:    lshl r22, r22, r30
 ; CHECK-NEXT:    mova r26, #254; extend.u8 r24, r24
 ; CHECK-NEXT:    ltu r24, r24, r26; mov r26, #8
 ; CHECK-NEXT:    ne r26, r28, r26
 ; CHECK-NEXT:    ne r28, r28, r2
-; CHECK-NEXT:    and r24, r26, r24; mov r26, #4
-; CHECK-NEXT:    lshl r22, r22, r26
-; CHECK-NEXT:    and r27, r28, r24
+; CHECK-NEXT:    and r26, r26, r24
 ; CHECK-NEXT:    and r24, r18, r2
-; CHECK-NEXT:    sel.nez r22, r22, r0, r27
 ; CHECK-NEXT:    nez r24, r24
+; CHECK-NEXT:    and r27, r28, r26
+; CHECK-NEXT:    sel.nez r22, r22, r0, r27
 ; CHECK-NEXT:    or r22, r22, r18
 ; CHECK-NEXT:  .LBB0_2: // %if.end.i
 ; CHECK-NEXT:    mova m0, #4; nopx
@@ -91,8 +91,8 @@ define void @conv2d_outer_loop(ptr noalias %ifm, ptr noalias %wts, ptr noalias %
 ; CHECK-NEXT:  // %bb.5: // %sw.bb14
 ; CHECK-NEXT:    mova m0, #-20
 ; CHECK-NEXT:    mova m0, #36; paddb [p3], m0
-; CHECK-NEXT:    lda r20, [p3], m0
-; CHECK-NEXT:    lda r22, [p3, #0]; mov m0, #-8
+; CHECK-NEXT:    lda r22, [p3], m0
+; CHECK-NEXT:    lda r24, [p3, #0]; mov m0, #-8
 ; CHECK-NEXT:    mova m0, #-104; paddb [p3], m0
 ; CHECK-NEXT:    lda r4, [p3], m0; mov m0, #132
 ; CHECK-NEXT:    lda.s16 r26, [p3], m0
@@ -106,40 +106,40 @@ define void @conv2d_outer_loop(ptr noalias %ifm, ptr noalias %wts, ptr noalias %
 ; CHECK-NEXT:    lda dj4, [p3], m1; mov m1, #-284
 ; CHECK-NEXT:    lda r6, [p3], m1; mov m1, #76
 ; CHECK-NEXT:    lda r28, [p3], m1; mov m1, #52
-; CHECK-NEXT:    lda r24, [p3], m1; geu r3, r16, r18
+; CHECK-NEXT:    lda r20, [p3], m1; geu r16, r16, r18
 ; CHECK-NEXT:    lda m1, [p3], #-8; movx crupsmode, #0
 ; CHECK-NEXT:    lda dn1, [p3], #-8; movx crsrsmode, #0; mov r30, #2
-; CHECK-NEXT:    lda dj1, [p3], #12; lshl r1, r20, r30; mov r16, #0
-; CHECK-NEXT:    lda dn5, [p3], #-8; sub r16, r16, r20; mov m2, #32
-; CHECK-NEXT:    lda dj5, [p3], m2; lshl r22, r22, r30
-; CHECK-NEXT:    lda m2, [p3], #-8; lshl r16, r16, r30; mov dj3, #-158
-; CHECK-NEXT:    lda dn2, [p3], #-8; add r22, r1, r22; mov r18, #-8
-; CHECK-NEXT:    lda dj2, [p3], #12; lshl r18, r26, r18; mov dc3, #0
-; CHECK-NEXT:    lda dn6, [p3], #-8; movs dc6, dc3; extend.u8 r20, r26; mov p6, p5
-; CHECK-NEXT:    lda.s8 r1, [p3, dj3]; movs dc5, dc3; extend.s8 r26, r18; mov dc2, dc3
-; CHECK-NEXT:    movs m3, r22; lshl r20, r3, r20; mov r18, #9
-; CHECK-NEXT:    movs dc1, dc3; lshl r18, r28, r18; mov r22, #256
-; CHECK-NEXT:    movs m3, r16; paddb [p1], m3; or r8, r18, r22; mov r16, #7
-; CHECK-NEXT:    mova r10, #264; movs dc0, dc3; lshl r22, r24, r16; vbcst.32 x0, r20
-; CHECK-NEXT:    mova r30, #63; movs p2, p1; add r18, r24, #-1; mov s0, r26
-; CHECK-NEXT:    movs m3, r22; paddb [p2], m3; movx r16, #16; mov r24, r0
-; CHECK-NEXT:    lda dj6, [p3, #0]; movs p3, p4; or r12, r8, r3; mov s1, r1
+; CHECK-NEXT:    lda dj1, [p3], #12; lshl r1, r22, r30; mov r18, #0
+; CHECK-NEXT:    lda dn5, [p3], #-8; sub r18, r18, r22; mov m2, #32
+; CHECK-NEXT:    lda dj5, [p3], m2; lshl r24, r24, r30
+; CHECK-NEXT:    lda m2, [p3], #-8; lshl r18, r18, r30; mov dj3, #-158
+; CHECK-NEXT:    lda dn2, [p3], #-8; add r24, r1, r24; mov r22, #-8
+; CHECK-NEXT:    lda dj2, [p3], #12; lshl r22, r26, r22; mov dc3, #0
+; CHECK-NEXT:    lda dn6, [p3], #-8; movs dc6, dc3; extend.u8 r26, r26; mov p6, p5
+; CHECK-NEXT:    lda.s8 r1, [p3, dj3]; movs dc5, dc3; lshl r26, r16, r26; mov dc2, dc3
+; CHECK-NEXT:    movs m3, r24; extend.s8 r22, r22; mov r30, #9
+; CHECK-NEXT:    mova r24, #256; movs dc1, dc3; lshl r28, r28, r30; vbcst.32 x0, r26
+; CHECK-NEXT:    movs dc0, dc3; or r8, r28, r24; mov r26, #7
+; CHECK-NEXT:    movs m3, r18; paddb [p1], m3; lshl r0, r20, r26; mov r24, r0
+; CHECK-NEXT:    mova r10, #264; movs p2, p1; add r18, r20, #-1; mov s0, r22
+; CHECK-NEXT:    movs m3, r0; paddb [p2], m3; or r12, r8, r16; mov r30, #63
+; CHECK-NEXT:    lda dj6, [p3, #0]; movs p3, p4; movx r16, #16; mov s1, r1
 ; CHECK-NEXT:  .LBB0_6: // %for.body.i68
 ; CHECK-NEXT:    // =>This Loop Header: Depth=1
 ; CHECK-NEXT:    // Child Loop BB0_7 Depth 2
-; CHECK-NEXT:    nopa ; vldb.popx x2, [p0, lf0, r24]; nops ; nopx ; mov r0, dc6; nopv
+; CHECK-NEXT:    nopa ; vldb.popx x4, [p0, lf0, r24]; nops ; nopx ; mov r0, dc6; nopv
 ; CHECK-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p4], #64; movs p7, p1; lshl r0, r0, r2; mov dc4, dc3
-; CHECK-NEXT:    vlda.pop.3d x4, [p0, lf0, r24, d0]; vldb x6, [p7], #64; or r20, r0, r16; movs dj3, r0
-; CHECK-NEXT:    vldb.128 wl8, [p2, dj3]; movs dj3, r20
-; CHECK-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p6], #64; vldb.128 wl10, [p2, dj3]
+; CHECK-NEXT:    vlda.pop.3d x6, [p0, lf0, r24, d0]; vldb x10, [p7], #64; or r20, r0, r16; movs dj3, r0
+; CHECK-NEXT:    vldb.128 wl2, [p2, dj3]; movs dj3, r20
+; CHECK-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p6], #64; vldb.128 wl8, [p2, dj3]
 ; CHECK-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p4], #64; vldb.popx x10, [p0, lf0, r24]
 ; CHECK-NEXT:    vlda x1, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]
 ; CHECK-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p6], #64; vldb.popx x10, [p0, lf0, r24]
 ; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]
 ; CHECK-NEXT:    vlda x4, [p7], #64; vldb.popx x10, [p0, lf0, r24]
-; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]; add.nc ls, pc, #.LBB0_7; vshuffle x2, x2, x4, r6; vmul dm2, x0, x8, r10
-; CHECK-NEXT:    vlda x4, [p7], #64; vldb.popx x10, [p0, lf0, r24]; nops ; add.nc lc, r18, #-6; addm.nc le, pc, #.L_LEnd0; vmul dm3, x0, x10, r10
-; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm2, x2, x6, r12
+; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]; add.nc ls, pc, #.LBB0_7; vshuffle x2, x4, x6, r6; vmul dm2, x0, x2, r10
+; CHECK-NEXT:    vlda x4, [p7], #64; vldb.popx x10, [p0, lf0, r24]; nops ; add.nc lc, r18, #-6; addm.nc le, pc, #.L_LEnd0; vmul dm3, x0, x8, r10
+; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]; nops ; nopxm ; vaddmac dm1, dm1, dm2, x2, x10, r12
 ; CHECK-NEXT:    vlda x4, [p7], #64; vldb.popx x10, [p0, lf0, r24]; nops ; nopxm ; vaddmac dm0, dm0, dm3, x2, x1, r12
 ; CHECK-NEXT:    vlda x6, [p7], #64; vldb.pop.3d x8, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle x2, x10, x8, r6; nopv
 ; CHECK-NEXT:    vlda x4, [p7], #64; vldb.popx x10, [p0, lf0, r24]; nops ; nopxm ; nopv
@@ -178,8 +178,8 @@ define void @conv2d_outer_loop(ptr noalias %ifm, ptr noalias %wts, ptr noalias %
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    mov r12, r17 // Delay Slot 2
-; CHECK-NEXT:    paddxm [sp], #-64; or r10, r7, r7; mov r8, r5 // Delay Slot 1
+; CHECK-NEXT:    mov r12, r7 // Delay Slot 2
+; CHECK-NEXT:    paddxm [sp], #-64; or r10, r5, r5; mov r8, r3 // Delay Slot 1
 entry:
   %0 = getelementptr inbounds i8, ptr %conv2d_params, i20 92
   %1 = load i32, ptr %0, align 4, !tbaa !4

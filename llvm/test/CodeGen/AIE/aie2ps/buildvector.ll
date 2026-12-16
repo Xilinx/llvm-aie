@@ -126,9 +126,9 @@ define void @test_runtime_splat_buildvector_64bits(i8 %a) {
 ; CHECK-LABEL: test_runtime_splat_buildvector_64bits:
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    nopa ; extend.u8 r0, r0; nopm
+; CHECK-NEXT:    mova p0, #0
 ; CHECK-NEXT:    mova r2, #8
 ; CHECK-NEXT:    mova r4, #16
-; CHECK-NEXT:    mova p0, #0
 ; CHECK-NEXT:    lshl r2, r0, r2
 ; CHECK-NEXT:    lshl r4, r0, r4
 ; CHECK-NEXT:    or r2, r0, r2
@@ -161,8 +161,8 @@ define void @test_runtime_distinct_buildvector_64bits(i8 %a0, i8 %a1, i8 %a2, i8
 ; CHECK-NEXT:    extend.u8 r2, r2
 ; CHECK-NEXT:    extend.u8 r4, r4
 ; CHECK-NEXT:    extend.u8 r6, r6
-; CHECK-NEXT:    mova r18, #8
 ; CHECK-NEXT:    mova p0, #0
+; CHECK-NEXT:    mova r18, #8
 ; CHECK-NEXT:    lshl r16, r16, r18
 ; CHECK-NEXT:    or r0, r0, r16
 ; CHECK-NEXT:    mova r16, #16

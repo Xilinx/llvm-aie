@@ -39,7 +39,7 @@ define void @layer_norm_c8_part2(ptr noalias %ifm_ptr, ptr noalias %gamma_ptr0, 
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - String:          Schedule found
 ; REMARKS-NEXT:   - Pipeliner:       loop-aware
-; REMARKS-NEXT:   - II:              '77'
+; REMARKS-NEXT:   - II:              '82'
 ; REMARKS-NEXT:   - NS:              '1'
 ; REMARKS-NEXT:   - Loop:            bb.1.for.body
 ; REMARKS-NEXT:   - Prologue:        bb.0.entry
@@ -49,131 +49,136 @@ define void @layer_norm_c8_part2(ptr noalias %ifm_ptr, ptr noalias %gamma_ptr0, 
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: layer_norm_c8_part2:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    paddxm [sp], #128; nopx
-; ASM-NEXT:    st p6, [sp, #-40] // 4-byte Folded Spill
-; ASM-NEXT:    mova m0, #-132; mov p6, sp
-; ASM-NEXT:    mova dj4, #0; paddb [p6], m0; st r11:r10, [sp, #-120] // 8-byte Folded Spill
-; ASM-NEXT:    lda p7, [p6], #-4; movs dc4, dj4; mov r5, p3
-; ASM-NEXT:    lda r3, [p6], #-4; movs dc2, dj4; mov r28, dj4
-; ASM-NEXT:    lda r3, [p6], #-4; movs dc1, dj4; mov r30, dj4
-; ASM-NEXT:    lda p7, [p6], #-4; st r9:r8, [sp, #-128]; mov r8, dj4 // 8-byte Folded Spill
-; ASM-NEXT:    lda r3, [p6], #-4; movs dc3, dj4; mov r19, dj4
-; ASM-NEXT:    movs dc5, dj4; mov r21, dj4
-; ASM-NEXT:    lda r26, [p6], #-4; st p7, [sp, #-36] // 4-byte Folded Spill
-; ASM-NEXT:    lda m0, [p6], #-4; paddb [p7], #64; movs dc7, dj4; mov r23, dj4
-; ASM-NEXT:    lda r0, [p7], #-32; st r3, [sp, #-44]; mov r25, dj4 // 4-byte Folded Spill
-; ASM-NEXT:    lda dn0, [p6, #-4]; movs dc6, dj4; mov r7, p7
-; ASM-NEXT:    mova m3, #96; st r3, [sp, #-96]; mov r17, p6 // 4-byte Folded Spill
-; ASM-NEXT:    mova m2, #4; paddb [p1], m3; st r3, [sp, #-92]; mov r3, p1 // 4-byte Folded Spill
-; ASM-NEXT:    mova p6, #0; paddb [p3], m2; movs p1, p3; mov r4, p1
-; ASM-NEXT:    lda dn4, [p6, #0]; st r15:r14, [sp, #-104]; mov r14, p3 // 8-byte Folded Spill
-; ASM-NEXT:    mova m4, #6; st m0, [sp, #-88]; movxm r6, #1048575 // 4-byte Folded Spill
-; ASM-NEXT:    lda dn0, [p6, #0]; movs p6, r17; mov p3, r5
-; ASM-NEXT:    lda m1, [p6, #0]; paddb [p3], m4; movxm ls, #.LBB0_1; st dn0, [sp, #-84] // 4-byte Folded Spill
-; ASM-NEXT:    mova p3, #0; st r13:r12, [sp, #-112]; mov r29, p3 // 8-byte Folded Spill
-; ASM-NEXT:    lda r22, [p3, #0]; movs p3, r7; or r13, r5, r5; mov r5, dj4
-; ASM-NEXT:    lda m0, [p3], #20; movs dc0, dj4; mov r17, dj4
-; ASM-NEXT:    lda dn1, [p3, #-16]; movs dn5, dn4; mov p6, p4
-; ASM-NEXT:    mova r20, #0; st dn4, [sp, #-64]; movxm le, #.L_LEnd0 // 4-byte Folded Spill
-; ASM-NEXT:    st dn5, [sp, #-60]; vbcst.16 x0, r20 // 4-byte Folded Spill
-; ASM-NEXT:    movs dn6, dn0; mov r9, p6
-; ASM-NEXT:    mova m6, #2; st dn0, [sp, #-76]; mov s0, r20 // 4-byte Folded Spill
-; ASM-NEXT:    lda m0, [p3, #0]; st m1, [sp, #-68]; vmov x1, x0 // 4-byte Folded Spill
-; ASM-NEXT:    mova r16, #-1; st m0, [sp, #-80]; mul r0, r0, r22; mov p4, r3 // 4-byte Folded Spill
-; ASM-NEXT:    mova p3, #0; st dn1, [sp, #-56]; movx crupsmode, #0; vups.2x cmh1, x0, s0, upssign0 // 4-byte Folded Spill
-; ASM-NEXT:    lda dj0, [p3, #0]; movs p3, p2; lshl r16, r0, r16; mov dn2, dn6
-; ASM-NEXT:    mova r18, #1; paddb [p3], m3; add r0, r22, r6; mov r7, dj4; movs dn1, dn6
-; ASM-NEXT:    mova m5, #32; movs p3, p6; lshl r6, r22, r18; mov r2, p3
-; ASM-NEXT:    movs dn4, r0; paddb [p3], m6; sub r18, r20, r1; mov r1, dj4
-; ASM-NEXT:    mova m4, #128; paddb [p6], m4; movs p3, p6; mov r24, p3
-; ASM-NEXT:    padda [p4], m5; paddb [p3], m2; movs m5, m4; mov s1, r18
-; ASM-NEXT:    movs m3, m4; movx crsrsmode, #0; mov r31, p3
-; ASM-NEXT:    st m0, [sp, #-72]; movx crunpacksize, #1; mov p3, r3 // 4-byte Folded Spill
-; ASM-NEXT:    mova dj2, #8; movs dn0, dj0; or r11, r3, r3; mov r3, dj4
-; ASM-NEXT:    lda dj1, [sp, #-56]; paddb [p1], m6; add.nc lc, r16, #0; mov m6, r6; st dj0, [sp, #-52] // 4-byte Folded Reload4-byte Folded Spill
-; ASM-NEXT:    mova r10, #808; paddb [p3], #64; movx r16, #15; mov m2, r6; st dn0, [sp, #-48] // 4-byte Folded Spill
+; ASM-NEXT:    paddxm [sp], #128; nopb ; nops ; nopxm ; nopv
+; ASM-NEXT:    st r11:r10, [sp, #-120]; mov r28, p1 // 8-byte Folded Spill
+; ASM-NEXT:    st p7, [sp, #-24] // 4-byte Folded Spill
+; ASM-NEXT:    mova m0, #-132; st r13:r12, [sp, #-112]; mov p7, sp // 8-byte Folded Spill
+; ASM-NEXT:    mova dn1, #0; paddb [p7], m0; st r9:r8, [sp, #-128]; mov r9, p2 // 8-byte Folded Spill
+; ASM-NEXT:    lda r5, [p7], #-4; movs dc7, dn1; mov r11, p3
+; ASM-NEXT:    lda r3, [p7], #-4; movs dc1, dn1; mov r27, dn1
+; ASM-NEXT:    lda r3, [p7], #-4; movs dc6, dn1; mov r8, dn1
+; ASM-NEXT:    lda r7, [p7], #-4; movs dc5, dn1; mov r25, dn1
+; ASM-NEXT:    lda r3, [p7], #-4; movs dc0, dn1; mov r30, dn1
+; ASM-NEXT:    lda r3, [p7], #-4; movs dc3, dn1; mov r17, dn1
+; ASM-NEXT:    mova p6, #0; st p6, [sp, #-28] // 4-byte Folded Spill
+; ASM-NEXT:    lda dn4, [p6, #0]; movs dc2, dn1; mov r19, dn1
+; ASM-NEXT:    st r3, [sp, #-32]; mov r21, dn1 // 4-byte Folded Spill
+; ASM-NEXT:    mova m2, #96; st r15:r14, [sp, #-104]; mov r23, dn1 // 8-byte Folded Spill
+; ASM-NEXT:    lda m0, [p7], #-4; st r3, [sp, #-84]; mov dj3, dn1 // 4-byte Folded Spill
+; ASM-NEXT:    lda dn0, [p7, #-4]; st r3, [sp, #-80]; mov r2, dn1 // 4-byte Folded Spill
+; ASM-NEXT:    mova p7, #0; paddb [p2], m2; st r3, [sp, #-96]; mov r3, p7 // 4-byte Folded Spill
+; ASM-NEXT:    lda dn0, [p7, #0]; movs p7, r3; mov r0, p2
+; ASM-NEXT:    lda m1, [p7, #0]; movs p7, r5; mov dn5, dn4
+; ASM-NEXT:    lda r4, [p6, #0]; paddb [p7], #64; st dn4, [sp, #-52] // 4-byte Folded Spill
+; ASM-NEXT:    lda r20, [p7], #-32; st dn5, [sp, #-48]; movxm r6, #1048575 // 4-byte Folded Spill
+; ASM-NEXT:    lda m0, [p7], #20; movs p6, r7; mov r7, dn1
+; ASM-NEXT:    lda dn0, [p7, #-16]; st m0, [sp, #-76]; movxm ls, #.LBB0_1 // 4-byte Folded Spill
+; ASM-NEXT:    lda m0, [p7, #0]; st dn0, [sp, #-72]; movxm le, #.L_LEnd0 // 4-byte Folded Spill
+; ASM-NEXT:    mova p7, #0; movs p2, p4; mov r3, dn1
+; ASM-NEXT:    lda dj4, [p7, #0]; movs dn6, dn0; mov r5, dn1
+; ASM-NEXT:    st dn0, [sp, #-60]; add r6, r4, r6; mov r16, #1 // 4-byte Folded Spill
+; ASM-NEXT:    st m1, [sp, #-68]; lshl r16, r4, r16 // 4-byte Folded Spill
+; ASM-NEXT:    mova r18, #0; st m0, [sp, #-64]; mul r20, r20, r4 // 4-byte Folded Spill
+; ASM-NEXT:    movs p7, p1; sub r4, r18, r1; mov r1, dn1
+; ASM-NEXT:    st dn0, [sp, #-44]; vbcst.16 x0, r18 // 4-byte Folded Spill
+; ASM-NEXT:    mova m0, #32; st m0, [sp, #-56]; mov s0, r18 // 4-byte Folded Spill
+; ASM-NEXT:    st dj4, [sp, #-40]; paddb [p7], m0; vmov x1, x0 // 4-byte Folded Spill
+; ASM-NEXT:    st p7, [sp, #-92]; movx crupsmode, #0; vups.2x cmh7, x0, s0, upssign0 // 4-byte Folded Spill
+; ASM-NEXT:    movs p7, p1; paddb [p1], m2; mov dn0, dj4
+; ASM-NEXT:    mova m0, #2; movs p1, p3; movx crsrsmode, #0; mov r14, p1
+; ASM-NEXT:    mova dj7, #8; paddb [p1], m0; movx crunpacksize, #1; mov m7, r16; st dn0, [sp, #-36] // 4-byte Folded Spill
+; ASM-NEXT:    mova m1, #128; paddb [p7], #64; movx r10, #808; mov r31, p1; movs p1, p4
+; ASM-NEXT:    lda dj1, [sp, #-44]; paddb [p1], m0; movx r12, #0; mov r13, p7; movs dn3, r6 // 4-byte Folded Reload
+; ASM-NEXT:    mova m2, #4; movs p7, p3; movx r16, #-1; mov r26, p1
+; ASM-NEXT:    mova m0, #6; paddb [p2], m2; lshl r16, r20, r16; mov p1, p3; movs p3, p4
+; ASM-NEXT:    padda [p1], m2; paddb [p3], m0; add.nc lc, r16, #0; mov s1, r4; padds [p7], m0
 ; ASM-NEXT:  .LBB0_1: // %for.body
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    movs p4, r9; nopx ; mov r6, p4
-; ASM-NEXT:    movs dc7, r25; mov r27, dc7
-; ASM-NEXT:    movs dn7, dn6
-; ASM-NEXT:    movs dn0, dn6
-; ASM-NEXT:    movs m0, m2
-; ASM-NEXT:    movs m7, m2; mov dj5, dj4
-; ASM-NEXT:    movs dj7, dj2
-; ASM-NEXT:    lda.2d.s16 r6, [p1], d7; movs dj0, dj2
-; ASM-NEXT:    movs dc7, r23; mov r25, dc7
-; ASM-NEXT:    lda.2d.s16 r0, [p4], d2; movs p1, r13; mov r12, p1
-; ASM-NEXT:    lda.2d.s16 r18, [p1], d7; movs dj6, dj2; mov r9, p4
-; ASM-NEXT:    movs p1, r29; mov r13, p1
-; ASM-NEXT:    lda.2d.s16 r20, [p1], d0; movs p4, r6; mov r23, dc7
-; ASM-NEXT:    movs p1, r14; mov r29, p1
-; ASM-NEXT:    lda.2d.s16 r22, [p1], d6; movs dc7, r17; vbcst.16 x2, r6
-; ASM-NEXT:    movs p1, r24; movx r15, #48; mov r14, p1
-; ASM-NEXT:    lda.2d.s16 r6, [p1], d7; vshift x4, x0, x2, r15
-; ASM-NEXT:    mov r24, p1
-; ASM-NEXT:    vbcst.16 x6, r18
-; ASM-NEXT:    movs dc7, r21; mov r17, dc7
-; ASM-NEXT:    lda.2d.s16 r18, [p6], d7; vsel.32 x2, x4, x6, r16
-; ASM-NEXT:    mov r21, dc7
-; ASM-NEXT:    movs p1, r31; vbcst.16 x8, r20
-; ASM-NEXT:    movs dc7, r19; vshift x10, x0, x8, r15
-; ASM-NEXT:    lda.2d.s16 r20, [p1], d7; vbcst.16 x8, r0
-; ASM-NEXT:    lda m0, [sp, #-80]; mov r19, dc7 // 4-byte Folded Reload
-; ASM-NEXT:    mov r31, p1
-; ASM-NEXT:    mov p1, r11
-; ASM-NEXT:    vbcst.16 x3, r22
-; ASM-NEXT:    vsel.32 x5, x10, x3, r16
-; ASM-NEXT:    vbcst.16 x7, r6
-; ASM-NEXT:    vshift x9, x0, x7, r15
-; ASM-NEXT:    vldb.unpack x6, unpacksign0, [p0], m0; vbcst.16 x11, r18
-; ASM-NEXT:    vldb.unpack x8, unpacksign0, [p0], m0; vshift x11, x0, x11, r15
-; ASM-NEXT:    vbcst.16 x4, r20
-; ASM-NEXT:    vsel.32 x11, x11, x4, r16
-; ASM-NEXT:    movs dj3, dj4; vsel.32 x4, x9, x8, r16
-; ASM-NEXT:    lda m1, [sp, #-88]; movs dn5, dn4; vmov wh4, wl11 // 4-byte Folded Reload
-; ASM-NEXT:    lda dn5, [sp, #-60]; movs dc7, dc5; mov dc5, r5 // 4-byte Folded Reload
-; ASM-NEXT:    lda dj5, [sp, #-48]; vldb.2d.unpack x3, unpacksign0, [p2], d5; movs dn3, dn4; nopx ; vmov wh2, wl5; vmul dm0, y3, y2, r10 // 4-byte Folded Reload
-; ASM-NEXT:    lda m1, [sp, #-68]; nopb ; movs dc5, dc7; movx r15, #0; mov r5, dc5; vmul dm5, y4, y2, r10 // 4-byte Folded Reload
-; ASM-NEXT:    movs dc7, dc3; vldb.2d.unpack x10, unpacksign0, [p1], d4; vups.2x cml1, x2, s0, upssign0; vsub dm2, dm0, dm1, r15
-; ASM-NEXT:    movs p1, p2; mov r11, p1; vsub dm6, dm5, dm1, r15
-; ASM-NEXT:    movs p2, r26
-; ASM-NEXT:    vldb.2d.unpack x2, unpacksign0, [p2], d5; movs dc3, r1
-; ASM-NEXT:    vldb.2d.unpack x4, unpacksign0, [p4], d3; movs m7, m4
-; ASM-NEXT:    movs dc5, r28; vldb.unpack x6, unpacksign0, [p0], m1; mov r18, dc5
-; ASM-NEXT:    vldb.3d.unpack x10, unpacksign0, [p0], d1; vsrs.2x x6, cml2, s0, srssign0
-; ASM-NEXT:    vsrs.2x x10, cml6, s0, srssign0
-; ASM-NEXT:    movs dn7, dn4; mov r26, p2
-; ASM-NEXT:    movs dj7, dj4; vups.2x cml3, x3, s0, upssign0
-; ASM-NEXT:    movs dc3, r7; mov r1, dc3; vmac dm4, dm3, y3, y5, r10
-; ASM-NEXT:    movs p2, p1; vldb.2d.unpack x3, unpacksign0, [p7], d3; vups.2x cml7, x2, s0, upssign0; vmac dm7, dm7, y5, y2, r10
-; ASM-NEXT:    movs dc3, r3; mov r7, dc3; vmul dm0, y3, y0, r10
-; ASM-NEXT:    movs p1, r2; vldb.2d.unpack x8, unpacksign0, [p3], d3; vmul dm3, y5, y0, r10
-; ASM-NEXT:    movs dc3, dc7; mov r3, dc3; vsub dm0, dm0, dm1, r15
-; ASM-NEXT:    movs dc7, r27; vsub dm3, dm3, dm1, r15
-; ASM-NEXT:    vldb.2d.unpack x2, unpacksign0, [p1], d7
-; ASM-NEXT:    movs p1, r4; mov r2, p1
-; ASM-NEXT:    vldb.2d.unpack x6, unpacksign0, [p1], d3
+; ASM-NEXT:    movs m4, m7; nopx ; mov dn4, dn6
+; ASM-NEXT:    st dc5, [sp, #-88] // 4-byte Folded Spill
+; ASM-NEXT:    movs dn7, dn6; mov m5, m7
+; ASM-NEXT:    movs dn5, dn6; mov m2, m7
+; ASM-NEXT:    lda.2d.s16 r4, [p4], d7; movs dc5, r2; mov dj5, dj7
+; ASM-NEXT:    movs dc4, r19; mov r15, p4
+; ASM-NEXT:    lda.2d.s16 r20, [p7], d5; movs dj4, dj7; mov p4, r11
+; ASM-NEXT:    lda.2d.s16 r6, [p4], d4; mov dj2, dj7
+; ASM-NEXT:    mov r19, dc4
+; ASM-NEXT:    mov r11, p4
+; ASM-NEXT:    movs dc4, r21; mov p4, r31
+; ASM-NEXT:    lda.2d.s16 r16, [p4], d4; mov dj0, dj3
+; ASM-NEXT:    mov r31, p4
+; ASM-NEXT:    mov r21, dc4
+; ASM-NEXT:    movs dc4, r23; vbcst.16 x10, r20
+; ASM-NEXT:    lda.2d.s16 r18, [p1], d4; vbcst.16 x3, r4
+; ASM-NEXT:    mov r23, dc4
+; ASM-NEXT:    mov dc4, r7
+; ASM-NEXT:    lda.2d.s16 r22, [p2], d4; movs dn2, dn6; vbcst.16 x11, r6
+; ASM-NEXT:    movs p4, r26; mov r7, dc4
+; ASM-NEXT:    lda.2d.s16 r6, [p4], d2; mov dj2, dj3
+; ASM-NEXT:    mov r26, p4
+; ASM-NEXT:    mov r29, dc2
+; ASM-NEXT:    mov dc2, r27
+; ASM-NEXT:    lda m5, [sp, #-64]; movs dc4, r17; mov p4, r28 // 4-byte Folded Reload
+; ASM-NEXT:    lda.2d.s16 r24, [p3], d4; vbcst.16 x8, r16
+; ASM-NEXT:    mov r17, dc4
+; ASM-NEXT:    movs dc4, dc0; movx r16, #34; mov dc0, r3
+; ASM-NEXT:    vshuffle x4, x11, x8, r16
+; ASM-NEXT:    vbcst.16 x9, r18
+; ASM-NEXT:    vshuffle x9, x9, x10, r16
+; ASM-NEXT:    vbcst.16 x5, r22
+; ASM-NEXT:    vldb.unpack x6, unpacksign0, [p0], m5; vbcst.16 x11, r6
+; ASM-NEXT:    movs m0, m1; vbcst.16 x2, r24
+; ASM-NEXT:    movs m2, m1; vshuffle x10, x3, x11, r16
+; ASM-NEXT:    movs dn2, dn3; vshuffle x5, x5, x2, r16
+; ASM-NEXT:    movs dn0, dn3; vldb.2d.unpack x2, unpacksign0, [p4], d2; vmov wh10, wl5
+; ASM-NEXT:    movs p4, r9; mov r28, p4
+; ASM-NEXT:    movs m3, m1; vldb.2d.unpack x4, unpacksign0, [p4], d0; vmov wh4, wl9
+; ASM-NEXT:    movs dc0, dc4; mov r3, dc0; vmul dm1, y3, y5, r10
+; ASM-NEXT:    movs dc4, dc3
+; ASM-NEXT:    movs dc3, r5; vups.2x cml7, x4, s0, upssign0; vsub dm1, dm1, dm7, r12
+; ASM-NEXT:    lda p4, [sp, #-96]; vldb.2d.unpack x6, unpacksign0, [p6], d3 // 4-byte Folded Reload
+; ASM-NEXT:    vldb.unpack x6, unpacksign0, [p0], m5
+; ASM-NEXT:    lda m0, [sp, #-76]; movs dn6, dn3 // 4-byte Folded Reload
+; ASM-NEXT:    lda dn5, [sp, #-48]; movs m6, m1 // 4-byte Folded Reload
+; ASM-NEXT:    lda dj5, [sp, #-36]; movs dj6, dj3 // 4-byte Folded Reload
+; ASM-NEXT:    lda m1, [sp, #-68]; vsrs.2x x4, cml1, s0, srssign0; mov r2, dc5 // 4-byte Folded Reload
+; ASM-NEXT:    lda p6, [sp, #-92]; movs dn1, dn7; mov r9, p4 // 4-byte Folded Reload
+; ASM-NEXT:    movs dc5, r8; vldb.2d.unpack x4, unpacksign0, [p4], d0; vups.2x cml3, x6, s0, upssign0
+; ASM-NEXT:    st p4, [sp, #-96]; vups.2x cml2, x4, s0, upssign0; vmul dm2, y3, y5, r10 // 4-byte Folded Spill
+; ASM-NEXT:    movs p4, r15; vldb.unpack x8, unpacksign0, [p0], m0; movx r15, #0; vmac dm5, dm2, y2, y1, r10
+; ASM-NEXT:    movs dc3, dc4; mov r5, dc3; vsub dm2, dm2, dm7, r15
+; ASM-NEXT:    movs dc4, dc6
+; ASM-NEXT:    vldb.3d.unpack x10, unpacksign0, [p0], d1; movs dc6, r1
+; ASM-NEXT:    vldb.2d.unpack x8, unpacksign0, [p6], d6
+; ASM-NEXT:    movs m4, m2
+; ASM-NEXT:    movs dn4, dn3
+; ASM-NEXT:    vsrs.2x x2, cml2, s0, srssign0; vmul dm6, y4, y0, r10
+; ASM-NEXT:    lda dc4, [sp, #-88]; movs dc6, dc4; mov r1, dc6 // 4-byte Folded Reload
+; ASM-NEXT:    st p6, [sp, #-92]; vsub dm4, dm6, dm7, r15 // 4-byte Folded Spill
+; ASM-NEXT:    movs p6, r13; vmul dm0, y5, y0, r10
+; ASM-NEXT:    movs m3, m2; vldb.2d.unpack x8, unpacksign0, [p6], d6; vups.2x cml0, x4, s0, upssign0; vmac dm6, dm0, y1, y4, r10
+; ASM-NEXT:    movs p6, r0; mov r13, p6; vsub dm1, dm0, dm7, r15
+; ASM-NEXT:    vldb.2d.unpack x10, unpacksign0, [p6], d3; movs dj4, dj3
+; ASM-NEXT:    movs p6, r14; mov r0, p6
+; ASM-NEXT:    vldb.2d.unpack x2, unpacksign0, [p6], d4
 ; ASM-NEXT:    nop
-; ASM-NEXT:    lda dj0, [sp, #-84]; vsrs.2x x4, cml0, s0, srssign0 // 4-byte Folded Reload
-; ASM-NEXT:    lda dn0, [sp, #-76]; vsrs.2x x8, cml3, s0, srssign0 // 4-byte Folded Reload
-; ASM-NEXT:    lda dn4, [sp, #-64]; mov r6, dc4 // 4-byte Folded Reload
-; ASM-NEXT:    lda dj4, [sp, #-52]; movs dj6, dj4; mov r27, dc0 // 4-byte Folded Reload
-; ASM-NEXT:    lda m0, [sp, #-72]; movs dc4, r8; vups.2x cml2, x3, s0, upssign0; vmac dm2, dm2, y2, y4, r10 // 4-byte Folded Reload
-; ASM-NEXT:    movs dc0, r30; vups.2x cml1, x2, s0, upssign0; vmac dm5, dm1, y4, y3, r10
-; ASM-NEXT:    vst.srs.4x cml4, s1, srssign0, [p5], m0; mov r0, dn4
-; ASM-NEXT:    movs dc5, r18; mov r28, dc5
-; ASM-NEXT:    movs p1, r12; mov r4, p1
-; ASM-NEXT:    vst.srs.4x cml7, s0, srssign0, [p5], m0
-; ASM-NEXT:    vst.srs.4x cml2, s0, srssign0, [p5], m0
-; ASM-NEXT:    vst.3d.srs.4x cml5, s0, srssign0, [p5], d0
-; ASM-NEXT:    movs dn4, r0
-; ASM-NEXT:    movs dj4, dj6
-; ASM-NEXT:    lda p7, [sp, #-92]; movs dc4, r6; mov r8, dc4 // 4-byte Folded Reload
+; ASM-NEXT:    lda dj0, [sp, #-72]; vsrs.2x x6, cml4, s0, srssign0 // 4-byte Folded Reload
+; ASM-NEXT:    lda dn0, [sp, #-60]; vsrs.2x x4, cml1, s0, srssign0 // 4-byte Folded Reload
+; ASM-NEXT:    lda m0, [sp, #-56] // 4-byte Folded Reload
+; ASM-NEXT:    lda dn4, [sp, #-52]; movs dc2, r29; mov r27, dc2 // 4-byte Folded Reload
+; ASM-NEXT:    lda dj4, [sp, #-40]; movs dc0, r25; mov r4, dc0; vmac dm3, dm3, y3, y4, r10 // 4-byte Folded Reload
+; ASM-NEXT:    vst.srs.4x cml5, s1, srssign0, [p5], m5; vups.2x cml4, x10, s0, upssign0; vmac dm4, dm4, y2, y1, r10
+; ASM-NEXT:    movs m1, m2
+; ASM-NEXT:    movs dc5, dc4; mov r8, dc5
+; ASM-NEXT:    movs dc4, r30
+; ASM-NEXT:    vst.srs.4x cml6, s0, srssign0, [p5], m5
+; ASM-NEXT:    vst.srs.4x cml3, s0, srssign0, [p5], m5
+; ASM-NEXT:    vst.3d.srs.4x cml4, s0, srssign0, [p5], d0; mov r14, p6
+; ASM-NEXT:    lda p6, [sp, #-80]; movs dn6, dn7; mov r30, dc4 // 4-byte Folded Reload
 ; ASM-NEXT:  .L_LEnd0:
-; ASM-NEXT:    lda p5, [sp, #-96]; nopb ; movs dc0, r27; nopx ; mov r30, dc0; nopv // 4-byte Folded Reload
+; ASM-NEXT:    lda p5, [sp, #-84]; nopb ; movs dc0, r4; nopx ; mov r25, dc0; nopv // 4-byte Folded Reload
 ; ASM-NEXT:  // %bb.2: // %for.cond.cleanup
-; ASM-NEXT:    lda p0, [sp, #-44]; nopb ; nopx // 4-byte Folded Reload
+; ASM-NEXT:    lda p0, [sp, #-32]; nopxm // 4-byte Folded Reload
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
@@ -194,28 +199,28 @@ define void @layer_norm_c8_part2(ptr noalias %ifm_ptr, ptr noalias %gamma_ptr0, 
 ; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    nop // Delay Slot 1
 ; ASM-NEXT:  // %bb.3: // %if.else
-; ASM-NEXT:    lda p7, [sp, #-36] // 4-byte Folded Reload
-; ASM-NEXT:    lda p6, [sp, #-40] // 4-byte Folded Reload
+; ASM-NEXT:    lda p7, [sp, #-24] // 4-byte Folded Reload
+; ASM-NEXT:    lda p6, [sp, #-28] // 4-byte Folded Reload
 ; ASM-NEXT:    lda r15:r14, [sp, #-104] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r13:r12, [sp, #-112] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r11:r10, [sp, #-120] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r9:r8, [sp, #-128] // 8-byte Folded Reload
 ; ASM-NEXT:    ret lr
 ; ASM-NEXT:    nop // Delay Slot 5
-; ASM-NEXT:    nop // Delay Slot 4
-; ASM-NEXT:    movx r1, #0 // Delay Slot 3
-; ASM-NEXT:    st r1, [p0, #0] // Delay Slot 2
+; ASM-NEXT:    st r15, [p0, #0] // Delay Slot 4
+; ASM-NEXT:    nop // Delay Slot 3
+; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    paddxm [sp], #-128 // Delay Slot 1
 ; ASM-NEXT:  .LBB0_4: // %if.then
 ; ASM-NEXT:    mova p0, #0; nopb ; nops ; nopxm ; nopv
-; ASM-NEXT:    lda r0, [p0, #0]; nopx
+; ASM-NEXT:    lda r2, [p0, #0]; nopx
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
-; ASM-NEXT:    movx r2, #1
-; ASM-NEXT:    ne r0, r0, r2
+; ASM-NEXT:    movx r0, #1
+; ASM-NEXT:    ne r0, r2, r0
 ; ASM-NEXT:    jnz r0, #.LBB0_6
 ; ASM-NEXT:    nop // Delay Slot 5
 ; ASM-NEXT:    nop // Delay Slot 4
@@ -223,8 +228,8 @@ define void @layer_norm_c8_part2(ptr noalias %ifm_ptr, ptr noalias %gamma_ptr0, 
 ; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    nop // Delay Slot 1
 ; ASM-NEXT:  // %bb.5: // %if.then1
-; ASM-NEXT:    lda p7, [sp, #-36] // 4-byte Folded Reload
-; ASM-NEXT:    lda p6, [sp, #-40] // 4-byte Folded Reload
+; ASM-NEXT:    lda p7, [sp, #-24] // 4-byte Folded Reload
+; ASM-NEXT:    lda p6, [sp, #-28] // 4-byte Folded Reload
 ; ASM-NEXT:    lda r15:r14, [sp, #-104] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r13:r12, [sp, #-112] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r11:r10, [sp, #-120] // 8-byte Folded Reload
@@ -236,8 +241,8 @@ define void @layer_norm_c8_part2(ptr noalias %ifm_ptr, ptr noalias %gamma_ptr0, 
 ; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    paddxm [sp], #-128 // Delay Slot 1
 ; ASM-NEXT:  .LBB0_6: // %if.else1
-; ASM-NEXT:    lda p7, [sp, #-36]; nopb ; nopxm // 4-byte Folded Reload
-; ASM-NEXT:    lda p6, [sp, #-40] // 4-byte Folded Reload
+; ASM-NEXT:    lda p7, [sp, #-24]; nopb ; nopxm // 4-byte Folded Reload
+; ASM-NEXT:    lda p6, [sp, #-28] // 4-byte Folded Reload
 ; ASM-NEXT:    lda r15:r14, [sp, #-104] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r13:r12, [sp, #-112] // 8-byte Folded Reload
 ; ASM-NEXT:    lda r11:r10, [sp, #-120] // 8-byte Folded Reload

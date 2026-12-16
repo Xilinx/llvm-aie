@@ -496,14 +496,14 @@ define weak_odr dso_local void @setup(ptr noalias nonnull align 64 dereferenceab
 ; AIE2PS-NEXT:    nop // Delay Slot 1
 ; AIE2PS-NEXT:  .LBB0_5: // %sw.bb109
 ; AIE2PS-NEXT:    mova m0, #4; nopxm
-; AIE2PS-NEXT:    mova r18, #-5; paddb [p0], m0; add r22, r4, #-1
-; AIE2PS-NEXT:    st.s16 r6, [p0], #2; movxm r24, #2097152
+; AIE2PS-NEXT:    mova r18, #-5; paddb [p0], m0; add r24, r4, #-1
+; AIE2PS-NEXT:    st.s16 r6, [p0], #2; movxm r22, #2097152
 ; AIE2PS-NEXT:    lshl r20, r0, r18
-; AIE2PS-NEXT:    extend.u16 r22, r22
+; AIE2PS-NEXT:    extend.u16 r24, r24
 ; AIE2PS-NEXT:    add r20, r20, #-1
-; AIE2PS-NEXT:    or r22, r22, r24
 ; AIE2PS-NEXT:    extend.u16 r20, r20
-; AIE2PS-NEXT:    or r20, r20, r24
+; AIE2PS-NEXT:    or r20, r20, r22
+; AIE2PS-NEXT:    or r22, r24, r22
 ; AIE2PS-NEXT:    st r20, [p0], #4; mul r20, r0, r4
 ; AIE2PS-NEXT:    st r22, [p0], #4
 ; AIE2PS-NEXT:    st r20, [p0], #-16

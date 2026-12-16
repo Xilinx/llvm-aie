@@ -73,7 +73,7 @@ define void @conv2d(i32 %n, i32 %m) {
 ; REMARKS-NEXT:   - Prologue:        bb.2.steady.stage1.top
 ; REMARKS-NEXT:   - PrologueBundles: '5'
 ; REMARKS-NEXT:   - Epilogue:        bb.4.steady.stage1.bottom.and.stage0.top
-; REMARKS-NEXT:   - EpilogueBundles: '14'
+; REMARKS-NEXT:   - EpilogueBundles: '17'
 ; REMARKS-NEXT:   - VregMode:        Physical
 ; REMARKS-NEXT:   - SchedHeuristic:  Config_7_1_0_NodeNum_Run2
 ; REMARKS-NEXT: ...
@@ -111,36 +111,36 @@ define void @conv2d(i32 %n, i32 %m) {
 ; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    mov r8, r4 // Delay Slot 1
 ; ASM-NEXT:  .LBB0_2: // %stage0.top
-; ASM-NEXT:    nopx ; vbcst.32 x0, r8
+; ASM-NEXT:    nops ; vbcst.32 x0, r8
 ; ASM-NEXT:    vbcst.8 x4, r8
 ; ASM-NEXT:    mov s0, r8
 ; ASM-NEXT:    mova dn3, #0; movxm p3, #.LBB0_3
-; ASM-NEXT:    mova r2, #48; movs dj3, dn3; vmov wh2, wl0
-; ASM-NEXT:    movs dn6, dn3; add r0, r0, #-1; vshift x8, x0, x0, r2
-; ASM-NEXT:    movs dc3, dn3; addm.nc r0, r0, #-1
-; ASM-NEXT:    movs dn2, dn3; mov r3, dn3
+; ASM-NEXT:    movs dj3, dn3; vmov wh2, wl0
+; ASM-NEXT:    movs dn6, dn3; mov r3, dn3
+; ASM-NEXT:    movs dc3, dn3; add r0, r0, #-1; mov r5, dn3
+; ASM-NEXT:    movs dn2, dn3; addm.nc r0, r0, #-1
 ; ASM-NEXT:    movs dc4, dn3; mov dn4, dn3
 ; ASM-NEXT:    mova p2, #0; movs dj4, dn3; mov dc0, dn3
-; ASM-NEXT:    mova p1, #0; vldb.128 wl2, [p2, #0]; movs dj0, dn3; mov dn0, dn3
-; ASM-NEXT:    movs p0, p1; or r24, r8, r8; mov m0, dn3
+; ASM-NEXT:    mova p1, #0; movs dj0, dn3; mov dn0, dn3
+; ASM-NEXT:    movs p0, p1; vldb.128 wl2, [p2, #0]; or r24, r8, r8; mov m0, dn3
 ; ASM-NEXT:    movs dc2, dn3; vldb.pop.3d x6, [p0, lf0, r24, d0]; vmov x1, x0
 ; ASM-NEXT:    movs dn7, dn3; vmov lfl1, x0
 ; ASM-NEXT:    movs dc6, dn3; vmov lfh1, x1
 ; ASM-NEXT:    movs dc7, dn3; vmov lfl0, lfl1
-; ASM-NEXT:    mova r16, #15; movs m3, dn3; vmov lfh0, lfh1
-; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign0, [p2, #0]; movs dj6, dn3; vsel.32 x3, x8, x2, r16
-; ASM-NEXT:    movs dj7, dn3; vshift x8, x0, x0, r2
-; ASM-NEXT:    movs m2, dn3; vmov wh3, wl0
-; ASM-NEXT:    movs dj2, dn3; or r25, r8, r8; vshuffle x10, x0, x6, r8
-; ASM-NEXT:    movs dc4, dn3; movx crupsmode, #0; vbcst.16 x6, r8; vclr dm0
+; ASM-NEXT:    movs m3, dn3; vmov lfh0, lfh1
+; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign0, [p2, #0]; movs dj6, dn3; movx r2, #34; mov r7, dn3
+; ASM-NEXT:    movs dj7, dn3; vshuffle x10, x2, x0, r2
+; ASM-NEXT:    movs m2, dn3; vmov wh10, wl0
+; ASM-NEXT:    movs dj2, dn3; or r25, r8, r8; vshuffle x8, x0, x6, r8
+; ASM-NEXT:    movs dc0, dn3; movx crupsmode, #0; vbcst.16 x6, r8; vclr dm0
 ; ASM-NEXT:  .LBB0_3: // Block address taken
 ; ASM-NEXT:    // %steady.stage1.top
 ; ASM-NEXT:    // =>This Loop Header: Depth=1
 ; ASM-NEXT:    // Child Loop BB0_4 Depth 2
-; ASM-NEXT:    nopa ; nopb ; nops ; nopxm ; vmul dm2, x4, x3, r8
+; ASM-NEXT:    nopa ; nopb ; nops ; nopxm ; vmul dm2, x4, x10, r8
 ; ASM-NEXT:    vmov.d dm1, dm0
 ; ASM-NEXT:    nopx
-; ASM-NEXT:    add.nc lc, r1, #0; vaddmac dm1, dm1, dm2, x10, x6, r8
+; ASM-NEXT:    add.nc lc, r1, #0; vaddmac dm1, dm1, dm2, x8, x6, r8
 ; ASM-NEXT:    nopa ; nopb ; nops ; add.nc ls, pc, #.LBB0_4; addm.nc le, pc, #.L_LEnd1; nopv
 ; ASM-NEXT:  .LBB0_4: // %steady.stage1.inner.for.body55
 ; ASM-NEXT:    // Parent Loop BB0_3 Depth=1
@@ -150,30 +150,33 @@ define void @conv2d(i32 %n, i32 %m) {
 ; ASM-NEXT:    nopa ; nopb ; movs dj1, dj6; nopx ; mov dn5, r3; nopv
 ; ASM-NEXT:    nopa ; nopb ; movs dc5, dc7; nopxm ; nopv
 ; ASM-NEXT:    nopa ; nopb ; movs dj5, dj7; nopx ; vmov lfl0, lfl1; nopv
-; ASM-NEXT:    nopa ; vldb.pop.3d x10, [p0, lf0, r24, d1]; nops ; nopx ; vmov lfh0, lfh1; nopv
+; ASM-NEXT:    nopa ; vldb.pop.3d x8, [p0, lf0, r24, d1]; nops ; nopx ; vmov lfh0, lfh1; nopv
 ; ASM-NEXT:  .L_LEnd1:
 ; ASM-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; ASM-NEXT:  // %bb.5: // %steady.stage1.bottom.and.stage0.top
 ; ASM-NEXT:    // in Loop: Header=BB0_3 Depth=1
-; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; mov dn1, dn3; nopv
-; ASM-NEXT:    mov dn5, dn3
-; ASM-NEXT:    movs m1, dn3; mov dj1, dj3
-; ASM-NEXT:    movs dj5, dj3; vldb.128 wl2, [p2, #0]; mov dc1, dn3
-; ASM-NEXT:    movs dc5, dn3; or r24, r8, r8; mov p0, p1
-; ASM-NEXT:    vldb.pop.3d x10, [p0, lf0, r24, d1]
+; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; mov dc5, dc0; nopv
+; ASM-NEXT:    movs m1, dn3; nopx ; mov dj1, dj3
+; ASM-NEXT:    movs dj5, dj3; mov dn1, r5
+; ASM-NEXT:    mova p0, #0; movs dc1, dn3; mov dn5, r7
+; ASM-NEXT:    vst.3d x4, [p0], d1
+; ASM-NEXT:    mova p0, #0
+; ASM-NEXT:    vlda.2d.ups.2x cml1, s0, upssign0, [p0], d2; vldb.128 wl2, [p2, #0]; mov dc4, dn3
+; ASM-NEXT:    movs p0, p1; or r24, r8, r8; mov dc0, dn3
+; ASM-NEXT:    vldb.pop.3d x8, [p0, lf0, r24, d0]
 ; ASM-NEXT:    nop
-; ASM-NEXT:    mova p0, #0; mov dc0, dn3
-; ASM-NEXT:    vst.3d x4, [p0], d0; jnzd r0, r0, p3; vmov lfl0, x0
-; ASM-NEXT:    mova p0, #0; vmov lfh0, x1 // Delay Slot 5
-; ASM-NEXT:    vlda.2d.ups.2x cml1, s0, upssign0, [p0], d2; vsel.32 x3, x8, x2, r16 // Delay Slot 4
-; ASM-NEXT:    vmov wl2, wl3 // Delay Slot 3
-; ASM-NEXT:    vmov x3, x2 // Delay Slot 2
-; ASM-NEXT:    vshuffle x10, x0, x10, r8 // Delay Slot 1
+; ASM-NEXT:    nop
+; ASM-NEXT:    jnzd r0, r0, p3; vmov lfl0, x0
+; ASM-NEXT:    vmov lfh0, x1 // Delay Slot 5
+; ASM-NEXT:    vshuffle x10, x2, x0, r2 // Delay Slot 4
+; ASM-NEXT:    vmov wl2, wl10 // Delay Slot 3
+; ASM-NEXT:    vmov x10, x2 // Delay Slot 2
+; ASM-NEXT:    movs dc0, dc5; vshuffle x8, x0, x8, r8 // Delay Slot 1
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.top
-; ASM-NEXT:    vmul dm2, x4, x2, r8
 ; ASM-NEXT:    vmov.d dm1, dm0
+; ASM-NEXT:    vmul dm2, x4, x2, r8
 ; ASM-NEXT:    movs dn4, dn6; add.nc lc, r1, #0; mov dj4, dj3
-; ASM-NEXT:    nopa ; nopb ; movs dn0, dn6; add.nc le, pc, #.L_LEnd0; addm.nc ls, pc, #.LBB0_7; vaddmac dm1, dm1, dm2, x10, x6, r8
+; ASM-NEXT:    nopa ; nopb ; movs dn0, dn6; add.nc le, pc, #.L_LEnd0; addm.nc ls, pc, #.LBB0_7; vaddmac dm1, dm1, dm2, x8, x6, r8
 ; ASM-NEXT:    nopa ; nopb ; movs dj0, dj3; nopx ; mov m0, dn3; nopv
 ; ASM-NEXT:  .LBB0_7: // %lastiter.stage1.inner.for.body55
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1

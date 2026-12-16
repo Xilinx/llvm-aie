@@ -137,8 +137,8 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %cond, ptr %cond.i, ptr
 ; ASM-NEXT:    lda dj0, [p6], #-4; movs dc1, dj5; mov dc4, dj5
 ; ASM-NEXT:    lda dj4, [p6], #-4; movs dc6, dj5; mov dc2, dj5
 ; ASM-NEXT:    lda dn0, [p6, #0]; st r8, [sp, #-64]; add r0, r0, #-1; mov dc3, dj5 // 4-byte Folded Spill
-; ASM-NEXT:    lda dn4, [p6, #-4]; movs dj2, r31; addm.nc r16, r0, #-1
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p1], m4; movs dj6, r18; or r30, r5, r5; mov r5, dj5
+; ASM-NEXT:    lda dn4, [p6, #-4]; movs dj2, r31; or r30, r5, r5; mov r5, dj5
+; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p1], m4; movs dj6, r18; addm.nc r16, r0, #-1
 ; ASM-NEXT:    movs dj7, r20; paddb [p1], m7; or r8, r7, r7; mov r7, dj5
 ; ASM-NEXT:    movs dc7, dj5; paddb [p1], m6; mov r1, m6
 ; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p1, #0]; paddb [p1], m7; movx crsrsmode, #0; mov p6, p0; movs p0, p3
