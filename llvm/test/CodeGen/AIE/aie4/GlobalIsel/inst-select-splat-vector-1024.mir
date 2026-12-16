@@ -171,3 +171,35 @@ body:             |
     %1:vregbank(<16 x s64>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(<2 x s32>)
     PseudoRET implicit $lr, implicit %1
 ...
+
+---
+name:            1024bit_zero_splat_vector_8bit_elt
+legalized:       true
+regBankSelected: true
+selected:        false
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: 1024bit_zero_splat_vector_8bit_elt
+    ; CHECK: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 0
+    ; CHECK-NEXT: [[VBCST_8_vec_broadcast_y:%[0-9]+]]:vec1024 = VBCST_8_vec_broadcast_y [[MOV_RLC_imm11_pseudo]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VBCST_8_vec_broadcast_y]]
+    %0:gprregbank(s32) = G_CONSTANT i32 0
+    %1:vregbank(<128 x s8>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %1
+...
+
+---
+name:            1024bit_zero_splat_vector_16bit_elt
+legalized:       true
+regBankSelected: true
+selected:        false
+body:             |
+  bb.0:
+    ; CHECK-LABEL: name: 1024bit_zero_splat_vector_16bit_elt
+    ; CHECK: [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 0
+    ; CHECK-NEXT: [[VBCST_16_vec_broadcast_y:%[0-9]+]]:vec1024 = VBCST_16_vec_broadcast_y [[MOV_RLC_imm11_pseudo]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VBCST_16_vec_broadcast_y]]
+    %0:gprregbank(s32) = G_CONSTANT i32 0
+    %1:vregbank(<64 x s16>) = G_AIE_BROADCAST_VECTOR %0:gprregbank(s32)
+    PseudoRET implicit $lr, implicit %1
+...
