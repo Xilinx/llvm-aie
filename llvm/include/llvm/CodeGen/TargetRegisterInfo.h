@@ -982,6 +982,12 @@ public:
     return PSetID;
   }
 
+  /// Return the rank of each pressure set, indexed by pressure set ID.
+  /// PressureDiff keeps a limited number of pressure sets per instruction,
+  /// preferring sets with lower rank. Ranks must be a permutation of the
+  /// pressure set IDs. An empty array ranks pressure sets by ID.
+  virtual ArrayRef<unsigned> getRegPressureSetRanks() const { return {}; }
+
   /// Get the weight in units of pressure for this register class.
   virtual const RegClassWeight &getRegClassWeight(
     const TargetRegisterClass *RC) const = 0;

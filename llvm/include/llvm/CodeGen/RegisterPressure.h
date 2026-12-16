@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // This file defines the RegisterPressure class which can be used to track
@@ -133,11 +136,13 @@ public:
   LLVM_ABI void dump() const;
 };
 
-/// List of PressureChanges in order of increasing, unique PSetID.
+/// List of PressureChanges in order of increasing, unique PSet rank (see
+/// TargetRegisterInfo::getRegPressureSetRanks, PSetID by default).
 ///
 /// Use a small fixed number, because we can fit more PressureChanges in an
 /// empty SmallVector than ever need to be tracked per register class. If more
-/// PSets are affected, then we only track the most constrained.
+/// PSets are affected, then we only track the lowest rank value (highest
+/// priority).
 class PressureDiff {
   // The initial design was for MaxPSets=4, but that requires PSet partitions,
   // which are not yet implemented. (PSet partitions are equivalent PSets given

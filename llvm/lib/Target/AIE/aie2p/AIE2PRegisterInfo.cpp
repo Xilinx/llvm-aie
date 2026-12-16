@@ -46,7 +46,9 @@ extern llvm::cl::opt<unsigned> ReservedGPRs;
 
 AIE2PRegisterInfo::AIE2PRegisterInfo(unsigned HwMode)
     : AIE2PGenRegisterInfo(AIE2P::sp, /*DwarfFlavour*/ 0, /*EHFlavor*/ 0,
-                           /*PC*/ 0, HwMode) {}
+                           /*PC*/ 0, HwMode) {
+  rankPressureSets();
+}
 
 const MCPhysReg *
 AIE2PRegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
@@ -654,6 +656,11 @@ bool AIE2PRegisterInfo::isVecOrAccRegClass(
 bool AIE2PRegisterInfo::isFifoPhysReg(const Register Reg) const {
   return Reg.isPhysical() && (AIE2P::FIFO512RegClass.contains(Reg) ||
                               AIE2P::FIFO1024RegClass.contains(Reg));
+}
+
+bool AIE2PRegisterInfo::isFifoRegClass(const TargetRegisterClass &RC) const {
+  return AIE2P::FIFO512RegClass.hasSubClassEq(&RC) ||
+         AIE2P::FIFO1024RegClass.hasSubClassEq(&RC);
 }
 
 bool AIE2PRegisterInfo::shouldCoalesce(

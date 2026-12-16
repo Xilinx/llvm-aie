@@ -1,0 +1,96 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: asserts
+# RUN: llc -march=aie2ps -debug-only=aie-reginfo -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=RANK --implicit-check-not="Priority PSet eRe rank"
+# RUN: llc -march=aie2ps -debug-only=machine-scheduler -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=PDIFF
+
+# PressureDiff keeps at most 16 pressure sets per instruction. Make sure the
+# first pressure set of each vector/accumulator/FIFO class is ranked ahead of
+# all other sets, even when its PSet ID is high.
+
+# The priority sets come first, in ID order.
+# RANK:      Priority PSet mFifoExtra rank=0
+# RANK-NEXT: Priority PSet mStFifo rank=1
+# RANK-NEXT: Priority PSet eBMSHH rank=2
+# RANK-NEXT: Priority PSet eBMSHL rank=3
+# RANK-NEXT: Priority PSet eBMSLH rank=4
+# RANK-NEXT: Priority PSet eBMSLL rank=5
+# RANK-NEXT: Priority PSet eWhe rank=6
+# RANK-NEXT: Priority PSet eWho rank=7
+# RANK-NEXT: Priority PSet eWle rank=8
+# RANK-NEXT: Priority PSet eWlo rank=9
+# RANK-NEXT: Priority PSet FIFO512 rank=10
+# RANK-NEXT: Priority PSet eBMHH rank=11
+# RANK-NEXT: Priority PSet eBMHL rank=12
+# RANK-NEXT: Priority PSet eBMLH rank=13
+# RANK-NEXT: Priority PSet eBMLL rank=14
+# RANK-NEXT: Priority PSet ACC1024_with_sub_512_acc_hi_in_eBMSHH rank=15
+# RANK-NEXT: Priority PSet ACC1024_with_sub_512_acc_hi_in_eBMSLH rank=16
+# RANK-NEXT: Priority PSet mWha rank=17
+# RANK-NEXT: Priority PSet mWla rank=18
+# RANK-NEXT: Priority PSet eXe rank=19
+# RANK-NEXT: Priority PSet eXo rank=20
+# RANK-NEXT: Priority PSet mBMSm rank=21
+# RANK-NEXT: Priority PSet eCMH rank=22
+# RANK-NEXT: Priority PSet eCML rank=23
+# RANK-NEXT: Priority PSet eFEGhe rank=24
+# RANK-NEXT: Priority PSet eFEGho rank=25
+# RANK-NEXT: Priority PSet eFEGle rank=26
+# RANK-NEXT: Priority PSet eFEGlo rank=27
+# RANK-NEXT: Priority PSet eEWhe rank=28
+# RANK-NEXT: Priority PSet eEWho rank=29
+# RANK-NEXT: Priority PSet eEWle rank=30
+# RANK-NEXT: Priority PSet eEWlo rank=31
+# RANK-NEXT: Priority PSet eEG2e_s rank=32
+# RANK-NEXT: Priority PSet eEG2o_s rank=33
+# RANK-NEXT: Priority PSet VEC256 rank=34
+# RANK-NEXT: Priority PSet eFEWhe rank=35
+# RANK-NEXT: Priority PSet eFEWho rank=36
+# RANK-NEXT: Priority PSet eFEWle rank=37
+# RANK-NEXT: Priority PSet eFEWlo rank=38
+# RANK-NEXT: Priority PSet ACC512 rank=39
+# RANK-NEXT: Priority PSet mFEGha rank=40
+# RANK-NEXT: Priority PSet mFEGla rank=41
+# RANK-NEXT: Priority PSet eFEG2e rank=42
+# RANK-NEXT: Priority PSet eFEG2o rank=43
+# RANK-NEXT: Priority PSet mEWhm rank=44
+# RANK-NEXT: Priority PSet mEWlm rank=45
+# RANK-NEXT: Priority PSet eEXe_s rank=46
+# RANK-NEXT: Priority PSet eEXo_s rank=47
+# RANK-NEXT: Priority PSet mEGa rank=48
+# RANK-NEXT: Priority PSet mFEWha rank=49
+# RANK-NEXT: Priority PSet mFEWla rank=50
+# RANK-NEXT: Priority PSet eFEXe rank=51
+# RANK-NEXT: Priority PSet eFEXo rank=52
+# RANK-NEXT: Priority PSet eEYs rank=53
+# RANK-NEXT: Priority PSet eFEY_with_sub_few_bfp_w_sub_few_bfp_g32_sub_few_bfp_e32_sub_bfp384_hi_then_sub_few_bfp_w_sub_bfp384_hi_then_sub_few_bfp_g32_sub_bfp384_hi_then_sub_few_bfp_e32_sub_bfp768_hi_then_sub_few_bfp_w_sub_bfp768_hi_then_sub_few_bfp_g32_sub_bfp768_hi_then_sub_few_bfp_e32_sub_bfp768_hi_then_sub_bfp384_hi_then_sub_few_bfp_w_sub_bfp768_hi_then_sub_bfp384_hi_then_sub_few_bfp_g32_sub_bfp768_hi_then_sub_bfp384_hi_then_sub_few_bfp_e32_in_eEYs rank=54
+# RANK-NEXT: Priority PSet mFEGa rank=55
+# RANK-NEXT: Priority PSet mEWm rank=56
+# RANK-NEXT: Priority PSet mFEWa rank=57
+
+# Defining a vec512 touches VEC256, mEWm and mFEWa. They must be listed first in
+# rank order, before the non-priority VEC256_with_* sets.
+# PDIFF:      SU(0):   %0:vec512 = IMPLICIT_DEF
+# PDIFF:      Pressure Diff{{ +}}: VEC256 -2{{ +}}mEWm -2{{ +}}mFEWa -2{{ +}}VEC256_with_eEWhe -2
+
+# mEWm (the highest ID) must be kept even though the 16 entries are full.
+# PDIFF:      SU(3):   $x0 = COPY %2:vec512
+# PDIFF:      Pressure Diff{{ +}}: eWhe -1{{.*}}mEWm 2{{$}}
+
+---
+name: vec_copy_chain
+tracksRegLiveness: true
+body: |
+  bb.0:
+    %0:vec512 = IMPLICIT_DEF
+    %1:vec512 = COPY %0
+    %2:vec512 = COPY %1
+    $x0 = COPY %2
+    PseudoRET implicit $lr, implicit $x0
+...

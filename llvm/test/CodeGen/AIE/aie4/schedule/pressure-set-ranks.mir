@@ -1,0 +1,83 @@
+#
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# REQUIRES: asserts
+# RUN: llc -march=aie4 -debug-only=aie-reginfo -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=RANK --implicit-check-not="Priority PSet eReS8 rank"
+# RUN: llc -march=aie4 -debug-only=machine-scheduler -run-pass=machine-scheduler %s -o /dev/null 2>&1 \
+# RUN:   | FileCheck %s --check-prefix=PDIFF
+
+# PressureDiff keeps at most 16 pressure sets per instruction. Make sure the
+# first pressure set of each vector/accumulator/FIFO class is ranked ahead of
+# all other sets, even when its PSet ID is high.
+
+# The priority sets come first, in ID order.
+# RANK:      Priority PSet mFifoExtra rank=0
+# RANK-NEXT: Priority PSet mStFifo rank=1
+# RANK-NEXT: Priority PSet VEC1024_with_sub_512_lo_in_mX0 rank=2
+# RANK-NEXT: Priority PSet FIFO1024 rank=3
+# RANK-NEXT: Priority PSet eWhe rank=4
+# RANK-NEXT: Priority PSet eWho rank=5
+# RANK-NEXT: Priority PSet eWle rank=6
+# RANK-NEXT: Priority PSet eWlo rank=7
+# RANK-NEXT: Priority PSet mWha rank=8
+# RANK-NEXT: Priority PSet mWla rank=9
+# RANK-NEXT: Priority PSet eXe rank=10
+# RANK-NEXT: Priority PSet eXo rank=11
+# RANK-NEXT: Priority PSet eBMahhClass rank=12
+# RANK-NEXT: Priority PSet eBMahlClass rank=13
+# RANK-NEXT: Priority PSet eBMalhClass rank=14
+# RANK-NEXT: Priority PSet eBMallClass rank=15
+# RANK-NEXT: Priority PSet eBMbhhClass rank=16
+# RANK-NEXT: Priority PSet eBMbhlClass rank=17
+# RANK-NEXT: Priority PSet eBMblhClass rank=18
+# RANK-NEXT: Priority PSet eBMbllClass rank=19
+# RANK-NEXT: Priority PSet VEC256 rank=20
+# RANK-NEXT: Priority PSet VEC1024 rank=21
+# RANK-NEXT: Priority PSet VEC128 rank=22
+# RANK-NEXT: Priority PSet eBM0HH rank=23
+# RANK-NEXT: Priority PSet eBM0HL rank=24
+# RANK-NEXT: Priority PSet eBM0LH rank=25
+# RANK-NEXT: Priority PSet eBM0LL rank=26
+# RANK-NEXT: Priority PSet eBM1HH rank=27
+# RANK-NEXT: Priority PSet eBM1HL rank=28
+# RANK-NEXT: Priority PSet eBM1LH rank=29
+# RANK-NEXT: Priority PSet eBM1LL rank=30
+# RANK-NEXT: Priority PSet eCMahClass rank=31
+# RANK-NEXT: Priority PSet eCMalClass rank=32
+# RANK-NEXT: Priority PSet eCMbhClass rank=33
+# RANK-NEXT: Priority PSet eCMblClass rank=34
+# RANK-NEXT: Priority PSet eCM0H rank=35
+# RANK-NEXT: Priority PSet eCM0L rank=36
+# RANK-NEXT: Priority PSet eCM1H rank=37
+# RANK-NEXT: Priority PSet eCM1L rank=38
+# RANK-NEXT: Priority PSet eDMaClass rank=39
+# RANK-NEXT: Priority PSet eDMbClass rank=40
+# RANK-NEXT: Priority PSet ACC16384 rank=41
+# RANK-NEXT: Priority PSet eDM0 rank=42
+# RANK-NEXT: Priority PSet eDM1 rank=43
+# RANK-NEXT: Priority PSet ACC32768 rank=44
+# RANK-NEXT: Priority PSet ACC65536 rank=45
+# RANK-NEXT: Priority PSet ACC512 rank=46
+# RANK-NEXT: Priority PSet ACC1024 rank=47
+# RANK-NEXT: Priority PSet ACC2048 rank=48
+
+# VEC1024 has a higher ID than many VEC256_with_* sets. It must be listed right
+# after VEC256, ahead of those.
+# PDIFF:      SU(0):   %0:vec512 = IMPLICIT_DEF
+# PDIFF:      Pressure Diff{{ +}}: VEC256 -2{{ +}}VEC1024 -2{{ +}}VEC256_with_mMXF_Wshm -2
+
+---
+name: vec_copy_chain
+tracksRegLiveness: true
+body: |
+  bb.0:
+    %0:vec512 = IMPLICIT_DEF
+    %1:vec512 = COPY %0
+    %2:vec512 = COPY %1
+    $x0 = COPY %2
+    PseudoRET implicit $lr, implicit $x0
+...

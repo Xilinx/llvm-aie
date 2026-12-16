@@ -40,7 +40,9 @@ extern cl::opt<bool> SimplifyCRSRRegs;
 
 AIE4RegisterInfo::AIE4RegisterInfo(unsigned HwMode)
     : AIE4GenRegisterInfo(AIE4::sp, /*DwarfFlavour*/ 0, /*EHFlavor*/ 0,
-                          /*PC*/ 0, HwMode) {}
+                          /*PC*/ 0, HwMode) {
+  rankPressureSets();
+}
 const MCPhysReg *
 AIE4RegisterInfo::getCalleeSavedRegs(const MachineFunction *MF) const {
   return CSR_AIE4_SaveList;
@@ -617,6 +619,11 @@ bool AIE4RegisterInfo::isFifoPhysReg(const Register Reg) const {
                            AIE4::FIFO1024RegClass.contains(Reg)))
     return true;
   return false;
+}
+
+bool AIE4RegisterInfo::isFifoRegClass(const TargetRegisterClass &RC) const {
+  return AIE4::FIFO1024RegClass.hasSubClassEq(&RC) ||
+         AIE4::FIFO2048RegClass.hasSubClassEq(&RC);
 }
 
 const TargetRegisterClass *AIE4RegisterInfo::getConstrainedRegClassForOperand(
