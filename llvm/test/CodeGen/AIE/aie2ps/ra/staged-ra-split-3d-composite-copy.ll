@@ -13,54 +13,48 @@
 ; pass therefore splits some tuples, connecting the split pieces with
 ; composite sub-register copies such as:
 ;   %A.sub_lo_dim:eds = COPY %B.sub_lo_dim:eds
-; The super-reg rewriters cannot rewrite registers used in such copies, so the
-; split pieces remain whole eds tuples and the last Greedy pass spills and
-; reloads complete tuples (m, dn, dj, dc) around the outer loop.
+; The super-reg rewriters expand those copies into one copy per split
+; sub-register, so the split pieces are rewritten into independent
+; m/dn/dj/dc vregs. Without that, the pieces remained whole eds tuples and the
+; last Greedy pass spilled and reloaded complete tuples around the loop.
+; Check that the loops are free of stack accesses.
 
 define void @split_3d_tuples(i1 %exitcond) {
 ; CHECK-LABEL: split_3d_tuples:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nops ; mov m0, #0
-; CHECK-NEXT:    movs dc1, m0; mov dc2, m0
-; CHECK-NEXT:    movs dn0, m0; mov r5, m0
-; CHECK-NEXT:    movs dn4, m0; mov dc3, m0
+; CHECK-NEXT:    mova m0, #0; nopx
+; CHECK-NEXT:    mov r5, m0
+; CHECK-NEXT:    movs dc2, m0; mov r7, m0
+; CHECK-NEXT:    mova m4, #1; movs dn0, m0; mov dc3, m0
+; CHECK-NEXT:    movs dn4, m0; mov r19, m4
 ; CHECK-NEXT:    movs dn2, m0; mov r1, m0
 ; CHECK-NEXT:    movs dn6, m0; mov r3, m0
-; CHECK-NEXT:    mova m1, #1; movs dj0, m0; mov dn1, m0
-; CHECK-NEXT:    movs dj1, m1; mov dc5, m0
-; CHECK-NEXT:    movs dj4, m0; mov dc0, m0
+; CHECK-NEXT:    movs dj0, m0; mov r17, m0
+; CHECK-NEXT:    movs dj4, m0; mov r21, m0
+; CHECK-NEXT:    movs dj5, m0; mov dc0, m0
 ; CHECK-NEXT:    movs dj2, m0; mov m2, m0
 ; CHECK-NEXT:    movs dj6, m0; mov dn3, m0
-; CHECK-NEXT:    movs dj3, m0; movx r2, #1; mov dn7, m0
-; CHECK-NEXT:    paddxm [sp], #64; movs dj7, m0; and r0, r0, r2; mov m3, m0
+; CHECK-NEXT:    mova r2, #1; movs dj3, m0; mov dn7, m0
+; CHECK-NEXT:    movs dj7, m0; and r0, r0, r2; mov m3, m0
 ; CHECK-NEXT:  .LBB0_1: // %inner
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nopa ; nopb ; nops ; jz r0, #.LBB0_1; nopv
+; CHECK-NEXT:    jz r0, #.LBB0_1
 ; CHECK-NEXT:    nopx // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
-; CHECK-NEXT:    mova p0, #0; mov dc4, dc5 // Delay Slot 2
+; CHECK-NEXT:    mova p0, #0; mov dc4, r21 // Delay Slot 2
 ; CHECK-NEXT:    paddb.3d [p0], d0 // Delay Slot 1
 ; CHECK-NEXT:  // %bb.2: // %outer.latch
 ; CHECK-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; CHECK-NEXT:    st dc1, [sp, #-52] // 4-byte Folded Spill
-; CHECK-NEXT:    st m1, [sp, #-64] // 4-byte Folded Spill
-; CHECK-NEXT:    st dj1, [sp, #-56] // 4-byte Folded Spill
-; CHECK-NEXT:    movs m1, m0; mov dj1, dj0
-; CHECK-NEXT:    st dj5, [sp, #-40] // 4-byte Folded Spill
-; CHECK-NEXT:    lda m1, [sp, #-64]; st dn1, [sp, #-60] // 4-byte Folded Reload4-byte Folded Spill
-; CHECK-NEXT:    lda dn1, [sp, #-60]; movs dj5, dj0; mov r7, dc5 // 4-byte Folded Reload
-; CHECK-NEXT:    lda dj1, [sp, #-56]; st m5, [sp, #-48] // 4-byte Folded Reload4-byte Folded Spill
-; CHECK-NEXT:    lda m5, [sp, #-48]; st dc5, [sp, #-36]; mov dc1, r5 // 4-byte Folded Reload4-byte Folded Spill
-; CHECK-NEXT:    lda dc1, [sp, #-52]; movs dc5, m0; mov dn1, r1 // 4-byte Folded Reload
-; CHECK-NEXT:    mova p0, #0; st dn5, [sp, #-44]; mov dn5, r3 // 4-byte Folded Spill
-; CHECK-NEXT:    paddb.3d [p0], d1
-; CHECK-NEXT:    j #.LBB0_1
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    mova p1, #0; mov dn5, m0 // Delay Slot 4
-; CHECK-NEXT:    mova p2, #0; movs dc5, m0; mov r5, dc1 // Delay Slot 3
+; CHECK-NEXT:    movs dj1, dj0; mov m1, m0
+; CHECK-NEXT:    movs dn1, r1; mov dc1, r7
+; CHECK-NEXT:    mova p0, #0; movs dn5, r3; mov dc5, m0
+; CHECK-NEXT:    movs dn1, r17; paddb.3d [p0], d1; j #.LBB0_1
+; CHECK-NEXT:    movs m1, m4; mov dj1, r19 // Delay Slot 5
+; CHECK-NEXT:    mova p1, #0; movs dn5, m0; mov r7, dc1 // Delay Slot 4
+; CHECK-NEXT:    mova p2, #0; movs dc5, m0; mov dc1, r5 // Delay Slot 3
 ; CHECK-NEXT:    mova p0, #0; paddb.3d [p1], d1; movs dc6, m0; mov dc7, m0 // Delay Slot 2
-; CHECK-NEXT:    padda.3d [p2], d3; paddb.3d [p0], d2; mov dc5, r7 // Delay Slot 1
+; CHECK-NEXT:    padda.3d [p2], d3; paddb.3d [p0], d2; mov r5, dc1 // Delay Slot 1
 entry:
   br label %outer
 

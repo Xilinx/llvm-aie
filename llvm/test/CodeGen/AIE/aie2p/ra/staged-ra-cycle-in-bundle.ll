@@ -31,58 +31,56 @@ define void @heavy_3d_user(i32 %dimsAI.sroa.5.0.copyload.i, i32 %dimsAI.sroa.7.0
 ; FINE-GRAINED-NEXT:    mova p0, #0; st dj0, [sp, #-64]; or r10, r4, r4; mov r15, r3 // 4-byte Folded Spill Delay Slot 3
 ; FINE-GRAINED-NEXT:    mova p2, #0; st dj0, [sp, #-60]; or r12, r6, r6; mov r11, r5 // 4-byte Folded Spill Delay Slot 2
 ; FINE-GRAINED-NEXT:    mova p1, #0; or r13, r7, r7; mov r9, p3 // Delay Slot 1
-; FINE-GRAINED-NEXT:    nopa ; nopb ; nopxm ; movs m3, r15
-; FINE-GRAINED-NEXT:    movs dj3, r10; mov dn3, r12
-; FINE-GRAINED-NEXT:    mova dc0, #0; movs dj7, r11; mov dn1, #0
-; FINE-GRAINED-NEXT:    vlda x2, [sp, #-192]; movs dn7, r13; mov dj1, #1 // 64-byte Folded Reload
-; FINE-GRAINED-NEXT:    vlda x3, [sp, #-128]; movs dc2, dn1; mov m4, dj1 // 64-byte Folded Reload
-; FINE-GRAINED-NEXT:    lda r19, [sp, #-64]; movs dc3, dn1; mov dc7, dn1 // 4-byte Folded Reload
-; FINE-GRAINED-NEXT:    lda r20, [sp, #-60]; movs dc6, dn1; mov r3, dn1 // 4-byte Folded Reload
-; FINE-GRAINED-NEXT:    mova m5, #0; movs dc5, dn1; mov r4, dn1
-; FINE-GRAINED-NEXT:    mova dj4, #1; movs m0, m5; mov r22, dj1
-; FINE-GRAINED-NEXT:    lda r0, [sp, #-56]; movs dj0, m5; movx r18, #0; mov r5, dn1 // 4-byte Folded Reload
-; FINE-GRAINED-NEXT:    lda r1, [sp, #-52]; movs dn0, m5; movx r7, #1; vmov lfl0, x2 // 4-byte Folded Reload
-; FINE-GRAINED-NEXT:    lda r2, [sp, #-48]; movs dn4, m5; and r16, r14, r7; vmov lfh0, x3 // 4-byte Folded Reload
+; FINE-GRAINED-NEXT:    lda dj3, [sp, #-64]; nopb ; movs dn0, r12; nopx ; mov dj0, r10; nopv // 4-byte Folded Reload
+; FINE-GRAINED-NEXT:    vlda x2, [sp, #-192]; movs dn4, r13; nopx ; mov dj4, r11 // 64-byte Folded Reload
+; FINE-GRAINED-NEXT:    vlda x3, [sp, #-128]; movs m0, r15; mov dj1, #1 // 64-byte Folded Reload
+; FINE-GRAINED-NEXT:    lda dj7, [sp, #-60]; movs m4, dj1; mov dn1, #0 // 4-byte Folded Reload
+; FINE-GRAINED-NEXT:    movs dc2, dn1; mov r3, dn1
+; FINE-GRAINED-NEXT:    movs dc0, dn1; mov r4, dn1
+; FINE-GRAINED-NEXT:    mova m1, #0; movs dc7, dj1; movx r19, #0; mov r7, dn1
+; FINE-GRAINED-NEXT:    lda r0, [sp, #-56]; movs dc3, dn1; movx r16, #1; mov r5, dn1 // 4-byte Folded Reload
+; FINE-GRAINED-NEXT:    lda r1, [sp, #-52]; movs dc5, dn1; and r17, r14, r16; vmov lfl0, x2 // 4-byte Folded Reload
+; FINE-GRAINED-NEXT:    lda r2, [sp, #-48]; movs dn5, dn1; xor r18, r14, r16; vmov lfh0, x3 // 4-byte Folded Reload
 ; FINE-GRAINED-NEXT:  .LBB0_1: // %for.body.i
 ; FINE-GRAINED-NEXT:    // =>This Loop Header: Depth=1
 ; FINE-GRAINED-NEXT:    // Child Loop BB0_2 Depth 2
-; FINE-GRAINED-NEXT:    nopa ; nopb ; nops ; nopx ; mov r17, dc6; nopv
-; FINE-GRAINED-NEXT:    movs dj6, r9; mov dc6, r4
-; FINE-GRAINED-NEXT:    movs dj2, r9; mov m1, m5
-; FINE-GRAINED-NEXT:    movs dj1, m5; or r6, r5, r5; mov r5, dj4
-; FINE-GRAINED-NEXT:    movs dn2, r3; mov dj5, m5
-; FINE-GRAINED-NEXT:    movs m2, m4; mov dn6, r3
-; FINE-GRAINED-NEXT:    mova p1, #0; movs dc1, dc0; mov dn1, r3
-; FINE-GRAINED-NEXT:    mova p0, #0; movs dn5, r3; or r25, r18, r18; vmov lfl1, lfl0
+; FINE-GRAINED-NEXT:    nopa ; movs dj6, r9; nopx
+; FINE-GRAINED-NEXT:    movs dj2, r9
+; FINE-GRAINED-NEXT:    movs dj1, m1; or r6, r5, r5; mov r5, dj1
+; FINE-GRAINED-NEXT:    movs dn2, r3; mov m2, m4
+; FINE-GRAINED-NEXT:    mova p1, #0; movs dn6, r3; mov dc6, r4
+; FINE-GRAINED-NEXT:    mova p0, #0; movs dn1, r3; mov m5, m1
+; FINE-GRAINED-NEXT:    mova dc1, #0; movs dj5, m1; or r25, r19, r19; vmov lfl1, lfl0
 ; FINE-GRAINED-NEXT:    padda.3d [p0], d1; vldb.pop.576.3d ex0, [p1, lf1, r25, d2]; vmov lfh1, lfh0
-; FINE-GRAINED-NEXT:    mova p0, #0; mov r21, dc5
+; FINE-GRAINED-NEXT:    mova p0, #0; mov dc1, #0
 ; FINE-GRAINED-NEXT:  .LBB0_2: // %for.body125.i
 ; FINE-GRAINED-NEXT:    // Parent Loop BB0_1 Depth=1
 ; FINE-GRAINED-NEXT:    // => This Inner Loop Header: Depth=2
 ; FINE-GRAINED-NEXT:    nopa ; nopb ; movs m2, r8; nopx ; mov dn2, r3; nopv
 ; FINE-GRAINED-NEXT:    movs dn6, r1; mov dj2, r0
-; FINE-GRAINED-NEXT:    movs dc6, dc0; mov dj6, r2
-; FINE-GRAINED-NEXT:    movs p1, p0; or r25, r18, r18; mov dc2, dc0
+; FINE-GRAINED-NEXT:    movs dc6, dc1; mov dj6, r2
+; FINE-GRAINED-NEXT:    movs p1, p0; or r25, r19, r19; mov dc2, dc1
 ; FINE-GRAINED-NEXT:    vldb.pop.576.3d ex4, [p1, lf1, r25, d2]; vmov lfl1, x2
 ; FINE-GRAINED-NEXT:  .L_LEnd0:
 ; FINE-GRAINED-NEXT:    nopa ; nopb ; nops ; nopx ; vmov lfh1, x3; nopv
 ; FINE-GRAINED-NEXT:  // %bb.3: // %for.cond.cleanup124.i
 ; FINE-GRAINED-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; FINE-GRAINED-NEXT:    nopx ; mov m1, m3
-; FINE-GRAINED-NEXT:    movs dj1, dj3; mov dn1, dn3
-; FINE-GRAINED-NEXT:    movs dj5, dj7; mov dn5, dn7
-; FINE-GRAINED-NEXT:    mova p0, #0; movs dj4, r5; mov dc0, r6
-; FINE-GRAINED-NEXT:    movs dj3, r19; paddb.3d [p0], d3; mov dc4, m5
-; FINE-GRAINED-NEXT:    movs m3, m5; mov dj7, r20
-; FINE-GRAINED-NEXT:    movs dc5, dc7; mov dn3, m5
-; FINE-GRAINED-NEXT:    movs dc3, r17; xor r17, r14, r7; mov dc1, dc3
-; FINE-GRAINED-NEXT:    movs dc7, r22; and r6, r17, r7; mov r22, m5
-; FINE-GRAINED-NEXT:    mova p1, #0; movs dn7, m5; jnz r6, #.LBB0_1
-; FINE-GRAINED-NEXT:    movs dn3, dn1; paddb.3d [p1], d3; mov m3, m1 // Delay Slot 5
-; FINE-GRAINED-NEXT:    movs dn7, dn5; mov dj3, dj1 // Delay Slot 4
-; FINE-GRAINED-NEXT:    mova p0, #0; movs dc6, dc3; mov dj7, dj5 // Delay Slot 3
-; FINE-GRAINED-NEXT:    movs dc7, dc5; paddb.3d [p0], d0; mov dc3, dc1 // Delay Slot 2
-; FINE-GRAINED-NEXT:    mova dc0, #0; movs dc5, r21; mov r5, dc0 // Delay Slot 1
+; FINE-GRAINED-NEXT:    movs dn3, m5; nopx
+; FINE-GRAINED-NEXT:    movs dn7, m5
+; FINE-GRAINED-NEXT:    movs dn2, dn0; mov dc4, r7
+; FINE-GRAINED-NEXT:    movs m3, m5; mov dj5, dj0
+; FINE-GRAINED-NEXT:    movs m2, m0; mov dn1, dn4
+; FINE-GRAINED-NEXT:    mova p0, #0; movs m1, m5; mov dj2, dj4
+; FINE-GRAINED-NEXT:    movs m0, m5; paddb.3d [p0], d0; mov dj4, r5
+; FINE-GRAINED-NEXT:    movs dj0, m5; mov dn0, m5
+; FINE-GRAINED-NEXT:    movs dc6, dc4; mov dn4, m5
+; FINE-GRAINED-NEXT:    mova p1, #0; movs dc0, r6; and r6, r18, r16; mov r7, dc0
+; FINE-GRAINED-NEXT:    movs dc4, m5; paddb.3d [p1], d3; jnz r6, #.LBB0_1
+; FINE-GRAINED-NEXT:    mova p0, #0; movs dc7, m5; mov dj1, dj4 // Delay Slot 5
+; FINE-GRAINED-NEXT:    movs dn0, dn2; paddb.3d [p0], d0; mov dj0, dj5 // Delay Slot 4
+; FINE-GRAINED-NEXT:    movs dn4, dn1; mov m0, m2 // Delay Slot 3
+; FINE-GRAINED-NEXT:    movs dj4, dj2; mov r5, dc0 // Delay Slot 2
+; FINE-GRAINED-NEXT:    movs dc0, r7; mov r7, dc6 // Delay Slot 1
 ; FINE-GRAINED-NEXT:  // %bb.4: // %ret.exit
 ; FINE-GRAINED-NEXT:    lda r15, [sp, #-12] // 4-byte Folded Reload
 ; FINE-GRAINED-NEXT:    lda r14, [sp, #-16] // 4-byte Folded Reload

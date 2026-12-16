@@ -119,6 +119,16 @@ bool AIESuperRegRewriter::runOnMachineFunction(MachineFunction &MF) {
   for (auto &[VReg, _] : AssignedPhysRegs)
     TaintedOriginals.insert(VRM.getOriginal(VReg));
 
+  // Composite sub-register copies (e.g. created by SplitKit when splitting a
+  // tuple during a previous RA stage) are expanded by rewriteSuperReg, which
+  // requires them to be outside of bundles.
+  SmallVector<Register, 8> RegsWithCompositeCopies;
+  for (auto &[VReg, _] : AssignedPhysRegs)
+    if (AIESuperRegUtils::hasExpandableCompositeSubRegCopy(VReg, MRI, TRI))
+      RegsWithCompositeCopies.push_back(VReg);
+  AIESuperRegUtils::expandCopyBundles(RegsWithCompositeCopies, MRI, Indexes,
+                                      LIS, VRM, LRM);
+
   // Re-write all the collected VRegs
   for (auto &[VReg, PhysRegAndSubRegs] : AssignedPhysRegs) {
     const Register PhysReg = PhysRegAndSubRegs.first;
