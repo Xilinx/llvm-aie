@@ -549,7 +549,7 @@ void InterBlockScheduling::emitLoopRemarks() {
 void InterBlockScheduling::leaveFunction() {
   DEBUG_BLOCKS(dbgs() << "<< leaveFunction\n");
   if (OptimizeSiblingLoops)
-    SiblingLoopOptimizer(*this, *HR, *TII, SelectedAltDescs, *Context).run();
+    SiblingLoopOptimizer(*this, *HR, *TII, SelectedAltDescs).run();
   emitLoopRemarks();
   Blocks.clear();
   MatTracker.clear();

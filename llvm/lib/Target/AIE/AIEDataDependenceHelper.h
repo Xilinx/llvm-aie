@@ -295,7 +295,7 @@ public:
 
   DataDependenceHelper(const MachineSchedContext &Context, bool AddMutators,
                        bool ExactLatencies = true);
-  // A DDG holds pointers between its nodes and to its instructions, so it is
+  // A DAG holds pointers between its nodes and to its instructions, so it is
   // neither copied nor assigned.
   DataDependenceHelper(const DataDependenceHelper &) = delete;
   DataDependenceHelper &operator=(const DataDependenceHelper &) = delete;

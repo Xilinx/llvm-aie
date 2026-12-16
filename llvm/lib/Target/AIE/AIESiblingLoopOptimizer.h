@@ -25,7 +25,6 @@ namespace llvm {
 class AIEAlternateDescriptors;
 struct AIEBaseInstrInfo;
 class AIEHazardRecognizer;
-struct MachineSchedContext;
 
 } // namespace llvm
 
@@ -51,17 +50,19 @@ class SiblingLoopOptimizer {
   const AIEHazardRecognizer &HR;
   const AIEBaseInstrInfo &TII;
   const AIEAlternateDescriptors &SelectedAltDescs;
-  const MachineSchedContext &Context;
 
   /// Compute how many leading bundles can be merged from prologues into
-  /// epilogue. Returns 0 if merging is not possible.
-  unsigned getNumberOfMergeableBundles(const BlockState &EpilogueBS,
+  /// epilogue. Returns 0 if merging is not possible. Records the final cycles
+  /// of the blocks in the inter-block edges of \p EpilogueBS.
+  unsigned getNumberOfMergeableBundles(BlockState &EpilogueBS,
                                        const BlockState &SteadyTopBS,
                                        const BlockState &LastIterTopBS);
 
   /// Compute how many transferred prologue bundles can be merged into the
   /// preheader's trailing bundles (best-effort, resource + latency safe).
-  unsigned getPreheaderMergeCount(const BlockState &EntryBS,
+  /// Records the final cycles of the blocks in the inter-block edges of
+  /// \p EntryBS.
+  unsigned getPreheaderMergeCount(BlockState &EntryBS,
                                   const BlockState &SteadyTopBS,
                                   ArrayRef<MachineBundle> SteadyInnerBundles,
                                   unsigned NumTransferred);
@@ -80,8 +81,7 @@ class SiblingLoopOptimizer {
 public:
   SiblingLoopOptimizer(InterBlockScheduling &IBS, const AIEHazardRecognizer &HR,
                        const AIEBaseInstrInfo &TII,
-                       const AIEAlternateDescriptors &SelectedAltDescs,
-                       const MachineSchedContext &Context);
+                       const AIEAlternateDescriptors &SelectedAltDescs);
 
   /// Optimize all sibling loops found via OuterLoopContext in the function.
   void run();
