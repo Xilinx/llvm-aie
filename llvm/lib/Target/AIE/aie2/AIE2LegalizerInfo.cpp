@@ -102,6 +102,8 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
 
   // 64-bit vectors
   const LLT V2S32 = LLT::fixed_vector(2, 32);
+  const LLT V4S16 = LLT::fixed_vector(4, 16);
+  const LLT V8S8 = LLT::fixed_vector(8, 8);
 
   // 128-bit vectors
   const LLT V16S8 = LLT::fixed_vector(16, 8);
@@ -158,7 +160,7 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .legalFor({S20, S32, P0, S128})
       .legalFor(AIE2VectorTypes)
       .legalFor(AIE2AccumulatorTypes)
-      .legalFor({V16S8, V8S16, V4S32, V2S32})
+      .legalFor({V16S8, V8S16, V4S32, V2S32, V4S16, V8S8})
       .widenScalarToNextPow2(0)
       .clampScalar(0, S32, S32);
 
@@ -242,16 +244,39 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .clampScalar(0, S32, S32);
   // FIXME: (s|z|any)ext s20 to s64 is broken.
 
+  // Bitcast a 64-bit vector held in two 32-bit scalar registers to <2 x s32>,
+  // which is then scalarized. aie2 cannot G_CONCAT the 32-bit halves back (64
+  // bits is not a valid merge destination), so fewerElementsIf is not used.
+  const auto Bitcast64BitVectorToV2S32 = [=](const LegalityQuery &) {
+    return std::pair(0, V2S32);
+  };
   getActionDefinitionsBuilder({G_AND, G_OR})
       .legalFor({S32})
       .legalFor(AIE2VectorTypes)
       .widenScalarToNextPow2(0)
-      .clampScalar(0, S32, S32);
+      .clampScalar(0, S32, S32)
+      .scalarizeIf(typeIs(0, V2S32), 0)
+      .bitcastIf(typeInSet(0, {V4S16, V8S8}), Bitcast64BitVectorToV2S32)
+      // 128-bit vectors are computed in a 512-bit vector, see legalizeBinOp.
+      .customFor({V16S8, V8S16, V4S32})
+      .clampMaxNumElements(0, S8, 128)
+      .clampMaxNumElements(0, S16, 64)
+      .clampMaxNumElements(0, S32, 32);
 
   getActionDefinitionsBuilder(G_XOR)
-      .legalFor({S32})
+      .legalFor({S32, V2S16, V4S8})
+      .legalFor({V16S32, V32S16, V64S8})
       .widenScalarToNextPow2(0)
-      .clampScalar(0, S32, S32);
+      .clampScalar(0, S32, S32)
+      .scalarizeIf(typeIs(0, V2S32), 0)
+      .bitcastIf(typeInSet(0, {V4S16, V8S8}), Bitcast64BitVectorToV2S32)
+      // AIE ISA supports only 512-bit vector xor
+      .clampMaxNumElements(0, S8, 64)
+      .clampMaxNumElements(0, S16, 32)
+      .clampMaxNumElements(0, S32, 16)
+      // 128- and 256-bit vectors are computed in a 512-bit vector, see
+      // legalizeBinOp.
+      .customFor({V16S8, V8S16, V4S32, V32S8, V16S16, V8S32});
 
   getActionDefinitionsBuilder(G_SEXT_INREG).custom();
 
@@ -302,7 +327,19 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .legalFor({S32})
       .legalFor({V16S32, V32S16, V64S8})
       .widenScalarToNextPow2(0)
-      .clampScalar(0, S32, S32);
+      .clampScalar(0, S32, S32)
+      .scalarizeIf(typeIs(0, V2S32), 0)
+      // AIE ISA supports only 512-bit vector add/sub
+      .clampMaxNumElements(0, S8, 64)
+      .clampMaxNumElements(0, S16, 32)
+      .clampMaxNumElements(0, S32, 16)
+      // 128- and 256-bit vectors are computed in a 512-bit vector, see
+      // legalizeBinOp. <2 x s32> is scalarized. Vectors of 32 bits and 64-bit
+      // vectors of 8- or 16-bit elements (V2S16, V4S8, V4S16, V8S8) are not
+      // listed: aie2 has no extract-subvector opcode for the scalar-register
+      // path. s64-element add/sub are left illegal: aie2's extract/build
+      // helpers reject S64.
+      .customFor({V16S8, V8S16, V4S32, V32S8, V16S16, V8S32});
 
   // FIXME: G_SADDE/G_SSUBE doesn't support lowering. To support this properly,
   // the action needs to be implemented
@@ -626,6 +663,12 @@ bool AIE2LegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_PTRMASK(Helper, MI);
   case TargetOpcode::G_SELECT:
     return AIEHelper.legalizeG_SELECT(Helper, MI, /* MaxBitSize */ 512);
+  case TargetOpcode::G_ADD:
+  case TargetOpcode::G_SUB:
+  case TargetOpcode::G_AND:
+  case TargetOpcode::G_OR:
+  case TargetOpcode::G_XOR:
+    return AIEHelper.legalizeBinOp(Helper, MI);
   }
 
   llvm_unreachable("Un-expected custom legalization");

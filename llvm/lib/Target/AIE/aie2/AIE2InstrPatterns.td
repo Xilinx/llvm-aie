@@ -108,6 +108,12 @@ def : PatGprGpr<xor, XOR, type>;
 def : PatGprGpr<mul, MUL_mul_r_rr, type>;
 }
 defm : ALUPatterns<i32>;
+// We can safely select bitwise operators for v2i16 and v4i8 types.
+foreach Ty = [v2i16, v4i8] in {
+def : PatGprGpr<and, AND, Ty>;
+def : PatGprGpr<or, OR, Ty>;
+def : PatGprGpr<xor, XOR, Ty>;
+}
 
 // 4.1.7 SELECT
 class SelectPat<ValueType type> :
@@ -597,6 +603,14 @@ foreach vec256Ty = [v32i8, v16i16, v8i32] in {
 foreach vec512Ty = [v64i8, v32i16, v16i32] in {
   def : Pat<(vec512Ty (or VEC512:$src1, VEC512:$src2)), (VBOR VEC512:$src1, VEC512:$src2)>;
   def : Pat<(vec512Ty (and VEC512:$src1, VEC512:$src2)), (VBAND VEC512:$src1, VEC512:$src2)>;
+}
+// AIE does not have a native xor instruction for vector operands.
+// Res = A xor B --> Res = (A | B) - (A & B)
+// A & B only has bits that are set in A | B, so no lane borrows and VSUB_32
+// gives the same result for every element size.
+foreach Ty = [v64i8, v32i16, v16i32] in {
+def : Pat<(xor Ty:$src1, Ty:$src2),
+          (VSUB_32 (VBOR Ty:$src1, Ty:$src2), (VBAND Ty:$src1, Ty:$src2))>;
 }
 foreach vec1024Ty = [v128i8, v64i16, v32i32] in {
 def : Pat<(vec1024Ty (or VEC1024:$src1, VEC1024:$src2)),
