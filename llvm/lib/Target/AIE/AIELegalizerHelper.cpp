@@ -1856,6 +1856,7 @@ bool AIELegalizerHelper::legalizeLoopDecrement(LegalizerHelper &Helper,
 // Legalize < MaxBitSize-bit G_SELECT
 // Expand the source vectors to MaxBitSize-bits by padding it with undefs.
 // For pointer selects, convert to s32 select with PTRTOINT/INTTOPTR.
+// A MaxBitSize-bit select with a vector condition becomes a VSEL.
 bool AIELegalizerHelper::legalizeG_SELECT(LegalizerHelper &Helper,
                                           MachineInstr &MI,
                                           const unsigned MaxBitSize) const {
@@ -1865,9 +1866,28 @@ bool AIELegalizerHelper::legalizeG_SELECT(LegalizerHelper &Helper,
   const Register DstReg = MI.getOperand(0).getReg();
   const LLT DstTy = MRI.getType(DstReg);
 
+  // VSEL takes the lane mask in a scalar register, one bit per lane: bit I set
+  // selects lane I of its second operand.
+  const Register CondReg = MI.getOperand(1).getReg();
+  const LLT CondTy = MRI.getType(CondReg);
+  if (CondTy.isVector()) {
+    assert(DstTy.getSizeInBits() == MaxBitSize &&
+           CondTy.getNumElements() == DstTy.getNumElements() &&
+           "Expected a full-width select with a lane mask");
+    const unsigned NumLanes = CondTy.getNumElements();
+    Register Mask =
+        MIRBuilder.buildBitcast(LLT::scalar(NumLanes), CondReg).getReg(0);
+    if (NumLanes < 32)
+      Mask = MIRBuilder.buildZExt(S32, Mask).getReg(0);
+    MIRBuilder.buildInstr(
+        ST.getInstrInfo()->getGenericVSelOpcode(), {DstReg},
+        {MI.getOperand(3).getReg(), MI.getOperand(2).getReg(), Mask});
+    MI.eraseFromParent();
+    return true;
+  }
+
   // Handle pointer selects by converting to s32
   if (DstTy.isPointer()) {
-    const Register CondReg = MI.getOperand(1).getReg();
     const Register TrueReg = MI.getOperand(2).getReg();
     const Register FalseReg = MI.getOperand(3).getReg();
 
