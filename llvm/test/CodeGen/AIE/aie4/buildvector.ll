@@ -66,15 +66,15 @@ define void @test_multi_diff_lane_buildvector() {
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    nopb ; mova r0, #111
 ; CHECK-NEXT:    mova r2, #222
+; CHECK-NEXT:    mova r4, #777
 ; CHECK-NEXT:    mova p0, #0
 ; CHECK-NEXT:    vpush.hi.32 x0, r0, x0
 ; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
-; CHECK-NEXT:    movx r2, #777
-; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
-; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
-; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
-; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
-; CHECK-NEXT:    vpush.hi.32 x0, r2, x0
+; CHECK-NEXT:    vpush.hi.32 x0, r4, x0
+; CHECK-NEXT:    vpush.hi.32 x0, r4, x0
+; CHECK-NEXT:    vpush.hi.32 x0, r4, x0
+; CHECK-NEXT:    vpush.hi.32 x0, r4, x0
+; CHECK-NEXT:    vpush.hi.32 x0, r4, x0
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    vpush.hi.32 x0, r0, x0 // Delay Slot 5
 ; CHECK-NEXT:    vst wh0, [p0, #0] // Delay Slot 4
@@ -140,10 +140,10 @@ entry:
 define void @test_runtime_splat_buildvector_64bits(i8 %a) {
 ; CHECK-LABEL: test_runtime_splat_buildvector_64bits:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nopb ; extend.u8 r0, r0
+; CHECK-NEXT:    nopb ; mova p0, #0
+; CHECK-NEXT:    extend.u8 r0, r0
 ; CHECK-NEXT:    mova r2, #8
 ; CHECK-NEXT:    mova r4, #16
-; CHECK-NEXT:    mova p0, #0
 ; CHECK-NEXT:    lshl r2, r0, r2
 ; CHECK-NEXT:    lshl r4, r0, r4
 ; CHECK-NEXT:    or r2, r0, r2
@@ -173,12 +173,12 @@ entry:
 define void @test_runtime_distinct_buildvector_64bits(i8 %a0, i8 %a1, i8 %a2, i8 %a3, i8 %a4, i8 %a5, i8 %a6, i8 %a7) {
 ; CHECK-LABEL: test_runtime_distinct_buildvector_64bits:
 ; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nop ; mova p0, #0; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; extend.u8 r0, r0; nopm ; nopv ; nopv2
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; extend.u8 r16, r1; nopm ; nopv ; nopv2
-; CHECK-NEXT:    nopb ; mova r18, #8
+; CHECK-NEXT:    nopb ; extend.u8 r16, r1
+; CHECK-NEXT:    mova r18, #8
 ; CHECK-NEXT:    extend.u8 r2, r2
 ; CHECK-NEXT:    extend.u8 r4, r4
-; CHECK-NEXT:    mova p0, #0
 ; CHECK-NEXT:    extend.u8 r6, r6
 ; CHECK-NEXT:    lshl r16, r16, r18
 ; CHECK-NEXT:    or r0, r0, r16

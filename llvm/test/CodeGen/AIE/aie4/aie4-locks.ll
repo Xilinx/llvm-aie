@@ -1157,7 +1157,7 @@ define { ptr, <64 x i32>, i32, <32 x i32> } @acq_before_fifo_ld_fillx(ptr %p, <6
 ; CHECK-NEXT:    nopa ; acq r3, r4; nopb
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    movs p0, p1; or r24, r1, r1; mov r30, r2
+; CHECK-NEXT:    movs p0, p1; or r30, r2, r2; mov r24, r1
 ; CHECK-NEXT:    vldb.fillx [p0, lf0, r24, r30]; vmov lfl0, cmal1
 ; CHECK-NEXT:    vmov lfh0, cmah1
 ; CHECK-NEXT:    vmov lfe, y3
@@ -1178,8 +1178,8 @@ define { ptr, <64 x i32>, i32, <32 x i32> } @acq_before_fifo_ld_fillx(ptr %p, <6
 define { ptr, <64 x i32>, i32, <32 x i32> } @rel_before_fifo_ld_fillx(ptr %p, <64 x i32> %fifo_reg, i32 %avail, <32 x i32> %wss_reg, i32 %wss_avail, i32 %id, i32 %val) {
 ; CHECK-LABEL: rel_before_fifo_ld_fillx:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; or r30, r2, r2; nopm ; nops
-; CHECK-NEXT:    movs p0, p1; rel r3, r4; mov r24, r1
+; CHECK-NEXT:    nopa ; or r24, r1, r1; nopm ; nops
+; CHECK-NEXT:    movs p0, p1; rel r3, r4; mov r30, r2
 ; CHECK-NEXT:    vldb.fillx [p0, lf0, r24, r30]; vmov lfl0, cmal1
 ; CHECK-NEXT:    vmov lfh0, cmah1
 ; CHECK-NEXT:    vmov lfe, y3
@@ -2101,7 +2101,7 @@ define i32 @fifo_ld_fill_before_rel(ptr %p, <64 x i32> %fifo_reg, i32 %avail, i3
 define i32 @fifo_ld_fillx_before_acq(ptr %p, <64 x i32> %fifo_reg, i32 %avail, <32 x i32> %wss_reg, i32 %wss_avail, i32 %id, i32 %lockval) {
 ; CHECK-LABEL: fifo_ld_fillx_before_acq:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r24, r1, r1; mov r30, r2; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r30, r2, r2; mov r24, r1; nopv ; nopv2
 ; CHECK-NEXT:    nop ; nopa ; vldb.fillx [p0, lf0, r24, r30]; nops ; nopx ; vmov lfl0, cmal0; nopv ; nopv2
 ; CHECK-NEXT:    nopx ; vmov lfh0, cmah0
 ; CHECK-NEXT:    vmov lfe, y2
@@ -2123,7 +2123,7 @@ define i32 @fifo_ld_fillx_before_acq(ptr %p, <64 x i32> %fifo_reg, i32 %avail, <
 define i32 @fifo_ld_fillx_before_rel(ptr %p, <64 x i32> %fifo_reg, i32 %avail, <32 x i32> %wss_reg, i32 %wss_avail, i32 %id, i32 %lockval) {
 ; CHECK-LABEL: fifo_ld_fillx_before_rel:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r24, r1, r1; mov r30, r2; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; or r30, r2, r2; mov r24, r1; nopv ; nopv2
 ; CHECK-NEXT:    nopa ; vldb.fillx [p0, lf0, r24, r30]; ret lr; vmov lfl0, cmal0
 ; CHECK-NEXT:    rel r3, r4; vmov lfh0, cmah0 // Delay Slot 5
 ; CHECK-NEXT:    vmov lfe, y2 // Delay Slot 4

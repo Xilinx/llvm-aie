@@ -635,6 +635,8 @@ def pe2_ads : AIE4_0BitReg<"pe2_ads">;
 
 class AIE4RegisterClass<int size, int align, list<ValueType> regTypes, dag reglist, RegAltNameIndex idx = NoRegAltName> :
                AIEBaseRegisterClass<"AIE4", regTypes, /*alignment*/size, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -643,6 +645,8 @@ class AIE4RegisterClass<int size, int align, list<ValueType> regTypes, dag regli
 
 class AIE4RegisterClassSpillSize<int size, int spillSize, int align, list<ValueType> regTypes, dag reglist, RegAltNameIndex idx = NoRegAltName> :
                  AIEBaseRegisterClass<"AIE4", regTypes, /*alignment*/ align, reglist, idx> {
+  // Pressure sets are generated only for the classes that opt in.
+  let GeneratePressureSet = false;
   dag Regs = reglist;
   let RegInfos = RegInfoByHwMode<
       [DefaultMode],
@@ -654,8 +658,11 @@ class AIE4RegisterClassSpillSize<int size, int spillSize, int align, list<ValueT
 class AIE4Scalar20RegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName>
       : AIE4RegisterClassSpillSize<20, 32, 32, [i20], reglist, idx>;
 
+let GeneratePressureSet = true in
 def eP : AIE4Scalar20RegisterClass<(add p0, p1, p2, p3, p4, p5, p6, p7)>;
+let GeneratePressureSet = true in
 def ePS : AIE4Scalar20RegisterClass<(add p0, p1)>;
+let GeneratePressureSet = true in
 def mPfs : AIE4Scalar20RegisterClass<(add p2)>;
 def mPa : AIE4Scalar20RegisterClass<(add eP)>;
 def mPb : AIE4Scalar20RegisterClass<(add eP)>;
@@ -664,6 +671,7 @@ def mPfb : AIE4Scalar20RegisterClass<(add ePS)>;
 def mPm : AIE4Scalar20RegisterClass<(add eP)>;
 def mPs : AIE4Scalar20RegisterClass<(add eP)>;
 
+let GeneratePressureSet = true in
 def eM : AIE4Scalar20RegisterClass<(add m0, m1, m2, m3, m4, m5, m6, m7)>;
 def mMa : AIE4Scalar20RegisterClass<(add eM)>;
 def mMb : AIE4Scalar20RegisterClass<(add eM)>;
@@ -684,6 +692,7 @@ def mDNLs : AIE4Scalar20RegisterClass<(add eDNL)>;
 def mDNm : AIE4Scalar20RegisterClass<(add eDN)>;
 def mDNs : AIE4Scalar20RegisterClass<(add eDN)>;
 
+let GeneratePressureSet = true in
 def eDJ : AIE4Scalar20RegisterClass<(add dj0, dj1, dj2, dj3, dj4, dj5, dj6, dj7)>;
 def eDJH : AIE4Scalar20RegisterClass<(add dj4, dj5, dj6, dj7)>;
 def eDJL : AIE4Scalar20RegisterClass<(add dj0, dj1, dj2, dj3)>;
@@ -698,6 +707,7 @@ def mDJLs : AIE4Scalar20RegisterClass<(add eDJL)>;
 def mDJm : AIE4Scalar20RegisterClass<(add eDJ)>;
 def mDJs : AIE4Scalar20RegisterClass<(add eDJ)>;
 
+let GeneratePressureSet = true in
 def eDC : AIE4Scalar20RegisterClass<(add dc0, dc1, dc2, dc3, dc4, dc5, dc6, dc7)>;
 def eDCH : AIE4Scalar20RegisterClass<(add dc4, dc5, dc6, dc7)>;
 def eDCL : AIE4Scalar20RegisterClass<(add dc0, dc1, dc2, dc3)>;
@@ -731,6 +741,7 @@ def mCoreID : AIE4Scalar20RegisterClass<(add CORE_ID)>;
 class AIE4Dim2DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName>
       : AIE4RegisterClassSpillSize<80, 128, 32, [i20], reglist, idx>;
 
+let GeneratePressureSet = true in
 def eD : AIE4Dim2DRegisterClass<(add d0, d1, d2, d3, d4, d5, d6, d7)>;
 def mDa : AIE4Dim2DRegisterClass<(add eD)>;
 def mDs : AIE4Dim2DRegisterClass<(add eD)>;
@@ -774,10 +785,13 @@ def mReF2b : AIE4ScalarRegisterClass<(add r24)>;
 def mRoF2a : AIE4ScalarRegisterClass<(add r25)>;
 def mRoF2b : AIE4ScalarRegisterClass<(add r25)>;
 def mR26_fifo_st : AIE4ScalarRegisterClass<(add r26)>;
+let GeneratePressureSet = true in
 def mR27_select : AIE4ScalarRegisterClass<(add r27)>;
 def mR28_tlast : AIE4ScalarRegisterClass<(add r28)>;
 def mMStream_tlast_reg : AIE4ScalarRegisterClass<(add r28)>;
+let GeneratePressureSet = true in
 def mR29_insert : AIE4ScalarRegisterClass<(add r29)>;
+let GeneratePressureSet = true in
 def mR30_fifo_step_e1 : AIE4ScalarRegisterClass<(add r30)>;
 def mR30_fifo_step_e7 : AIE4ScalarRegisterClass<(add r30)>;
 def mR30_shiftx : AIE4ScalarRegisterClass<(add r30)>;
@@ -785,6 +799,7 @@ def mR31_divs : AIE4ScalarRegisterClass<(add r31)>;
 def mR_acq : AIE4ScalarRegisterClass<(add mR20, mR21)>;
 def mR_rel : AIE4ScalarRegisterClass<(add mR22, mR23)>;
 def mRa : AIE4ScalarRegisterClass<(add eRe, eRo)>;
+let GeneratePressureSet = true in
 def mRc8 : AIE4ScalarRegisterClass<(add eReV8, eRoV8)>;
 def mRea : AIE4ScalarRegisterClass<(add eRe)>;
 def mReC8s : AIE4ScalarRegisterClass<(add eReV8)>;
@@ -801,6 +816,7 @@ def mReV8s : AIE4ScalarRegisterClass<(add eReV8)>;
 def mRex : AIE4ScalarRegisterClass<(add eRe)>;
 def mRey : AIE4ScalarRegisterClass<(add eRe)>;
 def mRez : AIE4ScalarRegisterClass<(add eRe)>;
+let GeneratePressureSet = true in
 def mRF2a : AIE4ScalarRegisterClass<(add mReF2a, mRoF2a)>;
 def mRF2b : AIE4ScalarRegisterClass<(add mReF2b, mRoF2b)>;
 def mRm : AIE4ScalarRegisterClass<(add eRe, eRo)>;
@@ -821,6 +837,7 @@ def mRoy : AIE4ScalarRegisterClass<(add eRo)>;
 def mRoz : AIE4ScalarRegisterClass<(add eRo)>;
 def mRs : AIE4ScalarRegisterClass<(add eRe, eRo)>;
 def mRS16m : AIE4ScalarRegisterClass<(add eReS16, eRoS16)>;
+let GeneratePressureSet = true in
 def mRS8a : AIE4ScalarRegisterClass<(add eReS8, eRoS8)>;
 def mRS8m : AIE4ScalarRegisterClass<(add eReS8, eRoS8)>;
 def mRS8s : AIE4ScalarRegisterClass<(add eReS8, eRoS8)>;
@@ -834,6 +851,7 @@ def mRz : AIE4ScalarRegisterClass<(add eRe, eRo)>;
 
 // Note: the register class with all GPRs is not used by any instructions but is
 // needed in getMinClassForRegBank
+let GeneratePressureSet = true in
 def eR : AIE4ScalarRegisterClass<(add eRe, eRo)>;
 
 def mCRF2BConvEBS : AIE4ScalarRegisterClass<(add crF2BConvEBS)>;
@@ -925,6 +943,7 @@ def mLCmCg : AIE4ScalarRegisterClass<(add lc)>;
 def mLCx : AIE4ScalarRegisterClass<(add lc)>;
 def mLCxCg : AIE4ScalarRegisterClass<(add lc)>;
 
+let GeneratePressureSet = true in
 def eS : AIE4ScalarRegisterClass<(add s0, s1, s2, s3)>;
 def mFx2flt : AIE4ScalarRegisterClass<(add s2)>;
 def mNlfFx2flt : AIE4ScalarRegisterClass<(add s2)>;
@@ -932,11 +951,13 @@ def mS2 : AIE4ScalarRegisterClass<(add s2)>;
 def mFlt2fx : AIE4ScalarRegisterClass<(add s3)>;
 def mFlt2fx_delayed : AIE4ScalarRegisterClass<(add s3)>;
 def mNlfFlt2fx : AIE4ScalarRegisterClass<(add s3)>;
+let GeneratePressureSet = true in
 def mS3 : AIE4ScalarRegisterClass<(add s3)>;
 def mSa : AIE4ScalarRegisterClass<(add eS)>;
 def mSm : AIE4ScalarRegisterClass<(add eS)>;
 def mSs : AIE4ScalarRegisterClass<(add eS)>;
 
+let GeneratePressureSet = true in
 def eI : AIE4ScalarRegisterClass<(add idx0, idx1, idx2, idx3, idx4, idx5, idx6, idx7)>;
 def idx_b_dst_E2 : AIE4ScalarRegisterClass<(add eI)>;
 def idx_b_dst_E5 : AIE4ScalarRegisterClass<(add eI)>;
@@ -1234,6 +1255,7 @@ def mMXI_Xsv : AIE4Vector576RegisterClass<(add eMXI_Xse, eMXI_Xso)>;
 class AIE4Vector1024RegisterClass<dag reglist, RegAltNameIndex idx = NoRegAltName> :
     AIE4RegisterClass<1024, 1024, [v128i8, v64i16, v64bf16, v64f16, v32i32, v16i64, v32f32], reglist, idx>;
 
+let GeneratePressureSet = true in
 def eY : AIE4Vector1024RegisterClass<(add y0, y1, y2, y3, y4, y5, y6, y7)>;
 def mYc : AIE4Vector1024RegisterClass<(add eY)>;
 def mYb : AIE4Vector1024RegisterClass<(add eY)>;
@@ -1261,6 +1283,7 @@ def mLdFifoL : AIE4Vector1024RegisterClass<(add eLdFifoLReg)>;
 // Register class backing the POPX/FILLX extra state. lfe is its only member,
 // so lfe must stay allocatable (unreserved) for RA to place fifo-extra values;
 // matches the mFifoExtra/`n` class on AIE2P/AIE2PS.
+let GeneratePressureSet = true in
 def mFifoExtra : AIE4Vector1024RegisterClass<(add lfe)>;
 def mFifoHLReg : AIE4Vector1024RegisterClass<(add mStFifoh, mStFifol, eLdFifoHReg, eLdFifoLReg, mFifoExtra)>;
 def mFifoHLReg_src_1024 : AIE4Vector1024RegisterClass<(add mStFifoh, mStFifol, eLdFifoHReg, eLdFifoLReg, mFifoExtra)>;
@@ -1285,6 +1308,7 @@ def mQb_1K_MR : AIE4Vector1024RegisterClass<(add mZQ0b_1K, mZQ1b_1K, mZQ2b_1K, m
 class AIE4Vector1056RegisterClass<dag reglist, RegAltNameIndex idx = NoRegAltName>
       : AIE4RegisterClassSpillSize<1056, 2048, 512, [i32], reglist, idx>;
 
+let GeneratePressureSet = true in
 def eMXF_Ys : AIE4Vector1056RegisterClass<(add mxf_y0, mxf_y1)>;
 def mMXc : AIE4Vector1056RegisterClass<(add eMXF_Ys)>;
 def mMXF_Ysa : AIE4Vector1056RegisterClass<(add eMXF_Ys)>;
@@ -1296,6 +1320,7 @@ def mMXF_Ysm : AIE4Vector1056RegisterClass<(add eMXF_Ys)>;
 class AIE4Vector1152RegisterClass<dag reglist, RegAltNameIndex idx = NoRegAltName>
       : AIE4RegisterClassSpillSize<1152, 2048, 512, [i32], reglist, idx>;
 
+let GeneratePressureSet = true in
 def eMXI_Ys : AIE4Vector1152RegisterClass<(add mxi_y0, mxi_y1)>;
 def mMXI_Ysa : AIE4Vector1152RegisterClass<(add eMXI_Ys)>;
 def mMXI_Ysb : AIE4Vector1152RegisterClass<(add eMXI_Ys)>;
@@ -1310,6 +1335,7 @@ class AIE4Vector2048RegisterClass<dag reglist, RegAltNameIndex idx = NoRegAltNam
 
 def eDM0 : AIE4Vector2048RegisterClass<(add dma0, dma1, dma2, dma3, dma4, dma5, dma6, dma7, dma8, dma9, dma10, dma11, dma12, dma13, dma14, dma15, dma16, dma17, dma18, dma19, dma20, dma21, dma22, dma23, dma24, dma25, dma26, dma27, dma28, dma29, dma30, dma31)>;
 def eDM1 : AIE4Vector2048RegisterClass<(add dmb0, dmb1, dmb2, dmb3, dmb4, dmb5, dmb6, dmb7, dmb8, dmb9, dmb10, dmb11, dmb12, dmb13, dmb14, dmb15, dmb16, dmb17, dmb18, dmb19, dmb20, dmb21, dmb22, dmb23, dmb24, dmb25, dmb26, dmb27, dmb28, dmb29, dmb30, dmb31)>;
+let GeneratePressureSet = true in
 def eDM : AIE4Vector2048RegisterClass<(add eDM0, eDM1)>;
 def mDMv : AIE4Vector2048RegisterClass<(add eDM0, eDM1)>;
 def mDMm : AIE4Vector2048RegisterClass<(add eDM0, eDM1)>;
@@ -1317,6 +1343,7 @@ def mDMm : AIE4Vector2048RegisterClass<(add eDM0, eDM1)>;
 def eLdFifoReg : AIE4Vector2048RegisterClass<(add lf0, lf1)>;
 def mLdFifo_a : AIE4Vector2048RegisterClass<(add eLdFifoReg)>;
 def mLdFifo_b : AIE4Vector2048RegisterClass<(add eLdFifoReg)>;
+let GeneratePressureSet = true in
 def mStFifo : AIE4Vector2048RegisterClass<(add sf)>;
 
 // --- 16kbit-Bit VECTOR REGISTER CLASSES ---
@@ -1359,6 +1386,7 @@ def eDMClass : AIE4Vector64kbitRegisterClass<(add dma, dmb)>;
 // convenient register classes
 def VEC128 : AIE4Vector128RegisterClass<(add eZEGa)>;
 def VEC256 : AIE4Vector256RegisterClass<(add eWhe, eWho, eWle, eWlo)>;
+let GeneratePressureSet = true in
 def VEC512 : AIE4Vector512RegisterClass<(add mXm)>;
 def VEC1024 : AIE4Vector1024RegisterClass<(add eY)>;
 
@@ -1367,6 +1395,7 @@ def ACC1024 : AIE4Vector1024RegisterClass<(add mCMm)>;
 def ACC2048 : AIE4Vector2048RegisterClass<(add mDMm)>;
 def ACC16384 : AIE4Vector16kbitRegisterClass<(add eBMClass)>;
 def ACC32768 : AIE4Vector32kbitRegisterClass<(add eCMClass)>;
+let GeneratePressureSet = true in
 def ACC65536 : AIE4Vector64kbitRegisterClass<(add eDMClass)>;
 
 def FIFO1024 : AIE4Vector1024RegisterClass<(add mFifoHLReg, mFifoExtra)>;
@@ -1393,6 +1422,7 @@ let SubRegIndices = [sub_fifo, sub_ptr, sub_avail], CoveredBySubRegs = 1 in {
   def plfr0 : AIE4_1BitReg<0, "plfr0", [lf0, p0, r24]>;
   def plfr1 : AIE4_1BitReg<1, "plfr1", [lf1, p1, r25]>;
 }
+let GeneratePressureSet = true in
 def ePSRFLdF : AIE4FifoCompoundRegisterClass<(add plfr0, plfr1)>;
 
 def spill_eS_to_eR : AIE4ScalarRegisterClass<(add eS, eR)>;

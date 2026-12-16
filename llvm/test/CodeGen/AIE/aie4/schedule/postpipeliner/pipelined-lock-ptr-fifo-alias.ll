@@ -35,18 +35,15 @@ declare { ptr, <64 x i32>, i32 }
 define void @pipelined_acquire_ptr_fifo_same(ptr noalias %io, i32 %lock_id) {
 ; CHECK-LABEL: pipelined_acquire_ptr_fifo_same:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    lda r6, [p0, #4]; nopxm ; nopb ; nops
-; CHECK-NEXT:    lda r27, [p0, #12]
-; CHECK-NEXT:    lda r16, [p0, #8]
-; CHECK-NEXT:    movx r2, #0
-; CHECK-NEXT:    movxm ls, #.LBB0_1
-; CHECK-NEXT:    movxm le, #.L_LEnd0
-; CHECK-NEXT:    vbcst.32 y0, r2
-; CHECK-NEXT:    mova r16, #-1; sel.eqz r6, r6, r16, r27; vmov cmal0, y0
-; CHECK-NEXT:    paddxm [sp], #128; acq r0, r16; vmov cmah0, y0
-; CHECK-NEXT:    mova r4, #16; mov p1, sp
-; CHECK-NEXT:    add.nc lc, r4, #0; vmov lfl0, cmal0
-; CHECK-NEXT:    movs p0, r6; paddb [p1], #-128; or r24, r2, r2; vmov lfh0, cmah0
+; CHECK-NEXT:    lda r16, [p0, #4]; movx r2, #0
+; CHECK-NEXT:    lda r27, [p0, #12]; movxm ls, #.LBB0_1
+; CHECK-NEXT:    lda r18, [p0, #8]; movxm le, #.L_LEnd0
+; CHECK-NEXT:    mova r4, #16; movx r6, #-1; vbcst.32 y0, r2
+; CHECK-NEXT:    add.nc lc, r4, #0; vmov cmal0, y0
+; CHECK-NEXT:    paddxm [sp], #128; acq r0, r6; vmov cmah0, y0
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov p1, sp; nopv ; nopv2
+; CHECK-NEXT:    sel.eqz r16, r16, r18, r27; vmov lfl0, cmal0
+; CHECK-NEXT:    movs p0, r16; paddb [p1], #-128; or r24, r2, r2; vmov lfh0, cmah0
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    vldb.fill [p0, lf0, r24]

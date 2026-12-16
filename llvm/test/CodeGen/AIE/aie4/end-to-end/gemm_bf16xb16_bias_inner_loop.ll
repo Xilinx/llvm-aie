@@ -31,47 +31,45 @@ define dso_local void @test_gemm_bf16_bias_inner_loop(
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    movs i0, #0
-; CHECK-NEXT:    mova r8, #0; vldb y2, [p1], #128; mov r1, r8
+; CHECK-NEXT:    mova r8, #0; mov r1, r8
 ; CHECK-NEXT:    mmac.f dma[i0], dma[i0], x0, zb, r8
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vldb y2, [p4, #0]; movs i1, #1
-; CHECK-NEXT:    vldb y0, [p3, #0]; mmac.f dmb[i0], dma[i0], x1, zb, r8
-; CHECK-NEXT:    mmac.f dma[i1], dma[i1], x4, zb, r8
-; CHECK-NEXT:    mmac.f dmb[i1], dmb[i1], x5, zb, r8
-; CHECK-NEXT:    vldb y1, [p5, #0]
-; CHECK-NEXT:    vconv.bf16.fp32 y3, dma[i0]; vmov cmah[i0], y2
-; CHECK-NEXT:    vconv.bf16.fp32 y4, dmb[i0]; vmov cmal[i0], y0
-; CHECK-NEXT:    vmov cmbl[i0], y0
-; CHECK-NEXT:    movs i2, #2; vmov cmbh[i0], y2
-; CHECK-NEXT:    vlda y3, [p1], #128; vldb za[i0++], [p0], #128; vmax_lt.bf16 y3, r17:r16, y1, y3; movs i6, #1
-; CHECK-NEXT:    vlda y6, [p1], #128; movx i4, #1; vmax_lt.bf16 y3, r17:r16, y1, y4; vldb za[i0++], [p0], #128; vst y3, [p2], #128
-; CHECK-NEXT:    movs i5, #1; vmov cmal[i1], y0
-; CHECK-NEXT:    vst y3, [p2], #128; movx crintmmode, #2; vmov cmbl[i4], y0
-; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i5++]; movx i3, #2; vmov cmah[i1++], y2
-; CHECK-NEXT:    vconv.bf16.fp32 y7, dmb[i6++]; movxm ls, #.LBB0_1; mmac.f dma[i2++], dma[i2], x6, zb, r8
-; CHECK-NEXT:    vlda y3, [p1], #128; movxm le, #.L_LEnd0; vldb za[i0++], [p0], #128; mmac.f dmb[i3++], dmb[i3], x7, zb, r8
-; CHECK-NEXT:    vlda y6, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbh[i4++], y2; mmac.f dma[i2++], dma[i2], x12, zb, r8
-; CHECK-NEXT:    vmov cmal[i1], y0; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
-; CHECK-NEXT:    vmov cmbl[i4], y0
-; CHECK-NEXT:    mova r0, #14; vconv.bf16.fp32 y4, dma[i5++]; vmov cmah[i1++], y2
-; CHECK-NEXT:    vconv.bf16.fp32 y7, dmb[i6++]; add.nc lc, r0, #-2; vmax_lt.bf16 y4, r17:r16, y1, y4; mmac.f dma[i2++], dma[i2], x6, zb, r8
+; CHECK-NEXT:    vldb y1, [p3, #0]
+; CHECK-NEXT:    vldb y2, [p4, #0]; mmac.f dmb[i0], dma[i0], x1, zb, r8
+; CHECK-NEXT:    vldb y3, [p1], #128
+; CHECK-NEXT:    movxm ls, #.LBB0_1
+; CHECK-NEXT:    vldb y0, [p5, #0]; movxm le, #.L_LEnd0
+; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i0]; movx i1, #1; vmov cmal[i0], y1
+; CHECK-NEXT:    vconv.bf16.fp32 y5, dmb[i0]; vmov cmah[i0], y2
+; CHECK-NEXT:    vmov cmbl[i0], y1; mmac.f dma[i1], dma[i1], x6, zb, r8
+; CHECK-NEXT:    vlda y6, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbh[i0], y2; movs i3, #2; mmac.f dmb[i1], dmb[i1], x7, zb, r8
+; CHECK-NEXT:    vlda y4, [p1], #128; vldb za[i0++], [p0], #128; vmax_lt.bf16 y3, r17:r16, y0, y4; movs i2, #2
+; CHECK-NEXT:    vst y3, [p2], #128; movx i5, #1; vmax_lt.bf16 y4, r17:r16, y0, y5
+; CHECK-NEXT:    vst y4, [p2], #128; movx crintmmode, #2; mov i6, #1
+; CHECK-NEXT:    vconv.bf16.fp32 y7, dma[i5++]; movx i4, #1; vmov cmal[i1], y1
+; CHECK-NEXT:    vconv.bf16.fp32 y7, dmb[i6++]; vmov cmah[i1++], y2; mmac.f dma[i2++], dma[i2], x12, zb, r8
+; CHECK-NEXT:    vlda y6, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbl[i4], y1; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
+; CHECK-NEXT:    vlda y4, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbh[i4++], y2; mmac.f dma[i2++], dma[i2], x8, zb, r8
+; CHECK-NEXT:    vmax_lt.bf16 y4, r17:r16, y0, y7; mmac.f dmb[i3++], dmb[i3], x9, zb, r8
+; CHECK-NEXT:    vst y4, [p2], #128; vmax_lt.bf16 y7, r17:r16, y0, y7
+; CHECK-NEXT:    mova r0, #14; vconv.bf16.fp32 y7, dma[i5++]; vmov cmal[i1], y1
+; CHECK-NEXT:    vconv.bf16.fp32 y7, dmb[i6++]; add.nc lc, r0, #-2; vmov cmah[i1++], y2; mmac.f dma[i2++], dma[i2], x12, zb, r8
 ; CHECK-NEXT:  .LBB0_1: // %for.body.i.i364
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vlda y3, [p1], #128; vldb za[i0++], [p0], #128; vmax_lt.bf16 y7, r17:r16, y1, y7; vst y4, [p2], #128; mmac.f dmb[i3++], dmb[i3], x7, zb, r8
-; CHECK-NEXT:    vlda y6, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbh[i4++], y2; vst y7, [p2], #128; mmac.f dma[i2++], dma[i2], x12, zb, r8
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov cmal[i1], y0; nopv ; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
-; CHECK-NEXT:    vmov cmbl[i4], y0
-; CHECK-NEXT:    vconv.bf16.fp32 y4, dma[i5++]; vmov cmah[i1++], y2
+; CHECK-NEXT:    vlda y6, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbl[i4], y1; vst y7, [p2], #128; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
+; CHECK-NEXT:    vlda y4, [p1], #128; vldb za[i0++], [p0], #128; vmov cmbh[i4++], y2; mmac.f dma[i2++], dma[i2], x8, zb, r8
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmax_lt.bf16 y4, r17:r16, y0, y7; nopv ; mmac.f dmb[i3++], dmb[i3], x9, zb, r8
+; CHECK-NEXT:    vst y4, [p2], #128; vmax_lt.bf16 y7, r17:r16, y0, y7
+; CHECK-NEXT:    vconv.bf16.fp32 y7, dma[i5++]; vmov cmal[i1], y1
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; vconv.bf16.fp32 y7, dmb[i6++]; nopx ; vmax_lt.bf16 y4, r17:r16, y1, y4; nopv ; mmac.f dma[i2++], dma[i2], x6, zb, r8
+; CHECK-NEXT:    nop ; nopa ; nopb ; vconv.bf16.fp32 y7, dmb[i6++]; nopx ; vmov cmah[i1++], y2; nopv ; mmac.f dma[i2++], dma[i2], x12, zb, r8
 ; CHECK-NEXT:  // %bb.2: // %exit
-; CHECK-NEXT:    nopa ; nopx ; vmax_lt.bf16 y7, r17:r16, y1, y7; vst y4, [p2], #128; mmac.f dmb[i3++], dmb[i3], x7, zb, r8
-; CHECK-NEXT:    vst y7, [p2], #128; vmov cmbh[i4++], y2; mmac.f dma[i2++], dma[i2], x12, zb, r8
-; CHECK-NEXT:    mov r8, r1; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    ret lr; vmax_lt.bf16 y4, r17:r16, y1, y4
-; CHECK-NEXT:    vst y4, [p2], #128; vmax_lt.bf16 y7, r17:r16, y1, y7 // Delay Slot 5
+; CHECK-NEXT:    vst y7, [p2], #128; vmov cmbl[i4], y1; mmac.f dmb[i3++], dmb[i3], x13, zb, r8
+; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov cmbh[i4++], y2; nopv ; mmac.f dma[i2++], dma[i2], x8, zb, r8
+; CHECK-NEXT:    mmac.f dmb[i3++], dmb[i3], x9, zb, r8; or r8, r1, r1; vmax_lt.bf16 y4, r17:r16, y0, y7
+; CHECK-NEXT:    vst y4, [p2], #128; vmax_lt.bf16 y7, r17:r16, y0, y7
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    vst y7, [p2], #128 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2

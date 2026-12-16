@@ -243,12 +243,12 @@ define { <128 x i8>, <64 x i32>, i32, i32 } @fifo_pop_unpack_set_get(ptr %mode, 
 ; CHECK-NEXT:    nop ; nopa ; vldb.pop.unpack.4x y2, unpacksign0, ss[p1, lf0, r24,srfifoa_wd]; nops ; nopx ; mov unpacksign0, r2; nopv ; nopv2
 ; CHECK-NEXT:    nopa ; or r24, r3, r3; vmov lfl0, cmal1; nops
 ; CHECK-NEXT:    mova p1, #1; movx crunpacksize, #0; vmov lfh0, cmah1
-; CHECK-NEXT:    movx crunpacksize, #2; mov r4, crunpacksize
+; CHECK-NEXT:    movx crunpacksize, #2; mov r0, crunpacksize
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    vmov cmal0, lfl0 // Delay Slot 5
-; CHECK-NEXT:    st r4, [p0, #0]; vmov cmah0, lfh0 // Delay Slot 4
+; CHECK-NEXT:    st r0, [p0, #0]; vmov cmah0, lfh0 // Delay Slot 4
 ; CHECK-NEXT:    mov r1, srfifoa_wd // Delay Slot 3
-; CHECK-NEXT:    or r0, r24, r24; mov crunpacksize, r4 // Delay Slot 2
+; CHECK-NEXT:    or r0, r24, r24; mov crunpacksize, r0 // Delay Slot 2
 ; CHECK-NEXT:    movx unpacksign0, #0 // Delay Slot 1
   call void @llvm.aie4.set.ctrl.reg(i32 30, i32 0)
   %v = call { <128 x i8>, <64 x i32>, i32, i32 } @llvm.aie4.fifo.ld.pop.ss.unpack.4x(i32 %idx, i32 1, <64 x i32> %fifo, i32 %pos, i32 0)

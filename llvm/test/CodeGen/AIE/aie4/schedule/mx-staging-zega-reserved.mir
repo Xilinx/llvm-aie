@@ -29,8 +29,8 @@ body:             |
   ; CHECK-NEXT:   dead [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_:%[0-9]+]]:eps, dead [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_1:%[0-9]+]]:eldfiforeg, dead [[VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6_2:%[0-9]+]]:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_pop_mI_idx_raw_E6 [[COPY1]], [[COPY3]], [[COPY]], [[COPY2]], implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   ACQ_mLockId_imm 0, [[COPY2]]
   ; CHECK-NEXT:   VMOV_alu_mv_mv_swapm_mv_mxi_z implicit-def dead $mxi_zb, implicit $mxi_za
+  ; CHECK-NEXT:   ACQ_mLockId_imm 0, [[COPY2]]
   ; CHECK-NEXT:   PseudoRET implicit $lr
   bb.0:
     successors: %bb.1(0x80000000)

@@ -18,148 +18,158 @@ define dso_local void @test_mac_with_acc65536(ptr nocapture readonly %pA, ptr no
 ; CHECK-NEXT:    mov r1, r8
 ; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; movxm ls, #.LBB0_1; nopv ; nopv2
 ; CHECK-NEXT:    mova r0, #32; movxm le, #.L_LEnd0; movs i0, #0
-; CHECK-NEXT:    paddxm [sp], #8320; add.nc lc, r0, #0; mov r8, #0; movs i1, #0
+; CHECK-NEXT:    paddxm [sp], #8576; add.nc lc, r0, #0; mov r8, #0; movs i1, #0
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vlda cmbl1, [sp, #-8064]; nopxm ; nopb ; nops // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh1, [sp, #-7936] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl2, [sp, #-7808] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh2, [sp, #-7680] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl3, [sp, #-7552] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh3, [sp, #-7424] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl4, [sp, #-7296] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh4, [sp, #-7168] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl5, [sp, #-7040] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh5, [sp, #-6912] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl6, [sp, #-6784] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh6, [sp, #-6656] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl7, [sp, #-6528] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh7, [sp, #-6400] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl8, [sp, #-6272] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh8, [sp, #-6144] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl9, [sp, #-6016] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh9, [sp, #-5888] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl10, [sp, #-5760] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh10, [sp, #-5632] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl11, [sp, #-5504] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh11, [sp, #-5376] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl12, [sp, #-5248] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh12, [sp, #-5120] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl13, [sp, #-4992] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh13, [sp, #-4864] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl14, [sp, #-4736] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh14, [sp, #-4608] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl15, [sp, #-4480] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh15, [sp, #-4352] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl16, [sp, #-4224] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh16, [sp, #-4096] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl17, [sp, #-3968] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh17, [sp, #-3840] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl18, [sp, #-3712] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh18, [sp, #-3584] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl19, [sp, #-3456] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh19, [sp, #-3328] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl20, [sp, #-3200] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh20, [sp, #-3072] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl21, [sp, #-2944] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh21, [sp, #-2816] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl22, [sp, #-2688] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh22, [sp, #-2560] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl23, [sp, #-2432] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh23, [sp, #-2304] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl24, [sp, #-2176] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh24, [sp, #-2048] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl25, [sp, #-1920] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh25, [sp, #-1792] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl26, [sp, #-1664] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh26, [sp, #-1536] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl27, [sp, #-1408] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh27, [sp, #-1280] // 128-byte Folded Reload
-; CHECK-NEXT:    vldb x2, [p0], #64; vlda cmbl28, [sp, #-1152] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh28, [sp, #-1024] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl29, [sp, #-896] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh29, [sp, #-768] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl30, [sp, #-640] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh30, [sp, #-512]; mmac.f dma[i1], dma[i1], x2, zb, r8 // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl31, [sp, #-384] // 128-byte Folded Reload
+; CHECK-NEXT:    nop ; vlda cmbl1, [sp, #-8320]; nopb ; nops ; nopxm ; nopv ; nopv2 // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh1, [sp, #-8192] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl2, [sp, #-8064] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh2, [sp, #-7936] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl3, [sp, #-7808] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh3, [sp, #-7680] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl4, [sp, #-7552] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh4, [sp, #-7424] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl5, [sp, #-7296] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh5, [sp, #-7168] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl6, [sp, #-7040] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh6, [sp, #-6912] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl7, [sp, #-6784] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh7, [sp, #-6656] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl8, [sp, #-6528] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh8, [sp, #-6400] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl9, [sp, #-6272] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh9, [sp, #-6144] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl10, [sp, #-6016] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh10, [sp, #-5888] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl11, [sp, #-5760] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh11, [sp, #-5632] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl12, [sp, #-5504] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh12, [sp, #-5376] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl13, [sp, #-5248] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh13, [sp, #-5120] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl14, [sp, #-4992] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh14, [sp, #-4864] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl15, [sp, #-4736] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh15, [sp, #-4608] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl16, [sp, #-4480] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh16, [sp, #-4352] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl17, [sp, #-4224] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh17, [sp, #-4096] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl18, [sp, #-3968] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh18, [sp, #-3840] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl19, [sp, #-3712] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh19, [sp, #-3584] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl20, [sp, #-3456] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh20, [sp, #-3328] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl21, [sp, #-3200] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh21, [sp, #-3072] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl22, [sp, #-2944] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh22, [sp, #-2816] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl23, [sp, #-2688] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh23, [sp, #-2560] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl24, [sp, #-2432] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh24, [sp, #-2304] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl25, [sp, #-2176] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh25, [sp, #-2048] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl26, [sp, #-1920] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh26, [sp, #-1792] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl27, [sp, #-1664] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh27, [sp, #-1536] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl28, [sp, #-1408] // 128-byte Folded Reload
+; CHECK-NEXT:    vldb x2, [p0], #64; vlda cmbh28, [sp, #-1280] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl29, [sp, #-1152] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh29, [sp, #-1024] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl30, [sp, #-896] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh30, [sp, #-768] // 128-byte Folded Reload
+; CHECK-NEXT:    nop ; vlda cmbl31, [sp, #-640]; nopb ; nops ; nopxm ; nopv ; mmac.f dma[i1], dma[i1], x2, zb, r8 // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh31, [sp, #-512] // 128-byte Folded Reload
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda cmbh31, [sp, #-256] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbl0, [sp, #-8320]; vmov cmbh0, cmah[i1] // 128-byte Folded Reload
-; CHECK-NEXT:    vlda cmbh0, [sp, #-8192]; vldb x0, [p0], #64; vmov cmbl0, cmal[i1] // 128-byte Folded Reload
+; CHECK-NEXT:    vldb x0, [p0], #64; vlda cmbl0, [sp, #-8576] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh0, [sp, #-8448]; vmov cmbl0, cmal[i1] // 128-byte Folded Reload
+; CHECK-NEXT:    vmov cmbh0, cmah[i1]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov y1, cmbh0
-; CHECK-NEXT:    vmov y2, cmbl0
-; CHECK-NEXT:    vmov cmal[i0], y2
-; CHECK-NEXT:    vmov cmah[i0], y1; mmac.f dmb[i1], dmb[i1], x0, zb, r8
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vst cmbl0, [sp, #-384]; mmac.f dmb[i1], dmb[i1], x0, zb, r8 // 128-byte Folded Spill
+; CHECK-NEXT:    vst cmbh0, [sp, #-256] // 128-byte Folded Spill
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vst cmbh0, [sp, #-8448] // 128-byte Folded Spill
+; CHECK-NEXT:    vst cmbl0, [sp, #-8576] // 128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl0, [sp, #-384]; vst cmbl1, [sp, #-8320] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh0, [sp, #-256]; vst cmbh1, [sp, #-8192] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl1, [sp, #-8320]; vst cmbl2, [sp, #-8064] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh1, [sp, #-8192]; vst cmbh2, [sp, #-7936] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl2, [sp, #-8064]; vst cmbl3, [sp, #-7808] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh2, [sp, #-7936]; vst cmbh3, [sp, #-7680] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl3, [sp, #-7808]; vst cmbl4, [sp, #-7552] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh3, [sp, #-7680]; vst cmbh4, [sp, #-7424] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl4, [sp, #-7552]; vst cmbl5, [sp, #-7296] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh4, [sp, #-7424]; vst cmbh5, [sp, #-7168] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl5, [sp, #-7296]; vst cmbl6, [sp, #-7040] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh5, [sp, #-7168]; vst cmbh6, [sp, #-6912] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl6, [sp, #-7040]; vst cmbl7, [sp, #-6784] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh6, [sp, #-6912]; vst cmbh7, [sp, #-6656] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl7, [sp, #-6784]; vst cmbl8, [sp, #-6528] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh7, [sp, #-6656]; vst cmbh8, [sp, #-6400] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl8, [sp, #-6528]; vst cmbl9, [sp, #-6272] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh8, [sp, #-6400]; vst cmbh9, [sp, #-6144] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl9, [sp, #-6272]; vst cmbl10, [sp, #-6016] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh9, [sp, #-6144]; vst cmbh10, [sp, #-5888] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl10, [sp, #-6016]; vst cmbl11, [sp, #-5760] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh10, [sp, #-5888]; vst cmbh11, [sp, #-5632] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl11, [sp, #-5760]; vst cmbl12, [sp, #-5504] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh11, [sp, #-5632]; vst cmbh12, [sp, #-5376] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl12, [sp, #-5504]; vst cmbl13, [sp, #-5248] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh12, [sp, #-5376]; vst cmbh13, [sp, #-5120] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl13, [sp, #-5248]; vst cmbl14, [sp, #-4992] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh13, [sp, #-5120]; vst cmbh14, [sp, #-4864] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl14, [sp, #-4992]; vst cmbl15, [sp, #-4736] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh14, [sp, #-4864]; vst cmbh15, [sp, #-4608] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl15, [sp, #-4736]; vst cmbl16, [sp, #-4480] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh15, [sp, #-4608]; vst cmbh16, [sp, #-4352] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl16, [sp, #-4480]; vst cmbl17, [sp, #-4224] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh16, [sp, #-4352]; vst cmbh17, [sp, #-4096] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl17, [sp, #-4224]; vst cmbl18, [sp, #-3968] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh17, [sp, #-4096]; vst cmbh18, [sp, #-3840] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl18, [sp, #-3968]; vst cmbl19, [sp, #-3712] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh18, [sp, #-3840]; vst cmbh19, [sp, #-3584] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl19, [sp, #-3712]; vst cmbl20, [sp, #-3456] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh19, [sp, #-3584]; vst cmbh20, [sp, #-3328] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl20, [sp, #-3456]; vst cmbl21, [sp, #-3200] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh20, [sp, #-3328]; vst cmbh21, [sp, #-3072] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl21, [sp, #-3200]; vst cmbl22, [sp, #-2944] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh21, [sp, #-3072]; vst cmbh22, [sp, #-2816] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl22, [sp, #-2944]; vst cmbl23, [sp, #-2688] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh22, [sp, #-2816]; vst cmbh23, [sp, #-2560] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl23, [sp, #-2688]; vst cmbl24, [sp, #-2432] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh23, [sp, #-2560]; vst cmbh24, [sp, #-2304] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl24, [sp, #-2432]; vst cmbl25, [sp, #-2176] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh24, [sp, #-2304]; vst cmbh25, [sp, #-2048] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl25, [sp, #-2176]; vst cmbl26, [sp, #-1920] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh25, [sp, #-2048]; vst cmbh26, [sp, #-1792] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl26, [sp, #-1920]; vst cmbl27, [sp, #-1664] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh26, [sp, #-1792]; vst cmbh27, [sp, #-1536] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl27, [sp, #-1664]; vst cmbl28, [sp, #-1408] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh27, [sp, #-1536]; vst cmbh28, [sp, #-1280] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl28, [sp, #-1408]; vst cmbl29, [sp, #-1152] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh28, [sp, #-1280]; vst cmbh29, [sp, #-1024] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl29, [sp, #-1152]; vst cmbl30, [sp, #-896] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh29, [sp, #-1024]; vst cmbh30, [sp, #-768] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl30, [sp, #-896]; vst cmbl31, [sp, #-640] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbh30, [sp, #-768]; vst cmbh31, [sp, #-512] // 128-byte Folded Reload128-byte Folded Spill
+; CHECK-NEXT:    vlda cmbl31, [sp, #-640] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbh31, [sp, #-512] // 128-byte Folded Reload
+; CHECK-NEXT:    vlda cmbl0, [sp, #-8576] // 128-byte Folded Reload
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vmov y0, cmbh0
+; CHECK-NEXT:    vlda cmbh0, [sp, #-8448]; vmov y1, cmbl0 // 128-byte Folded Reload
+; CHECK-NEXT:    vmov cmal[i0], y1
+; CHECK-NEXT:    vmov cmah[i0], y0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    vst.conv.bf16.fp32 dma[i1], [p1], #128
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    vst cmbl0, [sp, #-8320] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh0, [sp, #-8192] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl1, [sp, #-8064] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh1, [sp, #-7936] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl2, [sp, #-7808] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh2, [sp, #-7680] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl3, [sp, #-7552] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh3, [sp, #-7424] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl4, [sp, #-7296] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh4, [sp, #-7168] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl5, [sp, #-7040] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh5, [sp, #-6912] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl6, [sp, #-6784] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh6, [sp, #-6656] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl7, [sp, #-6528] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh7, [sp, #-6400] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl8, [sp, #-6272] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh8, [sp, #-6144] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl9, [sp, #-6016] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh9, [sp, #-5888] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl10, [sp, #-5760] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh10, [sp, #-5632] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl11, [sp, #-5504] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh11, [sp, #-5376] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl12, [sp, #-5248] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh12, [sp, #-5120] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl13, [sp, #-4992] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh13, [sp, #-4864] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl14, [sp, #-4736] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh14, [sp, #-4608] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl15, [sp, #-4480] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh15, [sp, #-4352] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl16, [sp, #-4224] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh16, [sp, #-4096] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl17, [sp, #-3968] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh17, [sp, #-3840] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl18, [sp, #-3712] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh18, [sp, #-3584] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl19, [sp, #-3456] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh19, [sp, #-3328] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl20, [sp, #-3200] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh20, [sp, #-3072] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl21, [sp, #-2944] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh21, [sp, #-2816] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl22, [sp, #-2688] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh22, [sp, #-2560] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl23, [sp, #-2432] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh23, [sp, #-2304] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl24, [sp, #-2176] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh24, [sp, #-2048] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl25, [sp, #-1920] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh25, [sp, #-1792] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl26, [sp, #-1664] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh26, [sp, #-1536] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl27, [sp, #-1408] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh27, [sp, #-1280] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl28, [sp, #-1152] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh28, [sp, #-1024] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl29, [sp, #-896] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh29, [sp, #-768] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl30, [sp, #-640] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh30, [sp, #-512] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbl31, [sp, #-384] // 128-byte Folded Spill
-; CHECK-NEXT:    vst cmbh31, [sp, #-256] // 128-byte Folded Spill
 ; CHECK-NEXT:  .L_LEnd0:
 ; CHECK-NEXT:    nop ; nopa ; nopb ; vst.conv.bf16.fp32 dmb[i1++], [p1], #128; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:  // %bb.2: // %for.cond.cleanup
@@ -168,7 +178,7 @@ define dso_local void @test_mac_with_acc65536(ptr nocapture readonly %pA, ptr no
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    mov r8, r1 // Delay Slot 2
-; CHECK-NEXT:    paddxm [sp], #-8320 // Delay Slot 1
+; CHECK-NEXT:    paddxm [sp], #-8576 // Delay Slot 1
 entry:
   br label %for.body
 

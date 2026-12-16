@@ -54,13 +54,13 @@ define void @counter_used_as_index_and_value(<64 x i32> %v, ptr %p, ptr %q) {
 ; CHECK-NEXT:    mova r0, #0; movs i0, #3; vmov y1, cmal0
 ; CHECK-NEXT:  .LBB1_1: // %loop
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nop ; nopa ; nopb ; st r0, [p0, #0]; add r0, r0, #1; vmov cmbl[i1], y1; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; st r0, [p0, #0]; add r0, r0, #1; vmov cmal[i1], y1; nopv ; nopv2
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov cmbh[i1++], y0; nopv ; nopv2
+; CHECK-NEXT:    nop ; nopa ; nopb ; nops ; nopx ; vmov cmah[i1++], y0; nopv ; nopv2
 ; CHECK-NEXT:  // %bb.2: // %exit
 ; CHECK-NEXT:    nopa ; ret lr; nopm ; nops ; nopb ; nopv
-; CHECK-NEXT:    vst cmbl[i0], [p1, #0] // Delay Slot 5
-; CHECK-NEXT:    vst cmbh[i0], [p1, #128] // Delay Slot 4
+; CHECK-NEXT:    vst cmal[i0], [p1, #0] // Delay Slot 5
+; CHECK-NEXT:    vst cmah[i0], [p1, #128] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1

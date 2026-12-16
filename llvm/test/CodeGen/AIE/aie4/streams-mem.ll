@@ -205,16 +205,16 @@ entry:
 define dso_local noundef <32 x i32> @test_parallel_stream_reads(i32 noundef %idx_stream) local_unnamed_addr #0 {
 ; CHECK-LABEL: test_parallel_stream_reads:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    vmovb y1, ss[p1]
-; CHECK-NEXT:    vmovb y2, ss[p0]
-; CHECK-NEXT:    mova p1, #0
-; CHECK-NEXT:    nop ; mova p0, #1; vmovb y0, ss[p2]; nops ; nopxm ; nopv ; nopv2
-; CHECK-NEXT:    vmovb y3, ss[p1]
-; CHECK-NEXT:    vmovb y4, ss[p0]; mov p2, r0
-; CHECK-NEXT:    vadd.32 x2, x2, x4
-; CHECK-NEXT:    vadd.32 x4, x3, x5
-; CHECK-NEXT:    vadd.32 x0, x2, x0
-; CHECK-NEXT:    vadd.32 x2, x4, x1
+; CHECK-NEXT:    vmovb y0, ss[p0]
+; CHECK-NEXT:    vmovb y2, ss[p1]
+; CHECK-NEXT:    mova p0, #0
+; CHECK-NEXT:    nop ; mova p1, #1; vmovb y1, ss[p2]; nops ; nopxm ; nopv ; nopv2
+; CHECK-NEXT:    vmovb y3, ss[p0]
+; CHECK-NEXT:    vmovb y4, ss[p1]; mov p2, r0
+; CHECK-NEXT:    vadd.32 x0, x0, x4
+; CHECK-NEXT:    vadd.32 x4, x1, x5
+; CHECK-NEXT:    vadd.32 x0, x0, x2
+; CHECK-NEXT:    vadd.32 x2, x4, x3
 ; CHECK-NEXT:    ret lr; vadd.32 x6, x6, x8
 ; CHECK-NEXT:    vadd.32 x8, x7, x9 // Delay Slot 5
 ; CHECK-NEXT:    vadd.32 x4, x6, x0 // Delay Slot 4
