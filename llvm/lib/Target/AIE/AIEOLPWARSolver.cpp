@@ -25,6 +25,8 @@
 #define DEBUG_TYPE "aie-olp-war-solver"
 
 using namespace llvm;
+using Side = AIE::InterBlockEdges::Side;
+using Part = AIE::InterBlockEdges::Part;
 
 static cl::opt<bool> EnableOLPWARSolver(
     "aie-enable-olp-war-solver", cl::Hidden, cl::init(true),
@@ -90,7 +92,7 @@ bool OLPWARSolver::isCopyOfSame(const SUnit &SU, const SUnit &Other) const {
 bool OLPWARSolver::otherCloneTouches(const InterBlockEdges &DDG,
                                      const SUnit &DefSU, MCRegister Reg) const {
   return any_of(DDG, [&](const SUnit &SU) {
-    return DDG.isFixedPostBoundaryNode(&SU) && !isCopyOfSame(SU, DefSU) &&
+    return DDG.is(SU, Side::Post, Part::TopFixed) && !isCopyOfSame(SU, DefSU) &&
            any_of(SU.getInstr()->operands(), [&](const MachineOperand &MO) {
              return MO.isReg() && MO.getReg().isPhysical() &&
                     TRI.regsOverlap(MO.getReg(), Reg);
@@ -167,13 +169,13 @@ OLPWARSolver::analyzeDef(const InterBlockEdges &DDG, const SUnit &DefSU,
       continue;
     const SUnit *Succ = Dep.getSUnit();
     if (Dep.getKind() == SDep::Data) {
-      if (!DDG.isFreePostBoundaryNode(Succ))
+      if (!DDG.is(*Succ, Side::Post, Part::Free))
         return Reject("fixed reader");
       if (Readers.insert(Succ).second &&
           !collectReaderUses(DefSU, *Succ, DefReg, Uses))
         return Reject("reader cannot be renamed");
     } else if (Dep.getKind() == SDep::Output) {
-      if (Succ->isBoundaryNode() || !DDG.isPostBoundaryNode(Succ))
+      if (Succ->isBoundaryNode() || !DDG.is(*Succ, Side::Post))
         return Reject("redefinition outside the exit");
       for (MCRegUnit Unit : TRI.regunits(Dep.getReg().asMCReg()))
         RedefinedUnits.insert(Unit);
@@ -283,12 +285,12 @@ MachineBasicBlock *OLPWARSolver::run(const BlockState &Loop) const {
   SmallPtrSet<const MachineOperand *, 8> SeenDefs;
   for (MachineInstr *MI : Exit.getTop().getFreeInstructions()) {
     // Debug instructions have no node.
-    const SUnit *SU = DDG.getPostBoundaryNode(MI);
+    const SUnit *SU = DDG.getNode(Side::Post, MI);
     if (!SU)
       continue;
     for (const SDep &Dep : SU->Preds) {
       if (Dep.getKind() != SDep::Data ||
-          !DDG.isFixedPostBoundaryNode(Dep.getSUnit()) ||
+          !DDG.is(*Dep.getSUnit(), Side::Post, Part::TopFixed) ||
           !LastIterClones.contains(Dep.getSUnit()->getInstr()))
         continue;
       std::optional<Candidate> C =

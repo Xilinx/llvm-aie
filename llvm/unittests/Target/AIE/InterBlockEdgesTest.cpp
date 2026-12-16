@@ -15,6 +15,8 @@
 
 using namespace llvm;
 using namespace llvm::AIE;
+using Side = InterBlockEdges::Side;
+using Part = InterBlockEdges::Part;
 
 namespace {
 
@@ -27,6 +29,21 @@ protected:
   void SetUp() override { SchedCtx.MF = MF.get(); }
 
   InterBlockEdges makeDAG() { return InterBlockEdges(SchedCtx); }
+
+  /// Add Pre and Post as the free regions of the two sides of DAG, and seal
+  /// its regions.
+  static void buildFreeRegions(InterBlockEdges &DAG,
+                               ArrayRef<MachineInstr *> Pre,
+                               ArrayRef<MachineInstr *> Post) {
+    InterBlockEdges::RegionBuilder Builder(DAG);
+    Builder.beginRegion(Side::Pre, Part::Free);
+    for (MachineInstr *MI : Pre)
+      Builder.addNode(MI);
+    Builder.beginRegion(Side::Post, Part::Free);
+    for (MachineInstr *MI : Post)
+      Builder.addNode(MI);
+    Builder.finish();
+  }
 
   static void addDep(SUnit &Pred, SUnit &Succ, int Latency) {
     SDep Dep(&Pred, SDep::Artificial);
@@ -48,36 +65,32 @@ TEST_F(InterBlockEdgesTest, PreVsPostClassification) {
   auto *Post = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(Pre);
-  DAG.markBoundary();
-  DAG.addNode(Post);
+  buildFreeRegions(DAG, {Pre}, {Post});
 
-  const SUnit *PreSU = DAG.getPreBoundaryNode(Pre);
-  const SUnit *PostSU = DAG.getPostBoundaryNode(Post);
+  const SUnit *PreSU = DAG.getNode(Side::Pre, Pre);
+  const SUnit *PostSU = DAG.getNode(Side::Post, Post);
   ASSERT_NE(PreSU, nullptr);
   ASSERT_NE(PostSU, nullptr);
-  EXPECT_TRUE(DAG.isPredecessorNode(PreSU));
-  EXPECT_FALSE(DAG.isPostBoundaryNode(PreSU));
-  EXPECT_EQ(DAG.getPreBoundaryNode(Post), nullptr);
-  EXPECT_TRUE(DAG.isPostBoundaryNode(PostSU));
-  EXPECT_FALSE(DAG.isPredecessorNode(PostSU));
+  EXPECT_TRUE(DAG.is(*PreSU, Side::Pre));
+  EXPECT_FALSE(DAG.is(*PreSU, Side::Post));
+  EXPECT_EQ(DAG.getNode(Side::Pre, Post), nullptr);
+  EXPECT_TRUE(DAG.is(*PostSU, Side::Post));
+  EXPECT_FALSE(DAG.is(*PostSU, Side::Pre));
 }
 
 TEST_F(InterBlockEdgesTest, SameMIOnBothSides) {
   auto *MI = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(MI);
-  DAG.markBoundary();
-  DAG.addNode(MI);
+  buildFreeRegions(DAG, {MI}, {MI});
 
-  const SUnit *PreSU = DAG.getPreBoundaryNode(MI);
-  const SUnit *PostSU = DAG.getPostBoundaryNode(MI);
+  const SUnit *PreSU = DAG.getNode(Side::Pre, MI);
+  const SUnit *PostSU = DAG.getNode(Side::Post, MI);
   ASSERT_NE(PreSU, nullptr);
   ASSERT_NE(PostSU, nullptr);
   EXPECT_NE(PreSU, PostSU);
-  EXPECT_FALSE(DAG.isPostBoundaryNode(PreSU));
-  EXPECT_TRUE(DAG.isPostBoundaryNode(PostSU));
+  EXPECT_FALSE(DAG.is(*PreSU, Side::Post));
+  EXPECT_TRUE(DAG.is(*PostSU, Side::Post));
 }
 
 TEST_F(InterBlockEdgesTest, PostDepthRecording) {
@@ -85,33 +98,31 @@ TEST_F(InterBlockEdgesTest, PostDepthRecording) {
   auto *Unknown = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.markBoundary();
-  DAG.addNode(Post);
-  DAG.allocateDepths();
-  const SUnit *PostSU = DAG.getPostBoundaryNode(Post);
+  buildFreeRegions(DAG, {}, {Post});
+  const SUnit *PostSU = DAG.getNode(Side::Post, Post);
   ASSERT_NE(PostSU, nullptr);
 
-  EXPECT_FALSE(DAG.getPostDepths().getDistance(PostSU).has_value());
-  EXPECT_EQ(DAG.getPostDepths().getDistanceOr(PostSU, 42), 42);
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 0);
+  EXPECT_FALSE(DAG.getBoundaryDistance(*PostSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PostSU).value_or(42), 42);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 0);
 
-  DAG.getPostDepths().record(Post, 3);
-  EXPECT_TRUE(DAG.getPostDepths().getDistance(PostSU).has_value());
-  EXPECT_EQ(DAG.getPostDepths().getDistanceOr(PostSU, 42), 3);
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 3);
+  DAG.getDepths(Side::Post).record(Post, 3);
+  EXPECT_TRUE(DAG.getBoundaryDistance(*PostSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PostSU).value_or(42), 3);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 3);
 
-  DAG.getPostDepths().record(7);
-  EXPECT_EQ(DAG.getPostDepths().getDistanceOr(PostSU, 42), 3);
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 7);
+  DAG.getDepths(Side::Post).record(7);
+  EXPECT_EQ(DAG.getBoundaryDistance(*PostSU).value_or(42), 3);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 7);
 
-  DAG.getPostDepths().record(Unknown, 9);
-  EXPECT_EQ(DAG.getPostBoundaryNode(Unknown), nullptr);
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 9);
+  DAG.getDepths(Side::Post).record(Unknown, 9);
+  EXPECT_EQ(DAG.getNode(Side::Post, Unknown), nullptr);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 9);
 
-  DAG.getPostDepths().clear();
-  EXPECT_FALSE(DAG.getPostDepths().getDistance(PostSU).has_value());
-  EXPECT_EQ(DAG.getPostDepths().getDistanceOr(PostSU, 42), 42);
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 0);
+  DAG.getDepths(Side::Post).clear();
+  EXPECT_FALSE(DAG.getBoundaryDistance(*PostSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PostSU).value_or(42), 42);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 0);
 }
 
 TEST_F(InterBlockEdgesTest, PreDepthRecording) {
@@ -119,37 +130,35 @@ TEST_F(InterBlockEdgesTest, PreDepthRecording) {
   auto *Unknown = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(Pre);
-  DAG.markBoundary();
-  DAG.allocateDepths();
-  const SUnit *PreSU = DAG.getPreBoundaryNode(Pre);
+  buildFreeRegions(DAG, {Pre}, {});
+  const SUnit *PreSU = DAG.getNode(Side::Pre, Pre);
   ASSERT_NE(PreSU, nullptr);
 
-  EXPECT_FALSE(DAG.getPreDepths().getDistance(PreSU).has_value());
-  EXPECT_EQ(DAG.getPreDepths().getDistanceOr(PreSU, 99), 99);
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 0);
+  EXPECT_FALSE(DAG.getBoundaryDistance(*PreSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PreSU).value_or(99), 99);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 0);
 
-  DAG.getPreDepths().record(Pre, -3);
-  EXPECT_TRUE(DAG.getPreDepths().getDistance(PreSU).has_value());
-  EXPECT_EQ(DAG.getPreDepths().getDistanceOr(PreSU, 99), -3);
+  DAG.getDepths(Side::Pre).record(Pre, -3);
+  EXPECT_TRUE(DAG.getBoundaryDistance(*PreSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PreSU).value_or(99), -3);
   // Region max starts at 0, so a negative record does not lower it.
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 0);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 0);
 
-  DAG.getPreDepths().record(1);
-  EXPECT_EQ(DAG.getPreDepths().getDistanceOr(PreSU, 99), -3);
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 1);
+  DAG.getDepths(Side::Pre).record(1);
+  EXPECT_EQ(DAG.getBoundaryDistance(*PreSU).value_or(99), -3);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 1);
 
-  DAG.getPreDepths().record(Unknown, 5);
-  EXPECT_EQ(DAG.getPreBoundaryNode(Unknown), nullptr);
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 5);
+  DAG.getDepths(Side::Pre).record(Unknown, 5);
+  EXPECT_EQ(DAG.getNode(Side::Pre, Unknown), nullptr);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 5);
 
-  DAG.getPreDepths().clear();
-  EXPECT_FALSE(DAG.getPreDepths().getDistance(PreSU).has_value());
-  EXPECT_EQ(DAG.getPreDepths().getDistanceOr(PreSU, 99), 99);
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 0);
+  DAG.getDepths(Side::Pre).clear();
+  EXPECT_FALSE(DAG.getBoundaryDistance(*PreSU).has_value());
+  EXPECT_EQ(DAG.getBoundaryDistance(*PreSU).value_or(99), 99);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 0);
 }
 
-TEST_F(InterBlockEdgesTest, FreeRangeMarkers) {
+TEST_F(InterBlockEdgesTest, RegionParts) {
   auto *PreTop = appendPlainInstr();
   auto *PreFree = appendPlainInstr();
   auto *PreBot = appendPlainInstr();
@@ -158,26 +167,28 @@ TEST_F(InterBlockEdgesTest, FreeRangeMarkers) {
   auto *PostBot = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(PreTop);
-  DAG.markFreeBegin();
-  DAG.addNode(PreFree);
-  DAG.markFreeEnd();
-  DAG.addNode(PreBot);
-  DAG.markBoundary();
-  DAG.addNode(PostTop);
-  DAG.markFreeBegin();
-  DAG.addNode(PostFree);
-  DAG.markFreeEnd();
-  DAG.addNode(PostBot);
-  DAG.allocateDepths();
-  DAG.getPreDepths().record(PreBot, -1);
+  InterBlockEdges::RegionBuilder Builder(DAG);
+  Builder.beginRegion(Side::Pre, Part::TopFixed);
+  Builder.addNode(PreTop);
+  Builder.beginRegion(Side::Pre, Part::Free);
+  Builder.addNode(PreFree);
+  Builder.beginRegion(Side::Pre, Part::BotFixed);
+  Builder.addNode(PreBot);
+  Builder.beginRegion(Side::Post, Part::TopFixed);
+  Builder.addNode(PostTop);
+  Builder.beginRegion(Side::Post, Part::Free);
+  Builder.addNode(PostFree);
+  Builder.beginRegion(Side::Post, Part::BotFixed);
+  Builder.addNode(PostBot);
+  Builder.finish();
+  DAG.getDepths(Side::Pre).record(PreBot, -1);
 
-  const SUnit *PreTopSU = DAG.getPreBoundaryNode(PreTop);
-  const SUnit *PreFreeSU = DAG.getPreBoundaryNode(PreFree);
-  const SUnit *PreBotSU = DAG.getPreBoundaryNode(PreBot);
-  const SUnit *PostTopSU = DAG.getPostBoundaryNode(PostTop);
-  const SUnit *PostFreeSU = DAG.getPostBoundaryNode(PostFree);
-  const SUnit *PostBotSU = DAG.getPostBoundaryNode(PostBot);
+  const SUnit *PreTopSU = DAG.getNode(Side::Pre, PreTop);
+  const SUnit *PreFreeSU = DAG.getNode(Side::Pre, PreFree);
+  const SUnit *PreBotSU = DAG.getNode(Side::Pre, PreBot);
+  const SUnit *PostTopSU = DAG.getNode(Side::Post, PostTop);
+  const SUnit *PostFreeSU = DAG.getNode(Side::Post, PostFree);
+  const SUnit *PostBotSU = DAG.getNode(Side::Post, PostBot);
   ASSERT_NE(PreTopSU, nullptr);
   ASSERT_NE(PreFreeSU, nullptr);
   ASSERT_NE(PreBotSU, nullptr);
@@ -193,28 +204,20 @@ TEST_F(InterBlockEdgesTest, FreeRangeMarkers) {
   EXPECT_TRUE(DAG.isFixedNode(*PostBotSU));
 
   // Only the predecessor's BotFixed range carries a pre-depth.
-  EXPECT_FALSE(DAG.isFixedPreBoundaryNode(PreTopSU));
-  EXPECT_FALSE(DAG.isFixedPreBoundaryNode(PreFreeSU));
-  EXPECT_TRUE(DAG.isFixedPreBoundaryNode(PreBotSU));
-  EXPECT_FALSE(DAG.isFixedPreBoundaryNode(PostTopSU));
-  EXPECT_FALSE(DAG.isFixedPreBoundaryNode(PostBotSU));
-  const std::optional<int> PreBotDepth =
-      DAG.getPreDepths().getDistance(PreBotSU);
+  EXPECT_FALSE(DAG.is(*PreTopSU, Side::Pre, Part::BotFixed));
+  EXPECT_FALSE(DAG.is(*PreFreeSU, Side::Pre, Part::BotFixed));
+  EXPECT_TRUE(DAG.is(*PreBotSU, Side::Pre, Part::BotFixed));
+  EXPECT_FALSE(DAG.is(*PostTopSU, Side::Pre, Part::BotFixed));
+  EXPECT_FALSE(DAG.is(*PostBotSU, Side::Pre, Part::BotFixed));
+  const std::optional<int> PreBotDepth = DAG.getBoundaryDistance(*PreBotSU);
   ASSERT_TRUE(PreBotDepth.has_value());
   EXPECT_EQ(*PreBotDepth, -1);
 
-  // Without markers, both sides are all free.
+  // A rebuild after clear() can classify the same instructions differently.
   DAG.clear();
-  DAG.addNode(PreTop);
-  DAG.markBoundary();
-  DAG.addNode(PostBot);
-  EXPECT_FALSE(DAG.isFixedNode(*DAG.getPreBoundaryNode(PreTop)));
-  EXPECT_FALSE(DAG.isFixedNode(*DAG.getPostBoundaryNode(PostBot)));
-
-  // The markers can be set again after clear().
-  DAG.clear();
-  DAG.markFreeBegin();
-  DAG.markFreeEnd();
+  buildFreeRegions(DAG, {PreTop}, {PostBot});
+  EXPECT_FALSE(DAG.isFixedNode(*DAG.getNode(Side::Pre, PreTop)));
+  EXPECT_FALSE(DAG.isFixedNode(*DAG.getNode(Side::Post, PostBot)));
 }
 
 TEST_F(InterBlockEdgesTest, ClearResetsDAGAndMaps) {
@@ -222,29 +225,23 @@ TEST_F(InterBlockEdgesTest, ClearResetsDAGAndMaps) {
   auto *Post = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(Pre);
-  DAG.markBoundary();
-  DAG.addNode(Post);
-  DAG.allocateDepths();
-  DAG.getPostDepths().record(Post, 4);
-  DAG.getPreDepths().record(Pre, -2);
+  buildFreeRegions(DAG, {Pre}, {Post});
+  DAG.getDepths(Side::Post).record(Post, 4);
+  DAG.getDepths(Side::Pre).record(Pre, -2);
 
   DAG.clear();
 
   EXPECT_EQ(DAG.begin(), DAG.end());
-  EXPECT_EQ(DAG.getPostDepths().getRegionMax(), 0);
-  EXPECT_EQ(DAG.getPreDepths().getRegionMax(), 0);
+  EXPECT_EQ(DAG.getDepths(Side::Post).getRegionMax(), 0);
+  EXPECT_EQ(DAG.getDepths(Side::Pre).getRegionMax(), 0);
 
   // A rebuild can place the same instruction at a new index. The old map entry
   // must not win.
   auto *First = appendPlainInstr();
   auto *Second = appendPlainInstr();
-  DAG.addNode(First);
-  DAG.addNode(Second);
-  DAG.markBoundary();
-  DAG.addNode(Post);
-  EXPECT_EQ(DAG.getPreBoundaryNode(Pre), nullptr);
-  const SUnit *Rebuilt = DAG.getPostBoundaryNode(Post);
+  buildFreeRegions(DAG, {First, Second}, {Post});
+  EXPECT_EQ(DAG.getNode(Side::Pre, Pre), nullptr);
+  const SUnit *Rebuilt = DAG.getNode(Side::Post, Post);
   ASSERT_TRUE(Rebuilt);
   EXPECT_EQ(Rebuilt->getInstr(), Post);
 }
@@ -257,22 +254,16 @@ TEST_F(InterBlockEdgesTest, ComputeMinEntryLatencyFromKnownDepths) {
   auto *Free = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(LoopD);
-  DAG.markBoundary();
-  DAG.addNode(Top0);
-  DAG.addNode(Top2);
-  DAG.addNode(OtherFree);
-  DAG.addNode(Free);
-  DAG.allocateDepths();
-  DAG.getPreDepths().record(LoopD, 3);
-  DAG.getPostDepths().record(Top0, 0);
-  DAG.getPostDepths().record(Top2, 2);
+  buildFreeRegions(DAG, {LoopD}, {Top0, Top2, OtherFree, Free});
+  DAG.getDepths(Side::Pre).record(LoopD, 3);
+  DAG.getDepths(Side::Post).record(Top0, 0);
+  DAG.getDepths(Side::Post).record(Top2, 2);
 
-  SUnit *LoopDSU = const_cast<SUnit *>(DAG.getPreBoundaryNode(LoopD));
-  SUnit *Top0SU = const_cast<SUnit *>(DAG.getPostBoundaryNode(Top0));
-  SUnit *Top2SU = const_cast<SUnit *>(DAG.getPostBoundaryNode(Top2));
-  SUnit *OtherFreeSU = const_cast<SUnit *>(DAG.getPostBoundaryNode(OtherFree));
-  SUnit *FreeSU = const_cast<SUnit *>(DAG.getPostBoundaryNode(Free));
+  SUnit *LoopDSU = const_cast<SUnit *>(DAG.getNode(Side::Pre, LoopD));
+  SUnit *Top0SU = const_cast<SUnit *>(DAG.getNode(Side::Post, Top0));
+  SUnit *Top2SU = const_cast<SUnit *>(DAG.getNode(Side::Post, Top2));
+  SUnit *OtherFreeSU = const_cast<SUnit *>(DAG.getNode(Side::Post, OtherFree));
+  SUnit *FreeSU = const_cast<SUnit *>(DAG.getNode(Side::Post, Free));
   ASSERT_NE(LoopDSU, nullptr);
   ASSERT_NE(Top0SU, nullptr);
   ASSERT_NE(Top2SU, nullptr);
@@ -309,17 +300,13 @@ TEST_F(InterBlockEdgesTest, ComputeMinEntryLatencyFromEpilogueLoopPreBoundary) {
   auto *Free = appendPlainInstr();
   InterBlockEdges DAG = makeDAG();
 
-  DAG.addNode(LoopEarlier);
-  DAG.addNode(LoopLast);
-  DAG.markBoundary();
-  DAG.addNode(Free);
-  DAG.allocateDepths();
-  DAG.getPreDepths().record(LoopEarlier, -2);
-  DAG.getPreDepths().record(LoopLast, -1);
+  buildFreeRegions(DAG, {LoopEarlier, LoopLast}, {Free});
+  DAG.getDepths(Side::Pre).record(LoopEarlier, -2);
+  DAG.getDepths(Side::Pre).record(LoopLast, -1);
 
-  SUnit *EarlierSU = const_cast<SUnit *>(DAG.getPreBoundaryNode(LoopEarlier));
-  SUnit *LastSU = const_cast<SUnit *>(DAG.getPreBoundaryNode(LoopLast));
-  SUnit *FreeSU = const_cast<SUnit *>(DAG.getPostBoundaryNode(Free));
+  SUnit *EarlierSU = const_cast<SUnit *>(DAG.getNode(Side::Pre, LoopEarlier));
+  SUnit *LastSU = const_cast<SUnit *>(DAG.getNode(Side::Pre, LoopLast));
+  SUnit *FreeSU = const_cast<SUnit *>(DAG.getNode(Side::Post, Free));
   ASSERT_NE(EarlierSU, nullptr);
   ASSERT_NE(LastSU, nullptr);
   ASSERT_NE(FreeSU, nullptr);

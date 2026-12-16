@@ -34,6 +34,7 @@
 #include "llvm/Support/Debug.h"
 
 using namespace llvm;
+using Side = AIE::InterBlockEdges::Side;
 
 static cl::opt<bool> EnableStrongCopyEdges(
     "aie-strong-copy-edges", cl::Hidden, cl::init(true),
@@ -214,9 +215,8 @@ public:
           continue;
         }
         const bool SameRegion =
-            !InterBlockDAG ||
-            InterBlockDAG->isPostBoundaryNode(&SU) ==
-                InterBlockDAG->isPostBoundaryNode(SuccEdge.getSUnit());
+            !InterBlockDAG || InterBlockDAG->getSide(SU) ==
+                                  InterBlockDAG->getSide(*SuccEdge.getSUnit());
         const bool DoneWithSameRegionLdSt =
             TII->getDoneLatency(MI->getOpcode()) && SameRegion;
         assert(!DoneWithSameRegionLdSt &&
@@ -493,7 +493,7 @@ class RegionStartEdges : public ScheduleDAGMutation {
       if (!Scheduler->isFreeSU(SU))
         continue;
       MachineInstr &MI = *SU.getInstr();
-      const SUnit *EdgeSU = PredEdges->getPostBoundaryNode(&MI);
+      const SUnit *EdgeSU = PredEdges->getNode(Side::Post, &MI);
       if (!EdgeSU)
         continue;
       int MaxDepth = AIE::computeMinEntryLatency(*EdgeSU, *PredEdges);
@@ -540,10 +540,9 @@ class RegionStartEdges : public ScheduleDAGMutation {
     for (const SDep &ExitingEdge : IBEdges.ExitSU.Preds) {
       const SUnit *ExitingSU = ExitingEdge.getSUnit();
       // Filter out edges that do not cross the BB boundary
-      if (!IBEdges.isPredecessorNode(ExitingSU))
+      if (!IBEdges.is(*ExitingSU, Side::Pre))
         continue;
-      const std::optional<int> Depth =
-          IBEdges.getPreDepths().getDistance(ExitingSU);
+      const std::optional<int> Depth = IBEdges.getBoundaryDistance(*ExitingSU);
       // The predecessor is a pipelined loop, so its side only holds the loop
       // tail and BottomInsert clones, and buildGraph records a depth for both.
       assert(Depth && "Pre-boundary node of a pipelined loop has no depth");

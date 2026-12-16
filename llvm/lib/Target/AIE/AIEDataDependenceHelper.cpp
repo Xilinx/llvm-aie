@@ -1110,53 +1110,88 @@ InterBlockEdges::BoundaryDistances::getDistance(const SUnit *SU) const {
   return Distances[Idx];
 }
 
-void InterBlockEdges::addNode(MachineInstr *MI) {
-  const auto Index = initSUnit(*MI);
-  if (!Index) {
-    return;
+bool InterBlockEdges::NodeRegion::isFixed() const {
+  return ThePart != Part::Free;
+}
+
+bool InterBlockEdges::NodeRegion::contains(unsigned NodeNum) const {
+  return Begin <= NodeNum && NodeNum < End;
+}
+
+unsigned InterBlockEdges::getRegionIndex(Side S, Part P) {
+  const unsigned SideBase = S == Side::Pre ? 0 : NumPartsPerSide;
+  return SideBase + static_cast<unsigned>(P);
+}
+
+std::array<InterBlockEdges::NodeRegion, InterBlockEdges::NumRegions>
+InterBlockEdges::makeEmptyRegions() {
+  std::array<NodeRegion, NumRegions> Empty;
+  for (const Side S : {Side::Pre, Side::Post}) {
+    for (const Part P : {Part::TopFixed, Part::Free, Part::BotFixed}) {
+      NodeRegion &Region = Empty[getRegionIndex(S, P)];
+      Region.TheSide = S;
+      Region.ThePart = P;
+    }
   }
-
-  IndexMap &TheMap = Boundary ? SuccMap : PredMap;
-  TheMap.emplace(MI, *Index);
+  return Empty;
 }
 
-void InterBlockEdges::markBoundary() {
-  assert(!Boundary.has_value());
-  Boundary = SUnits.size();
+unsigned InterBlockEdges::getBoundaryNodeNum() const {
+  return Regions[getRegionIndex(Side::Post, Part::TopFixed)].Begin;
 }
 
-void InterBlockEdges::allocateDepths() {
-  assert(Boundary.has_value() && "Boundary required to size depth vectors");
-  PreDepths.allocate(/*BaseNodeNum=*/0, *Boundary);
-  PostDepths.allocate(*Boundary, SUnits.size() - *Boundary);
+void InterBlockEdges::addNode(Side S, MachineInstr *MI) {
+  assert(!Sealed && "No nodes can be added once the regions are sealed");
+  const auto Index = initSUnit(*MI);
+  // Debug and pseudo-probe instructions get no node, as in the generic DAG
+  // builder. Regions may contain them, e.g. DBG_VALUEs among the free
+  // instructions.
+  if (!Index)
+    return;
+  IndexMap &Nodes = S == Side::Pre ? PredMap : SuccMap;
+  Nodes.emplace(MI, *Index);
 }
 
-void InterBlockEdges::markFreeBegin() {
-  FreeRange &Free = currentFreeRange();
-  assert(!Free.Begin && "Free range already started on this side");
-  Free.Begin = SUnits.size();
+InterBlockEdges::RegionBuilder::RegionBuilder(InterBlockEdges &Edges)
+    : Edges(Edges) {
+  assert(Edges.SUnits.empty() && !Edges.Sealed &&
+         "Regions are built on an empty InterBlockEdges");
 }
 
-void InterBlockEdges::markFreeEnd() {
-  FreeRange &Free = currentFreeRange();
-  assert(Free.Begin && "Free range must start before it ends");
-  assert(!Free.End && "Free range already ended on this side");
-  Free.End = SUnits.size();
+void InterBlockEdges::RegionBuilder::advanceTo(unsigned Index) {
+  assert(Current <= Index && "Regions must be begun in program order");
+  const unsigned NumNodes = Edges.SUnits.size();
+  while (Current < Index) {
+    Edges.Regions[Current].End = NumNodes;
+    ++Current;
+    if (Current < NumRegions)
+      Edges.Regions[Current].Begin = NumNodes;
+  }
+}
+
+void InterBlockEdges::RegionBuilder::beginRegion(Side S, Part P) {
+  advanceTo(getRegionIndex(S, P));
+  CurrentSide = S;
+}
+
+void InterBlockEdges::RegionBuilder::addNode(MachineInstr *MI) {
+  Edges.addNode(CurrentSide, MI);
+}
+
+void InterBlockEdges::RegionBuilder::finish() {
+  assert(!Edges.Sealed && "Regions are already sealed");
+  advanceTo(NumRegions);
+  Edges.Sealed = true;
+  const unsigned Boundary = Edges.getBoundaryNodeNum();
+  Edges.PreDepths.allocate(/*BaseNodeNum=*/0, Boundary);
+  Edges.PostDepths.allocate(Boundary, Edges.SUnits.size() - Boundary);
 }
 
 bool InterBlockEdges::isFixedNode(const SUnit &SU) const {
-  return freeRangeOf(SU).isFixed(SU.NodeNum);
+  return getPart(SU) != Part::Free;
 }
 
 namespace {
-// A range of NodeNums [Begin, End) whose nodes are all fixed or all free.
-class NodeRange {
-public:
-  unsigned Begin;
-  unsigned End;
-  bool IsFixed;
-};
-
 // The free nodes that define each register unit, by NodeNum in program order.
 // Defs of fixed nodes are not included: their cycles need not follow the
 // order of the nodes, so they do not hide the earlier accesses.
@@ -1166,7 +1201,7 @@ class FreeDefIndex {
   DenseMap<unsigned, SmallVector<unsigned, 4>> LiveDefs;
 
 public:
-  FreeDefIndex(ArrayRef<InstrEvents> NodeEvents, ArrayRef<NodeRange> Ranges,
+  FreeDefIndex(ArrayRef<InstrEvents> NodeEvents, const InterBlockEdges &Edges,
                const TargetRegisterInfo &TRI);
 
   // True if a free node in [From, To) defines Unit. Dead defs count only if
@@ -1177,23 +1212,22 @@ public:
 } // namespace
 
 FreeDefIndex::FreeDefIndex(ArrayRef<InstrEvents> NodeEvents,
-                           ArrayRef<NodeRange> Ranges,
+                           const InterBlockEdges &Edges,
                            const TargetRegisterInfo &TRI) {
-  for (const NodeRange &Range : Ranges) {
-    if (Range.IsFixed)
+  for (const InstrEvents &Events : NodeEvents) {
+    const SUnit &SU = *Events.getNode();
+    if (Edges.isFixedNode(SU))
       continue;
-    for (unsigned N = Range.Begin; N != Range.End; ++N) {
-      for (const Event &E : NodeEvents[N].getEvents()) {
-        const RegEvent *Def = std::get_if<RegEvent>(&E);
-        // Defs of registers whose dependences are all retained hide nothing.
-        if (!Def || !Def->IsDef || !Def->Reg.isPhysical() ||
-            TRI.shouldRetainAllPhysRegDeps(Def->Reg.asMCReg()))
-          continue;
-        for (const MCRegUnit Unit : TRI.regunits(Def->Reg)) {
-          AnyDefs[static_cast<unsigned>(Unit)].push_back(N);
-          if (!Def->IsDead)
-            LiveDefs[static_cast<unsigned>(Unit)].push_back(N);
-        }
+    for (const Event &E : Events.getEvents()) {
+      const RegEvent *Def = std::get_if<RegEvent>(&E);
+      // Defs of registers whose dependences are all retained hide nothing.
+      if (!Def || !Def->IsDef || !Def->Reg.isPhysical() ||
+          TRI.shouldRetainAllPhysRegDeps(Def->Reg.asMCReg()))
+        continue;
+      for (const MCRegUnit Unit : TRI.regunits(Def->Reg)) {
+        AnyDefs[static_cast<unsigned>(Unit)].push_back(SU.NodeNum);
+        if (!Def->IsDead)
+          LiveDefs[static_cast<unsigned>(Unit)].push_back(SU.NodeNum);
       }
     }
   }
@@ -1232,8 +1266,9 @@ static bool reaches(const FreeDefIndex &Defs, const TargetRegisterInfo &TRI,
 static void addRangePairEdges(DataDependenceHelper &DDH,
                               const TargetRegisterInfo &TRI,
                               ArrayRef<InstrEvents> NodeEvents,
-                              const FreeDefIndex &Defs, const NodeRange &Src,
-                              const NodeRange &Dst) {
+                              const FreeDefIndex &Defs,
+                              const InterBlockEdges::NodeRegion &Src,
+                              const InterBlockEdges::NodeRegion &Dst) {
   const auto Filter = [&](const InstrEvents &SrcEvents, const RegEvent &SrcReg,
                           const InstrEvents &DstEvents,
                           const RegEvent &DstReg) {
@@ -1241,9 +1276,9 @@ static void addRangePairEdges(DataDependenceHelper &DDH,
     const unsigned D = DstEvents.getNode()->NodeNum;
     // The free nodes after the source and before the destination. A use of a
     // free source reads before the defs of its own node write.
-    const unsigned To = Src.IsFixed ? D : Dst.Begin;
-    const bool OwnDefHides = !Src.IsFixed && !SrcReg.IsDef;
-    const unsigned From = Src.IsFixed ? Src.End : (OwnDefHides ? S : S + 1);
+    const unsigned To = Src.isFixed() ? D : Dst.Begin;
+    const bool OwnDefHides = !Src.isFixed() && !SrcReg.IsDef;
+    const unsigned From = Src.isFixed() ? Src.End : (OwnDefHides ? S : S + 1);
     return reaches(Defs, TRI, SrcReg, DstReg, From, To);
   };
   DDH.addRegionPairEdges(NodeEvents.slice(Src.Begin, Src.End - Src.Begin),
@@ -1251,104 +1286,103 @@ static void addRangePairEdges(DataDependenceHelper &DDH,
                          /*TrackLaneMasks=*/false, Filter);
 }
 
-// Append the TopFixed, Free and BotFixed ranges of the side [Begin, End),
-// whose free range is [FreeBegin, FreeEnd). An unset end of the free range
-// leaves it open at that end.
-static void appendSideRanges(SmallVectorImpl<NodeRange> &Ranges, unsigned Begin,
-                             unsigned End, std::optional<unsigned> FreeBegin,
-                             std::optional<unsigned> FreeEnd) {
-  const unsigned FreeFrom = FreeBegin.value_or(Begin);
-  const unsigned FreeTo = FreeEnd.value_or(End);
-  assert(Begin <= FreeFrom && FreeFrom <= FreeTo && FreeTo <= End &&
-         "Free range must lie within its side");
-  Ranges.push_back({Begin, FreeFrom, /*IsFixed=*/true});
-  Ranges.push_back({FreeFrom, FreeTo, /*IsFixed=*/false});
-  Ranges.push_back({FreeTo, End, /*IsFixed=*/true});
-}
-
 void InterBlockEdges::addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) {
-  // The ranges of both sides in program order.
-  SmallVector<NodeRange, 6> Ranges;
-  const unsigned NumNodes = NodeEvents.size();
-  const unsigned PostBegin = Boundary.value_or(NumNodes);
-  appendSideRanges(Ranges, 0, PostBegin, PreFree.Begin, PreFree.End);
-  appendSideRanges(Ranges, PostBegin, NumNodes, PostFree.Begin, PostFree.End);
-  const FreeDefIndex Defs(NodeEvents, Ranges, *TRI);
+  assert(Sealed && "Edges are built on sealed regions");
+  assert(NodeEvents.size() == Regions.back().End &&
+         "Every node belongs to a region");
+  const FreeDefIndex Defs(NodeEvents, *this, *TRI);
 
-  // Every node of the earlier range precedes every node of the later one.
-  for (unsigned I = 0, E = Ranges.size(); I != E; ++I)
-    for (unsigned J = I + 1; J != E; ++J)
-      if (Ranges[I].IsFixed != Ranges[J].IsFixed)
-        addRangePairEdges(*this, *TRI, NodeEvents, Defs, Ranges[I], Ranges[J]);
+  // Every node of the earlier region precedes every node of the later one.
+  for (unsigned I = 0; I != NumRegions; ++I) {
+    const NodeRegion &Src = Regions[I];
+    for (unsigned J = I + 1; J != NumRegions; ++J) {
+      const NodeRegion &Dst = Regions[J];
+      if (Src.isFixed() != Dst.isFixed())
+        addRangePairEdges(*this, *TRI, NodeEvents, Defs, Src, Dst);
+    }
+  }
 }
 
 bool InterBlockEdges::mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) {
-  if (SafeToIgnoreMemDeps && Boundary && canIgnoreMemDep(SUa, SUb)) {
+  if (SafeToIgnoreMemDeps && canIgnoreMemDep(SUa, SUb)) {
     // Suppress memory edges that cross the pre/post boundary, except between
     // two stores.
-    const bool AIsPost = SUa->NodeNum >= *Boundary;
-    const bool BIsPost = SUb->NodeNum >= *Boundary;
-    if (AIsPost != BIsPost)
+    if (getSide(*SUa) != getSide(*SUb))
       return false;
   }
   return DataDependenceHelper::mayAlias(SUa, SUb, TBAA);
 }
 
-const SUnit *InterBlockEdges::getPreBoundaryNode(MachineInstr *MI) const {
-  const auto Found = PredMap.find(MI);
-  if (Found == PredMap.end()) {
+const InterBlockEdges::NodeRegion *
+InterBlockEdges::findRegion(const SUnit &SU) const {
+  assert(Sealed && "Region queries require sealed regions");
+  if (SU.isBoundaryNode())
     return nullptr;
-  }
+  const auto *const Found = find_if(Regions, [&](const NodeRegion &Region) {
+    return Region.contains(SU.NodeNum);
+  });
+  assert(Found != Regions.end() && "Every node belongs to a region");
+  return Found;
+}
+
+InterBlockEdges::Side InterBlockEdges::getSide(const SUnit &SU) const {
+  // DAG boundary nodes are outside the regions. ExitSU stands for the code
+  // after the post side.
+  const NodeRegion *const Region = findRegion(SU);
+  return Region ? Region->TheSide : Side::Post;
+}
+
+std::optional<InterBlockEdges::Part>
+InterBlockEdges::getPart(const SUnit &SU) const {
+  const NodeRegion *const Region = findRegion(SU);
+  if (!Region)
+    return std::nullopt;
+  return Region->ThePart;
+}
+
+bool InterBlockEdges::is(const SUnit &SU, Side S, std::optional<Part> P) const {
+  const NodeRegion *const Region = findRegion(SU);
+  if (!Region)
+    return S == Side::Post && !P;
+  return Region->TheSide == S && (!P || Region->ThePart == *P);
+}
+
+const SUnit *InterBlockEdges::getNode(Side S, MachineInstr *MI) const {
+  assert(Sealed && "Node queries require sealed regions");
+  const IndexMap &Nodes = S == Side::Pre ? PredMap : SuccMap;
+  const auto Found = Nodes.find(MI);
+  if (Found == Nodes.end())
+    return nullptr;
   return &SUnits.at(Found->second);
 }
 
-const SUnit *InterBlockEdges::getPostBoundaryNode(MachineInstr *MI) const {
-  const auto Found = SuccMap.find(MI);
-  if (Found == SuccMap.end()) {
-    return nullptr;
-  }
-  return &SUnits.at(Found->second);
+InterBlockEdges::BoundaryDistances &InterBlockEdges::getDepths(Side S) {
+  return S == Side::Pre ? PreDepths : PostDepths;
 }
 
-bool InterBlockEdges::isPredecessorNode(const SUnit *SU) const {
-  return Boundary ? SU->NodeNum < *Boundary : true;
+const InterBlockEdges::BoundaryDistances &
+InterBlockEdges::getDepths(Side S) const {
+  return S == Side::Pre ? PreDepths : PostDepths;
 }
 
-bool InterBlockEdges::isFixedPreBoundaryNode(const SUnit *SU) const {
-  return PreFree.End && SU->NodeNum >= *PreFree.End && isPredecessorNode(SU);
-}
-
-bool InterBlockEdges::isFixedPostBoundaryNode(const SUnit *SU) const {
-  return PostFree.Begin && SU->NodeNum < *PostFree.Begin &&
-         isPostBoundaryNode(SU);
-}
-
-bool InterBlockEdges::isFreePostBoundaryNode(const SUnit *SU) const {
-  return !SU->isBoundaryNode() && isPostBoundaryNode(SU) && !isFixedNode(*SU);
-}
-
-bool InterBlockEdges::isPostBoundaryNode(const SUnit *SU) const {
-  return Boundary ? SU->NodeNum >= *Boundary : false;
+std::optional<int> InterBlockEdges::getBoundaryDistance(const SUnit &SU) const {
+  return getDepths(getSide(SU)).getDistance(&SU);
 }
 
 void InterBlockEdges::clear() {
   clearDAG();
-  Boundary = {};
+  Regions = makeEmptyRegions();
+  Sealed = false;
   // updatePerSuccEdges rebuilds this object in place. addNode uses emplace, so
   // a stale index would keep pointing at whatever instruction now occupies it.
   PredMap.clear();
   SuccMap.clear();
   PostDepths.reset();
   PreDepths.reset();
-  PreFree.clear();
-  PostFree.clear();
 }
 
 std::map<unsigned, int> InterBlockEdges::computePreHeights() const {
   std::map<unsigned, int> PreHeights;
-  if (!Boundary)
-    return PreHeights;
-
   auto HeightOf = [&PreHeights](unsigned NodeNum) {
     const auto It = PreHeights.find(NodeNum);
     return It != PreHeights.end() ? It->second : 0;
@@ -1357,16 +1391,16 @@ std::map<unsigned, int> InterBlockEdges::computePreHeights() const {
   // NodeNum is topological, so a reverse walk settles every successor before
   // the node that depends on it.
   for (const SUnit &SU : reverse(SUnits)) {
-    if (SU.NodeNum >= *Boundary)
+    if (getSide(SU) == Side::Post)
       continue;
     int Height = 0;
     for (const SDep &Dep : SU.Succs) {
-      // Cut the chain at the boundary. ExitSU is covered as well, its NodeNum
-      // being larger than any real node's.
-      const unsigned SuccNum = Dep.getSUnit()->NodeNum;
-      if (SuccNum >= *Boundary)
+      // Cut the chain at the boundary. ExitSU is on the post side as well.
+      const SUnit &Succ = *Dep.getSUnit();
+      if (getSide(Succ) == Side::Post)
         continue;
-      Height = std::max(Height, Dep.getSignedLatency() + HeightOf(SuccNum));
+      Height =
+          std::max(Height, Dep.getSignedLatency() + HeightOf(Succ.NodeNum));
     }
     if (Height > 0)
       PreHeights[SU.NodeNum] = Height;

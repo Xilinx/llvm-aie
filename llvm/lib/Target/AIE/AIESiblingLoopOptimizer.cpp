@@ -25,6 +25,8 @@
 #define DEBUG_BLOCKS(X) DEBUG_WITH_TYPE("sched-blocks", X)
 
 using namespace llvm;
+using Side = AIE::InterBlockEdges::Side;
+using Part = AIE::InterBlockEdges::Part;
 
 /// Check if a MachineBasicBlock contains any non-delayed scheduling barriers
 /// among its non-terminator instructions. Such barriers (e.g.
@@ -106,26 +108,29 @@ static int calculateSchedulingSlack(const BlockState &EpilogueBS,
   // Including them ensures WAW/WAR edges from in-flight inner-loop results
   // to prologue instructions are captured — see the NStages ≥ 2 comment
   // in run() for the correctness argument.
+  InterBlockEdges::RegionBuilder Builder(Edges);
+  Builder.beginRegion(Side::Pre, Part::Free);
   for (MachineInstr *MI : EpilogueBS.TopInsert.Clones) {
-    Edges.addNode(MI);
+    Builder.addNode(MI);
   }
 
   // Add pre-boundary nodes (Epilogue instructions in semantic order)
   for (MachineInstr *MI : EpilogueRegion.getFreeInstructions()) {
-    Edges.addNode(MI);
+    Builder.addNode(MI);
   }
 
-  Edges.markBoundary();
+  Builder.beginRegion(Side::Post, Part::Free);
 
   // Add post-boundary nodes (Prologue instructions in semantic order)
   for (MachineInstr *MI : PrologueRegion.getFreeInstructions()) {
-    Edges.addNode(MI);
+    Builder.addNode(MI);
   }
 
   // Add post-boundary nodes from BottomInsert clones (SWP prologue clones)
   for (MachineInstr *MI : PrologueBS.BottomInsert.Clones) {
-    Edges.addNode(MI);
+    Builder.addNode(MI);
   }
+  Builder.finish();
 
   Edges.buildEdges();
 
@@ -137,7 +142,7 @@ static int calculateSchedulingSlack(const BlockState &EpilogueBS,
   int Height = 1;
   for (const auto &Bundle : reverse(EpilogueBundles)) {
     for (MachineInstr *PreBoundaryMI : Bundle.getInstrs()) {
-      const SUnit *Pred = Edges.getPreBoundaryNode(PreBoundaryMI);
+      const SUnit *Pred = Edges.getNode(Side::Pre, PreBoundaryMI);
       if (!Pred)
         continue;
 
@@ -145,7 +150,7 @@ static int calculateSchedulingSlack(const BlockState &EpilogueBS,
         SUnit *Succ = SDep.getSUnit();
 
         // Only consider cross-boundary edges (to post-boundary nodes)
-        if (!Edges.isPostBoundaryNode(Succ))
+        if (!Edges.is(*Succ, Side::Post))
           continue;
 
         const MachineInstr *PostBoundaryMI = Succ->getInstr();
@@ -183,14 +188,14 @@ static int calculateSchedulingSlack(const BlockState &EpilogueBS,
   // values — continuing the count from where the free instructions ended.
   for (const auto &Bundle : reverse(EpilogueBS.TopInsert.Bundles)) {
     for (MachineInstr *PreBoundaryMI : Bundle.getInstrs()) {
-      const SUnit *Pred = Edges.getPreBoundaryNode(PreBoundaryMI);
+      const SUnit *Pred = Edges.getNode(Side::Pre, PreBoundaryMI);
       if (!Pred)
         continue;
 
       for (const auto &SDep : Pred->Succs) {
         SUnit *Succ = SDep.getSUnit();
 
-        if (!Edges.isPostBoundaryNode(Succ))
+        if (!Edges.is(*Succ, Side::Post))
           continue;
 
         const MachineInstr *PostBoundaryMI = Succ->getInstr();

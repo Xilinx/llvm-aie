@@ -20,6 +20,9 @@
 
 namespace llvm::AIE {
 
+using Side = InterBlockEdges::Side;
+using Part = InterBlockEdges::Part;
+
 // Resetting aie-interblock-latency will use worst case instruction latencies
 // on ExitSU edges. This reverts to the 'classical' safety margin for
 // interblock scheduling
@@ -40,7 +43,7 @@ static cl::opt<bool> LoopExitDepth(
 /// behind the ExitSU executes after all of those iterations.
 static int getExitDepth(const InterBlockEdges &SE,
                         const InterBlockScheduling &IB) {
-  const int OnePass = SE.getPostDepths().getRegionMax() + 1;
+  const int OnePass = SE.getDepths(Side::Post).getRegionMax() + 1;
   MachineBasicBlock *SuccMBB = SE.getSucc();
   // Only an edge entering the loop counts; the back edge is not an entry.
   if (!LoopExitDepth || !SuccMBB || SuccMBB == SE.getPred())
@@ -157,8 +160,8 @@ int MaxLatencyFinder::computeEffectiveLatency(MachineInstr &MI) {
                << (SE.getPred() ? SE.getPred()->getNumber() : -1) << " Succ="
                << (SE.getSucc() ? SE.getSucc()->getNumber() : -1) << "\n");
     LLVM_DEBUG(dbgs() << format("Successor %d PostRegionMaxDepth=%d\n", SuccNo,
-                                SE.getPostDepths().getRegionMax()));
-    const SUnit *Pred = SE.getPreBoundaryNode(&MI);
+                                SE.getDepths(Side::Post).getRegionMax()));
+    const SUnit *Pred = SE.getNode(Side::Pre, &MI);
     if (!Pred) {
       LLVM_DEBUG(
           dbgs() << "   No pre-boundary node for this successor, skip\n");
@@ -172,15 +175,15 @@ int MaxLatencyFinder::computeEffectiveLatency(MachineInstr &MI) {
     for (const SDep &Dep : Pred->Succs) {
       SUnit *Succ = Dep.getSUnit();
       int Depth;
-      if (SE.isPredecessorNode(Succ)) {
+      if (SE.is(*Succ, Side::Pre)) {
         // Remaining latency is EdgeLat minus a recorded cycle. Only
         // the loop tail and the prologue clones have a pre-depth.
-        if (!SE.isFixedPreBoundaryNode(Succ)) {
+        if (!SE.is(*Succ, Side::Pre, Part::BotFixed)) {
           LLVM_DEBUG(dbgs() << "   SU" << Succ->NodeNum
                             << " has no pre-depth, skip\n");
           continue;
         }
-        const std::optional<int> PreDepth = SE.getPreDepths().getDistance(Succ);
+        const std::optional<int> PreDepth = SE.getBoundaryDistance(*Succ);
         assert(PreDepth && "Fixed pre-boundary node has no recorded depth");
         Depth = *PreDepth;
       } else {
@@ -189,7 +192,7 @@ int MaxLatencyFinder::computeEffectiveLatency(MachineInstr &MI) {
         // instruction node the depth is its scheduled cycle within the block.
         Depth = Succ->isBoundaryNode()
                     ? ExitDepth
-                    : SE.getPostDepths().getDistanceOr(Succ, 0);
+                    : SE.getBoundaryDistance(*Succ).value_or(0);
       }
       const int EdgeLat = Dep.getSignedLatency();
       const int Remaining = EdgeLat - Depth;
@@ -254,13 +257,11 @@ unsigned MaxLatencyFinder::operator()(MachineInstr &MI) {
 int computeMinEntryLatency(const SUnit &EdgeSU, const InterBlockEdges &Edges) {
   int MaxDepth = 0;
   for (const SDep &PredEdge : EdgeSU.Preds) {
-    const SUnit *PredSU = PredEdge.getSUnit();
-    const InterBlockEdges::BoundaryDistances &Depths =
-        Edges.isPredecessorNode(PredSU) ? Edges.getPreDepths()
-                                        : Edges.getPostDepths();
-    const std::optional<int> PredDepth = Depths.getDistance(PredSU);
-    MaxDepth = std::max(
-        MaxDepth, PredDepth ? *PredDepth + PredEdge.getSignedLatency() : 0);
+    const std::optional<int> PredDistance =
+        Edges.getBoundaryDistance(*PredEdge.getSUnit());
+    MaxDepth = std::max(MaxDepth, PredDistance ? *PredDistance +
+                                                     PredEdge.getSignedLatency()
+                                               : 0);
   }
   return MaxDepth;
 }

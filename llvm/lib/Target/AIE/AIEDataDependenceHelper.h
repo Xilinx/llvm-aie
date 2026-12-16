@@ -24,6 +24,7 @@
 #include "llvm/MC/LaneBitmask.h"
 #include "llvm/MC/MCRegisterInfo.h"
 #include <algorithm>
+#include <array>
 #include <map>
 #include <optional>
 
@@ -78,9 +79,9 @@ class DataDependenceHelper : public ScheduleDAGInstrs {
 
   void schedule() override {};
 
-  // Copies of ScheduleDAGInstrs register-dependency builders, now instance
-  // methods so their call sites are visible in this class for future
-  // latency centralization.
+  // These are streamlined copies of ScheduleDAGInstrs register-dependency
+  // builders. The state for the edge building traversal is no longer part
+  // of the resulting DDG.
   void addPhysRegDataDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
   void addPhysRegDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
   void addVRegDefDeps(const BuildState &S, SUnit *SU, unsigned OperIdx);
@@ -307,11 +308,11 @@ public:
 };
 
 /// This class generates all edges between nodes in two flow-adjacent regions.
-/// The nodes are added in forward flow order, marking the boundary at the
-/// appropriate point. Since the same MachineInstruction may be present in the
-/// predecessor and the successor in case of a self-edge, we keep separate maps
-/// of pre- and post- boundary nodes. They disambiguate the pre- and
-/// post-boundary SUnits, identified by their NodeNum.
+/// A RegionBuilder adds the nodes in forward flow order, region by region,
+/// and seals the regions when finished. Since the same MachineInstruction may
+/// be present in the predecessor and the successor in case of a self-edge, we
+/// keep separate maps of pre- and post- boundary nodes. They disambiguate the
+/// pre- and post-boundary SUnits, identified by their NodeNum.
 ///
 /// When SafeToIgnoreMemDeps is set, memory-alias edges that cross the
 /// pre/post boundary are suppressed via a mayAlias() override, except
@@ -336,31 +337,29 @@ public:
 ///   | PostDepth   0   1   2
 ///   v
 ///
-/// Each side is further cut into TopFixed, Free and BotFixed by its FreeRange:
-/// the NodeNums of its first free node (Begin) and of its first BotFixed node
-/// (End). Any range may be empty. An unset marker leaves the free range open
-/// at that end, so a side without markers is all free.
+/// Each side is cut into the regions TopFixed, Free and BotFixed, each a range
+/// of NodeNums that may be empty. Regions describes all six in program order.
 ///
 ///   | TopFixed   epilogue clones of a one-region predecessor, no depth
-/// ----- PreFree.Begin
+/// ----- begin of (Pre, Free)
 ///   | Free       predecessor bottom-region instructions
-/// ----- PreFree.End
+/// ----- begin of (Pre, BotFixed)
 ///   | BotFixed   prologue clones or the loop tail, PreDepth -3 -2 -1
-/// ----- Boundary
+/// ----- begin of (Post, TopFixed): the CFG boundary
 ///   | TopFixed   epilogue clones, PostDepth 0 1 2
-/// ----- PostFree.Begin
+/// ----- begin of (Post, Free)
 ///   | Free       successor top-region instructions
-/// ----- PostFree.End
+/// ----- begin of (Post, BotFixed)
 ///   | BotFixed   prologue clones of a one-region successor, no depth
 ///
 /// Each side is a BoundaryDistances object: a vector of those signed
 /// distances, indexed by NodeNum relative to the start of that side (0 for
-/// pre-boundary, Boundary for post-boundary), plus a region maximum. Call
-/// allocateDepths() once all nodes are added so the vectors are sized to each
-/// side. An absent entry means that node has no stored distance. Recording an
-/// instruction that is not in the matching pre/post index is ignored for the
-/// vector but still updates the region maximum. The no-instruction overload
-/// exists for empty bundles (NOPs). Negative distances are allowed.
+/// pre-boundary, the CFG boundary for post-boundary), plus a region maximum.
+/// RegionBuilder::finish() sizes the vectors to each side. An absent entry
+/// means that node has no stored distance. Recording an instruction that is
+/// not in the matching pre/post index is ignored for the vector but still
+/// updates the region maximum. The no-instruction overload exists for empty
+/// bundles (NOPs). Negative distances are allowed.
 ///
 /// In practice, SUnits and their dependences are invariant after first
 /// construction. PostDepth is variant, and lazily re-evaluated by algorithms
@@ -372,6 +371,30 @@ class InterBlockEdges : public DataDependenceHelper {
   using IndexMap = std::map<MachineInstr *, unsigned>;
 
 public:
+  /// The side of the CFG boundary: the predecessor or the successor block.
+  enum class Side { Pre, Post };
+
+  /// The part of a side, in program order. Fixed parts have their cycles set,
+  /// e.g. the SWP epilogue at the top of a block, the SWP prologue at its
+  /// bottom, or the head or tail of a pipelined loop. Any part may be empty.
+  enum class Part { TopFixed, Free, BotFixed };
+
+  /// Adds the nodes of an InterBlockEdges region by region.
+  class RegionBuilder;
+
+  /// A range of NodeNums [Begin, End) that forms part ThePart of side
+  /// TheSide. Any region may be empty.
+  class NodeRegion {
+  public:
+    unsigned Begin = 0;
+    unsigned End = 0;
+    Side TheSide = Side::Pre;
+    Part ThePart = Part::TopFixed;
+
+    bool isFixed() const;
+    bool contains(unsigned NodeNum) const;
+  };
+
   /// Per-node signed cycle distances from the CFG boundary for one side,
   /// indexed by NodeNum - Base, plus the maximum distance recorded for that
   /// region. \p Nodes maps a MachineInstr to its SUnit NodeNum.
@@ -405,12 +428,6 @@ public:
     /// an empty bundle.
     void record(int Dist) { RegionMax = std::max(RegionMax, Dist); }
 
-    /// Recorded distance of \p SU, or \p Default if none has been recorded (for
-    /// example, the instruction is beyond the conflict horizon).
-    int getDistanceOr(const SUnit *SU, int Default) const {
-      return getDistance(SU).value_or(Default);
-    }
-
     /// Recorded distance of \p SU, or nullopt if none has been recorded or
     /// \p SU is outside this side (e.g. ExitSU).
     std::optional<int> getDistance(const SUnit *SU) const;
@@ -423,31 +440,16 @@ private:
   MachineBasicBlock *Pred = nullptr;
   // The successor block feeding instructions after the boundary.
   MachineBasicBlock *Succ = nullptr;
-  // The boundary between Pred and Succ nodes. Boundary holds the index of
-  // the first post-boundary node. This is equal to its NodeNum.
-  std::optional<unsigned> Boundary;
-  /// Free range of one side, [Begin, End). Nodes of that side outside it are
-  /// fixed. An unset end leaves the range open there.
-  struct FreeRange {
-    std::optional<unsigned> Begin;
-    std::optional<unsigned> End;
-
-    bool isFixed(unsigned NodeNum) const {
-      return (Begin && NodeNum < *Begin) || (End && NodeNum >= *End);
-    }
-    void clear() {
-      Begin.reset();
-      End.reset();
-    }
-  };
-
-  FreeRange PreFree;
-  FreeRange PostFree;
-
-  FreeRange &currentFreeRange() { return Boundary ? PostFree : PreFree; }
-  const FreeRange &freeRangeOf(const SUnit &SU) const {
-    return isPredecessorNode(&SU) ? PreFree : PostFree;
-  }
+  // The number of regions: three parts on each of the two sides.
+  static constexpr unsigned NumPartsPerSide = 3;
+  static constexpr unsigned NumRegions = 2 * NumPartsPerSide;
+  // The regions of both sides in program order, indexed by getRegionIndex().
+  // Their side and part are set on construction; a RegionBuilder sets their
+  // ranges. The CFG boundary is the begin of the post side's TopFixed region.
+  std::array<NodeRegion, NumRegions> Regions;
+  // True once a RegionBuilder has finished. Queries require it, and no
+  // nodes can be added afterwards.
+  bool Sealed = false;
   // When true, memory edges crossing the boundary are suppressed.
   bool SafeToIgnoreMemDeps = false;
 
@@ -458,6 +460,22 @@ private:
   BoundaryDistances PreDepths{PredMap};
   /// Signed distances of post-boundary SUnits (first cycle is 0).
   BoundaryDistances PostDepths{SuccMap};
+
+  /// The index of part P of side S in Regions, in program order.
+  static unsigned getRegionIndex(Side S, Part P);
+
+  /// Empty regions, with the side and part of each index set.
+  static std::array<NodeRegion, NumRegions> makeEmptyRegions();
+
+  /// The NodeNum of the CFG boundary, i.e. of the first post-boundary node.
+  unsigned getBoundaryNodeNum() const;
+
+  /// The region that SU is in, null for DAG boundary nodes such as ExitSU.
+  const NodeRegion *findRegion(const SUnit &SU) const;
+
+  /// Add a node for MI to side S, unless MI is a debug or pseudo-probe
+  /// instruction, which get no node. Used by RegionBuilder.
+  void addNode(Side S, MachineInstr *MI);
 
   bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) override;
 
@@ -471,28 +489,10 @@ public:
                   MachineBasicBlock *Pred = nullptr,
                   MachineBasicBlock *Succ = nullptr)
       : DataDependenceHelper(Context, true, true), Pred(Pred), Succ(Succ),
-        SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {}
+        Regions(makeEmptyRegions()), SafeToIgnoreMemDeps(SafeToIgnoreMemDeps) {}
 
   MachineBasicBlock *getPred() const { return Pred; }
   MachineBasicBlock *getSucc() const { return Succ; }
-
-  /// Add a MI as a Node to the DAG.
-  void addNode(MachineInstr *MI);
-
-  /// Mark the boundary between the predecessor block and the successor block.
-  /// Nodes added before are part of the predecessor, nodes added after are
-  /// part of the successor.
-  void markBoundary();
-
-  /// Pre-size PreDepths and PostDepths to the pre- and post-boundary NodeNum
-  /// ranges. Call after every node has been added and before recording depths.
-  void allocateDepths();
-
-  /// Start and end the free range of the current side: the predecessor
-  /// before markBoundary(), the successor after it. Nodes added before
-  /// markFreeBegin() are TopFixed, nodes added after markFreeEnd() BotFixed.
-  void markFreeBegin();
-  void markFreeEnd();
 
   /// To iterate forward across the SUnits of the underlying DDG.
   auto begin() { return SUnits.begin(); }
@@ -500,39 +500,22 @@ public:
   auto end() { return SUnits.end(); }
   auto end() const { return SUnits.end(); }
 
-  /// The following two methods are used to find the cross-boundary edges,
-  /// by starting from a pre-boundary node and selecting its successor edges
-  /// that connect to a post-boundary node.
-  /// ---
-  /// Retrieve the SUnit that represents MI's instance before the
-  /// boundary, null if not found.
-  const SUnit *getPreBoundaryNode(MachineInstr *MI) const;
+  /// The side of the CFG boundary that a node is on. DAG boundary nodes such
+  /// as ExitSU are on the post side.
+  Side getSide(const SUnit &SU) const;
 
-  /// Retrieve the SUnit that represents MI's instance after the
-  /// boundary, null if not found.
-  const SUnit *getPostBoundaryNode(MachineInstr *MI) const;
+  /// The part of its side that a node is in, nullopt for DAG boundary nodes.
+  std::optional<Part> getPart(const SUnit &SU) const;
 
-  /// Check whether SU represents an instruction before the boundary.
-  bool isPredecessorNode(const SUnit *SU) const;
+  /// True if SU is on side S and, if P is given, in part P of that side.
+  bool is(const SUnit &SU, Side S, std::optional<Part> P = std::nullopt) const;
 
-  /// True when SU is a BotFixed pre-boundary node: its NodeNum is at or after
-  /// PreFree.End and still before the CFG boundary. These carry PreDepth.
-  bool isFixedPreBoundaryNode(const SUnit *SU) const;
+  /// The node of MI's instance on side S, null if not found. The same
+  /// instruction may have a node on both sides of a self-edge.
+  const SUnit *getNode(Side S, MachineInstr *MI) const;
 
-  /// True when SU is a TopFixed post-boundary node: at or after the CFG
-  /// boundary and before PostFree.Begin. These are the successor's epilogue
-  /// clones and carry PostDepth.
-  bool isFixedPostBoundaryNode(const SUnit *SU) const;
-
-  /// True when SU is a free post-boundary node: an instruction of the
-  /// successor's free range, not ExitSU or another DAG boundary node.
-  bool isFreePostBoundaryNode(const SUnit *SU) const;
-
-  /// True when SU lies outside the free range of its side.
+  /// True when SU lies outside the free part of its side.
   bool isFixedNode(const SUnit &SU) const override;
-
-  /// Check whether SU represents an instruction after the boundary.
-  bool isPostBoundaryNode(const SUnit *SU) const;
 
   /// Pre-boundary height interface.
   /// Return the longest dependence chain that leads from each pre-boundary
@@ -547,13 +530,56 @@ public:
   /// not depend on the predecessor being scheduled.
   std::map<unsigned, int> computePreHeights() const;
 
-  BoundaryDistances &getPreDepths() { return PreDepths; }
-  const BoundaryDistances &getPreDepths() const { return PreDepths; }
-  BoundaryDistances &getPostDepths() { return PostDepths; }
-  const BoundaryDistances &getPostDepths() const { return PostDepths; }
+  /// The signed cycle distances of the nodes on side S to the boundary.
+  BoundaryDistances &getDepths(Side S);
+  const BoundaryDistances &getDepths(Side S) const;
 
-  // Clear DAG and recorded depths.
+  /// The signed distance in cycles of SU to the CFG boundary, positive in
+  /// program order: 0 for the first cycle after the boundary, -1 for the last
+  /// cycle before it. Nullopt if none is recorded, e.g. for ExitSU or beyond
+  /// the conflict horizon.
+  std::optional<int> getBoundaryDistance(const SUnit &SU) const;
+
+  // Clear DAG, regions and recorded depths, so that a new RegionBuilder can
+  // rebuild this object in place.
   void clear();
+};
+
+/// Adds the nodes of an InterBlockEdges in program order, region by region,
+/// and seals its regions when finished. It lives on the stack of the code
+/// that builds the edges, and is the only way to add nodes.
+///
+/// Building starts in the TopFixed region of the pre side. Regions are begun
+/// in program order: the TopFixed, Free and BotFixed parts of the pre side,
+/// then those of the post side. Regions that are skipped stay empty, and
+/// beginning the current region again has no effect.
+class InterBlockEdges::RegionBuilder {
+  InterBlockEdges &Edges;
+  // The region that addNode() appends to, as an index into Regions. Building
+  // starts in the first region, which begins at NodeNum 0.
+  unsigned Current = 0;
+  // The side of the current region. It changes when the first region of the
+  // post side is begun.
+  Side CurrentSide = Side::Pre;
+
+  // Advance Current to Index, closing each region and opening the next one
+  // at the current number of nodes. Regions in between stay empty, and
+  // advancing to the current region does nothing.
+  void advanceTo(unsigned Index);
+
+public:
+  explicit RegionBuilder(InterBlockEdges &Edges);
+
+  /// Start part P of side S. Nodes added from now on belong to it.
+  void beginRegion(Side S, Part P);
+
+  /// Add a node for MI to the current region. Debug and pseudo-probe
+  /// instructions get no node, so getNode() returns null for them.
+  void addNode(MachineInstr *MI);
+
+  /// Close the remaining regions, seal them and size the depth tables.
+  /// Depths can be recorded afterwards.
+  void finish();
 };
 
 } // namespace AIE
