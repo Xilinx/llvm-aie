@@ -8,20 +8,29 @@
 ; RUN:     -aie-outer-loop-pipelining-lean-stage0 \
 ; RUN:     -stop-after=aie-outer-loop-pipeliner -o - %s | FileCheck %s --check-prefix=LEAN
 ; RUN: llc -mtriple=aie4 -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
+; RUN:     -aie-outer-loop-pipelining-lean-stage0 -aie-outer-loop-pipelining-speculative \
+; RUN:     -stop-after=aie-outer-loop-pipeliner -o - %s | FileCheck %s --check-prefix=SPEC
+; RUN: llc -mtriple=aie4 -O2 -aie-enable-outer-loop-pointer-opt=false -aie-enable-outer-loop-pipelining \
 ; RUN:     -aie-outer-loop-pipelining-split-prologue=false \
 ; RUN:     -stop-after=aie-outer-loop-pipeliner -o - %s | FileCheck %s --check-prefix=NOSPLIT
 
-; Two pointer streams feed the inner loop. %a.val is a plain vector load.
-; %b.val only feeds insert.staging, which AIE4 fuses with its load into one
-; load-to-staging. Each stream's inner-loop start step is one GEP past the
-; outer pointer PHI.
+; Two pointer streams feed the inner loop. %a.val is a plain vector load, so
+; lean stage 0 prefetches it. %b.val only feeds insert.staging, which AIE4
+; fuses with its load into one load-to-staging; lean stage 0 keeps that load in
+; stage 1 next to the insert.
 ;
-; Lean stage 0 currently prefetches both loads and both start steps. The
-; prefetched %b.val reaches insert.staging through a stage-0 merge PHI, so the
-; load can no longer fuse with the insert.
+; Each stream's inner-loop start step is one GEP past the outer pointer PHI.
+; %a.start is promoted to stage 0: every top-block access through %a.ptr is in
+; stage 0. %b.start stays in stage 1: the stage-1 load of %b.val still
+; addresses through %b.ptr, and promoting the step would keep two loop-carried
+; copies of the B pointer alive.
+;
+; With a speculative last iteration, lean stage 0 keeps its previous selection:
+; both loads and both start steps are prefetched, and %b.val reaches
+; insert.staging through a stage-0 merge PHI.
 ;
 ; Without lean stage 0, the side-effecting insert keeps the stage-0 collection
-; empty and both start steps are the only stage-0 candidates; they are
+; empty and both start steps are the only stage-0 candidates; they are still
 ; promoted there.
 
 declare void @llvm.aie4.insert.staging.bf16.I1024(<64 x bfloat>, i32, i32)
@@ -75,20 +84,38 @@ exit:
 ; LEAN-LABEL: stage0.top:
 ; LEAN-NEXT:    [[A_VAL:%.*]] = load <16 x i32>, ptr %a, align 64
 ; LEAN-NEXT:    [[A_START:%.*]] = getelementptr inbounds i8, ptr %a, i32 64
-; LEAN-NEXT:    [[B_VAL:%.*]] = load <64 x bfloat>, ptr %b, align 128
-; LEAN-NEXT:    [[B_START:%.*]] = getelementptr inbounds i8, ptr %b, i32 128
 ; LEAN-NOT:     load
 ; LEAN-NOT:     getelementptr
 ; LEAN:         br label %steady.stage1.top
 ; LEAN-LABEL: steady.stage1.top:
+; LEAN:         [[B_PTR:%.*]] = phi ptr {{.*}}[ %b, %stage0.top ]
 ; LEAN:         [[A_START_PHI:%.*]] = phi ptr [ [[A_START]], %stage0.top ]
-; LEAN-NEXT:    [[B_VAL_PHI:%.*]] = phi <64 x bfloat> [ [[B_VAL]], %stage0.top ]
-; LEAN-NEXT:    [[B_START_PHI:%.*]] = phi ptr [ [[B_START]], %stage0.top ]
-; LEAN-NOT:     load
-; LEAN:         call void @llvm.aie4.insert.staging.bf16.I1024(<64 x bfloat> [[B_VAL_PHI]], i32 0, i32 2)
+; LEAN-NOT:     load <16 x i32>
+; LEAN:         [[B_VAL:%.*]] = load <64 x bfloat>, ptr [[B_PTR]], align 128
+; LEAN-NEXT:    [[B_START:%.*]] = getelementptr inbounds i8, ptr [[B_PTR]], i32 128
+; LEAN-NEXT:    call void @llvm.aie4.insert.staging.bf16.I1024(<64 x bfloat> [[B_VAL]], i32 0, i32 2)
 ; LEAN-LABEL: steady.stage1.inner.inner.header:
 ; LEAN-NEXT:    phi ptr [ [[A_START_PHI]], %steady.stage1.top ]
-; LEAN-NEXT:    phi ptr [ [[B_START_PHI]], %steady.stage1.top ]
+; LEAN-NEXT:    phi ptr [ [[B_START]], %steady.stage1.top ]
+
+; SPEC-LABEL: stage0.top:
+; SPEC-NEXT:    [[A_VAL:%.*]] = load <16 x i32>, ptr %a, align 64
+; SPEC-NEXT:    [[A_START:%.*]] = getelementptr inbounds i8, ptr %a, i32 64
+; SPEC-NEXT:    [[B_VAL:%.*]] = load <64 x bfloat>, ptr %b, align 128
+; SPEC-NEXT:    [[B_START:%.*]] = getelementptr inbounds i8, ptr %b, i32 128
+; SPEC-NOT:     load
+; SPEC-NOT:     getelementptr
+; SPEC:         br label %steady.stage1.top
+; SPEC-LABEL: steady.stage1.top:
+; SPEC:         [[A_START_PHI:%.*]] = phi ptr [ [[A_START]], %stage0.top ]
+; SPEC-NEXT:    [[B_VAL_PHI:%.*]] = phi <64 x bfloat> [ [[B_VAL]], %stage0.top ]
+; SPEC-NEXT:    [[B_START_PHI:%.*]] = phi ptr [ [[B_START]], %stage0.top ]
+; SPEC-NOT:     load
+; SPEC:         call void @llvm.aie4.insert.staging.bf16.I1024(<64 x bfloat> [[B_VAL_PHI]], i32 0, i32 2)
+; SPEC-LABEL: steady.stage1.inner.inner.header:
+; SPEC-NEXT:    phi ptr [ [[A_START_PHI]], %steady.stage1.top ]
+; SPEC-NEXT:    phi ptr [ [[B_START_PHI]], %steady.stage1.top ]
+; SPEC-NOT:     lastiter
 
 ; NOSPLIT-LABEL: stage0.top:
 ; NOSPLIT-NEXT:    [[A_START:%.*]] = getelementptr inbounds i8, ptr %a, i32 64

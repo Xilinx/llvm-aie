@@ -47,6 +47,15 @@ public:
     return false;
   }
 
+  /// Returns true when \p I is a target intrinsic that instruction selection
+  /// fuses with the plain load feeding it into a single load instruction.
+  /// Lean stage 0 keeps such a load in stage 1 next to \p I: prefetching the
+  /// load alone would break the fusion and carry its value across the stage
+  /// boundary, costing an extra register move.
+  virtual bool isLoadFusingIntrinsic(const Instruction &I) const {
+    return false;
+  }
+
   /// Returns true for the target's multidimensional address-increment
   /// intrinsics, the pointer updates that are safe to move along with the
   /// loads they feed.
