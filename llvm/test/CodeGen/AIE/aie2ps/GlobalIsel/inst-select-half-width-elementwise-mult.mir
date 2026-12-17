@@ -7,10 +7,14 @@
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 #
 # Element-wise I1024_I1024_ACC2048 mac/msc/mul/negmul whose vector operands
-# both have an undef high half select the full-width Y_Y instructions.
+# both have an undef high half select the cm_half X_X instructions on the low
+# accumulator half.
 #
 # RUN: llc -mtriple=aie2ps -run-pass=instruction-select %s \
-# RUN:   -verify-machineinstrs -o - | FileCheck %s
+# RUN:   -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,ISEL
+# RUN: llc -mtriple=aie2ps \
+# RUN:   -run-pass=instruction-select,peephole-opt,dead-mi-elimination %s \
+# RUN:   -verify-machineinstrs -o - | FileCheck %s --check-prefixes=CHECK,CLEANUP
 
 ---
 name: mul_mac_chain_undef_high
@@ -21,21 +25,37 @@ body: |
   bb.0:
     liveins: $x0, $x2, $x4
 
-    ; CHECK-LABEL: name: mul_mac_chain_undef_high
-    ; CHECK: liveins: $x0, $x2, $x4
-    ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: %a:exe = COPY $x0
-    ; CHECK-NEXT: %b:exe = COPY $x2
-    ; CHECK-NEXT: %c:exe = COPY $x4
-    ; CHECK-NEXT: %undef:exo = IMPLICIT_DEF
-    ; CHECK-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
-    ; CHECK-NEXT: %a_pad:vec1024 = REG_SEQUENCE %a, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %b_pad:vec1024 = REG_SEQUENCE %b, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %c_pad:vec1024 = REG_SEQUENCE %c, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %mul:acc2048 = VMUL_vmul_vmul_cm_core_Y_Y %a_pad, %b_pad, %conf
-    ; CHECK-NEXT: %mac:acc2048 = VMAC_vmac_vmul_cm_core_Y_Y %mul, %c_pad, %b_pad, %conf
-    ; CHECK-NEXT: $dm0 = COPY %mac
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dm0
+    ; ISEL-LABEL: name: mul_mac_chain_undef_high
+    ; ISEL: liveins: $x0, $x2, $x4
+    ; ISEL-NEXT: {{  $}}
+    ; ISEL-NEXT: %a:vec512 = COPY $x0
+    ; ISEL-NEXT: %b:vec512 = COPY $x2
+    ; ISEL-NEXT: %c:vec512 = COPY $x4
+    ; ISEL-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; ISEL-NEXT: [[VMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; ISEL-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; ISEL-NEXT: %mul:acc2048 = REG_SEQUENCE [[VMUL_vmul_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
+    ; ISEL-NEXT: [[COPY:%[0-9]+]]:ecml = COPY %mul.sub_1024_acc_lo
+    ; ISEL-NEXT: [[VMAC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMAC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %c, %b, %conf
+    ; ISEL-NEXT: [[DEF1:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; ISEL-NEXT: %mac:acc2048 = REG_SEQUENCE [[VMAC_vmac_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF1]], %subreg.sub_1024_acc_hi
+    ; ISEL-NEXT: $dm0 = COPY %mac
+    ; ISEL-NEXT: PseudoRET implicit $lr, implicit $dm0
+    ;
+    ; CLEANUP-LABEL: name: mul_mac_chain_undef_high
+    ; CLEANUP: liveins: $x0, $x2, $x4
+    ; CLEANUP-NEXT: {{  $}}
+    ; CLEANUP-NEXT: %a:vec512 = COPY $x0
+    ; CLEANUP-NEXT: %b:vec512 = COPY $x2
+    ; CLEANUP-NEXT: %c:vec512 = COPY $x4
+    ; CLEANUP-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; CLEANUP-NEXT: [[VMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; CLEANUP-NEXT: [[COPY:%[0-9]+]]:ecml = COPY [[VMUL_vmul_half_vmul_cm_half_core_X_X]]
+    ; CLEANUP-NEXT: [[VMAC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMAC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %c, %b, %conf
+    ; CLEANUP-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; CLEANUP-NEXT: %mac:acc2048 = REG_SEQUENCE [[VMAC_vmac_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
+    ; CLEANUP-NEXT: $dm0 = COPY %mac
+    ; CLEANUP-NEXT: PseudoRET implicit $lr, implicit $dm0
     %a:vregbank(<16 x s32>) = COPY $x0
     %b:vregbank(<16 x s32>) = COPY $x2
     %c:vregbank(<16 x s32>) = COPY $x4
@@ -67,14 +87,14 @@ body: |
     ; CHECK-LABEL: name: msc_undef_high
     ; CHECK: liveins: $x0, $x2, $dm0
     ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: %a:exe = COPY $x0
-    ; CHECK-NEXT: %b:exe = COPY $x2
+    ; CHECK-NEXT: %a:vec512 = COPY $x0
+    ; CHECK-NEXT: %b:vec512 = COPY $x2
     ; CHECK-NEXT: %acc:acc2048 = COPY $dm0
-    ; CHECK-NEXT: %undef:exo = IMPLICIT_DEF
     ; CHECK-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 553
-    ; CHECK-NEXT: %a_pad:vec1024 = REG_SEQUENCE %a, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %b_pad:vec1024 = REG_SEQUENCE %b, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %msc:acc2048 = VMSC_vmac_vmul_cm_core_Y_Y %acc, %a_pad, %b_pad, %conf
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ecml = COPY %acc.sub_1024_acc_lo
+    ; CHECK-NEXT: [[VMSC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMSC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %a, %b, %conf
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; CHECK-NEXT: %msc:acc2048 = REG_SEQUENCE [[VMSC_vmac_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
     ; CHECK-NEXT: $dm0 = COPY %msc
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dm0
     %a:vregbank(<16 x s32>) = COPY $x0
@@ -105,13 +125,12 @@ body: |
     ; CHECK-LABEL: name: negmul_undef_high
     ; CHECK: liveins: $x0, $x2
     ; CHECK-NEXT: {{  $}}
-    ; CHECK-NEXT: %a:exe = COPY $x0
-    ; CHECK-NEXT: %b:exe = COPY $x2
-    ; CHECK-NEXT: %undef:exo = IMPLICIT_DEF
+    ; CHECK-NEXT: %a:vec512 = COPY $x0
+    ; CHECK-NEXT: %b:vec512 = COPY $x2
     ; CHECK-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
-    ; CHECK-NEXT: %a_pad:vec1024 = REG_SEQUENCE %a, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %b_pad:vec1024 = REG_SEQUENCE %b, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
-    ; CHECK-NEXT: %negmul:acc2048 = VNEGMUL_vmul_vmul_cm_core_Y_Y %a_pad, %b_pad, %conf
+    ; CHECK-NEXT: [[VNEGMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VNEGMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; CHECK-NEXT: %negmul:acc2048 = REG_SEQUENCE [[VNEGMUL_vmul_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
     ; CHECK-NEXT: $dm0 = COPY %negmul
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dm0
     %a:vregbank(<16 x s32>) = COPY $x0
@@ -312,5 +331,208 @@ body: |
 
     %mul:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mul.conf), %a1024(<64 x s16>), %b1024(<64 x s16>), %conf(s32)
     $dm0 = COPY %mul(<64 x s32>)
+    PseudoRET implicit $lr, implicit $dm0
+...
+
+---
+# Only the low accumulator half of the mac is used.
+name: mac_low_only
+legalized: true
+regBankSelected: true
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $x0, $x2, $x4
+
+    ; ISEL-LABEL: name: mac_low_only
+    ; ISEL: liveins: $x0, $x2, $x4
+    ; ISEL-NEXT: {{  $}}
+    ; ISEL-NEXT: %a:vec512 = COPY $x0
+    ; ISEL-NEXT: %b:vec512 = COPY $x2
+    ; ISEL-NEXT: %c:vec512 = COPY $x4
+    ; ISEL-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; ISEL-NEXT: [[VMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; ISEL-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; ISEL-NEXT: %mul:acc2048 = REG_SEQUENCE [[VMUL_vmul_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
+    ; ISEL-NEXT: [[COPY:%[0-9]+]]:ecml = COPY %mul.sub_1024_acc_lo
+    ; ISEL-NEXT: [[VMAC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMAC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %c, %b, %conf
+    ; ISEL-NEXT: [[DEF1:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; ISEL-NEXT: %mac:acc2048 = REG_SEQUENCE [[VMAC_vmac_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF1]], %subreg.sub_1024_acc_hi
+    ; ISEL-NEXT: %lo:acc1024 = COPY %mac.sub_1024_acc_lo
+    ; ISEL-NEXT: %hi:acc1024 = COPY %mac.sub_1024_acc_hi
+    ; ISEL-NEXT: $cml0 = COPY %lo
+    ; ISEL-NEXT: PseudoRET implicit $lr, implicit $cml0
+    ;
+    ; CLEANUP-LABEL: name: mac_low_only
+    ; CLEANUP: liveins: $x0, $x2, $x4
+    ; CLEANUP-NEXT: {{  $}}
+    ; CLEANUP-NEXT: %a:vec512 = COPY $x0
+    ; CLEANUP-NEXT: %b:vec512 = COPY $x2
+    ; CLEANUP-NEXT: %c:vec512 = COPY $x4
+    ; CLEANUP-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; CLEANUP-NEXT: [[VMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; CLEANUP-NEXT: [[COPY:%[0-9]+]]:ecml = COPY [[VMUL_vmul_half_vmul_cm_half_core_X_X]]
+    ; CLEANUP-NEXT: [[VMAC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMAC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %c, %b, %conf
+    ; CLEANUP-NEXT: %lo:acc1024 = COPY [[VMAC_vmac_half_vmul_cm_half_core_X_X]]
+    ; CLEANUP-NEXT: $cml0 = COPY %lo
+    ; CLEANUP-NEXT: PseudoRET implicit $lr, implicit $cml0
+    %a:vregbank(<16 x s32>) = COPY $x0
+    %b:vregbank(<16 x s32>) = COPY $x2
+    %c:vregbank(<16 x s32>) = COPY $x4
+    %undef:vregbank(<16 x s32>) = G_IMPLICIT_DEF
+    %conf:gprregbank(s32) = G_CONSTANT i32 552
+
+    %a_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %a(<16 x s32>), %undef(<16 x s32>)
+    %b_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %b(<16 x s32>), %undef(<16 x s32>)
+    %c_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %c(<16 x s32>), %undef(<16 x s32>)
+    %a1024:vregbank(<64 x s16>) = G_BITCAST %a_pad(<32 x s32>)
+    %b1024:vregbank(<64 x s16>) = G_BITCAST %b_pad(<32 x s32>)
+    %c1024:vregbank(<64 x s16>) = G_BITCAST %c_pad(<32 x s32>)
+
+    %mul:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mul.conf), %a1024(<64 x s16>), %b1024(<64 x s16>), %conf(s32)
+    %mac:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mac.conf), %c1024(<64 x s16>), %b1024(<64 x s16>), %mul(<64 x s32>), %conf(s32)
+    %lo:accregbank(<32 x s32>), %hi:accregbank(<32 x s32>) = G_UNMERGE_VALUES %mac(<64 x s32>)
+    $cml0 = COPY %lo(<32 x s32>)
+    PseudoRET implicit $lr, implicit $cml0
+...
+
+---
+# The accumulator is loop-carried through a PHI.
+name: mac_loop_carried_acc
+legalized: true
+regBankSelected: true
+tracksRegLiveness: true
+body: |
+  ; CHECK-LABEL: name: mac_loop_carried_acc
+  ; CHECK: bb.0:
+  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
+  ; CHECK-NEXT:   liveins: $x0, $x2, $dm0, $r0
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %a:vec512 = COPY $x0
+  ; CHECK-NEXT:   %b:vec512 = COPY $x2
+  ; CHECK-NEXT:   %init:acc2048 = COPY $dm0
+  ; CHECK-NEXT:   %cond:er = COPY $r0
+  ; CHECK-NEXT:   %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.1:
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT:   %acc:acc2048 = PHI %init, %bb.0, %mac, %bb.1
+  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:ecml = COPY %acc.sub_1024_acc_lo
+  ; CHECK-NEXT:   [[VMAC_vmac_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMAC_vmac_half_vmul_cm_half_core_X_X [[COPY]], %a, %b, %conf
+  ; CHECK-NEXT:   [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+  ; CHECK-NEXT:   %mac:acc2048 = REG_SEQUENCE [[VMAC_vmac_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
+  ; CHECK-NEXT:   PseudoJNZ %cond, %bb.1
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
+  ; CHECK-NEXT: {{  $}}
+  ; CHECK-NEXT: bb.2:
+  ; CHECK-NEXT:   $dm0 = COPY %mac
+  ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $dm0
+  bb.0:
+    successors: %bb.1
+    liveins: $x0, $x2, $dm0, $r0
+
+    %a:vregbank(<16 x s32>) = COPY $x0
+    %b:vregbank(<16 x s32>) = COPY $x2
+    %init:accregbank(<64 x s32>) = COPY $dm0
+    %cond:gprregbank(s32) = COPY $r0
+    %undef:vregbank(<16 x s32>) = G_IMPLICIT_DEF
+    %conf:gprregbank(s32) = G_CONSTANT i32 552
+
+    %a_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %a(<16 x s32>), %undef(<16 x s32>)
+    %b_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %b(<16 x s32>), %undef(<16 x s32>)
+    %a1024:vregbank(<64 x s16>) = G_BITCAST %a_pad(<32 x s32>)
+    %b1024:vregbank(<64 x s16>) = G_BITCAST %b_pad(<32 x s32>)
+    G_BR %bb.1
+
+  bb.1:
+    successors: %bb.1, %bb.2
+
+    %acc:accregbank(<64 x s32>) = G_PHI %init(<64 x s32>), %bb.0, %mac(<64 x s32>), %bb.1
+    %mac:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mac.conf), %a1024(<64 x s16>), %b1024(<64 x s16>), %acc(<64 x s32>), %conf(s32)
+    G_BRCOND %cond(s32), %bb.1
+    G_BR %bb.2
+
+  bb.2:
+    $dm0 = COPY %mac(<64 x s32>)
+    PseudoRET implicit $lr, implicit $dm0
+...
+
+---
+# The operands are concatenated in the intrinsic's type, without a bitcast.
+name: mul_concat_no_bitcast
+legalized: true
+regBankSelected: true
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $x0, $x2
+
+    ; CHECK-LABEL: name: mul_concat_no_bitcast
+    ; CHECK: liveins: $x0, $x2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %a:vec512 = COPY $x0
+    ; CHECK-NEXT: %b:vec512 = COPY $x2
+    ; CHECK-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; CHECK-NEXT: [[VMUL_vmul_half_vmul_cm_half_core_X_X:%[0-9]+]]:ecml = VMUL_vmul_half_vmul_cm_half_core_X_X %a, %b, %conf
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:ecmh = IMPLICIT_DEF
+    ; CHECK-NEXT: %mul:acc2048 = REG_SEQUENCE [[VMUL_vmul_half_vmul_cm_half_core_X_X]], %subreg.sub_1024_acc_lo, [[DEF]], %subreg.sub_1024_acc_hi
+    ; CHECK-NEXT: $dm0 = COPY %mul
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dm0
+    %a:vregbank(<32 x s16>) = COPY $x0
+    %b:vregbank(<32 x s16>) = COPY $x2
+    %undef:vregbank(<32 x s16>) = G_IMPLICIT_DEF
+    %conf:gprregbank(s32) = G_CONSTANT i32 552
+
+    %a1024:vregbank(<64 x s16>) = G_CONCAT_VECTORS %a(<32 x s16>), %undef(<32 x s16>)
+    %b1024:vregbank(<64 x s16>) = G_CONCAT_VECTORS %b(<32 x s16>), %undef(<32 x s16>)
+
+    %mul:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mul.conf), %a1024(<64 x s16>), %b1024(<64 x s16>), %conf(s32)
+    $dm0 = COPY %mul(<64 x s32>)
+    PseudoRET implicit $lr, implicit $dm0
+...
+
+---
+# The mac feeds an accumulator add, which is fused into a full-width VADDMAC.
+name: mac_fused_add
+legalized: true
+regBankSelected: true
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $x0, $x2, $dm0, $dm1
+
+    ; CHECK-LABEL: name: mac_fused_add
+    ; CHECK: liveins: $x0, $x2, $dm0, $dm1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: %a:exe = COPY $x0
+    ; CHECK-NEXT: %b:exe = COPY $x2
+    ; CHECK-NEXT: %acc:acc2048 = COPY $dm0
+    ; CHECK-NEXT: %other:acc2048 = COPY $dm1
+    ; CHECK-NEXT: %undef:exo = IMPLICIT_DEF
+    ; CHECK-NEXT: %conf:mrv8 = MOV_RLC_imm11_pseudo 552
+    ; CHECK-NEXT: %a_pad:vec1024 = REG_SEQUENCE %a, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
+    ; CHECK-NEXT: %b_pad:vec1024 = REG_SEQUENCE %b, %subreg.sub_512_lo, %undef, %subreg.sub_512_hi
+    ; CHECK-NEXT: %add:acc2048 = VADDMAC_vaddmac_vmul_cm_core_Y_Y %acc, %other, %a_pad, %b_pad, %conf
+    ; CHECK-NEXT: $dm0 = COPY %add
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dm0
+    %a:vregbank(<16 x s32>) = COPY $x0
+    %b:vregbank(<16 x s32>) = COPY $x2
+    %acc:accregbank(<64 x s32>) = COPY $dm0
+    %other:accregbank(<32 x s64>) = COPY $dm1
+    %undef:vregbank(<16 x s32>) = G_IMPLICIT_DEF
+    %conf:gprregbank(s32) = G_CONSTANT i32 552
+    %add_conf:gprregbank(s32) = G_CONSTANT i32 0
+
+    %a_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %a(<16 x s32>), %undef(<16 x s32>)
+    %b_pad:vregbank(<32 x s32>) = G_CONCAT_VECTORS %b(<16 x s32>), %undef(<16 x s32>)
+    %a1024:vregbank(<64 x s16>) = G_BITCAST %a_pad(<32 x s32>)
+    %b1024:vregbank(<64 x s16>) = G_BITCAST %b_pad(<32 x s32>)
+
+    %mac:accregbank(<64 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.I1024.I1024.ACC2048.mac.conf), %a1024(<64 x s16>), %b1024(<64 x s16>), %acc(<64 x s32>), %conf(s32)
+    %mac64:accregbank(<32 x s64>) = G_BITCAST %mac(<64 x s32>)
+    %add:accregbank(<32 x s64>) = G_INTRINSIC intrinsic(@llvm.aie2ps.ACC2048.add.conf), %mac64(<32 x s64>), %other(<32 x s64>), %add_conf(s32)
+    $dm0 = COPY %add(<32 x s64>)
     PseudoRET implicit $lr, implicit $dm0
 ...
