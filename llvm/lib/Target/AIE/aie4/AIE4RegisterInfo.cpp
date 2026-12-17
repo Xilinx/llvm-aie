@@ -122,6 +122,10 @@ BitVector AIE4RegisterInfo::getReservedRegs(const MachineFunction &MF) const {
     markSuperRegs(Reserved, Reg);
   }
   for (auto &Reg : AIE4::mSRmRegClass) {
+    // srFifo*_wd are allocated as the sub_srwd lane of the FIFO load-state
+    // composite (plfr0/plfr1).
+    if (Reg == AIE4::srFifoa_wd || Reg == AIE4::srFifob_wd)
+      continue;
     markSuperRegs(Reserved, Reg);
   }
 
@@ -348,15 +352,20 @@ bool AIE4RegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
   case AIE4::VLDA_PLFR_SPILL: {
     // The ePSRFLdF composite is laid out in the spill slot as:
     //   [sub_fifo lo (1024b)] [sub_fifo hi (1024b)] [sub_avail] [sub_ptr]
+    //   [sub_srwd]
     // The FIFO data is spilled/reloaded as two 1024-bit halves through the Y
     // path and the two scalar halves through the scalar (R) path. Bouncing the
     // FIFO through the 2048-bit DM path instead would need a matrix slot, and
     // no slot is ever free while both accumulator arrays are live. Each
     // sub-spill is emitted with its own stack offset and then fully expanded
     // into native instructions, just like a standalone spill pseudo.
+    // sub_srwd (srFifo*_wd) can only be moved to and from a GPR. The store
+    // bounces it through its $wd_tmp def; the reload bounces it through the
+    // composite's own sub_avail before sub_avail itself is reloaded.
     //
     // Operand layouts:
-    //   VST_PLFR_SPILL  $lo(use), $hi(use), $avail(use), $ptr(use), <FI>
+    //   VST_PLFR_SPILL  $wd_tmp(def), $lo(use), $hi(use), $avail(use),
+    //                   $ptr(use), <FI>, implicit $plfr(use)
     //   VLDA_PLFR_SPILL $lo(def), $hi(def), $plfr(full def), <FI>
     // For the store the FIFO halves have already been bounced into the Y
     // operands. For the reload the scalar halves are sub-registers of the
@@ -369,19 +378,24 @@ bool AIE4RegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
     const MachineMemOperand *OrigMMO =
         MI.memoperands_empty() ? nullptr : *MI.memoperands_begin();
 
-    const Register LoBounce = MI.getOperand(0).getReg();
-    const Register HiBounce = MI.getOperand(1).getReg();
-    Register FifoLoPhys, FifoHiPhys, AvailReg, PtrReg;
+    const unsigned FirstOp = IsStore ? 1 : 0;
+    const Register LoBounce = MI.getOperand(FirstOp).getReg();
+    const Register HiBounce = MI.getOperand(FirstOp + 1).getReg();
+    Register Plfr, FifoLoPhys, FifoHiPhys, AvailReg, PtrReg;
     if (IsStore) {
-      AvailReg = MI.getOperand(2).getReg();
-      PtrReg = MI.getOperand(3).getReg();
+      AvailReg = MI.getOperand(3).getReg();
+      PtrReg = MI.getOperand(4).getReg();
+      Plfr = getMatchingSuperReg(AvailReg, AIE4::sub_avail,
+                                 &AIE4::ePSRFLdFRegClass);
     } else {
-      const Register Plfr = MI.getOperand(2).getReg();
+      Plfr = MI.getOperand(2).getReg();
       FifoLoPhys = TRI.getSubReg(Plfr, AIE4::sub_lo_fifo);
       FifoHiPhys = TRI.getSubReg(Plfr, AIE4::sub_hi_fifo);
       AvailReg = TRI.getSubReg(Plfr, AIE4::sub_avail);
       PtrReg = TRI.getSubReg(Plfr, AIE4::sub_ptr);
     }
+    assert(Plfr && "Expected the spilled ePSRFLdF composite");
+    const Register SrwdReg = TRI.getSubReg(Plfr, AIE4::sub_srwd);
 
     auto SubMMO = [&](int ByteOff, int Size) -> MachineMemOperand * {
       return OrigMMO ? MF.getMachineMemOperand(OrigMMO, ByteOff, Size)
@@ -398,7 +412,7 @@ bool AIE4RegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
       int64_t Offset;
       bool Encodable;
     };
-    SmallVector<PendingSub, 3> PendingSubs;
+    SmallVector<PendingSub, 5> PendingSubs;
     auto BuildSub = [&](unsigned Opcode, Register Reg, int ByteOff, int Size,
                         bool Encodable) {
       const int64_t SubOff = Offset + ByteOff;
@@ -416,11 +430,28 @@ bool AIE4RegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
     const unsigned FifoOpc = IsStore ? AIE4::VST_Y_SPILL : AIE4::VLDA_Y_SPILL;
     const unsigned ScalarOpc = IsStore ? AIE4::ST_R_SPILL : AIE4::LDA_R_SPILL;
     const unsigned FifoSize = 2 * HalfSize;
+    const unsigned SrwdOff = FifoSize + 2 * ScalarSize;
+    const bool SrwdEncodable = isEncodableAsNegativeInt<9, 4>(Offset + SrwdOff);
 
     BuildSub(FifoOpc, LoBounce, /*ByteOff=*/0, HalfSize,
              isEncodableAsNegativeInt<9, 128>(Offset));
     BuildSub(FifoOpc, HiBounce, /*ByteOff=*/HalfSize, HalfSize,
              isEncodableAsNegativeInt<9, 128>(Offset + HalfSize));
+    if (!IsStore) {
+      // Reload sub_srwd first, through sub_avail which is reloaded next.
+      BuildSub(ScalarOpc, AvailReg, SrwdOff, ScalarSize, SrwdEncodable);
+      BuildMI(MBB, II, DL, TII->get(AIE4::MOV_alu_mv_mv_mv_sc_r), SrwdReg)
+          .addReg(AvailReg, RegState::Kill);
+    } else {
+      // Store sub_srwd before the stores of sub_avail and sub_ptr may kill
+      // them: the lane may be undefined, and the implicit use of the
+      // composite only keeps the read legal while part of it is live.
+      const Register WdTmp = MI.getOperand(0).getReg();
+      BuildMI(MBB, II, DL, TII->get(AIE4::MOV_alu_mv_mv_mv_r_sc), WdTmp)
+          .addReg(SrwdReg)
+          .addReg(Plfr, RegState::Implicit);
+      BuildSub(ScalarOpc, WdTmp, SrwdOff, ScalarSize, SrwdEncodable);
+    }
     BuildSub(ScalarOpc, AvailReg, /*ByteOff=*/FifoSize, ScalarSize,
              isEncodableAsNegativeInt<9, 4>(Offset + FifoSize));
     BuildSub(ScalarOpc, PtrReg, /*ByteOff=*/FifoSize + ScalarSize, ScalarSize,
@@ -829,6 +860,8 @@ std::optional<MCRegister>
 AIE4RegisterInfo::getStatusRegister(unsigned Idx) const {
   // Control Register Map. Keys based on encoding.
   // Ref. clang/lib/Headers/aie4/aie4_defines.h
+  // 20 and 21 were srFifoa_wd and srFifob_wd. These are allocatable lanes of
+  // the FIFO load-state composite, not user-accessible registers.
   static const std::unordered_map<unsigned, MCRegister> StatusRegisterMap = {
       {0, AIE4::srCarry},       {1, AIE4::srSRS_of},
       {2, AIE4::srUPS_of},      {3, AIE4::srFPMFlags},
@@ -840,7 +873,6 @@ AIE4RegisterInfo::getStatusRegister(unsigned Idx) const {
       {14, AIE4::srSS0_tlast},  {15, AIE4::srSS0_cf},
       {16, AIE4::srSS0_tkeep},  {17, AIE4::srSS1_tlast},
       {18, AIE4::srSS1_cf},     {19, AIE4::srSS1_tkeep},
-      {20, AIE4::srFifoa_wd},   {21, AIE4::srFifob_wd},
       {22, AIE4::srMX6bError}};
 
   auto It = StatusRegisterMap.find(Idx);
@@ -879,8 +911,6 @@ AIE4RegisterInfo::matchStatusRegisterBitwidth(Register StatusReg,
   case AIE4::srSS1_tlast:
   case AIE4::srSS1_cf:
   case AIE4::srSS1_tkeep:
-  case AIE4::srFifoa_wd:
-  case AIE4::srFifob_wd:
     return SrcConstVal;
   default:
     llvm_unreachable("Unknown status register.");
@@ -999,9 +1029,10 @@ bool AIE4RegisterInfo::shouldCoalesce(
     const TargetRegisterClass *NewRC, LiveIntervals &LIS) const {
 
   // The ePSRFLdF register class represents the complete FIFO load state as a
-  // composite of three sub-registers with very different sizes:
+  // composite of four sub-registers with very different sizes:
   //   sub_ptr   (20-bit pointer, e.g. p0/p1)
   //   sub_avail (32-bit availability count, e.g. r24/r25)
+  //   sub_srwd  (stream word count status, srFifoa_wd/srFifob_wd)
   //   sub_fifo  (2048-bit FIFO buffer, e.g. lf0/lf1)
   //
   // When the coalescer eliminates a chain of copies tracing a pointer or count
@@ -1024,7 +1055,7 @@ bool AIE4RegisterInfo::shouldCoalesce(
   // (plfr0, plfr1) without interference and without any spilling.
 
   if (AIE4::ePSRFLdFRegClass.hasSubClassEq(NewRC)) {
-    // Block coalescing into sub_ptr or sub_avail from either direction
+    // Block coalescing into the small sub-registers from either direction
     if ((SubReg != AIE4::NoSubRegister && SubReg != AIE4::sub_fifo)) {
       return false;
     }

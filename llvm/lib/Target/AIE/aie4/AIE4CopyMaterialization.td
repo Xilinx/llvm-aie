@@ -17,7 +17,12 @@ defm COPY_SCL : DirectCopy<mMvSclDst, mMvSclSrc, MOV_alu_mv_mv_mv_scl>;
 def COPY_eL : CopyRecipe<eL, eL, [CopyAllSubRegs]>;
 def COPY_eD : CopyRecipe<eD, eD, [CopyAllSubRegs]>;
 def COPY_eDS : CopyRecipe<eDS, eDS, [CopyAllSubRegs]>;
-def COPY_ePSRFLdF : CopyRecipe<ePSRFLdF, ePSRFLdF, [CopyAllSubRegs]>;
+// sub_srwd has no direct move; AIE4InstrInfo::copyPhysReg copies it first,
+// bouncing it through the destination's sub_avail.
+def COPY_ePSRFLdF : CopyRecipe<ePSRFLdF, ePSRFLdF, [
+  CopyThroughSubRegs<[sub_lo_fifo, sub_hi_fifo, sub_ptr, sub_avail],
+                     [sub_lo_fifo, sub_hi_fifo, sub_ptr, sub_avail]>
+]>;
 
 multiclass RecursiveCopy<RegisterClass dst, RegisterClass src,
     SubRegIndex dstLo, SubRegIndex dstHi, SubRegIndex srcLo, SubRegIndex srcHi> {
