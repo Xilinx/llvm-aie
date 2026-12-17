@@ -311,6 +311,8 @@ public:
                             unsigned Opcode);
   bool selectBFP16_ADDMAC_CONF(MachineInstr &I, MachineRegisterInfo &MRI,
                                unsigned Opcode);
+  bool selectHalfWidthElementwiseMult(MachineInstr &I, MachineRegisterInfo &MRI,
+                                      unsigned HalfOpcode, bool HasAcc);
   bool selectCascadeStreamInsn(MachineInstr &I, MachineRegisterInfo &MRI,
                                bool IsWrite);
 
@@ -1789,6 +1791,89 @@ bool AIE2PSInstructionSelector::selectBFP16_ADDMAC_CONF(
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
 
+namespace {
+/// The amode, bmode and cmode (variant) submodes of a mul/mac conf value, which
+/// occupy bits 1-2, 3-4 and 5-7 of the conf. The other conf bits (zero_acc,
+/// signs, shift and negations) do not change the multiplication mode.
+struct MulConfModes {
+  static constexpr unsigned AModeShift = 1;
+  static constexpr unsigned BModeShift = 3;
+  static constexpr unsigned CModeShift = 5;
+  /// The conf bits holding the submodes.
+  static constexpr uint64_t Mask =
+      (0x3 << AModeShift) | (0x3 << BModeShift) | (0x7 << CModeShift);
+
+  unsigned AMode = 0;
+  unsigned BMode = 0;
+  unsigned CMode = 0;
+
+  /// \return The conf value with these submodes and all other bits cleared.
+  constexpr uint64_t getConfValue() const {
+    return (uint64_t(AMode) << AModeShift) | (uint64_t(BMode) << BModeShift) |
+           (uint64_t(CMode) << CModeShift);
+  }
+};
+} // namespace
+
+/// Returns the low half of a 1024-bit vector whose high half is undef.
+static std::optional<Register>
+getLowHalfIfHighUndef(Register Reg, const MachineRegisterInfo &MRI) {
+  if (MachineInstr *BC = getOpcodeDef(TargetOpcode::G_BITCAST, Reg, MRI))
+    Reg = BC->getOperand(1).getReg();
+  auto *Concat = getOpcodeDef<GConcatVectors>(Reg, MRI);
+  if (!Concat || Concat->getNumSources() != 2 ||
+      !getOpcodeDef(TargetOpcode::G_IMPLICIT_DEF, Concat->getSourceReg(1), MRI))
+    return std::nullopt;
+  return Concat->getSourceReg(0);
+}
+
+// Element-wise lane i of the result only depends on lane i of the operands, so
+// when the high halves of both vector operands are undef, the low accumulator
+// half can be computed by the cm_half X_X form (the 32-lane element-wise
+// multiply) and the high accumulator half is undef. The full-accumulator X_X
+// forms do not compute an element-wise product in these modes.
+bool AIE2PSInstructionSelector::selectHalfWidthElementwiseMult(
+    MachineInstr &I, MachineRegisterInfo &MRI, unsigned HalfOpcode,
+    bool HasAcc) {
+  // amode I32, bmode 16x16 I32, cmode 16x16 element-wise.
+  constexpr uint64_t ElemMode16x16I32 =
+      MulConfModes{/*AMode=*/0, /*BMode=*/1, /*CMode=*/1}.getConfValue();
+  const Register Conf = I.getOperand(I.getNumOperands() - 1).getReg();
+  const auto ConfVal = getIConstantVRegValWithLookThrough(Conf, MRI);
+  if (!ConfVal ||
+      (ConfVal->Value.getZExtValue() & MulConfModes::Mask) != ElemMode16x16I32)
+    return selectImpl(I, *CoverageInfo);
+  const auto Lo1 = getLowHalfIfHighUndef(I.getOperand(2).getReg(), MRI);
+  const auto Lo2 = getLowHalfIfHighUndef(I.getOperand(3).getReg(), MRI);
+  if (!Lo1 || !Lo2)
+    return selectImpl(I, *CoverageInfo);
+
+  Register AccLo;
+  if (HasAcc) {
+    AccLo = MRI.createVirtualRegister(&AIE2PS::eCMLRegClass);
+    MIB.buildInstr(TargetOpcode::COPY, {AccLo}, {})
+        .addReg(I.getOperand(4).getReg(), 0, AIE2PS::sub_1024_acc_lo);
+  }
+  const Register Dst = I.getOperand(0).getReg();
+  const Register DstLo = MRI.createVirtualRegister(&AIE2PS::eCMLRegClass);
+  auto MI = MIB.buildInstr(HalfOpcode, {DstLo}, {});
+  if (HasAcc)
+    MI.addReg(AccLo);
+  MI.addReg(*Lo1).addReg(*Lo2).addReg(Conf);
+  if (!constrainSelectedInstRegOperands(*MI, TII, TRI, RBI))
+    return false;
+
+  const Register DstHi = MRI.createVirtualRegister(&AIE2PS::eCMHRegClass);
+  MIB.buildInstr(TargetOpcode::IMPLICIT_DEF, {DstHi}, {});
+  MIB.buildInstr(TargetOpcode::REG_SEQUENCE, {Dst}, {})
+      .addReg(DstLo)
+      .addImm(AIE2PS::sub_1024_acc_lo)
+      .addReg(DstHi)
+      .addImm(AIE2PS::sub_1024_acc_hi);
+  I.eraseFromParent();
+  return RBI.constrainGenericRegister(Dst, AIE2PS::ACC2048RegClass, MRI);
+}
+
 bool AIE2PSInstructionSelector::select(MachineInstr &I) {
   MachineFunction &MF = *I.getParent()->getParent();
   MachineRegisterInfo &MRI = MF.getRegInfo();
@@ -1884,6 +1969,22 @@ bool AIE2PSInstructionSelector::select(MachineInstr &I) {
       return selectVSHUFFLEBFP640(I, MRI);
     case Intrinsic::aie2ps_vshuffle_BFP768_BFP768_BFP768:
       return selectVSHUFFLEBFP768(I, MRI);
+    case Intrinsic::aie2ps_I1024_I1024_ACC2048_mac_conf:
+      return selectHalfWidthElementwiseMult(
+          I, MRI, AIE2PS::VMAC_vmac_half_vmul_cm_half_core_X_X,
+          /*HasAcc=*/true);
+    case Intrinsic::aie2ps_I1024_I1024_ACC2048_msc_conf:
+      return selectHalfWidthElementwiseMult(
+          I, MRI, AIE2PS::VMSC_vmac_half_vmul_cm_half_core_X_X,
+          /*HasAcc=*/true);
+    case Intrinsic::aie2ps_I1024_I1024_ACC2048_mul_conf:
+      return selectHalfWidthElementwiseMult(
+          I, MRI, AIE2PS::VMUL_vmul_half_vmul_cm_half_core_X_X,
+          /*HasAcc=*/false);
+    case Intrinsic::aie2ps_I1024_I1024_ACC2048_negmul_conf:
+      return selectHalfWidthElementwiseMult(
+          I, MRI, AIE2PS::VNEGMUL_vmul_half_vmul_cm_half_core_X_X,
+          /*HasAcc=*/false);
     default:
       return selectImpl(I, *CoverageInfo);
     }
