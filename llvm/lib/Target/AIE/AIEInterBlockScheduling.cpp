@@ -404,6 +404,9 @@ void InterBlockScheduling::enterFunction(MachineFunction *MF) {
   // successfully built an OuterLoopContext tags its SteadyTop, SteadyBottom,
   // PeeledIterTop, and PeeledIterBottom so they can discover the OLP
   // structure via getOLPMembership().
+  // In peel-first mode, the steady top holds what the latch holds in
+  // peel-last mode: the stores of one iteration followed by the loads of the
+  // next. It gets the latch's memory-dependence precondition too.
   for (auto &BlockEntry : Blocks) {
     BlockState &OwnerBS = BlockEntry.second;
     if (!OwnerBS.getOuterLoopContext())
@@ -417,6 +420,8 @@ void InterBlockScheduling::enterFunction(MachineFunction *MF) {
     TagBlock(OLP.SteadyTop);
     TagBlock(OLP.SteadyInner);
     TagBlock(OLP.SteadyBottom);
+    if (OLP.isFirstIterationPeeled())
+      getBlockState(OLP.SteadyTop).setSafeToIgnoreMemDeps();
     if (OLP.hasPeeledIterRegion()) {
       TagBlock(OLP.PeeledIterTop);
       TagBlock(OLP.PeeledIterInner);
