@@ -209,9 +209,9 @@ define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, pt
 ; ASM-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
-; ASM-NEXT:    nopa ; nopb ; movx crsrsmode, #0; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
-; ASM-NEXT:    or r12, r24, r24; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
-; ASM-NEXT:    or r10, r23, r23; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
+; ASM-NEXT:    nopa ; nopb ; nops ; or r12, r24, r24; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
+; ASM-NEXT:    or r10, r23, r23; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
+; ASM-NEXT:    vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; ASM-NEXT:    vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
 ; ASM-NEXT:    vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
 ; ASM-NEXT:    vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
@@ -334,9 +334,9 @@ define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, pt
 ; NO-PROLOGUE-SPLIT-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; NO-PROLOGUE-SPLIT-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; NO-PROLOGUE-SPLIT-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
-; NO-PROLOGUE-SPLIT-NEXT:    nopa ; nopb ; movx crsrsmode, #0; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
-; NO-PROLOGUE-SPLIT-NEXT:    or r12, r24, r24; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
-; NO-PROLOGUE-SPLIT-NEXT:    or r10, r23, r23; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
+; NO-PROLOGUE-SPLIT-NEXT:    nopa ; nopb ; nops ; or r12, r24, r24; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
+; NO-PROLOGUE-SPLIT-NEXT:    or r10, r23, r23; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
+; NO-PROLOGUE-SPLIT-NEXT:    vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
 ; NO-PROLOGUE-SPLIT-NEXT:    vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
@@ -453,9 +453,9 @@ define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, pt
 ; NO-JNZD-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; NO-JNZD-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; NO-JNZD-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
-; NO-JNZD-NEXT:    nopa ; nopb ; movx crsrsmode, #0; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
-; NO-JNZD-NEXT:    or r12, r25, r25; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
-; NO-JNZD-NEXT:    or r10, r23, r23; vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
+; NO-JNZD-NEXT:    nopa ; nopb ; nops ; or r12, r25, r25; vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
+; NO-JNZD-NEXT:    or r10, r23, r23; vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
+; NO-JNZD-NEXT:    vshuffle x3, x1, x1, r7; vmac dm2, dm2, x6, x5, r8
 ; NO-JNZD-NEXT:    vshuffle x5, x3, x3, r16; vmac dm1, dm1, x8, x9, r8
 ; NO-JNZD-NEXT:    vshuffle x7, x10, x10, r18; vmac dm0, dm0, x6, x9, r8
 ; NO-JNZD-NEXT:    vshuffle x9, x7, x7, r20; vmac dm3, dm3, x8, x5, r8
