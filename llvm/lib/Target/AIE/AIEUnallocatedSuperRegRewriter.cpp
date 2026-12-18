@@ -97,8 +97,16 @@ getRewriteAndExpandCandidates(MachineRegisterInfo &MRI,
     if (MRI.reg_nodbg_empty(Reg) || VRM.hasPhys(Reg))
       continue;
 
+    // Operands of a 2D/3D instruction must end up in the sub-registers of a
+    // single tuple register. Splitting an unallocated tuple into independent
+    // vregs would lose that constraint, so only do it for registers that are
+    // not used by such instructions (e.g. pieces created by live range
+    // splitting in a previous stage).
+    const bool UsedBy2DOr3D =
+        AIESuperRegUtils::isRegUsedBy2DOr3DInstruction(MRI, Reg);
     const SmallSet<int, 8> RewritableSubRegs =
-        AIESuperRegUtils::getRewritableSubRegs(Reg, MRI, TRI);
+        UsedBy2DOr3D ? SmallSet<int, 8>()
+                     : AIESuperRegUtils::getRewritableSubRegs(Reg, MRI, TRI);
 
     if (!RewritableSubRegs.empty()) {
       // Register can be rewritten immediately
@@ -146,67 +154,6 @@ void rewriteCandidates(
   }
 }
 
-/// Unbundle COPY/KILL instruction bundles for expandable registers.
-/// Bundled instructions are separated into individual instructions with updated
-/// slot indexes, and live intervals are repaired for affected registers.
-static void expandCopyBundles(
-    const std::vector<std::pair<Register, SmallSet<int, 8>>> &ExpandableRegs,
-    MachineRegisterInfo &MRI, SlotIndexes &Indexes, LiveIntervals &LIS,
-    VirtRegMap &VRM, LiveRegMatrix &LRM) {
-
-  SmallSet<Register, 8> RegistersToRepair;
-  for (auto [VReg, SubRegs] : ExpandableRegs) {
-
-    for (MachineInstr &MI : MRI.reg_instructions(VReg)) {
-
-      // Finding the last instruction in a COPY/KILL bundle (which has a
-      // predecessor but no successor).
-      if (!MI.isBundledWithPred() || MI.isBundledWithSucc())
-        continue;
-
-      SmallVector<MachineInstr *, 8> MIs({&MI});
-
-      // Walking backwards through the bundle to collect all bundled
-      // instructions.
-      // Only do this when the complete bundle is made out of COPYs and KILLs.
-      MachineBasicBlock &MBB = *MI.getParent();
-      for (MachineBasicBlock::reverse_instr_iterator
-               I = std::next(MI.getReverseIterator()),
-               E = MBB.instr_rend();
-           I != E && I->isBundledWithSucc(); ++I) {
-        if (!I->isCopy() && !I->isKill())
-          break;
-        MIs.push_back(&*I);
-      }
-
-      // Unbundling them one by one from the end.
-      MachineInstr *FirstMI = MIs.back();
-      MachineInstr *BundleStart = FirstMI;
-      for (MachineInstr *BundledMI : llvm::reverse(MIs)) {
-        //  If instruction is in the middle of the bundle, move it before the
-        //  bundle starts, otherwise, just unbundle it. When we get to the last
-        //  instruction, the bundle will have been completely undone.
-        if (BundledMI != BundleStart) {
-          BundledMI->removeFromBundle();
-          MBB.insert(BundleStart, BundledMI);
-        } else if (BundledMI->isBundledWithSucc()) {
-          BundledMI->unbundleFromSucc();
-          BundleStart = &*std::next(BundledMI->getIterator());
-        }
-
-        if (BundledMI != FirstMI) {
-          Indexes.insertMachineInstrInMaps(*BundledMI);
-          RegistersToRepair.insert(BundledMI->getOperand(0).getReg());
-          RegistersToRepair.insert(BundledMI->getOperand(1).getReg());
-          BundledMI->getOperand(0).setIsInternalRead(false);
-        }
-      }
-    }
-  }
-
-  AIESuperRegUtils::repairLiveIntervals(RegistersToRepair, VRM, LRM, LIS);
-}
-
 bool AIEUnallocatedSuperRegRewriter::runOnMachineFunction(MachineFunction &MF) {
   LLVM_DEBUG(llvm::dbgs() << "*** Splitting unallocated super-registers: "
                           << MF.getName() << " ***\n");
@@ -237,7 +184,11 @@ bool AIEUnallocatedSuperRegRewriter::runOnMachineFunction(MachineFunction &MF) {
     TaintedOriginals.insert(VRM.getOriginal(P.first));
 
   LLVM_DEBUG(dbgs() << "Expanding copy bundles...\n");
-  expandCopyBundles(Info.ExpandableRegs, MRI, Indexes, LIS, VRM, LRM);
+  SmallVector<Register, 16> ExpandableVRegs;
+  for (auto &P : Info.ExpandableRegs)
+    ExpandableVRegs.push_back(P.first);
+  AIESuperRegUtils::expandCopyBundles(ExpandableVRegs, MRI, Indexes, LIS, VRM,
+                                      LRM);
 
   LLVM_DEBUG(dbgs() << "Performing register rewrites...\n");
   rewriteCandidates(Info.RewritableRegs, MRI, TRI, VRM, LRM, LIS, Indexes,
