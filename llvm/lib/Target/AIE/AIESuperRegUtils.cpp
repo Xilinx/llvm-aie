@@ -48,8 +48,6 @@ getCoveringSplitSubRegs(unsigned SubRegIdx, const std::set<int> &SubRegSplit,
   LaneBitmask Covered;
   SmallVector<int, 8> Covering;
   for (int SplitIdx : SubRegSplit) {
-    if (SplitIdx == 0)
-      continue;
     const LaneBitmask SplitMask = TRI.getSubRegIndexLaneMask(SplitIdx);
     if ((SplitMask & ~Mask).none()) {
       Covered |= SplitMask;
