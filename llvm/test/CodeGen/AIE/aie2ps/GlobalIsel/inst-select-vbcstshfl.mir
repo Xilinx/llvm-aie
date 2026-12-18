@@ -20,11 +20,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_8_:%[0-9]+]]:vec512 = VBCST_8 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_x:%[0-9]+]]:vec512 = VSHUFFLE_vec_shuffle_x [[VBCST_8_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VSHUFFLE_vec_shuffle_x]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_8_vec_broadcast_shuffle_x:%[0-9]+]]:vec512 = VBCSTSHFL_8_vec_broadcast_shuffle_x [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $x0 = COPY [[VBCSTSHFL_8_vec_broadcast_shuffle_x]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -46,11 +44,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_16_:%[0-9]+]]:vec512 = VBCST_16 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_x:%[0-9]+]]:vec512 = VSHUFFLE_vec_shuffle_x [[VBCST_16_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VSHUFFLE_vec_shuffle_x]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_16_vec_broadcast_shuffle_x:%[0-9]+]]:vec512 = VBCSTSHFL_16_vec_broadcast_shuffle_x [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $x0 = COPY [[VBCSTSHFL_16_vec_broadcast_shuffle_x]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -72,11 +68,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_32_:%[0-9]+]]:vec512 = VBCST_32 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_x:%[0-9]+]]:vec512 = VSHUFFLE_vec_shuffle_x [[VBCST_32_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VSHUFFLE_vec_shuffle_x]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_32_vec_broadcast_shuffle_x:%[0-9]+]]:vec512 = VBCSTSHFL_32_vec_broadcast_shuffle_x [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $x0 = COPY [[VBCSTSHFL_32_vec_broadcast_shuffle_x]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -97,11 +91,9 @@ body:             |
     ; CHECK: liveins: $l0, $r2
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:el = COPY $l0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r2
-    ; CHECK-NEXT: [[VBCST_64_:%[0-9]+]]:vec512 = VBCST_64 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_x:%[0-9]+]]:vec512 = VSHUFFLE_vec_shuffle_x [[VBCST_64_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VSHUFFLE_vec_shuffle_x]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r2
+    ; CHECK-NEXT: [[VBCSTSHFL_64_vec_broadcast_shuffle_x:%[0-9]+]]:vec512 = VBCSTSHFL_64_vec_broadcast_shuffle_x [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $x0 = COPY [[VBCSTSHFL_64_vec_broadcast_shuffle_x]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(<2 x s32>) = COPY $l0
     %1:gprregbank(s32) = COPY $r2
@@ -123,11 +115,9 @@ body:             |
     ; CHECK: liveins: $l0, $r2
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:el = COPY $l0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r2
-    ; CHECK-NEXT: [[VBCST_64_:%[0-9]+]]:vec512 = VBCST_64 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_x:%[0-9]+]]:vec512 = VSHUFFLE_vec_shuffle_x [[VBCST_64_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $x0 = COPY [[VSHUFFLE_vec_shuffle_x]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r2
+    ; CHECK-NEXT: [[VBCSTSHFL_64_vec_broadcast_shuffle_x:%[0-9]+]]:vec512 = VBCSTSHFL_64_vec_broadcast_shuffle_x [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $x0 = COPY [[VBCSTSHFL_64_vec_broadcast_shuffle_x]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
     %0:gprregbank(<2 x s32>) = COPY $l0
     %1:gprregbank(s32) = COPY $r2
@@ -148,11 +138,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_8_:%[0-9]+]]:vec512 = VBCST_8 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_bm:%[0-9]+]]:mbmsm = VSHUFFLE_vec_shuffle_bm [[VBCST_8_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $bmll0 = COPY [[VSHUFFLE_vec_shuffle_bm]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_8_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_8_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_8_vec_broadcast_shuffle_bm]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -174,11 +162,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_16_:%[0-9]+]]:vec512 = VBCST_16 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_bm:%[0-9]+]]:mbmsm = VSHUFFLE_vec_shuffle_bm [[VBCST_16_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $bmll0 = COPY [[VSHUFFLE_vec_shuffle_bm]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_16_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_16_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_16_vec_broadcast_shuffle_bm]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -200,11 +186,9 @@ body:             |
     ; CHECK: liveins: $r0, $r1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VBCST_32_:%[0-9]+]]:vec512 = VBCST_32 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_bm:%[0-9]+]]:mbmsm = VSHUFFLE_vec_shuffle_bm [[VBCST_32_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $bmll0 = COPY [[VSHUFFLE_vec_shuffle_bm]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_32_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_32_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_32_vec_broadcast_shuffle_bm]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:gprregbank(s32) = COPY $r0
     %1:gprregbank(s32) = COPY $r1
@@ -225,11 +209,9 @@ body:             |
     ; CHECK: liveins: $l0, $r2
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:el = COPY $l0
-    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r2
-    ; CHECK-NEXT: [[VBCST_64_:%[0-9]+]]:vec512 = VBCST_64 [[COPY]]
-    ; CHECK-NEXT: [[DEF:%[0-9]+]]:vec512 = IMPLICIT_DEF
-    ; CHECK-NEXT: [[VSHUFFLE_vec_shuffle_bm:%[0-9]+]]:mbmsm = VSHUFFLE_vec_shuffle_bm [[VBCST_64_]], [[DEF]], [[COPY1]]
-    ; CHECK-NEXT: $bmll0 = COPY [[VSHUFFLE_vec_shuffle_bm]]
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r2
+    ; CHECK-NEXT: [[VBCSTSHFL_64_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_64_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_64_vec_broadcast_shuffle_bm]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:gprregbank(<2 x s32>) = COPY $l0
     %1:gprregbank(s32) = COPY $r2
@@ -266,4 +248,91 @@ body:             |
     %4:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), %2(<16 x s32>), %3(<16 x s32>), %1(s32)
     $x0 = COPY %4(<16 x s32>)
     PseudoRET implicit $lr, implicit $x0
+...
+
+# The broadcast-shuffle intrinsics select the accumulator variant for an
+# accumulator destination.
+---
+name:            vbcst_shuffle8_acc
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $r0, $r1
+    ; CHECK-LABEL: name: vbcst_shuffle8_acc
+    ; CHECK: liveins: $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_8_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_8_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_8_vec_broadcast_shuffle_bm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:gprregbank(s32) = COPY $r0
+    %1:gprregbank(s32) = COPY $r1
+    %2:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle8), %0(s32), %1(s32)
+    $bmll0 = COPY %2(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
+...
+---
+name:            vbcst_shuffle16_acc
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $r0, $r1
+    ; CHECK-LABEL: name: vbcst_shuffle16_acc
+    ; CHECK: liveins: $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_16_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_16_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_16_vec_broadcast_shuffle_bm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:gprregbank(s32) = COPY $r0
+    %1:gprregbank(s32) = COPY $r1
+    %2:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle16), %0(s32), %1(s32)
+    $bmll0 = COPY %2(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
+...
+---
+name:            vbcst_shuffle32_acc
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $r0, $r1
+    ; CHECK-LABEL: name: vbcst_shuffle32_acc
+    ; CHECK: liveins: $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r1
+    ; CHECK-NEXT: [[VBCSTSHFL_32_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_32_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_32_vec_broadcast_shuffle_bm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:gprregbank(s32) = COPY $r0
+    %1:gprregbank(s32) = COPY $r1
+    %2:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), %0(s32), %1(s32)
+    $bmll0 = COPY %2(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
+...
+---
+name:            vbcst_shuffle64_acc
+legalized:       true
+regBankSelected: true
+body:             |
+  bb.1.entry:
+    liveins: $l0, $r2
+    ; CHECK-LABEL: name: vbcst_shuffle64_acc
+    ; CHECK: liveins: $l0, $r2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:el = COPY $l0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mr29_insert = COPY $r2
+    ; CHECK-NEXT: [[VBCSTSHFL_64_vec_broadcast_shuffle_bm:%[0-9]+]]:mbmsm = VBCSTSHFL_64_vec_broadcast_shuffle_bm [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $bmll0 = COPY [[VBCSTSHFL_64_vec_broadcast_shuffle_bm]]
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:gprregbank(<2 x s32>) = COPY $l0
+    %1:gprregbank(s32) = COPY $r2
+    %2:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle64), %0(<2 x s32>), %1(s32)
+    $bmll0 = COPY %2(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
 ...

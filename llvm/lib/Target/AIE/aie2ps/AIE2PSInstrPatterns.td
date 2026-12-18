@@ -1186,15 +1186,45 @@ def : Pat<(int_aie2ps_vshuffle
            (VEXTBCSTSHFL_128 VEC512:$s0, mRm:$idx, mR29_insert:$mod)>;
 
 // VBCSTSHFL
-// Note: There are VBCSTSHFL instructions, which return accumulator types, but it seems no Intrinsics of that type.
-def : Pat<(int_aie2ps_vbcst_shuffle8 mRm:$s0, mR29_insert:$idx),
-           (VBCSTSHFL_8_vec_broadcast_shuffle_x mRm:$s0, mR29_insert:$idx)>;
-def : Pat<(int_aie2ps_vbcst_shuffle16 mRm:$s0, mR29_insert:$idx),
-           (VBCSTSHFL_16_vec_broadcast_shuffle_x mRm:$s0, mR29_insert:$idx)>;
-def : Pat<(int_aie2ps_vbcst_shuffle32 mRm:$s0, mR29_insert:$idx),
-           (VBCSTSHFL_32_vec_broadcast_shuffle_x mRm:$s0, mR29_insert:$idx)>;
-def : Pat<(int_aie2ps_vbcst_shuffle64 eL:$s0, mR29_insert:$idx),
-           (VBCSTSHFL_64_vec_broadcast_shuffle_x eL:$s0, mR29_insert:$idx)>;
+// The register bank of the destination selects the vector or the accumulator
+// variant.
+foreach Dst = ["x", "bm"] in {
+  defvar Shfl8 = !cast<Instruction>("VBCSTSHFL_8_vec_broadcast_shuffle_" # Dst);
+  defvar Shfl16 = !cast<Instruction>("VBCSTSHFL_16_vec_broadcast_shuffle_" # Dst);
+  defvar Shfl32 = !cast<Instruction>("VBCSTSHFL_32_vec_broadcast_shuffle_" # Dst);
+  defvar Shfl64 = !cast<Instruction>("VBCSTSHFL_64_vec_broadcast_shuffle_" # Dst);
+
+  def : Pat<(int_aie2ps_vbcst_shuffle8 mRm:$s0, mR29_insert:$idx),
+             (Shfl8 mRm:$s0, mR29_insert:$idx)>;
+  def : Pat<(int_aie2ps_vbcst_shuffle16 mRm:$s0, mR29_insert:$idx),
+             (Shfl16 mRm:$s0, mR29_insert:$idx)>;
+  def : Pat<(int_aie2ps_vbcst_shuffle32 mRm:$s0, mR29_insert:$idx),
+             (Shfl32 mRm:$s0, mR29_insert:$idx)>;
+  def : Pat<(int_aie2ps_vbcst_shuffle64 eL:$s0, mR29_insert:$idx),
+             (Shfl64 eL:$s0, mR29_insert:$idx)>;
+
+  // Shuffling a broadcast scalar with an undefined second source.
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v64i8 (bcst_vector_node (i32 mRm:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl8 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v32i16 (bcst_vector_node (i32 mRm:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl16 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bcst_vector_node (i32 mRm:$s0))),
+                undef, mR29_insert:$mod),
+             (Shfl32 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v8i64 (bcst_vector_node (v2i32 eL:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl64 eL:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bcst_vector_node (v2i32 eL:$s0))),
+                undef, mR29_insert:$mod),
+             (Shfl64 eL:$s0, mR29_insert:$mod)>;
+}
 
 // concat_vector - vector bank
 def : Pat<(v16i32 (concat_vectors (v8i32 VEC256:$src0), (v8i32 VEC256:$src1))),
