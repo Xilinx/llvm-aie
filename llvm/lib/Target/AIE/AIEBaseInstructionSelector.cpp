@@ -368,8 +368,6 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
     MachineRegisterInfo &MRI, Register CRReg, Register ValueReg,
     unsigned DefaultCRVal) {
   auto Opcode = TII.getMvSclMultiSlotPseudoOpcode();
-  // Set the crReg based on ValueReg parameter before I
-  MIB.setInstr(I);
   const auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI);
   if (Val && Val->Value.getZExtValue() == DefaultCRVal &&
       !CtrlRegsWrittenByFunction.test(CRReg.id()))
@@ -378,6 +376,8 @@ void AIEBaseInstructionSelector::setUnsetCtrlRegister(
     for (const MachineInstr &MI :
          make_range(I.getIterator(), std::next(EndI.getIterator())))
       CtrlRegsSetForInstr.insert({&MI, CRReg.id()});
+  // Set the crReg based on ValueReg parameter before I
+  MIB.setInstr(I);
   const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
   if (Val) {
     MIB.buildInstr(Opcode, {CRReg}, {}).addImm(Val->Value.getZExtValue());
