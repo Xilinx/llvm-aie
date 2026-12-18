@@ -16,6 +16,7 @@
 #include "llvm/CodeGen/LiveRegMatrix.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
+#include "llvm/CodeGen/MachineInstrBundle.h"
 #include "llvm/CodeGen/MachineOperand.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/SlotIndexes.h"
@@ -65,15 +66,9 @@ getCoveringSplitSubRegs(unsigned SubRegIdx, const std::set<int> &SubRegSplit,
 static bool isUnbundledOrInCopyBundle(const MachineInstr &MI) {
   if (!MI.isBundled())
     return true;
-  MachineBasicBlock::const_instr_iterator I = MI.getIterator();
-  while (I->isBundledWithPred())
-    --I;
-  for (;; ++I) {
-    if (!I->isCopy() && !I->isKill())
-      return false;
-    if (!I->isBundledWithSucc())
-      return true;
-  }
+  return all_of(make_range(getBundleStart(MI.getIterator()),
+                           getBundleEnd(MI.getIterator())),
+                [](const MachineInstr &I) { return I.isCopy() || I.isKill(); });
 }
 
 /// Return true if \p MI is a sub-register COPY between two virtual registers
