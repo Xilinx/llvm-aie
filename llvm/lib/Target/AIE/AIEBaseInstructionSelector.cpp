@@ -1174,6 +1174,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
 
   LSO = getCombinedOpcodeCONVLoad(AMInfo->MemI, CONVI, AMInfo->ImmediateOffset);
   assert(LSO && "Unexpected VLDA.CONV combine failure");
+  carryCtrlRegs(CONVI, *InsertionPoint, TII.get(LSO->ISelOpcode), MRI);
 
   Register DstReg = CONVI.getOperand(0).getReg();
 
@@ -1267,6 +1268,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
                                     AddrModeInfo->ImmediateOffset, IsSigned);
 
   assert(LSO && "Unexpected VLDB.UNPACK combine failure");
+  carryCtrlRegs(UNPACKI, ShouldAdvanceOp ? *LoadOp : UNPACKI,
+                TII.get(LSO->ISelOpcode), MRI);
 
   auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
 

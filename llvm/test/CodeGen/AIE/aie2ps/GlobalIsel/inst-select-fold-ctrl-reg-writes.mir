@@ -820,7 +820,8 @@ body:             |
     PseudoRET implicit $lr, implicit %6
 ...
 
-# A store and a change of crSat between the load and the ups: no fold.
+# A store and a change of crSat between the load and the ups: the ups moves up
+# to the load, with crSat carried.
 ---
 name:            ups_load_store_and_mode_change_between
 alignment:       16
@@ -840,13 +841,14 @@ body:             |
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: %w:er = COPY $r2
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: $crsat = COPY %w
     ; CHECK-NEXT: $crupsmode = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY4]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %w
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0
@@ -863,7 +865,7 @@ body:             |
     PseudoRET implicit $lr, implicit %6
 ...
 
-# The same with a write that keeps crSat: no fold.
+# The same with a write that keeps crSat: the ups moves up to the load.
 ---
 name:            ups_load_store_and_same_mode_between
 alignment:       16
@@ -882,13 +884,14 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:vec256 = COPY $wl0
     ; CHECK-NEXT: %v:er = COPY $r1
     ; CHECK-NEXT: $crsat = COPY %v
-    ; CHECK-NEXT: [[VLD_w_idx_imm_pseudo:%[0-9]+]]:vec256 = VLD_w_idx_imm_pseudo [[COPY]], 0 :: (load (<16 x s16>))
-    ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
     ; CHECK-NEXT: $crsat = COPY %v
     ; CHECK-NEXT: $crupsmode = MOVX_mvx_cr_imm 0
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:es = COPY [[COPY2]]
-    ; CHECK-NEXT: [[VUPS_2x_mv_ups_w2b_upsSign1_:%[0-9]+]]:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 [[VLD_w_idx_imm_pseudo]], [[COPY4]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
-    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VUPS_2x_mv_ups_w2b_upsSign1_]]
+    ; CHECK-NEXT: [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_:%[0-9]+]]:acc512 = VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1 [[COPY4]], [[COPY]], 0, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1 :: (load (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: VST_dmw_sts_w_st_idx_imm [[COPY3]], [[COPY1]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: $crsat = COPY %v
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDA_UPS_2x_dmw_lda_ups_w2b_idx_imm_upsSign1_]]
     %0:ptrregbank(p0) = COPY $p0
     %1:ptrregbank(p0) = COPY $p1
     %2:gprregbank(s32) = COPY $r0

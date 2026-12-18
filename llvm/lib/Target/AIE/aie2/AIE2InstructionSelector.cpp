@@ -1845,6 +1845,7 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
                                 IsSigned);
 
   assert(LSO && "Unexpected VLDA.UPS combine failure");
+  carryCtrlRegs(UPSI, *InsertionPoint, TII.get(LSO->ISelOpcode), MRI);
 
   if (MRI.getType(LoadResult).getSizeInBits() == 512) {
     return select512BitG_AIE_LOAD_UPS(UPSI, *LSO, *AMInfo, DstReg, ShftReg,
