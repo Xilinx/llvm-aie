@@ -22,6 +22,7 @@
 #include "AIEScarceRegScheduling.h"
 #include "AIEScheduleInterpreter.h"
 #include "AIESlotUtils.h"
+#include "Utils/AIELoopOptionOverrides.h"
 #include "Utils/AIELoopUtils.h"
 #include "Utils/AIEMachineInstrPrint.h"
 #include "llvm/ADT/SmallPtrSet.h"
@@ -207,6 +208,8 @@ bool PostPipeliner::isPostPipelineCandidate(MachineBasicBlock &LoopBlock) {
              << " is loop versioned; its runtime guard supplies the minimum "
                 "trip count, and the guard threshold is patched in "
                 "updateVersionGuard\n");
+
+  ConvergingRuns = LoopOptionOverrides(LoopBlock).get(HeuristicRuns);
 
   if (PresetII) {
     TargetII = PresetII;
@@ -1573,9 +1576,10 @@ public:
 using Prio = ConfigStrategy::PriorityComponent;
 using Plc = ConfigStrategy::PlacementModifier;
 
-// Built on first use, after command-line parsing, so HeuristicRuns is live.
-static ArrayRef<ConfigStrategy::Configuration> getHeuristics() {
-  static const ConfigStrategy::Configuration Heuristics[] = {
+// Runs is the budget of the heuristics that converge: the loop's
+// aie-postpipeliner-heuristic-runs, which a loop hint can set.
+static SmallVector<ConfigStrategy::Configuration, 16> getHeuristics(int Runs) {
+  return {
       // Loosely speaking, a lower value of the first parameter targets
       // a lower stage count, which benefits code size.
       // Runs>1 is only useful for heuristics that use it, e.g. Critical
@@ -1583,37 +1587,36 @@ static ArrayRef<ConfigStrategy::Configuration> getHeuristics() {
       {1, true, false, 1, {Prio::NodeNum}, {}},
       // Tight schedule window: ExtraStages=0 keeps NS low, which is needed
       // when MinTripCount barely exceeds RecMII.
-      {0, true, false, HeuristicRuns, {Prio::NodeNum}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Latest}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Critical}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Latest, Prio::Sibling}, {}},
-      {1, true, false, HeuristicRuns, {Prio::DepLength, Prio::Latest}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Critical, Prio::LCDLatest}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Liveness, Prio::Latest}, {}},
-      {1, true, false, HeuristicRuns, {Prio::Latest, Prio::Liveness}, {}},
+      {0, true, false, Runs, {Prio::NodeNum}, {}},
+      {1, true, false, Runs, {Prio::Latest}, {}},
+      {1, true, false, Runs, {Prio::Critical}, {}},
+      {1, true, false, Runs, {Prio::Latest, Prio::Sibling}, {}},
+      {1, true, false, Runs, {Prio::DepLength, Prio::Latest}, {}},
+      {1, true, false, Runs, {Prio::Critical, Prio::LCDLatest}, {}},
+      {1, true, false, Runs, {Prio::Liveness, Prio::Latest}, {}},
+      {1, true, false, Runs, {Prio::Latest, Prio::Liveness}, {}},
       // EffectiveHeight: prefer nodes with more critical path below them.
       // DeferNonCritical defers non-critical nodes (EH=0) to leave early
       // modulo cycles free for the critical path.
       {1,
        true,
        false,
-       HeuristicRuns,
+       Runs,
        {Prio::EffHeight, Prio::Latest},
        {Plc::DeferNonCritical}},
       {1,
        true,
        false,
-       HeuristicRuns,
+       Runs,
        {Prio::EffHeight, Prio::Critical},
        {Plc::DeferNonCritical}},
-      {1, true, false, HeuristicRuns, {Prio::EffHeight, Prio::Latest}, {}},
-      {1, true, false, HeuristicRuns, {Prio::EffHeight, Prio::Critical}, {}},
+      {1, true, false, Runs, {Prio::EffHeight, Prio::Latest}, {}},
+      {1, true, false, Runs, {Prio::EffHeight, Prio::Critical}, {}},
       // Bottom-up strategies
       {0, false, false, 2, {Prio::Critical, Prio::LCDLatest}, {}},
       {1, false, false, 2, {Prio::Critical, Prio::LCDLatest}, {}},
       {1, false, false, 1, {Prio::NodeNum}, {}}, // pure bottom up
   };
-  return Heuristics;
 }
 
 // Place data sinks first, then pull producers ALAP toward them to shorten
@@ -1849,7 +1852,7 @@ bool PostPipeliner::tryApproaches() {
   }
 
   int HeuristicIndex = 0;
-  for (const auto &Config : getHeuristics()) {
+  for (const auto &Config : getHeuristics(ConvergingRuns)) {
     if (Heuristic >= 0 && Heuristic != HeuristicIndex++) {
       continue;
     }
