@@ -1193,8 +1193,9 @@ bool InterBlockEdges::isFixedNode(const SUnit &SU) const {
 
 namespace {
 // The free nodes that define each register unit, by NodeNum in program order.
-// Defs of fixed nodes are not included: their cycles need not follow the
-// order of the nodes, so they do not hide the earlier accesses.
+// Defs of fixed nodes are not included: the edges between fixed nodes are not
+// enforced by a scheduler, and their cycles need not follow the order of the
+// regions, so they do not hide the earlier accesses.
 class FreeDefIndex {
   // All defs, and the defs that are not dead, per register unit.
   DenseMap<unsigned, SmallVector<unsigned, 4>> AnyDefs;
@@ -1261,8 +1262,10 @@ static bool reaches(const FreeDefIndex &Defs, const TargetRegisterInfo &TRI,
 }
 
 // Add the edges from every node of Src to every node of the later range Dst,
-// one of which is fixed and the other free. Register edges are limited to the
-// accesses that reach each other through the free nodes in between.
+// at least one of which is fixed. Register edges are limited to the accesses
+// that reach each other through the free nodes in between: those that follow
+// a free source or precede a free destination in its own region, and those of
+// the free regions between Src and Dst.
 static void addRangePairEdges(DataDependenceHelper &DDH,
                               const TargetRegisterInfo &TRI,
                               ArrayRef<InstrEvents> NodeEvents,
@@ -1276,7 +1279,7 @@ static void addRangePairEdges(DataDependenceHelper &DDH,
     const unsigned D = DstEvents.getNode()->NodeNum;
     // The free nodes after the source and before the destination. A use of a
     // free source reads before the defs of its own node write.
-    const unsigned To = Src.isFixed() ? D : Dst.Begin;
+    const unsigned To = Dst.isFixed() ? Dst.Begin : D;
     const bool OwnDefHides = !Src.isFixed() && !SrcReg.IsDef;
     const unsigned From = Src.isFixed() ? Src.End : (OwnDefHides ? S : S + 1);
     return reaches(Defs, TRI, SrcReg, DstReg, From, To);
@@ -1293,11 +1296,12 @@ void InterBlockEdges::addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) {
   const FreeDefIndex Defs(NodeEvents, *this, *TRI);
 
   // Every node of the earlier region precedes every node of the later one.
+  // Pairs of free regions get their edges from the walk of buildEdges().
   for (unsigned I = 0; I != NumRegions; ++I) {
     const NodeRegion &Src = Regions[I];
     for (unsigned J = I + 1; J != NumRegions; ++J) {
       const NodeRegion &Dst = Regions[J];
-      if (Src.isFixed() != Dst.isFixed())
+      if (Src.isFixed() || Dst.isFixed())
         addRangePairEdges(*this, *TRI, NodeEvents, Defs, Src, Dst);
     }
   }

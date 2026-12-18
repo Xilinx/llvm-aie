@@ -479,8 +479,13 @@ private:
 
   bool mayAlias(SUnit *SUa, SUnit *SUb, bool TBAA) override;
 
-  /// Add the edges between every fixed node and every free node. Fixed nodes
-  /// get no edges among themselves, as their cycles are set.
+  /// Connect every fixed region to every other region, node by node, in the
+  /// program order of the regions. The nodes of a fixed region follow no
+  /// program order, so no edge to or from them is implied through their own
+  /// region. Register edges that are implied through the defs of the free
+  /// nodes in between are omitted, see addRangePairEdges(). The edges among
+  /// the nodes of one fixed region are not added, as their cycles are set
+  /// together.
   void addFixedNodeEdges(ArrayRef<InstrEvents> NodeEvents) override;
 
 public:

@@ -1395,10 +1395,10 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
 
   // Each side is TopFixed, Free, BotFixed. A pipelined loop never contributes
   // free nodes: as predecessor its kernel is BotFixed; as successor its
-  // kernel is TopFixed. Fixed nodes get edges to the free nodes only. Of the
-  // kernel, all instructions within ConflictHorizon of the boundary are
-  // added, of every stage. BottomInsert / TopInsert contribute all their
-  // instructions, of every stage and iteration.
+  // kernel is TopFixed. Fixed nodes get edges to all nodes of the other
+  // regions. Of the kernel, all instructions within ConflictHorizon of the
+  // boundary are added, of every stage. BottomInsert / TopInsert contribute
+  // all their instructions, of every stage and iteration.
   //
   // Before the boundary this edge meets the predecessor's bottom region. A
   // single-region pipelined predecessor contributes that kernel tail, all
