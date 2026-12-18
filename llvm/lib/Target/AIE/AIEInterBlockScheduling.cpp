@@ -1147,9 +1147,13 @@ SchedulingStage InterBlockScheduling::updateScheduling(BlockState &BS) {
         return SchedulingStage::SchedulingDone;
       }
 
+      // The II search window, which loop hints can set per loop.
+      const AIE::LoopOptionOverrides Overrides(*BS.TheBlock);
+      BS.FixPoint.MaxII = Overrides.get(PostPipelinerMaxII);
+      BS.FixPoint.MaxIITries = Overrides.get(PostPipelinerMaxTryII);
       const int ResMII = PostSWP.getResMII(*BS.TheBlock);
-      const int StartII = std::max(ResMII, PostPipelinerMinII.getValue());
-      if (StartII <= PostPipelinerMaxII) {
+      const int StartII = std::max(ResMII, Overrides.get(PostPipelinerMinII));
+      if (StartII <= BS.FixPoint.MaxII) {
         BS.FixPoint.II = StartII;
         BS.FixPoint.IITries = 1;
         return SchedulingStage::Pipelining;
@@ -1186,8 +1190,8 @@ SchedulingStage InterBlockScheduling::updatePipelining(BlockState &BS) {
   // We progressed through all pipeliner modes and failed.
   // Try a larger II.
   // We cut off at larger IIs to prevent excessive compilation time.
-  if (++BS.FixPoint.II <= PostPipelinerMaxII &&
-      ++BS.FixPoint.IITries <= PostPipelinerMaxTryII) {
+  if (++BS.FixPoint.II <= BS.FixPoint.MaxII &&
+      ++BS.FixPoint.IITries <= BS.FixPoint.MaxIITries) {
     BS.FixPoint.PipelinerMode = firstPipelinerMode();
     if (BS.FixPoint.PipelinerMode != PostPipelinerMode::None) {
       return SchedulingStage::Pipelining;
