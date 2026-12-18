@@ -53,11 +53,16 @@ AIE2PSSubtarget::AIE2PSSubtarget(const Triple &TT, StringRef CPU,
   LLVM_DEBUG(dbgs() << "CPU:" << CPU << "." << CPUName << "." << FS << "."
                     << ABIName << "\n");
   CallLoweringInfo.reset(new AIECallLowering(*getTargetLowering()));
+  InlineAsmLoweringInfo.reset(new InlineAsmLowering(getTargetLowering()));
   Legalizer.reset(new AIE2PSLegalizerInfo(*this));
   auto *RBI = new AIE2PSRegisterBankInfo(*getRegisterInfo());
   RegBankInfo.reset(RBI);
   InstSelector.reset(createAIE2PSInstructionSelector(
       *static_cast<const AIE2PSTargetMachine *>(&TM), *this, *RBI));
+}
+
+const InlineAsmLowering *AIE2PSSubtarget::getInlineAsmLowering() const {
+  return InlineAsmLoweringInfo.get();
 }
 
 const CallLowering *AIE2PSSubtarget::getCallLowering() const {
