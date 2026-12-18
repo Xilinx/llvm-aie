@@ -5,7 +5,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 /// \file
@@ -935,25 +935,9 @@ AIE2PRegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
   case TargetOpcode::G_INTRINSIC:
   case TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS: {
     // Support special case vshuffle <acc>, xreg, xreg
-    if (cast<GIntrinsic>(MI).getIntrinsicID() == Intrinsic::aie2p_vshuffle) {
-      // Check if that Intrinsic::aie2p_vshuffle feeds acc instructions.
-      Register DstReg = MI.getOperand(0).getReg();
-      LLT DstType = MRI.getType(DstReg);
-      // Check if we already know the register bank.
-      auto *RB = getRegBank(DstReg, MRI, TRI);
-      if (RB == &AIE2P::AccRegBank)
-        return AIEBaseRegisterBankInfo::getInstrMapping(MI);
-      auto PreferredRegBank = getPreferredRegBankForVectorTy(MRI, TRI, DstReg);
-      if (PreferredRegBank && &AIE2P::AccRegBank == *PreferredRegBank) {
-        OpRegBankIdx[0] = getAccPartialMappingIdx(DstType);
-        for (unsigned Idx = 2; Idx < NumOperands; ++Idx) {
-          LLT Type = MRI.getType(MI.getOperand(Idx).getReg());
-          OpRegBankIdx[Idx] = getPartialMappingIdx(Type);
-        }
-        return AIEBaseRegisterBankInfo::getInstrMappingFinal(MI, Cost, OpSize,
-                                                             OpRegBankIdx);
-      }
-    }
+    if (cast<GIntrinsic>(MI).getIntrinsicID() == Intrinsic::aie2p_vshuffle)
+      if (const auto *Mapping = getAccDstShuffleMapping(MI, AIE2P::AccRegBank))
+        return *Mapping;
     // All other intrinsics
     for (unsigned Idx = 0; Idx < NumOperands; ++Idx) {
       const auto &MO = MI.getOperand(Idx);

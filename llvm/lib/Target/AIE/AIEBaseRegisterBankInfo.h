@@ -108,6 +108,13 @@ public:
   virtual bool shouldSelectPtrAddAsAddmNc(const MachineInstr &MI,
                                           const MachineRegisterInfo &MRI) const;
 
+  /// Return the register bank preferred by the users of the vector \p Reg, if
+  /// any.
+  virtual std::optional<const RegisterBank *>
+  getPreferredRegBankForVectorTy(const MachineRegisterInfo &MRI,
+                                 const TargetRegisterInfo &TRI,
+                                 Register Reg) const;
+
   using RegisterUsedAsSpecificBankFcn =
       std::function<bool(const MachineInstr &MI, const MachineRegisterInfo &MRI,
                          const TargetRegisterInfo &TRI, Register Reg)>;
@@ -131,6 +138,14 @@ protected:
       const MachineInstr &MI, unsigned Cost,
       const SmallVector<unsigned, 4> &OpSize,
       const SmallVector<PartialMappingIdx, 4> &OpRegBankIdx) const;
+
+  /// Map a shuffle intrinsic whose result is preferably used in \p AccRegBank
+  /// so that it can be selected to its accumulator-destination form. Operands
+  /// after the intrinsic ID keep their default mapping. Return nullptr to fall
+  /// back to the regular intrinsic mapping.
+  const InstructionMapping *
+  getAccDstShuffleMapping(const MachineInstr &MI,
+                          const RegisterBank &AccRegBank) const;
 };
 
 } // end namespace llvm

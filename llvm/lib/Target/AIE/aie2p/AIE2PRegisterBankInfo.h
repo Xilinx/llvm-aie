@@ -5,7 +5,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 /// \file
@@ -80,7 +80,7 @@ public:
   std::optional<const RegisterBank *>
   getPreferredRegBankForVectorTy(const MachineRegisterInfo &MRI,
                                  const TargetRegisterInfo &TRI,
-                                 Register Reg) const;
+                                 Register Reg) const override;
   void applyMappingImpl(MachineIRBuilder &Builder,
                         const OperandsMapper &OpdMapper) const override;
 };

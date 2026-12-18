@@ -81,7 +81,7 @@ public:
   std::optional<const RegisterBank *>
   getPreferredRegBankForVectorTy(const MachineRegisterInfo &MRI,
                                  const TargetRegisterInfo &TRI,
-                                 Register Reg) const;
+                                 Register Reg) const override;
   std::optional<const RegisterBank *>
   getRegBankForVectorTy(const MachineRegisterInfo &MRI,
                         const TargetRegisterInfo &TRI, const MachineInstr &MI,
