@@ -4219,3 +4219,150 @@ body:             |
     PseudoRET implicit $lr, implicit %0
 
 ...
+---
+name:            test_v128int16
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; AIE2P-LABEL: name: test_v128int16
+    ; AIE2P: liveins: $p0
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2P-NEXT: [[LOAD:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[COPY]](p0) :: (load (<64 x s16>), align 64)
+    ; AIE2P-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2P-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2P-NEXT: [[LOAD1:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[PTR_ADD]](p0) :: (load (<64 x s16>) from unknown-address + 128, align 64)
+    ; AIE2P-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<128 x s16>) = G_CONCAT_VECTORS [[LOAD]](<64 x s16>), [[LOAD1]](<64 x s16>)
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<128 x s16>)
+    ;
+    ; AIE2PS-LABEL: name: test_v128int16
+    ; AIE2PS: liveins: $p0
+    ; AIE2PS-NEXT: {{  $}}
+    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2PS-NEXT: [[LOAD:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[COPY]](p0) :: (load (<64 x s16>), align 64)
+    ; AIE2PS-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2PS-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2PS-NEXT: [[LOAD1:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[PTR_ADD]](p0) :: (load (<64 x s16>) from unknown-address + 128, align 64)
+    ; AIE2PS-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<128 x s16>) = G_CONCAT_VECTORS [[LOAD]](<64 x s16>), [[LOAD1]](<64 x s16>)
+    ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<128 x s16>)
+    ;
+    ; AIE4-LABEL: name: test_v128int16
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[LOAD:%[0-9]+]]:_(<32 x s16>) = G_LOAD [[COPY]](p0) :: (load (<32 x s16>))
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: [[LOAD1:%[0-9]+]]:_(<32 x s16>) = G_LOAD [[PTR_ADD]](p0) :: (load (<32 x s16>) from unknown-address + 64)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: [[LOAD2:%[0-9]+]]:_(<32 x s16>) = G_LOAD [[PTR_ADD1]](p0) :: (load (<32 x s16>) from unknown-address + 128)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 192
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: [[LOAD3:%[0-9]+]]:_(<32 x s16>) = G_LOAD [[PTR_ADD2]](p0) :: (load (<32 x s16>) from unknown-address + 192)
+    ; AIE4-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<64 x s16>) = G_CONCAT_VECTORS [[LOAD]](<32 x s16>), [[LOAD1]](<32 x s16>)
+    ; AIE4-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:_(<64 x s16>) = G_CONCAT_VECTORS [[LOAD2]](<32 x s16>), [[LOAD3]](<32 x s16>)
+    ; AIE4-NEXT: [[CONCAT_VECTORS2:%[0-9]+]]:_(<128 x s16>) = G_CONCAT_VECTORS [[CONCAT_VECTORS]](<64 x s16>), [[CONCAT_VECTORS1]](<64 x s16>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS2]](<128 x s16>)
+    %1:_(p0) = COPY $p0
+    %0:_(<128 x s16>) = G_LOAD %1(p0) :: (load (<128 x s16>), align 64)
+    PseudoRET implicit $lr, implicit %0
+
+...
+
+---
+name:            test_v256int8
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; AIE2P-LABEL: name: test_v256int8
+    ; AIE2P: liveins: $p0
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2P-NEXT: [[LOAD:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[COPY]](p0) :: (load (<128 x s8>), align 64)
+    ; AIE2P-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2P-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2P-NEXT: [[LOAD1:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[PTR_ADD]](p0) :: (load (<128 x s8>) from unknown-address + 128, align 64)
+    ; AIE2P-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<256 x s8>) = G_CONCAT_VECTORS [[LOAD]](<128 x s8>), [[LOAD1]](<128 x s8>)
+    ; AIE2P-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<256 x s8>)
+    ;
+    ; AIE2PS-LABEL: name: test_v256int8
+    ; AIE2PS: liveins: $p0
+    ; AIE2PS-NEXT: {{  $}}
+    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2PS-NEXT: [[LOAD:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[COPY]](p0) :: (load (<128 x s8>), align 64)
+    ; AIE2PS-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2PS-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2PS-NEXT: [[LOAD1:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[PTR_ADD]](p0) :: (load (<128 x s8>) from unknown-address + 128, align 64)
+    ; AIE2PS-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<256 x s8>) = G_CONCAT_VECTORS [[LOAD]](<128 x s8>), [[LOAD1]](<128 x s8>)
+    ; AIE2PS-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<256 x s8>)
+    ;
+    ; AIE4-LABEL: name: test_v256int8
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[LOAD:%[0-9]+]]:_(<64 x s8>) = G_LOAD [[COPY]](p0) :: (load (<64 x s8>))
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: [[LOAD1:%[0-9]+]]:_(<64 x s8>) = G_LOAD [[PTR_ADD]](p0) :: (load (<64 x s8>) from unknown-address + 64)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: [[LOAD2:%[0-9]+]]:_(<64 x s8>) = G_LOAD [[PTR_ADD1]](p0) :: (load (<64 x s8>) from unknown-address + 128)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 192
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: [[LOAD3:%[0-9]+]]:_(<64 x s8>) = G_LOAD [[PTR_ADD2]](p0) :: (load (<64 x s8>) from unknown-address + 192)
+    ; AIE4-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<128 x s8>) = G_CONCAT_VECTORS [[LOAD]](<64 x s8>), [[LOAD1]](<64 x s8>)
+    ; AIE4-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:_(<128 x s8>) = G_CONCAT_VECTORS [[LOAD2]](<64 x s8>), [[LOAD3]](<64 x s8>)
+    ; AIE4-NEXT: [[CONCAT_VECTORS2:%[0-9]+]]:_(<256 x s8>) = G_CONCAT_VECTORS [[CONCAT_VECTORS]](<128 x s8>), [[CONCAT_VECTORS1]](<128 x s8>)
+    ; AIE4-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS2]](<256 x s8>)
+    %1:_(p0) = COPY $p0
+    %0:_(<256 x s8>) = G_LOAD %1(p0) :: (load (<256 x s8>), align 64)
+    PseudoRET implicit $lr, implicit %0
+
+...
+
+---
+name:            test_v128int16_align256
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; CHECK-LABEL: name: test_v128int16_align256
+    ; CHECK: liveins: $p0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; CHECK-NEXT: [[LOAD:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[COPY]](p0) :: (load (<64 x s16>), align 256)
+    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; CHECK-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; CHECK-NEXT: [[LOAD1:%[0-9]+]]:_(<64 x s16>) = G_LOAD [[PTR_ADD]](p0) :: (load (<64 x s16>) from unknown-address + 128)
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<128 x s16>) = G_CONCAT_VECTORS [[LOAD]](<64 x s16>), [[LOAD1]](<64 x s16>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<128 x s16>)
+    %1:_(p0) = COPY $p0
+    %0:_(<128 x s16>) = G_LOAD %1(p0) :: (load (<128 x s16>), align 256)
+    PseudoRET implicit $lr, implicit %0
+
+...
+
+---
+name:            test_v256int8_align256
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; CHECK-LABEL: name: test_v256int8_align256
+    ; CHECK: liveins: $p0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; CHECK-NEXT: [[LOAD:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[COPY]](p0) :: (load (<128 x s8>), align 256)
+    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; CHECK-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; CHECK-NEXT: [[LOAD1:%[0-9]+]]:_(<128 x s8>) = G_LOAD [[PTR_ADD]](p0) :: (load (<128 x s8>) from unknown-address + 128)
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:_(<256 x s8>) = G_CONCAT_VECTORS [[LOAD]](<128 x s8>), [[LOAD1]](<128 x s8>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[CONCAT_VECTORS]](<256 x s8>)
+    %1:_(p0) = COPY $p0
+    %0:_(<256 x s8>) = G_LOAD %1(p0) :: (load (<256 x s8>), align 256)
+    PseudoRET implicit $lr, implicit %0
+
+...
