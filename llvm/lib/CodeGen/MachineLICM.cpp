@@ -83,7 +83,7 @@ static cl::opt<bool>
     PostRAHoistSubLoops("machinelicm-postra-subloops",
                         cl::desc("Post-RA MachineLICM also hoists out of "
                                  "sub-loops, each loop after its sub-loops"),
-                        cl::init(true), cl::Hidden);
+                        cl::Hidden);
 
 // The default threshold of 100 (i.e. if target block is 100 times hotter)
 // is based on empirical data on a single target and is subject to tuning.
@@ -416,14 +416,20 @@ bool MachineLICMImpl::run(MachineFunction &MF) {
   if (HoistConstLoads)
     InitializeLoadsHoistableLoops();
 
+  bool HoistSubLoops =
+      !PreRegAlloc && (PostRAHoistSubLoops.getNumOccurrences()
+                           ? PostRAHoistSubLoops
+                           : ST.enablePostRAMachineLICMSubLoops());
   // The worklist is consumed from the back, so with a pre-order list every
   // loop is processed after its sub-loops and an invariant can be hoisted
   // again from the enclosing loop.
   SmallVector<MachineLoop *, 8> Worklist;
-  if (!PreRegAlloc && PostRAHoistSubLoops)
-    Worklist = MLI->getLoopsInPreorder();
-  else
-    Worklist.append(MLI->begin(), MLI->end());
+  for (MachineLoop *L : *MLI) {
+    if (HoistSubLoops)
+      append_range(Worklist, L->getLoopsInPreorder());
+    else
+      Worklist.push_back(L);
+  }
   while (!Worklist.empty()) {
     MachineLoop *CurLoop = Worklist.pop_back_val();
 

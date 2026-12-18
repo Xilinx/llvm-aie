@@ -5,10 +5,10 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple=aarch64 -run-pass=machinelicm -verify-machineinstrs %s -o - \
-# RUN:   | FileCheck %s --check-prefixes=CHECK,SUB
 # RUN: llc -mtriple=aarch64 -run-pass=machinelicm -verify-machineinstrs \
-# RUN:   -machinelicm-postra-subloops=false %s -o - \
+# RUN:   -machinelicm-postra-subloops=true %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,SUB
+# RUN: llc -mtriple=aarch64 -run-pass=machinelicm -verify-machineinstrs %s -o - \
 # RUN:   | FileCheck %s --check-prefixes=CHECK,NOSUB
 
 # $x1 is reloaded in the outer loop, so the copy into $x2 is invariant only in

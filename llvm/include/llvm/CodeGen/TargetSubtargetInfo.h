@@ -254,6 +254,8 @@ public:
   /// allocation.
   virtual bool enablePostRAMachineScheduler() const;
 
+  virtual bool enablePostRAMachineLICMSubLoops() const { return false; }
+
   /// True if the subtarget requires post-RA scheduling.
   virtual bool forcePostRAScheduling() const;
 
