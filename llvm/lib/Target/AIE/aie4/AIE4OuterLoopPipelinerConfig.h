@@ -24,6 +24,7 @@ public:
   using AIEOLPTargetConfig::AIEOLPTargetConfig;
 
   bool isLeanStage0LoadIntrinsic(const Instruction &I) const override;
+  bool isLoadFusingIntrinsic(const Instruction &I) const override;
 };
 
 } // namespace llvm
