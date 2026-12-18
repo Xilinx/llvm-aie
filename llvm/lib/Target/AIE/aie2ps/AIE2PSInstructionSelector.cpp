@@ -4655,10 +4655,11 @@ bool AIE2PSInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   }
 
   // The fused VST.PUSH.CONV executes at the push.
-  if (!canDelayCtrlRegReader(*VConvOp, StoreI, TII.get(FusedOpcode),
+  const MCInstrDesc &FusedDesc = TII.get(FusedOpcode);
+  if (!canDelayCtrlRegReader(*VConvOp, StoreI, FusedDesc,
                              &TII.get(getStoreFifoOpcode(StoreI))))
     return false;
-  carryCtrlRegs(*VConvOp, StoreI, TII.get(FusedOpcode), MRI);
+  carryCtrlRegs(*VConvOp, StoreI, FusedDesc, MRI);
 
   // The accumulator source follows the defs and the intrinsic ID.
   const Register SrcReg = VConvOp->getOperand(NumComponents + 1).getReg();

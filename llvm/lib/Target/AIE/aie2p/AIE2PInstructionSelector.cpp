@@ -3839,10 +3839,10 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   assert(LSO && "Unexpected VST.FIFO.CONV combine failure");
 
   // The fused VST.PUSH.CONV executes at the push.
-  if (!canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode),
-                             &TII.get(PushOpcode)))
+  const MCInstrDesc &FusedDesc = TII.get(LSO->ISelOpcode);
+  if (!canDelayCtrlRegReader(*ConvOp, StoreI, FusedDesc, &TII.get(PushOpcode)))
     return false;
-  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
+  carryCtrlRegs(*ConvOp, StoreI, FusedDesc, MRI);
 
   Register PtrOut = StoreI.getOperand(0).getReg();
   Register FifoOut = StoreI.getOperand(1).getReg();
