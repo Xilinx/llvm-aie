@@ -23,10 +23,9 @@ body:             |
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:gprregbank(s32) = COPY $r1
     ; CHECK-NEXT: [[COPY4:%[0-9]+]]:vregbank(<16 x s32>) = COPY [[COPY]](<16 x s32>)
     ; CHECK-NEXT: [[COPY5:%[0-9]+]]:vregbank(<16 x s32>) = COPY [[COPY]](<16 x s32>)
-    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), [[COPY4]](<16 x s32>), [[COPY5]](<16 x s32>), [[COPY2]](s32)
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), [[COPY4]](<16 x s32>), [[COPY5]](<16 x s32>), [[COPY2]](s32)
     ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY1]](<16 x s32>), [[COPY1]](<16 x s32>)
-    ; CHECK-NEXT: [[COPY6:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
-    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY6]](<16 x s32>), [[COPY1]](<16 x s32>)
+    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[INT]](<16 x s32>), [[COPY1]](<16 x s32>)
     ; CHECK-NEXT: [[INT1:%[0-9]+]]:accregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>), [[COPY3]](s32)
     ; CHECK-NEXT: $cml0 = COPY [[INT1]](<32 x s32>)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $cml0

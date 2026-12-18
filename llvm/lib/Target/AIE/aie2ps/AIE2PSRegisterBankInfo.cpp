@@ -939,6 +939,10 @@ AIE2PSRegisterBankInfo::getInstrMapping(const MachineInstr &MI) const {
   }
   case TargetOpcode::G_INTRINSIC:
   case TargetOpcode::G_INTRINSIC_W_SIDE_EFFECTS: {
+    // Support special case vshuffle <acc>, xreg, xreg
+    if (cast<GIntrinsic>(MI).getIntrinsicID() == Intrinsic::aie2ps_vshuffle)
+      if (const auto *Mapping = getAccDstShuffleMapping(MI, AIE2PS::AccRegBank))
+        return *Mapping;
     for (unsigned Idx = 0; Idx < NumOperands; ++Idx) {
       const auto &MO = MI.getOperand(Idx);
       if (!MO.isReg() || !MO.getReg())

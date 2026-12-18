@@ -12,15 +12,14 @@
 define <32 x float> @vshuffle_to_acc(<16 x i32> %a, <32 x float> %acc, i32 %mode, i32 %conf) {
 ; CHECK-LABEL: vshuffle_to_acc:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nops ; vshuffle x0, x0, x0, r0
-; CHECK-NEXT:    or r2, r8, r8
-; CHECK-NEXT:    or r8, r1, r1
-; CHECK-NEXT:    vmov bmll0, x6
-; CHECK-NEXT:    vmov bmlh0, x7
+; CHECK-NEXT:    nopa ; nopb ; nopx ; mov r2, r8
+; CHECK-NEXT:    mov r8, r1
+; CHECK-NEXT:    vshuffle bmll0, x0, x0, r0
 ; CHECK-NEXT:    vmov bmll1, x6
-; CHECK-NEXT:    vmov bmll2, x0
-; CHECK-NEXT:    vadd.f cml0, cml0, cml2, r8
-; CHECK-NEXT:    vmov bmlh2, bmll1
+; CHECK-NEXT:    vmov bmlh1, x7
+; CHECK-NEXT:    vmov bmll2, x6
+; CHECK-NEXT:    vadd.f cml0, cml1, cml0, r8
+; CHECK-NEXT:    vmov bmlh0, bmll2
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
