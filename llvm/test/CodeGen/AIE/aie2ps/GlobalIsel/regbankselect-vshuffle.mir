@@ -64,3 +64,142 @@ body:             |
     $x0 = COPY %0(<16 x s32>)
     PseudoRET implicit $lr, implicit $x0
 ...
+
+# The broadcast-shuffle result only feeds an accumulator: map it to the
+# accumulator bank.
+---
+name:            vbcst_shuffle32_to_acc
+legalized:       true
+body:             |
+  bb.1.entry:
+    liveins: $bmll2, $r0, $r1, $r2
+    ; CHECK-LABEL: name: vbcst_shuffle32_to_acc
+    ; CHECK: liveins: $bmll2, $r0, $r1, $r2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:accregbank(<16 x s32>) = COPY $bmll2
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(s32) = COPY $r0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r1
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:gprregbank(s32) = COPY $r2
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY1]](s32), [[COPY2]](s32)
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
+    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY4]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[INT1:%[0-9]+]]:accregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>), [[COPY3]](s32)
+    ; CHECK-NEXT: $cml0 = COPY [[INT1]](<32 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $cml0
+    %1:_(<16 x s32>) = COPY $bmll2
+    %2:_(s32) = COPY $r0
+    %3:_(s32) = COPY $r1
+    %4:_(s32) = COPY $r2
+    %0:_(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), %2(s32), %3(s32)
+    %5:_(<32 x s32>) = G_CONCAT_VECTORS %1(<16 x s32>), %1(<16 x s32>)
+    %6:_(<32 x s32>) = G_CONCAT_VECTORS %0(<16 x s32>), %1(<16 x s32>)
+    %7:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), %5(<32 x s32>), %6(<32 x s32>), %4(s32)
+    $cml0 = COPY %7(<32 x s32>)
+    PseudoRET implicit $lr, implicit $cml0
+...
+
+# The broadcast-shuffle result feeds a vector user: keep it in the vector bank.
+---
+name:            vbcst_shuffle32_to_vec
+legalized:       true
+body:             |
+  bb.1.entry:
+    liveins: $r0, $r1
+    ; CHECK-LABEL: name: vbcst_shuffle32_to_vec
+    ; CHECK: liveins: $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:gprregbank(s32) = COPY $r0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(s32) = COPY $r1
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY]](s32), [[COPY1]](s32)
+    ; CHECK-NEXT: $x0 = COPY [[INT]](<16 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0
+    %1:_(s32) = COPY $r0
+    %2:_(s32) = COPY $r1
+    %0:_(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), %1(s32), %2(s32)
+    $x0 = COPY %0(<16 x s32>)
+    PseudoRET implicit $lr, implicit $x0
+...
+
+# The 64-bit broadcast-shuffle result only feeds an accumulator: map it to the
+# accumulator bank.
+---
+name:            vbcst_shuffle64_to_acc
+legalized:       true
+body:             |
+  bb.1.entry:
+    liveins: $bmll2, $l0, $r1, $r2
+    ; CHECK-LABEL: name: vbcst_shuffle64_to_acc
+    ; CHECK: liveins: $bmll2, $l0, $r1, $r2
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:accregbank(<16 x s32>) = COPY $bmll2
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(<2 x s32>) = COPY $l0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r1
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:gprregbank(s32) = COPY $r2
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle64), [[COPY1]](<2 x s32>), [[COPY2]](s32)
+    ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
+    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY4]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[INT1:%[0-9]+]]:accregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>), [[COPY3]](s32)
+    ; CHECK-NEXT: $cml0 = COPY [[INT1]](<32 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $cml0
+    %1:_(<16 x s32>) = COPY $bmll2
+    %2:_(<2 x s32>) = COPY $l0
+    %3:_(s32) = COPY $r1
+    %4:_(s32) = COPY $r2
+    %0:_(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle64), %2(<2 x s32>), %3(s32)
+    %5:_(<32 x s32>) = G_CONCAT_VECTORS %1(<16 x s32>), %1(<16 x s32>)
+    %6:_(<32 x s32>) = G_CONCAT_VECTORS %0(<16 x s32>), %1(<16 x s32>)
+    %7:_(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), %5(<32 x s32>), %6(<32 x s32>), %4(s32)
+    $cml0 = COPY %7(<32 x s32>)
+    PseudoRET implicit $lr, implicit $cml0
+...
+
+# The shuffle result is already in the accumulator bank: keep it there.
+---
+name:            vshuffle_preassigned_acc
+legalized:       true
+body:             |
+  bb.1.entry:
+    liveins: $x0, $x1, $r0
+    ; CHECK-LABEL: name: vshuffle_preassigned_acc
+    ; CHECK: liveins: $x0, $x1, $r0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:vregbank(<16 x s32>) = COPY $x0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vregbank(<16 x s32>) = COPY $x1
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r0
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), [[COPY]](<16 x s32>), [[COPY1]](<16 x s32>), [[COPY2]](s32)
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
+    ; CHECK-NEXT: $bmll0 = COPY [[COPY3]](<16 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:_(<16 x s32>) = COPY $x0
+    %1:_(<16 x s32>) = COPY $x1
+    %2:_(s32) = COPY $r0
+    %3:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), %0(<16 x s32>), %1(<16 x s32>), %2(s32)
+    $bmll0 = COPY %3(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
+...
+
+# The broadcast-shuffle result is already in the accumulator bank: keep it
+# there.
+---
+name:            vbcst_shuffle32_preassigned_acc
+legalized:       true
+body:             |
+  bb.1.entry:
+    liveins: $r0, $r1
+    ; CHECK-LABEL: name: vbcst_shuffle32_preassigned_acc
+    ; CHECK: liveins: $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:gprregbank(s32) = COPY $r0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(s32) = COPY $r1
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY]](s32), [[COPY1]](s32)
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
+    ; CHECK-NEXT: $bmll0 = COPY [[COPY2]](<16 x s32>)
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
+    %0:_(s32) = COPY $r0
+    %1:_(s32) = COPY $r1
+    %2:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), %0(s32), %1(s32)
+    $bmll0 = COPY %2(<16 x s32>)
+    PseudoRET implicit $lr, implicit $bmll0
+...

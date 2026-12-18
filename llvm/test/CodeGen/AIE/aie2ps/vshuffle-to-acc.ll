@@ -36,3 +36,166 @@ entry:
   %res = tail call <32 x float> @llvm.aie2ps.ACC1024.accfloat.add.conf(<32 x float> %acc, <32 x float> %concat, i32 %conf)
   ret <32 x float> %res
 }
+
+; The broadcast-shuffle results only feed an accumulator.
+define <32 x float> @vbcst_shuffle32_to_acc(i32 %s, <32 x float> %acc, i32 %mode, i32 %conf) {
+; CHECK-LABEL: vbcst_shuffle32_to_acc:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    mov r3, r8
+; CHECK-NEXT:    mov r8, r2
+; CHECK-NEXT:    mov r29, r1
+; CHECK-NEXT:    vmov bmll0, x6
+; CHECK-NEXT:    vmov bmlh0, x7
+; CHECK-NEXT:    vmov bmll1, x6
+; CHECK-NEXT:    vbcstshfl.32 x0, r0, r29
+; CHECK-NEXT:    vmov bmll2, x0
+; CHECK-NEXT:    vadd.f cml0, cml0, cml2, r8
+; CHECK-NEXT:    vmov bmlh2, bmll1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vmov x4, bmll0 // Delay Slot 3
+; CHECK-NEXT:    vmov x5, bmlh0 // Delay Slot 2
+; CHECK-NEXT:    or r8, r3, r3 // Delay Slot 1
+entry:
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vbcst.shuffle32(i32 %s, i32 %mode)
+  %shfl.f = bitcast <16 x i32> %shfl to <16 x float>
+  %acc.lo = shufflevector <32 x float> %acc, <32 x float> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  %concat = shufflevector <16 x float> %shfl.f, <16 x float> %acc.lo, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+  %res = tail call <32 x float> @llvm.aie2ps.ACC1024.accfloat.add.conf(<32 x float> %acc, <32 x float> %concat, i32 %conf)
+  ret <32 x float> %res
+}
+
+define <32 x float> @vbcst_shuffle64_to_acc(<2 x i32> %s, <32 x float> %acc, i32 %mode, i32 %conf) {
+; CHECK-LABEL: vbcst_shuffle64_to_acc:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    mov r4, r8
+; CHECK-NEXT:    mov r8, r3
+; CHECK-NEXT:    mov r29, r2
+; CHECK-NEXT:    vmov bmll0, x6
+; CHECK-NEXT:    vmov bmlh0, x7
+; CHECK-NEXT:    vmov bmll1, x6
+; CHECK-NEXT:    vbcstshfl.64 x0, r1:r0, r29
+; CHECK-NEXT:    vmov bmll2, x0
+; CHECK-NEXT:    vadd.f cml0, cml0, cml2, r8
+; CHECK-NEXT:    vmov bmlh2, bmll1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vmov x4, bmll0 // Delay Slot 3
+; CHECK-NEXT:    vmov x5, bmlh0 // Delay Slot 2
+; CHECK-NEXT:    or r8, r4, r4 // Delay Slot 1
+entry:
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vbcst.shuffle64(<2 x i32> %s, i32 %mode)
+  %shfl.f = bitcast <16 x i32> %shfl to <16 x float>
+  %acc.lo = shufflevector <32 x float> %acc, <32 x float> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  %concat = shufflevector <16 x float> %shfl.f, <16 x float> %acc.lo, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+  %res = tail call <32 x float> @llvm.aie2ps.ACC1024.accfloat.add.conf(<32 x float> %acc, <32 x float> %concat, i32 %conf)
+  ret <32 x float> %res
+}
+
+; A vshuffle of a broadcast scalar with an undefined second source.
+define <16 x i32> @vshuffle_bcst8(i32 %s, i32 %mode) {
+; CHECK-LABEL: vshuffle_bcst8:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; CHECK-NEXT:    nopx // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbcst.8 x0, r0 // Delay Slot 3
+; CHECK-NEXT:    vshuffle x0, x0, x0, r1 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+entry:
+  %t = trunc i32 %s to i8
+  %ins = insertelement <64 x i8> poison, i8 %t, i64 0
+  %splat = shufflevector <64 x i8> %ins, <64 x i8> poison, <64 x i32> zeroinitializer
+  %bc = bitcast <64 x i8> %splat to <16 x i32>
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vshuffle(<16 x i32> %bc, <16 x i32> poison, i32 %mode)
+  ret <16 x i32> %shfl
+}
+
+define <16 x i32> @vshuffle_bcst16(i32 %s, i32 %mode) {
+; CHECK-LABEL: vshuffle_bcst16:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; CHECK-NEXT:    nopx // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbcst.16 x0, r0 // Delay Slot 3
+; CHECK-NEXT:    vshuffle x0, x0, x0, r1 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+entry:
+  %t = trunc i32 %s to i16
+  %ins = insertelement <32 x i16> poison, i16 %t, i64 0
+  %splat = shufflevector <32 x i16> %ins, <32 x i16> poison, <32 x i32> zeroinitializer
+  %bc = bitcast <32 x i16> %splat to <16 x i32>
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vshuffle(<16 x i32> %bc, <16 x i32> poison, i32 %mode)
+  ret <16 x i32> %shfl
+}
+
+define <16 x i32> @vshuffle_bcst32(i32 %s, i32 %mode) {
+; CHECK-LABEL: vshuffle_bcst32:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; CHECK-NEXT:    nopx // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbcst.32 x0, r0 // Delay Slot 3
+; CHECK-NEXT:    vshuffle x0, x0, x0, r1 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+entry:
+  %ins = insertelement <16 x i32> poison, i32 %s, i64 0
+  %splat = shufflevector <16 x i32> %ins, <16 x i32> poison, <16 x i32> zeroinitializer
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vshuffle(<16 x i32> %splat, <16 x i32> poison, i32 %mode)
+  ret <16 x i32> %shfl
+}
+
+define <16 x i32> @vshuffle_bcst64(i64 %s, i32 %mode) {
+; CHECK-LABEL: vshuffle_bcst64:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; CHECK-NEXT:    nopx // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vbcst.64 x0, r1:r0 // Delay Slot 3
+; CHECK-NEXT:    vshuffle x0, x0, x0, r2 // Delay Slot 2
+; CHECK-NEXT:    nop // Delay Slot 1
+entry:
+  %ins = insertelement <8 x i64> poison, i64 %s, i64 0
+  %splat = shufflevector <8 x i64> %ins, <8 x i64> poison, <8 x i32> zeroinitializer
+  %bc = bitcast <8 x i64> %splat to <16 x i32>
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vshuffle(<16 x i32> %bc, <16 x i32> poison, i32 %mode)
+  ret <16 x i32> %shfl
+}
+
+; A vshuffle of a broadcast scalar feeding an accumulator.
+define <32 x float> @vshuffle_bcst32_to_acc(i32 %s, <32 x float> %acc, i32 %mode, i32 %conf) {
+; CHECK-LABEL: vshuffle_bcst32_to_acc:
+; CHECK:       // %bb.0: // %entry
+; CHECK-NEXT:    nops ; vbcst.32 x0, r0
+; CHECK-NEXT:    or r3, r8, r8
+; CHECK-NEXT:    or r8, r2, r2
+; CHECK-NEXT:    vmov bmll1, x6
+; CHECK-NEXT:    vmov bmlh1, x7
+; CHECK-NEXT:    vmov bmll2, x6
+; CHECK-NEXT:    vshuffle bmll0, x0, x0, r1
+; CHECK-NEXT:    vadd.f cml0, cml1, cml0, r8
+; CHECK-NEXT:    vmov bmlh0, bmll2
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    ret lr
+; CHECK-NEXT:    nop // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vmov x4, bmll0 // Delay Slot 3
+; CHECK-NEXT:    vmov x5, bmlh0 // Delay Slot 2
+; CHECK-NEXT:    or r8, r3, r3 // Delay Slot 1
+entry:
+  %ins = insertelement <16 x i32> poison, i32 %s, i64 0
+  %splat = shufflevector <16 x i32> %ins, <16 x i32> poison, <16 x i32> zeroinitializer
+  %shfl = tail call <16 x i32> @llvm.aie2ps.vshuffle(<16 x i32> %splat, <16 x i32> poison, i32 %mode)
+  %shfl.f = bitcast <16 x i32> %shfl to <16 x float>
+  %acc.lo = shufflevector <32 x float> %acc, <32 x float> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  %concat = shufflevector <16 x float> %shfl.f, <16 x float> %acc.lo, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+  %res = tail call <32 x float> @llvm.aie2ps.ACC1024.accfloat.add.conf(<32 x float> %acc, <32 x float> %concat, i32 %conf)
+  ret <32 x float> %res
+}
