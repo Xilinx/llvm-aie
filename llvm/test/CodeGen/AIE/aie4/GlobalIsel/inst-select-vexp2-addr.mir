@@ -156,9 +156,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:vec1024 = COPY $y2
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VEXP2_fp32_:%[0-9]+]]:vec1024 = VEXP2_fp32 [[COPY]]
-    ; CHECK-NEXT: [[VADDR_f_add_red_scalar_fp32_:%[0-9]+]]:mlockid_reg = VADDR_f_add_red_scalar_fp32 [[VEXP2_fp32_]], [[COPY1]]
-    ; CHECK-NEXT: $r0 = COPY [[VADDR_f_add_red_scalar_fp32_]]
+    ; CHECK-NEXT: [[VEXP2_ADDR_f:%[0-9]+]]:vec1024, [[VEXP2_ADDR_f1:%[0-9]+]]:mlockid_reg = VEXP2_ADDR_f [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $r0 = COPY [[VEXP2_ADDR_f1]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0
     %0:vregbank(<32 x s32>) = COPY $y2
     %1:gprregbank(s32) = COPY $r1
@@ -184,10 +183,9 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:vec1024 = COPY $y2
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:mlockid_reg = COPY $r1
-    ; CHECK-NEXT: [[VEXP2_fp32_:%[0-9]+]]:vec1024 = VEXP2_fp32 [[COPY]]
-    ; CHECK-NEXT: $y0 = COPY [[VEXP2_fp32_]]
-    ; CHECK-NEXT: [[VADDR_f_add_red_scalar_fp32_:%[0-9]+]]:mlockid_reg = VADDR_f_add_red_scalar_fp32 [[VEXP2_fp32_]], [[COPY1]]
-    ; CHECK-NEXT: $r0 = COPY [[VADDR_f_add_red_scalar_fp32_]]
+    ; CHECK-NEXT: [[VEXP2_ADDR_f:%[0-9]+]]:vec1024, [[VEXP2_ADDR_f1:%[0-9]+]]:mlockid_reg = VEXP2_ADDR_f [[COPY]], [[COPY1]]
+    ; CHECK-NEXT: $y0 = COPY [[VEXP2_ADDR_f]]
+    ; CHECK-NEXT: $r0 = COPY [[VEXP2_ADDR_f1]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r0, implicit $y0
     %0:vregbank(<32 x s32>) = COPY $y2
     %1:gprregbank(s32) = COPY $r1

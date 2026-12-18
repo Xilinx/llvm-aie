@@ -138,8 +138,6 @@ private:
                         std::optional<APInt> Immediate, bool IsSigned) override;
   bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
                       MachineRegisterInfo &MRI) override;
-  bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
-                            MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
       const MachineInstr &MemOp, const MachineInstr &CombOp,
       std::optional<APInt> Immediate, bool IsSigned) override;
@@ -715,20 +713,6 @@ AIE2InstructionSelector::getCombinedOpcodeUNPACKLoad(
     }
   }
   return {};
-}
-
-bool AIE2InstructionSelector::canCombineUNPACKLoad(MachineInstr &MemOp,
-                                                   MachineInstr &CombOp,
-                                                   MachineRegisterInfo &MRI) {
-  Register LoadResult = MemOp.defs().begin()->getReg();
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(LoadResult))
-    return false;
-
-  const std::optional<APInt> NoImmediate = {};
-  const bool IsSigned = false;
-  return getCombinedOpcodeUNPACKLoad(MemOp, CombOp, NoImmediate, IsSigned)
-      .has_value();
 }
 
 std::optional<LoadStoreOpcodes>
@@ -1800,13 +1784,8 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
 
   // First use is the G_INTRINSIC_W_SIDE_EFFECTS ID
   Register LoadResult = UPSI.getOperand(2).getReg();
-  MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
-
-  assert(LoadOp && "Expected SSA.");
-
-  if (!canCombineSRSUPS(*LoadOp, UPSI) ||
-      LoadOp->getParent() != UPSI.getParent() ||
-      !MRI.hasOneNonDBGUse(LoadResult))
+  MachineInstr *LoadOp = getFoldableDef(UPSI, LoadResult, MRI);
+  if (!LoadOp)
     return false;
 
   Register DstReg = UPSI.getOperand(0).getReg();
@@ -1829,7 +1808,7 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   MachineInstr *InsertionPoint = &UPSI;
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*FoldsLoad=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),

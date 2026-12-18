@@ -340,8 +340,6 @@ protected:
                                      Intrinsic::ID IntrinsicID) {
     return false;
   }
-  virtual bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
-                                    MachineRegisterInfo &MRI) = 0;
   virtual std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
       const MachineInstr &MemOp, const MachineInstr &CombOp,
       std::optional<APInt> Immediate, bool IsSigned) = 0;

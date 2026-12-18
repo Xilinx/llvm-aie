@@ -340,16 +340,12 @@ private:
   std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
       const MachineInstr &MemOp, const MachineInstr &CombOp,
       std::optional<APInt> Immediate, bool IsSigned) override;
-  bool canCombineUNPACKLoad(MachineInstr &MemOp, MachineInstr &CombOp,
-                            MachineRegisterInfo &MRI) override;
   bool setUnpackSizeRegister(MachineIRBuilder &MIB, MachineInstr &I,
                              MachineRegisterInfo &MRI,
                              Intrinsic::ID IntrinsicID) override;
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodeUPS(const MachineInstr &MemOp, const MachineInstr &CombOp,
                        std::optional<APInt> Immediate, bool IsSigned);
-  bool canCombineUPS(MachineInstr &LoadOp, MachineInstr &UPSI,
-                     MachineRegisterInfo &MRI);
   LoadStoreOpcodes getLoadStoreOpcode(const MachineInstr &I,
                                       const MachineRegisterInfo &MRI,
                                       const RegisterBankInfo &RBI,
@@ -3639,20 +3635,6 @@ AIE2PSInstructionSelector::getCombinedOpcodeUNPACKLoad(
   return {};
 }
 
-bool AIE2PSInstructionSelector::canCombineUNPACKLoad(MachineInstr &MemOp,
-                                                     MachineInstr &CombOp,
-                                                     MachineRegisterInfo &MRI) {
-  Register LoadResult = MemOp.defs().begin()->getReg();
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(LoadResult))
-    return false;
-
-  const std::optional<APInt> NoImmediate = {};
-  const bool IsSigned = false;
-  return getCombinedOpcodeUNPACKLoad(MemOp, CombOp, NoImmediate, IsSigned)
-      .has_value();
-}
-
 bool AIE2PSInstructionSelector::setUnpackSizeRegister(
     MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
     Intrinsic::ID IntrinsicID) {
@@ -4067,30 +4049,15 @@ std::optional<LoadStoreOpcodes> AIE2PSInstructionSelector::getCombinedOpcodeUPS(
   return {};
 }
 
-bool AIE2PSInstructionSelector::canCombineUPS(MachineInstr &LoadOp,
-                                              MachineInstr &UPSI,
-                                              MachineRegisterInfo &MRI) {
-  Register LoadResult = (std::next(UPSI.uses().begin()))->getReg();
-  if (LoadOp.getParent() != UPSI.getParent() ||
-      !MRI.hasOneNonDBGUse(LoadResult)) {
-    return false;
-  }
-  const std::optional<APInt> NoImmediate = {};
-  const bool IsSigned = true;
-  return getCombinedOpcodeUPS(LoadOp, UPSI, NoImmediate, IsSigned).has_value();
-}
-
 bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
     MachineInstr &UPSI, MachineRegisterInfo &MRI,
     std::optional<unsigned> crUPSModeVal) {
   // First use is the G_INTRINSIC_W_SIDE_EFFECTS ID
   Register LoadResult = (std::next(UPSI.uses().begin()))->getReg();
-  MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
+  MachineInstr *LoadOp = getFoldableDef(UPSI, LoadResult, MRI);
   MachineInstr *InsertionPoint = &UPSI;
 
-  assert(LoadOp && "Expected SSA.");
-
-  if (!crUPSModeVal.has_value() || !canCombineUPS(*LoadOp, UPSI, MRI))
+  if (!LoadOp || !crUPSModeVal.has_value())
     return false;
 
   Register DstReg = UPSI.getOperand(0).getReg();
@@ -4112,7 +4079,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*FoldsLoad=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),

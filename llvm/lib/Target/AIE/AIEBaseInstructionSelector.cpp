@@ -1194,11 +1194,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
 bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
     MachineInstr &CONVI, MachineRegisterInfo &MRI) {
   Register LoadResult = CONVI.getOperand(2).getReg();
-  MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
-  assert(LoadOp && "Expected SSA.");
-
-  if (LoadOp->getParent() != CONVI.getParent() ||
-      !MRI.hasOneNonDBGUse(LoadResult))
+  MachineInstr *LoadOp = getFoldableDef(CONVI, LoadResult, MRI);
+  if (!LoadOp)
     return false;
   const std::optional<APInt> NoImmediate = {};
   std::optional<LoadStoreOpcodes> LSO =
@@ -1212,7 +1209,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
   // instruction to the load's position.
   if (canAdvanceOp(*LoadOp, CONVI, MRI, TII.get(LSO->ISelOpcode))) {
     InsertionPoint = LoadOp;
-  } else if (!canDelayMemOp(*LoadOp, CONVI, MRI, /*MovesDebugUses=*/true)) {
+  } else if (!canDelayMemOp(*LoadOp, CONVI, MRI, /*FoldsLoad=*/true)) {
     // Do not try to combine if one of the load's defs is used by another
     // instruction between the load and the VCONV or if there is a store
     // between the load and the VCONV.
@@ -1271,7 +1268,7 @@ bool AIEBaseInstructionSelector::selectVCONV(MachineInstr &I,
 bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
     MachineInstr &UNPACKI, MachineRegisterInfo &MRI) {
   Register LoadResult = (std::next(UNPACKI.uses().begin()))->getReg();
-  MachineInstr *LoadOp = getDefIgnoringCopiesAndBitcasts(LoadResult, MRI);
+  MachineInstr *LoadOp = getFoldableDef(UNPACKI, LoadResult, MRI);
   if (!LoadOp)
     return false;
 
@@ -1281,9 +1278,6 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
   // mayLoad but carry no memory operand. Bail out unless LoadOp is a generic
   // memory opcode.
   if (!TII.isGenericMemOpcode(LoadOp->getOpcode()))
-    return false;
-
-  if (!canCombineUNPACKLoad(*LoadOp, UNPACKI, MRI))
     return false;
 
   Register DstReg = UNPACKI.getOperand(0).getReg();
@@ -1306,7 +1300,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUNPACK or if there is a store
   // between the load and the VUNPACK.
-  if (!canDelayMemOp(*LoadOp, UNPACKI, MRI, /*MovesDebugUses=*/true)) {
+  if (!canDelayMemOp(*LoadOp, UNPACKI, MRI, /*FoldsLoad=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (canAdvanceOp(*LoadOp, UNPACKI, MRI, TII.get(LSO->ISelOpcode)))
