@@ -20,12 +20,12 @@
 # CHECK-NEXT: -------+--------------------------------------------------------
 # CHECK-NEXT: 0      |  ..      #       ..      ..      ..      ..      ..
 # CHECK-NEXT: 1      |  ..      #       ..      ..      ..      ..      ..
-# CHECK-NEXT: 2      |  #R1     #       #       #       #       #       #W1
-# CHECK-NEXT: 3      |  #       #       #       #       #       #W1     #R1
-# CHECK-NEXT: 4      |  #       #       #       #       #W1     #R1     ..
-# CHECK-NEXT: 5      |  #       #       #       #W1     #R1     ..      ..
-# CHECK-NEXT: 6      |  #       #       #W1     #R1     ..      ..      ..
-# CHECK-NEXT: 7      |  #       #W1     #R1     ..      ..      ..      ..
+# CHECK-NEXT: 2      |  #R1     ..      ..      ..      ..      ..      #W1
+# CHECK-NEXT: 3      |  ..      ..      ..      ..      ..      #W1     #R1
+# CHECK-NEXT: 4      |  ..      ..      ..      ..      #W1     #R1     ..
+# CHECK-NEXT: 5      |  ..      ..      ..      #W1     #R1     ..      ..
+# CHECK-NEXT: 6      |  ..      ..      #W1     #R1     ..      ..      ..
+# CHECK-NEXT: 7      |  ..      #W1     #R1     ..      ..      ..      ..
 # CHECK-NEXT: =================================
 
 --- |

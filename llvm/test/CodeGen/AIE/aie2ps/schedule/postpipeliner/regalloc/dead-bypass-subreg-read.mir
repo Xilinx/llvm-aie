@@ -47,9 +47,9 @@
   ; CHECK-NEXT:    .p2align 4
   ; CHECK-NEXT:  .LBB0_1: // %loop_body
   ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-  ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov el5, el1; nopv
+  ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov el6, el1; nopv
   ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; vmov e4, e0; nopv
-  ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov el6, el5; nopv
+  ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov el6, el6; nopv
   ; CHECK-NEXT:  .L_LEnd0:
   ; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov el4, el6; nopv
   ; CHECK-NEXT:    .p2align 4
