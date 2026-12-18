@@ -194,6 +194,7 @@ extern "C" LLVM_EXTERNAL_VISIBILITY void LLVMInitializeAIETarget() {
   initializeAIEEpilogueRegRewriterPass(*PR);
   initializeAIESiblingLoopVRegMergerPass(*PR);
   initializeAIEOutlineMemoryGEPPass(*PR);
+  initializeAIESinkPreheaderLoadsPass(*PR);
   initializeAIEFinalizeBundlePass(*PR);
   initializeAIEMachineAlignmentPass(*PR);
   initializeAIE1MachineBlockPlacementPass(*PR);
@@ -395,6 +396,10 @@ void AIEBasePassConfig::addIRPasses() {
   if (TM->getOptLevel() > CodeGenOptLevel::None)
     addPass(createInferAddressSpacesPass());
   TargetPassConfig::addIRPasses();
+  // After LICM / LSR, before CodeGenPrepare sinks the address arithmetic.
+  if (TM->getOptLevel() > CodeGenOptLevel::None &&
+      TM->getTargetTriple().isAIE2PS())
+    addPass(createAIESinkPreheaderLoads());
   if (TM->getOptLevel() > CodeGenOptLevel::None) {
     if (VectorizePartWordStores && !TM->getTargetTriple().isAIE1())
       addPass(createLoadStoreVectorizerPass());

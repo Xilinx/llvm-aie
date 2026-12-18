@@ -7,7 +7,7 @@
 
 # Independent OLP epilogues may reuse a replacement physical register when
 # their candidate live ranges do not overlap.
-# RUN: llc -mtriple=aie2ps --aie-olp-war-rename \
+# RUN: llc -mtriple=aie2ps --aie-olp-war-rename -aie2ps-acc-chain-hints=false \
 # RUN:   --aie-enable-epilogue-reg-rewrite --start-before=greedy \
 # RUN:   --stop-after=virtregrewriter %s -o - | FileCheck %s
 
