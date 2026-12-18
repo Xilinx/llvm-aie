@@ -126,30 +126,27 @@ bool MaxLatencyFinder::isBottomRegion(MachineInstr *ExitMI) {
 }
 
 // This is called from different contexts, so we need some case analysis
-// If we have a basic block, we are in a regular MachineScheduler invocation,
-// and we will be able to retrieve its strategy,
-// Otherwise we are an abstract region; Scheduler will be nullptr, which
-// will not be dereferenced.
-MaxLatencyFinder::MaxLatencyFinder(ScheduleDAGInstrs *DAG)
-    : Scheduler(DAG->getBB()
-                    ? static_cast<AIEScheduleDAGMI *>(DAG)->getSchedImpl()
-                    : nullptr),
-      TII(static_cast<const AIEBaseInstrInfo *>(DAG->TII)),
+// If we have a basic block, we are in a regular MachineScheduler invocation.
+// Otherwise we are an abstract region, e.g. InterBlockEdges, and the block
+// specific state of InterBlock is not consulted.
+MaxLatencyFinder::MaxLatencyFinder(ScheduleDAGInstrs *DAG,
+                                   AIE::InterBlockScheduling *IB)
+    : InterBlock(IB), TII(static_cast<const AIEBaseInstrInfo *>(DAG->TII)),
       Itineraries(DAG->getSchedModel()->getInstrItineraries()),
       TRI(DAG->MF.getSubtarget().getRegisterInfo()), CurBB(DAG->getBB()),
       IsBottomRegion(isBottomRegion(DAG->ExitSU.getInstr())) {
   HasUnknownSuccessors = CurBB && CurBB->succ_empty();
   // PerSuccEdges graph was built by InterBlockScheduling::buildPerSuccEdges.
   // Update post-depths now that the scheduler may have produced bundles.
-  if (CurBB && Scheduler && IsBottomRegion)
-    Scheduler->getInterBlock().recordPostDepths(CurBB);
+  assert((!CurBB || InterBlock) && "a region of a block needs InterBlock");
+  if (CurBB && IsBottomRegion)
+    InterBlock->recordPostDepths(CurBB);
 }
 
 int MaxLatencyFinder::computeEffectiveLatency(MachineInstr &MI) {
   int EffectiveLatency = 0;
   int SuccNo = 0;
-  const auto &PerSuccEdges =
-      Scheduler->getInterBlock().getBlockState(CurBB).getPerSuccEdges();
+  const auto &PerSuccEdges = InterBlock->getBlockState(CurBB).getPerSuccEdges();
   for (auto &SEPtr : PerSuccEdges) {
     InterBlockEdges &SE = *SEPtr;
     LLVM_DEBUG(
@@ -166,7 +163,7 @@ int MaxLatencyFinder::computeEffectiveLatency(MachineInstr &MI) {
     }
     LLVM_DEBUG(dbgs() << "   Pre-boundary " << Pred->NodeNum << " has "
                       << Pred->Succs.size() << " successor edge(s)\n");
-    const int ExitDepth = getExitDepth(SE, Scheduler->getInterBlock());
+    const int ExitDepth = getExitDepth(SE, *InterBlock);
     LLVM_DEBUG(dbgs() << "   ExitSU depth " << ExitDepth << "\n");
 
     for (const SDep &Dep : Pred->Succs) {
@@ -223,7 +220,7 @@ unsigned MaxLatencyFinder::operator()(MachineInstr &MI) {
     return Latency;
   }
 
-  const AIE::InterBlockScheduling &IB = Scheduler->getInterBlock();
+  const AIE::InterBlockScheduling &IB = *InterBlock;
   // Loop-aware convergence: gradually tighten the ExitSU latency from zero
   // toward the real value. The cap also resolves resource conflicts across
   // the back edge, which can take MI up to its last resource cycle away from

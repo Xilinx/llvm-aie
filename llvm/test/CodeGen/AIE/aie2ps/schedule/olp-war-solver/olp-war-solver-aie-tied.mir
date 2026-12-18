@@ -56,24 +56,24 @@ body:             |
   ; CHECK-NEXT:   successors: %bb.2(0x80000000)
   ; CHECK-NEXT:   liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $p4, $d7, $r5, $r6
   ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
-  ; CHECK-NEXT:   $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
+  ; CHECK-NEXT:   renamable $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
+  ; CHECK-NEXT:   renamable $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
   ; CHECK-NEXT:   $p4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm killed $p6, 4
   ; CHECK-NEXT:   BUNDLE implicit-def $x8, implicit-def $p0, implicit-def $lc, implicit killed $p0, implicit $r28 {
-  ; CHECK-NEXT:     $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
+  ; CHECK-NEXT:     renamable $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
   ; CHECK-NEXT:     $lc = ADD_NC_add_lc_ri $r28, -3
   ; CHECK-NEXT:   }
   ; CHECK-NEXT:   BUNDLE implicit-def $x5, implicit-def $p1, implicit-def $ls, implicit-def $le, implicit killed $p1, implicit $pc {
-  ; CHECK-NEXT:     $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
+  ; CHECK-NEXT:     renamable $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
   ; CHECK-NEXT:     ADD_NC_alu_cg_or_alu_cg_ls_rel %bb.2, implicit-def $ls, implicit $pc
   ; CHECK-NEXT:     ADDM_NC_mv_cg_or_mv_cg_le_rel <mcsymbol .L_LEnd0>, implicit-def $le, implicit $pc
   ; CHECK-NEXT:   }
   ; CHECK-NEXT:   $p4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm killed $p6, 4
-  ; CHECK-NEXT:   $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
-  ; CHECK-NEXT:   $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
+  ; CHECK-NEXT:   renamable $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
+  ; CHECK-NEXT:   renamable $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
   ; CHECK-NEXT:   BUNDLE implicit-def $p4, implicit-def $p6, implicit-def $dm3, implicit killed $p6, implicit killed $dm3, implicit killed $x8, implicit killed $x5, implicit $r8 {
   ; CHECK-NEXT:     $p4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm killed $p6, 4
-  ; CHECK-NEXT:     renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed $x8, killed $x5, renamable $r8
+  ; CHECK-NEXT:     renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed renamable $x8, killed renamable $x5, renamable $r8
   ; CHECK-NEXT:   }
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2.steady_inner:
@@ -81,13 +81,13 @@ body:             |
   ; CHECK-NEXT:   liveins: $dm3, $p0, $p1, $p3, $p5, $p6, $r8, $r28, $r30, $s0, $s1, $p4, $d7, $r5, $r6
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   BUNDLE implicit-def $x8, implicit-def $p0, implicit-def $p4, implicit-def $dc7, implicit killed $p0, implicit killed $p4, implicit $d7 {
-  ; CHECK-NEXT:     $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
+  ; CHECK-NEXT:     renamable $x8, renamable $p0 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p0, 64
   ; CHECK-NEXT:     $p4, $dc7 = PADDS_2D killed $p4, $d7
   ; CHECK-NEXT:   }
-  ; CHECK-NEXT:   $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
+  ; CHECK-NEXT:   renamable $x5, renamable $p1 = VLDB_dmx_ldb_x_pstm_nrm_imm killed renamable $p1, 64
   ; CHECK-NEXT:   BUNDLE implicit-def $p4, implicit-def $p6, implicit-def $dm3, implicit killed $p6, implicit killed $dm3, implicit killed $x8, implicit killed $x5, implicit $r8 {
   ; CHECK-NEXT:     $p4, $p6 = LDA_dms_lda_scalar_ld_pstm_nrm_imm killed $p6, 4
-  ; CHECK-NEXT:     renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed $x8, killed $x5, renamable $r8
+  ; CHECK-NEXT:     renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed renamable $x8, killed renamable $x5, renamable $r8
   ; CHECK-NEXT:   }
   ; CHECK-NEXT:   PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.2
   ; CHECK-NEXT: {{  $}}
@@ -97,13 +97,13 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $p4, $dc7 = PADDS_2D killed $p4, $d7
   ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, $x8, $x5, renamable $r8
+  ; CHECK-NEXT:   renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, renamable $x8, renamable $x5, renamable $r8
   ; CHECK-NEXT:   BUNDLE implicit-def $p4, implicit-def $dc7, implicit-def $r3, implicit-def $srcarry, implicit killed $p4, implicit $d7, implicit $r30, implicit $p5 {
   ; CHECK-NEXT:     $p4, $dc7 = PADDS_2D killed $p4, $d7
   ; CHECK-NEXT:     $r3 = JNZD $r30, $p5, implicit-def $srcarry
   ; CHECK-NEXT:   }
   ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed $x8, killed $x5, renamable $r8
+  ; CHECK-NEXT:   renamable $dm3 = VMAC_vmac_vmul_cm_core_X_X killed renamable $dm3, killed renamable $x8, killed renamable $x5, renamable $r8
   ; CHECK-NEXT:   $p4, $dc7 = PADDS_2D killed $p4, $d7
   ; CHECK-NEXT:   $r6 = MOV_alu_mv_mv_mv_scl killed $dc7
   ; CHECK-NEXT:   $dc7 = MOV_alu_mv_mv_mv_scl $r5
