@@ -505,7 +505,7 @@ bool AIE2PInstructionSelector::selectVSRS(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE2P::srsSign0, SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2P::srsSign0, SignReg);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -597,7 +597,7 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
   setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2P::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2P::upsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2P::upsSign0, SignReg);
 
   fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
                            MRI);
@@ -733,9 +733,9 @@ bool AIE2PInstructionSelector::selectCascadeStreamInsn(MachineInstr &I,
       break;
     }
   }
-  setUnsetCtrlRegister(MIB, *CascadeMV, MRI,
-                       (isWrite ? AIE2P::crMCDEn : AIE2P::crSCDEn), EnableReg,
-                       1);
+  setRestoreCtrlRegister(MIB, *CascadeMV, MRI,
+                         (isWrite ? AIE2P::crMCDEn : AIE2P::crSCDEn),
+                         EnableReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*CascadeMV, TII, TRI, RBI);

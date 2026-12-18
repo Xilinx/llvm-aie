@@ -1709,8 +1709,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
     addSplitMemOperands(AMInfo.MemI, LoadHigher, LoadLower, 0, 2);
 
     if (!ConstantSign)
-      setUnsetCtrlRegister(MIB, *LoadHigher, *LoadLower, MRI, AIE2::crUPSSign,
-                           SignReg);
+      setRestoreCtrlRegister(MIB, *LoadHigher, *LoadLower, MRI, AIE2::crUPSSign,
+                             SignReg);
 
     MIB.buildInstr(AIE2::REG_SEQUENCE, {DstReg}, {})
         .addReg(Low512)
@@ -1769,8 +1769,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
     addSplitMemOperands(AMInfo.MemI, LoadHigher, LoadLower, 0, 2);
 
     if (!ConstantSign)
-      setUnsetCtrlRegister(MIB, *LoadHigher, *LoadLower, MRI, AIE2::crUPSSign,
-                           SignReg);
+      setRestoreCtrlRegister(MIB, *LoadHigher, *LoadLower, MRI, AIE2::crUPSSign,
+                             SignReg);
 
     MIB.buildInstr(AIE2::REG_SEQUENCE, {DstReg}, {})
         .addReg(Low512)
@@ -1875,7 +1875,7 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   NewInstr.cloneMemRefs(AMInfo->MemI);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2::crUPSSign, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2::crUPSSign, SignReg);
 
   fixDebugUsesOfFoldedLoad(AMInfo->MemI, LoadResult, UPSI,
                            InsertionPoint == &UPSI, MRI);
@@ -1907,7 +1907,7 @@ bool AIE2InstructionSelector::selectVSRS(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE2::crSRSSign, SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2::crSRSSign, SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1931,7 +1931,7 @@ bool AIE2InstructionSelector::selectVEXTRACT(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(LaneReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE2::crVaddSign, SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2::crVaddSign, SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1951,8 +1951,8 @@ bool AIE2InstructionSelector::selectCascadeStreamInsn(MachineInstr &I,
   else
     MI = MIB.buildInstr(OpCode, {CascadeReg}, {});
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, (isWrite ? AIE2::crMCDEn : AIE2::crSCDEn),
-                       EnableReg, 1);
+  setRestoreCtrlRegister(MIB, *MI, MRI,
+                         (isWrite ? AIE2::crMCDEn : AIE2::crSCDEn), EnableReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -2837,7 +2837,7 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_PACK(MachineInstr &StoreI,
   NewInstr.cloneMemRefs(StoreI);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2::crPackSign, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2::crPackSign, SignReg);
 
   StoreI.eraseFromParent();
   makeDeadMI(*PackOp, MRI);
@@ -2890,8 +2890,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
     addSplitMemOperands(AMInfo.MemI, StoreHigher, StoreLower, 0, 2);
 
     if (!ConstantSign)
-      setUnsetCtrlRegister(MIB, *StoreHigher, *StoreLower, MRI, AIE2::crSRSSign,
-                           SignReg);
+      setRestoreCtrlRegister(MIB, *StoreHigher, *StoreLower, MRI,
+                             AIE2::crSRSSign, SignReg);
 
     AMInfo.MemI.eraseFromParent();
     return constrainSelectedInstRegOperands(*StoreLower, TII, TRI, RBI) &&
@@ -2940,8 +2940,8 @@ bool AIE2InstructionSelector::select512BitG_AIE_STORE_SRS(
     addSplitMemOperands(AMInfo.MemI, StoreHigher, StoreLower, 0, 2);
 
     if (!ConstantSign)
-      setUnsetCtrlRegister(MIB, *StoreHigher, *StoreLower, MRI, AIE2::crSRSSign,
-                           SignReg);
+      setRestoreCtrlRegister(MIB, *StoreHigher, *StoreLower, MRI,
+                             AIE2::crSRSSign, SignReg);
 
     AMInfo.MemI.eraseFromParent();
     return constrainSelectedInstRegOperands(*StoreLower, TII, TRI, RBI) &&
@@ -3012,7 +3012,7 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_SRS(MachineInstr &StoreI,
   NewInstr.cloneMemRefs(StoreI);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2::crSRSSign, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2::crSRSSign, SignReg);
 
   makeDeadMI(*SrsOp, MRI);
   StoreI.eraseFromParent();
