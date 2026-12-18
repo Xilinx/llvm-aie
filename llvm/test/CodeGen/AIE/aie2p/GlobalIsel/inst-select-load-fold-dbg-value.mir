@@ -15,6 +15,8 @@
   define void @ups_postinc_load_reassigned_ptr_dbg_value_and_mode_write_between() !dbg !12 { ret void }
   define void @ups_postinc_load_copy() { ret void }
   define void @ups_postinc_load_copy_and_copy_dbg_value() !dbg !16 { ret void }
+  define void @ups_postinc_load_bitcast_copy() { ret void }
+  define void @ups_postinc_load_bitcast_copy_and_dbg_values() !dbg !21 { ret void }
 
   !llvm.dbg.cu = !{!0}
   !llvm.module.flags = !{!3, !4}
@@ -39,6 +41,12 @@
   !18 = !DILocalVariable(name: "c", scope: !16, file: !1, line: 3, type: !19)
   !19 = !DIBasicType(name: "v256", size: 256, encoding: DW_ATE_signed)
   !20 = !{!18}
+  !21 = distinct !DISubprogram(name: "ups_postinc_load_bitcast_copy_and_dbg_values", scope: !1, file: !1, line: 4, type: !6, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized, retainedNodes: !26)
+  !22 = !DILocation(line: 4, scope: !21)
+  !23 = !DILocalVariable(name: "v", scope: !21, file: !1, line: 4, type: !19)
+  !24 = !DILocalVariable(name: "b", scope: !21, file: !1, line: 4, type: !19)
+  !25 = !DILocalVariable(name: "c", scope: !21, file: !1, line: 4, type: !19)
+  !26 = !{!23, !24, !25}
 ...
 ---
 name:            ups_postinc_load_mode_write_between
@@ -199,6 +207,74 @@ body:             |
     %v:vregbank(<16 x s16>), %next:ptrregbank(p0) = G_AIE_POSTINC_LOAD %0, %off :: (load (<16 x s16>))
     %c:vregbank(<16 x s16>) = COPY %v
     DBG_VALUE %c(<16 x s16>), $noreg, !18, !DIExpression(), debug-location !17
+    %u:accregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2p.acc32.v16.I256.ups), %c, %sh, %sign
+    PseudoRET implicit $lr, implicit %u, implicit %next
+...
+---
+name:            ups_postinc_load_bitcast_copy
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $p0, $r0, $r1
+    ; CHECK-LABEL: name: ups_postinc_load_bitcast_copy
+    ; CHECK: liveins: $p0, $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: %off:em = COPY [[COPY1]]
+    ; CHECK-NEXT: %sh:er = COPY $r1
+    ; CHECK-NEXT: %v:vec256, %next:ep = VLD_w_pstm_nrm_pseudo [[COPY]], %off :: (load (<32 x s8>))
+    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
+    ; CHECK-NEXT: %u:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 %v, [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u, implicit %next, implicit $crupsmode
+    %0:ptrregbank(p0) = COPY $p0
+    %1:gprregbank(s32) = COPY $r0
+    %off:modregbank(s20) = G_TRUNC %1
+    %sh:gprregbank(s32) = COPY $r1
+    %sign:gprregbank(s32) = G_CONSTANT i32 1
+    %v:vregbank(<32 x s8>), %next:ptrregbank(p0) = G_AIE_POSTINC_LOAD %0, %off :: (load (<32 x s8>))
+    %b:vregbank(<16 x s16>) = G_BITCAST %v
+    %c:vregbank(<16 x s16>) = COPY %b
+    %u:accregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2p.acc32.v16.I256.ups), %c, %sh, %sign
+    PseudoRET implicit $lr, implicit %u, implicit %next
+...
+---
+name:            ups_postinc_load_bitcast_copy_and_dbg_values
+legalized:       true
+regBankSelected: true
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    liveins: $p0, $r0, $r1
+    ; CHECK-LABEL: name: ups_postinc_load_bitcast_copy_and_dbg_values
+    ; CHECK: liveins: $p0, $r0, $r1
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:ep = COPY $p0
+    ; CHECK-NEXT: [[COPY1:%[0-9]+]]:er = COPY $r0
+    ; CHECK-NEXT: %off:em = COPY [[COPY1]]
+    ; CHECK-NEXT: %sh:er = COPY $r1
+    ; CHECK-NEXT: %v:vec256, %next:ep = VLD_w_pstm_nrm_pseudo [[COPY]], %off :: (load (<32 x s8>))
+    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !19, !DIExpression(), debug-location !DILocation(line: 4, scope: !17)
+    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !20, !DIExpression(), debug-location !DILocation(line: 4, scope: !17)
+    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !21, !DIExpression(), debug-location !DILocation(line: 4, scope: !17)
+    ; CHECK-NEXT: $crupsmode = MOV_scalar_imm11_pseudo 0
+    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
+    ; CHECK-NEXT: %u:acc512 = VUPS_2x_mv_ups_w2b_upsSign1 %v, [[COPY2]], implicit-def dead $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign1
+    ; CHECK-NEXT: PseudoRET implicit $lr, implicit %u, implicit %next, implicit $crupsmode
+    %0:ptrregbank(p0) = COPY $p0
+    %1:gprregbank(s32) = COPY $r0
+    %off:modregbank(s20) = G_TRUNC %1
+    %sh:gprregbank(s32) = COPY $r1
+    %sign:gprregbank(s32) = G_CONSTANT i32 1
+    %v:vregbank(<32 x s8>), %next:ptrregbank(p0) = G_AIE_POSTINC_LOAD %0, %off :: (load (<32 x s8>))
+    DBG_VALUE %v(<32 x s8>), $noreg, !23, !DIExpression(), debug-location !22
+    %b:vregbank(<16 x s16>) = G_BITCAST %v
+    DBG_VALUE %b(<16 x s16>), $noreg, !24, !DIExpression(), debug-location !22
+    %c:vregbank(<16 x s16>) = COPY %b
+    DBG_VALUE %c(<16 x s16>), $noreg, !25, !DIExpression(), debug-location !22
     %u:accregbank(<16 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2p.acc32.v16.I256.ups), %c, %sh, %sign
     PseudoRET implicit $lr, implicit %u, implicit %next
 ...
