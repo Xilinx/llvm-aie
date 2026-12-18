@@ -112,7 +112,7 @@ public:
                            MachineRegisterInfo &MRI);
   /// Write \p Val to \p CRReg before \p I and restore it after \p EndI, or
   /// \p I: to its value before \p I if the function accesses it (see
-  /// getCtrlRegsAccessedByFunction), otherwise to the value that its readers
+  /// getCtrlRegsUsedByFunction), otherwise to the value that its readers
   /// assume, if any. MIB keeps its insertion point.
   void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                               MachineRegisterInfo &MRI, Register CRReg,
