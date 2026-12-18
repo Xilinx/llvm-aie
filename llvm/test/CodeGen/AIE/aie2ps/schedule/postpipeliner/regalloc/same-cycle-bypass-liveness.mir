@@ -1,0 +1,84 @@
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# Modulo liveness of a chain of VADDs where each result is read by the next
+# VADD through the MV_Bypass on its RF-write cycle. LR#2-LR#7 are the chain
+# links; each one is written to the bypass (W1) one cycle before it is read
+# (R1).
+
+# RUN: llc --mtriple=aie2ps -O2 --start-before=postmisched %s \
+# RUN:     --aie-postpipeliner-vreg-mode=1 \
+# RUN:     --aie-postpipeliner-phys-mode=0 \
+# RUN:     -o /dev/null --debug-only=aie-postregalloc 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# CHECK: Liveness (II=7):
+# CHECK-NEXT: LRIdx  | t0      t1      t2      t3      t4      t5      t6
+# CHECK-NEXT: -------+--------------------------------------------------------
+# CHECK-NEXT: 0      |  ..      #       ..      ..      ..      ..      ..
+# CHECK-NEXT: 1      |  ..      #       ..      ..      ..      ..      ..
+# CHECK-NEXT: 2      |  #R1     #       #       #       #       #       #W1
+# CHECK-NEXT: 3      |  #       #       #       #       #       #W1     #R1
+# CHECK-NEXT: 4      |  #       #       #       #       #W1     #R1     ..
+# CHECK-NEXT: 5      |  #       #       #       #W1     #R1     ..      ..
+# CHECK-NEXT: 6      |  #       #       #W1     #R1     ..      ..      ..
+# CHECK-NEXT: 7      |  #       #W1     #R1     ..      ..      ..      ..
+# CHECK-NEXT: =================================
+
+--- |
+  target triple = "aie2ps"
+
+  define void @same_cycle_bypass_liveness(i32 %n) {
+  preheader:
+    call void @llvm.set.loop.iterations.i32(i32 %n)
+    br label %loop_body
+
+  loop_body:
+    %dec = call i1 @llvm.loop.decrement.i32(i32 1)
+    br i1 %dec, label %loop_body, label %exit, !llvm.loop !0
+
+  exit:
+    ret void
+  }
+
+  declare void @llvm.set.loop.iterations.i32(i32)
+  declare i1 @llvm.loop.decrement.i32(i32)
+
+  !0 = distinct !{!0, !1}
+  !1 = !{!"llvm.loop.itercount.range", i64 16}
+...
+---
+name:            same_cycle_bypass_liveness
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0.preheader:
+    successors: %bb.1
+    liveins: $r1, $x0, $x1, $x2, $x3, $x8, $x9, $x10, $x11
+
+    $lc = ADD_NC_add_lc_ri $r1, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+
+  bb.1.loop_body (align 16):
+    successors: %bb.1, %bb.2
+    liveins: $x0, $x1, $x2, $x3, $x8, $x9, $x10, $x11
+
+    $x4 = VADD_16 $x0, $x0, implicit $crbf8conf, implicit $crfp8conf
+    $x5 = VADD_16 killed $x4, $x1, implicit $crbf8conf, implicit $crfp8conf
+    $x6 = VADD_16 killed $x5, $x2, implicit $crbf8conf, implicit $crfp8conf
+    $x7 = VADD_16 killed $x6, $x3, implicit $crbf8conf, implicit $crfp8conf
+    $x4 = VADD_16 killed $x7, $x8, implicit $crbf8conf, implicit $crfp8conf
+    $x5 = VADD_16 killed $x4, $x9, implicit $crbf8conf, implicit $crfp8conf
+    dead $x5, dead $r16 = VMIN_GE_16_vaddSign1 killed $x5, $x10, implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign1
+
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2.exit (align 16):
+    liveins: $x0, $x1, $x2, $x3, $x8, $x9, $x10, $x11
+    RET implicit $lr
+    DelayedSchedBarrier
+...
