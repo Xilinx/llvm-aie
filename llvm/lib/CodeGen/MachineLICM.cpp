@@ -617,6 +617,7 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
   unsigned NumRegUnits = TRI->getNumRegUnits();
   BitVector RUDefs(NumRegUnits);     // RUs defined once in the loop.
   BitVector RUClobbers(NumRegUnits); // RUs defined more than once.
+  BitVector LiveInRUs(NumRegUnits);
 
   SmallVector<CandidateInfo, 32> Candidates;
   SmallDenseSet<int> StoredFIs;
@@ -659,9 +660,10 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
       auto LiveInUnit = (*RUI).first;
       LaneBitmask UnitMask = (*RUI).second;
       // Check if the livein lanes overlap with the lanes touched by LiveInUnit
-      if ((UnitMask & LiveInMask).any() &&
-          RUDefs.test(static_cast<unsigned>(LiveInUnit))) {
-        RUClobbers.set(static_cast<unsigned>(LiveInUnit));
+      if ((UnitMask & LiveInMask).any()) {
+        LiveInRUs.set(static_cast<unsigned>(LiveInUnit));
+        if (RUDefs.test(static_cast<unsigned>(LiveInUnit)))
+          RUClobbers.set(static_cast<unsigned>(LiveInUnit));
       }
     }
   }
@@ -680,6 +682,21 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
         TermRUs.set(static_cast<unsigned>(Unit));
     }
   }
+
+  auto IsReadBefore = [&](MachineInstr &DefMI, Register Reg) {
+    MachineBasicBlock *DefMBB = DefMI.getParent();
+    for (MachineBasicBlock *BB : CurLoop->getBlocks()) {
+      if (BB != DefMBB && MDTU->getDomTree().dominates(DefMBB, BB))
+        continue;
+      for (MachineInstr &MI : *BB) {
+        if (&MI == &DefMI)
+          break;
+        if (MI.readsRegister(Reg, TRI))
+          return true;
+      }
+    }
+    return false;
+  };
 
   // Now evaluate whether the potential candidates qualify.
   // 1. Check if the candidate defined register is defined by another
@@ -708,6 +725,32 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
       continue;
 
     MachineInstr *MI = Candidate.MI;
+    for (const MachineOperand &MO : MI->all_defs()) {
+      Register Reg = MO.getReg();
+      if (!Reg)
+        continue;
+      if (MRI->isReserved(Reg) && !MRI->isConstantPhysReg(Reg)) {
+        SpeculationState = SpeculateUnknown;
+        if (!IsGuaranteedToExecute(MI->getParent(), CurLoop) ||
+            IsReadBefore(*MI, Reg)) {
+          Safe = false;
+          break;
+        }
+      }
+      for (MCRegUnit Unit : TRI->regunits(Reg)) {
+        if (LiveInRUs.test(static_cast<unsigned>(Unit)) ||
+            TermRUs.test(static_cast<unsigned>(Unit))) {
+          Safe = false;
+          break;
+        }
+      }
+      if (!Safe)
+        break;
+    }
+
+    if (!Safe)
+      continue;
+
     for (const MachineOperand &MO : MI->all_uses()) {
       if (!MO.getReg())
         continue;
