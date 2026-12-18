@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple=aie2ps -run-pass=prologepilog %s -o - | FileCheck %s
+# RUN: llc -mtriple=aie2ps -verify-machineinstrs -run-pass=prologepilog %s -o - | FileCheck %s
 
 # $dm0 is defined, then killed by the first spill, and only its low half $cml0
 # is redefined before the second spill. The second spill should only store the
@@ -32,8 +32,6 @@ body:             |
     ; CHECK-NEXT: $cml0 = VCONV_fp32_bf16_mv_mv_x_ups_f16 killed $x7
     ; CHECK-NEXT: VST_dmx_sts_bm_spill $bmll0, -256, implicit $sp :: (store (s512) into %stack.1)
     ; CHECK-NEXT: VST_dmx_sts_bm_spill $bmlh0, -192, implicit $sp :: (store (s512) into %stack.1 + 64)
-    ; CHECK-NEXT: VST_dmx_sts_bm_spill $bmhl0, -128, implicit $sp :: (store (s512) into %stack.1 + 128)
-    ; CHECK-NEXT: VST_dmx_sts_bm_spill $bmhh0, -64, implicit $sp :: (store (s512) into %stack.1 + 192)
     ; CHECK-NEXT: frame-destroy PADDXM_pstm_sp_imm -512, implicit-def $sp, implicit $sp
     ; CHECK-NEXT: PseudoRET implicit $lr
     $dm0 = VADD_f_vacc_fp $dm0, $dm2, $r10, implicit-def dead $srfpflags, implicit $crfpmask

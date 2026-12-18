@@ -746,8 +746,10 @@ class SpillExpandHelper {
     auto LivenessEnd = MachineBasicBlock::iterator(MI);
     SmallVector<std::pair<MCPhysReg, const MachineOperand *>, 2> Clobbers;
     for (MachineInstr &LiveMI :
-         make_range(MI.getParent()->begin(), LivenessEnd))
+         make_range(MI.getParent()->begin(), LivenessEnd)) {
+      Clobbers.clear();
       LRs.stepForward(LiveMI, Clobbers);
+    }
   }
   void computeLiveOutsAt() {
     // Collect liveouts phys regs at MI
