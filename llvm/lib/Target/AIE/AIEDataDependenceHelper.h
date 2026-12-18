@@ -295,6 +295,10 @@ public:
 
   DataDependenceHelper(const MachineSchedContext &Context, bool AddMutators,
                        bool ExactLatencies = true);
+  // A DDG holds pointers between its nodes and to its instructions, so it is
+  // neither copied nor assigned.
+  DataDependenceHelper(const DataDependenceHelper &) = delete;
+  DataDependenceHelper &operator=(const DataDependenceHelper &) = delete;
 
   // Compute the maximum depth of all nodes. The depth is the earliest cycle
   // in which an instruction can run when considering all latencies leading

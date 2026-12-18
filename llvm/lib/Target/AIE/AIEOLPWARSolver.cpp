@@ -270,11 +270,9 @@ MachineBasicBlock *OLPWARSolver::run(const BlockState &Loop) const {
   LLVM_DEBUG(dbgs() << "OLPWARSolver: analyzing " << printMBBReference(*ExitMBB)
                     << " in " << ExitMBB->getParent()->getName() << "\n");
 
-  const auto EdgeIt = find_if(Loop.getPerSuccEdges(), [&](const auto &Edges) {
-    return Edges->getSucc() == ExitMBB;
-  });
-  assert(EdgeIt != Loop.getPerSuccEdges().end() && "Missing loop exit edge");
-  const InterBlockEdges &DDG = **EdgeIt;
+  const InterBlockEdges *const ExitEdge = Loop.getPerSuccEdge(ExitMBB);
+  assert(ExitEdge && "Missing loop exit edge");
+  const InterBlockEdges &DDG = *ExitEdge;
 
   // Follow the data edges of the free instructions back into the
   // last-iteration clones of the epilogue, whose values reach the exit.

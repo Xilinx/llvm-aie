@@ -1377,7 +1377,7 @@ void InterBlockEdges::clear() {
   clearDAG();
   Regions = makeEmptyRegions();
   Sealed = false;
-  // updatePerSuccEdges rebuilds this object in place. addNode uses emplace, so
+  // updatePerSuccEdge rebuilds this object in place. addNode uses emplace, so
   // a stale index would keep pointing at whatever instruction now occupies it.
   PredMap.clear();
   SuccMap.clear();

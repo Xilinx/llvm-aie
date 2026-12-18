@@ -353,6 +353,10 @@ public:
   const Region &getTop() const { return Regions.back(); }
   Region &getTop() { return Regions.back(); }
   const Region &getBottom() const { return Regions.front(); }
+  /// Return the edge DAG from this block to \p Succ from PerSuccEdges, or
+  /// null if absent. Populated by buildPerSuccEdges().
+  InterBlockEdges *getPerSuccEdge(const MachineBasicBlock *Succ);
+  const InterBlockEdges *getPerSuccEdge(const MachineBasicBlock *Succ) const;
   /// Return the self-loop back-edge DAG from PerSuccEdges, or null if absent.
   /// Populated by buildPerSuccEdges().
   InterBlockEdges *getLoopSelfEdge();
@@ -604,8 +608,8 @@ public:
 
   void buildPerSuccEdges(MachineBasicBlock *BB);
 
-  /// Update PerSuccEdges of BB for the successor \p For
-  void updatePerSuccEdges(MachineBasicBlock *BB, MachineBasicBlock *For);
+  /// Rebuild the edge in PerSuccEdges of \p BB to the successor \p Succ.
+  void updatePerSuccEdge(MachineBasicBlock *BB, MachineBasicBlock *Succ);
 
   void buildGraph(InterBlockEdges &);
 

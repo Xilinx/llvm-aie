@@ -794,17 +794,17 @@ bool InterBlockScheduling::leaveBlock() {
     // post-SWP regs/Bundles and AddLoopTail PreDepths for RegionStartEdges.
     for (MachineBasicBlock *PredBB : BS.TheBlock->predecessors()) {
       if (Blocks.count(PredBB))
-        updatePerSuccEdges(PredBB, /*For=*/BS.TheBlock);
+        updatePerSuccEdge(PredBB, /*Succ=*/BS.TheBlock);
     }
     for (MachineBasicBlock *SuccBB : BS.TheBlock->successors()) {
       if (Blocks.count(SuccBB))
-        updatePerSuccEdges(BS.TheBlock, /*For=*/SuccBB);
+        updatePerSuccEdge(BS.TheBlock, /*Succ=*/SuccBB);
     }
     // Renaming in the epilogue changes the dependences on the loop exit edge,
     // which no one has used since the refresh above.
     if (MachineBasicBlock *ExitMBB =
             OLPWARSolver(*this, *BS.TheBlock->getParent()).run(BS))
-      updatePerSuccEdges(BS.TheBlock, /*For=*/ExitMBB);
+      updatePerSuccEdge(BS.TheBlock, /*Succ=*/ExitMBB);
     break;
   }
   case SchedulingStage::SchedulingDone:
@@ -819,7 +819,7 @@ bool InterBlockScheduling::leaveBlock() {
   if (!BS.getBottom().getBotFixedBundles().empty()) {
     for (MachineBasicBlock *PredBB : BS.TheBlock->predecessors()) {
       if (Blocks.count(PredBB))
-        updatePerSuccEdges(PredBB, /*For=*/BS.TheBlock);
+        updatePerSuccEdge(PredBB, /*Succ=*/BS.TheBlock);
     }
   }
 
@@ -1539,20 +1539,16 @@ InterBlockScheduling::getIncomingLatencies(MachineBasicBlock *BB) const {
   return EdgeLatency;
 }
 
-void InterBlockScheduling::updatePerSuccEdges(MachineBasicBlock *BB,
-                                              MachineBasicBlock *For) {
+void InterBlockScheduling::updatePerSuccEdge(MachineBasicBlock *BB,
+                                             MachineBasicBlock *Succ) {
   BlockState &BS = getBlockState(BB);
   assert(!BS.getRegions().empty() &&
          "Every block in Blocks must have at least one region.");
 
-  auto &PerSuccEdges = BS.getPerSuccEdges();
-  auto It = llvm::find_if(PerSuccEdges, [For](const auto &SEPtr) {
-    return SEPtr->getSucc() == For;
-  });
-  assert(It != PerSuccEdges.end());
-  InterBlockEdges &DAG = **It;
-  DAG.clear();
-  buildGraph(DAG);
+  InterBlockEdges *const DAG = BS.getPerSuccEdge(Succ);
+  assert(DAG && "No inter-block edges to the successor");
+  DAG->clear();
+  buildGraph(*DAG);
 }
 
 void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
@@ -2156,18 +2152,27 @@ void BlockState::setBlockProperties() {
                               : Overrides.get(PostSchedIgnoreMemoryDeps);
 }
 
-InterBlockEdges *BlockState::getLoopSelfEdge() {
+InterBlockEdges *BlockState::getPerSuccEdge(const MachineBasicBlock *Succ) {
   for (auto &SEPtr : PerSuccEdges)
-    if (SEPtr->getSucc() == TheBlock)
+    if (SEPtr->getSucc() == Succ)
       return SEPtr.get();
   return nullptr;
 }
 
-const InterBlockEdges *BlockState::getLoopSelfEdge() const {
+const InterBlockEdges *
+BlockState::getPerSuccEdge(const MachineBasicBlock *Succ) const {
   for (auto &SEPtr : PerSuccEdges)
-    if (SEPtr->getSucc() == TheBlock)
+    if (SEPtr->getSucc() == Succ)
       return SEPtr.get();
   return nullptr;
+}
+
+InterBlockEdges *BlockState::getLoopSelfEdge() {
+  return getPerSuccEdge(TheBlock);
+}
+
+const InterBlockEdges *BlockState::getLoopSelfEdge() const {
+  return getPerSuccEdge(TheBlock);
 }
 
 /// Materialize the multi-slot pseudos of the post-pipeline candidate \p Loop,
