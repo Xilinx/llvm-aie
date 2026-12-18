@@ -363,44 +363,46 @@ bool AIEBaseInstructionSelector::selectG_PHI(MachineInstr &I,
   return RBI.constrainGenericRegister(DstReg, *DstRC, MRI);
 }
 
-void AIEBaseInstructionSelector::setUnsetCtrlRegister(
+void AIEBaseInstructionSelector::writeCtrlRegisterAround(
     MachineIRBuilder &MIB, MachineInstr &I, MachineInstr &EndI,
-    MachineRegisterInfo &MRI, Register CRReg, Register ValueReg,
-    unsigned DefaultCRVal) {
-  auto Opcode = TII.getMvSclMultiSlotPseudoOpcode();
-  const auto Val = getIConstantVRegValWithLookThrough(ValueReg, MRI);
-  if (Val && Val->Value.getZExtValue() == DefaultCRVal &&
-      !CtrlRegsWrittenByFunction.test(CRReg.id()))
+    MachineRegisterInfo &MRI, Register CRReg,
+    std::variant<int64_t, Register> Val) {
+  const Register *ValueReg = std::get_if<Register>(&Val);
+  std::optional<int64_t> Imm;
+  if (!ValueReg)
+    Imm = std::get<int64_t>(Val);
+  else if (const auto C = getIConstantVRegValWithLookThrough(*ValueReg, MRI))
+    Imm = C->Value.getZExtValue();
+  const std::optional<int64_t> Assumed = TRI.getAssumedCtrlRegValue(CRReg);
+  if (Imm && Imm == Assumed && !CtrlRegsWrittenByFunction.test(CRReg.id()))
     return;
   if (WritesAssumedCtrlRegs)
     for (const MachineInstr &MI :
          make_range(I.getIterator(), std::next(EndI.getIterator())))
       CtrlRegsSetForInstr.insert({&MI, CRReg.id()});
-  // Set the crReg based on ValueReg parameter before I
+  MachineBasicBlock &MBB = MIB.getMBB();
+  const MachineBasicBlock::iterator InsertPt = MIB.getInsertPt();
+  const unsigned Opcode = TII.getMvSclMultiSlotPseudoOpcode();
   MIB.setInstr(I);
   const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
-  if (Val) {
-    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(Val->Value.getZExtValue());
+  if (!ValueReg) {
+    setCtrlRegister(MIB, CRReg, *Imm);
+  } else if (Imm) {
+    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(*Imm);
   } else {
-    auto CopyInstr =
-        MIB.buildInstr(TargetOpcode::COPY, {CRReg}, {}).addReg(ValueReg);
-    if (!selectCopy(*CopyInstr, MRI)) {
-      dbgs() << "Failed to set and unset control register for: " << I << "\n";
-      llvm_unreachable("Failed to set and unset control register");
-    }
+    auto Copy =
+        MIB.buildInstr(TargetOpcode::COPY, {CRReg}, {}).addReg(*ValueReg);
+    if (!selectCopy(*Copy, MRI))
+      llvm_unreachable("Failed to set a control register");
   }
-  // Restore the crReg after I
-  MIB.setInstr(*EndI.getNextNode());
-  if (!Saved)
-    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(DefaultCRVal);
-  else if (!buildSetCtrlRegister(MIB, CRReg, Saved, MRI))
-    llvm_unreachable("Failed to restore a control register");
-}
-
-void AIEBaseInstructionSelector::setUnsetCtrlRegister(
-    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
-    Register CRReg, Register ValueReg, unsigned DefaultCRVal) {
-  setUnsetCtrlRegister(MIB, I, I, MRI, CRReg, ValueReg, DefaultCRVal);
+  MIB.setInsertPt(*EndI.getParent(), std::next(EndI.getIterator()));
+  if (Saved) {
+    if (!buildSetCtrlRegister(MIB, CRReg, Saved, MRI))
+      llvm_unreachable("Failed to restore a control register");
+  } else if (Assumed) {
+    MIB.buildInstr(Opcode, {CRReg}, {}).addImm(*Assumed);
+  }
+  MIB.setInsertPt(MBB, InsertPt);
 }
 
 /// \return the value that the move \p Opcode writes to give \p Val to a
@@ -452,10 +454,19 @@ void AIEBaseInstructionSelector::restoreCtrlRegister(MachineInstr &I,
 void AIEBaseInstructionSelector::setRestoreCtrlRegister(
     MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
     Register CRReg, int64_t Val) {
-  MIB.setInstr(I);
-  const Register Saved = saveCtrlRegister(MIB, CRReg, MRI);
-  setCtrlRegister(MIB, CRReg, Val);
-  restoreCtrlRegister(I, CRReg, Saved, MRI);
+  writeCtrlRegisterAround(MIB, I, I, MRI, CRReg, Val);
+}
+
+void AIEBaseInstructionSelector::setRestoreCtrlRegister(
+    MachineIRBuilder &MIB, MachineInstr &I, MachineRegisterInfo &MRI,
+    Register CRReg, Register Val) {
+  writeCtrlRegisterAround(MIB, I, I, MRI, CRReg, Val);
+}
+
+void AIEBaseInstructionSelector::setRestoreCtrlRegister(
+    MachineIRBuilder &MIB, MachineInstr &I, MachineInstr &EndI,
+    MachineRegisterInfo &MRI, Register CRReg, Register Val) {
+  writeCtrlRegisterAround(MIB, I, EndI, MRI, CRReg, Val);
 }
 
 void AIEBaseInstructionSelector::setAssumedCtrlRegs(
@@ -956,8 +967,8 @@ bool AIEBaseInstructionSelector::selectVMAXDIFF_LT(MachineInstr &I,
                                .addReg(Src1Reg)
                                .addReg(Src2Reg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -982,8 +993,8 @@ bool AIEBaseInstructionSelector::selectVABS_GTZ(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg, CmpReg}, {}).addReg(SrcReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1010,8 +1021,8 @@ bool AIEBaseInstructionSelector::selectVSUB_LTGE(MachineInstr &I,
                                .addReg(Src1Reg)
                                .addReg(Src2Reg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1036,8 +1047,8 @@ bool AIEBaseInstructionSelector::selectVCompare(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {CmpReg}, {}).addReg(Src1Reg).addReg(Src2Reg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1064,8 +1075,8 @@ bool AIEBaseInstructionSelector::selectVSUB_MIN_MAX(MachineInstr &I,
                                .addReg(Src1Reg)
                                .addReg(Src2Reg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -1084,7 +1095,7 @@ void AIEBaseInstructionSelector::buildUnpack(MachineInstr &I,
   MI = MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg);
   auto Sign = getIConstantVRegValWithLookThrough(SignReg, MRI);
   if (!Sign)
-    setUnsetCtrlRegister(MIB, *MI, MRI, TII.getUnpackSignCReg(), SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, TII.getUnpackSignCReg(), SignReg);
 }
 
 void AIEBaseInstructionSelector::buildPack(MachineInstr &I,
@@ -1100,7 +1111,7 @@ void AIEBaseInstructionSelector::buildPack(MachineInstr &I,
   MI = MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg);
   auto Sign = getIConstantVRegValWithLookThrough(SignReg, MRI);
   if (!Sign)
-    setUnsetCtrlRegister(MIB, *MI, MRI, TII.getPackSignCReg(), SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, TII.getPackSignCReg(), SignReg);
 }
 
 bool AIEBaseInstructionSelector::canCombineCONVStore(MachineInstr &MemOp,
@@ -1193,8 +1204,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
   NewInstr.cloneMemRefs(StoreI);
 
   if (SignReg)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(),
-                         *SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(),
+                           *SignReg);
 
   makeDeadMI(*ConvOp, MRI);
   StoreI.eraseFromParent();
@@ -1352,8 +1363,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
                         cast<GIntrinsic>(UNPACKI).getIntrinsicID());
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getUnpackSignCtrlReg(),
-                         SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, TRI.getUnpackSignCtrlReg(),
+                           SignReg);
 
   fixDebugUsesOfFoldedLoad(*LoadOp, UNPACKI, !ShouldAdvanceOp, MRI);
   UNPACKI.eraseFromParent();
@@ -1435,7 +1446,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_PACK(
 
   Register PackSignReg = TRI.getPackSignCtrlReg();
   if (!ConstantSign && PackSignReg.isValid())
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, PackSignReg, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, PackSignReg, SignReg);
 
   StoreI.eraseFromParent();
   makeDeadMI(*PackOp, MRI);
@@ -2000,7 +2011,8 @@ bool AIEBaseInstructionSelector::selectVUPS(
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getUPSSignControlRegister(), SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getUPSSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -2063,7 +2075,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
                            *SRSMode);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(), SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, TRI.getSRSSignCtrlReg(),
+                           SignReg);
 
   makeDeadMI(*SrsOp, MRI);
   StoreI.eraseFromParent();
