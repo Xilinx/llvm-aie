@@ -1558,6 +1558,26 @@ static unsigned getFpTrunc32ToBF16IntrID(const AIEBaseSubtarget &ST,
   llvm_unreachable("Called with unknown target triple!");
 }
 
+namespace {
+struct RndCtrlReg {
+  Intrinsic::ID Get;
+  Intrinsic::ID Set;
+  unsigned Idx;
+};
+} // namespace
+
+static RndCtrlReg getRndCtrlReg(const AIEBaseSubtarget &ST) {
+  if (ST.isAIE2())
+    return {Intrinsic::aie2_get_ctrl_reg, Intrinsic::aie2_set_ctrl_reg, 6};
+  if (ST.isAIE2P())
+    return {Intrinsic::aie2p_get_ctrl_reg, Intrinsic::aie2p_set_ctrl_reg, 1};
+  if (ST.isAIE2PS())
+    return {Intrinsic::aie2ps_get_ctrl_reg, Intrinsic::aie2ps_set_ctrl_reg, 1};
+  if (ST.isAIE4())
+    return {Intrinsic::aie4_get_ctrl_reg, Intrinsic::aie4_set_ctrl_reg, 46};
+  llvm_unreachable("Called with unknown target triple!");
+}
+
 bool AIELegalizerHelper::legalizeG_FPTRUNC(LegalizerHelper &Helper,
                                            MachineInstr &MI) const {
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
@@ -1593,10 +1613,21 @@ bool AIELegalizerHelper::legalizeG_FPTRUNC(LegalizerHelper &Helper,
 
   Register Vec256Reg = MRI.createGenericVirtualRegister(V16S16);
   const int VecSize = MRI.getType(Acc512Reg).getSizeInBits();
+  const RndCtrlReg Rnd = getRndCtrlReg(ST);
+  const Register RndIdx = MIRBuilder.buildConstant(S32, Rnd.Idx).getReg(0);
+  const Register RndConvEven = MIRBuilder.buildConstant(S32, 12).getReg(0);
+  const Register SavedRnd = MRI.createGenericVirtualRegister(S32);
+  MIRBuilder.buildIntrinsic(Rnd.Get, SavedRnd, true, false).addUse(RndIdx);
+  MIRBuilder.buildIntrinsic(Rnd.Set, ArrayRef<Register>(), true, false)
+      .addUse(RndIdx)
+      .addUse(RndConvEven);
   MIRBuilder
       .buildIntrinsic(getFpTrunc32ToBF16IntrID(ST, VecSize), Vec256Reg, true,
                       false)
       .addUse(Acc512Reg);
+  MIRBuilder.buildIntrinsic(Rnd.Set, ArrayRef<Register>(), true, false)
+      .addUse(RndIdx)
+      .addUse(SavedRnd);
 
   MIRBuilder.buildInstr(TargetOpcode::G_EXTRACT_VECTOR_ELT, {DstReg},
                         {Vec256Reg, IdxReg});
