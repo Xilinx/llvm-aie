@@ -1224,6 +1224,33 @@ foreach Dst = ["x", "bm"] in {
                 (v16i32 (bcst_vector_node (v2i32 eL:$s0))),
                 undef, mR29_insert:$mod),
              (Shfl64 eL:$s0, mR29_insert:$mod)>;
+
+  // Shuffling a broadcast 32-bit or 64-bit sub-vector with an undefined second
+  // source.
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v32bf16 (int_aie2ps_vbroadcast32_bf512 (v2bf16 mRm:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl32 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v32bf16 (int_aie2ps_vbroadcast64_bf512 (v4bf16 eL:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl64 eL:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v64i8 (bcst_vector_node (v4i8 mRm:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl32 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v32i16 (bcst_vector_node (v2i16 mRm:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl32 mRm:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v64i8 (bcst_vector_node (v8i8 eL:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl64 eL:$s0, mR29_insert:$mod)>;
+  def : Pat<(int_aie2ps_vshuffle
+                (v16i32 (bitconvert (v32i16 (bcst_vector_node (v4i16 eL:$s0))))),
+                undef, mR29_insert:$mod),
+             (Shfl64 eL:$s0, mR29_insert:$mod)>;
 }
 
 // concat_vector - vector bank
