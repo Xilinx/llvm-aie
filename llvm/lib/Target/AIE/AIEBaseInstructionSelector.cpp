@@ -46,8 +46,9 @@ void AIEBaseInstructionSelector::setupMF(MachineFunction &MF,
                                          BlockFrequencyInfo *BFI) {
   InstructionSelector::setupMF(MF, VT, CoverageInfo, PSI, BFI);
   MIB.setMF(MF);
-  CtrlRegsAccessedByFunction = getCtrlRegsAccessedByFunction(MF);
-  CtrlRegsWrittenByFunction = getCtrlRegsWrittenByFunction(MF);
+  auto [Accessed, Written] = getCtrlRegsUsedByFunction(MF);
+  CtrlRegsAccessedByFunction = std::move(Accessed);
+  CtrlRegsWrittenByFunction = std::move(Written);
   WritesAssumedCtrlRegs =
       any_of(CtrlRegsWrittenByFunction.set_bits(), [&](unsigned Reg) {
         return TRI.getAssumedCtrlRegValue(MCRegister(Reg)).has_value();
