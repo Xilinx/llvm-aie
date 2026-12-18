@@ -89,6 +89,8 @@ public:
 
   bool enableWindowScheduler() const override;
 
+  bool enablePostRAMachineLICMSubLoops() const override { return true; }
+
   unsigned getCriticalPathLimit() const override;
   unsigned classifyGlobalReference(const GlobalValue *GV,
                                    const TargetMachine &TM) const;
