@@ -97,9 +97,6 @@ getRewriteAndExpandCandidates(MachineRegisterInfo &MRI,
     if (MRI.reg_nodbg_empty(Reg) || VRM.hasPhys(Reg))
       continue;
 
-    const SmallSet<int, 8> RewritableSubRegs =
-        AIESuperRegUtils::getRewritableSubRegs(Reg, MRI, TRI);
-
     // Operands of a 2D/3D instruction must end up in the sub-registers of a
     // single tuple register. Splitting an unallocated tuple into independent
     // vregs would lose that constraint, so only do it for registers that are
@@ -107,8 +104,11 @@ getRewriteAndExpandCandidates(MachineRegisterInfo &MRI,
     // splitting in a previous stage).
     const bool UsedBy2DOr3D =
         AIESuperRegUtils::isRegUsedBy2DOr3DInstruction(MRI, Reg);
+    const SmallSet<int, 8> RewritableSubRegs =
+        UsedBy2DOr3D ? SmallSet<int, 8>()
+                     : AIESuperRegUtils::getRewritableSubRegs(Reg, MRI, TRI);
 
-    if (!RewritableSubRegs.empty() && !UsedBy2DOr3D) {
+    if (!RewritableSubRegs.empty()) {
       // Register can be rewritten immediately
       LLVM_DEBUG(dbgs() << "Candidate " << printReg(Reg, &TRI, 0, &MRI) << ":"
                         << printRegClassOrBank(Reg, MRI, &TRI) << '\n');
