@@ -62,6 +62,10 @@ static cl::opt<bool>
     EnableFinerRPTracking("aie-premisched-finer-rp-tracking", cl::init(true),
                           cl::desc("Track reg pressure more accurately and "
                                    "delay some instructions to avoid spills."));
+static cl::opt<unsigned> PressureReducerDepth(
+    "aie-premisched-pressure-reducer-depth", cl::init(2),
+    cl::desc("Number of pressure-neutral predecessors premisched may look "
+             "through to find a pending pressure reducer."));
 static cl::opt<unsigned> NumCriticalFreeRegs(
     "aie-premisched-near-critical-regs", cl::init(2),
     cl::desc("Number of free registers below which premisched should actively "
@@ -1611,16 +1615,42 @@ PressureChange getPressureChange(const PressureDiff &PD, bool FindMin = true) {
                  : *std::max_element(PD.begin(), PD.end(), Cmp);
 }
 
+/// Return the estimated change of \p PSet's pressure when scheduling \p SU.
+static int getPSetPressureInc(const SUnit &SU, unsigned PSet,
+                              const RegPressureTracker &RPT) {
+  int Inc = 0;
+  for (const PressureChange &PC : estimatePressureDiff(SU, RPT))
+    if (PC.isValid() && PC.getPSet() == PSet)
+      Inc += PC.getUnitInc();
+  return Inc;
+}
+
+/// Whether \p SU reduces the pressure of \p CriticalPSet, or does not increase
+/// it and releases (bottom-up) such a reducer within \p Depth unscheduled
+/// data predecessors.
+static bool leadsToPressureReducer(const SUnit &SU, unsigned CriticalPSet,
+                                   const RegPressureTracker &RPT,
+                                   unsigned Depth) {
+  int Inc = getPSetPressureInc(SU, CriticalPSet, RPT);
+  if (Inc < 0)
+    return true;
+  if (Inc > 0 || Depth == 0)
+    return false;
+  return any_of(SU.Preds, [&](const SDep &Pred) {
+    return Pred.getKind() == SDep::Data && !Pred.getSUnit()->isBoundaryNode() &&
+           !Pred.getSUnit()->isScheduled &&
+           leadsToPressureReducer(*Pred.getSUnit(), CriticalPSet, RPT,
+                                  Depth - 1);
+  });
+}
+
 /// Try and find a SUnit within \p Nodes that can help reduce the pressure
 /// for \p CriticalPSet. Returns nullptr if not successful.
 const SUnit *findPressureReducer(unsigned CriticalPSet, ArrayRef<SUnit *> Nodes,
                                  const RegPressureTracker &RPT) {
   for (const SUnit *SU : Nodes) {
-    PressureDiff PDiff = estimatePressureDiff(*SU, RPT);
-    for (const PressureChange &PC : PDiff) {
-      if (PC.isValid() && PC.getPSet() == CriticalPSet && PC.getUnitInc() < 0)
-        return SU;
-    }
+    if (leadsToPressureReducer(*SU, CriticalPSet, RPT, PressureReducerDepth))
+      return SU;
   }
   return nullptr;
 }
