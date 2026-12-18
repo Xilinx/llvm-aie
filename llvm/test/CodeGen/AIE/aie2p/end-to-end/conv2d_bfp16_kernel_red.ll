@@ -39,38 +39,35 @@ define dso_local void @conv2d_bfp16.for.body90.i(<32 x i32> %fW.sroa.0.1489.i, i
 ; CHECK-NEXT:    vlda bmlh2, [p6, #64]; mov m0, #-4
 ; CHECK-NEXT:    vlda bmll2, [p6], m0
 ; CHECK-NEXT:    lda dj4, [p6], #-4
-; CHECK-NEXT:    lda m1, [p6], #-12
-; CHECK-NEXT:    lda p5, [p6], #-4
-; CHECK-NEXT:    lda p4, [p6], #-4
-; CHECK-NEXT:    lda p3, [p6, #0]
-; CHECK-NEXT:    lda p2, [p6, #-4]; movs p6, p1; movx r1, #0
-; CHECK-NEXT:    movs p0, p6; or r24, r1, r1; mov p1, p0
-; CHECK-NEXT:    vldb.fill.512 [p0, lf0, r24]; movs dn0, p3
-; CHECK-NEXT:    mova dc4, #0; vldb.fill.512 [p0, lf0, r24]; or r25, r1, r1; mov dj0, p4; movs dn4, p5
-; CHECK-NEXT:    vlda.fill.512 [p1, lf1, r25]; vldb.pop.576 ex9, [p0, lf0, r24]; movs m0, p2; mov dc0, dc4
-; CHECK-NEXT:    vlda.pop.576 ex5, [p1, lf1, r25]; vldb.pop.576.3d ex7, [p0, lf0, r24, d0]
-; CHECK-NEXT:    vldb.fill.512 [p0, lf0, r24]
-; CHECK-NEXT:    vlda.pop.576 ex3, [p1, lf1, r25, m1]; vldb.fill.512 [p0, lf0, r24]
-; CHECK-NEXT:    vlda.fill.512 [p1, lf1, r25]; vldb.pop.576 ex9, [p0, lf0, r24]
-; CHECK-NEXT:    vlda.pop.576 ex5, [p1, lf1, r25]; vldb.pop.576.3d ex7, [p0, lf0, r24, d0]; add r2, r6, #-1
-; CHECK-NEXT:    vldb.fill.512 [p0, lf0, r24]; movxm ls, #.LBB0_1
-; CHECK-NEXT:    vlda.pop.576 ex3, [p1, lf1, r25, m1]; vldb.fill.512 [p0, lf0, r24]; movxm le, #.L_LEnd0
-; CHECK-NEXT:    vlda.fill.512 [p1, lf1, r25]; vldb.pop.576 ex9, [p0, lf0, r24]; nops ; nopx ; add.nc lc, r2, #-4; nopv
-; CHECK-NEXT:    vlda.pop.576 ex5, [p1, lf1, r25]; vldb.pop.576.3d ex7, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle ex11, ex9, ex7, r4; nopv
-; CHECK-NEXT:    mova r0, #780; vldb.fill.512 [p0, lf0, r24]; nops ; nopx ; vshuffle ex1, ex9, ex7, r5; nopv
-; CHECK-NEXT:    vlda.pop.576 ex3, [p1, lf1, r25, m1]; vldb.fill.512 [p0, lf0, r24]; vmac.f dm2, dm2, ex11, ex5, r0
-; CHECK-NEXT:    vlda.fill.512 [p1, lf1, r25]; vldb.pop.576 ex9, [p0, lf0, r24]; vmac.f dm1, dm1, ex1, ex5, r0
-; CHECK-NEXT:    vlda.pop.576 ex5, [p1, lf1, r25]; vldb.pop.576.3d ex7, [p0, lf0, r24, d0]; vshuffle ex11, ex9, ex7, r4; vmac.f dm0, dm0, ex11, ex3, r0
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    lda m1, [p6], #-12; movx r0, #0
+; CHECK-NEXT:    or r25, r0, r0
+; CHECK-NEXT:    movs dj0, p4; vldb.fill.512 [p1, lf1, r25]; mov dn0, p3
+; CHECK-NEXT:    lda p3, [p6], #-4; vldb.fill.512 [p1, lf1, r25]; or r24, r0, r0; mov dc4, #0; movs dn4, p5
+; CHECK-NEXT:    vlda.fill.512 [p0, lf0, r24]; vldb.pop.576 ex9, [p1, lf1, r25]; movs m0, p2; mov dc0, dc4
+; CHECK-NEXT:    vlda.pop.576 ex5, [p0, lf0, r24]; vldb.pop.576.3d ex7, [p1, lf1, r25, d0]
+; CHECK-NEXT:    lda p2, [p6], #-4; vldb.fill.512 [p1, lf1, r25]
+; CHECK-NEXT:    vlda.pop.576 ex3, [p0, lf0, r24, m1]; vldb.fill.512 [p1, lf1, r25]
+; CHECK-NEXT:    vlda.fill.512 [p0, lf0, r24]; vldb.pop.576 ex9, [p1, lf1, r25]
+; CHECK-NEXT:    vlda.pop.576 ex5, [p0, lf0, r24]; vldb.pop.576.3d ex7, [p1, lf1, r25, d0]; movxm ls, #.LBB0_1
+; CHECK-NEXT:    lda p4, [p6, #0]; vldb.fill.512 [p1, lf1, r25]; movxm le, #.L_LEnd0
+; CHECK-NEXT:    vlda.pop.576 ex3, [p0, lf0, r24, m1]; vldb.fill.512 [p1, lf1, r25]; add r0, r6, #-1
+; CHECK-NEXT:    vlda.fill.512 [p0, lf0, r24]; vldb.pop.576 ex9, [p1, lf1, r25]; nops ; nopx ; add.nc lc, r0, #-4; nopv
+; CHECK-NEXT:    vlda.pop.576 ex5, [p0, lf0, r24]; vldb.pop.576.3d ex7, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle ex11, ex9, ex7, r4; nopv
+; CHECK-NEXT:    lda p5, [p6, #-4]; vldb.fill.512 [p1, lf1, r25]; nops ; movx r0, #780; vshuffle ex1, ex9, ex7, r5; nopv
+; CHECK-NEXT:    vlda.pop.576 ex3, [p0, lf0, r24, m1]; vldb.fill.512 [p1, lf1, r25]; vmac.f dm2, dm2, ex11, ex5, r0
+; CHECK-NEXT:    vlda.fill.512 [p0, lf0, r24]; vldb.pop.576 ex9, [p1, lf1, r25]; vmac.f dm1, dm1, ex1, ex5, r0
+; CHECK-NEXT:    vlda.pop.576 ex5, [p0, lf0, r24]; vldb.pop.576.3d ex7, [p1, lf1, r25, d0]; vshuffle ex11, ex9, ex7, r4; vmac.f dm0, dm0, ex11, ex3, r0
 ; CHECK-NEXT:  .LBB0_1: // %for.body90.i
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vldb.fill.512 [p0, lf0, r24]; nopx ; vshuffle ex1, ex9, ex7, r5; vmac.f dm4, dm4, ex1, ex3, r0
-; CHECK-NEXT:    vlda.pop.576 ex3, [p1, lf1, r25, m1]; vldb.fill.512 [p0, lf0, r24]; vmac.f dm2, dm2, ex11, ex5, r0
-; CHECK-NEXT:    vlda.fill.512 [p1, lf1, r25]; vldb.pop.576 ex9, [p0, lf0, r24]; vmac.f dm1, dm1, ex1, ex5, r0
+; CHECK-NEXT:    vldb.fill.512 [p1, lf1, r25]; nopx ; vshuffle ex1, ex9, ex7, r5; vmac.f dm4, dm4, ex1, ex3, r0
+; CHECK-NEXT:    vlda.pop.576 ex3, [p0, lf0, r24, m1]; vldb.fill.512 [p1, lf1, r25]; vmac.f dm2, dm2, ex11, ex5, r0
+; CHECK-NEXT:    vlda.fill.512 [p0, lf0, r24]; vldb.pop.576 ex9, [p1, lf1, r25]; vmac.f dm1, dm1, ex1, ex5, r0
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    vlda.pop.576 ex5, [p1, lf1, r25]; vldb.pop.576.3d ex7, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle ex11, ex9, ex7, r4; vmac.f dm0, dm0, ex11, ex3, r0
+; CHECK-NEXT:    vlda.pop.576 ex5, [p0, lf0, r24]; vldb.pop.576.3d ex7, [p1, lf1, r25, d0]; nops ; nopx ; vshuffle ex11, ex9, ex7, r4; vmac.f dm0, dm0, ex11, ex3, r0
 ; CHECK-NEXT:  // %bb.2: // %for.cond.cleanup89.i.exitStub
 ; CHECK-NEXT:    lda p6, [sp, #-64]; nopb ; nopx ; vshuffle ex1, ex9, ex7, r5; vmac.f dm4, dm4, ex1, ex3, r0 // 4-byte Folded Reload
-; CHECK-NEXT:    vlda.pop.576 ex3, [p1, lf1, r25, m1]; vmac.f dm2, dm2, ex11, ex5, r0
+; CHECK-NEXT:    vlda.pop.576 ex3, [p0, lf0, r24, m1]; vmac.f dm2, dm2, ex11, ex5, r0
 ; CHECK-NEXT:    paddxm [sp], #-64; vmac.f dm1, dm1, ex1, ex5, r0
 ; CHECK-NEXT:    vshuffle ex11, ex9, ex7, r4; vmac.f dm0, dm0, ex11, ex3, r0
 ; CHECK-NEXT:    vshuffle ex1, ex9, ex7, r5; vmac.f dm4, dm4, ex1, ex3, r0
@@ -84,22 +81,22 @@ define dso_local void @conv2d_bfp16.for.body90.i(<32 x i32> %fW.sroa.0.1489.i, i
 ; CHECK-NEXT:    vmac.f dm4, dm4, ex1, ex3, r0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vst bmhh2, [p5, #192]
-; CHECK-NEXT:    vst bmhl2, [p5, #128]
-; CHECK-NEXT:    vst bmlh2, [p5, #64]
-; CHECK-NEXT:    vst bmll2, [p5, #0]
-; CHECK-NEXT:    vst bmhh1, [p4, #192]
-; CHECK-NEXT:    vst bmhl1, [p4, #128]
-; CHECK-NEXT:    vst bmlh1, [p4, #64]
-; CHECK-NEXT:    vst bmll1, [p4, #0]
-; CHECK-NEXT:    vst bmhh0, [p3, #192]
-; CHECK-NEXT:    vst bmhl0, [p3, #128]
-; CHECK-NEXT:    vst bmlh0, [p3, #64]
-; CHECK-NEXT:    vst bmll0, [p3, #0]; ret lr
-; CHECK-NEXT:    vst bmhh4, [p2, #192] // Delay Slot 5
-; CHECK-NEXT:    vst bmhl4, [p2, #128] // Delay Slot 4
-; CHECK-NEXT:    vst bmlh4, [p2, #64] // Delay Slot 3
-; CHECK-NEXT:    vst bmll4, [p2, #0] // Delay Slot 2
+; CHECK-NEXT:    vst bmhh2, [p3, #192]
+; CHECK-NEXT:    vst bmhl2, [p3, #128]
+; CHECK-NEXT:    vst bmlh2, [p3, #64]
+; CHECK-NEXT:    vst bmll2, [p3, #0]
+; CHECK-NEXT:    vst bmhh1, [p2, #192]
+; CHECK-NEXT:    vst bmhl1, [p2, #128]
+; CHECK-NEXT:    vst bmlh1, [p2, #64]
+; CHECK-NEXT:    vst bmll1, [p2, #0]
+; CHECK-NEXT:    vst bmhh0, [p4, #192]
+; CHECK-NEXT:    vst bmhl0, [p4, #128]
+; CHECK-NEXT:    vst bmlh0, [p4, #64]
+; CHECK-NEXT:    vst bmll0, [p4, #0]; ret lr
+; CHECK-NEXT:    vst bmhh4, [p5, #192] // Delay Slot 5
+; CHECK-NEXT:    vst bmhl4, [p5, #128] // Delay Slot 4
+; CHECK-NEXT:    vst bmlh4, [p5, #64] // Delay Slot 3
+; CHECK-NEXT:    vst bmll4, [p5, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
 newFuncRoot:
   br label %for.body90.i

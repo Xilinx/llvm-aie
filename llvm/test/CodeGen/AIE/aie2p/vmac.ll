@@ -4,7 +4,7 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -mtriple=aie2p -verify-machineinstrs -o - < %s | FileCheck %s
 
 define dso_local inreg noundef <64 x i32> @_Z16test_mul_8x2_2x8Dv16_jDv32_t(<16 x i32> noundef %a0, <32 x i16> noundef %b)  {
@@ -100,22 +100,23 @@ entry:
 define dso_local inreg noundef <64 x i32> @_Z27test_addmac_4x16_16x16_confDv64_hiDv128_DB8_iDv64_u7__acc32S2_iiiii(<64 x i8> noundef %a, i32 noundef %sgn_x, <128 x i8> noundef %b, i32 noundef %sgn_y, <64 x i32> inreg noundef %acc1, <64 x i32> inreg noundef %acc2, i32 noundef %zero_acc1, i32 noundef %shift16, i32 noundef %sub_mul, i32 noundef %sub_acc1, i32 noundef %sub_acc2)  {
 ; CHECK-LABEL: _Z27test_addmac_4x16_16x16_confDv64_hiDv128_DB8_iDv64_u7__acc32S2_iiiii:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    mova r17, #11; nopb ; nops ; nez r16, r1; nopm ; nopv
-; CHECK-NEXT:    mova r7, #10; nopb ; lshl r4, r4, r17
+; CHECK-NEXT:    mova r17, #11; nopb ; nez r16, r1; nopm ; nops
+; CHECK-NEXT:    mova r7, #10; lshl r4, r4, r17
 ; CHECK-NEXT:    mova r7, #12; lshl r3, r3, r7
 ; CHECK-NEXT:    mova r17, #9; lshl r5, r5, r7
 ; CHECK-NEXT:    mova r7, #8; lshl r0, r0, r17
-; CHECK-NEXT:    vunpack y3, x5, unpacksign0; lshl r1, r1, r7
-; CHECK-NEXT:    vunpack y1, x4, unpacksign0; or r0, r1, r0
+; CHECK-NEXT:    vunpack y1, x5, unpacksign0; lshl r1, r1, r7
+; CHECK-NEXT:    or r0, r1, r0
 ; CHECK-NEXT:    or r1, r3, r2; mov crunpacksize, #0
-; CHECK-NEXT:    or r1, r1, r4; mov unpacksign0, r16
-; CHECK-NEXT:    mova r4, #13; or r1, r1, r5; mov r2, #50
-; CHECK-NEXT:    lshl r2, r6, r4; vshuffle x0, x0, x0, r2
-; CHECK-NEXT:    mova r3, #200; or r1, r1, r0; vmov wl4, wh0
+; CHECK-NEXT:    mova r2, #50; or r1, r1, r4; mov unpacksign0, r16
+; CHECK-NEXT:    vunpack y2, x4, unpacksign0; or r1, r1, r5; vshuffle x0, x0, x0, r2
+; CHECK-NEXT:    mova r3, #200; or r1, r1, r0; vmov wl6, wh0
 ; CHECK-NEXT:    or r1, r1, r3
-; CHECK-NEXT:    or r0, r0, r2; vmac dm0, dm1, x4, y3,r1
+; CHECK-NEXT:    mova r1, #13; vmac dm0, dm1, x6, y1,r1
+; CHECK-NEXT:    lshl r1, r6, r1
+; CHECK-NEXT:    or r0, r0, r1
 ; CHECK-NEXT:    or r0, r0, r3
-; CHECK-NEXT:    ret lr; vaddmac dm0, dm0, dm2, x0, y1,r0
+; CHECK-NEXT:    ret lr; vaddmac dm0, dm0, dm2, x0, y2,r0
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -163,22 +164,23 @@ entry:
 define dso_local inreg noundef <64 x i32> @_Z27test_addmsc_4x16_16x16_confDv64_hiDv128_DB8_iDv64_u7__acc32S2_iiiii(<64 x i8> noundef %a, i32 noundef %sgn_x, <128 x i8> noundef %b, i32 noundef %sgn_y, <64 x i32> inreg noundef %acc1, <64 x i32> inreg noundef %acc2, i32 noundef %zero_acc1, i32 noundef %shift16, i32 noundef %sub_mul, i32 noundef %sub_acc1, i32 noundef %sub_acc2)  {
 ; CHECK-LABEL: _Z27test_addmsc_4x16_16x16_confDv64_hiDv128_DB8_iDv64_u7__acc32S2_iiiii:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    mova r17, #11; nopb ; nops ; nez r16, r1; nopm ; nopv
-; CHECK-NEXT:    mova r7, #10; nopb ; lshl r4, r4, r17
+; CHECK-NEXT:    mova r17, #11; nopb ; nez r16, r1; nopm ; nops
+; CHECK-NEXT:    mova r7, #10; lshl r4, r4, r17
 ; CHECK-NEXT:    mova r7, #12; lshl r3, r3, r7
 ; CHECK-NEXT:    mova r17, #9; lshl r5, r5, r7
 ; CHECK-NEXT:    mova r7, #8; lshl r0, r0, r17
-; CHECK-NEXT:    vunpack y3, x5, unpacksign0; lshl r1, r1, r7
-; CHECK-NEXT:    vunpack y1, x4, unpacksign0; or r0, r1, r0
+; CHECK-NEXT:    vunpack y1, x5, unpacksign0; lshl r1, r1, r7
+; CHECK-NEXT:    or r0, r1, r0
 ; CHECK-NEXT:    or r1, r3, r2; mov crunpacksize, #0
-; CHECK-NEXT:    or r1, r1, r4; mov unpacksign0, r16
-; CHECK-NEXT:    mova r4, #13; or r1, r1, r5; mov r2, #50
-; CHECK-NEXT:    lshl r2, r6, r4; vshuffle x0, x0, x0, r2
-; CHECK-NEXT:    mova r3, #200; or r1, r1, r0; vmov wl4, wh0
+; CHECK-NEXT:    mova r2, #50; or r1, r1, r4; mov unpacksign0, r16
+; CHECK-NEXT:    vunpack y2, x4, unpacksign0; or r1, r1, r5; vshuffle x0, x0, x0, r2
+; CHECK-NEXT:    mova r3, #200; or r1, r1, r0; vmov wl6, wh0
 ; CHECK-NEXT:    or r1, r1, r3
-; CHECK-NEXT:    or r0, r0, r2; vmsc dm0, dm1, x4, y3,r1
+; CHECK-NEXT:    mova r1, #13; vmsc dm0, dm1, x6, y1,r1
+; CHECK-NEXT:    lshl r1, r6, r1
+; CHECK-NEXT:    or r0, r0, r1
 ; CHECK-NEXT:    or r0, r0, r3
-; CHECK-NEXT:    ret lr; vaddmsc dm0, dm0, dm2, x0, y1,r0
+; CHECK-NEXT:    ret lr; vaddmsc dm0, dm0, dm2, x0, y2,r0
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3

@@ -62,73 +62,77 @@ declare <32 x i16> @llvm.aie2.vbroadcast16.I512(i32) #0
 define dso_local void @TanhTemplated(ptr noalias %ifm, ptr noalias %ofm, ptr nonnull align 32 dereferenceable(64) %params) align 2 {
 ; CHECK-LABEL: TanhTemplated:
 ; CHECK:       // %bb.0: // %for.body.lr.ph
-; CHECK-NEXT:    nopb ; nopa ; nops ; movxm r3, #16512; nopv
-; CHECK-NEXT:    nopa ; movxm r4, #-16256
-; CHECK-NEXT:    movxm r5, #32767
-; CHECK-NEXT:    movxm r6, #15616
+; CHECK-NEXT:    nopa ; movxm r3, #16512
 ; CHECK-NEXT:    movxm r0, #16256
 ; CHECK-NEXT:    movxm r1, #16384
 ; CHECK-NEXT:    lda r0, [p2, #0]; movxm r2, #16128
 ; CHECK-NEXT:    vbcst.16 x0, r1
 ; CHECK-NEXT:    vldb wl3, [p0], #32; vbcst.16 x3, r0
 ; CHECK-NEXT:    vbcst.16 x2, r2
-; CHECK-NEXT:    mova r1, #0; vconv.fp32.bf16 bmh0, wl2
+; CHECK-NEXT:    mova r1, #0; vldb wl3, [p0], #32; vconv.fp32.bf16 bmh0, wl2
 ; CHECK-NEXT:    vbcst.16 x2, r1
 ; CHECK-NEXT:    vmov wh0, wl2
-; CHECK-NEXT:    mova r1, #-5; vldb wl3, [p0], #32; vmov wh3, wl2
+; CHECK-NEXT:    mova r1, #-5; vmov wh3, wl2
 ; CHECK-NEXT:    mova r1, #60; lshl r2, r0, r1; vconv.fp32.bf16 bmh1, wl3
-; CHECK-NEXT:    movxm r7, #16000; vmul.f bmh2, x0, x3, r1
+; CHECK-NEXT:    movxm r4, #-16256; vmul.f bmh2, x0, x3, r1
+; CHECK-NEXT:    movxm r5, #32767
+; CHECK-NEXT:    movxm r6, #15616; vmul.f bmh3, x0, x3, r1
 ; CHECK-NEXT:    vbcst.16 x1, r3
 ; CHECK-NEXT:    vbcst.16 x8, r4
 ; CHECK-NEXT:    vbcst.16 x10, r5
-; CHECK-NEXT:    vbcst.16 x6, r6
-; CHECK-NEXT:    vbcst.16 x4, r7; vmul.f bmh3, x0, x3, r1
-; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh2; vmov wh6, wl2
-; CHECK-NEXT:    vmov wh4, wl2
-; CHECK-NEXT:    vmin_ge.bf16 x3, r16, x3, x1
-; CHECK-NEXT:    or r8, r16, r16; vmax_lt.bf16 x3, r16, x3, x8
-; CHECK-NEXT:    vband x7, x10, x3
-; CHECK-NEXT:    vconv.bf16.fp32 wl5, bmh3; vmov wh3, wl2
-; CHECK-NEXT:    vldb wl7, [p0], #32; vmov wh7, wl2
-; CHECK-NEXT:    vmin_ge.bf16 x5, r16, x5, x1
-; CHECK-NEXT:    vldb wl7, [p0], #32; vmax_lt.bf16 x5, r16, x5, x8
-; CHECK-NEXT:    vband x7, x10, x5; vmul.f bmh2, x6, x7, r1
+; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh2; vbcst.16 x6, r6
+; CHECK-NEXT:    vmov wh6, wl2
+; CHECK-NEXT:    vconv.bf16.fp32 wl7, bmh3; vmin_ge.bf16 x3, r16, x3, x1
+; CHECK-NEXT:    or r8, r16, r16; vmax_lt.bf16 x5, r16, x3, x8
+; CHECK-NEXT:    vmin_ge.bf16 x3, r16, x7, x1
+; CHECK-NEXT:    vband x7, x10, x5
 ; CHECK-NEXT:    vmov wh7, wl2
-; CHECK-NEXT:    vmac.f bmh3, bmh0, x3, x4, r1
-; CHECK-NEXT:    vmul.f bmh4, x6, x7, r1
-; CHECK-NEXT:    vmul.f bmh5, x0, x7, r1
+; CHECK-NEXT:    movxm r7, #16000
+; CHECK-NEXT:    vbcst.16 x4, r7; vmul.f bmh2, x6, x7, r1
+; CHECK-NEXT:    vmov wh4, wl2
 ; CHECK-NEXT:    vmov wh5, wl2
-; CHECK-NEXT:    vconv.bf16.fp32 wl7, bmh2; vmul.f bmh7, x0, x7, r1
-; CHECK-NEXT:    vmac.f bmh6, bmh0, x5, x4, r1
-; CHECK-NEXT:    vmsc.f bmh3, bmh3, x7, x3, r1
-; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh4; movxm ls, #.LBB0_1
-; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh5; movxm le, #.L_LEnd0
-; CHECK-NEXT:    add.nc lc, r2, #-2; vmsc.f bml4, bmh6, x3, x5, r1
-; CHECK-NEXT:    vconv.bf16.fp32 wl5, bmh7; vmin_ge.bf16 x3, r16, x3, x1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vldb wl5, [p0], #32; vmac.f bmh3, bmh0, x5, x4, r1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vconv.bf16.fp32 wl7, bmh2; vldb wl5, [p0], #32; vmax_lt.bf16 x3, r16, x3, x8
+; CHECK-NEXT:    vband x5, x10, x3
+; CHECK-NEXT:    vmov wh5, wl2; vmsc.f bmh3, bmh3, x7, x5, r1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vmul.f bmh2, x6, x5, r1
+; CHECK-NEXT:    vmul.f bmh4, x0, x5, r1
+; CHECK-NEXT:    vmov wh3, wl2
+; CHECK-NEXT:    vmul.f bmh6, x0, x5, r1
+; CHECK-NEXT:    vmac.f bmh5, bmh0, x3, x4, r1
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vconv.bf16.fp32 wl5, bmh2; movxm ls, #.LBB0_1
+; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh4; movxm le, #.L_LEnd0
+; CHECK-NEXT:    add.nc lc, r2, #-2; vmsc.f bml4, bmh5, x5, x3, r1
+; CHECK-NEXT:    vconv.bf16.fp32 wl5, bmh6; vmin_ge.bf16 x3, r16, x3, x1
 ; CHECK-NEXT:    vmax_lt.bf16 x3, r16, x3, x8
 ; CHECK-NEXT:    mova r0, #28; vconv.bf16.fp32 wl7, bmh3; vmin_ge.bf16 x11, r16, x5, x1
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    nopb ; nopa ; nops ; nopx ; vband x9, x10, x3; nopv
+; CHECK-NEXT:    nopa ; nopb ; nopx ; vband x9, x10, x3; nops
+; CHECK-NEXT:    vmov wh7, wl2
 ; CHECK-NEXT:    vldb wl7, [p0], #32; vmov wh3, wl2
-; CHECK-NEXT:    nopx ; vmov wh9, wl2; vmul.f bmh5, x7, x0, r1
-; CHECK-NEXT:    vconv.bf16.fp32 wl7, bml4; vldb wl7, [p0], #32; vmax_lt.bf16 x5, r16, x11, x8; vmac.f bmh4, bmh0, x3, x4, r1
-; CHECK-NEXT:    vband x9, x10, x5; vmul.f bmh2, x6, x9, r1
-; CHECK-NEXT:    vmov wh9, wl2; vmul.f bmh6, x7, x0, r1
-; CHECK-NEXT:    vsub.f bml0, bmh5, bmh1, r0
-; CHECK-NEXT:    vmul.f bmh3, x6, x9, r1
+; CHECK-NEXT:    vmov wh9, wl2; vmul.f bmh3, x7, x0, r1
+; CHECK-NEXT:    vconv.bf16.fp32 wl7, bml4; vldb wl7, [p0], #32; vmax_lt.bf16 x5, r16, x11, x8; vmac.f bmh5, bmh0, x3, x4, r1
+; CHECK-NEXT:    vband x7, x10, x5; vmul.f bmh2, x6, x9, r1
+; CHECK-NEXT:    vmov wh7, wl2; vmul.f bmh4, x7, x0, r1
+; CHECK-NEXT:    vsub.f bml2, bmh3, bmh1, r0
+; CHECK-NEXT:    vmul.f bmh6, x6, x7, r1
 ; CHECK-NEXT:    vmul.f bmh7, x0, x7, r1
-; CHECK-NEXT:    vmov wh5, wl2; vsub.f bml1, bmh6, bmh1, r0
+; CHECK-NEXT:    vmov wh5, wl2; vsub.f bml3, bmh4, bmh1, r0
 ; CHECK-NEXT:    vconv.bf16.fp32 wl7, bmh2; vmul.f bmh8, x0, x7, r1
-; CHECK-NEXT:    vmac.f bml2, bmh0, x5, x4, r1
-; CHECK-NEXT:    vmsc.f bml3, bmh4, x7, x3, r1
-; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh3
+; CHECK-NEXT:    vmac.f bml1, bmh0, x5, x4, r1
+; CHECK-NEXT:    vmsc.f bml0, bmh5, x7, x3, r1
+; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh6
 ; CHECK-NEXT:    vconv.bf16.fp32 wl3, bmh7
-; CHECK-NEXT:    vst.conv.bf16.fp32 bml0, [p1], #32; vmsc.f bml4, bml2, x3, x5, r1
+; CHECK-NEXT:    vst.conv.bf16.fp32 bml2, [p1], #32; vmsc.f bml4, bml1, x3, x5, r1
 ; CHECK-NEXT:    vconv.bf16.fp32 wl5, bmh8; vmin_ge.bf16 x9, r16, x3, x1
-; CHECK-NEXT:    vst.conv.bf16.fp32 bml1, [p1], #32; vmax_lt.bf16 x3, r16, x9, x8
+; CHECK-NEXT:    vst.conv.bf16.fp32 bml3, [p1], #32; vmax_lt.bf16 x3, r16, x9, x8
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nopb ; nopa ; vconv.bf16.fp32 wl7, bml3; nopx ; vmin_ge.bf16 x11, r16, x5, x1; nopv
+; CHECK-NEXT:    nopb ; nopa ; vconv.bf16.fp32 wl7, bml0; nopx ; vmin_ge.bf16 x11, r16, x5, x1; nopv
 ; CHECK-NEXT:  // %bb.2:
 ; CHECK-NEXT:    nopb ; nopa ; nops ; nopxm ; nopv
 ; CHECK-NEXT:    vmov wh7, wl2

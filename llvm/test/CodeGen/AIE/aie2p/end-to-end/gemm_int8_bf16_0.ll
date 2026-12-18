@@ -27,100 +27,60 @@ define void @psum_to_bf16(ptr noalias %psum, ptr addrspace(6) noalias %out, i16 
 ; REMARKS-NEXT: Args:
 ; REMARKS-NEXT:   - String:          Schedule found
 ; REMARKS-NEXT:   - Pipeliner:       postpipeliner
-; REMARKS-NEXT:   - II:              '28'
+; REMARKS-NEXT:   - II:              '12'
 ; REMARKS-NEXT:   - NS:              '2'
 ; REMARKS-NEXT:   - Loop:            bb.1.loop
 ; REMARKS-NEXT:   - Prologue:        bb.0.entry
-; REMARKS-NEXT:   - PrologueBundles: '36'
+; REMARKS-NEXT:   - PrologueBundles: '13'
 ; REMARKS-NEXT:   - Epilogue:        bb.2.exit
-; REMARKS-NEXT:   - EpilogueBundles: '14'
+; REMARKS-NEXT:   - EpilogueBundles: '13'
 ; REMARKS-NEXT:   - VregMode:        Virtual
-; REMARKS-NEXT:   - SchedHeuristic:  Config_84_1_0_Critical_Run1
+; REMARKS-NEXT:   - SchedHeuristic:  Config_36_1_0_DepLength_Latest_Run0
 ; REMARKS-NEXT:   - AllocHeuristic:  scarce register class scoring
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: psum_to_bf16:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    nopa ; nopb ; nopx ; vbcst.16 x0, r0
-; ASM-NEXT:    vconv.fp32.bf16 cml0, x0
-; ASM-NEXT:    vbcst.16 x0, r1
-; ASM-NEXT:    vconv.fp32.bf16 cml1, x0
-; ASM-NEXT:    paddxm [sp], #1024
-; ASM-NEXT:    vmov cmh1, cml1
-; ASM-NEXT:    vmov cmh0, cml0
-; ASM-NEXT:    vst bmhh1, [sp, #-576] // 64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh0, [sp, #-576]; vst bmhh0, [sp, #-832] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh2, [sp, #-832]; vst bmll1, [sp, #-768] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll0, [sp, #-768]; vst bmlh1, [sp, #-704] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh0, [sp, #-704]; vst bmhl1, [sp, #-640] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhl0, [sp, #-640]; vst bmhl0, [sp, #-896] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhl2, [sp, #-896]; vst bmll0, [sp, #-1024] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll2, [sp, #-1024]; vst bmlh0, [sp, #-960] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh2, [sp, #-960] // 64-byte Folded Reload
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p0], #64; movx r0, #0
-; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64; mov s0, r0
+; ASM-NEXT:    vbcst.16 x0, r0
 ; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p0], #64; mov crupsmode, #0
-; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64; vadd dm4, dm1, dm2, r0
-; ASM-NEXT:    mova r1, #60
-; ASM-NEXT:    vsub.f dm1, dm4, dm0, r1
+; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64; vconv.fp32.bf16 cml0, x0
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; movx r0, #0; vbcst.16 x0, r1
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; mov s0, r0
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; vconv.fp32.bf16 cml1, x0
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; vmov cmh0, cml0
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; vmov cmh1, cml1
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; vadd dm3, dm3, dm0, r0
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vst bmlh1, [sp, #-192]; vadd dm4, dm3, dm2, r0 // 64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh3, [sp, #-192]; vst bmll1, [sp, #-256] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll3, [sp, #-256]; vst bmhh1, [sp, #-64]; vsub.f dm4, dm4, dm0, r1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh3, [sp, #-64]; vst bmhl1, [sp, #-128]; vadd dm1, dm3, dm2, r0 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhl3, [sp, #-128]; vst bmhh1, [sp, #-320] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh2, [sp, #-320]; vst bmlh1, [sp, #-448]; vsub.f dm1, dm1, dm0, r1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh2, [sp, #-448]; vst bmll1, [sp, #-512]; add.nc lc, r2, #-1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll2, [sp, #-512]; vst bmhl1, [sp, #-384]; movxm ls, #.LBB0_1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhl2, [sp, #-384]; movxm le, #.L_LEnd0; vadd dm3, dm3, dm2, r0 // 64-byte Folded Reload
+; ASM-NEXT:    mova r1, #60; add.nc lc, r2, #-1; vadd dm3, dm2, dm0, r0
+; ASM-NEXT:    movxm ls, #.LBB0_1; vsub.f dm4, dm3, dm1, r1
+; ASM-NEXT:    nopa ; nopb ; nops ; movxm le, #.L_LEnd0; vadd dm3, dm2, dm0, r0
 ; ASM-NEXT:  .LBB0_1: // %loop
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    vlda bmhh0, [sp, #-576]; nopx // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmhh2, [sp, #-832]; vsub.f dm3, dm3, dm0, r1 // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmll0, [sp, #-768] // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmlh0, [sp, #-704] // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmhl0, [sp, #-640] // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmhl2, [sp, #-896]; vst.conv.bf16.fp32 cml2, [p1], #64 // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmll2, [sp, #-1024]; vst.conv.bf16.fp32 cmh2, [p1], #64 // 64-byte Folded Reload
-; ASM-NEXT:    vlda bmlh2, [sp, #-960]; vst.conv.bf16.fp32 cml3, [p1], #64 // 64-byte Folded Reload
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cmh3, [p1], #64
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cml4, [p1], #64
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cmh4, [p1], #64
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cml1, [p1], #64
-; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cmh1, [p1], #64
-; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p0], #64
-; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64; vadd dm4, dm1, dm2, r0
-; ASM-NEXT:    nop
-; ASM-NEXT:    vsub.f dm1, dm4, dm0, r1
-; ASM-NEXT:    nop
-; ASM-NEXT:    vst bmlh1, [sp, #-192]; vadd dm4, dm3, dm2, r0 // 64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh3, [sp, #-192]; vst bmll1, [sp, #-256] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll3, [sp, #-256]; vst bmhh1, [sp, #-64]; vsub.f dm4, dm4, dm0, r1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh3, [sp, #-64]; vst bmhl1, [sp, #-128]; vadd dm1, dm3, dm2, r0 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhl3, [sp, #-128]; vst bmhh1, [sp, #-320] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmhh2, [sp, #-320]; vst bmlh1, [sp, #-448]; vsub.f dm1, dm1, dm0, r1 // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmlh2, [sp, #-448]; vst bmll1, [sp, #-512] // 64-byte Folded Reload64-byte Folded Spill
-; ASM-NEXT:    vlda bmll2, [sp, #-512]; vst bmhl1, [sp, #-384] // 64-byte Folded Reload64-byte Folded Spill
+; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p0], #64; nopb ; nops ; nopxm ; vsub.f dm3, dm3, dm1, r1
+; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p0], #64; nopb ; nops ; nopxm ; vadd dm2, dm2, dm0, r0
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; vsub.f dm3, dm3, dm1, r1
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; vsub.f dm2, dm2, dm1, r1
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cml4, [p1], #64
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cmh4, [p1], #64
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cml3, [p1], #64
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p0], #64; vst.conv.bf16.fp32 cmh3, [p1], #64; vadd dm3, dm3, dm0, r0
+; ASM-NEXT:    vst.conv.bf16.fp32 cml3, [p1], #64
+; ASM-NEXT:    vst.conv.bf16.fp32 cmh3, [p1], #64; vadd dm3, dm2, dm0, r0
+; ASM-NEXT:    vst.conv.bf16.fp32 cml2, [p1], #64; vsub.f dm4, dm3, dm1, r1
 ; ASM-NEXT:  .L_LEnd0:
-; ASM-NEXT:    vlda bmhl2, [sp, #-384]; nopb ; nops ; nopxm ; vadd dm3, dm3, dm2, r0 // 64-byte Folded Reload
+; ASM-NEXT:    nopa ; nopb ; vst.conv.bf16.fp32 cmh2, [p1], #64; nopxm ; vadd dm3, dm2, dm0, r0
 ; ASM-NEXT:  // %bb.2: // %exit
-; ASM-NEXT:    nopa ; nopb ; nopxm
-; ASM-NEXT:    paddxm [sp], #-1024; vsub.f dm3, dm3, dm0, r1
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    nop
-; ASM-NEXT:    vst.conv.bf16.fp32 cml2, [p1], #64
-; ASM-NEXT:    vst.conv.bf16.fp32 cmh2, [p1], #64
+; ASM-NEXT:    nopa ; nopb ; nops ; nopxm ; vsub.f dm3, dm3, dm1, r1
+; ASM-NEXT:    vadd dm2, dm2, dm0, r0
+; ASM-NEXT:    vsub.f dm3, dm3, dm1, r1
+; ASM-NEXT:    vsub.f dm2, dm2, dm1, r1
+; ASM-NEXT:    vst.conv.bf16.fp32 cml4, [p1], #64
+; ASM-NEXT:    vst.conv.bf16.fp32 cmh4, [p1], #64
 ; ASM-NEXT:    vst.conv.bf16.fp32 cml3, [p1], #64
 ; ASM-NEXT:    vst.conv.bf16.fp32 cmh3, [p1], #64; ret lr
-; ASM-NEXT:    vst.conv.bf16.fp32 cml4, [p1], #64 // Delay Slot 5
-; ASM-NEXT:    vst.conv.bf16.fp32 cmh4, [p1], #64 // Delay Slot 4
-; ASM-NEXT:    vst.conv.bf16.fp32 cml1, [p1], #64 // Delay Slot 3
-; ASM-NEXT:    vst.conv.bf16.fp32 cmh1, [p1], #64 // Delay Slot 2
+; ASM-NEXT:    vst.conv.bf16.fp32 cml3, [p1], #64 // Delay Slot 5
+; ASM-NEXT:    vst.conv.bf16.fp32 cmh3, [p1], #64 // Delay Slot 4
+; ASM-NEXT:    vst.conv.bf16.fp32 cml2, [p1], #64 // Delay Slot 3
+; ASM-NEXT:    vst.conv.bf16.fp32 cmh2, [p1], #64 // Delay Slot 2
 ; ASM-NEXT:    nop // Delay Slot 1
 entry:
   %add.ins = insertelement <32 x i16> poison, i16 %add, i64 0
