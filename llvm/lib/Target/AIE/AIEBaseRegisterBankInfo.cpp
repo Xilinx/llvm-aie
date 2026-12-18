@@ -559,12 +559,11 @@ AIEBaseRegisterBankInfo::getAccDstShuffleMapping(
   const MachineRegisterInfo &MRI = MF.getRegInfo();
   const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
   Register DstReg = MI.getOperand(0).getReg();
-  // Check if we already know the register bank.
-  if (getRegBank(DstReg, MRI, TRI) == &AccRegBank)
-    return &AIEBaseRegisterBankInfo::getInstrMapping(MI);
-  auto PreferredRegBank = getPreferredRegBankForVectorTy(MRI, TRI, DstReg);
-  if (!PreferredRegBank || *PreferredRegBank != &AccRegBank)
-    return nullptr;
+  if (getRegBank(DstReg, MRI, TRI) != &AccRegBank) {
+    auto PreferredRegBank = getPreferredRegBankForVectorTy(MRI, TRI, DstReg);
+    if (!PreferredRegBank || *PreferredRegBank != &AccRegBank)
+      return nullptr;
+  }
 
   const unsigned NumOperands = MI.getNumOperands();
   SmallVector<unsigned, 4> OpSize(NumOperands);

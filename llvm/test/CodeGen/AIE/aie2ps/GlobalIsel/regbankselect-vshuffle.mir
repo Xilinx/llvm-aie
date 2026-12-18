@@ -80,10 +80,9 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(s32) = COPY $r0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r1
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:gprregbank(s32) = COPY $r2
-    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY1]](s32), [[COPY2]](s32)
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY1]](s32), [[COPY2]](s32)
     ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY]](<16 x s32>), [[COPY]](<16 x s32>)
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
-    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY4]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[INT]](<16 x s32>), [[COPY]](<16 x s32>)
     ; CHECK-NEXT: [[INT1:%[0-9]+]]:accregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>), [[COPY3]](s32)
     ; CHECK-NEXT: $cml0 = COPY [[INT1]](<32 x s32>)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $cml0
@@ -136,10 +135,9 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(<2 x s32>) = COPY $l0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r1
     ; CHECK-NEXT: [[COPY3:%[0-9]+]]:gprregbank(s32) = COPY $r2
-    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle64), [[COPY1]](<2 x s32>), [[COPY2]](s32)
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle64), [[COPY1]](<2 x s32>), [[COPY2]](s32)
     ; CHECK-NEXT: [[CONCAT_VECTORS:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY]](<16 x s32>), [[COPY]](<16 x s32>)
-    ; CHECK-NEXT: [[COPY4:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
-    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[COPY4]](<16 x s32>), [[COPY]](<16 x s32>)
+    ; CHECK-NEXT: [[CONCAT_VECTORS1:%[0-9]+]]:accregbank(<32 x s32>) = G_CONCAT_VECTORS [[INT]](<16 x s32>), [[COPY]](<16 x s32>)
     ; CHECK-NEXT: [[INT1:%[0-9]+]]:accregbank(<32 x s32>) = G_INTRINSIC_W_SIDE_EFFECTS intrinsic(@llvm.aie2ps.ACC1024.accfloat.add.conf), [[CONCAT_VECTORS]](<32 x s32>), [[CONCAT_VECTORS1]](<32 x s32>), [[COPY3]](s32)
     ; CHECK-NEXT: $cml0 = COPY [[INT1]](<32 x s32>)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $cml0
@@ -168,9 +166,8 @@ body:             |
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:vregbank(<16 x s32>) = COPY $x0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vregbank(<16 x s32>) = COPY $x1
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:gprregbank(s32) = COPY $r0
-    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), [[COPY]](<16 x s32>), [[COPY1]](<16 x s32>), [[COPY2]](s32)
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
-    ; CHECK-NEXT: $bmll0 = COPY [[COPY3]](<16 x s32>)
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vshuffle), [[COPY]](<16 x s32>), [[COPY1]](<16 x s32>), [[COPY2]](s32)
+    ; CHECK-NEXT: $bmll0 = COPY [[INT]](<16 x s32>)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:_(<16 x s32>) = COPY $x0
     %1:_(<16 x s32>) = COPY $x1
@@ -193,9 +190,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:gprregbank(s32) = COPY $r0
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:gprregbank(s32) = COPY $r1
-    ; CHECK-NEXT: [[INT:%[0-9]+]]:vregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY]](s32), [[COPY1]](s32)
-    ; CHECK-NEXT: [[COPY2:%[0-9]+]]:accregbank(<16 x s32>) = COPY [[INT]](<16 x s32>)
-    ; CHECK-NEXT: $bmll0 = COPY [[COPY2]](<16 x s32>)
+    ; CHECK-NEXT: [[INT:%[0-9]+]]:accregbank(<16 x s32>) = G_INTRINSIC intrinsic(@llvm.aie2ps.vbcst.shuffle32), [[COPY]](s32), [[COPY1]](s32)
+    ; CHECK-NEXT: $bmll0 = COPY [[INT]](<16 x s32>)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $bmll0
     %0:_(s32) = COPY $r0
     %1:_(s32) = COPY $r1
