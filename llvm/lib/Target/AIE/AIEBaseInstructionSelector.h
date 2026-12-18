@@ -145,6 +145,9 @@ public:
   /// instruction and the control register writes of its selection.
   void carryCtrlRegs(MachineInstr &Reader, MachineInstr &Dest,
                      const MCInstrDesc &FusedDesc, MachineRegisterInfo &MRI);
+  void fixDebugUsesOfFoldedLoad(MachineInstr &LoadOp, Register LoadResult,
+                                MachineInstr &Dest, bool Delayed,
+                                MachineRegisterInfo &MRI);
   AddressingModeInfo createAddressModeInfo(MachineInstr &MemI,
                                            MachineOperand &SrcDstOp,
                                            MachineOperand &PtrOp,
