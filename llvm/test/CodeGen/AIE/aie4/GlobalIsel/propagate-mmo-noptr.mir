@@ -322,7 +322,8 @@ body:             |
     PseudoRET implicit $lr
 
 ...
-# Case 4: SEL (BROADCAST(constant), BROADCAST(G)) -> no new MMO.
+# Case 4: SEL (BROADCAST(constant), BROADCAST(G)). A constant base is not
+# traced: the loads get the common lookup table.
 ---
 name:            test_4x16_load_sel_invalid1
 alignment:       16
@@ -344,10 +345,10 @@ body:             |
     ; CHECK-NEXT: %sel:vec512 = VSEL_32_vec_add_select %bc_c, %bc_g, %mask
     ; CHECK-NEXT: %lo:vec256 = COPY %sel.sub_256_lo
     ; CHECK-NEXT: %hi:vec256 = COPY %sel.sub_256_hi
-    ; CHECK-NEXT: %ld0:vec256 = VLDB_4x16_load_4x_pointer_lo %lo
-    ; CHECK-NEXT: %ld1:vec256 = VLDB_4x16_load_4x_pointer_hi %lo
-    ; CHECK-NEXT: %ld2:vec256 = VLDB_4x16_load_4x_pointer_lo %hi
-    ; CHECK-NEXT: %ld3:vec256 = VLDB_4x16_load_4x_pointer_hi %hi
+    ; CHECK-NEXT: %ld0:vec256 = VLDB_4x16_load_4x_pointer_lo %lo :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld1:vec256 = VLDB_4x16_load_4x_pointer_hi %lo :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld2:vec256 = VLDB_4x16_load_4x_pointer_lo %hi :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld3:vec256 = VLDB_4x16_load_4x_pointer_hi %hi :: (load unknown-size from @__aie_common_lookup_table, align 1)
     ; CHECK-NEXT: $wl0 = COPY %ld0
     ; CHECK-NEXT: $wl1 = COPY %ld1
     ; CHECK-NEXT: $wl2 = COPY %ld2
@@ -434,7 +435,8 @@ body:             |
     PseudoRET implicit $lr
 
 ...
-# Case 6: Parameter pointer only. No propagate, just ensure no crash.
+# Case 6: Parameter pointer only. The copy of the physical register cannot be
+# traced (and must not crash): the load gets the common lookup table.
 ---
 name:            test_4x16_load_parameter
 alignment:       16
@@ -450,7 +452,7 @@ body:             |
     ; CHECK: liveins: $wl2
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:vec256 = COPY $wl2
-    ; CHECK-NEXT: [[VLDB_4x64_load_4x_pointer_hi:%[0-9]+]]:vec256 = VLDB_4x64_load_4x_pointer_hi [[COPY]]
+    ; CHECK-NEXT: [[VLDB_4x64_load_4x_pointer_hi:%[0-9]+]]:vec256 = VLDB_4x64_load_4x_pointer_hi [[COPY]] :: (load unknown-size from @__aie_common_lookup_table, align 1)
     ; CHECK-NEXT: $wl0 = COPY [[VLDB_4x64_load_4x_pointer_hi]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit [[VLDB_4x64_load_4x_pointer_hi]]
     %1:vec256 = COPY $wl2
@@ -890,10 +892,10 @@ body:             |
     ; CHECK-NEXT: %sel:vec1024 = VSEL_32_vec_add_select_y %bc_c, %bc_g, %mask
     ; CHECK-NEXT: %lo:vec256 = COPY %sel.sub_512_hi_then_sub_256_lo
     ; CHECK-NEXT: %hi:vec256 = COPY %sel.sub_512_hi_then_sub_256_hi
-    ; CHECK-NEXT: %ld0:vec256 = VLDB_4x16_load_4x_pointer_lo %lo
-    ; CHECK-NEXT: %ld1:vec256 = VLDB_4x16_load_4x_pointer_hi %lo
-    ; CHECK-NEXT: %ld2:vec256 = VLDB_4x16_load_4x_pointer_lo %hi
-    ; CHECK-NEXT: %ld3:vec256 = VLDB_4x16_load_4x_pointer_hi %hi
+    ; CHECK-NEXT: %ld0:vec256 = VLDB_4x16_load_4x_pointer_lo %lo :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld1:vec256 = VLDB_4x16_load_4x_pointer_hi %lo :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld2:vec256 = VLDB_4x16_load_4x_pointer_lo %hi :: (load unknown-size from @__aie_common_lookup_table, align 1)
+    ; CHECK-NEXT: %ld3:vec256 = VLDB_4x16_load_4x_pointer_hi %hi :: (load unknown-size from @__aie_common_lookup_table, align 1)
     ; CHECK-NEXT: $wl0 = COPY %ld0
     ; CHECK-NEXT: $wl1 = COPY %ld1
     ; CHECK-NEXT: $wl2 = COPY %ld2
