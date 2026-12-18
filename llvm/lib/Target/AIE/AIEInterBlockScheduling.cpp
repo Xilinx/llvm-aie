@@ -51,6 +51,8 @@
 #define DEBUG_REGALLOC(X) DEBUG_WITH_TYPE("aie-reg-liverange", X)
 
 using namespace llvm;
+using Side = AIE::InterBlockEdges::Side;
+using Part = AIE::InterBlockEdges::Part;
 
 static cl::opt<bool>
     LoopAware("aie-loop-aware", cl::init(true),
@@ -547,7 +549,7 @@ void InterBlockScheduling::emitLoopRemarks() {
 void InterBlockScheduling::leaveFunction() {
   DEBUG_BLOCKS(dbgs() << "<< leaveFunction\n");
   if (OptimizeSiblingLoops)
-    SiblingLoopOptimizer(*this, *HR, *TII, SelectedAltDescs, *Context).run();
+    SiblingLoopOptimizer(*this, *HR, *TII, SelectedAltDescs).run();
   emitLoopRemarks();
   Blocks.clear();
   MatTracker.clear();
@@ -792,17 +794,17 @@ bool InterBlockScheduling::leaveBlock() {
     // post-SWP regs/Bundles and AddLoopTail PreDepths for RegionStartEdges.
     for (MachineBasicBlock *PredBB : BS.TheBlock->predecessors()) {
       if (Blocks.count(PredBB))
-        updatePerSuccEdges(PredBB, /*For=*/BS.TheBlock);
+        updatePerSuccEdge(PredBB, /*Succ=*/BS.TheBlock);
     }
     for (MachineBasicBlock *SuccBB : BS.TheBlock->successors()) {
       if (Blocks.count(SuccBB))
-        updatePerSuccEdges(BS.TheBlock, /*For=*/SuccBB);
+        updatePerSuccEdge(BS.TheBlock, /*Succ=*/SuccBB);
     }
     // Renaming in the epilogue changes the dependences on the loop exit edge,
     // which no one has used since the refresh above.
     if (MachineBasicBlock *ExitMBB =
             OLPWARSolver(*this, *BS.TheBlock->getParent()).run(BS))
-      updatePerSuccEdges(BS.TheBlock, /*For=*/ExitMBB);
+      updatePerSuccEdge(BS.TheBlock, /*Succ=*/ExitMBB);
     break;
   }
   case SchedulingStage::SchedulingDone:
@@ -817,7 +819,7 @@ bool InterBlockScheduling::leaveBlock() {
   if (!BS.getBottom().getBotFixedBundles().empty()) {
     for (MachineBasicBlock *PredBB : BS.TheBlock->predecessors()) {
       if (Blocks.count(PredBB))
-        updatePerSuccEdges(PredBB, /*For=*/BS.TheBlock);
+        updatePerSuccEdge(PredBB, /*Succ=*/BS.TheBlock);
     }
   }
 
@@ -877,14 +879,14 @@ MachineInstr *InterBlockScheduling::latencyConverged(BlockState &BS) {
   // Repopulate the post-boundary depths from the current scheduled bundles of
   // the top region, capped at the conflict horizon.  Clear first so that stale
   // values from a previous fixpoint iteration are not retained.
-  BackEdge->getPostDepths().clear();
+  BackEdge->getDepths(Side::Post).clear();
   int Depth = 0;
   for (auto &Bundle : Top.Bundles) {
     for (auto *MI : Bundle.getInstrs()) {
-      BackEdge->getPostDepths().record(MI, Depth);
+      BackEdge->getDepths(Side::Post).record(MI, Depth);
     }
     // For empty bundles...
-    BackEdge->getPostDepths().record(Depth);
+    BackEdge->getDepths(Side::Post).record(Depth);
     if (++Depth > HR->getConflictHorizon()) {
       break;
     }
@@ -908,18 +910,18 @@ MachineInstr *InterBlockScheduling::latencyConverged(BlockState &BS) {
         continue;
       }
       MaxExtent = std::max(MaxExtent, Extending);
-      const SUnit *Pred = BackEdge->getPreBoundaryNode(MI);
+      const SUnit *Pred = BackEdge->getNode(Side::Pre, MI);
       for (auto &SDep : Pred->Succs) {
         auto *Succ = SDep.getSUnit();
-        if (!BackEdge->isPostBoundaryNode(Succ)) {
+        if (!BackEdge->is(*Succ, Side::Post)) {
           continue;
         }
         DEBUG_LOOPAWARE(dbgs() << "  Backedge to " << Succ->NodeNum << "\n");
         // Instructions beyond the conflict horizon default to ConflictHorizon,
         // so that Distance = Height + ConflictHorizon >= 1 + ConflictHorizon,
         // which is always >= Latency, naturally avoiding false positives.
-        const int SuccDepth = BackEdge->getPostDepths().getDistanceOr(
-            Succ, HR->getConflictHorizon());
+        const int SuccDepth = BackEdge->getBoundaryDistance(*Succ).value_or(
+            HR->getConflictHorizon());
         DEBUG_LOOPAWARE(dbgs() << "  Depth=" << SuccDepth << "\n");
         int Latency = SDep.getSignedLatency();
         int Distance = Height + SuccDepth;
@@ -1318,62 +1320,51 @@ BlockState &InterBlockScheduling::getBlockState(MachineBasicBlock *BB) {
 
 namespace {
 
-// Add fixed SWP prologue or epilogue instructions to the edge. Unparented
-// clones are temporarily placed in BB so dependence queries can see the
-// subtarget; emit removes them before the real insertion. Position does not
-// matter: edges follow DAG order. Depths are recorded after allocateDepths().
-void addFixedInstrs(const InsertDescriptor &Fixed, InterBlockEdges &DAG,
+// Add all fixed SWP prologue or epilogue instructions to the edge, of every
+// stage and iteration. Unparented clones are temporarily placed in BB so
+// dependence queries can see the subtarget; emit removes them before the real
+// insertion. Position does not matter: fixed nodes get their edges pairwise,
+// without relying on their order. Depths are recorded after the regions are
+// finished.
+void addFixedInstrs(const InsertDescriptor &Fixed,
+                    InterBlockEdges::RegionBuilder &Builder,
                     MachineBasicBlock *BB) {
-  for (MachineInstr *MI : Fixed.Clones) {
-    assert(MI && "Fixed clones contain a null instruction");
+  for (MachineInstr *MI : Fixed.getInstrs()) {
+    assert(MI && "Fixed bundles contain a null instruction");
     if (!MI->getParent())
       BB->push_back(MI);
-    DAG.addNode(MI);
+    Builder.addNode(MI);
   }
 }
 
-// Kernel instructions that Fixed.Clones were copied from. Those kernel MIs
-// already have a clone on this side; skip them when adding loop bundles.
-SmallPtrSet<const MachineInstr *, 16>
-originalsOfClones(const InsertDescriptor &Fixed,
-                  const MaterializationTracker &MatTracker) {
-  SmallPtrSet<const MachineInstr *, 16> Origs;
-  for (MachineInstr *Clone : Fixed.Clones)
-    Origs.insert(MatTracker.getUltimateOriginal(Clone));
-  return Origs;
-}
-
-// Add Bundles[Begin, End) from a pipelined loop, skipping originals that
-// already have a clone on this edge (Skip).
-void addLoopBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                    int Begin, int End,
-                    const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+// Add Bundles[Begin, End) from a pipelined loop. Every kernel instruction is
+// added, including those that have a prologue or epilogue clone on this edge:
+// the clone belongs to another iteration, so it does not carry the memory
+// accesses of the kernel copy, nor its register accesses once the clone has
+// been renamed.
+void addLoopBundles(InterBlockEdges::RegionBuilder &Builder,
+                    ArrayRef<MachineBundle> Bundles, int Begin, int End) {
   for (int I = Begin; I < End; ++I)
     for (MachineInstr *MI : Bundles[I].getInstrs())
-      if (!Skip.contains(MI))
-        DAG.addNode(MI);
+      Builder.addNode(MI);
 }
 
-// First Horizon of the kernel, minus ops that have a prologue clone: TopFixed
-// on an edge into the loop (last-stage only).
-void addLoopHeadBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                        int Horizon,
-                        const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+// First Horizon of the kernel: TopFixed on an edge into the loop.
+void addLoopHeadBundles(InterBlockEdges::RegionBuilder &Builder,
+                        ArrayRef<MachineBundle> Bundles, int Horizon) {
   const int L = (int)Bundles.size();
-  addLoopBundles(DAG, Bundles, 0, std::min(L, Horizon), Skip);
+  addLoopBundles(Builder, Bundles, 0, std::min(L, Horizon));
 }
 
-// Last Horizon of the kernel, minus ops that have an epilogue clone: BotFixed
-// on an edge out of the loop (first-stage only).
-void addLoopTailBundles(InterBlockEdges &DAG, ArrayRef<MachineBundle> Bundles,
-                        int Horizon,
-                        const SmallPtrSetImpl<const MachineInstr *> &Skip) {
+// Last Horizon of the kernel: BotFixed on an edge out of the loop.
+void addLoopTailBundles(InterBlockEdges::RegionBuilder &Builder,
+                        ArrayRef<MachineBundle> Bundles, int Horizon) {
   const int L = (int)Bundles.size();
-  addLoopBundles(DAG, Bundles, std::max(0, L - Horizon), L, Skip);
+  addLoopBundles(Builder, Bundles, std::max(0, L - Horizon), L);
 }
 
 // Depth counts back from the end of the loop, so the last bundle is -1, one
-// cycle before epilogue cycle 0. Call after allocateDepths().
+// cycle before epilogue cycle 0. Call after the regions are finished.
 void recordLoopBundleDepths(InterBlockEdges &DAG,
                             ArrayRef<MachineBundle> Bundles, int Horizon) {
   const int L = (int)Bundles.size();
@@ -1381,15 +1372,15 @@ void recordLoopBundleDepths(InterBlockEdges &DAG,
   for (int I = Start; I < L; ++I) {
     const int Depth = I - L;
     for (MachineInstr *MI : Bundles[I].getInstrs())
-      DAG.getPreDepths().record(MI, Depth);
-    DAG.getPreDepths().record(Depth);
+      DAG.getDepths(Side::Pre).record(MI, Depth);
+    DAG.getDepths(Side::Pre).record(Depth);
   }
 }
 
 void recordFixedDepths(const InsertDescriptor &Fixed,
                        InterBlockEdges::BoundaryDistances &Depths) {
-  for (MachineInstr *MI : Fixed.Clones) {
-    assert(MI && "Fixed clones contain a null instruction");
+  for (MachineInstr *MI : Fixed.getInstrs()) {
+    assert(MI && "Fixed bundles contain a null instruction");
     Depths.record(MI, Fixed.CycleMap.lookup(MI));
   }
 }
@@ -1404,73 +1395,70 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
 
   // Each side is TopFixed, Free, BotFixed. A pipelined loop never contributes
   // free nodes: as predecessor its kernel is BotFixed; as successor its
-  // kernel is TopFixed. Fixed nodes keep all physreg deps. Only the uncloned
-  // stage within ConflictHorizon is added: first-stage on the way out (no
-  // epilogue clone), last-stage on the way in (no prologue clone). Clones on
-  // BottomInsert / TopInsert already cover the other stages with earlier or
-  // later issue times.
+  // kernel is TopFixed. Fixed nodes get edges to all nodes of the other
+  // regions. Of the kernel, all instructions within ConflictHorizon of the
+  // boundary are added, of every stage. BottomInsert / TopInsert contribute
+  // all their instructions, of every stage and iteration.
   //
   // Before the boundary this edge meets the predecessor's bottom region. A
-  // single-region pipelined predecessor contributes that first-stage kernel
-  // tail, all BotFixed. Any other one-region predecessor contributes its
-  // epilogue clones as TopFixed, then the bottom region's free instructions.
-  // A multi-region predecessor contributes only those free instructions.
+  // single-region pipelined predecessor contributes that kernel tail, all
+  // BotFixed. Any other one-region predecessor contributes its epilogue
+  // clones as TopFixed, then the bottom region's free instructions. A
+  // multi-region predecessor contributes only those free instructions.
   // Neither of the non-loop cases has a pre-depth.
   const bool PredOneRegion = &Pred.getTop() == &Pred.getBottom();
   const bool AddLoopTail = Pred.isPipelined() && PredOneRegion;
+  InterBlockEdges::RegionBuilder Builder(DAG);
   if (AddLoopTail) {
-    DAG.markFreeBegin();
-    DAG.markFreeEnd();
-    addLoopTailBundles(DAG, Pred.getBottom().Bundles, HR->getConflictHorizon(),
-                       originalsOfClones(Succ.TopInsert, MatTracker));
+    Builder.beginRegion(Side::Pre, Part::BotFixed);
+    addLoopTailBundles(Builder, Pred.getBottom().Bundles,
+                       HR->getConflictHorizon());
   } else {
+    Builder.beginRegion(Side::Pre, Part::TopFixed);
     if (PredOneRegion)
-      addFixedInstrs(Pred.TopInsert, DAG, PredBB);
-    DAG.markFreeBegin();
+      addFixedInstrs(Pred.TopInsert, Builder, PredBB);
+    Builder.beginRegion(Side::Pre, Part::Free);
     for (MachineInstr *MI : Pred.getBottom().getFreeInstructions())
-      DAG.addNode(MI);
-    DAG.markFreeEnd();
+      Builder.addNode(MI);
+    Builder.beginRegion(Side::Pre, Part::BotFixed);
   }
 
   // Prologue clones, BotFixed. They are fixed at the end of the block, so
   // they always belong to the bottom region and sit on this edge.
-  addFixedInstrs(Pred.BottomInsert, DAG, PredBB);
-
-  DAG.markBoundary();
+  addFixedInstrs(Pred.BottomInsert, Builder, PredBB);
 
   // After the boundary. Epilogue clones as TopFixed. A pipelined successor
-  // contributes its last-stage kernel head as TopFixed with an empty free
-  // range; otherwise the successor's top-region free instructions. An empty
-  // region is an empty block, so it contributes no free nodes.
-  addFixedInstrs(Succ.TopInsert, DAG, SuccBB);
+  // contributes its kernel head as TopFixed with an empty free region;
+  // otherwise the successor's top-region free instructions. An empty region
+  // is an empty block, so it contributes no free nodes.
+  Builder.beginRegion(Side::Post, Part::TopFixed);
+  addFixedInstrs(Succ.TopInsert, Builder, SuccBB);
   if (Succ.isPipelined()) {
-    addLoopHeadBundles(DAG, Succ.getTop().Bundles, HR->getConflictHorizon(),
-                       originalsOfClones(Pred.BottomInsert, MatTracker));
-    DAG.markFreeBegin();
-    DAG.markFreeEnd();
+    addLoopHeadBundles(Builder, Succ.getTop().Bundles,
+                       HR->getConflictHorizon());
   } else {
-    DAG.markFreeBegin();
+    Builder.beginRegion(Side::Post, Part::Free);
     if (!Succ.getRegions().empty()) {
       for (MachineInstr *MI : Succ.getTop().getFreeInstructions())
-        DAG.addNode(MI);
+        Builder.addNode(MI);
     }
-    DAG.markFreeEnd();
   }
   // Prologue clones at the bottom of the successor, BotFixed. They share its
   // top region, and so this edge, only when the successor is a single
   // region. Their cycle from the top is not known until the successor is
   // scheduled, so they have no post-depth here; recordPostDepths fills it in.
+  Builder.beginRegion(Side::Post, Part::BotFixed);
   if (&Succ.getTop() == &Succ.getBottom())
-    addFixedInstrs(Succ.BottomInsert, DAG, SuccBB);
+    addFixedInstrs(Succ.BottomInsert, Builder, SuccBB);
 
-  // Depths are recorded after every node exists so Pre/PostDepths can be
-  // pre-sized to each side and indexed from the region start.
-  DAG.allocateDepths();
+  // Depths are recorded after the regions are finished, so that the depth
+  // tables are sized to each side and indexed from its start.
+  Builder.finish();
   if (AddLoopTail)
     recordLoopBundleDepths(DAG, Pred.getBottom().Bundles,
                            HR->getConflictHorizon());
-  recordFixedDepths(Pred.BottomInsert, DAG.getPreDepths());
-  recordFixedDepths(Succ.TopInsert, DAG.getPostDepths());
+  recordFixedDepths(Pred.BottomInsert, DAG.getDepths(Side::Pre));
+  recordFixedDepths(Succ.TopInsert, DAG.getDepths(Side::Post));
 
   DAG.buildEdges();
 }
@@ -1526,7 +1514,7 @@ InterBlockScheduling::getIncomingLatencies(MachineBasicBlock *BB) const {
       continue;
     const std::map<unsigned, int> PreHeights = PredEdges->computePreHeights();
     for (SUnit &SuccSU : *PredEdges) {
-      if (!PredEdges->isPostBoundaryNode(&SuccSU))
+      if (!PredEdges->is(SuccSU, Side::Post))
         continue;
       const MachineInstr *SuccMI = SuccSU.getInstr();
       assert(SuccMI && "Post-boundary node without an instruction");
@@ -1536,7 +1524,7 @@ InterBlockScheduling::getIncomingLatencies(MachineBasicBlock *BB) const {
         SUnit *PredSU = Dep.getSUnit();
         // Skip the region's own chain. What remains is an edge from the
         // predecessor, of any kind.
-        if (PredEdges->isPostBoundaryNode(PredSU))
+        if (PredEdges->is(*PredSU, Side::Post))
           continue;
         // Discount the part of the latency the predecessor already covers
         // with its own chain below the producer.
@@ -1551,20 +1539,16 @@ InterBlockScheduling::getIncomingLatencies(MachineBasicBlock *BB) const {
   return EdgeLatency;
 }
 
-void InterBlockScheduling::updatePerSuccEdges(MachineBasicBlock *BB,
-                                              MachineBasicBlock *For) {
+void InterBlockScheduling::updatePerSuccEdge(MachineBasicBlock *BB,
+                                             MachineBasicBlock *Succ) {
   BlockState &BS = getBlockState(BB);
   assert(!BS.getRegions().empty() &&
          "Every block in Blocks must have at least one region.");
 
-  auto &PerSuccEdges = BS.getPerSuccEdges();
-  auto It = llvm::find_if(PerSuccEdges, [For](const auto &SEPtr) {
-    return SEPtr->getSucc() == For;
-  });
-  assert(It != PerSuccEdges.end());
-  InterBlockEdges &DAG = **It;
-  DAG.clear();
-  buildGraph(DAG);
+  InterBlockEdges *const DAG = BS.getPerSuccEdge(Succ);
+  assert(DAG && "No inter-block edges to the successor");
+  DAG->clear();
+  buildGraph(*DAG);
 }
 
 void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
@@ -1578,24 +1562,24 @@ void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
     const BlockState &SBS = getBlockState(SuccBB);
     assert(!SBS.getRegions().empty() &&
            "Every block in Blocks must have at least one region.");
-    SE.getPostDepths().clear();
+    SE.getDepths(Side::Post).clear();
     if (!SBS.isScheduled()) {
       // Compute a static lower-bound on each instruction's cycle position
       // within the successor block, using the inter-block DDG latencies.
       DEBUG_BLOCKS(dbgs() << " Unscheduled\n");
       for (auto &SU : SE.SUnits) {
-        if (!SE.isPostBoundaryNode(&SU))
+        if (!SE.is(SU, Side::Post))
           continue;
         int Depth = 0;
         for (auto &Dep : SU.Preds) {
           SUnit *PredSU = Dep.getSUnit();
-          if (SE.isPostBoundaryNode(PredSU)) {
+          if (SE.is(*PredSU, Side::Post)) {
             const int NewDepth =
-                Dep.getLatency() + SE.getPostDepths().getDistanceOr(PredSU, 0);
+                Dep.getLatency() + SE.getBoundaryDistance(*PredSU).value_or(0);
             Depth = std::max(Depth, NewDepth);
           }
         }
-        SE.getPostDepths().record(SU.getInstr(), Depth);
+        SE.getDepths(Side::Post).record(SU.getInstr(), Depth);
         DEBUG_BLOCKS(dbgs() << format("     Depth=%d\n", Depth));
       }
     } else {
@@ -1603,17 +1587,17 @@ void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
       int Cycle = 0;
       for (const MachineBundle &Bundle : SBS.getTop().Bundles) {
         for (MachineInstr *MI : Bundle.getInstrs())
-          SE.getPostDepths().record(MI, Cycle);
+          SE.getDepths(Side::Post).record(MI, Cycle);
 
         // For empty bundles...
-        SE.getPostDepths().record(Cycle);
+        SE.getDepths(Side::Post).record(Cycle);
         DEBUG_BLOCKS(dbgs() << format("     Depth=%d\n", Cycle));
         ++Cycle;
       }
     }
     DEBUG_BLOCKS(dbgs() << format("  Succ=%d MaxDepth=%d\n",
                                   SuccBB->getNumber(),
-                                  SE.getPostDepths().getRegionMax()));
+                                  SE.getDepths(Side::Post).getRegionMax()));
   }
 }
 
@@ -1829,7 +1813,7 @@ void InterBlockScheduling::emitInterBlockTop(BlockState &BS) {
   // buildGraph may have inserted drain clones here so dependency
   // queries can reach the subtarget. Remove them before emitBundles, or
   // before this region is transferred to a new dedicated exit.
-  for (MachineInstr *MI : BS.TopInsert.Clones) {
+  for (MachineInstr *MI : BS.TopInsert.getInstrs()) {
     if (MI && MI->getParent() == EpilogueBB)
       EpilogueBB->remove_instr(MI);
   }
@@ -1868,7 +1852,7 @@ void InterBlockScheduling::emitInterBlockBottom(const BlockState &BS) const {
   // BottomInsert instructions may have been temporarily placed in the block
   // by buildPerSuccEdges to enable dependency analysis. Remove them before
   // emitBundles re-inserts all BottomInsert instructions properly.
-  for (MachineInstr *MI : BS.BottomInsert.Clones) {
+  for (MachineInstr *MI : BS.BottomInsert.getInstrs()) {
     if (MI->getParent() == PreHeader)
       PreHeader->remove_instr(MI);
   }
@@ -1886,6 +1870,7 @@ int InterBlockScheduling::getCyclesToRespectTiming(
                          << " Original Epilogue " << EpilogueMBB << "\n");
 
   InterBlockEdges Edges(*Context);
+  InterBlockEdges::RegionBuilder Builder(Edges);
   std::map<const MachineInstr *, int> DistancesFromLoopEntry;
   int DistFromLoopEntry = 0;
   int EntryNops = 0;
@@ -1900,17 +1885,19 @@ int InterBlockScheduling::getCyclesToRespectTiming(
     // Here we need to iterate in instruction order.
     assert(R.top_fixed_instrs().empty() && "SWP epilogue already emitted?");
     for (MachineInstr *MI : R.getFreeInstructions()) {
-      Edges.addNode(MI);
+      Builder.addNode(MI);
     }
   };
 
   // Construction of the superblock containing Loop+Epilogue
   // First part is the loop
+  Builder.beginRegion(Side::Pre, Part::Free);
   AddRegionToEdges(LoopBS.getBottom());
-  Edges.markBoundary();
 
   // Second part is the epilogue itself
+  Builder.beginRegion(Side::Post, Part::Free);
   AddRegionToEdges(EpilogueBS.getTop());
+  Builder.finish();
   Edges.buildEdges();
 
   DEBUG_LOOPAWARE(dumpInterBlock(Edges));
@@ -1918,12 +1905,12 @@ int InterBlockScheduling::getCyclesToRespectTiming(
   int Height = 1;
   for (auto &Bundle : reverse(LoopBS.getBottom().Bundles)) {
     for (auto *PreBoundaryMI : Bundle.getInstrs()) {
-      const SUnit *Pred = Edges.getPreBoundaryNode(PreBoundaryMI);
+      const SUnit *Pred = Edges.getNode(Side::Pre, PreBoundaryMI);
 
       for (auto &SDep : Pred->Succs) {
         auto *Succ = SDep.getSUnit();
 
-        if (!Edges.isPostBoundaryNode(Succ))
+        if (!Edges.is(*Succ, Side::Post))
           continue;
 
         const MachineInstr *PostBoundaryMI = Succ->getInstr();
@@ -2048,6 +2035,13 @@ BlockState::BlockState(MachineBasicBlock *Block) : TheBlock(Block) {
   setBlockProperties();
 }
 
+std::vector<MachineInstr *> InsertDescriptor::getInstrs() const {
+  std::vector<MachineInstr *> Instrs;
+  for (const MachineBundle &Bundle : Bundles)
+    append_range(Instrs, Bundle.getInstrs());
+  return Instrs;
+}
+
 void InsertDescriptor::rebuildCycleMapFromStart() {
   CycleMap.clear();
   for (int Cycle = 0, E = int(Bundles.size()); Cycle < E; ++Cycle) {
@@ -2158,18 +2152,27 @@ void BlockState::setBlockProperties() {
                               : Overrides.get(PostSchedIgnoreMemoryDeps);
 }
 
-InterBlockEdges *BlockState::getLoopSelfEdge() {
+InterBlockEdges *BlockState::getPerSuccEdge(const MachineBasicBlock *Succ) {
   for (auto &SEPtr : PerSuccEdges)
-    if (SEPtr->getSucc() == TheBlock)
+    if (SEPtr->getSucc() == Succ)
       return SEPtr.get();
   return nullptr;
 }
 
-const InterBlockEdges *BlockState::getLoopSelfEdge() const {
+const InterBlockEdges *
+BlockState::getPerSuccEdge(const MachineBasicBlock *Succ) const {
   for (auto &SEPtr : PerSuccEdges)
-    if (SEPtr->getSucc() == TheBlock)
+    if (SEPtr->getSucc() == Succ)
       return SEPtr.get();
   return nullptr;
+}
+
+InterBlockEdges *BlockState::getLoopSelfEdge() {
+  return getPerSuccEdge(TheBlock);
+}
+
+const InterBlockEdges *BlockState::getLoopSelfEdge() const {
+  return getPerSuccEdge(TheBlock);
 }
 
 /// Materialize the multi-slot pseudos of the post-pipeline candidate \p Loop,

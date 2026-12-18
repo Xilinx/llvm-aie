@@ -25,6 +25,7 @@
 #define DEBUG_BLOCKS(X) DEBUG_WITH_TYPE("sched-blocks", X)
 
 using namespace llvm;
+using Side = AIE::InterBlockEdges::Side;
 
 /// Check if a MachineBasicBlock contains any non-delayed scheduling barriers
 /// among its non-terminator instructions. Such barriers (e.g.
@@ -50,182 +51,93 @@ namespace llvm::AIE {
 SiblingLoopOptimizer::SiblingLoopOptimizer(
     InterBlockScheduling &IBS, const AIEHazardRecognizer &HR,
     const AIEBaseInstrInfo &TII,
-    const AIEAlternateDescriptors &SelectedAltDescs,
-    const MachineSchedContext &Context)
-    : IBS(IBS), HR(HR), TII(TII), SelectedAltDescs(SelectedAltDescs),
-      Context(Context) {}
+    const AIEAlternateDescriptors &SelectedAltDescs)
+    : IBS(IBS), HR(HR), TII(TII), SelectedAltDescs(SelectedAltDescs) {}
 
-/// Calculate how many cycles of slack exist between Epilogue and Prologue.
-/// Builds an inter-block DAG and computes min(Distance - Latency) for all
-/// cross-boundary edges. Returns the maximum safe overlap (0 if none).
-///
-/// For any in-flight register value from the inner loop body, exactly one of
-/// two things is true related to WAW deps:
+/// Record the cycle of every bundle of \p Bundles and of its instructions,
+/// the first bundle being at \p FirstCycle.
+static void recordBundleDepths(InterBlockEdges::BoundaryDistances &Depths,
+                               ArrayRef<MachineBundle> Bundles,
+                               int FirstCycle) {
+  int Cycle = FirstCycle;
+  for (const MachineBundle &Bundle : Bundles) {
+    for (MachineInstr *MI : Bundle.getInstrs())
+      Depths.record(MI, Cycle);
+    Depths.record(Cycle);
+    ++Cycle;
+  }
+}
 
-/// * TopInsert contains the write itself - The SWP epilogue drain issues the
-/// same instruction (from a later pipeline stage), so the register def appears
-/// directly in TopInsert -> our DAG captures the WAW edge to any prologue
-/// instruction that also defines it.
-///
-/// * TopInsert consumes the value - The drain reads that register (RAW within
-/// the pipeline). The TopInsert instruction that consumes it will itself
-/// produce results or have its own timing constraints -> our DAG captures those
-/// edges (WAR/WAW) transitively.
-static int calculateSchedulingSlack(const BlockState &EpilogueBS,
-                                    const BlockState &PrologueBS,
-                                    const MachineSchedContext &Context) {
-  const Region &EpilogueRegion = EpilogueBS.getTop();
-  const Region &PrologueRegion = PrologueBS.getTop();
-  const auto &EpilogueBundles = EpilogueRegion.Bundles;
-  const auto &PrologueBundles = PrologueRegion.Bundles;
+/// The minimum of the distance between the ends of an edge that crosses the
+/// boundary of \p Edges minus its latency, or nullopt if no edge crosses it.
+/// ExitSU sits at \p ExitDepth after the boundary.
+static std::optional<int> computeMinSlack(const InterBlockEdges &Edges,
+                                          int ExitDepth) {
+  std::optional<int> MinSlack;
+  for (const SUnit &SU : Edges) {
+    if (!Edges.is(SU, Side::Pre))
+      continue;
+    const std::optional<int> PreDepth = Edges.getBoundaryDistance(SU);
+    assert(PreDepth && "Pre-boundary node without a scheduled cycle");
+    for (const SDep &Dep : SU.Succs) {
+      const SUnit *Succ = Dep.getSUnit();
+      if (!Edges.is(*Succ, Side::Post))
+        continue;
+      const std::optional<int> PostDepth =
+          Succ->isBoundaryNode() ? ExitDepth : Edges.getBoundaryDistance(*Succ);
+      assert(PostDepth && "Post-boundary node without a scheduled cycle");
+      const int Slack = *PostDepth - *PreDepth - Dep.getSignedLatency();
+      DEBUG_BLOCKS(dbgs() << "      Edge: PreDepth=" << *PreDepth
+                          << " PostDepth=" << *PostDepth
+                          << " Lat=" << Dep.getSignedLatency()
+                          << " Slack=" << Slack << "\n");
+      MinSlack = std::min(MinSlack.value_or(Slack), Slack);
+    }
+  }
+  return MinSlack;
+}
+
+/// Calculate how many cycles the prologue can move up into the epilogue:
+/// min(Distance - Latency) over all edges that cross the boundary of the
+/// scheduler's edge from \p EpilogueBS to \p PrologueBS, at the final cycles
+/// of both blocks. Returns the maximum safe overlap (0 if none). Moving the
+/// prologue moves all of its nodes relative to all nodes of the epilogue. The
+/// fixed nodes of both blocks are connected across the boundary, so every
+/// dependence between them is checked.
+static int calculateSchedulingSlack(BlockState &EpilogueBS,
+                                    const BlockState &PrologueBS) {
+  const auto &EpilogueBundles = EpilogueBS.getTop().Bundles;
+  const auto &PrologueBundles = PrologueBS.getTop().Bundles;
+  const int EpilogueLength = EpilogueBundles.size();
   const int PrologueLength = PrologueBundles.size();
 
   DEBUG_BLOCKS(dbgs() << "    calculateSchedulingSlack: EpilogueLen="
-                      << EpilogueBundles.size()
-                      << " PrologueLen=" << PrologueLength << "\n");
+                      << EpilogueLength << " PrologueLen=" << PrologueLength
+                      << "\n");
 
   if (EpilogueBundles.empty() || PrologueBundles.empty())
     return 0;
 
-  // Build an InterBlockEdges DAG from Epilogue -> Prologue
-  InterBlockEdges Edges(Context);
+  // The scheduler records depths for part of the nodes only. Replace them by
+  // the final cycle of every node; the scheduler no longer reads them.
+  InterBlockEdges *const SuccEdge =
+      EpilogueBS.getPerSuccEdge(PrologueBS.TheBlock);
+  assert(SuccEdge && "Sibling loop blocks are connected by a CFG edge");
+  SuccEdge->getDepths(Side::Pre).clear();
+  SuccEdge->getDepths(Side::Post).clear();
+  recordBundleDepths(SuccEdge->getDepths(Side::Pre), EpilogueBundles,
+                     -EpilogueLength);
+  recordBundleDepths(SuccEdge->getDepths(Side::Post), PrologueBundles, 0);
 
-  // Map prologue instructions to their scheduled cycle positions
-  std::map<const MachineInstr *, int> PrologueCycles;
-  int Cycle = 0;
-  for (const auto &Bundle : PrologueBundles) {
-    for (MachineInstr *MI : Bundle.getInstrs()) {
-      PrologueCycles[MI] = Cycle;
-    }
-    ++Cycle;
-  }
-
-  // Add pre-boundary nodes from TopInsert clones (SWP epilogue clones).
-  // These execute at the top of the epilogue block, before the free
-  // instructions, and may have dependencies to prologue instructions.
-  // Including them ensures WAW/WAR edges from in-flight inner-loop results
-  // to prologue instructions are captured — see the NStages ≥ 2 comment
-  // in run() for the correctness argument.
-  for (MachineInstr *MI : EpilogueBS.TopInsert.Clones) {
-    Edges.addNode(MI);
-  }
-
-  // Add pre-boundary nodes (Epilogue instructions in semantic order)
-  for (MachineInstr *MI : EpilogueRegion.getFreeInstructions()) {
-    Edges.addNode(MI);
-  }
-
-  Edges.markBoundary();
-
-  // Add post-boundary nodes (Prologue instructions in semantic order)
-  for (MachineInstr *MI : PrologueRegion.getFreeInstructions()) {
-    Edges.addNode(MI);
-  }
-
-  // Add post-boundary nodes from BottomInsert clones (SWP prologue clones)
-  for (MachineInstr *MI : PrologueBS.BottomInsert.Clones) {
-    Edges.addNode(MI);
-  }
-
-  Edges.buildEdges();
-
-  // Compute min(Distance - Latency) for all cross-boundary edges
-  // Start with a large slack (no constraint means infinite overlap possible)
-  int MinSlack = INT_MAX;
-
-  // For each pre-boundary instruction (in Epilogue), from end to start
-  int Height = 1;
-  for (const auto &Bundle : reverse(EpilogueBundles)) {
-    for (MachineInstr *PreBoundaryMI : Bundle.getInstrs()) {
-      const SUnit *Pred = Edges.getPreBoundaryNode(PreBoundaryMI);
-      if (!Pred)
-        continue;
-
-      for (const auto &SDep : Pred->Succs) {
-        SUnit *Succ = SDep.getSUnit();
-
-        // Only consider cross-boundary edges (to post-boundary nodes)
-        if (!Edges.isPostBoundaryNode(Succ))
-          continue;
-
-        const MachineInstr *PostBoundaryMI = Succ->getInstr();
-
-        // Get prologue depth (cycle position of post-boundary instruction)
-        int Depth;
-        if (PostBoundaryMI) {
-          auto It = PrologueCycles.find(PostBoundaryMI);
-          if (It != PrologueCycles.end())
-            Depth = It->second;
-          else
-            Depth = PrologueLength; // Instruction not in prologue bundles
-        } else {
-          // ExitSU - use prologue length as depth
-          Depth = PrologueLength;
-        }
-
-        // Distance = Height + Depth (total cycles between them)
-        const int Distance = Height + Depth;
-        const int Latency = SDep.getSignedLatency();
-        const int EdgeSlack = Distance - Latency;
-
-        DEBUG_BLOCKS(dbgs()
-                     << "      Edge: Height=" << Height << " Depth=" << Depth
-                     << " Lat=" << Latency << " Slack=" << EdgeSlack << "\n");
-
-        MinSlack = std::min(MinSlack, EdgeSlack);
-      }
-    }
-    ++Height;
-  }
-
-  // Also check TopInsert bundles (SWP epilogue at the top of the block).
-  // These execute before the free instructions, so they have larger Height
-  // values — continuing the count from where the free instructions ended.
-  for (const auto &Bundle : reverse(EpilogueBS.TopInsert.Bundles)) {
-    for (MachineInstr *PreBoundaryMI : Bundle.getInstrs()) {
-      const SUnit *Pred = Edges.getPreBoundaryNode(PreBoundaryMI);
-      if (!Pred)
-        continue;
-
-      for (const auto &SDep : Pred->Succs) {
-        SUnit *Succ = SDep.getSUnit();
-
-        if (!Edges.isPostBoundaryNode(Succ))
-          continue;
-
-        const MachineInstr *PostBoundaryMI = Succ->getInstr();
-
-        int Depth;
-        if (PostBoundaryMI) {
-          auto It = PrologueCycles.find(PostBoundaryMI);
-          Depth = (It != PrologueCycles.end()) ? It->second : PrologueLength;
-        } else {
-          Depth = PrologueLength;
-        }
-
-        const int Distance = Height + Depth;
-        const int Latency = SDep.getSignedLatency();
-        const int EdgeSlack = Distance - Latency;
-
-        DEBUG_BLOCKS(dbgs() << "      TopInsert Edge: Height=" << Height
-                            << " Depth=" << Depth << " Lat=" << Latency
-                            << " Slack=" << EdgeSlack << "\n");
-
-        MinSlack = std::min(MinSlack, EdgeSlack);
-      }
-    }
-    ++Height;
-  }
-
-  // If no cross-boundary edges were found, return 0 (conservative)
-  if (MinSlack == INT_MAX) {
+  const std::optional<int> MinSlack =
+      computeMinSlack(*SuccEdge, PrologueLength);
+  if (!MinSlack) {
     DEBUG_BLOCKS(dbgs() << "    No cross-boundary edges found\n");
     return 0;
   }
 
-  DEBUG_BLOCKS(dbgs() << "    Computed slack: " << MinSlack << "\n");
-
-  return std::max(0, MinSlack);
+  DEBUG_BLOCKS(dbgs() << "    Computed slack: " << *MinSlack << "\n");
+  return std::max(0, *MinSlack);
 }
 
 /// Build a top-down resource scoreboard seeded with the trailing resources
@@ -424,7 +336,7 @@ checkResourceMergeability(ArrayRef<MachineBundle> EpilogueBundles,
 }
 
 unsigned SiblingLoopOptimizer::getNumberOfMergeableBundles(
-    const BlockState &EpilogueBS, const BlockState &SteadyTopBS,
+    BlockState &EpilogueBS, const BlockState &SteadyTopBS,
     const BlockState &LastIterTopBS) {
   // Get the prologue bundles from both regions
   const auto &SteadyPrologue = SteadyTopBS.getTop().Bundles;
@@ -453,8 +365,7 @@ unsigned SiblingLoopOptimizer::getNumberOfMergeableBundles(
   const auto &EpilogueBundles = EpilogueRegion.Bundles;
 
   // Calculate scheduling slack for Epilogue -> SteadyPrologue
-  const int SlackToSteady =
-      calculateSchedulingSlack(EpilogueBS, SteadyTopBS, Context);
+  const int SlackToSteady = calculateSchedulingSlack(EpilogueBS, SteadyTopBS);
   DEBUG_BLOCKS(dbgs() << "  Slack (Epilogue->SteadyPrologue): " << SlackToSteady
                       << " cycles\n");
   if (SlackToSteady == 0) {
@@ -464,7 +375,7 @@ unsigned SiblingLoopOptimizer::getNumberOfMergeableBundles(
 
   // Calculate scheduling slack for Epilogue -> LastIterPrologue
   const int SlackToLastIter =
-      calculateSchedulingSlack(EpilogueBS, LastIterTopBS, Context);
+      calculateSchedulingSlack(EpilogueBS, LastIterTopBS);
   DEBUG_BLOCKS(dbgs() << "  Slack (Epilogue->LastIterPrologue): "
                       << SlackToLastIter << " cycles\n");
   if (SlackToLastIter == 0) {
@@ -500,7 +411,7 @@ unsigned SiblingLoopOptimizer::getNumberOfMergeableBundles(
 }
 
 unsigned SiblingLoopOptimizer::getPreheaderMergeCount(
-    const BlockState &EntryBS, const BlockState &SteadyTopBS,
+    BlockState &EntryBS, const BlockState &SteadyTopBS,
     ArrayRef<MachineBundle> SteadyInnerBundles, unsigned NumTransferred) {
   const auto &EntryBundles = EntryBS.getTop().Bundles;
 
@@ -514,8 +425,7 @@ unsigned SiblingLoopOptimizer::getPreheaderMergeCount(
   // Latency check: compute slack between preheader and steady prologue.
   // The transferred bundles are the first N bundles of the steady prologue,
   // so the slack tells us how many cycles of overlap are safe.
-  const int LatencySlack =
-      calculateSchedulingSlack(EntryBS, SteadyTopBS, Context);
+  const int LatencySlack = calculateSchedulingSlack(EntryBS, SteadyTopBS);
   DEBUG_BLOCKS(dbgs() << "  Preheader merge: LatencySlack=" << LatencySlack
                       << "\n");
   if (LatencySlack <= 0)
@@ -655,9 +565,10 @@ void SiblingLoopOptimizer::run() {
     // while we merge prologue instructions. Every such in-flight register
     // either has its write replicated in TopInsert (the SWP drain catches
     // it) or is consumed by a TopInsert instruction. Either way, including
-    // TopInsert clones in the inter-block DAG (see calculateSchedulingSlack)
-    // ensures all WAW/WAR edges are captured and the slack calculation
-    // correctly blocks merges that would violate write-ordering constraints.
+    // the TopInsert instructions in the inter-block DAG (see
+    // calculateSchedulingSlack) ensures all WAW/WAR edges are captured and the
+    // slack calculation correctly blocks merges that would violate
+    // write-ordering constraints.
     const BlockState &SteadyInnerBS = IBS.getBlockState(OLS.SteadyInner);
     const BlockState &PeeledInnerBS = IBS.getBlockState(OLS.PeeledIterInner);
     if (!SteadyInnerBS.isPipelined() || !PeeledInnerBS.isPipelined() ||

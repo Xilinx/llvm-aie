@@ -120,6 +120,10 @@ BurstMostUrgentStrategy::BurstMostUrgentStrategy(
 
   // Pre-size OrderedMembers (will be populated by init()).
   OrderedMembers.resize(ScarceRanges.size() * 2);
+
+  NodeEvents.reserve(NumSUnits);
+  for (size_t K = 0; K < NumSUnits; ++K)
+    NodeEvents.push_back(LatencyHelper.computeEvents(DAG.SUnits[K]));
 }
 
 void BurstMostUrgentStrategy::logBurstStart(unsigned Set) const {
@@ -354,8 +358,9 @@ void BurstMostUrgentStrategy::simulateAntiDependences(size_t BurstPos) {
         // Compute the anti-dependence latency using the signed variant to
         // support negative latencies.
         const std::optional<int> Latency =
-            LatencyHelper.getSignedOperandLatency(*UseMI, UseOpIdx, *DefMI,
-                                                  DefOpIdx, SDep::Anti);
+            LatencyHelper.getSignedOperandLatency(
+                NodeEvents[UseSUIdx], UseOpIdx, NodeEvents[DefSUIdx], DefOpIdx,
+                SDep::Anti);
         assert(Latency && "Postpipeliner operands must have a latency");
 
         // Determine whether this anti-dep is intra-iteration or loop-carried
