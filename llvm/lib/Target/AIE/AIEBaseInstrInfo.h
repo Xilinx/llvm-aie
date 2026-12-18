@@ -1286,6 +1286,12 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
 
   bool canHoistCheapInst(const MachineInstr &MI) const override;
 
+  /// After register allocation, only let MachineLICM hoist a def of a reserved
+  /// register if it executes before every exit and reader of the loop, since
+  /// liveness does not track reserved registers.
+  bool shouldHoist(const MachineInstr &MI,
+                   const MachineLoop *FromLoop) const override;
+
   static bool regClassMatches(const TargetRegisterClass &TRC,
                               const TargetRegisterClass *RC, unsigned Reg);
 
