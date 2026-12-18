@@ -13,46 +13,48 @@
 define bfloat @fptrunc(float %x) {
 ; AIE2-LABEL: fptrunc:
 ; AIE2:       // %bb.0:
-; AIE2-NEXT:    nopb ; mova r16, #0; nops ; nopx ; mov r2, r16; nopv
-; AIE2-NEXT:    mov r29, r16
+; AIE2-NEXT:    mova r16, #0; mov r2, r16
+; AIE2-NEXT:    nopa ; mov r29, r16
 ; AIE2-NEXT:    vinsert.32 x0, x0, r29, r1
+; AIE2-NEXT:    mov r1, crRnd
 ; AIE2-NEXT:    ret lr ; vmov bmh0, x0
-; AIE2-NEXT:    nop // Delay Slot 5
+; AIE2-NEXT:    mov crRnd, #12 // Delay Slot 5
 ; AIE2-NEXT:    vconv.bf16.fp32 wl0, bmh0 // Delay Slot 4
-; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    mov crRnd, r1 // Delay Slot 3
 ; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 2
 ; AIE2-NEXT:    or r16, r2, r2 // Delay Slot 1
 ;
 ; AIE2P-LABEL: fptrunc:
 ; AIE2P:       // %bb.0:
-; AIE2P-NEXT:    nopa ; nopb ; nopx ; vinsert.32 x0, x0, #0, r1
+; AIE2P-NEXT:    vinsert.32 x0, x0, #0, r1
+; AIE2P-NEXT:    mov r1, crrnd
 ; AIE2P-NEXT:    ret lr; vmov bmll0, x0
-; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    mov crrnd, #12 // Delay Slot 5
 ; AIE2P-NEXT:    vconv.bf16.fp32 wl0, bmll0 // Delay Slot 4
 ; AIE2P-NEXT:    nop // Delay Slot 3
 ; AIE2P-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 2
-; AIE2P-NEXT:    nop // Delay Slot 1
+; AIE2P-NEXT:    mov crrnd, r1 // Delay Slot 1
 ;
 ; AIE2PS-LABEL: fptrunc:
 ; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopx ; vinsert.32 x0, x0, #0, r1
-; AIE2PS-NEXT:    vmov bmll0, x0
+; AIE2PS-NEXT:    nopa ; nopb ; nops ; nopx ; vinsert.32 x0, x0, #0, r1; nopv
+; AIE2PS-NEXT:    nopx ; vmov bmll0, x0
 ; AIE2PS-NEXT:    ret lr
-; AIE2PS-NEXT:    vconv.bf16.fp32 wl0, bmll0 // Delay Slot 5
+; AIE2PS-NEXT:    vconv.bf16.fp32 wl0, bmll0; movx crrnd, #12; mov r1, crrnd // Delay Slot 5
 ; AIE2PS-NEXT:    nop // Delay Slot 4
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2PS-NEXT:    mov crrnd, r1 // Delay Slot 1
 ;
 ; AIE4-LABEL: fptrunc:
 ; AIE4:       // %bb.0:
-; AIE4-NEXT:    nopa ; nopb ; nopx ; vinsert.32 x0, x0, #0, r1
-; AIE4-NEXT:    vconv.bf16.fp32 wl0, x0
+; AIE4-NEXT:    vinsert.32 x0, x0, #0, r1
+; AIE4-NEXT:    vconv.bf16.fp32 wl0, x0; movx crrnd, #12; mov r2, crrnd
 ; AIE4-NEXT:    ret lr
 ; AIE4-NEXT:    nop // Delay Slot 5
 ; AIE4-NEXT:    nop // Delay Slot 4
 ; AIE4-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 3
-; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    mov crrnd, r2 // Delay Slot 2
 ; AIE4-NEXT:    nop // Delay Slot 1
   %r = fptrunc float %x to bfloat
   ret bfloat %r
@@ -61,50 +63,52 @@ define bfloat @fptrunc(float %x) {
 define void @fptrunc_pair(float %x, float %y, ptr %p) {
 ; AIE2-LABEL: fptrunc_pair:
 ; AIE2:       // %bb.0:
-; AIE2-NEXT:    nopb ; mova r16, #0; nops ; nopx ; mov r2, r16; nopv
-; AIE2-NEXT:    nopx ; mov r29, r16
+; AIE2-NEXT:    mova r16, #0; nopx ; mov r3, r16
+; AIE2-NEXT:    mov r29, r16
 ; AIE2-NEXT:    vinsert.32 x0, x0, r29, r0
-; AIE2-NEXT:    st.s16 r0, [p0, #0]; vmov bmh0, x0
-; AIE2-NEXT:    nop
+; AIE2-NEXT:    mov r0, crRnd
+; AIE2-NEXT:    st.s16 r2, [p0, #0]; vmov bmh0, x0
+; AIE2-NEXT:    mov crRnd, #12
 ; AIE2-NEXT:    vconv.bf16.fp32 wl0, bmh0
 ; AIE2-NEXT:    nop
-; AIE2-NEXT:    vextract.s16 r0, x0, r16
+; AIE2-NEXT:    vextract.s16 r2, x0, r16
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    vinsert.32 x0, x0, r29, r1
-; AIE2-NEXT:    st.s16 r0, [p0, #2]; vmov bmh0, x0
+; AIE2-NEXT:    st.s16 r1, [p0, #2]; vmov bmh0, x0
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    vconv.bf16.fp32 wl0, bmh0; ret lr
 ; AIE2-NEXT:    nop // Delay Slot 5
-; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 4
+; AIE2-NEXT:    vextract.s16 r1, x0, r16 // Delay Slot 4
 ; AIE2-NEXT:    nop // Delay Slot 3
 ; AIE2-NEXT:    nop // Delay Slot 2
-; AIE2-NEXT:    or r16, r2, r2 // Delay Slot 1
+; AIE2-NEXT:    or r16, r3, r3; mov crRnd, r0 // Delay Slot 1
 ;
 ; AIE2P-LABEL: fptrunc_pair:
 ; AIE2P:       // %bb.0:
-; AIE2P-NEXT:    nopa ; nopb ; nopx ; vinsert.32 x0, x0, #0, r0; nops
-; AIE2P-NEXT:    st.s16 r0, [p0, #0]; vmov bmll0, x0
-; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    nopx ; vinsert.32 x0, x0, #0, r0
+; AIE2P-NEXT:    mov r0, crrnd
+; AIE2P-NEXT:    st.s16 r2, [p0, #0]; vmov bmll0, x0
+; AIE2P-NEXT:    mov crrnd, #12
 ; AIE2P-NEXT:    vconv.bf16.fp32 wl0, bmll0
 ; AIE2P-NEXT:    nop
-; AIE2P-NEXT:    vextract.16 r0, x0, #0, vaddsign1
+; AIE2P-NEXT:    vextract.16 r2, x0, #0, vaddsign1
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    vinsert.32 x0, x0, #0, r1
-; AIE2P-NEXT:    st.s16 r0, [p0, #2]; vmov bmll0, x0
+; AIE2P-NEXT:    st.s16 r1, [p0, #2]; vmov bmll0, x0
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    vconv.bf16.fp32 wl0, bmll0; ret lr
 ; AIE2P-NEXT:    nop // Delay Slot 5
-; AIE2P-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 4
+; AIE2P-NEXT:    vextract.16 r1, x0, #0, vaddsign1 // Delay Slot 4
 ; AIE2P-NEXT:    nop // Delay Slot 3
 ; AIE2P-NEXT:    nop // Delay Slot 2
-; AIE2P-NEXT:    nop // Delay Slot 1
+; AIE2P-NEXT:    mov crrnd, r0 // Delay Slot 1
 ;
 ; AIE2PS-LABEL: fptrunc_pair:
 ; AIE2PS:       // %bb.0:
-; AIE2PS-NEXT:    nopa ; nopb ; nopx ; vinsert.32 x0, x0, #0, r0
+; AIE2PS-NEXT:    vinsert.32 x0, x0, #0, r0
 ; AIE2PS-NEXT:    vmov bmll0, x0
 ; AIE2PS-NEXT:    st.s16 r0, [p0, #0]
-; AIE2PS-NEXT:    vconv.bf16.fp32 wl0, bmll0
+; AIE2PS-NEXT:    vconv.bf16.fp32 wl0, bmll0; movx crrnd, #12; mov r3, crrnd
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    vextract.16 r0, x0, #0, vaddsign1
@@ -117,25 +121,25 @@ define void @fptrunc_pair(float %x, float %y, ptr %p) {
 ; AIE2PS-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 4
 ; AIE2PS-NEXT:    nop // Delay Slot 3
 ; AIE2PS-NEXT:    nop // Delay Slot 2
-; AIE2PS-NEXT:    nop // Delay Slot 1
+; AIE2PS-NEXT:    mov crrnd, r3 // Delay Slot 1
 ;
 ; AIE4-LABEL: fptrunc_pair:
 ; AIE4:       // %bb.0:
-; AIE4-NEXT:    nopa ; nopx ; vinsert.32 x0, x0, #0, r0; nops ; nopb ; nopv
+; AIE4-NEXT:    nopa ; nopx ; vinsert.32 x0, x0, #0, r0
 ; AIE4-NEXT:    vconv.bf16.fp32 wl0, x0
+; AIE4-NEXT:    movx crrnd, #12; mov r0, crrnd
 ; AIE4-NEXT:    nop
-; AIE4-NEXT:    nop
-; AIE4-NEXT:    st.s16 r0, [p0, #0]
-; AIE4-NEXT:    vextract.16 r0, x0, #0, vaddsign1
+; AIE4-NEXT:    st.s16 r2, [p0, #0]
+; AIE4-NEXT:    vextract.16 r2, x0, #0, vaddsign1
 ; AIE4-NEXT:    vinsert.32 x0, x0, #0, r1
 ; AIE4-NEXT:    vconv.bf16.fp32 wl0, x0
 ; AIE4-NEXT:    nop
-; AIE4-NEXT:    st.s16 r0, [p0, #2]
+; AIE4-NEXT:    st.s16 r2, [p0, #2]
 ; AIE4-NEXT:    ret lr
-; AIE4-NEXT:    vextract.16 r0, x0, #0, vaddsign1 // Delay Slot 5
+; AIE4-NEXT:    vextract.16 r2, x0, #0, vaddsign1 // Delay Slot 5
 ; AIE4-NEXT:    nop // Delay Slot 4
 ; AIE4-NEXT:    nop // Delay Slot 3
-; AIE4-NEXT:    nop // Delay Slot 2
+; AIE4-NEXT:    mov crrnd, r0 // Delay Slot 2
 ; AIE4-NEXT:    nop // Delay Slot 1
   %a = fptrunc float %x to bfloat
   %b = fptrunc float %y to bfloat
@@ -165,9 +169,9 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE2-NEXT:    // =>This Inner Loop Header: Depth=1
 ; AIE2-NEXT:    nopb ; nopa ; nops ; lshl r10, r1, r0; nopm ; nopv
 ; AIE2-NEXT:    nopb ; nopa ; nops ; lshl r3, r1, r2; mov dj3, r10; nopv
-; AIE2-NEXT:    nopb ; lda r3, [p0, dj3]; nops ; add r1, r1, #1; mov dj3, r3; nopv
-; AIE2-NEXT:    nopx
-; AIE2-NEXT:    nop
+; AIE2-NEXT:    lda r3, [p0, dj3]; add r1, r1, #1; mov r10, crRnd
+; AIE2-NEXT:    mov crRnd, #12
+; AIE2-NEXT:    mov dj3, r3
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
@@ -175,7 +179,7 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE2-NEXT:    vinsert.32 x5, x5, r29, r3
 ; AIE2-NEXT:    st.s16 r3, [p1, dj3]; vmov bmh1, x5
 ; AIE2-NEXT:    nop
-; AIE2-NEXT:    vconv.bf16.fp32 wl0, bmh1
+; AIE2-NEXT:    vconv.bf16.fp32 wl0, bmh1; mov crRnd, r10
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:  .L_LEnd0:
 ; AIE2-NEXT:    nopb ; nopa ; nops ; nopx ; vextract.s16 r3, x0, r16; nopv
@@ -206,27 +210,25 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE2P-NEXT:    mova r2, #1; nopb ; nops ; movx r0, #2; add.nc lc, r0, #0; nopv
 ; AIE2P-NEXT:  .LBB2_2: // %loop
 ; AIE2P-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE2P-NEXT:    nopa ; nopb ; nops ; lshl r3, r1, r0; nopm ; nopv
-; AIE2P-NEXT:    nopa ; nopb ; movs dj0, r3; nopxm ; nopv
-; AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; AIE2P-NEXT:    lda r3, [p0, dj0]; nopxm
+; AIE2P-NEXT:    nopa ; nopb ; nops ; lshl r25, r1, r0; mov r6, crrnd; nopv
+; AIE2P-NEXT:    nopa ; nopb ; movs dj2, r25; lshl r25, r1, r2; mov crrnd, #12; nopv
+; AIE2P-NEXT:    lda r25, [p0, dj2]; nopb ; movs dj2, r25; add r1, r1, #1; nopm ; nopv
+; AIE2P-NEXT:    nopa ; nopb ; nopxm
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    vinsert.32 x0, x0, #0, r25
+; AIE2P-NEXT:    st.s16 r25, [p1, dj2]; vmov bmll0, x0
 ; AIE2P-NEXT:    nop
-; AIE2P-NEXT:    lshl r3, r1, r2; vinsert.32 x4, x0, #0, r3
-; AIE2P-NEXT:    movs dj0, r3; add r1, r1, #1; vmov bmll1, x4
-; AIE2P-NEXT:    st.s16 r4, [p1, dj0]
-; AIE2P-NEXT:    vconv.bf16.fp32 wl6, bmll1
+; AIE2P-NEXT:    vconv.bf16.fp32 wl7, bmll0; mov crrnd, r6
 ; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    vextract.16 r25, x7, #0, vaddsign1
 ; AIE2P-NEXT:  .L_LEnd0:
-; AIE2P-NEXT:    nopa ; nopb ; nops ; nopx ; vextract.16 r4, x6, #0, vaddsign1; nopv
+; AIE2P-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; AIE2P-NEXT:  // %bb.3: // %exit
-; AIE2P-NEXT:    nopa ; nopxm
-; AIE2P-NEXT:    nop
-; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    nopa ; nopb ; nopxm ; nops
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:  .LBB2_4: // %exit
 ; AIE2P-NEXT:    nopa ; ret lr
@@ -251,10 +253,10 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE2PS-NEXT:    mova r4, #1; nopb ; nops ; add.nc le, pc, #.L_LEnd0; mov r0, #2; nopv
 ; AIE2PS-NEXT:  .LBB2_2: // %loop
 ; AIE2PS-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r6, r2, r0; nopm ; nopv
-; AIE2PS-NEXT:    nopa ; nopb ; movs dj0, r6; nopxm ; nopv
+; AIE2PS-NEXT:    nopa ; nopb ; nops ; lshl r6, r2, r0; mov r1, crrnd; nopv
+; AIE2PS-NEXT:    nopa ; nopb ; movs dj0, r6; movx crrnd, #12; nopm ; nopv
 ; AIE2PS-NEXT:    lda r6, [p0, dj0]; nopb ; nops ; nopxm ; nopv
-; AIE2PS-NEXT:    nopa ; nopx
+; AIE2PS-NEXT:    nopx
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    nop
@@ -262,11 +264,11 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE2PS-NEXT:    nop
 ; AIE2PS-NEXT:    lshl r6, r2, r4; vinsert.32 x0, x0, #0, r6
 ; AIE2PS-NEXT:    movs dj0, r6; add r2, r2, #1; vmov bmll0, x0
-; AIE2PS-NEXT:    st.s16 r16, [p1, dj0]
+; AIE2PS-NEXT:    st.s16 r6, [p1, dj0]
 ; AIE2PS-NEXT:    vconv.bf16.fp32 wl2, bmll0
+; AIE2PS-NEXT:    mov crrnd, r1
 ; AIE2PS-NEXT:    nop
-; AIE2PS-NEXT:    nop
-; AIE2PS-NEXT:    vextract.16 r16, x2, #0, vaddsign1
+; AIE2PS-NEXT:    vextract.16 r6, x2, #0, vaddsign1
 ; AIE2PS-NEXT:  .L_LEnd0:
 ; AIE2PS-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
 ; AIE2PS-NEXT:  // %bb.3: // %exit
@@ -287,8 +289,8 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE4-NEXT:    jnz r4, #.LBB2_4
 ; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 5
 ; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 4
-; AIE4-NEXT:    nop ; nopa ; nopb ; nops ; nopxm ; nopv ; nopv2 // Delay Slot 3
-; AIE4-NEXT:    nopx // Delay Slot 2
+; AIE4-NEXT:    nop // Delay Slot 3
+; AIE4-NEXT:    nop // Delay Slot 2
 ; AIE4-NEXT:    nop // Delay Slot 1
 ; AIE4-NEXT:  // %bb.1: // %loop.preheader
 ; AIE4-NEXT:    movxm ls, #.LBB2_2
@@ -296,17 +298,17 @@ define void @fptrunc_loop(ptr noalias %in, ptr noalias %out, i32 %n) {
 ; AIE4-NEXT:    mova r6, #1; add.nc lc, r0, #0; mov r4, #2
 ; AIE4-NEXT:  .LBB2_2: // %loop
 ; AIE4-NEXT:    // =>This Inner Loop Header: Depth=1
-; AIE4-NEXT:    nopa ; lshl r0, r2, r4; nopm ; nops ; nopb ; nopv
-; AIE4-NEXT:    movs dj0, r0
-; AIE4-NEXT:    lda r0, [p0, dj0]
+; AIE4-NEXT:    nopa ; lshl r0, r2, r4; nopb
+; AIE4-NEXT:    movs dj0, r0; lshl r16, r2, r6
+; AIE4-NEXT:    lda r0, [p0, dj0]; add r2, r2, #1; movs dj0, r16
 ; AIE4-NEXT:    nop
 ; AIE4-NEXT:    nop
 ; AIE4-NEXT:    nop
 ; AIE4-NEXT:    nop
-; AIE4-NEXT:    lshl r0, r2, r6; vinsert.32 x0, x0, #0, r0
-; AIE4-NEXT:    vconv.bf16.fp32 wl2, x0; add r2, r2, #1; mov dj0, r0
+; AIE4-NEXT:    vinsert.32 x0, x0, #0, r0
+; AIE4-NEXT:    vconv.bf16.fp32 wl2, x0; movx crrnd, #12; mov r0, crrnd
 ; AIE4-NEXT:    nop
-; AIE4-NEXT:    st.s16 r16, [p1, dj0]
+; AIE4-NEXT:    st.s16 r16, [p1, dj0]; mov crrnd, r0
 ; AIE4-NEXT:    nop
 ; AIE4-NEXT:    vextract.16 r16, x2, #0, vaddsign1
 ; AIE4-NEXT:  .L_LEnd0:
