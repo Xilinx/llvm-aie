@@ -414,8 +414,10 @@ bool ReservedRegsLICM::canMoveOutOfLoop(const MachineInstr &MI, MCRegister Reg,
     if (MO.isReg()) {
       if (MO.isDef())
         return MO.getReg() == Reg;
-      return MO.getReg().isVirtual() &&
-             (ToExit || !L.contains(MRI->getUniqueVRegDef(MO.getReg())));
+      if (!MO.getReg().isVirtual())
+        return false;
+      const MachineInstr *Def = MRI->getUniqueVRegDef(MO.getReg());
+      return ToExit || !Def || !L.contains(Def);
     }
     return false;
   };
