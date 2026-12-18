@@ -6874,7 +6874,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
   MachineInstr *InsertionPoint = &UPSI;
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*FoldsLoad=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (!canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),

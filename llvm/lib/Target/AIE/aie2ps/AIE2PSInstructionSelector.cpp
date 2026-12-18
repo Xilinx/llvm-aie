@@ -4291,7 +4291,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
   // Do not try to combine if one of the load's defs is used by another
   // instruction between the load and the VUPS or if there is a store
   // between the load and the VUPS.
-  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*MovesDebugUses=*/true)) {
+  if (!canDelayMemOp(*LoadOp, UPSI, MRI, /*FoldsLoad=*/true)) {
     // If we cannot delay the load, we can try to advance the combined
     // instruction to the load's position.
     if (canAdvanceOp(*LoadOp, UPSI, MRI, TII.get(LSO->ISelOpcode),

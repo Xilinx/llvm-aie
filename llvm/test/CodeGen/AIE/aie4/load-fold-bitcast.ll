@@ -10,12 +10,11 @@
 define <16 x i32> @ups_bitcast(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_bitcast:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh0, [p0, #0]; nopx
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.2x x0, s0, upssign1, [p0, #0]; nopb ; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 5
-; CHECK-NEXT:    movx crupsmode, #0; vups.2x x0, wh0, s0, upssign1 // Delay Slot 4
+; CHECK-NEXT:    movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -29,12 +28,11 @@ define <16 x i32> @ups_bitcast(ptr %p, i32 %sh) {
 define <16 x i32> @ups_store_bitcast(ptr %p, ptr %q, <16 x i32> %y, i32 %sh) {
 ; CHECK-LABEL: ups_store_bitcast:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh0, [p0, #0]
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.2x x0, s0, upssign1, [p0, #0]; nopx ; nopb
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 5
-; CHECK-NEXT:    vst x2, [p1, #0]; movx crupsmode, #0; vups.2x x0, wh0, s0, upssign1 // Delay Slot 4
+; CHECK-NEXT:    vst x2, [p1, #0]; movx crupsmode, #0 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
@@ -69,8 +67,7 @@ define <16 x i32> @ups_bitcast_other_use(ptr %p, ptr %q, i32 %sh) {
 define <64 x i8> @unpack_bitcast(ptr %p) {
 ; CHECK-LABEL: unpack_bitcast:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopx ; nopv
-; CHECK-NEXT:    vunpack.2x x0, wh0, unpacksign1; ret lr
+; CHECK-NEXT:    nopa ; vldb.unpack.2x x0, unpacksign1, [p0, #0]; nops ; ret lr; nopm ; nopv ; nopv2
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    nop // Delay Slot 4
 ; CHECK-NEXT:    movx crunpacksize, #0 // Delay Slot 3

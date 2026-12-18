@@ -10,14 +10,13 @@
 define <8 x i64> @ups_bitcast(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_bitcast:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; vldb wh0, [p0, #0]; nopx
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopb ; nopxm
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 4
-; CHECK-NEXT:    vups.s32.s16 bml0, wh0, s0 // Delay Slot 3
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %l = load <32 x i8>, ptr %p, align 32
@@ -30,14 +29,13 @@ define <8 x i64> @ups_bitcast(ptr %p, i32 %sh) {
 define <8 x i64> @ups_store_bitcast(ptr %p, ptr %q, <16 x i32> %y, i32 %sh) {
 ; CHECK-LABEL: ups_store_bitcast:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    vldb wh2, [p0, #0]; nopa ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]; nopx
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop // Delay Slot 5
 ; CHECK-NEXT:    mov s0, r0 // Delay Slot 4
-; CHECK-NEXT:    vst wl0, [p1, #0]; paddb [p1], #32; vups.s32.s16 bml0, wh2, s0 // Delay Slot 3
+; CHECK-NEXT:    paddb [p1], #32; vst wl0, [p1, #0] // Delay Slot 3
 ; CHECK-NEXT:    vst wh0, [p1, #0] // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %l = load <32 x i8>, ptr %p, align 32

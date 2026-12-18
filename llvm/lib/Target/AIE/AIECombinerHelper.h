@@ -332,8 +332,12 @@ bool matchShuffleToExtractBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
                                     BuildFnTy &MatchInfo);
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
+///
+/// \param FoldsLoad Dest reads the value that \a MemI loads, and the caller
+/// folds them: the copies and bitcasts that pass the value on die, and the
+/// caller fixes the debug instructions in between (fixDebugUsesOfFoldedLoad).
 bool canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                   const MachineRegisterInfo &MRI, bool MovesDebugUses = false);
+                   const MachineRegisterInfo &MRI, bool FoldsLoad = false);
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a MemI's position, which executes as \a FusedDesc.
 ///

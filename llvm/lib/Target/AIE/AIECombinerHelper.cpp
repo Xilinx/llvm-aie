@@ -591,10 +591,48 @@ bool isNonCoalesceableUseOf(const MachineInstr &MemI,
   return isUseOf(InBetweenMI, MemI);
 }
 
+namespace {
+/// The copies and bitcasts after a load that pass its value on, each only to
+/// the next: they die when the load folds into the user of the last one.
+class LoadedValueChain {
+public:
+  LoadedValueChain(const MachineInstr &MemI, const MachineRegisterInfo &MRI)
+      : MRI(MRI) {
+    if (MemI.mayLoad() && MemI.getNumExplicitDefs())
+      Value = MemI.getOperand(0).getReg();
+  }
+
+  /// \return true if \p MI extends the chain.
+  bool extend(const MachineInstr &MI) {
+    if (!Value || !(MI.isCopy() || MI.getOpcode() == TargetOpcode::G_BITCAST))
+      return false;
+    const MachineOperand &Dst = MI.getOperand(0);
+    const MachineOperand &Src = MI.getOperand(1);
+    if (Src.getReg() != Value || Src.getSubReg() || !Dst.getReg().isVirtual() ||
+        !MRI.hasOneNonDBGUse(Value))
+      return false;
+    Value = Dst.getReg();
+    Extended = true;
+    return true;
+  }
+
+  /// \return true if the chain is empty or \p Dest is the only user of its end.
+  bool endsAt(const MachineInstr &Dest) const {
+    return !Extended || (MRI.hasOneNonDBGUse(Value) &&
+                         Dest.readsRegister(Value, /*TRI=*/nullptr));
+  }
+
+private:
+  const MachineRegisterInfo &MRI;
+  Register Value;
+  bool Extended = false;
+};
+} // namespace
+
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
 bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                         const MachineRegisterInfo &MRI, bool MovesDebugUses) {
+                         const MachineRegisterInfo &MRI, bool FoldsLoad) {
   if (MemI.getParent() != Dest.getParent())
     return false;
   auto MII = std::next(MemI.getIterator());
@@ -609,16 +647,19 @@ bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
   // stay next to the srs, conv or pack that selection folds into it.
   const bool IsPlainLoad =
       TII.isGenericMemOpcode(MemI.getOpcode()) && !MemI.mayStore();
+  LoadedValueChain Chain(MemI, MRI);
   auto UnsafeToMovePast = [&](const MachineInstr &MI) {
     // A debug instruction does not order MemI, unless it uses its result and
-    // the caller does not move it.
+    // the caller does not fold MemI.
     if (MI.isDebugInstr())
-      return !MovesDebugUses && isUseOf(MI, MemI);
+      return !FoldsLoad && isUseOf(MI, MemI);
+    if (FoldsLoad && Chain.extend(MI))
+      return false;
     return isNonCoalesceableUseOf(MemI, MI, Dest, MRI) ||
            (!(IsPlainLoad && isCtrlRegAccess(MI)) &&
             !MI.isSafeToMove(SawStore));
   };
-  return none_of(InstrRange, UnsafeToMovePast);
+  return none_of(InstrRange, UnsafeToMovePast) && Chain.endsAt(Dest);
 }
 
 /// \return true if \a MemI and \a Dest can be combined into one instruction
@@ -636,9 +677,14 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
     return false;
   auto MII = std::next(MemI.getIterator());
   auto MIE = Dest.getIterator();
-  // Dest cannot move above the definition of one of its operands.
+  // Dest cannot move above the definition of one of its operands, except the
+  // copies and bitcasts that pass it the loaded value.
+  LoadedValueChain Chain(MemI, MRI);
   if (any_of(make_range(MII, MIE),
-             [&](const MachineInstr &MI) { return isUseOf(Dest, MI); }))
+             [&](const MachineInstr &MI) {
+               return !Chain.extend(MI) && isUseOf(Dest, MI);
+             }) ||
+      !Chain.endsAt(Dest))
     return false;
   // Dest then executes at MemI, see canAdvanceCtrlRegReader.
   return canAdvanceCtrlRegReader(Dest, MemI, FusedDesc);
