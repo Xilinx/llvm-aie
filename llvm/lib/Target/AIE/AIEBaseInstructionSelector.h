@@ -48,6 +48,7 @@
 #include "llvm/Support/TypeSize.h"
 #include <optional>
 #include <utility>
+#include <variant>
 
 #define DEBUG_TYPE "aiebase-isel"
 
@@ -100,17 +101,6 @@ public:
                         int OpIdx) const;
   void renderNegateImm(MachineInstrBuilder &MIB, const MachineInstr &MI,
                        int OpIdx) const;
-  /// set \a CRReg based on \a ValueReg before \a I and restore it after \a I:
-  /// to its value before \a I if the function accesses it (see
-  /// getCtrlRegsAccessedByFunction), otherwise to \a DefaultCRVal, the value
-  /// that it holds when the function does not set it.
-  void setUnsetCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
-                            MachineRegisterInfo &MRI, Register CRReg,
-                            Register ValueReg, unsigned DefaultCRVal = 0);
-  void setUnsetCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
-                            MachineInstr &EndI, MachineRegisterInfo &MRI,
-                            Register CRReg, Register ValueReg,
-                            unsigned DefaultCRVal = 0);
   MachineInstrBuilder setCtrlRegister(MachineIRBuilder &MIB, Register CRReg,
                                       int64_t Val);
   /// Write \p Val to \p CRReg with \p Opcode, a move of an immediate.
@@ -120,9 +110,19 @@ public:
                             MachineRegisterInfo &MRI);
   void restoreCtrlRegister(MachineInstr &I, Register CRReg, Register Saved,
                            MachineRegisterInfo &MRI);
+  /// Write \p Val to \p CRReg before \p I and restore it after \p EndI, or
+  /// \p I: to its value before \p I if the function accesses it (see
+  /// getCtrlRegsUsedByFunction), otherwise to the value that its readers
+  /// assume, if any. MIB keeps its insertion point.
   void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
                               MachineRegisterInfo &MRI, Register CRReg,
                               int64_t Val);
+  void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                              MachineRegisterInfo &MRI, Register CRReg,
+                              Register Val);
+  void setRestoreCtrlRegister(MachineIRBuilder &MIB, MachineInstr &I,
+                              MachineInstr &EndI, MachineRegisterInfo &MRI,
+                              Register CRReg, Register Val);
   /// Around each of \p Instrs, set the control registers that it reads, that
   /// the function writes and that selection did not set for it to the value
   /// it assumes (see AIEBaseRegisterInfo::getAssumedCtrlRegValue).
@@ -401,6 +401,11 @@ protected:
 private:
   virtual bool selectImpl(MachineInstr &I,
                           CodeGenCoverage &CoverageInfo) const = 0;
+
+  void writeCtrlRegisterAround(MachineIRBuilder &MIB, MachineInstr &I,
+                               MachineInstr &EndI, MachineRegisterInfo &MRI,
+                               Register CRReg,
+                               std::variant<int64_t, Register> Val);
 
 private:
   const AIEBaseInstrInfo &TII;

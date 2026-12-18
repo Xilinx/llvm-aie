@@ -2283,7 +2283,7 @@ bool AIE2PSInstructionSelector::selectVSRS(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE2PS::srsSign0, SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2PS::srsSign0, SignReg);
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
 }
@@ -2313,7 +2313,7 @@ bool AIE2PSInstructionSelector::selectVUPS(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE2PS::upsSign0, SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE2PS::upsSign0, SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -3310,7 +3310,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
   }
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::srsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::srsSign0, SignReg);
 
   makeDeadMI(*SrsOp, MRI);
   StoreI.eraseFromParent();
@@ -3613,7 +3613,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
   setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crPackSize, Is8Bit);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::packSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::packSign0, SignReg);
 
   StoreI.eraseFromParent();
   makeDeadMI(*PackOp, MRI);
@@ -4344,7 +4344,7 @@ bool AIE2PSInstructionSelector::selectG_AIE_LOAD_UPS(
   setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::upsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::upsSign0, SignReg);
 
   fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
                            MRI);
@@ -4655,10 +4655,11 @@ bool AIE2PSInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   }
 
   // The fused VST.PUSH.CONV executes at the push.
-  if (!canDelayCtrlRegReader(*VConvOp, StoreI, TII.get(FusedOpcode),
+  const MCInstrDesc &FusedDesc = TII.get(FusedOpcode);
+  if (!canDelayCtrlRegReader(*VConvOp, StoreI, FusedDesc,
                              &TII.get(getStoreFifoOpcode(StoreI))))
     return false;
-  carryCtrlRegs(*VConvOp, StoreI, TII.get(FusedOpcode), MRI);
+  carryCtrlRegs(*VConvOp, StoreI, FusedDesc, MRI);
 
   // The accumulator source follows the defs and the intrinsic ID.
   const Register SrcReg = VConvOp->getOperand(NumComponents + 1).getReg();
@@ -4935,9 +4936,9 @@ bool AIE2PSInstructionSelector::selectCascadeStreamInsn(
       break;
     }
   }
-  setUnsetCtrlRegister(MIB, *CascadeMV, MRI,
-                       (IsWrite ? AIE2PS::crMCDEn : AIE2PS::crSCDEn), EnableReg,
-                       1);
+  setRestoreCtrlRegister(MIB, *CascadeMV, MRI,
+                         (IsWrite ? AIE2PS::crMCDEn : AIE2PS::crSCDEn),
+                         EnableReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*CascadeMV, TII, TRI, RBI);

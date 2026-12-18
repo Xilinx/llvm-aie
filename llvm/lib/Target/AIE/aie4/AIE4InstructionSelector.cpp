@@ -5449,7 +5449,7 @@ bool AIE4InstructionSelector::selectIndexedSRS(MachineInstr &I,
     return false;
 
   if (!SignVal) {
-    setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
   }
   return true;
 }
@@ -5500,8 +5500,8 @@ bool AIE4InstructionSelector::selectIndexedUPS(MachineInstr &I,
     return false;
 
   if (!SignVal) {
-    setUnsetCtrlRegister(MIB, *MI, MRI, TII.getUPSSignControlRegister(),
-                         SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, TII.getUPSSignControlRegister(),
+                           SignReg);
   }
   return true;
 }
@@ -5571,7 +5571,7 @@ bool AIE4InstructionSelector::selectVSRS(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
   if (resetSignReg)
-    setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -5674,8 +5674,8 @@ bool AIE4InstructionSelector::selectVABS_GTZ(MachineInstr &I,
   MachineInstrBuilder MI =
       MIB.buildInstr(OpCode, {DstReg, CmpReg}, {}).addReg(SrcReg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                       SignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                         SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -5941,8 +5941,8 @@ bool AIE4InstructionSelector::selectVADDInt(MachineInstr &I,
     MI = MIB.buildInstr(OpCode, {CmpReg}, {}).addReg(Src1Reg).addReg(Src2Reg);
 
   if (CSignVal == DYNAMIC_SIGN_VALUE) // dynamic sign value
-    setUnsetCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
-                         SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, TII.getVaddSignControlRegister(),
+                           SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -6268,7 +6268,7 @@ bool AIE4InstructionSelector::selectVADDFloat(MachineInstr &I,
   else
     MI = MIB.buildInstr(OpCode, {CmpReg}, {}).addReg(Src1Reg).addReg(Src2Reg);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::crFPOrder, FOReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::crFPOrder, FOReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -6308,7 +6308,7 @@ bool AIE4InstructionSelector::selectFloatToInt(MachineInstr &I,
       MIB.buildInstr(OpCode, {DstReg}, {}).addReg(SrcReg).addReg(ShftReg);
 
   if (resetSignReg)
-    setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::srsSign0, SignReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*MI, TII, TRI, RBI);
@@ -6931,7 +6931,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE4::crUPSMode, *crUPSModeVal);
 
   if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE4::upsSign0, SignReg);
+    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE4::upsSign0, SignReg);
 
   fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
                            MRI);
@@ -7073,7 +7073,7 @@ bool AIE4InstructionSelector::selectCascadeStreamInsn(MachineInstr &I,
       isWrite ? MIB.buildInstr(OpCode, {}, {CascadeReg})
               : MIB.buildInstr(OpCode, {CascadeReg}, {});
 
-  setUnsetCtrlRegister(MIB, *CascadeMV, MRI, CtrlReg, EnableReg, 1);
+  setRestoreCtrlRegister(MIB, *CascadeMV, MRI, CtrlReg, EnableReg);
 
   I.eraseFromParent();
   return constrainSelectedInstRegOperands(*CascadeMV, TII, TRI, RBI);
@@ -7222,7 +7222,7 @@ bool AIE4InstructionSelector::selectFifoLdPopSSUnpack(MachineInstr &I,
                      {StreamIdx, FifoIn, PosIn});
   MI.cloneMemRefs(I);
 
-  setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::unpackSign0, UnpackSignReg);
+  setRestoreCtrlRegister(MIB, *MI, MRI, AIE4::unpackSign0, UnpackSignReg);
 
   auto CopyBackSrWd =
       MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdPhysReg);
