@@ -483,6 +483,9 @@ class AIE2PDim3DRegisterClass <dag reglist, RegAltNameIndex idx = NoRegAltName> 
   }
 
   def eP : AIE2P20BitRegisterClass<(add p0, p1, p2, p3, p4, p5, p6, p7)>;
+  // Pointer registers that can hold an indirect tail call's target: not the
+  // callee-saved p6 and p7, which the epilogue restores before the jump.
+  def eP_TC : AIE2P20BitRegisterClass<(add p0, p1, p2, p3, p4, p5)>;
   def ePS : AIE2P20BitRegisterClass<(add p0, p1)>;
   def mPfs : AIE2P20BitRegisterClass<(add p2)>;
   def mPfa : AIE2P20BitRegisterClass<(add ePS)>;
