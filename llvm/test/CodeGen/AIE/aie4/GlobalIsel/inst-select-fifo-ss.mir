@@ -164,8 +164,8 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:eldfiforeg = COPY $lf0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:mrf2a = COPY $r24
     ; CHECK-NEXT: $crunpacksize = MOVX_mvx_cr_imm 2
-    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $srfifoa_wd
     ; CHECK-NEXT: %5:vec1024, $srfifoa_wd, %6:eldfiforeg, %7:mrf2a = VLDB_POP_UNPACK_4x_dmy_ldb_fifo_unpack_4x_unpackSign0 [[COPY]], [[COPY1]], [[COPY2]], implicit-def $srfifo_uf, implicit $crunpacksize, implicit $unpacksign0
+    ; CHECK-NEXT: [[COPY3:%[0-9]+]]:er = COPY $srfifoa_wd
     ; CHECK-NEXT: $y2 = COPY %5
     ; CHECK-NEXT: $r1 = COPY [[COPY3]]
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $y2, implicit $r1, implicit $crunpacksize
