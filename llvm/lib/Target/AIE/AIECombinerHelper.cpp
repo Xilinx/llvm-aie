@@ -565,36 +565,19 @@ bool llvm::matchUnpadUnmerge(MachineInstr &UnpadMI, MachineRegisterInfo &MRI,
   return false;
 }
 
-///  Check for dead \a InBetweenMI MI and copy-like instructions that can be
-///  coalesced once \a MemI and \a Dest are combined.
-bool isNonCoalesceableUseOf(const MachineInstr &MemI,
-                            const MachineInstr &InBetweenMI,
-                            const MachineInstr &Dest,
-                            const MachineRegisterInfo &MRI) {
-
-  if (isTriviallyDead(InBetweenMI, MRI))
-    return false;
-
-  // We can delay an instruction after a copy, if the copy just
-  // connects MemI and Dest. After combining, this copy will be dead.
-  if (InBetweenMI.isCopy() &&
-      MRI.hasOneNonDBGUse(InBetweenMI.getOperand(1).getReg()) &&
-      MRI.hasOneNonDBGUse(InBetweenMI.getOperand(0).getReg())) {
-    const MachineInstr *CopyOrignMI =
-        MRI.getVRegDef(InBetweenMI.getOperand(1).getReg());
-    const MachineInstr *CopyDestMI =
-        &*MRI.use_instr_nodbg_begin(InBetweenMI.getOperand(0).getReg());
-    if (CopyOrignMI == &MemI && CopyDestMI == &Dest)
-      return false;
-  }
-
-  return isUseOf(InBetweenMI, MemI);
+/// \return true if \p MI copies or bitcasts one virtual register to another.
+static bool isCopyOrBitcast(const MachineInstr &MI) {
+  return (MI.isCopy() || MI.getOpcode() == TargetOpcode::G_BITCAST) &&
+         MI.getOperand(0).getReg().isVirtual() &&
+         MI.getOperand(1).getReg().isVirtual();
 }
 
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
 bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                         const MachineRegisterInfo &MRI, bool MovesDebugUses) {
+                         const MachineRegisterInfo &MRI, bool FoldsLoad) {
+  assert((!FoldsLoad || MRI.hasOneNonDBGUse(MemI.getOperand(0).getReg())) &&
+         "Expected a load from getFoldableDef");
   if (MemI.getParent() != Dest.getParent())
     return false;
   auto MII = std::next(MemI.getIterator());
@@ -609,12 +592,19 @@ bool llvm::canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
   // stay next to the srs, conv or pack that selection folds into it.
   const bool IsPlainLoad =
       TII.isGenericMemOpcode(MemI.getOpcode()) && !MemI.mayStore();
+  // Only Dest gets the value of a folded load, but its other results stay.
+  auto UsesResult = [&](const MachineInstr &MI) {
+    return any_of(drop_begin(MemI.defs(), FoldsLoad ? 1 : 0),
+                  [&](const MachineOperand &Def) {
+                    return MI.readsRegister(Def.getReg(), /*TRI=*/nullptr);
+                  });
+  };
   auto UnsafeToMovePast = [&](const MachineInstr &MI) {
     // A debug instruction does not order MemI, unless it uses its result and
-    // the caller does not move it.
+    // the caller does not fold MemI.
     if (MI.isDebugInstr())
-      return !MovesDebugUses && isUseOf(MI, MemI);
-    return isNonCoalesceableUseOf(MemI, MI, Dest, MRI) ||
+      return !FoldsLoad && UsesResult(MI);
+    return (UsesResult(MI) && !isTriviallyDead(MI, MRI)) ||
            (!(IsPlainLoad && isCtrlRegAccess(MI)) &&
             !MI.isSafeToMove(SawStore));
   };
@@ -636,10 +626,15 @@ bool llvm::canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
     return false;
   auto MII = std::next(MemI.getIterator());
   auto MIE = Dest.getIterator();
-  // Dest cannot move above the definition of one of its operands.
-  if (any_of(make_range(MII, MIE),
-             [&](const MachineInstr &MI) { return isUseOf(Dest, MI); }))
-    return false;
+  // Dest cannot move above the definition of one of its operands, except the
+  // copies and bitcasts that pass it the value of MemI.
+  Register Value = MemI.getOperand(0).getReg();
+  for (const MachineInstr &MI : make_range(MII, MIE)) {
+    if (isCopyOrBitcast(MI) && MI.getOperand(1).getReg() == Value)
+      Value = MI.getOperand(0).getReg();
+    else if (isUseOf(Dest, MI))
+      return false;
+  }
   // Dest then executes at MemI, see canAdvanceCtrlRegReader.
   return canAdvanceCtrlRegReader(Dest, MemI, FusedDesc);
 }
@@ -668,6 +663,20 @@ llvm::getDefIgnoringCopiesAndBitcasts(Register Reg,
     DefInstr = MRI.getVRegDef(DefInstr->getOperand(1).getReg());
 
   return DefInstr;
+}
+
+MachineInstr *llvm::getFoldableDef(const MachineInstr &User, Register Reg,
+                                   const MachineRegisterInfo &MRI) {
+  assert(User.readsRegister(Reg, /*TRI=*/nullptr) && "Expected a user of Reg");
+  while (Reg.isVirtual() && MRI.hasOneNonDBGUse(Reg)) {
+    MachineInstr *Def = MRI.getVRegDef(Reg);
+    if (!Def || Def->getParent() != User.getParent())
+      return nullptr;
+    if (!isCopyOrBitcast(*Def))
+      return Def;
+    Reg = Def->getOperand(1).getReg();
+  }
+  return nullptr;
 }
 
 MachineInstr *findLastRegUseInBB(Register Reg, MachineInstr &IgnoreUser,

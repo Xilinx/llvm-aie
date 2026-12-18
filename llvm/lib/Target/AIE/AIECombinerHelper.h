@@ -332,8 +332,12 @@ bool matchShuffleToExtractBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
                                     BuildFnTy &MatchInfo);
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a Dest's position.
+///
+/// \param FoldsLoad The caller folds \a MemI, which getFoldableDef returned,
+/// into \a Dest: the copies and bitcasts in between die, and the caller fixes
+/// the debug instructions (fixDebugUsesOfFoldedLoad).
 bool canDelayMemOp(MachineInstr &MemI, MachineInstr &Dest,
-                   const MachineRegisterInfo &MRI, bool MovesDebugUses = false);
+                   const MachineRegisterInfo &MRI, bool FoldsLoad = false);
 /// \return true if \a MemI and \a Dest can be combined into one instruction
 /// built at \a MemI's position, which executes as \a FusedDesc.
 ///
@@ -348,6 +352,12 @@ bool canAdvanceOp(MachineInstr &MemI, MachineInstr &Dest,
 /// bitcasts. May return nullptr if \p Reg is not a generic virtual register.
 MachineInstr *getDefIgnoringCopiesAndBitcasts(Register Reg,
                                               const MachineRegisterInfo &MRI);
+/// \return the instruction that defines \p Reg, looking through copies and
+/// bitcasts, if a fold into \p User can take it away: it is in the block of
+/// \p User, and nothing but \p User gets its value. Debug uses do not count.
+/// The caller has to check the other results of the instruction, if any.
+MachineInstr *getFoldableDef(const MachineInstr &User, Register Reg,
+                             const MachineRegisterInfo &MRI);
 
 bool matchExtractVecEltAndExt(MachineInstr &MI, MachineRegisterInfo &MRI,
                               std::pair<MachineInstr *, bool> &MatchInfo);
