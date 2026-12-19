@@ -188,6 +188,18 @@ jobs:
       with:
         arch: x64
 
+      # ccache-action installs ccache on Windows with `unzip`, which Git for
+      # Windows on the hosted runners lacks. With ccache on PATH it skips the
+      # install and only restores and saves the cache.
+      # https://github.com/hendrikmuhs/ccache-action/issues/487
+    - name: Install ccache
+      if: ${{ matrix.OS == 'windows-2022' }}
+      shell: pwsh
+      run: |
+        if (-not (Get-Command ccache -ErrorAction SilentlyContinue)) {
+          choco install ccache -y --no-progress
+        }
+
     - uses: makslevental/mlir-wheels/actions/setup_ccache@d77bf5dc69c46a8c2738b44528749768888eb361
       id: setup_ccache
       with:
@@ -224,7 +236,12 @@ jobs:
         LLVM_AIE_PROJECT_COMMIT=${{ needs.settings.outputs.LLVM_AIE_PROJECT_COMMIT }}
         gh api -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
           repos/Xilinx/llvm-aie/zipball/$LLVM_AIE_PROJECT_COMMIT > llvm-aie.zip
-        unzip -qq llvm-aie.zip
+        # Git for Windows on the hosted runners has no unzip.
+        if command -v unzip >/dev/null; then
+          unzip -qq llvm-aie.zip
+        else
+          python -m zipfile -e llvm-aie.zip .
+        fi
         rm -rf llvm-aie.zip
         mv Xilinx-llvm-aie-* llvm-aie
 
