@@ -173,7 +173,7 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: gemm_int8_opt_32_8_8:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    nops ; mov dj0, #42
+; ASM-NEXT:    mov dj0, #42
 ; ASM-NEXT:    lda.s16 r0, [p3, dj0]
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
@@ -234,36 +234,36 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:    lda dn4, [p7], #-8; mov m1, #32
 ; ASM-NEXT:    lda dj4, [p7], m1
 ; ASM-NEXT:    lda m1, [p7], #-8
-; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p4], #64
-; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p5], #64; xor r20, r20, r4
-; ASM-NEXT:    lda dn1, [p7], #-8; movx crupsmode, #0
-; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p4], #64; lshl r3, r3, r6
-; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p5], #64; extend.u8 r2, r30
-; ASM-NEXT:    lda dj1, [p7], #12; lshl r6, r28, r24; mov s0, r1
-; ASM-NEXT:    lda dn5, [p7], #-8; extend.u8 r6, r6; mov m3, #-47
-; ASM-NEXT:    lda dj5, [p7], m3; lshl r22, r6, r22
-; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p4], #64; lshl r16, r6, r16
-; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p5], #64; or r10, r16, r22; mov dc0, #0
-; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p4], #64; or r12, r10, r20; mov r16, #192
-; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p5], #64; vldb.128 wl6, [p6, #0]; add r20, r3, r16; mov r27, r7; movs dc1, dc0
-; ASM-NEXT:    lda.u8 r0, [p7], #1; movs m5, r20; lshl r5, r4, r2; mov s1, r1
-; ASM-NEXT:    lda.u8 r2, [p7], m2; movs dc5, dc0; sel.nez r18, r18, r5, r27; mov m2, #88
-; ASM-NEXT:    lda r5, [p7], m2; vldb.3d x10, [p1], d1; add r18, r26, #-1; vbcst.16 x2, r18
-; ASM-NEXT:    lda m3, [p7], #-4; extend.u8 r6, r28; addm.nc r18, r18, #-1
-; ASM-NEXT:    lda dn3, [p7], #-4; mov srssign0, r6
-; ASM-NEXT:    lda dj3, [p7], #20; lshl r4, r30, r24; mov r20, #34
-; ASM-NEXT:    lda m2, [p7], #-4; vldb x4, [p0, #192]; extend.s8 r4, r4; vshuffle x1, x6, x0, r20
-; ASM-NEXT:    lda dn2, [p7, #0]; paddb [p0], #64; movs p3, p0; mov s0, r4
-; ASM-NEXT:    lda dj2, [p7, #-4]; vldb x8, [p3], m5; movxm p7, #.LBB0_2; movs m4, r3
-; ASM-NEXT:    movs dc4, dc0; vldb x6, [p0], #64; movx crsrsmode, #0; vshuffle x3, x10, x10, r0
-; ASM-NEXT:    lda p2, [p2, #0]; vldb.3d x10, [p0], d0; add r16, r5, #-1; vshuffle x3, x3, x3, r2; movs dc3, dc2
+; ASM-NEXT:    vlda.ups.2x cml3, s0, upssign1, [p4], #64; movx crupsmode, #0
+; ASM-NEXT:    vlda.ups.2x cml1, s0, upssign1, [p5], #64; lshl r6, r3, r6
+; ASM-NEXT:    lda dn1, [p7], #-8; extend.u8 r2, r30
+; ASM-NEXT:    vlda.ups.2x cmh3, s0, upssign1, [p4], #64; lshl r5, r4, r2; mov r27, r7
+; ASM-NEXT:    vlda.ups.2x cmh1, s0, upssign1, [p5], #64; sel.nez r18, r18, r5, r27
+; ASM-NEXT:    lda dj1, [p7], #12; xor r5, r20, r4; mov s0, r1
+; ASM-NEXT:    lda dn5, [p7], #-8; lshl r20, r28, r24; mov m3, #-47
+; ASM-NEXT:    lda dj5, [p7], m3; extend.u8 r20, r20
+; ASM-NEXT:    vlda.ups.2x cml2, s0, upssign1, [p4], #64; lshl r22, r20, r22
+; ASM-NEXT:    vlda.ups.2x cml0, s0, upssign1, [p5], #64; vldb.128 wl6, [p6, #0]; lshl r16, r20, r16; mov dc0, #0
+; ASM-NEXT:    vlda.ups.2x cmh2, s0, upssign1, [p4], #64; or r10, r16, r22; mov r16, #192
+; ASM-NEXT:    vlda.ups.2x cmh0, s0, upssign1, [p5], #64; movs dc1, dc0; add r16, r6, r16
+; ASM-NEXT:    lda.u8 r0, [p7], #1; movs m5, r16; mov s1, r1
+; ASM-NEXT:    lda.u8 r2, [p7], m2; movs dc5, dc0; mov m2, #88
+; ASM-NEXT:    lda r7, [p7], m2; vldb.3d x10, [p1], d1; vbcst.16 x2, r18
+; ASM-NEXT:    lda m3, [p7], #-4; lshl r4, r30, r24; mov r18, #34
+; ASM-NEXT:    lda dn3, [p7], #-4; extend.u8 r20, r28; vshuffle x1, x6, x0, r18
+; ASM-NEXT:    lda dj3, [p7], #20; add r16, r26, #-1; mov srssign0, r20
+; ASM-NEXT:    lda m2, [p7], #-4; vldb x4, [p0, #192]; extend.s8 r4, r4; addm.nc r16, r16, #-1
+; ASM-NEXT:    lda dn2, [p7, #0]; paddb [p0], #64; movx crsrsmode, #0; mov s0, r4; movs p3, p0
+; ASM-NEXT:    lda dj2, [p7, #-4]; vldb x6, [p0], #64; movxm p7, #.LBB0_2; movs m4, r6
+; ASM-NEXT:    movs dc4, dc0; vldb x8, [p3], m5; or r12, r10, r5; vshuffle x3, x10, x10, r0
+; ASM-NEXT:    lda p2, [p2, #0]; vldb.3d x10, [p0], d0; add r6, r7, #-1; vshuffle x3, x3, x3, r2; movs dc3, dc2
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64
 ; ASM-NEXT:    vldb x10, [p0], #64
 ; ASM-NEXT:    vldb.3d x8, [p0], d0
 ; ASM-NEXT:    vldb x6, [p3], m4; vmul dm4, x2, x1, r8
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64
 ; ASM-NEXT:    vldb x10, [p0], #64; vaddmac dm3, dm3, dm4, x8, x3, r12
-; ASM-NEXT:    nopa ; vldb.3d x8, [p0], d0; nops ; add.nc lc, r16, #-3; nopm ; vaddmac dm0, dm0, dm4, x4, x3, r12
+; ASM-NEXT:    nopa ; vldb.3d x8, [p0], d0; nops ; add.nc lc, r6, #-3; nopm ; vaddmac dm0, dm0, dm4, x4, x3, r12
 ; ASM-NEXT:  .LBB0_2: // Block address taken
 ; ASM-NEXT:    // %steady.stage1.top
 ; ASM-NEXT:    // =>This Loop Header: Depth=1
@@ -291,20 +291,20 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:    vlda.ups.2x cml2, s1, upssign1, [p4], #64; vldb.3d x10, [p0], d0; vmac dm0, dm0, x6, x5, r10
 ; ASM-NEXT:    vlda.ups.2x cml0, s1, upssign1, [p5], #64; vmac dm4, dm3, x1, x5, r10
 ; ASM-NEXT:    vlda.ups.2x cmh2, s1, upssign1, [p4], #64; vshuffle x3, x3, x3, r0; vmac dm7, dm2, x10, x5, r10
-; ASM-NEXT:    vlda.ups.2x cmh0, s1, upssign1, [p5], #64; vshuffle x1, x1, x0, r20; vmac dm6, dm1, x8, x5, r10
+; ASM-NEXT:    vlda.ups.2x cmh0, s1, upssign1, [p5], #64; vshuffle x1, x1, x0, r18; vmac dm6, dm1, x8, x5, r10
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64; vshuffle x3, x3, x3, r2; vmac dm5, dm0, x6, x5, r10
-; ASM-NEXT:    vldb x10, [p0], #64; jnzd r18, r18, p7
+; ASM-NEXT:    vldb x10, [p0], #64; jnzd r16, r16, p7
 ; ASM-NEXT:    vldb.3d x8, [p0], d0 // Delay Slot 5
 ; ASM-NEXT:    vst.srs.4x dm4, s0, srssign0, [p2], #64; vldb x6, [p3], m4; vmul dm4, x2, x1, r8 // Delay Slot 4
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64; vst.srs.4x dm7, s0, srssign0, [p2], #64 // Delay Slot 3
 ; ASM-NEXT:    vst.srs.4x dm6, s0, srssign0, [p2], #64; vldb x10, [p0], #64; vaddmac dm3, dm3, dm4, x8, x3, r12 // Delay Slot 2
-; ASM-NEXT:    nopa ; vldb.3d x8, [p0], d0; vst.2d.srs.4x dm5, s0, srssign0, [p2], d3; add.nc lc, r16, #-3; nopm ; vaddmac dm0, dm0, dm4, x4, x3, r12 // Delay Slot 1
+; ASM-NEXT:    nopa ; vldb.3d x8, [p0], d0; vst.2d.srs.4x dm5, s0, srssign0, [p2], d3; add.nc lc, r6, #-3; nopm ; vaddmac dm0, dm0, dm4, x4, x3, r12 // Delay Slot 1
 ; ASM-NEXT:  // %bb.5: // %lastiter.stage1.top
 ; ASM-NEXT:    nopa ; vldb x6, [p3], m4; nops ; add.nc ls, pc, #.LBB0_6; vshuffle x3, x4, x4, r0; vaddmac dm1, dm1, dm4, x10, x3, r12
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64; nops ; add.nc le, pc, #.L_LEnd0; vshuffle x5, x3, x3, r2; vaddmac dm2, dm2, dm4, x6, x3, r12
 ; ASM-NEXT:    nopa ; vldb x10, [p0], #64; nops ; nopxm ; nopv
 ; ASM-NEXT:    nopa ; vldb.3d x8, [p0], d0; nops ; nopxm ; vmac dm3, dm3, x1, x5, r10
-; ASM-NEXT:    nopa ; vldb x6, [p3], m4; nops ; movx srssign0, #0; vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
+; ASM-NEXT:    nopa ; vldb x6, [p3], m4; nops ; nopx ; vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:  .LBB0_6: // %lastiter.stage1.inner.for.body57.i
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
 ; ASM-NEXT:    vlda.3d x4, [p1], d1; vldb x1, [p0], #64; nops ; nopx ; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
@@ -314,11 +314,11 @@ define weak_odr dso_local void @gemm_int8_opt_32_8_8(ptr noalias nonnull align 4
 ; ASM-NEXT:    nopa ; vldb x6, [p3], m4; nops ; nopx ; vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:  // %bb.7: // %lastiter.stage1.bottom
 ; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
-; ASM-NEXT:    vmac dm0, dm0, x6, x5, r10
-; ASM-NEXT:    nopx ; mov s0, r4; vmac dm3, dm3, x1, x5, r10
+; ASM-NEXT:    nopa ; nopx ; vmac dm0, dm0, x6, x5, r10
+; ASM-NEXT:    mov s0, r4; vmac dm3, dm3, x1, x5, r10
 ; ASM-NEXT:    vshuffle x3, x4, x4, r0; vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:    vshuffle x5, x3, x3, r2; vmac dm1, dm1, x8, x5, r10
-; ASM-NEXT:    mov srssign0, r6; vmac dm0, dm0, x6, x5, r10
+; ASM-NEXT:    vmac dm0, dm0, x6, x5, r10
 ; ASM-NEXT:    vmac dm3, dm3, x1, x5, r10
 ; ASM-NEXT:    vmac dm2, dm2, x10, x5, r10
 ; ASM-NEXT:    vmac dm1, dm1, x8, x5, r10

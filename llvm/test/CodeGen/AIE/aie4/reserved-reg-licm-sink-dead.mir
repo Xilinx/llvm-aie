@@ -36,8 +36,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
@@ -103,8 +101,6 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.4
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.4:
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsat
@@ -163,16 +159,12 @@ body:             |
   ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.3(0x40000000)
+  ; CHECK-NEXT:   successors: %bb.1(0x40000000), %bb.2(0x40000000)
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1
   ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 %v, %p, 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<32 x s8>))
   ; CHECK-NEXT:   PseudoJNZ %c, %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.3:
-  ; CHECK-NEXT:   successors: %bb.2(0x80000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 0
+  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.2:
   ; CHECK-NEXT:   $crsat = MOVX_mvx_cr_imm 1

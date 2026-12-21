@@ -241,7 +241,7 @@ define void @conv2d_opt_outerloop_out_mode_0(
 ; ASM-NEXT:    vlda x2, [p6], #64; vldb.popx x8, [p0, lf0, r24]; nops ; nopxm ; vaddmac dm0, dm0, dm2, x10, x4, r10
 ; ASM-NEXT:    vlda x4, [p6], #64; vldb.pop.3d x6, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle x10, x8, x6, r4; nopv
 ; ASM-NEXT:    vlda x2, [p6], #64; vldb.popx x8, [p0, lf0, r24]; nops ; nopxm ; nopv
-; ASM-NEXT:    vlda x4, [p6], #64; vldb.pop.3d x6, [p0, lf0, r24, d0]; nops ; movx srssign0, #0; vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x4, [p6], #64; vldb.pop.3d x6, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  .LBB0_9: // %lastiter.stage1.inner.for.body55.i
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
 ; ASM-NEXT:    vlda x2, [p6], #64; vldb.popx x8, [p0, lf0, r24]; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
@@ -250,9 +250,9 @@ define void @conv2d_opt_outerloop_out_mode_0(
 ; ASM-NEXT:  // %bb.10: // %lastiter.stage1.bottom
 ; ASM-NEXT:    vlda x2, [p6], #64; nopb ; movs dj0, r5; nopxm ; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vlda x4, [p6], #64; nopb ; nops ; or r12, r23, r23; vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda x2, [p6], #64; or r10, r21, r21; mov s0, r6; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x2, [p6], #64; nopb ; or r10, r21, r21; mov s0, r6; vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    lda p7, [sp, #-60]; vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8 // 4-byte Folded Reload
-; ASM-NEXT:    lda p6, [sp, #-64]; mov srssign0, r1; vmac dm0, dm0, x10, x2, r8 // 4-byte Folded Reload
+; ASM-NEXT:    lda p6, [sp, #-64]; vmac dm0, dm0, x10, x2, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    paddxm [sp], #-64; vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vmac dm0, dm0, x10, x2, r8
 ; ASM-NEXT:    vshuffle x10, x8, x6, r4; vmac dm1, dm1, x10, x4, r8

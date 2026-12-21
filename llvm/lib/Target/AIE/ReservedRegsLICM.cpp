@@ -11,9 +11,10 @@
 // This pass moves the writes of simplifiable reserved registers, e.g. the
 // modes, out of loops. For every such register a loop writes, it sinks the
 // last write of the exiting block to the exit if the loop does not read the
-// value it writes, and then hoists the writes to the preheader if they all
-// write the same invariant value and nothing reads the register before such a
-// write, in the loop or after it.
+// value it writes, or erases it if the exit does not read that value either.
+// It then hoists the writes to the preheader if they all write the same
+// invariant value and nothing reads the register before such a write, in the
+// loop or after it.
 //
 // TODO: A loop may also save a register, write it and restore it in every
 // iteration, e.g. for a scoped mode change. The save and the write could move
@@ -48,6 +49,8 @@ STATISTIC(NumHoistedWrites, "Number of writes of reserved registers hoisted "
                             "out of loops");
 STATISTIC(NumErasedWrites, "Number of writes of reserved registers erased "
                            "with an identical hoisted one");
+STATISTIC(NumDeadWrites, "Number of writes of reserved registers erased since "
+                         "neither their loop nor its exit reads them");
 
 static cl::opt<bool>
     MultiBlockLoops("aie-reserved-regs-licm-multi-block", cl::Hidden,
@@ -84,7 +87,8 @@ private:
   /// Sink the last write of \p Reg in the exiting block of \p L to the exit.
   /// That is safe if the loop does not read the value it writes: no
   /// instruction after it in the exiting block and no other successor of the
-  /// exiting block in \p L reads \p Reg first.
+  /// exiting block in \p L reads \p Reg first. If the exit does not read it
+  /// first either, erase the write.
   bool trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg);
 
   /// Replace the writes of \p Reg in \p L by a single write in the preheader.
@@ -248,8 +252,7 @@ void ReservedRegsLICM::runOnLoop(MachineLoop &L) {
 bool ReservedRegsLICM::trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg) {
   MachineBasicBlock *Exiting = L.getExitingBlock();
   MachineBasicBlock *Exit = L.getExitBlock();
-  if (!Exiting || !Exit ||
-      (!Exit->getSinglePredecessor() && !Exiting->canSplitCriticalEdge(Exit)))
+  if (!Exiting || !Exit)
     return false;
 
   MachineInstr *Last = nullptr;
@@ -275,7 +278,16 @@ bool ReservedRegsLICM::trySinkLastWriteOfReg(MachineLoop &L, MCRegister Reg) {
       return false;
     }
 
+  if (!getLiveIns(Reg).contains(Exit)) {
+    LLVM_DEBUG(dbgs() << "Erasing dead " << *Last);
+    Last->eraseFromParent();
+    ++NumDeadWrites;
+    return true;
+  }
+
   if (!Exit->getSinglePredecessor()) {
+    if (!Exiting->canSplitCriticalEdge(Exit))
+      return false;
     // Note SplitCriticalEdge will also update MachineLoopInfo.
     Exit = Exiting->SplitCriticalEdge(Exit, *this);
     assert(Exit);

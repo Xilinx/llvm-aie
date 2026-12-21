@@ -200,7 +200,7 @@ define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, pt
 ; ASM-NEXT:    nopa ; vldb x3, [p1], m4; nops ; add.nc le, pc, #.L_LEnd0; vshuffle x4, x6, x6, r16; nopv
 ; ASM-NEXT:    vlda.3d x1, [p1], d1; nopb ; nops ; nopx ; vshuffle x2, x1, x1, r18; nopv
 ; ASM-NEXT:    nopa ; vldb x10, [p0], #64; nops ; nopx ; vshuffle x0, x2, x2, r20; vmac dm3, dm3, x10, x4, r8
-; ASM-NEXT:    vlda.3d x8, [p0], d0; nopb ; nops ; movx srssign0, #0; vshuffle x6, x3, x3, r7; vmac dm2, dm2, x8, x4, r8
+; ASM-NEXT:    vlda.3d x8, [p0], d0; nopb ; nops ; nopx ; vshuffle x6, x3, x3, r7; vmac dm2, dm2, x8, x4, r8
 ; ASM-NEXT:  .LBB0_5: // %for.body100.lastiter
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
 ; ASM-NEXT:    nopa ; vldb x3, [p1], m4; nops ; nopx ; vshuffle x4, x6, x6, r16; vmac dm1, dm1, x10, x0, r8
@@ -211,13 +211,13 @@ define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, pt
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; ASM-NEXT:    lda p6, [sp, #-64]; nopb ; nops ; nopx ; vshuffle x4, x6, x6, r16; vmac dm1, dm1, x10, x0, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    paddxm [sp], #-64; nopb ; nops ; or r12, r24, r24; vshuffle x2, x1, x1, r18; vmac dm0, dm0, x8, x0, r8
-; ASM-NEXT:    or r10, r23, r23; vshuffle x0, x2, x2, r20; vmac dm3, dm3, x10, x4, r8
+; ASM-NEXT:    nopa ; nopb ; or r10, r23, r23; vshuffle x0, x2, x2, r20; vmac dm3, dm3, x10, x4, r8
 ; ASM-NEXT:    vshuffle x6, x3, x3, r7; vmac dm2, dm2, x8, x4, r8
 ; ASM-NEXT:    vshuffle x4, x6, x6, r16; vmac dm1, dm1, x10, x0, r8
 ; ASM-NEXT:    vshuffle x2, x1, x1, r18; vmac dm0, dm0, x8, x0, r8
 ; ASM-NEXT:    vshuffle x0, x2, x2, r20; vmac dm3, dm3, x10, x4, r8
 ; ASM-NEXT:    mov s0, r17; vmac dm2, dm2, x8, x4, r8
-; ASM-NEXT:    mov srssign0, r19; vmac dm1, dm1, x10, x0, r8
+; ASM-NEXT:    vmac dm1, dm1, x10, x0, r8
 ; ASM-NEXT:    mov r8, r21; vmac dm0, dm0, x8, x0, r8
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
