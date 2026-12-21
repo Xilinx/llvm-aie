@@ -229,45 +229,68 @@ void expandCopyBundles(ArrayRef<Register> VRegs, MachineRegisterInfo &MRI,
   repairLiveIntervals(RegistersToRepair, VRM, LRM, LIS);
 }
 
-/// Rewrite a full copy into multiple copies using the subregs in \p CopySubRegs
-void rewriteFullCopy(MachineInstr &CopyMI, LiveIntervals &LIS,
-                     const TargetInstrInfo &TII, const AIEBaseRegisterInfo &TRI,
-                     VirtRegMap &VRM, LiveRegMatrix &LRM) {
-  assert(CopyMI.isFullCopy());
-  SlotIndex CopyIndex = LIS.getInstructionIndex(CopyMI);
-  LLVM_DEBUG(dbgs() << "  Changing full copy at " << CopyIndex << ": "
-                    << CopyMI);
-  Register DstReg = CopyMI.getOperand(0).getReg();
-  Register SrcReg = CopyMI.getOperand(1).getReg();
-  LaneBitmask LiveSrcLanes = getLiveLanesAt(CopyIndex, SrcReg, LIS);
-  MachineRegisterInfo &MRI = CopyMI.getMF()->getRegInfo();
-  const std::set<int> CopySubRegs =
-      TRI.getSubRegSplit(MRI.getRegClass(DstReg)->getID());
+/// Insert before \p CopyMI one COPY per sub-register index in \p SubRegIdxs
+/// whose lanes are live in the source of \p CopyMI. If \p UndefFirst is set,
+/// the first inserted copy gets the read-undef flag. Returns the number of
+/// inserted copies.
+static unsigned insertSubRegCopies(MachineInstr &CopyMI,
+                                   const ArrayRef<int> SubRegIdxs,
+                                   const bool UndefFirst, LiveIntervals &LIS,
+                                   const TargetInstrInfo &TII,
+                                   const TargetRegisterInfo &TRI) {
+  const Register DstReg = CopyMI.getOperand(0).getReg();
+  const Register SrcReg = CopyMI.getOperand(1).getReg();
+  const LaneBitmask LiveSrcLanes =
+      getLiveLanesAt(LIS.getInstructionIndex(CopyMI), SrcReg, LIS);
 
-  unsigned AdditionalFlags = RegState::Undef;
-  SmallSet<Register, 8> RegistersToRepair;
-  for (int SubRegIdx : CopySubRegs) {
+  unsigned UndefFlag = UndefFirst ? RegState::Undef : 0;
+  unsigned NumCopies = 0;
+  for (const int SubRegIdx : SubRegIdxs) {
     if ((LiveSrcLanes & TRI.getSubRegIndexLaneMask(SubRegIdx)).none()) {
       LLVM_DEBUG(dbgs() << "        Skip undefined subreg "
                         << TRI.getSubRegIndexName(SubRegIdx) << "\n");
       continue;
     }
+    MachineInstr &PartCopy =
+        *BuildMI(*CopyMI.getParent(), CopyMI, CopyMI.getDebugLoc(),
+                 TII.get(TargetOpcode::COPY))
+             .addReg(DstReg, RegState::Define | UndefFlag, SubRegIdx)
+             .addReg(SrcReg, 0, SubRegIdx)
+             .getInstr();
+    // Only the first copy may read-undef the other lanes.
+    UndefFlag = 0;
+    ++NumCopies;
+    LLVM_DEBUG(dbgs() << "        to " << PartCopy);
+    LIS.InsertMachineInstrInMaps(PartCopy);
+  }
+  return NumCopies;
+}
 
-    MachineInstr *PartCopy =
-        BuildMI(*CopyMI.getParent(), CopyMI, CopyMI.getDebugLoc(),
-                TII.get(TargetOpcode::COPY))
-            .addReg(DstReg, RegState::Define | AdditionalFlags, SubRegIdx)
-            .addReg(SrcReg, 0, SubRegIdx)
-            .getInstr();
-    // Only for the first copy set the undefined flag
-    AdditionalFlags = 0;
+/// Rewrite a full copy into multiple copies using the split subregs of the
+/// destination register class.
+void rewriteFullCopy(MachineInstr &CopyMI, LiveIntervals &LIS,
+                     const TargetInstrInfo &TII, const AIEBaseRegisterInfo &TRI,
+                     VirtRegMap &VRM, LiveRegMatrix &LRM) {
+  assert(CopyMI.isFullCopy());
+  const SlotIndex CopyIndex = LIS.getInstructionIndex(CopyMI);
+  LLVM_DEBUG(dbgs() << "  Changing full copy at " << CopyIndex << ": "
+                    << CopyMI);
+  const Register DstReg = CopyMI.getOperand(0).getReg();
+  const Register SrcReg = CopyMI.getOperand(1).getReg();
+  const MachineRegisterInfo &MRI = CopyMI.getMF()->getRegInfo();
+  const std::set<int> &CopySubRegs =
+      TRI.getSubRegSplit(MRI.getRegClass(DstReg)->getID());
+  const SmallVector<int, 8> SubRegIdxs(CopySubRegs.begin(), CopySubRegs.end());
 
-    LLVM_DEBUG(dbgs() << "        to " << *PartCopy);
-    LIS.InsertMachineInstrInMaps(*PartCopy);
+  // The full copy defines all lanes of the destination, so the first part
+  // copy can read-undef the others.
+  SmallSet<Register, 8> RegistersToRepair;
+  if (insertSubRegCopies(CopyMI, SubRegIdxs, /*UndefFirst=*/true, LIS, TII,
+                         TRI)) {
     // Since we modified Source and Destination registers, we need to repair
     // both LiveIntervals
-    RegistersToRepair.insert(PartCopy->getOperand(1).getReg());
-    RegistersToRepair.insert(PartCopy->getOperand(0).getReg());
+    RegistersToRepair.insert(SrcReg);
+    RegistersToRepair.insert(DstReg);
   }
 
   LLVM_DEBUG(dbgs() << "  Erasing copy at " << CopyIndex << ": " << CopyMI
@@ -291,36 +314,20 @@ static void expandCompositeSubRegCopy(MachineInstr &CopyMI, LiveIntervals &LIS,
                                       const AIEBaseRegisterInfo &TRI,
                                       VirtRegMap &VRM, LiveRegMatrix &LRM) {
   assert(!CopyMI.isBundled() && "Expand copy bundles first");
-  MachineRegisterInfo &MRI = CopyMI.getMF()->getRegInfo();
-  const SlotIndex CopyIndex = LIS.getInstructionIndex(CopyMI);
-  LLVM_DEBUG(dbgs() << "  Expanding composite copy at " << CopyIndex << ": "
-                    << CopyMI);
+  const MachineRegisterInfo &MRI = CopyMI.getMF()->getRegInfo();
+  LLVM_DEBUG(dbgs() << "  Expanding composite copy at "
+                    << LIS.getInstructionIndex(CopyMI) << ": " << CopyMI);
   const Register DstReg = CopyMI.getOperand(0).getReg();
   const Register SrcReg = CopyMI.getOperand(1).getReg();
   const unsigned SubRegIdx = CopyMI.getOperand(0).getSubReg();
-  const LaneBitmask LiveSrcLanes = getLiveLanesAt(CopyIndex, SrcReg, LIS);
   const std::set<int> &SubRegSplit =
       TRI.getSubRegSplit(MRI.getRegClass(DstReg)->getID());
 
   // Only the first emitted copy may read-undef the other lanes, and only if
   // the original copy did.
-  unsigned UndefFlag = CopyMI.getOperand(0).isUndef() ? RegState::Undef : 0;
-  for (int SplitIdx : getCoveringSplitSubRegs(SubRegIdx, SubRegSplit, TRI)) {
-    if ((LiveSrcLanes & TRI.getSubRegIndexLaneMask(SplitIdx)).none()) {
-      LLVM_DEBUG(dbgs() << "        Skip undefined subreg "
-                        << TRI.getSubRegIndexName(SplitIdx) << "\n");
-      continue;
-    }
-    MachineInstr *PartCopy =
-        BuildMI(*CopyMI.getParent(), CopyMI, CopyMI.getDebugLoc(),
-                TII.get(TargetOpcode::COPY))
-            .addReg(DstReg, RegState::Define | UndefFlag, SplitIdx)
-            .addReg(SrcReg, 0, SplitIdx)
-            .getInstr();
-    UndefFlag = 0;
-    LIS.InsertMachineInstrInMaps(*PartCopy);
-    LLVM_DEBUG(dbgs() << "        to " << *PartCopy);
-  }
+  insertSubRegCopies(
+      CopyMI, getCoveringSplitSubRegs(SubRegIdx, SubRegSplit, TRI),
+      /*UndefFirst=*/CopyMI.getOperand(0).isUndef(), LIS, TII, TRI);
 
   LIS.RemoveMachineInstrFromMaps(CopyMI);
   CopyMI.eraseFromParent();
