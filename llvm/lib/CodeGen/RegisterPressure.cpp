@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2025 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -678,18 +678,22 @@ void PressureDiff::addPressureChange(VirtRegOrUnit VRegOrUnit, bool IsDec,
                                      const MachineRegisterInfo *MRI) {
   PSetIterator PSetI = MRI->getPressureSets(VRegOrUnit);
   int Weight = IsDec ? -PSetI.getWeight() : PSetI.getWeight();
-  ArrayRef<uint16_t> IgnoreRegPressureSets =
-      MRI->getTargetRegisterInfo()->getIgnoreRegPressureSets();
+  const TargetRegisterInfo *TRI = MRI->getTargetRegisterInfo();
+  ArrayRef<uint16_t> IgnoreRegPressureSets = TRI->getIgnoreRegPressureSets();
+  ArrayRef<unsigned> Ranks = TRI->getRegPressureSetRanks();
+  auto Rank = [&](unsigned PSet) { return Ranks.empty() ? PSet : Ranks[PSet]; };
   for (; PSetI.isValid(); ++PSetI) {
     // Find an existing entry in the pressure diff for this PSet.
+    unsigned PSetRank = Rank(*PSetI);
     PressureDiff::iterator I = nonconst_begin(), E = nonconst_end();
     for (; I != E && I->isValid(); ++I) {
-      if (I->getPSet() >= *PSetI)
+      if (Rank(I->getPSet()) >= PSetRank)
         break;
     }
-    // If all pressure sets are more constrained, skip the remaining PSets.
+    // Diff is full of better-ranked sets. Keep going: a later PSet can still
+    // rank higher. With ID ranks it simply will not fit.
     if (I == E)
-      break;
+      continue;
 
     // Ignore Reg Pressure Set ID
     if (is_contained(IgnoreRegPressureSets, *PSetI))
@@ -1231,6 +1235,7 @@ getUpwardPressureDelta(const MachineInstr *MI, /*const*/ PressureDiff &PDiff,
     if (MNew == MOld)
       continue;
     if (!Delta.CriticalMax.isValid()) {
+      CritIdx = 0;
       while (CritIdx != CritEnd && CriticalPSets[CritIdx].getPSet() < PSetID)
         ++CritIdx;
 

@@ -50,6 +50,7 @@ struct AIE4RegisterInfo : public AIE4GenRegisterInfo {
   const uint32_t *getCallPreservedMask(const MachineFunction &MF,
                                        CallingConv::ID /*CC*/) const override;
   bool isFifoPhysReg(const Register Reg) const override;
+  bool isFifoRegClass(const TargetRegisterClass &RC) const override;
   const TargetRegisterClass *getConstrainedRegClassForOperand(
       const MachineOperand &MO, const MachineRegisterInfo &MRI) const override;
 
