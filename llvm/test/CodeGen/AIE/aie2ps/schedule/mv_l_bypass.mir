@@ -22,8 +22,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: RET implicit $lr
     ; CHECK-NEXT: NOP
-    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x0, renamable $l8 = VMAX_LT_8_vaddSign0 killed renamable $x2, killed renamable $x4, implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x1 = VSEL_8 killed renamable $x6, killed renamable $x8, killed renamable $l8, implicit $crbf8conf, implicit $crfp8conf
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: DelayedSchedBarrier implicit killed $x0, implicit killed $x1
@@ -44,8 +44,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: RET implicit $lr
     ; CHECK-NEXT: NOP
-    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x0, renamable $l8 = VSUB_GE_8_vaddSign0 killed renamable $x2, killed renamable $x4, implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x1 = VSEL_8 killed renamable $x6, killed renamable $x8, killed renamable $l8, implicit $crbf8conf, implicit $crfp8conf
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: DelayedSchedBarrier implicit killed $x0, implicit killed $x1
@@ -66,8 +66,8 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: RET implicit $lr
     ; CHECK-NEXT: NOP
-    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x0, renamable $l8 = VABS_GTZ8_vaddSign0 killed renamable $x2, implicit $crbf8conf, implicit $crfp8conf, implicit $vaddsign0
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: renamable $x1 = VSEL_8 killed renamable $x6, killed renamable $x8, killed renamable $l8, implicit $crbf8conf, implicit $crfp8conf
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: DelayedSchedBarrier implicit killed $x0, implicit killed $x1
