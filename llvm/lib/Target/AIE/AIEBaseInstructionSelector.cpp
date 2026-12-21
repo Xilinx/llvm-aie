@@ -549,8 +549,23 @@ void AIEBaseInstructionSelector::carryCtrlRegs(MachineInstr &Reader,
     MIB.setInstr(*FirstRestore);
 }
 
+/// Mark undef the debug uses of \p Reg, whose value a fold takes away, and of
+/// the copies and bitcasts of it.
+static void undefDebugUsesOfFoldedValue(Register Reg,
+                                        MachineRegisterInfo &MRI) {
+  SmallVector<Register, 4> Worklist = {Reg};
+  while (!Worklist.empty()) {
+    const Register Value = Worklist.pop_back_val();
+    MRI.markUsesInDebugValueAsUndef(Value);
+    for (const MachineInstr &Use : MRI.use_nodbg_instructions(Value))
+      if ((Use.isCopy() || Use.getOpcode() == TargetOpcode::G_BITCAST) &&
+          Use.getOperand(0).getReg().isVirtual())
+        Worklist.push_back(Use.getOperand(0).getReg());
+  }
+}
+
 void AIEBaseInstructionSelector::fixDebugUsesOfFoldedLoad(
-    MachineInstr &LoadOp, Register LoadResult, MachineInstr &Dest, bool Delayed,
+    MachineInstr &LoadOp, MachineInstr &Dest, bool Delayed,
     MachineRegisterInfo &MRI) {
   if (Delayed) {
     SmallVector<MachineInstr *, 4> DebugUses;
@@ -585,15 +600,7 @@ void AIEBaseInstructionSelector::fixDebugUsesOfFoldedLoad(
     for (MachineInstr *MI : reverse(DebugUses))
       MI->moveBefore(&Dest);
   }
-  for (Register Reg = LoadResult;;) {
-    MRI.markUsesInDebugValueAsUndef(Reg);
-    const MachineInstr *Def = MRI.getVRegDef(Reg);
-    if (!Def || Def == &LoadOp ||
-        !(Def->isCopy() || Def->getOpcode() == TargetOpcode::G_BITCAST))
-      break;
-    Reg = Def->getOperand(1).getReg();
-  }
-  MRI.markUsesInDebugValueAsUndef(LoadOp.getOperand(0).getReg());
+  undefDebugUsesOfFoldedValue(LoadOp.getOperand(0).getReg(), MRI);
 }
 
 void AIEBaseInstructionSelector::addSplitMemOperands(
@@ -1131,7 +1138,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
 
   assert(ConvOp && "Expected SSA.");
 
-  if (StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+  if (StoreI.getParent() != ConvOp->getParent() ||
+      !MRI.hasOneNonDBGUse(ConvResult))
     return false;
 
   // The fused VST.CONV executes at the store.
@@ -1240,8 +1248,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_CONV(
 
   NewInstr.cloneMemRefs(AMInfo->MemI);
 
-  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, CONVI, InsertionPoint == &CONVI,
-                           MRI);
+  fixDebugUsesOfFoldedLoad(*LoadOp, CONVI, InsertionPoint == &CONVI, MRI);
   CONVI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -1344,7 +1351,7 @@ bool AIEBaseInstructionSelector::selectG_AIE_LOAD_UNPACK(
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, TRI.getUnpackSignCtrlReg(),
                          SignReg);
 
-  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UNPACKI, !ShouldAdvanceOp, MRI);
+  fixDebugUsesOfFoldedLoad(*LoadOp, UNPACKI, !ShouldAdvanceOp, MRI);
   UNPACKI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -1454,15 +1461,18 @@ AIEBaseInstructionSelector::getNoSideEffectsOpcode(unsigned Opcode) const {
 
 // Make an instruction that a fused instruction replaces, trivially dead, for
 // instruction selection to erase it: drop its side effects and give its defs,
-// which the fused instruction now defines, new virtual registers.
+// which the fused instruction now defines, new virtual registers. The debug
+// uses of a def that the fused instruction does not define become undef.
 void AIEBaseInstructionSelector::makeDeadMI(MachineInstr &MI,
                                             MachineRegisterInfo &MRI) {
   if (auto NoSEOpcode = getNoSideEffectsOpcode(MI.getOpcode()))
     MI.setDesc(TII.get(*NoSEOpcode));
 
   for (auto *Def = MI.defs().begin(); Def != MI.defs().end(); ++Def) {
-    Register NewReg = MRI.cloneVirtualRegister(Def->getReg());
-    Def->setReg(NewReg);
+    const Register OldReg = Def->getReg();
+    Def->setReg(MRI.cloneVirtualRegister(OldReg));
+    if (MRI.def_empty(OldReg))
+      undefDebugUsesOfFoldedValue(OldReg, MRI);
   }
   // This helper cannot make this instruction trivially dead, e.g. a volatile
   // load, and need to be erased explicitly.

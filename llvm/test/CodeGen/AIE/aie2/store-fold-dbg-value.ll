@@ -23,9 +23,27 @@ define void @srs_store(ptr %d, <16 x i64> %acc, i32 %sh) {
   ret void
 }
 
+define void @srs_store_and_dbg_value(ptr %d, <16 x i64> %acc, i32 %sh) !dbg !5 {
+; CHECK-LABEL: srs_store_and_dbg_value:
+; CHECK:       .Lfunc_begin1:
+; CHECK-NEXT:    .file 1 "/" "store-fold-dbg-value.c"
+; CHECK-NEXT:    .loc 1 1 0 prologue_end
+; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; CHECK-NEXT:    nopa ; mov s0, r0
+; CHECK-NEXT:    vst.srs.s8.s32 cm0, s0, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp0:
+  %v = call <32 x i8> @llvm.aie2.I256.v32.acc32.srs(<16 x i64> %acc, i32 %sh, i32 1), !dbg !6
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !7, metadata !DIExpression()), !dbg !6
+  store <32 x i8> %v, ptr %d, align 32, !dbg !6
+  ret void, !dbg !6
+}
+
 define void @srs_bitcast_store(ptr %d, <16 x i64> %acc, i32 %sh) {
 ; CHECK-LABEL: srs_bitcast_store:
-; CHECK:       .Lfunc_begin1:
+; CHECK:       .Lfunc_begin2:
 ; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
 ; CHECK-NEXT:    nopa ; mov s0, r0
 ; CHECK-NEXT:    vst.srs.s8.s32 cm0, s0, [p0, #0]
@@ -38,9 +56,27 @@ define void @srs_bitcast_store(ptr %d, <16 x i64> %acc, i32 %sh) {
   ret void
 }
 
+define void @srs_bitcast_store_and_dbg_value(ptr %d, <16 x i64> %acc, i32 %sh) !dbg !8 {
+; CHECK-LABEL: srs_bitcast_store_and_dbg_value:
+; CHECK:       .Lfunc_begin3:
+; CHECK-NEXT:    .loc 1 2 0 prologue_end
+; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; CHECK-NEXT:    nopa ; mov s0, r0
+; CHECK-NEXT:    vst.srs.s8.s32 cm0, s0, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp1:
+  %v = call <32 x i8> @llvm.aie2.I256.v32.acc32.srs(<16 x i64> %acc, i32 %sh, i32 1), !dbg !9
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !10, metadata !DIExpression()), !dbg !9
+  %b = bitcast <32 x i8> %v to <16 x i16>, !dbg !9
+  store <16 x i16> %b, ptr %d, align 32, !dbg !9
+  ret void, !dbg !9
+}
+
 define void @pack_store(ptr %d, <32 x i16> %x) {
 ; CHECK-LABEL: pack_store:
-; CHECK:       .Lfunc_begin2:
+; CHECK:       .Lfunc_begin4:
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
@@ -52,28 +88,26 @@ define void @pack_store(ptr %d, <32 x i16> %x) {
   ret void
 }
 
-define void @pack_store_and_dbg_value(ptr %d, <32 x i16> %x) !dbg !5 {
+define void @pack_store_and_dbg_value(ptr %d, <32 x i16> %x) !dbg !11 {
 ; CHECK-LABEL: pack_store_and_dbg_value:
-; CHECK:       .Lfunc_begin3:
-; CHECK-NEXT:    .file 1 "/" "store-fold-dbg-value.c"
-; CHECK-NEXT:    .loc 1 1 0 prologue_end
-; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
-; CHECK-NEXT:    nopx
-; CHECK-NEXT:    vpack.s8.s16 wh0, x0
+; CHECK:       .Lfunc_begin5:
+; CHECK-NEXT:    .loc 1 3 0 prologue_end
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp0:
-; CHECK-NEXT:    vst wh0, [p0, #0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp1:
-  %v = call <32 x i8> @llvm.aie2.pack.I8.I16(<32 x i16> %x, i32 1), !dbg !6
-  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !7, metadata !DIExpression()), !dbg !6
-  store <32 x i8> %v, ptr %d, align 32, !dbg !6
-  ret void, !dbg !6
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vst.pack.s8.s16 x0, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp2:
+  %v = call <32 x i8> @llvm.aie2.pack.I8.I16(<32 x i16> %x, i32 1), !dbg !12
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !13, metadata !DIExpression()), !dbg !12
+  store <32 x i8> %v, ptr %d, align 32, !dbg !12
+  ret void, !dbg !12
 }
 
 define void @conv_store(ptr %d, <8 x i64> %f) {
 ; CHECK-LABEL: conv_store:
-; CHECK:       .Lfunc_begin4:
+; CHECK:       .Lfunc_begin6:
 ; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
@@ -85,22 +119,21 @@ define void @conv_store(ptr %d, <8 x i64> %f) {
   ret void
 }
 
-define void @conv_store_and_dbg_value(ptr %d, <8 x i64> %f) !dbg !8 {
+define void @conv_store_and_dbg_value(ptr %d, <8 x i64> %f) !dbg !14 {
 ; CHECK-LABEL: conv_store_and_dbg_value:
-; CHECK:       .Lfunc_begin5:
-; CHECK-NEXT:    .loc 1 2 0 prologue_end
-; CHECK-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
-; CHECK-NEXT:    nopx
-; CHECK-NEXT:    vconv.bf16.fp32 wh0, bml0
+; CHECK:       .Lfunc_begin7:
+; CHECK-NEXT:    .loc 1 4 0 prologue_end
+; CHECK-NEXT:    ret lr
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp2:
-; CHECK-NEXT:    vst wh0, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    vst.conv.bf16.fp32 bml0, [p0, #0]
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:  .Ltmp3:
-  %v = call <16 x bfloat> @llvm.aie2.v16accfloat.to.v16bf16(<8 x i64> %f), !dbg !9
-  call void @llvm.dbg.value(metadata <16 x bfloat> %v, metadata !10, metadata !DIExpression()), !dbg !9
-  store <16 x bfloat> %v, ptr %d, align 32, !dbg !9
-  ret void, !dbg !9
+  %v = call <16 x bfloat> @llvm.aie2.v16accfloat.to.v16bf16(<8 x i64> %f), !dbg !15
+  call void @llvm.dbg.value(metadata <16 x bfloat> %v, metadata !16, metadata !DIExpression()), !dbg !15
+  store <16 x bfloat> %v, ptr %d, align 32, !dbg !15
+  ret void, !dbg !15
 }
 
 declare <32 x i8> @llvm.aie2.I256.v32.acc32.srs(<16 x i64>, i32, i32)
@@ -116,11 +149,17 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !3 = !DISubroutineType(types: !2)
 !2 = !{null}
 !4 = !DIBasicType(name: "v256", size: 256, encoding: DW_ATE_signed)
-!5 = distinct !DISubprogram(name: "pack_store_and_dbg_value", scope: !1, file: !1, line: 1, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!5 = distinct !DISubprogram(name: "srs_store_and_dbg_value", scope: !1, file: !1, line: 1, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
 !6 = !DILocation(line: 1, scope: !5)
 !7 = !DILocalVariable(name: "v", scope: !5, file: !1, line: 1, type: !4)
-!8 = distinct !DISubprogram(name: "conv_store_and_dbg_value", scope: !1, file: !1, line: 2, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!8 = distinct !DISubprogram(name: "srs_bitcast_store_and_dbg_value", scope: !1, file: !1, line: 2, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
 !9 = !DILocation(line: 2, scope: !8)
 !10 = !DILocalVariable(name: "v", scope: !8, file: !1, line: 2, type: !4)
+!11 = distinct !DISubprogram(name: "pack_store_and_dbg_value", scope: !1, file: !1, line: 3, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!12 = !DILocation(line: 3, scope: !11)
+!13 = !DILocalVariable(name: "v", scope: !11, file: !1, line: 3, type: !4)
+!14 = distinct !DISubprogram(name: "conv_store_and_dbg_value", scope: !1, file: !1, line: 4, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!15 = !DILocation(line: 4, scope: !14)
+!16 = !DILocalVariable(name: "v", scope: !14, file: !1, line: 4, type: !4)
 !5000 = !{i32 2, !"Debug Info Version", i32 3}
 !5001 = !{i32 7, !"Dwarf Version", i32 4}

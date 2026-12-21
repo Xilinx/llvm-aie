@@ -599,8 +599,7 @@ bool AIE2PInstructionSelector::selectG_AIE_LOAD_UPS(
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2P::upsSign0, SignReg);
 
-  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
-                           MRI);
+  fixDebugUsesOfFoldedLoad(*LoadOp, UPSI, InsertionPoint == &UPSI, MRI);
   UPSI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -2553,7 +2552,8 @@ bool AIE2PInstructionSelector::canCombinePACK(MachineInstr &MemOp,
                                               MachineRegisterInfo &MRI) {
   Register PackResult = (MemOp.uses().begin())->getReg();
 
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(PackResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(PackResult))
     return false;
 
   std::optional<APInt> NoImmediate = {};
@@ -2567,7 +2567,8 @@ bool AIE2PInstructionSelector::canCombineSRS(MachineInstr &MemOp,
                                              MachineInstr &CombOp,
                                              MachineRegisterInfo &MRI) {
   Register SrsResult = (MemOp.uses().begin())->getReg();
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(SrsResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(SrsResult))
     return false;
 
   const std::optional<APInt> NoImmediate = {};
@@ -3830,7 +3831,8 @@ bool AIE2PInstructionSelector::selectVST_FIFO_CONV(MachineInstr &StoreI,
   assert(ConvOp && "Expected SSA.");
 
   if (!canCombineCONVStore(StoreI, *ConvOp) ||
-      StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+      StoreI.getParent() != ConvOp->getParent() ||
+      !MRI.hasOneNonDBGUse(ConvResult))
     return false;
 
   const std::optional<APInt> NoImmediate = {};
