@@ -46,8 +46,8 @@ define void @sigmoid_templated(i20 %0, <32 x i16> %1) {
 ; ASM-NEXT:    vbcst.32 x4, r0
 ; ASM-NEXT:    vbcst.16 x10, r0
 ; ASM-NEXT:    mova p0, #0; mov r0, p0
-; ASM-NEXT:    vlda.ups.4x cml6, s0, upssign0, [p0, #0]
-; ASM-NEXT:    vlda.ups.4x cml6, s0, upssign0, [p0, #0]; mov r3, r8
+; ASM-NEXT:    vlda.ups.4x cmh7, s0, upssign0, [p0, #0]
+; ASM-NEXT:    vlda.ups.4x cmh7, s0, upssign0, [p0, #0]; mov r3, r8
 ; ASM-NEXT:    movxm p1, ##_ZN11sigmoid_lutILj0ELj256EE7data_abE
 ; ASM-NEXT:    mova r8, #0; movxm r2, #32704
 ; ASM-NEXT:    vbcst.32 x2, r8
@@ -55,8 +55,8 @@ define void @sigmoid_templated(i20 %0, <32 x i16> %1) {
 ; ASM-NEXT:    movx crupsmode, #1; vbcst.16 x6, r2
 ; ASM-NEXT:    movxm r2, #16256
 ; ASM-NEXT:    movx crsrsmode, #1; vbcst.16 x8, r2
-; ASM-NEXT:    vsrs.2x x11, cml6, s0, srssign0; mov r2, p1
-; ASM-NEXT:    vsrs.2x x11, cml6, s0, srssign0; vbcst.32 x7, r0
+; ASM-NEXT:    vsrs.2x x11, cmh7, s0, srssign0; mov r2, p1
+; ASM-NEXT:    vsrs.2x x11, cmh7, s0, srssign0; vbcst.32 x7, r0
 ; ASM-NEXT:    or r16, r8, r8; vbcst.32 x5, r2
 ; ASM-NEXT:    vsel.32 x5, x5, x7, r16
 ; ASM-NEXT:    vmin_ge.32 x7, r16, x11, x2, vaddsign0
@@ -71,22 +71,22 @@ define void @sigmoid_templated(i20 %0, <32 x i16> %1) {
 ; ASM-NEXT:    vldb.4x32.lo wl11, wl11; vmov wh1, wl2
 ; ASM-NEXT:    vlda wl1, [p0, #0]; vmov wh3, wl4; vclr dm0
 ; ASM-NEXT:    vmov bmlh4, x2
-; ASM-NEXT:    add.nc ls, pc, #.LBB0_1; vshuffle x7, x11, x1, r8; vadd.f dm2, dm7, dm0, r8
-; ASM-NEXT:    mova r1, #2; add.nc le, pc, #.L_LEnd0; vconv.fp32.bf16 cml7, x1
+; ASM-NEXT:    add.nc ls, pc, #.LBB0_1; vshuffle x7, x11, x1, r8; vadd.f dm7, dm5, dm0, r8
+; ASM-NEXT:    mova r1, #2; add.nc le, pc, #.L_LEnd0; vconv.fp32.bf16 cml5, x1
 ; ASM-NEXT:    mova p1, #0; add.nc lc, r1, #-1; vshuffle x7, x7, x2, r8; vmac.f cml1, cml4, x1, x4, r8
 ; ASM-NEXT:  .LBB0_1: // %_ZN3aie15parallel_lookupIjNS_3lutILj4EjjEELNS_6detail14lut_oor_policyE0EE5fetchITkNS_6VectorENS_6vectorIsLj16EEELj16EEENS7_IjXT0_EEERKT_.exit
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    vlda.ups.4x cml6, s0, upssign0, [p0, #0]; nopb ; nops ; nopx ; vconv.fp32.bf16 bmll4, wl7; nopv
-; ASM-NEXT:    vlda.ups.4x cml6, s0, upssign0, [p0, #0]; vshuffle x7, x2, x1, r8; vadd.f dm2, dm5, dm0, r8
+; ASM-NEXT:    vlda.ups.4x cmh7, s0, upssign0, [p0, #0]; nopb ; nops ; nopx ; vconv.fp32.bf16 bmll4, wl7; nopv
+; ASM-NEXT:    vlda.ups.4x cmh7, s0, upssign0, [p0, #0]; vshuffle x7, x2, x1, r8; vadd.f dm5, dm5, dm0, r8
 ; ASM-NEXT:    vconv.fp32.bf16 cml5, x1
 ; ASM-NEXT:    vshuffle x11, x11, x2, r8
-; ASM-NEXT:    vconv.bf16.fp32 x11, cml2; vconv.fp32.bf16 bmll4, wl7
+; ASM-NEXT:    vconv.bf16.fp32 x11, cml7; vconv.fp32.bf16 bmll4, wl7
 ; ASM-NEXT:    vmac.f cml1, cml4, x2, x11, r8
 ; ASM-NEXT:    vconv.bf16.fp32 wl3, bmll1
 ; ASM-NEXT:    vlt.bf16 r29, x11, x6
-; ASM-NEXT:    vconv.bf16.fp32 x11, cml2; vge.bf16 r22, x11, x8
-; ASM-NEXT:    vsrs.2x x11, cml6, s0, srssign0; vsel.16 x9, x3, x0, r29
-; ASM-NEXT:    vsrs.2x x11, cml6, s0, srssign0; vsel.16 x7, x9, x2, r22
+; ASM-NEXT:    vconv.bf16.fp32 x11, cml5; vge.bf16 r22, x11, x8
+; ASM-NEXT:    vsrs.2x x11, cmh7, s0, srssign0; vsel.16 x9, x3, x0, r29
+; ASM-NEXT:    vsrs.2x x11, cmh7, s0, srssign0; vsel.16 x7, x9, x2, r22
 ; ASM-NEXT:    vlt.bf16 r29, x11, x2
 ; ASM-NEXT:    vconv.bf16.fp32 wl1, bmll1; vge.bf16 r22, x11, x2
 ; ASM-NEXT:    vst wl7, [p1], #32; vmin_ge.32 x7, r16, x11, x2, vaddsign0
@@ -101,20 +101,20 @@ define void @sigmoid_templated(i20 %0, <32 x i16> %1) {
 ; ASM-NEXT:    vldb.4x32.lo wl11, wl11
 ; ASM-NEXT:    vlda wl1, [p0, #0]; vst wl9, [p1], #32
 ; ASM-NEXT:    nop
-; ASM-NEXT:    vshuffle x7, x11, x1, r8; vadd.f dm2, dm7, dm0, r8
-; ASM-NEXT:    vconv.fp32.bf16 cml7, x1
+; ASM-NEXT:    vshuffle x7, x11, x1, r8; vadd.f dm7, dm5, dm0, r8
+; ASM-NEXT:    vconv.fp32.bf16 cml5, x1
 ; ASM-NEXT:  .L_LEnd0:
 ; ASM-NEXT:    nopa ; nopb ; nops ; nopx ; vshuffle x7, x7, x2, r8; vmac.f cml1, cml4, x1, x4, r8
 ; ASM-NEXT:  // %bb.2: // %_ZN30elementwise_sigmoid_multi_iterI8bfloat16E14seg2_apply_lutIN3aie15parallel_lookupIjNS3_3lutILj4EjjEELNS3_6detail14lut_oor_policyE0EEEEEvPU3AS5S0_PU3AS5sPU3AS6S0_iRT_.exit.unr-lcssa
 ; ASM-NEXT:    nopa ; nopx ; vconv.fp32.bf16 bmll4, wl7
-; ASM-NEXT:    vshuffle x7, x2, x1, r8; vadd.f dm2, dm5, dm0, r8
+; ASM-NEXT:    vshuffle x7, x2, x1, r8; vadd.f dm5, dm5, dm0, r8
 ; ASM-NEXT:    vconv.fp32.bf16 cml5, x1
 ; ASM-NEXT:    vshuffle x11, x11, x2, r8
-; ASM-NEXT:    vconv.bf16.fp32 x11, cml2; vconv.fp32.bf16 bmll4, wl7
+; ASM-NEXT:    vconv.bf16.fp32 x11, cml7; vconv.fp32.bf16 bmll4, wl7
 ; ASM-NEXT:    mov r8, r3; vmac.f cml1, cml4, x2, x11, r8
 ; ASM-NEXT:    vconv.bf16.fp32 wl3, bmll1
 ; ASM-NEXT:    vlt.bf16 r29, x11, x6
-; ASM-NEXT:    vconv.bf16.fp32 x11, cml2; vge.bf16 r22, x11, x8
+; ASM-NEXT:    vconv.bf16.fp32 x11, cml5; vge.bf16 r22, x11, x8
 ; ASM-NEXT:    vsel.16 x9, x3, x0, r29
 ; ASM-NEXT:    vsel.16 x7, x9, x2, r22
 ; ASM-NEXT:    vlt.bf16 r29, x11, x2

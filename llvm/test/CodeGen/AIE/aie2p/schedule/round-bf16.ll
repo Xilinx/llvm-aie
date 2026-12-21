@@ -29,15 +29,16 @@ define weak_odr dso_local void @_ZN17elementwise_unaryI8bfloat1617elementwise_ro
 ; CHECK-NEXT: Args:
 ; CHECK-NEXT:   - String:          Schedule found
 ; CHECK-NEXT:   - Pipeliner:       postpipeliner
-; CHECK-NEXT:   - II:              '33'
+; CHECK-NEXT:   - II:              '24'
 ; CHECK-NEXT:   - NS:              '2'
 ; CHECK-NEXT:   - Loop:            bb.1.for.body.i
 ; CHECK-NEXT:   - Prologue:        bb.0.entry
-; CHECK-NEXT:   - PrologueBundles: '43'
+; CHECK-NEXT:   - PrologueBundles: '30'
 ; CHECK-NEXT:   - Epilogue:        bb.2._ZN44aie_pipeliner_force_prepipeliner_loop_policy3runILj2EZN17elementwise_unaryI8bfloat1617elementwise_roundIS2_E14round_params_tIS2_EE3runEPS2_S8_R26elementwise_unary_params_tIS6_EEUliE_EEviOT0_.exit
-; CHECK-NEXT:   - EpilogueBundles: '8'
-; CHECK-NEXT:   - VregMode:        Physical
-; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_99_1_0_NodeNum
+; CHECK-NEXT:   - EpilogueBundles: '16'
+; CHECK-NEXT:   - VregMode:        Virtual
+; CHECK-NEXT:   - SchedHeuristic:  Config_48_1_0_NodeNum_Run3
+; CHECK-NEXT:   - AllocHeuristic:  scarce register class scoring
 ; CHECK-NEXT: ...
 entry:
   %0 = load i32, ptr %params, align 64, !tbaa !7
