@@ -26,6 +26,7 @@ body:             |
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: $sf, $p2, $r26 = VST_FLUSH_d_normal_flush killed $sf, killed $p2, killed $r26, implicit-def $srfifo_of
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP

@@ -43,6 +43,7 @@ body:             |
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: ST_s16_idx_imm killed $r0, killed $p0, 0, implicit-def $pe2_ads, implicit $pe2_ads
     ; CHECK-NEXT: NOP
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: VST_SRS_4x_dmw_sts_srs_y_idx_imm_srsSign1 killed $y0, killed $s0, killed $p1, 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
@@ -65,8 +66,8 @@ body:             |
     ; CHECK: liveins: $r0, $r1, $p0, $p1
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: ST_s16_idx_imm killed $r0, killed $p0, 0, implicit-def $pe2_ads, implicit $pe2_ads :: (store (s16) into %ir.a)
-    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: ST_TM_idx_imm killed $r1, killed $p1, 0 :: (store (s32) into %ir.b)
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
@@ -92,6 +93,7 @@ body:             |
     ; CHECK: liveins: $r0, $r2, $p0, $p2, $p3, $r26, $sf
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: ST_s16_idx_imm killed $r0, killed $p0, 0, implicit-def $pe2_ads, implicit $pe2_ads :: (store (s16) into %stack.0)
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: $sf, $p2, $r26 = VST_FLUSH_d_normal_flush killed $sf, killed $p2, killed $r26, implicit-def $srfifo_of :: (store (s512) into %stack.1)
     ; CHECK-NEXT: NOP
@@ -120,6 +122,7 @@ body:             |
     ; CHECK: liveins: $r0, $r2, $p0, $p2, $p3, $r26, $sf, $dma4, $l0
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: ST_s16_idx_imm $r0, killed $p0, 0, implicit-def $pe2_ads, implicit $pe2_ads :: (store (s16) into %stack.0)
+    ; CHECK-NEXT: NOP
     ; CHECK-NEXT: NOP
     ; CHECK-NEXT: $sf, $p2, $r26 = VST_PUSH_272_CONV_mxfp4_fp32_dmy_sts_fifo_conv_mxfp4x_normal_push_mDM_imm killed $sf, killed $dma4, killed $l0, killed $p2, killed $r26, implicit-def $srf2bflags, implicit-def $srfifo_of, implicit $crf2bconvsat, implicit $crf2bmask, implicit $crrnd :: (store (s512) into %stack.1)
     ; CHECK-NEXT: NOP
