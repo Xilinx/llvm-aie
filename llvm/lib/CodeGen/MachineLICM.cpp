@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2023-2024 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2023-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -78,6 +78,12 @@ HoistConstStores("hoist-const-stores",
 static cl::opt<bool> HoistConstLoads("hoist-const-loads",
                                      cl::desc("Hoist invariant loads"),
                                      cl::init(true), cl::Hidden);
+
+static cl::opt<bool>
+    PostRAHoistSubLoops("machinelicm-postra-subloops",
+                        cl::desc("Post-RA MachineLICM also hoists out of "
+                                 "sub-loops, each loop after its sub-loops"),
+                        cl::Hidden);
 
 // The default threshold of 100 (i.e. if target block is 100 times hotter)
 // is based on empirical data on a single target and is subject to tuning.
@@ -410,7 +416,20 @@ bool MachineLICMImpl::run(MachineFunction &MF) {
   if (HoistConstLoads)
     InitializeLoadsHoistableLoops();
 
-  SmallVector<MachineLoop *, 8> Worklist(MLI->begin(), MLI->end());
+  bool HoistSubLoops =
+      !PreRegAlloc && (PostRAHoistSubLoops.getNumOccurrences()
+                           ? PostRAHoistSubLoops
+                           : ST.enablePostRAMachineLICMSubLoops());
+  // The worklist is consumed from the back, so with a pre-order list every
+  // loop is processed after its sub-loops and an invariant can be hoisted
+  // again from the enclosing loop.
+  SmallVector<MachineLoop *, 8> Worklist;
+  for (MachineLoop *L : *MLI) {
+    if (HoistSubLoops)
+      append_range(Worklist, L->getLoopsInPreorder());
+    else
+      Worklist.push_back(L);
+  }
   while (!Worklist.empty()) {
     MachineLoop *CurLoop = Worklist.pop_back_val();
 
@@ -595,13 +614,16 @@ void MachineLICMImpl::ProcessMI(MachineInstr *MI, BitVector &RUDefs,
 /// Walk the specified region of the CFG and hoist loop invariants out to the
 /// preheader.
 void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
-  MachineBasicBlock *Preheader = getOrCreatePreheader(CurLoop);
+  MachineBasicBlock *Preheader = CurLoop->getParentLoop()
+                                     ? CurLoop->getLoopPreheader()
+                                     : getOrCreatePreheader(CurLoop);
   if (!Preheader)
     return;
 
   unsigned NumRegUnits = TRI->getNumRegUnits();
   BitVector RUDefs(NumRegUnits);     // RUs defined once in the loop.
   BitVector RUClobbers(NumRegUnits); // RUs defined more than once.
+  BitVector LiveInRUs(NumRegUnits);
 
   SmallVector<CandidateInfo, 32> Candidates;
   SmallDenseSet<int> StoredFIs;
@@ -644,9 +666,10 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
       auto LiveInUnit = (*RUI).first;
       LaneBitmask UnitMask = (*RUI).second;
       // Check if the livein lanes overlap with the lanes touched by LiveInUnit
-      if ((UnitMask & LiveInMask).any() &&
-          RUDefs.test(static_cast<unsigned>(LiveInUnit))) {
-        RUClobbers.set(static_cast<unsigned>(LiveInUnit));
+      if ((UnitMask & LiveInMask).any()) {
+        LiveInRUs.set(static_cast<unsigned>(LiveInUnit));
+        if (RUDefs.test(static_cast<unsigned>(LiveInUnit)))
+          RUClobbers.set(static_cast<unsigned>(LiveInUnit));
       }
     }
   }
@@ -665,6 +688,21 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
         TermRUs.set(static_cast<unsigned>(Unit));
     }
   }
+
+  auto IsReadBefore = [&](MachineInstr &DefMI, Register Reg) {
+    MachineBasicBlock *DefMBB = DefMI.getParent();
+    for (MachineBasicBlock *BB : CurLoop->getBlocks()) {
+      if (BB != DefMBB && MDTU->getDomTree().dominates(DefMBB, BB))
+        continue;
+      for (MachineInstr &MI : *BB) {
+        if (&MI == &DefMI)
+          break;
+        if (MI.readsRegister(Reg, TRI))
+          return true;
+      }
+    }
+    return false;
+  };
 
   // Now evaluate whether the potential candidates qualify.
   // 1. Check if the candidate defined register is defined by another
@@ -693,6 +731,32 @@ void MachineLICMImpl::HoistRegionPostRA(MachineLoop *CurLoop) {
       continue;
 
     MachineInstr *MI = Candidate.MI;
+    for (const MachineOperand &MO : MI->all_defs()) {
+      Register Reg = MO.getReg();
+      if (!Reg)
+        continue;
+      if (MRI->isReserved(Reg) && !MRI->isConstantPhysReg(Reg)) {
+        SpeculationState = SpeculateUnknown;
+        if (!IsGuaranteedToExecute(MI->getParent(), CurLoop) ||
+            IsReadBefore(*MI, Reg)) {
+          Safe = false;
+          break;
+        }
+      }
+      for (MCRegUnit Unit : TRI->regunits(Reg)) {
+        if (LiveInRUs.test(static_cast<unsigned>(Unit)) ||
+            TermRUs.test(static_cast<unsigned>(Unit))) {
+          Safe = false;
+          break;
+        }
+      }
+      if (!Safe)
+        break;
+    }
+
+    if (!Safe)
+      continue;
+
     for (const MachineOperand &MO : MI->all_uses()) {
       if (!MO.getReg())
         continue;
