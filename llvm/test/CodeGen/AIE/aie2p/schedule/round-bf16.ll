@@ -8,7 +8,7 @@
 ; Extracted from mllib Round/RoundBf16_0 (aie2p).
 ;
 ; RUN: llc -O2 -mtriple=aie2p -aie-enable-prepipeliner=false \
-; RUN:   -aie-presched-follows-skip-pipeliner=false \
+; RUN:   -aie-force-postpipeliner -aie-presched-follows-skip-pipeliner=false \
 ; RUN:   -pass-remarks-output=- -pass-remarks-filter=pipeliner \
 ; RUN:   %s -o /dev/null | FileCheck %s
 
@@ -22,39 +22,22 @@ declare void @llvm.aie2p.set.ctrl.reg(i32, i32) #0
 
 ; Function Attrs: mustprogress noinline
 define weak_odr dso_local void @_ZN17elementwise_unaryI8bfloat1617elementwise_roundIS0_E14round_params_tIS0_EE3runEPS0_S6_R26elementwise_unary_params_tIS4_E(ptr noalias %ifm, ptr noalias %ofm, ptr nonnull align 64 dereferenceable(64) %params) local_unnamed_addr #1 comdat align 2 {
-; CHECK: --- !Analysis
-; CHECK-NEXT: Pass:            pipeliner
-; CHECK-NEXT: Name:            schedule
-; CHECK-NEXT: Function:        _ZN17elementwise_unaryI8bfloat1617elementwise_roundIS0_E14round_params_tIS0_EE3runEPS0_S6_R26elementwise_unary_params_tIS4_E
-; CHECK-NEXT: Args:
-; CHECK-NEXT:   - String:          'Schedule found with Initiation Interval: '
-; CHECK-NEXT:   - II:              '23'
-; CHECK-NEXT:   - String:          ', MaxStageCount: '
-; CHECK-NEXT:   - MaxStageCount:   '1'
-; CHECK-NEXT:   - NS:              '2'
-; CHECK-NEXT:   - BasicBlock:      for.body.i
-; CHECK-NEXT: ...
-; CHECK: --- !Passed
-; CHECK-NEXT: Pass:            pipeliner
-; CHECK-NEXT: Name:            schedule
-; CHECK-NEXT: Function:        _ZN17elementwise_unaryI8bfloat1617elementwise_roundIS0_E14round_params_tIS0_EE3runEPS0_S6_R26elementwise_unary_params_tIS4_E
-; CHECK-NEXT: Args:
-; CHECK-NEXT:   - String:          'Pipelined succesfully!'
-; CHECK-NEXT: ...
 ; CHECK: --- !Passed
 ; CHECK-NEXT: Pass:            pipeliner
 ; CHECK-NEXT: Name:            schedule
 ; CHECK-NEXT: Function:        _ZN17elementwise_unaryI8bfloat1617elementwise_roundIS0_E14round_params_tIS0_EE3runEPS0_S6_R26elementwise_unary_params_tIS4_E
 ; CHECK-NEXT: Args:
 ; CHECK-NEXT:   - String:          Schedule found
-; CHECK-NEXT:   - Pipeliner:       prepipeliner
-; CHECK-NEXT:   - II:              '23'
+; CHECK-NEXT:   - Pipeliner:       postpipeliner
+; CHECK-NEXT:   - II:              '33'
 ; CHECK-NEXT:   - NS:              '2'
 ; CHECK-NEXT:   - Loop:            bb.1.for.body.i
 ; CHECK-NEXT:   - Prologue:        bb.0.entry
-; CHECK-NEXT:   - PrologueBundles: '28'
-; CHECK-NEXT:   - Epilogue:        bb.2
-; CHECK-NEXT:   - EpilogueBundles: '20'
+; CHECK-NEXT:   - PrologueBundles: '43'
+; CHECK-NEXT:   - Epilogue:        bb.2._ZN44aie_pipeliner_force_prepipeliner_loop_policy3runILj2EZN17elementwise_unaryI8bfloat1617elementwise_roundIS2_E14round_params_tIS2_EE3runEPS2_S8_R26elementwise_unary_params_tIS6_EEUliE_EEviOT0_.exit
+; CHECK-NEXT:   - EpilogueBundles: '8'
+; CHECK-NEXT:   - VregMode:        Physical
+; CHECK-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_99_1_0_NodeNum
 ; CHECK-NEXT: ...
 entry:
   %0 = load i32, ptr %params, align 64, !tbaa !7
