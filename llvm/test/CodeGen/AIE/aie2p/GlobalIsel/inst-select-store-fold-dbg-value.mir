@@ -75,13 +75,12 @@ body:             |
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:vec1024 = COPY $y2
     ; CHECK-NEXT: %sh:er = COPY $r0
     ; CHECK-NEXT: %acc:acc1024 = COPY [[COPY1]]
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, !8, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, !10, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
+    ; CHECK-NEXT: DBG_VALUE $noreg, $noreg, !11, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
     ; CHECK-NEXT: $crsrsmode = MOV_scalar_imm11_pseudo 0
     ; CHECK-NEXT: [[COPY2:%[0-9]+]]:es = COPY %sh
-    ; CHECK-NEXT: %v:vec256 = VSRS_4x_mv_w_srs_cm_srsSign1 %acc, [[COPY2]], implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
-    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !8, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
-    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !10, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
-    ; CHECK-NEXT: DBG_VALUE %v, $noreg, !11, !DIExpression(), debug-location !DILocation(line: 1, scope: !4)
-    ; CHECK-NEXT: VST_dmw_sts_w_idx_imm %v, [[COPY]], 0 :: (store (<16 x s16>))
+    ; CHECK-NEXT: VST_SRS_4x_dm_sts_srs_cm_idx_imm_srsSign1 %acc, [[COPY2]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s16>))
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $crsrsmode
     %0:ptrregbank(p0) = COPY $p0
     %1:vregbank(<32 x s32>) = COPY $y2

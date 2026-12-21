@@ -1718,8 +1718,7 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
         .addReg(High512)
         .addImm(AIE2::sub_512_hi);
 
-    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI.getOperand(2).getReg(), UPSI,
-                             Delayed, MRI);
+    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI, Delayed, MRI);
     UPSI.eraseFromParent();
 
     if (!constrainSelectedInstRegOperands(*LoadLower, TII, TRI, RBI) ||
@@ -1778,8 +1777,7 @@ bool AIE2InstructionSelector::select512BitG_AIE_LOAD_UPS(
         .addReg(High512)
         .addImm(AIE2::sub_512_hi);
 
-    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI.getOperand(2).getReg(), UPSI,
-                             Delayed, MRI);
+    fixDebugUsesOfFoldedLoad(AMInfo.MemI, UPSI, Delayed, MRI);
     UPSI.eraseFromParent();
 
     if (!constrainSelectedInstRegOperands(*LoadLower, TII, TRI, RBI) ||
@@ -1877,8 +1875,7 @@ bool AIE2InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2::crUPSSign, SignReg);
 
-  fixDebugUsesOfFoldedLoad(AMInfo->MemI, LoadResult, UPSI,
-                           InsertionPoint == &UPSI, MRI);
+  fixDebugUsesOfFoldedLoad(AMInfo->MemI, UPSI, InsertionPoint == &UPSI, MRI);
   UPSI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -2794,7 +2791,8 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_PACK(MachineInstr &StoreI,
   assert(PackOp && "Expected SSA.");
 
   if (!canCombinePACK(StoreI, *PackOp, MRI) ||
-      StoreI.getParent() != PackOp->getParent() || !MRI.hasOneUse(PackResult))
+      StoreI.getParent() != PackOp->getParent() ||
+      !MRI.hasOneNonDBGUse(PackResult))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic
@@ -2961,7 +2959,8 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_SRS(MachineInstr &StoreI,
   assert(SrsOp && "Expected SSA.");
 
   if (!canCombineSRSUPS(StoreI, *SrsOp) ||
-      StoreI.getParent() != SrsOp->getParent() || !MRI.hasOneUse(SrsResult))
+      StoreI.getParent() != SrsOp->getParent() ||
+      !MRI.hasOneNonDBGUse(SrsResult))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic

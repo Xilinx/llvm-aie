@@ -25,9 +25,30 @@ define void @srs_store(ptr %d, <32 x i32> %acc, i32 %sh) {
   ret void
 }
 
+define void @srs_store_and_dbg_value(ptr %d, <32 x i32> %acc, i32 %sh) !dbg !5 {
+; CHECK-LABEL: srs_store_and_dbg_value:
+; CHECK:       .Lfunc_begin1:
+; CHECK-NEXT:    .file 1 "/" "store-fold-dbg-value.c"
+; CHECK-NEXT:    .loc 1 1 0 prologue_end
+; CHECK-NEXT:    nops ; mov crsrsmode, #0
+; CHECK-NEXT:    vmov bmll0, x4
+; CHECK-NEXT:  .Ltmp0:
+; CHECK-NEXT:    ret lr; vmov bmlh0, x5
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    vst.srs.4x cml0, s0, srssign1, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp1:
+  %v = call <32 x i8> @llvm.aie2p.I256.v32.acc32.srs(<32 x i32> %acc, i32 %sh, i32 1), !dbg !6
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !7, metadata !DIExpression()), !dbg !6
+  store <32 x i8> %v, ptr %d, align 32, !dbg !6
+  ret void, !dbg !6
+}
+
 define void @srs_bitcast_store(ptr %d, <32 x i32> %acc, i32 %sh) {
 ; CHECK-LABEL: srs_bitcast_store:
-; CHECK:       .Lfunc_begin1:
+; CHECK:       .Lfunc_begin2:
 ; CHECK-NEXT:    nops ; mov crsrsmode, #0
 ; CHECK-NEXT:    vmov bmll0, x4
 ; CHECK-NEXT:    ret lr; vmov bmlh0, x5
@@ -42,9 +63,30 @@ define void @srs_bitcast_store(ptr %d, <32 x i32> %acc, i32 %sh) {
   ret void
 }
 
+define void @srs_bitcast_store_and_dbg_value(ptr %d, <32 x i32> %acc, i32 %sh) !dbg !8 {
+; CHECK-LABEL: srs_bitcast_store_and_dbg_value:
+; CHECK:       .Lfunc_begin3:
+; CHECK-NEXT:    .loc 1 2 0 prologue_end
+; CHECK-NEXT:    nops ; mov crsrsmode, #0
+; CHECK-NEXT:    vmov bmll0, x4
+; CHECK-NEXT:  .Ltmp2:
+; CHECK-NEXT:    ret lr; vmov bmlh0, x5
+; CHECK-NEXT:    mov s0, r0
+; CHECK-NEXT:    vst.srs.4x cml0, s0, srssign1, [p0, #0]
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:    nop
+; CHECK-NEXT:  .Ltmp3:
+  %v = call <32 x i8> @llvm.aie2p.I256.v32.acc32.srs(<32 x i32> %acc, i32 %sh, i32 1), !dbg !9
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !10, metadata !DIExpression()), !dbg !9
+  %b = bitcast <32 x i8> %v to <16 x i16>, !dbg !9
+  store <16 x i16> %b, ptr %d, align 32, !dbg !9
+  ret void, !dbg !9
+}
+
 define void @pack_store(ptr %d, <32 x i16> %x) {
 ; CHECK-LABEL: pack_store:
-; CHECK:       .Lfunc_begin2:
+; CHECK:       .Lfunc_begin4:
 ; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
 ; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    nop
@@ -56,28 +98,27 @@ define void @pack_store(ptr %d, <32 x i16> %x) {
   ret void
 }
 
-define void @pack_store_and_dbg_value(ptr %d, <32 x i16> %x) !dbg !5 {
+define void @pack_store_and_dbg_value(ptr %d, <32 x i16> %x) !dbg !11 {
 ; CHECK-LABEL: pack_store_and_dbg_value:
-; CHECK:       .Lfunc_begin3:
-; CHECK-NEXT:    .file 1 "/" "store-fold-dbg-value.c"
-; CHECK-NEXT:    .loc 1 1 0 prologue_end
+; CHECK:       .Lfunc_begin5:
+; CHECK-NEXT:    .loc 1 3 0 prologue_end
 ; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; CHECK-NEXT:    nopx
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mov crpacksize, #1
-; CHECK-NEXT:    vpack wh0, x0, packsign1
+; CHECK-NEXT:  .Ltmp4:
+; CHECK-NEXT:    vst.pack x0, packsign1, [p0, #0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp0:
-; CHECK-NEXT:    vst wh0, [p0, #0]
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp1:
-  %v = call <32 x i8> @llvm.aie2p.pack.I512.I8.I16(<32 x i16> %x, i32 1), !dbg !6
-  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !7, metadata !DIExpression()), !dbg !6
-  store <32 x i8> %v, ptr %d, align 32, !dbg !6
-  ret void, !dbg !6
+; CHECK-NEXT:  .Ltmp5:
+  %v = call <32 x i8> @llvm.aie2p.pack.I512.I8.I16(<32 x i16> %x, i32 1), !dbg !12
+  call void @llvm.dbg.value(metadata <32 x i8> %v, metadata !13, metadata !DIExpression()), !dbg !12
+  store <32 x i8> %v, ptr %d, align 32, !dbg !12
+  ret void, !dbg !12
 }
 
 define void @conv_store(ptr %d, <16 x float> %f) {
 ; CHECK-LABEL: conv_store:
-; CHECK:       .Lfunc_begin4:
+; CHECK:       .Lfunc_begin6:
 ; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
 ; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    vmov bmll0, x0
@@ -89,27 +130,27 @@ define void @conv_store(ptr %d, <16 x float> %f) {
   ret void
 }
 
-define void @conv_store_and_dbg_value(ptr %d, <16 x float> %f) !dbg !8 {
+define void @conv_store_and_dbg_value(ptr %d, <16 x float> %f) !dbg !14 {
 ; CHECK-LABEL: conv_store_and_dbg_value:
-; CHECK:       .Lfunc_begin5:
-; CHECK-NEXT:    .loc 1 2 0 prologue_end
-; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; vmov bmll0, x0; nopv
+; CHECK:       .Lfunc_begin7:
+; CHECK-NEXT:    .loc 1 4 0 prologue_end
+; CHECK-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
 ; CHECK-NEXT:    nopx
-; CHECK-NEXT:    vconv.bf16.fp32 wh0, bmll0
+; CHECK-NEXT:    vmov bmll0, x0
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp2:
-; CHECK-NEXT:    vst wh0, [p0, #0]
+; CHECK-NEXT:  .Ltmp6:
+; CHECK-NEXT:    vst.conv.bf16.fp32 bmll0, [p0, #0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp3:
-  %v = call <16 x bfloat> @llvm.aie2p.v16accfloat.to.v16bf16(<16 x float> %f), !dbg !9
-  call void @llvm.dbg.value(metadata <16 x bfloat> %v, metadata !10, metadata !DIExpression()), !dbg !9
-  store <16 x bfloat> %v, ptr %d, align 32, !dbg !9
-  ret void, !dbg !9
+; CHECK-NEXT:  .Ltmp7:
+  %v = call <16 x bfloat> @llvm.aie2p.v16accfloat.to.v16bf16(<16 x float> %f), !dbg !15
+  call void @llvm.dbg.value(metadata <16 x bfloat> %v, metadata !16, metadata !DIExpression()), !dbg !15
+  store <16 x bfloat> %v, ptr %d, align 32, !dbg !15
+  ret void, !dbg !15
 }
 
 define void @conv_push(ptr %d, <64 x float> %f, <32 x i32> %fifo, i32 %avail) {
 ; CHECK-LABEL: conv_push:
-; CHECK:       .Lfunc_begin6:
+; CHECK:       .Lfunc_begin8:
 ; CHECK-NEXT:    nops ; mov p1, sp
 ; CHECK-NEXT:    padda [p1], #-256
 ; CHECK-NEXT:    vlda bmhh0, [p1, #192]
@@ -134,12 +175,12 @@ define void @conv_push(ptr %d, <64 x float> %f, <32 x i32> %fifo, i32 %avail) {
   ret void
 }
 
-define void @conv_push_and_dbg_value(ptr %d, <64 x float> %f, <32 x i32> %fifo, i32 %avail) !dbg !11 {
+define void @conv_push_and_dbg_value(ptr %d, <64 x float> %f, <32 x i32> %fifo, i32 %avail) !dbg !17 {
 ; CHECK-LABEL: conv_push_and_dbg_value:
-; CHECK:       .Lfunc_begin7:
+; CHECK:       .Lfunc_begin9:
 ; CHECK-NEXT:    .loc 1 0 0
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopx ; mov p1, sp; nopv
-; CHECK-NEXT:    padda [p1], #-256; nopx
+; CHECK-NEXT:    nops ; mov p1, sp
+; CHECK-NEXT:    padda [p1], #-256
 ; CHECK-NEXT:    vlda bmhh0, [p1, #192]
 ; CHECK-NEXT:    vlda bmhl0, [p1, #128]
 ; CHECK-NEXT:    vlda bmlh0, [p1, #64]
@@ -148,25 +189,22 @@ define void @conv_push_and_dbg_value(ptr %d, <64 x float> %f, <32 x i32> %fifo, 
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
+; CHECK-NEXT:    or r26, r0, r0
+; CHECK-NEXT:  .Ltmp8:
+; CHECK-NEXT:    .loc 1 5 0 prologue_end
+; CHECK-NEXT:    movs p2, p0; ret lr
+; CHECK-NEXT:    vst.push.576.conv.bfp16ebs8.fp32 dm0, [p2, sf, r26]; vmov sfl, x4
+; CHECK-NEXT:    vmov sfh, x5
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp4:
-; CHECK-NEXT:    .loc 1 3 0 prologue_end
-; CHECK-NEXT:    vconv.bfp16ebs8.fp32 ex0, dm0
-; CHECK-NEXT:  .Ltmp5:
-; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    vmov sfl, x4
-; CHECK-NEXT:    movs p2, p0; or r26, r0, r0; vmov sfh, x5
-; CHECK-NEXT:    vst.push.576 ex0, [p2, sf, r26]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:  .Ltmp6:
-  %v = call { <64 x i8>, <8 x i8> } @llvm.aie2p.v64accfloat.to.v64bfp16ebs8(<64 x float> %f), !dbg !12
-  %vm = extractvalue { <64 x i8>, <8 x i8> } %v, 0, !dbg !12
-  %ve = extractvalue { <64 x i8>, <8 x i8> } %v, 1, !dbg !12
-  call void @llvm.dbg.value(metadata <64 x i8> %vm, metadata !13, metadata !DIExpression()), !dbg !12
-  %r = call { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.st.push.576.bfp16(ptr %d, <64 x i8> %vm, <8 x i8> %ve, <32 x i32> %fifo, i32 %avail), !dbg !12
-  ret void, !dbg !12
+; CHECK-NEXT:  .Ltmp9:
+  %v = call { <64 x i8>, <8 x i8> } @llvm.aie2p.v64accfloat.to.v64bfp16ebs8(<64 x float> %f), !dbg !18
+  %vm = extractvalue { <64 x i8>, <8 x i8> } %v, 0, !dbg !18
+  %ve = extractvalue { <64 x i8>, <8 x i8> } %v, 1, !dbg !18
+  call void @llvm.dbg.value(metadata <64 x i8> %vm, metadata !19, metadata !DIExpression()), !dbg !18
+  %r = call { ptr, <32 x i32>, i32 } @llvm.aie2p.fifo.st.push.576.bfp16(ptr %d, <64 x i8> %vm, <8 x i8> %ve, <32 x i32> %fifo, i32 %avail), !dbg !18
+  ret void, !dbg !18
 }
 
 declare <32 x i8> @llvm.aie2p.I256.v32.acc32.srs(<32 x i32>, i32, i32)
@@ -184,14 +222,20 @@ declare void @llvm.dbg.value(metadata, metadata, metadata)
 !3 = !DISubroutineType(types: !2)
 !2 = !{null}
 !4 = !DIBasicType(name: "v256", size: 256, encoding: DW_ATE_signed)
-!5 = distinct !DISubprogram(name: "pack_store_and_dbg_value", scope: !1, file: !1, line: 1, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!5 = distinct !DISubprogram(name: "srs_store_and_dbg_value", scope: !1, file: !1, line: 1, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
 !6 = !DILocation(line: 1, scope: !5)
 !7 = !DILocalVariable(name: "v", scope: !5, file: !1, line: 1, type: !4)
-!8 = distinct !DISubprogram(name: "conv_store_and_dbg_value", scope: !1, file: !1, line: 2, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!8 = distinct !DISubprogram(name: "srs_bitcast_store_and_dbg_value", scope: !1, file: !1, line: 2, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
 !9 = !DILocation(line: 2, scope: !8)
 !10 = !DILocalVariable(name: "v", scope: !8, file: !1, line: 2, type: !4)
-!11 = distinct !DISubprogram(name: "conv_push_and_dbg_value", scope: !1, file: !1, line: 3, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!11 = distinct !DISubprogram(name: "pack_store_and_dbg_value", scope: !1, file: !1, line: 3, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
 !12 = !DILocation(line: 3, scope: !11)
 !13 = !DILocalVariable(name: "v", scope: !11, file: !1, line: 3, type: !4)
+!14 = distinct !DISubprogram(name: "conv_store_and_dbg_value", scope: !1, file: !1, line: 4, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!15 = !DILocation(line: 4, scope: !14)
+!16 = !DILocalVariable(name: "v", scope: !14, file: !1, line: 4, type: !4)
+!17 = distinct !DISubprogram(name: "conv_push_and_dbg_value", scope: !1, file: !1, line: 5, type: !3, unit: !0, spFlags: DISPFlagDefinition | DISPFlagOptimized)
+!18 = !DILocation(line: 5, scope: !17)
+!19 = !DILocalVariable(name: "v", scope: !17, file: !1, line: 5, type: !4)
 !5000 = !{i32 2, !"Debug Info Version", i32 3}
 !5001 = !{i32 7, !"Dwarf Version", i32 4}

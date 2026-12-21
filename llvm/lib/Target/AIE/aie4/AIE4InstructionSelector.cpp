@@ -2045,7 +2045,8 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
       ConvOpcode != AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_INDEXED)
     return false;
 
-  if (StoreI.getParent() != ConvOp->getParent() || !MRI.hasOneUse(ConvResult))
+  if (StoreI.getParent() != ConvOp->getParent() ||
+      !MRI.hasOneNonDBGUse(ConvResult))
     return false;
 
   // The fused VST.CONV defines the post-incremented index of the SRC_AUTOINC
@@ -3193,7 +3194,8 @@ bool AIE4InstructionSelector::canCombinePACK(MachineInstr &MemOp,
                                              MachineRegisterInfo &MRI) {
   Register PackResult = (MemOp.uses().begin())->getReg();
 
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(PackResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(PackResult))
     return false;
 
   std::optional<APInt> NoImmediate = {};
@@ -6933,8 +6935,7 @@ bool AIE4InstructionSelector::selectG_AIE_LOAD_UPS(
   if (!ConstantSign)
     setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE4::upsSign0, SignReg);
 
-  fixDebugUsesOfFoldedLoad(*LoadOp, LoadResult, UPSI, InsertionPoint == &UPSI,
-                           MRI);
+  fixDebugUsesOfFoldedLoad(*LoadOp, UPSI, InsertionPoint == &UPSI, MRI);
   UPSI.eraseFromParent();
 
   if (!constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI))
@@ -8107,7 +8108,8 @@ bool AIE4InstructionSelector::canCombineSRS(MachineInstr &MemOp,
                                             MachineInstr &CombOp,
                                             MachineRegisterInfo &MRI) {
   Register SrsResult = (MemOp.uses().begin())->getReg();
-  if (MemOp.getParent() != CombOp.getParent() || !MRI.hasOneUse(SrsResult))
+  if (MemOp.getParent() != CombOp.getParent() ||
+      !MRI.hasOneNonDBGUse(SrsResult))
     return false;
 
   const std::optional<APInt> NoImmediate = {};

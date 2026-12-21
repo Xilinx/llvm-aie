@@ -149,9 +149,8 @@ public:
   /// \p Dest if \p Delayed: the debug uses of the pointers that \p LoadOp
   /// increments then move to \p Dest, after their new definition, or become
   /// undef if their variable gets another value before \p Dest.
-  void fixDebugUsesOfFoldedLoad(MachineInstr &LoadOp, Register LoadResult,
-                                MachineInstr &Dest, bool Delayed,
-                                MachineRegisterInfo &MRI);
+  void fixDebugUsesOfFoldedLoad(MachineInstr &LoadOp, MachineInstr &Dest,
+                                bool Delayed, MachineRegisterInfo &MRI);
   AddressingModeInfo createAddressModeInfo(MachineInstr &MemI,
                                            MachineOperand &SrcDstOp,
                                            MachineOperand &PtrOp,
