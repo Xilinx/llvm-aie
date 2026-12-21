@@ -142,6 +142,7 @@ def ZACC_DML : FuncUnit;
 
 // Bypasses
 def MV_Bypass : Bypass;
+def MV_L_Bypass : Bypass;
 def VEC_Bypass : Bypass;
 
 // Itineraries
@@ -2689,9 +2690,6 @@ def II_VUPS_4x_mv_ups_x2d_upsSign0 : InstrItinClass;
 def II_VUPS_4x_mv_ups_x2d_upsSign1 : InstrItinClass;
 def II_XOR : InstrItinClass;
 
-// HAND-CRAFTED BYPASSES AND ITINERARIES
-include "ExtraItinDecls.td"
-// END HAND-CRAFTED BYPASSES AND ITINERARIES
 
 def AIE2PSItineraries : ProcessorItineraries<
 [
@@ -2809,8 +2807,8 @@ ZACC_DML,
 ],[
 // Bypasses
 MV_Bypass,
-VEC_Bypass,
 MV_L_Bypass,
+VEC_Bypass,
 ],[
 // Itineraries
 
@@ -4905,10 +4903,10 @@ InstrItinData<II_VABS_GTZ32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L
 InstrItinData<II_VABS_GTZ32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_abs__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_nX__vaddSign0
-InstrItinData<II_VABS_GTZ8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VABS_GTZ8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_abs__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_nX__vaddSign1
-InstrItinData<II_VABS_GTZ8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VABS_GTZ8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__vec__vaddmac__mDMv__vmac_acc1_add_d__vmac_acc1_comp1__add__mDMv__vmac_acc2_add_reg_d__vmac_acc2_comp1__add_reg__mDMm__vmul_cm_core__vmul_cm_core_X_QX__vacc_cm_core
 InstrItinData<II_VADDMAC_vaddmac_vmul_cm_core_X_QX, [PrefixCycle<FEY_RW_L0_PORT>, PrefixCycle<VCTRL_IN>, SimpleCycle<VCTRL_SUB0_CG1U>, EmptyCycles<1>, PrefixCycle<CRSHMODEH__DUMMY>, PrefixCycle<CRSHMODEL__DUMMY>, SimpleCycle<VCTRL_EPSA_SUBTRACT_ACC>, PrefixCycle<ACC_B_IN>, PrefixCycle<ACC_B_INH>, PrefixCycle<ACC_B_INL>, PrefixCycle<DM_RM_L0_PORT>, PrefixCycle<DM_RV_L0_PORT>, PrefixCycle<PSA_MMODEH>, SimpleCycle<PSA_SUMH__A>, PrefixCycle<PSA_ACCH_IN>, SimpleCycle<PSA_ACCL_IN>, PrefixCycle<ACC_R>, SimpleCycle<DM_WV_L0_PORT>], [/*dst*/6, /*acc1*/4, /*acc2*/4, /*s1*/1, /*s2*/1, /*acc*/1, /*srSparse_of*/2], [/*dst*/VEC_Bypass, /*acc1*/VEC_Bypass, /*acc2*/VEC_Bypass, /*s1*/NoBypass, /*s2*/NoBypass, /*acc*/NoBypass]>,
@@ -5313,7 +5311,7 @@ InstrItinData<II_VADDSUB_16, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2
 InstrItinData<II_VADDSUB_32, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_add_select__vaddsub__vec_mask_in__vec_mask_in64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VADDSUB_8, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_Bypass]>,
+InstrItinData<II_VADDSUB_8, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_L_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_add__vadd__vec_size__vec_size32__vec_add_mX__vec_add_nX
 InstrItinData<II_VADD_16, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
@@ -5424,7 +5422,7 @@ InstrItinData<II_VBNEG_LTZ_s16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_
 InstrItinData<II_VBNEG_LTZ_s32, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_not__vbneg_ltz__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_nX
-InstrItinData<II_VBNEG_LTZ_s8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VBNEG_LTZ_s8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_log__vbor__vec_add_mX__vec_add_nX__vec_size16
 InstrItinData<II_VBOR, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
@@ -5496,7 +5494,7 @@ InstrItinData<II_VEQZ_16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>]
 InstrItinData<II_VEQZ_32, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_eqz__vec_cmp_out__vec_cmp_out64__mLm__vec_add_nX
-InstrItinData<II_VEQZ_8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VEQZ_8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_L_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_nlf_16
 InstrItinData<II_VEXP2_bf16, [SimpleCycle<DM_RM_L0_PORT>], [/*dst*/2, /*src*/1], [/*dst*/MV_Bypass, /*src*/NoBypass]>,
@@ -5610,22 +5608,22 @@ InstrItinData<II_VGE_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_
 InstrItinData<II_VGE_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_compare__vge__vec_cmp_out__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VGE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VGE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_compare__vge__vec_cmp_out__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VGE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VGE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_compare__vge_bf16__vec_cmp_out32__vec_add_mX__vec_add_nX
 InstrItinData<II_VGE_bf16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_compare__vge_bf8__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VGE_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VGE_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_compare__vge_fp16__vec_cmp_out32__vec_add_mX__vec_add_nX
 InstrItinData<II_VGE_fp16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_compare__vge_fp8__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VGE_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VGE_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_insert__vec_insert_src__vec_insert_src_R__s2v_wide_16__mInsertIdxRed__mIdxImm0
 InstrItinData<II_VINSERT_16_mIdxImm0, [], [/*dst*/2, /*s1*/1, /*src*/1], [/*dst*/MV_Bypass, /*s1*/MV_Bypass, /*src*/NoBypass]>,
@@ -6243,22 +6241,22 @@ InstrItinData<II_VLT_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_
 InstrItinData<II_VLT_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_compare__vlt__vec_cmp_out__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VLT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VLT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_compare__vlt__vec_cmp_out__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VLT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VLT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_compare__vlt_bf16__vec_cmp_out32__vec_add_mX__vec_add_nX
 InstrItinData<II_VLT_bf16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_compare__vlt_bf8__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VLT_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VLT_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_compare__vlt_fp16__vec_cmp_out32__vec_add_mX__vec_add_nX
 InstrItinData<II_VLT_fp16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_compare__vlt_fp8__vec_cmp_out64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VLT_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VLT_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*cmp*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*cmp*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__vec__vmac__mDMv__vmac_acc1_add_d__vmac_acc1_comp1__add__mDMv__vmul_cm_core__vmul_cm_core_X_QX__vacc_cm_core
 InstrItinData<II_VMAC_vmac_vmul_cm_core_X_QX, [PrefixCycle<FEY_RW_L0_PORT>, PrefixCycle<VCTRL_IN>, SimpleCycle<VCTRL_SUB0_CG1U>, EmptyCycles<1>, PrefixCycle<CRSHMODEH__DUMMY>, PrefixCycle<CRSHMODEL__DUMMY>, SimpleCycle<VCTRL_EPSA_SUBTRACT_ACC>, PrefixCycle<ACC2_SHH>, PrefixCycle<ACC2_SLH>, PrefixCycle<ACC_B_INH>, PrefixCycle<ACC_B_INL>, PrefixCycle<DM_RV_L0_PORT>, PrefixCycle<PSA_MMODEH>, SimpleCycle<PSA_SUMH__A>, PrefixCycle<PSA_ACCH_IN>, SimpleCycle<PSA_ACCL_IN>, PrefixCycle<ACC_R>, SimpleCycle<DM_WV_L0_PORT>], [/*dst*/6, /*acc1*/4, /*s1*/1, /*s2*/1, /*acc*/1, /*srSparse_of*/2], [/*dst*/VEC_Bypass, /*acc1*/VEC_Bypass, /*s1*/NoBypass, /*s2*/NoBypass, /*acc*/NoBypass]>,
@@ -6339,10 +6337,10 @@ InstrItinData<II_VMAXDIFF_LT_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCyc
 InstrItinData<II_VMAXDIFF_LT_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmaxdiff_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VMAXDIFF_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAXDIFF_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmaxdiff_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VMAXDIFF_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAXDIFF_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmax_lt__vec_cmp_out_single__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX__vaddSign0
 InstrItinData<II_VMAX_LT_16_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
@@ -6357,22 +6355,22 @@ InstrItinData<II_VMAX_LT_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L
 InstrItinData<II_VMAX_LT_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmax_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VMAX_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAX_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmax_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VMAX_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAX_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_min_max__vmax_lt_bf16__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX
 InstrItinData<II_VMAX_LT_bf16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_min_max__vmax_lt_bf8__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX
-InstrItinData<II_VMAX_LT_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAX_LT_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_min_max__vmax_lt_fp16__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX
 InstrItinData<II_VMAX_LT_fp16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_min_max__vmax_lt_fp8__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX
-InstrItinData<II_VMAX_LT_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMAX_LT_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmin_ge__vec_cmp_out_single__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX__vaddSign0
 InstrItinData<II_VMIN_GE_16_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
@@ -6387,22 +6385,22 @@ InstrItinData<II_VMIN_GE_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L
 InstrItinData<II_VMIN_GE_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmin_ge__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VMIN_GE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMIN_GE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vmin_ge__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VMIN_GE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMIN_GE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_min_max__vmin_ge_bf16__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX
 InstrItinData<II_VMIN_GE_bf16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_min_max__vmin_ge_bf8__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX
-InstrItinData<II_VMIN_GE_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMIN_GE_bf8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f16_min_max__vmin_ge_fp16__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX
 InstrItinData<II_VMIN_GE_fp16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_f8_min_max__vmin_ge_fp8__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX
-InstrItinData<II_VMIN_GE_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VMIN_GE_fp8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__alu__mv_scd_slotX__mv_scd_cm__mv_scd_E2__long_static__scd_cm_0__mSCD_E2__mSCD_comp_E2__mSCD
 InstrItinData<II_VMOV_0_mv_scd_cm, [SimpleCycle<SCD_CTL>, PrefixCycle<BM_WM_1>, PrefixCycle<DM_WM_L0_PORT>, SimpleCycle<SCD>], [/*dst*/2, /*crSCDEn*/1]>,
@@ -6835,7 +6833,7 @@ InstrItinData<II_VNEG_GTZ_16, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PO
 InstrItinData<II_VNEG_GTZ_32, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_not__vneg_gtz__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_nX
-InstrItinData<II_VNEG_GTZ_8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VNEG_GTZ_8, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__vec__vneg__mDMv__vmac_acc1_add_d__vmac_acc1_comp1__add__mDMv__vacc_cm_core
 InstrItinData<II_VNEG_vneg, [SimpleCycle<VCTRL_IN>, EmptyCycles<1>, SimpleCycle<VCTRL_EPSA_SUBTRACT_ACC>, PrefixCycle<ACC2_SHH>, PrefixCycle<ACC2_SLH>, PrefixCycle<ACC_B_INH>, PrefixCycle<ACC_B_INL>, SimpleCycle<DM_RV_L0_PORT>, PrefixCycle<PSA_ACCH_IN>, PrefixCycle<PSA_ACCH_IN_S>, PrefixCycle<PSA_ACCL_IN>, SimpleCycle<PSA_ACCL_IN_S>, PrefixCycle<ACC_R>, SimpleCycle<DM_WV_L0_PORT>], [/*dst*/6, /*acc1*/4, /*acc*/1], [/*dst*/VEC_Bypass, /*acc1*/VEC_Bypass, /*acc*/NoBypass]>,
@@ -6898,7 +6896,7 @@ InstrItinData<II_VSEL_16, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1
 InstrItinData<II_VSEL_32, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_add_select__vsel__vec_mask_in__vec_mask_in64__mLm__vec_add_mX__vec_add_nX
-InstrItinData<II_VSEL_8, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_Bypass]>,
+InstrItinData<II_VSEL_8, [SimpleCycle<CRBF8CONF_RV>], [/*d*/2, /*s1*/1, /*s2*/1, /*sel*/1, /*crBF8conf*/1, /*crFP8conf*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass, /*sel*/MV_L_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_shift_align__mSm__mR30_shiftx
 InstrItinData<II_VSHIFT_ALIGN, [], [/*d*/2, /*s1*/1, /*pre*/1, /*s2*/1, /*shift*/1], [/*d*/MV_Bypass, /*s1*/MV_Bypass, /*pre*/NoBypass, /*s2*/MV_Bypass, /*shift*/NoBypass]>,
@@ -7468,10 +7466,10 @@ InstrItinData<II_VSUB_GE_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L
 InstrItinData<II_VSUB_GE_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vsub_ge__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VSUB_GE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VSUB_GE_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vsub_ge__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VSUB_GE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VSUB_GE_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vsub_lt__vec_cmp_out_single__vec_cmp_out_single32__mR16m__vec_add_mX__vec_add_nX__vaddSign0
 InstrItinData<II_VSUB_LT_16_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
@@ -7486,10 +7484,10 @@ InstrItinData<II_VSUB_LT_32_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L
 InstrItinData<II_VSUB_LT_32_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vsub_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign0
-InstrItinData<II_VSUB_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VSUB_LT_8_vaddSign0, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign0*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__alu_mv__alumv_or__mv__vec_sub_min_max__vsub_lt__vec_cmp_out_single__vec_cmp_out_single64__mL8m__vec_add_mX__vec_add_nX__vaddSign1
-InstrItinData<II_VSUB_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
+InstrItinData<II_VSUB_LT_8_vaddSign1, [SimpleCycle<CRBF8CONF_RV>, SimpleCycle<L_WM_L0_PORT>], [/*d*/2, /*r17_r16*/2, /*s1*/1, /*s2*/1, /*crBF8conf*/1, /*crFP8conf*/1, /*vaddSign1*/1], [/*d*/MV_Bypass, /*r17_r16*/MV_L_Bypass, /*s1*/MV_Bypass, /*s2*/MV_Bypass]>,
 
 // id: me__instr128_or__vec__vacc__mDMv__vmac_acc1_add_d__vmac_acc1_comp1__add__mDMv__vmac_acc2_add_reg_d__vmac_acc2_comp1__add_reg__mDMm__vacc_cm_core
 InstrItinData<II_VSUB_vacc, [SimpleCycle<VCTRL_IN>, EmptyCycles<1>, SimpleCycle<VCTRL_EPSA_SUBTRACT_ACC>, PrefixCycle<ACC_B_IN>, PrefixCycle<ACC_B_INH>, PrefixCycle<ACC_B_INL>, PrefixCycle<DM_RM_L0_PORT>, SimpleCycle<DM_RV_L0_PORT>, PrefixCycle<PSA_ACCH_IN>, PrefixCycle<PSA_ACCH_IN_S>, PrefixCycle<PSA_ACCL_IN>, SimpleCycle<PSA_ACCL_IN_S>, PrefixCycle<ACC_R>, SimpleCycle<DM_WV_L0_PORT>], [/*dst*/6, /*acc1*/4, /*acc2*/4, /*acc*/1], [/*dst*/VEC_Bypass, /*acc1*/VEC_Bypass, /*acc2*/VEC_Bypass, /*acc*/NoBypass]>,
@@ -7586,7 +7584,4 @@ InstrItinData<II_VUPS_4x_mv_ups_x2d_upsSign1, [SimpleCycle<CRSAT_RA>, PrefixCycl
 
 // id: me__instr128_or__alu_mv__alumv_or__alu__alu_r_rr__xor
 InstrItinData<II_XOR, [], [/*d0*/1, /*s0*/1, /*s1*/1]>,
-
-include "ExtraItineraries.td"
-
 ]>;
