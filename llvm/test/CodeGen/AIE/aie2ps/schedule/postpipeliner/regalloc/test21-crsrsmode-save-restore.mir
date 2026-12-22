@@ -20,12 +20,13 @@
 # Unlike test 15, the loop saves the mode before writing it and restores it
 # after the SRS operations. The save reads the value that the previous
 # iteration restored, and the exit reads the restored value: crSRSMode, which
-# no live-in or live-out list records, carries a value across iterations.
+# no live-in or live-out list records, carries a value across iterations. It is
+# live-in and live-out, so its ranges stay physical and the restore stays last.
 #
-# CHECK-DAG: Keep:   - LR#{{[0-9]+}} Base=crSRSMode defs=1 uses=0 firstDef: $crsrsmode = MOV_alu_mv_mv_mv_sc_r killed $r1
-# CHECK-DAG: Keep:   - LR#{{[0-9]+}} Base=crSRSMode defs=0 uses=1
+# CHECK-DAG: Reject: base register not fully defined in block:   - LR#{{[0-9]+}} Base=crSRSMode defs=1 uses=0 [RESERVED] firstDef: $crsrsmode = MOV_alu_mv_mv_mv_sc_r killed $r1
+# CHECK-DAG: Reject: base register not fully defined in block:   - LR#{{[0-9]+}} Base=crSRSMode defs=0 uses=1
 # CHECK: FINAL LIVE RANGES
-# CHECK: Live Range #{{[0-9]+}} for crSRSMode:
+# CHECK-NOT: for crSRSMode
 
 ---
 name:            test_crsrsmode_save_restore

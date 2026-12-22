@@ -279,6 +279,10 @@ class RegLiveRangeTracker {
   // dependencies were removed by simplifyReservedRegDeps.
   std::optional<AIEBaseRegisterInfo::PhysRegProperty> ImplicitRangesProperty;
 
+  // The units of the reserved registers whose value crosses an iteration of
+  // the loop. Live-in and live-out lists do not record reserved registers.
+  PartSet CrossingReservedUnits;
+
   /// Get the sub-register index if AccessReg is a sub-register of BaseReg
   /// Returns 0 if AccessReg is not a sub-register of BaseReg
   unsigned getSubRegIndex(MCRegister AccessReg, MCRegister BaseReg) const;
@@ -294,11 +298,11 @@ class RegLiveRangeTracker {
   PartSet getRegUnits(MCRegister Reg, LaneBitmask Lanes) const;
 
   /// Return the union of the register units covered by the live-in entries of
-  /// \p MBB, respecting their lane masks.
+  /// \p MBB, respecting their lane masks, and of CrossingReservedUnits.
   PartSet getLiveInUnits(const MachineBasicBlock &MBB) const;
 
   /// Return the union of the register units covered by the live-out entries of
-  /// \p MBB, respecting their lane masks.
+  /// \p MBB, respecting their lane masks, and of CrossingReservedUnits.
   PartSet getLiveOutUnits(const MachineBasicBlock &MBB) const;
 
   /// Compute the register class for a live range based on all its operands
@@ -650,6 +654,12 @@ public:
     ImplicitRangesProperty = Prop;
   }
 };
+
+/// \return the units of the reserved registers whose value crosses an
+/// iteration of the loop whose body is \p Body: the body reads them before
+/// writing them, or does not read their last write.
+PartSet getReservedUnitsCrossingIterations(ArrayRef<MachineInstr *> Body,
+                                           const MachineRegisterInfo &MRI);
 
 } // end namespace llvm
 

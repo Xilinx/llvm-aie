@@ -2112,16 +2112,18 @@ SmallVector<SDep, 4> getPreds(SUnit &SU) {
 }
 
 // Remove all Anti (WAR) and Output (WAW) dependencies on LocalScope
-// registers unconditionally. By removing them, we give the pipeliner the
-// freedom to interchange full live ranges, which sometimes helps to interleave
-// pipeline stages. The downside it that we need to check the schedule
-// afterwards. That check is made part of postregalloc, treating these ranges
-// as any other live range.
-// Therefore, we should only call this function in the virtualized postpipeliner
-// mode where schedule correctness is verified afterwards.
+// registers whose value stays within an iteration. By removing them, we give
+// the pipeliner the freedom to interchange full live ranges, which sometimes
+// helps to interleave pipeline stages. The downside it that we need to check
+// the schedule afterwards. That check is made part of postregalloc, treating
+// these ranges as any other live range. Therefore, we should only call this
+// function in the virtualized postpipeliner mode where schedule correctness is
+// verified afterwards.
 //
 // \param DAG The scheduling DAG to modify.
-void simplifyReservedRegDeps(ScheduleDAGMI &DAG) {
+// \param CrossingUnits The units of the reserved registers whose value crosses
+// an iteration: their dependencies stay.
+void simplifyReservedRegDeps(ScheduleDAGMI &DAG, const PartSet &CrossingUnits) {
   MachineFunction &MF = DAG.MF;
   const TargetRegisterInfo *TRI = MF.getSubtarget().getRegisterInfo();
   const auto *RI = static_cast<const AIEBaseRegisterInfo *>(TRI);
@@ -2135,6 +2137,10 @@ void simplifyReservedRegDeps(ScheduleDAGMI &DAG) {
       if (!Reg.isPhysical() ||
           !RI->hasPhysRegProperty(
               Reg, AIEBaseRegisterInfo::PhysRegProperty::LocalScope))
+        continue;
+      if (any_of(TRI->regunits(Reg), [&](MCRegUnit Unit) {
+            return CrossingUnits.contains(RegUnit(Unit));
+          }))
         continue;
 
       SU.removePred(Dep);
@@ -2253,7 +2259,8 @@ void llvm::AIEPostRASchedStrategy::buildGraph(ScheduleDAGMI &DAG, AAResults *AA,
                                Mode == PostPipelinerMode::ReservedVirtual)) {
     // Store the simplified registers so PostRegAlloc can verify that true
     // live ranges on these registers don't overlap.
-    simplifyReservedRegDeps(DAG);
+    simplifyReservedRegDeps(DAG, getReservedUnitsCrossingIterations(
+                                     Region.getFreeInstructions(), DAG.MRI));
   }
 }
 
