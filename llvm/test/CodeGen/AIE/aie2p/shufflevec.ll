@@ -845,18 +845,18 @@ define <16 x i32> @shuffle_vector_to_extract_insert_elt_frequency_tie(<16 x i32>
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0
 ; CHECK-NEXT:    mova r29, #3
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0
-; CHECK-NEXT:    mova r29, #4
+; CHECK-NEXT:    mova r29, #8
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0
-; CHECK-NEXT:    mova r29, #5
+; CHECK-NEXT:    mova r29, #9
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    mova r29, #6 // Delay Slot 5
+; CHECK-NEXT:    mova r29, #10 // Delay Slot 5
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0 // Delay Slot 4
-; CHECK-NEXT:    mova r29, #7 // Delay Slot 3
+; CHECK-NEXT:    mova r29, #11 // Delay Slot 3
 ; CHECK-NEXT:    vinsert.32 x0, x0, r29, r0 // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
 entry:
-  %shuffle = shufflevector <16 x i32> %a, <16 x i32> %b, <16 x i32> <i32 17, i32 17, i32 17, i32 17, i32 17, i32 17, i32 17, i32 17, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0, i32 0>
+  %shuffle = shufflevector <16 x i32> %a, <16 x i32> %b, <16 x i32> <i32 17, i32 17, i32 17, i32 17, i32 0, i32 0, i32 0, i32 0, i32 17, i32 17, i32 17, i32 17, i32 0, i32 0, i32 0, i32 0>
   ret <16 x i32> %shuffle
 }
 
