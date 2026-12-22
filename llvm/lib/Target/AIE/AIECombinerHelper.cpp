@@ -6060,6 +6060,52 @@ static bool matchShuffleToVecEltBroadcast(MachineInstr &MI,
   return true;
 }
 
+/// \returns true if each half of the shuffle broadcasts one element. E.g.:
+/// From :  %2:_(<16 x s32>) = G_SHUFFLE_VECTOR %0(<8 x s32>), %1(<8 x s32>),
+///         shufflemask(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8)
+/// To :    %3:_(s32) = G_EXTRACT_VECTOR_ELT %0, 0
+///         %4:_(<8 x s32>) = G_AIE_BROADCAST_VECTOR %3(s32)
+///         %5:_(s32) = G_EXTRACT_VECTOR_ELT %1, 0
+///         %6:_(<8 x s32>) = G_AIE_BROADCAST_VECTOR %5(s32)
+///         %2:_(<16 x s32>) = G_CONCAT_VECTORS %4, %6
+static bool matchShuffleToConcatOfBroadcasts(MachineInstr &MI,
+                                             MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &TII,
+                                             BuildFnTy &MatchInfo) {
+  const Register DstReg = MI.getOperand(0).getReg();
+  const LLT DstTy = MRI.getType(DstReg);
+  // Each half is a vector register.
+  if (!DstTy.isVector() ||
+      !is_contained({512u, 1024u, 2048u}, DstTy.getSizeInBits()))
+    return false;
+
+  // A half with one defined lane can be a part of a copy, which is cheaper.
+  auto GetSplatIndex = [](ArrayRef<int> Half) -> std::optional<int> {
+    if (count_if(Half, [](int Idx) { return Idx != -1; }) < 2)
+      return std::nullopt;
+    return MaskMatch::getUniqueIndex(Half);
+  };
+  ArrayRef<int> Mask = MI.getOperand(3).getShuffleMask();
+  const unsigned HalfSize = Mask.size() / 2;
+  const std::optional<int> LoIdx = GetSplatIndex(Mask.take_front(HalfSize));
+  const std::optional<int> HiIdx = GetSplatIndex(Mask.take_back(HalfSize));
+  if (!LoIdx || !HiIdx)
+    return false;
+
+  const Register Src1Reg = MI.getOperand(1).getReg();
+  const Register Src2Reg = MI.getOperand(2).getReg();
+
+  MatchInfo = [=, &MRI](MachineIRBuilder &B) {
+    const LLT HalfTy = DstTy.divide(2);
+    const Register Lo = MRI.createGenericVirtualRegister(HalfTy);
+    const Register Hi = MRI.createGenericVirtualRegister(HalfTy);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *LoIdx, Lo);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *HiIdx, Hi);
+    B.buildConcatVectors({DstReg}, {Lo, Hi});
+  };
+  return true;
+}
+
 /// Check prerequisites to extract a subvector
 static bool checkExtractSubvectorPrerequisites(const AIEBaseInstrInfo &TII,
                                                const LLT DstTy,
@@ -6491,6 +6537,8 @@ bool llvm::matchShuffleToBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
   if (matchShuffleToVecEltBroadcast(MI, MRI, TII, MatchInfo))
     return true;
   if (matchShuffleToSubvecBroadcast(MI, MRI, TII, MatchInfo))
+    return true;
+  if (matchShuffleToConcatOfBroadcasts(MI, MRI, TII, MatchInfo))
     return true;
   return false;
 }
