@@ -51,6 +51,12 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
   getLargestLegalSuperClass(const TargetRegisterClass *RC,
                             const MachineFunction &MF) const override;
   bool isTypeLegalForClass(const TargetRegisterClass &RC, LLT T) const override;
+
+  /// Accumulator-chain allocation hints (AIEBaseRegisterInfo): ACC2048, and
+  /// ACC1024 (fp32 accumulation) unless -aie2ps-acc-chain-hints-1024=false;
+  /// none with -aie2ps-acc-chain-hints=false.
+  bool isAccChainRegClass(const TargetRegisterClass &RC) const override;
+  bool steerAccChainTails() const override;
   const TargetRegisterClass *
   getGPRRegClass(const MachineFunction &MF) const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;
