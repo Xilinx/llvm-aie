@@ -60,6 +60,7 @@ public:
   bool isVectorExtractIntrinsicSequence(const Instruction &I) const;
   bool isGetSSExtractInsertVectorSequence(const Instruction &I) const;
   bool isScalarizedVectorOpIdiomLoop(const Loop *L) const;
+  static bool isVectorHalvesIdiomLoop(const Loop *L, ScalarEvolution &SE);
   static bool isScalarLoop(const Loop *L);
   /// Whether \p Ty is a vector that is too short for vector arithmetic.
   static bool isShortVector(const Type *Ty);
@@ -68,7 +69,8 @@ public:
   void adjustUnrollingPreferences(Loop *L, ScalarEvolution &SE,
                                   TTI::UnrollingPreferences &UP,
                                   OptimizationRemarkEmitter *ORE) const;
-  void applyLoopIdiomUnrolling(Loop *L, TTI::UnrollingPreferences &UP) const;
+  void applyLoopIdiomUnrolling(Loop *L, ScalarEvolution &SE,
+                               TTI::UnrollingPreferences &UP) const;
   bool isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
                                 AssumptionCache &AC, TargetLibraryInfo *LibInfo,
                                 HardwareLoopInfo &HWLoopInfo) const;

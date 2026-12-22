@@ -6,41 +6,52 @@
 ;
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
-; RUN: opt -S -mtriple=aie2p -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck %s
-; RUN: opt -S -mtriple=aie2ps -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck %s
-; RUN: opt -S -mtriple=aie4 -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck %s
+; RUN: opt -S -mtriple=aie2p -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck --check-prefixes=CHECK,UNROLL %s
+; RUN: opt -S -mtriple=aie2ps -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck --check-prefixes=CHECK,UNROLL %s
+; RUN: opt -S -mtriple=aie4 -passes=loop-unroll,instsimplify,simplifycfg %s -o - | FileCheck --check-prefixes=CHECK,UNROLL %s
+; RUN: opt -S -mtriple=aie2p -passes=loop-unroll,instsimplify,simplifycfg -aie-unroll-vector-halves-max-insts-per-index=12 %s -o - | FileCheck --check-prefixes=CHECK,UNROLL %s
+; RUN: opt -S -mtriple=aie2p -passes=loop-unroll,instsimplify,simplifycfg -aie-unroll-vector-halves-max-insts-per-index=11 %s -o - | FileCheck --check-prefixes=CHECK,TOO-LARGE %s
 
 ; Loops with the induction variable as the index of a subvector. The intrinsics
 ; have one form for a constant index and one for a runtime index.
 
 ; Two iterations: both indices are constants after unrolling.
 define void @halves(<8 x i64> %v, ptr %p) {
-; CHECK-LABEL: @halves(
-; CHECK-NEXT:  entry:
-; CHECK-NEXT:    br label [[LOOP:%.*]]
-; CHECK:       loop:
-; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LATCH:%.*]] ]
-; CHECK-NEXT:    [[PTR:%.*]] = phi ptr [ [[P:%.*]], [[ENTRY]] ], [ [[PTR_NEXT:%.*]], [[LATCH]] ]
-; CHECK-NEXT:    [[IS_CONSTANT:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
-; CHECK-NEXT:    br i1 [[IS_CONSTANT]], label [[CONSTANT:%.*]], label [[RUNTIME:%.*]]
-; CHECK:       constant:
-; CHECK-NEXT:    [[IS_LOW:%.*]] = icmp eq i32 [[I]], 0
-; CHECK-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; CHECK-NEXT:    [[HIGH:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[HALF_CONSTANT:%.*]] = select i1 [[IS_LOW]], <4 x i64> [[LOW]], <4 x i64> [[HIGH]]
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       runtime:
-; CHECK-NEXT:    [[HALF_RUNTIME:%.*]] = call <4 x i64> @extract(<8 x i64> [[V]], i32 [[I]])
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       latch:
-; CHECK-NEXT:    [[HALF:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT]], [[CONSTANT]] ], [ [[HALF_RUNTIME]], [[RUNTIME]] ]
-; CHECK-NEXT:    store <4 x i64> [[HALF]], ptr [[PTR]], align 32
-; CHECK-NEXT:    [[PTR_NEXT]] = getelementptr i8, ptr [[PTR]], i20 32
-; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
-; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], 2
-; CHECK-NEXT:    br i1 [[DONE]], label [[EXIT:%.*]], label [[LOOP]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret void
+; UNROLL-LABEL: @halves(
+; UNROLL-NEXT:  entry:
+; UNROLL-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; UNROLL-NEXT:    store <4 x i64> [[LOW]], ptr [[P:%.*]], align 32
+; UNROLL-NEXT:    [[PTR_NEXT:%.*]] = getelementptr i8, ptr [[P]], i20 32
+; UNROLL-NEXT:    [[HIGH_1:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; UNROLL-NEXT:    store <4 x i64> [[HIGH_1]], ptr [[PTR_NEXT]], align 32
+; UNROLL-NEXT:    ret void
+;
+; TOO-LARGE-LABEL: @halves(
+; TOO-LARGE-NEXT:  entry:
+; TOO-LARGE-NEXT:    br label [[LOOP:%.*]]
+; TOO-LARGE:       loop:
+; TOO-LARGE-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LATCH:%.*]] ]
+; TOO-LARGE-NEXT:    [[PTR:%.*]] = phi ptr [ [[P:%.*]], [[ENTRY]] ], [ [[PTR_NEXT:%.*]], [[LATCH]] ]
+; TOO-LARGE-NEXT:    [[IS_CONSTANT:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
+; TOO-LARGE-NEXT:    br i1 [[IS_CONSTANT]], label [[CONSTANT:%.*]], label [[RUNTIME:%.*]]
+; TOO-LARGE:       constant:
+; TOO-LARGE-NEXT:    [[IS_LOW:%.*]] = icmp eq i32 [[I]], 0
+; TOO-LARGE-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; TOO-LARGE-NEXT:    [[HIGH:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; TOO-LARGE-NEXT:    [[HALF_CONSTANT:%.*]] = select i1 [[IS_LOW]], <4 x i64> [[LOW]], <4 x i64> [[HIGH]]
+; TOO-LARGE-NEXT:    br label [[LATCH]]
+; TOO-LARGE:       runtime:
+; TOO-LARGE-NEXT:    [[HALF_RUNTIME:%.*]] = call <4 x i64> @extract(<8 x i64> [[V]], i32 [[I]])
+; TOO-LARGE-NEXT:    br label [[LATCH]]
+; TOO-LARGE:       latch:
+; TOO-LARGE-NEXT:    [[HALF:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT]], [[CONSTANT]] ], [ [[HALF_RUNTIME]], [[RUNTIME]] ]
+; TOO-LARGE-NEXT:    store <4 x i64> [[HALF]], ptr [[PTR]], align 32
+; TOO-LARGE-NEXT:    [[PTR_NEXT]] = getelementptr i8, ptr [[PTR]], i20 32
+; TOO-LARGE-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; TOO-LARGE-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], 2
+; TOO-LARGE-NEXT:    br i1 [[DONE]], label [[EXIT:%.*]], label [[LOOP]]
+; TOO-LARGE:       exit:
+; TOO-LARGE-NEXT:    ret void
 ;
 entry:
   br label %loop
@@ -76,32 +87,40 @@ exit:
 
 ; With minsize the loop is not rotated: its header runs three times.
 define void @halves_minsize(<8 x i64> %v, ptr %p) minsize optsize {
-; CHECK-LABEL: @halves_minsize(
-; CHECK-NEXT:  entry:
-; CHECK-NEXT:    br label [[HEADER:%.*]]
-; CHECK:       header:
-; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LATCH:%.*]] ]
-; CHECK-NEXT:    [[MORE:%.*]] = icmp ult i32 [[I]], 2
-; CHECK-NEXT:    br i1 [[MORE]], label [[LOOP:%.*]], label [[EXIT:%.*]]
-; CHECK:       loop:
-; CHECK-NEXT:    [[IS_CONSTANT:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
-; CHECK-NEXT:    br i1 [[IS_CONSTANT]], label [[CONSTANT:%.*]], label [[RUNTIME:%.*]]
-; CHECK:       constant:
-; CHECK-NEXT:    [[IS_LOW:%.*]] = icmp eq i32 [[I]], 0
-; CHECK-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; CHECK-NEXT:    [[HIGH:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[HALF_CONSTANT:%.*]] = select i1 [[IS_LOW]], <4 x i64> [[LOW]], <4 x i64> [[HIGH]]
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       runtime:
-; CHECK-NEXT:    [[HALF_RUNTIME:%.*]] = call <4 x i64> @extract(<8 x i64> [[V]], i32 [[I]])
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       latch:
-; CHECK-NEXT:    [[HALF:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT]], [[CONSTANT]] ], [ [[HALF_RUNTIME]], [[RUNTIME]] ]
-; CHECK-NEXT:    store volatile <4 x i64> [[HALF]], ptr [[P:%.*]], align 32
-; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
-; CHECK-NEXT:    br label [[HEADER]]
-; CHECK:       exit:
-; CHECK-NEXT:    ret void
+; UNROLL-LABEL: @halves_minsize(
+; UNROLL-NEXT:  entry:
+; UNROLL-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; UNROLL-NEXT:    store volatile <4 x i64> [[LOW]], ptr [[P:%.*]], align 32
+; UNROLL-NEXT:    [[HIGH_1:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; UNROLL-NEXT:    store volatile <4 x i64> [[HIGH_1]], ptr [[P]], align 32
+; UNROLL-NEXT:    ret void
+;
+; TOO-LARGE-LABEL: @halves_minsize(
+; TOO-LARGE-NEXT:  entry:
+; TOO-LARGE-NEXT:    br label [[HEADER:%.*]]
+; TOO-LARGE:       header:
+; TOO-LARGE-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LATCH:%.*]] ]
+; TOO-LARGE-NEXT:    [[MORE:%.*]] = icmp ult i32 [[I]], 2
+; TOO-LARGE-NEXT:    br i1 [[MORE]], label [[LOOP:%.*]], label [[EXIT:%.*]]
+; TOO-LARGE:       loop:
+; TOO-LARGE-NEXT:    [[IS_CONSTANT:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
+; TOO-LARGE-NEXT:    br i1 [[IS_CONSTANT]], label [[CONSTANT:%.*]], label [[RUNTIME:%.*]]
+; TOO-LARGE:       constant:
+; TOO-LARGE-NEXT:    [[IS_LOW:%.*]] = icmp eq i32 [[I]], 0
+; TOO-LARGE-NEXT:    [[LOW:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+; TOO-LARGE-NEXT:    [[HIGH:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; TOO-LARGE-NEXT:    [[HALF_CONSTANT:%.*]] = select i1 [[IS_LOW]], <4 x i64> [[LOW]], <4 x i64> [[HIGH]]
+; TOO-LARGE-NEXT:    br label [[LATCH]]
+; TOO-LARGE:       runtime:
+; TOO-LARGE-NEXT:    [[HALF_RUNTIME:%.*]] = call <4 x i64> @extract(<8 x i64> [[V]], i32 [[I]])
+; TOO-LARGE-NEXT:    br label [[LATCH]]
+; TOO-LARGE:       latch:
+; TOO-LARGE-NEXT:    [[HALF:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT]], [[CONSTANT]] ], [ [[HALF_RUNTIME]], [[RUNTIME]] ]
+; TOO-LARGE-NEXT:    store volatile <4 x i64> [[HALF]], ptr [[P:%.*]], align 32
+; TOO-LARGE-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; TOO-LARGE-NEXT:    br label [[HEADER]]
+; TOO-LARGE:       exit:
+; TOO-LARGE-NEXT:    ret void
 ;
 entry:
   br label %header
@@ -140,41 +159,14 @@ exit:
 define void @halves_two_indices(<8 x i64> %v, <8 x i64> %w, ptr %p, ptr %q) {
 ; CHECK-LABEL: @halves_two_indices(
 ; CHECK-NEXT:  entry:
-; CHECK-NEXT:    br label [[LOOP:%.*]]
-; CHECK:       loop:
-; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LATCH:%.*]] ]
-; CHECK-NEXT:    [[IS_CONSTANT_V:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
-; CHECK-NEXT:    br i1 [[IS_CONSTANT_V]], label [[CONSTANT_V:%.*]], label [[RUNTIME_V:%.*]]
-; CHECK:       constant.v:
-; CHECK-NEXT:    [[IS_LOW_V:%.*]] = icmp eq i32 [[I]], 0
 ; CHECK-NEXT:    [[LOW_V:%.*]] = shufflevector <8 x i64> [[V:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; CHECK-NEXT:    [[HIGH_V:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[HALF_CONSTANT_V:%.*]] = select i1 [[IS_LOW_V]], <4 x i64> [[LOW_V]], <4 x i64> [[HIGH_V]]
-; CHECK-NEXT:    br label [[NEXT:%.*]]
-; CHECK:       runtime.v:
-; CHECK-NEXT:    [[HALF_RUNTIME_V:%.*]] = call <4 x i64> @extract(<8 x i64> [[V]], i32 [[I]])
-; CHECK-NEXT:    br label [[NEXT]]
-; CHECK:       next:
-; CHECK-NEXT:    [[HALF_V:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT_V]], [[CONSTANT_V]] ], [ [[HALF_RUNTIME_V]], [[RUNTIME_V]] ]
-; CHECK-NEXT:    [[IS_CONSTANT_W:%.*]] = call i1 @llvm.is.constant.i32(i32 [[I]])
-; CHECK-NEXT:    br i1 [[IS_CONSTANT_W]], label [[CONSTANT_W:%.*]], label [[RUNTIME_W:%.*]]
-; CHECK:       constant.w:
-; CHECK-NEXT:    [[IS_LOW_W:%.*]] = icmp eq i32 [[I]], 0
 ; CHECK-NEXT:    [[LOW_W:%.*]] = shufflevector <8 x i64> [[W:%.*]], <8 x i64> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-; CHECK-NEXT:    [[HIGH_W:%.*]] = shufflevector <8 x i64> [[W]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-; CHECK-NEXT:    [[HALF_CONSTANT_W:%.*]] = select i1 [[IS_LOW_W]], <4 x i64> [[LOW_W]], <4 x i64> [[HIGH_W]]
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       runtime.w:
-; CHECK-NEXT:    [[HALF_RUNTIME_W:%.*]] = call <4 x i64> @extract(<8 x i64> [[W]], i32 [[I]])
-; CHECK-NEXT:    br label [[LATCH]]
-; CHECK:       latch:
-; CHECK-NEXT:    [[HALF_W:%.*]] = phi <4 x i64> [ [[HALF_CONSTANT_W]], [[CONSTANT_W]] ], [ [[HALF_RUNTIME_W]], [[RUNTIME_W]] ]
-; CHECK-NEXT:    store volatile <4 x i64> [[HALF_V]], ptr [[P:%.*]], align 32
-; CHECK-NEXT:    store volatile <4 x i64> [[HALF_W]], ptr [[Q:%.*]], align 32
-; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
-; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i32 [[I_NEXT]], 2
-; CHECK-NEXT:    br i1 [[DONE]], label [[EXIT:%.*]], label [[LOOP]]
-; CHECK:       exit:
+; CHECK-NEXT:    store volatile <4 x i64> [[LOW_V]], ptr [[P:%.*]], align 32
+; CHECK-NEXT:    store volatile <4 x i64> [[LOW_W]], ptr [[Q:%.*]], align 32
+; CHECK-NEXT:    [[HALF_V:%.*]] = shufflevector <8 x i64> [[V]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    [[HALF_W:%.*]] = shufflevector <8 x i64> [[W]], <8 x i64> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    store volatile <4 x i64> [[HALF_V]], ptr [[P]], align 32
+; CHECK-NEXT:    store volatile <4 x i64> [[HALF_W]], ptr [[Q]], align 32
 ; CHECK-NEXT:    ret void
 ;
 entry:

@@ -67,7 +67,7 @@ void AIE4TTIImpl::getUnrollingPreferences(
     OptimizationRemarkEmitter *ORE) const {
   BaseT::getUnrollingPreferences(L, SE, UP, ORE);
   Common.adjustUnrollingPreferences(L, SE, UP, ORE);
-  Common.applyLoopIdiomUnrolling(L, UP);
+  Common.applyLoopIdiomUnrolling(L, SE, UP);
 }
 
 bool AIE4TTIImpl::isProfitableOuterLSR(const Loop &L) const {

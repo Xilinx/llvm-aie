@@ -32,7 +32,7 @@ void AIE2PSTTIImpl::getUnrollingPreferences(Loop *L, ScalarEvolution &SE,
                                             OptimizationRemarkEmitter *ORE) const {
   BaseT::getUnrollingPreferences(L, SE, UP, ORE);
   Common.adjustUnrollingPreferences(L, SE, UP, ORE);
-  Common.applyLoopIdiomUnrolling(L, UP);
+  Common.applyLoopIdiomUnrolling(L, SE, UP);
 }
 
 bool AIE2PSTTIImpl::isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
