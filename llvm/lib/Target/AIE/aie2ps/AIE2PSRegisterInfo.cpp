@@ -638,11 +638,10 @@ bool AIE2PSRegisterInfo::isTypeLegalForClass(const TargetRegisterClass &RC,
   //  is also applicable for modifiers in compound register classes.
 
   // PTR/MOD registers obviously support pointers
-  if (T == LLT::pointer(0, 20) && RC.getID() == AIE2PS::ePRegClassID)
-    return true;
-  if (T == LLT::pointer(0, 20) && RC.getID() == AIE2PS::mDmRegClassID)
-    return true;
-  if (T == LLT::pointer(0, 20) && RC.getID() == AIE2PS::eSpecial20RegClassID)
+  if (T.isPointer() && T.getSizeInBits() == 20 &&
+      (RC.getID() == AIE2PS::ePRegClassID ||
+       RC.getID() == AIE2PS::mDmRegClassID ||
+       RC.getID() == AIE2PS::eSpecial20RegClassID))
     return true;
 
   // Scalars of 20 bits fit in PTRs
