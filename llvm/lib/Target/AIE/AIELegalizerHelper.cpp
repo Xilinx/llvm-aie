@@ -2058,6 +2058,28 @@ bool AIELegalizerHelper::legalizeG_CONCAT_VECTORS(LegalizerHelper &Helper,
   return true;
 }
 
+// G_ZEXT, G_ANYEXT and G_SEXT from 256 or 512 bits of s8 lanes to s16 lanes,
+// with the VUNPACK intrinsic for that width. VUNPACK sign-extends when its sign
+// operand is 1 and zero-extends otherwise.
+bool AIELegalizerHelper::legalizeVectorExtendS8ToS16(
+    LegalizerHelper &Helper, MachineInstr &MI, Intrinsic::ID Unpack256,
+    Intrinsic::ID Unpack512) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const auto [DstReg, DstTy, SrcReg, SrcTy] = MI.getFirst2RegLLTs();
+  assert(SrcTy.getElementType() == LLT::scalar(8) &&
+         DstTy.getElementType() == LLT::scalar(16) &&
+         "Expected an extension of s8 lanes to s16");
+  const Intrinsic::ID ID = SrcTy.getSizeInBits() == 256 ? Unpack256 : Unpack512;
+  const bool Signed = MI.getOpcode() == TargetOpcode::G_SEXT;
+  const Register Sign =
+      MIRBuilder.buildConstant(LLT::scalar(32), Signed).getReg(0);
+  MIRBuilder.buildIntrinsic(ID, DstReg, false, false)
+      .addUse(SrcReg)
+      .addUse(Sign);
+  MI.eraseFromParent();
+  return true;
+}
+
 bool AIELegalizerHelper::legalizeG_ZEXT_G_ANYEXT(LegalizerHelper &Helper,
                                                  MachineInstr &MI) const {
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
