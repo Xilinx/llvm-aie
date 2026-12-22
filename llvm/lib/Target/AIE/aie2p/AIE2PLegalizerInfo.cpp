@@ -209,7 +209,29 @@ AIE2PLegalizerInfo::AIE2PLegalizerInfo(const AIE2PSubtarget &ST)
 
   getActionDefinitionsBuilder(G_FCMP)
       .clampScalar(0, S32, S32)
-      .customFor({{S32, S16}, {S32, S32}, {S32, S64}});
+      .customFor({{S32, S16}, {S32, S32}, {S32, S64}})
+      // The vector unit has no float compare that follows IEEE 754:
+      // legalizeG_FCMP_Vector compares the lanes' bit patterns.
+      .customFor(
+          {{V16S1, V16S16}, {V16S1, V16S32}, {V32S1, V32S32}, {V32S1, V32S16}});
+
+  // Neither unit has a float minimum or maximum that follows IEEE 754:
+  // legalizeG_FMIN_G_FMAX computes them on the bit patterns, on a 512-bit
+  // vector at a time.
+  getActionDefinitionsBuilder({G_FMINNUM, G_FMAXNUM, G_FMINIMUM, G_FMAXIMUM})
+      .customFor({S16, S32, V8S32, V16S16, V16S32, V32S16})
+      .clampMaxNumElements(0, S32, 16)
+      .clampMaxNumElements(0, S16, 32)
+      .scalarize(0);
+  getActionDefinitionsBuilder({G_VECREDUCE_FMIN, G_VECREDUCE_FMAX,
+                               G_VECREDUCE_FMINIMUM, G_VECREDUCE_FMAXIMUM})
+      .customFor({{S32, V8S32},
+                  {S32, V16S32},
+                  {S32, V32S32},
+                  {S16, V16S16},
+                  {S16, V32S16},
+                  {S16, V64S16}})
+      .scalarize(1);
 
   getActionDefinitionsBuilder(G_FPTRUNC)
       .libcallFor({{S32, S64}})
@@ -915,6 +937,16 @@ bool AIE2PLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_FADD_G_FSUB(Helper, MI);
   case TargetOpcode::G_FMUL:
     return AIEHelper.legalizeG_FMUL(Helper, MI);
+  case TargetOpcode::G_FMINNUM:
+  case TargetOpcode::G_FMAXNUM:
+  case TargetOpcode::G_FMINIMUM:
+  case TargetOpcode::G_FMAXIMUM:
+    return AIEHelper.legalizeG_FMIN_G_FMAX(Helper, MI);
+  case TargetOpcode::G_VECREDUCE_FMIN:
+  case TargetOpcode::G_VECREDUCE_FMAX:
+  case TargetOpcode::G_VECREDUCE_FMINIMUM:
+  case TargetOpcode::G_VECREDUCE_FMAXIMUM:
+    return AIEHelper.legalizeG_VECREDUCE_FMIN_G_VECREDUCE_FMAX(Helper, MI);
   case TargetOpcode::G_BUILD_VECTOR:
     return AIEHelper.legalizeG_BUILD_VECTOR(Helper, MI);
   case TargetOpcode::G_MERGE_VALUES:

@@ -78,3 +78,16 @@ AIE2PTTIImpl::instCombineIntrinsic(InstCombiner &IC, IntrinsicInst &II) const {
   }
   return std::nullopt;
 }
+
+// The legalizer computes float minimum and maximum reductions with vector
+// instructions and keeps their fast-math flags. Expanded here, an `nnan`
+// reduction would become vector compares and selects instead.
+bool AIE2PTTIImpl::shouldExpandReduction(const IntrinsicInst *II) const {
+  switch (II->getIntrinsicID()) {
+  case Intrinsic::vector_reduce_fmin:
+  case Intrinsic::vector_reduce_fmax:
+    return false;
+  default:
+    return BaseT::shouldExpandReduction(II);
+  }
+}
