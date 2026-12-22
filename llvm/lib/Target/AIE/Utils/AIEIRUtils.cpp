@@ -90,6 +90,21 @@ std::optional<Instruction *> instCombineDemandedBits(InstCombiner &IC,
   return std::nullopt;
 }
 
+std::optional<Instruction *> instCombineVSel(InstCombiner &IC,
+                                             IntrinsicInst &II,
+                                             unsigned NumLanes,
+                                             unsigned MaskOperand) {
+  // A mask that takes every lane from the same operand is a copy of it.
+  if (const auto *Mask = dyn_cast<ConstantInt>(II.getArgOperand(MaskOperand))) {
+    const APInt Lanes = Mask->getValue().trunc(NumLanes);
+    if (Lanes.isZero())
+      return IC.replaceInstUsesWith(II, II.getArgOperand(0));
+    if (Lanes.isAllOnes())
+      return IC.replaceInstUsesWith(II, II.getArgOperand(1));
+  }
+  return instCombineDemandedBits(IC, II, NumLanes, MaskOperand);
+}
+
 /// Helper function to recursively check if a user (and all its users if it's a
 /// bitcast) access lanes higher than HighestLane.
 bool checkIfUsersDontAccessLanesHigherThan(Instruction *User, Type *CurrentType,

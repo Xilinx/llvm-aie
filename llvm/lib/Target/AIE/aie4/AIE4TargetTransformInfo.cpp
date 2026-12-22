@@ -117,13 +117,12 @@ AIE4TTIImpl::instCombineIntrinsic(InstCombiner &IC, IntrinsicInst &II) const {
   case Intrinsic::aie4_vadd16_mask_512:
     if (!IsVSelMode())
       break;
-    if (AIEIRUtils::isUpperPartOfResultDiscarded(II))
-      return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 4);
-    break;
+    return AIEIRUtils::instCombineVSel(
+        IC, II, AIEIRUtils::isUpperPartOfResultDiscarded(II) ? 16 : 32, 4);
   case Intrinsic::aie4_vadd32_mask_512:
     if (!IsVSelMode())
       break;
-    return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 4);
+    return AIEIRUtils::instCombineVSel(IC, II, 16, 4);
   }
   return std::nullopt;
 }

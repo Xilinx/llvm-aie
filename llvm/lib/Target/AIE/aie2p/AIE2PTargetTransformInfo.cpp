@@ -70,11 +70,10 @@ AIE2PTTIImpl::instCombineIntrinsic(InstCombiner &IC, IntrinsicInst &II) const {
   default:
     break;
   case Intrinsic::aie2p_vsel16:
-    if (AIEIRUtils::isUpperPartOfResultDiscarded(II))
-      return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 2);
-    break;
+    return AIEIRUtils::instCombineVSel(
+        IC, II, AIEIRUtils::isUpperPartOfResultDiscarded(II) ? 16 : 32, 2);
   case Intrinsic::aie2p_vsel32:
-    return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 2);
+    return AIEIRUtils::instCombineVSel(IC, II, 16, 2);
   }
   return std::nullopt;
 }

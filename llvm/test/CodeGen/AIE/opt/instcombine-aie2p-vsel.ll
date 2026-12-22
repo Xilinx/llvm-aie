@@ -489,8 +489,7 @@ define <16 x i8> @test_vsel16_lower_half_of_narrower_lanes(<32 x i16> %a, <32 x 
 ; Test that a mask of zeros takes every lane from the first operand
 define <16 x i32> @test_vsel32_first_operand(<16 x i32> %a) {
 ; CHECK-LABEL: @test_vsel32_first_operand(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> [[A:%.*]], <16 x i32> zeroinitializer, i32 0)
-; CHECK-NEXT:    ret <16 x i32> [[VSEL]]
+; CHECK-NEXT:    ret <16 x i32> [[VSEL:%.*]]
 ;
   %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 0)
   ret <16 x i32> %vsel
@@ -499,8 +498,7 @@ define <16 x i32> @test_vsel32_first_operand(<16 x i32> %a) {
 ; Test that a mask of ones takes every lane from the second operand
 define <16 x i32> @test_vsel32_second_operand(<16 x i32> %a) {
 ; CHECK-LABEL: @test_vsel32_second_operand(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> [[A:%.*]], <16 x i32> zeroinitializer, i32 65535)
-; CHECK-NEXT:    ret <16 x i32> [[VSEL]]
+; CHECK-NEXT:    ret <16 x i32> zeroinitializer
 ;
   %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 65535)
   ret <16 x i32> %vsel
@@ -509,8 +507,7 @@ define <16 x i32> @test_vsel32_second_operand(<16 x i32> %a) {
 ; Test that the mask bits above the 16 lanes do not matter
 define <16 x i32> @test_vsel32_first_operand_ignored_bits(<16 x i32> %a) {
 ; CHECK-LABEL: @test_vsel32_first_operand_ignored_bits(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> [[A:%.*]], <16 x i32> zeroinitializer, i32 -65536)
-; CHECK-NEXT:    ret <16 x i32> [[VSEL]]
+; CHECK-NEXT:    ret <16 x i32> [[VSEL:%.*]]
 ;
   %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 -65536)
   ret <16 x i32> %vsel
@@ -519,8 +516,7 @@ define <16 x i32> @test_vsel32_first_operand_ignored_bits(<16 x i32> %a) {
 ; Test that the mask bits above the 16 lanes do not matter
 define <16 x i32> @test_vsel32_second_operand_ignored_bits(<16 x i32> %a) {
 ; CHECK-LABEL: @test_vsel32_second_operand_ignored_bits(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> [[A:%.*]], <16 x i32> zeroinitializer, i32 -1)
-; CHECK-NEXT:    ret <16 x i32> [[VSEL]]
+; CHECK-NEXT:    ret <16 x i32> zeroinitializer
 ;
   %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 -1)
   ret <16 x i32> %vsel
@@ -539,8 +535,7 @@ define <16 x i32> @test_vsel32_both_operands(<16 x i32> %a) {
 ; Test that a mask of zeros takes every lane from the first operand
 define <32 x i16> @test_vsel16_first_operand(<32 x i16> %a) {
 ; CHECK-LABEL: @test_vsel16_first_operand(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> zeroinitializer, i32 0)
-; CHECK-NEXT:    ret <32 x i16> [[VSEL]]
+; CHECK-NEXT:    ret <32 x i16> [[VSEL:%.*]]
 ;
   %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 0)
   ret <32 x i16> %vsel
@@ -549,8 +544,7 @@ define <32 x i16> @test_vsel16_first_operand(<32 x i16> %a) {
 ; Test that a mask of ones takes every lane from the second operand
 define <32 x i16> @test_vsel16_second_operand(<32 x i16> %a) {
 ; CHECK-LABEL: @test_vsel16_second_operand(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> zeroinitializer, i32 -1)
-; CHECK-NEXT:    ret <32 x i16> [[VSEL]]
+; CHECK-NEXT:    ret <32 x i16> zeroinitializer
 ;
   %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 -1)
   ret <32 x i16> %vsel
@@ -569,9 +563,7 @@ define <32 x i16> @test_vsel16_both_operands(<32 x i16> %a) {
 ; Test that the mask bits of discarded lanes do not matter
 define <16 x i16> @test_vsel16_second_operand_discarded_lanes(<32 x i16> %a) {
 ; CHECK-LABEL: @test_vsel16_second_operand_discarded_lanes(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> zeroinitializer, i32 65535)
-; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <32 x i16> [[VSEL]], <32 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-; CHECK-NEXT:    ret <16 x i16> [[RESULT]]
+; CHECK-NEXT:    ret <16 x i16> zeroinitializer
 ;
   %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 65535)
   %result = shufflevector <32 x i16> %vsel, <32 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
