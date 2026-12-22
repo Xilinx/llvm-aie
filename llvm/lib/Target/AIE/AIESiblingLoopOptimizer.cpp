@@ -304,9 +304,12 @@ checkResourceMergeability(ArrayRef<MachineBundle> EpilogueBundles,
   const int SteadyPrologueSize = SteadyPrologue.size();
   const int LastPrologueIterSize = LastIterPrologue.size();
 
-  // Can't merge more bundles than exist in any region
-  const int MaxMerge = std::min({MaxPossibleMerge, EpilogueSize,
-                                 SteadyPrologueSize, LastPrologueIterSize});
+  // Can't merge more bundles than exist in any region. Merged bundles are
+  // checked at negative deltas down to -MergeCount, which must stay within
+  // the scoreboard window.
+  const int MaxMerge =
+      std::min({MaxPossibleMerge, EpilogueSize, SteadyPrologueSize,
+                LastPrologueIterSize, int(HR.getMaxLookAhead())});
   if (MaxMerge <= 0)
     return 0;
 
@@ -358,19 +361,26 @@ checkResourceMergeability(ArrayRef<MachineBundle> EpilogueBundles,
   };
 
   // Check a prologue path: remaining prologue bundles followed by the
-  // successor inner loop bundles (up to conflict horizon).
+  // successor inner loop bundles, up to the conflict horizon. Nothing in the
+  // scoreboard reaches delta ConflictHorizon or beyond (epilogue and merged
+  // bundles are emitted at deltas < 0 and their resources extend at most
+  // PipelineDepth cycles), so bundles past the horizon cannot conflict.
+  // Checking them would also index outside the scoreboard window.
+  const int ConflictHorizon = HR.getConflictHorizon();
   auto HasConflictInProloguePath =
       [&](const ResourceScoreboard<FuncUnitWrapper> &Scoreboard,
           ArrayRef<MachineBundle> Prologue, ArrayRef<MachineBundle> InnerLoop,
           int MergeCount) -> bool {
     const int PrologueSize = Prologue.size();
-    // Check remaining prologue bundles [MergeCount, PrologueSize)
-    if (HasConflictInRange(Scoreboard, Prologue, MergeCount, PrologueSize,
+    // Check remaining prologue bundles [MergeCount, PrologueSize), limited to
+    // the conflict horizon.
+    const int PrologueEnd =
+        std::min(PrologueSize, MergeCount + ConflictHorizon);
+    if (HasConflictInRange(Scoreboard, Prologue, MergeCount, PrologueEnd,
                            MergeCount))
       return true;
     // Check the inner loop bundles that follow the remaining prologue,
     // up to the conflict horizon.
-    const int ConflictHorizon = HR.getConflictHorizon();
     const int RemainingPrologueLen = PrologueSize - MergeCount;
     const int InnerBundlesToCheck =
         std::min(static_cast<int>(InnerLoop.size()),

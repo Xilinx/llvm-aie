@@ -502,8 +502,11 @@ class OrigLoopStructure : public LoopStructure {
 
   // Seed helpers for different collection modes (backward closure seeding).
   void seedFromInnerLoop(SmallVectorImpl<Instruction *> &Seeds);
+  // \p KeepFusedLoadsInStage1 leaves a load whose sole user is a target
+  // load-fusing intrinsic out of the seeds; see collectLeanStage0.
   void seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
-                     const AIEOLPTargetConfig &Config);
+                     const AIEOLPTargetConfig &Config,
+                     bool KeepFusedLoadsInStage1);
 
   // Append the pipeline candidates of Region to the stage lists in program
   // order: to Stage1Insts if IsStage1 holds, otherwise to Stage0Insts. Stage-1
@@ -526,7 +529,12 @@ class OrigLoopStructure : public LoopStructure {
   // \p AllowOuterPhiBase is for an inner-loop start step: its base may be an
   // outer header PHI rather than a stage-0 instruction. Outer backedge updates
   // do not use that root, or the loop-carried stride would be pipelined too.
+  // \p SkipSharedOuterPhiChains keeps a pointer stream in a single stage: a
+  // chain rooted at an outer pointer PHI is not promoted when a stage-1 load
+  // or store still addresses through the PHI or the chain. Promoting it would
+  // split the stream into two loop-carried pointers (see the definition).
   void considerPointerUpdate(Instruction *PtrUpdateInst, bool AllowOuterPhiBase,
+                             bool SkipSharedOuterPhiChains,
                              const AIEOLPTargetConfig &Config,
                              const SmallPtrSetImpl<Instruction *> &Stage0Set,
                              SmallPtrSetImpl<Instruction *> &ToPromote) const;
@@ -587,14 +595,21 @@ public:
 
   // Stage 0 contains each top-block load, its backward address-computation
   // chain, and its sole direct target-selected intrinsic user with the user's
-  // required operand chains. All other pipeline candidates form stage 1.
-  void collectLeanStage0(const AIEOLPTargetConfig &Config);
+  // required operand chains. With \p KeepFusedLoadsInStage1, a load whose sole
+  // user is a target load-fusing intrinsic stays in stage 1 with that user.
+  // All other pipeline candidates form stage 1.
+  void collectLeanStage0(const AIEOLPTargetConfig &Config,
+                         bool KeepFusedLoadsInStage1);
 
   // Extend stage-0 with pointer update instructions (GEPs and add.2d/add.3d
   // intrinsics) in the top block that derive from stage-0 values and feed
   // outer loop PHI backedges. These should be pipelined along with the loads
   // they enable.
-  void collectDerivedPointerUpdates(const AIEOLPTargetConfig &Config);
+  // \p SkipSharedOuterPhiChains leaves inner-loop start steps in stage 1 when
+  // their pointer stream is still accessed in stage 1; see
+  // considerPointerUpdate.
+  void collectDerivedPointerUpdates(const AIEOLPTargetConfig &Config,
+                                    bool SkipSharedOuterPhiChains);
 
   // Returns true if I is in the stage-1 (displaced) set. Peel-first only:
   // valid after collectFirstIterStages().
@@ -1214,7 +1229,8 @@ void OrigLoopStructure::seedFromInnerLoop(
 }
 
 void OrigLoopStructure::seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
-                                      const AIEOLPTargetConfig &Config) {
+                                      const AIEOLPTargetConfig &Config,
+                                      bool KeepFusedLoadsInStage1) {
   topRegion().forEachInstruction([&](Instruction *I) {
     // Target load intrinsics seed the chain the way a plain load does.
     if (Config.isLeanStage0LoadIntrinsic(*I)) {
@@ -1224,13 +1240,21 @@ void OrigLoopStructure::seedFromLoads(SmallVectorImpl<Instruction *> &Seeds,
 
     if (!isa<LoadInst>(I))
       return;
+    auto *SoleUser =
+        I->hasOneUser() ? cast<Instruction>(*I->user_begin()) : nullptr;
+    const bool UserIsLeanStage0 =
+        SoleUser && Config.isLeanStage0Intrinsic(*SoleUser);
+    // A load whose only user fuses with it (e.g. AIE4 insert.staging) stays
+    // in stage 1 next to that user, unless the user moves to stage 0 itself.
+    // Prefetching the load alone would break the fusion and carry its value
+    // across the stage boundary, costing an extra register move.
+    if (KeepFusedLoadsInStage1 && SoleUser && !UserIsLeanStage0 &&
+        Config.isLoadFusingIntrinsic(*SoleUser))
+      return;
     Seeds.push_back(I);
     // Also include single-user loads' lean-stage0 intrinsic users.
-    if (I->hasOneUser()) {
-      auto *User = cast<Instruction>(*I->user_begin());
-      if (Config.isLeanStage0Intrinsic(*User))
-        Seeds.push_back(User);
-    }
+    if (UserIsLeanStage0)
+      Seeds.push_back(SoleUser);
   });
 }
 
@@ -1267,7 +1291,7 @@ void OrigLoopStructure::collectStage0(
 
 void OrigLoopStructure::considerPointerUpdate(
     Instruction *PtrUpdateInst, bool AllowOuterPhiBase,
-    const AIEOLPTargetConfig &Config,
+    bool SkipSharedOuterPhiChains, const AIEOLPTargetConfig &Config,
     const SmallPtrSetImpl<Instruction *> &Stage0Set,
     SmallPtrSetImpl<Instruction *> &ToPromote) const {
   // The pointer operand of a GEP or add.2d/add.3d, or nullptr otherwise.
@@ -1292,6 +1316,9 @@ void OrigLoopStructure::considerPointerUpdate(
   SmallVector<Instruction *, 4> PtrUpdateChain;
   Instruction *Current = PtrUpdateInst;
   bool Promote = false;
+  // The outer pointer PHI the chain hangs off, when promotion is justified by
+  // AllowOuterPhiBase rather than by a stage-0 base.
+  Instruction *OuterPhiRoot = nullptr;
   while (Current) {
     PtrUpdateChain.push_back(Current);
     auto *BaseInst = dyn_cast<Instruction>(GetPointerBase(Current));
@@ -1303,6 +1330,8 @@ void OrigLoopStructure::considerPointerUpdate(
         AllowOuterPhiBase && isa<PHINode>(BaseInst) && isInTop(BaseInst);
     if (Stage0Set.count(BaseInst) || OuterPhiBase) {
       Promote = true;
+      if (!Stage0Set.count(BaseInst))
+        OuterPhiRoot = BaseInst;
       break;
     }
     // Keep walking while the base is itself a pointer update in the top.
@@ -1313,13 +1342,45 @@ void OrigLoopStructure::considerPointerUpdate(
   }
   if (!Promote)
     return;
+
+  // Do not split one pointer stream across the two stages. For example:
+  //
+  //   %b.val   = load <64 x bfloat>, ptr %b.ptr     ; stays in stage 1
+  //   %b.start = getelementptr i8, ptr %b.ptr, 128  ; inner-loop start step
+  //
+  // Kept together, the load post-increments one register into %b.start
+  // (vldb ..., [p1], #128). If %b.start alone moved to stage 0, it would be
+  // computed one iteration early and reach stage 1 through its own PHI, while
+  // the stage-1 load still needs %b.ptr. The stream would then have two
+  // loop-carried pointers a constant apart, the increment could no longer fold
+  // into the load, and every outer iteration would pay pointer copies and
+  // adds to re-derive one from the other.
+  //
+  // A chain is promoted only when no stage-1 load or store in the top
+  // addresses through the outer PHI or any pointer in the chain. A chain whose
+  // accesses are already in stage 0 (e.g. a lean-prefetched load) still
+  // moves with them.
+  if (SkipSharedOuterPhiChains && OuterPhiRoot) {
+    // True if a stage-1 load or store in the top uses Ptr as its address.
+    auto AddressesStage1Access = [&](const Value *Ptr) {
+      return any_of(Ptr->users(), [&](const User *U) {
+        const auto *UI = dyn_cast<Instruction>(U);
+        return UI && isInTop(UI) && !Stage0Set.count(UI) &&
+               getLoadStorePointerOperand(UI) == Ptr;
+      });
+    };
+    if (AddressesStage1Access(OuterPhiRoot) ||
+        any_of(PtrUpdateChain, AddressesStage1Access))
+      return;
+  }
+
   for (Instruction *I : PtrUpdateChain)
     if (!Stage0Set.count(I))
       ToPromote.insert(I);
 }
 
 void OrigLoopStructure::collectDerivedPointerUpdates(
-    const AIEOLPTargetConfig &Config) {
+    const AIEOLPTargetConfig &Config, bool SkipSharedOuterPhiChains) {
   // Build a set of current stage-0 instructions for fast lookup.
   SmallPtrSet<Instruction *, 32> Stage0Set(Stage0Insts.begin(),
                                            Stage0Insts.end());
@@ -1335,8 +1396,8 @@ void OrigLoopStructure::collectDerivedPointerUpdates(
       if (Idx < 0)
         continue;
       if (auto *I = dyn_cast<Instruction>(PHI.getIncomingValue(Idx)))
-        considerPointerUpdate(I, AllowOuterPhiBase, Config, Stage0Set,
-                              ToPromote);
+        considerPointerUpdate(I, AllowOuterPhiBase, SkipSharedOuterPhiChains,
+                              Config, Stage0Set, ToPromote);
     }
   };
 
@@ -1346,6 +1407,9 @@ void OrigLoopStructure::collectDerivedPointerUpdates(
   // Inner-loop start steps. They sit in the header with no load beside them,
   // so the address combiner leaves them as standalone padds. The inner header
   // reads them through the stage-0 merge PHI instead.
+  // With SkipSharedOuterPhiChains, a start step that does have a stage-1 load
+  // beside it on the same pointer stays in stage 1, where that load
+  // post-increments into it.
   ConsiderIncoming(getInnerHeader(), getTop(), /*AllowOuterPhiBase=*/true);
 
   if (ToPromote.empty())
@@ -1393,9 +1457,13 @@ void OrigLoopStructure::collectStages(
                     << stage1Insts().size() << " stage-1 instructions\n");
 }
 
-void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config) {
-  collectStage0([this, &Config](auto &S) { seedFromLoads(S, Config); },
-                /*PopulateStage1=*/true);
+void OrigLoopStructure::collectLeanStage0(const AIEOLPTargetConfig &Config,
+                                          bool KeepFusedLoadsInStage1) {
+  collectStage0(
+      [this, &Config, KeepFusedLoadsInStage1](auto &S) {
+        seedFromLoads(S, Config, KeepFusedLoadsInStage1);
+      },
+      /*PopulateStage1=*/true);
 }
 
 SmallPtrSet<Instruction *, 32> OrigLoopStructure::computeStage0Pinned() const {
@@ -2606,15 +2674,29 @@ bool AIEOuterLoopPipeliner::performTransformation(OrigLoopStructure &OrigLS,
     return Opts.SplitStagesEnabled && isStage1SplitPoint(I);
   };
 
+  // Keeping fused loads (and the pointer streams they address) in stage 1 only
+  // applies without a speculative last iteration. A speculative pipeline
+  // keeps the previous lean stage-0 selection, prefetching every top-block
+  // load.
+  const bool KeepFusedLoadsInStage1 =
+      Opts.UseLeanStage0 && !Opts.EnableSpeculativeLastIteration;
+
   if (Opts.UseLeanStage0)
-    OrigLS.collectLeanStage0(*TargetConfig);
+    OrigLS.collectLeanStage0(*TargetConfig, KeepFusedLoadsInStage1);
   else
     OrigLS.collectStages(IsSplitPoint);
 
   // Extend stage-0 with pointer updates (GEPs and add.2d/add.3d) that feed an
   // outer PHI backedge from a stage-0 base, and with inner-loop start steps
   // whose base is a stage-0 pointer or an outer pointer PHI.
-  OrigLS.collectDerivedPointerUpdates(*TargetConfig);
+  //
+  // When fused loads stay in stage 1, start steps whose pointer stream such a
+  // load still uses are skipped too, keeping the stream in one stage. The
+  // other modes keep promoting them: there the start steps can be the only
+  // stage-0 candidates, and skipping them would leave stage 0 empty and the
+  // loop unpipelined.
+  OrigLS.collectDerivedPointerUpdates(
+      *TargetConfig, /*SkipSharedOuterPhiChains=*/KeepFusedLoadsInStage1);
 
   if (OrigLS.stage0Insts().empty()) {
     LLVM_DEBUG(dbgs() << "    Could not extract Stage 0\n");
