@@ -1109,6 +1109,20 @@ bool AIEBaseInstructionSelector::canCombineCONVStore(MachineInstr &MemOp,
   return getCombinedOpcodeCONVStore(MemOp, CombOp, NoImmediate).has_value();
 }
 
+bool AIEBaseInstructionSelector::canCombinePACK(MachineInstr &MemOp,
+                                                MachineInstr &CombOp) {
+  return getCombinedOpcodePACK(MemOp, CombOp, /*Immediate=*/std::nullopt,
+                               /*IsSigned=*/true)
+      .has_value();
+}
+
+bool AIEBaseInstructionSelector::canCombineSRS(MachineInstr &MemOp,
+                                               MachineInstr &CombOp) {
+  return getCombinedOpcodeSRS(MemOp, CombOp, /*Immediate=*/std::nullopt,
+                              /*IsSigned=*/true)
+      .has_value();
+}
+
 std::optional<LoadStoreOpcodes>
 AIEBaseInstructionSelector::getCombinedOpcodeCONVStore(
     const MachineInstr &MemOp, const MachineInstr &CombOp,
@@ -1134,12 +1148,8 @@ void AIEBaseInstructionSelector::addStoreConvSourceOperands(
 bool AIEBaseInstructionSelector::selectG_AIE_STORE_CONV(
     MachineInstr &StoreI, MachineRegisterInfo &MRI) {
   Register ConvResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
-
-  assert(ConvOp && "Expected SSA.");
-
-  if (StoreI.getParent() != ConvOp->getParent() ||
-      !MRI.hasOneNonDBGUse(ConvResult))
+  MachineInstr *ConvOp = getFoldableDef(StoreI, ConvResult, MRI);
+  if (!ConvOp)
     return false;
 
   // The fused VST.CONV executes at the store.
@@ -1360,9 +1370,8 @@ bool AIEBaseInstructionSelector::selectG_AIE_STORE_PACK(
     MachineInstr &StoreI, MachineRegisterInfo &MRI) {
 
   Register PackResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *PackOp = getDefIgnoringCopiesAndBitcasts(PackResult, MRI);
-
-  if (!canCombinePACK(StoreI, *PackOp, MRI))
+  MachineInstr *PackOp = getFoldableDef(StoreI, PackResult, MRI);
+  if (!PackOp || !canCombinePACK(StoreI, *PackOp))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic
@@ -2000,11 +2009,8 @@ bool AIEBaseInstructionSelector::selectVUPS(
 bool AIEBaseInstructionSelector::selectG_AIE_STORE_SRS(
     MachineInstr &StoreI, MachineRegisterInfo &MRI) {
   Register SrsResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *SrsOp = getDefIgnoringCopiesAndBitcasts(SrsResult, MRI);
-
-  assert(SrsOp && "Expected SSA.");
-
-  if (!canCombineSRS(StoreI, *SrsOp, MRI))
+  MachineInstr *SrsOp = getFoldableDef(StoreI, SrsResult, MRI);
+  if (!SrsOp || !canCombineSRS(StoreI, *SrsOp))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic

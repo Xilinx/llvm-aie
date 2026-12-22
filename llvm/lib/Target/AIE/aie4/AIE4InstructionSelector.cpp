@@ -179,8 +179,6 @@ public:
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodePACK(const MachineInstr &MemOp, const MachineInstr &CombOp,
                         std::optional<APInt> Immediate, bool IsSigned) override;
-  bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
-                      MachineRegisterInfo &MRI) override;
   bool isPackI8Intrinsic(Intrinsic::ID IntrinsicID) const override {
     return IntrinsicID == Intrinsic::aie4_pack_I512_I8_I16 ||
            IntrinsicID == Intrinsic::aie4_pack_I1024_I8_I16;
@@ -375,8 +373,6 @@ private:
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodeSRS(const MachineInstr &MemOp, const MachineInstr &CombOp,
                        std::optional<APInt> Immediate, bool IsSigned) override;
-  bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
-                     MachineRegisterInfo &MRI) override;
   std::optional<unsigned> getSRSModeForIntrinsic(Intrinsic::ID ID) override;
 
   const AIE4TargetMachine &TM;
@@ -2032,17 +2028,13 @@ bool AIE4InstructionSelector::selectG_AIE_STORE_CONV_INDEXED(
   //   G_AIE_POSTINC_STORE : (defs %ptr_out; uses %val, %ptr, %offset)
   // The first use is always %val.
   Register ConvResult = StoreI.uses().begin()->getReg();
-  MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
+  MachineInstr *ConvOp = getFoldableDef(StoreI, ConvResult, MRI);
   if (!ConvOp)
     return false;
 
   const unsigned ConvOpcode = ConvOp->getOpcode();
   if (ConvOpcode != AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_AUTOINC &&
       ConvOpcode != AIE4::G_AIE_INTRINSIC_W_SIDE_EFFECTS_SRC_INDEXED)
-    return false;
-
-  if (StoreI.getParent() != ConvOp->getParent() ||
-      !MRI.hasOneNonDBGUse(ConvResult))
     return false;
 
   // The fused VST.CONV defines the post-incremented index of the SRC_AUTOINC
@@ -3183,22 +3175,6 @@ AIE4InstructionSelector::getCombinedOpcodeCONVLoad(
          "Unexpected VLDA.CONV size");
 
   return LoadStoreOpcodes{ISelOpcode, FitsImmediateRange, /*OffsetOpcode=*/{}};
-}
-
-bool AIE4InstructionSelector::canCombinePACK(MachineInstr &MemOp,
-                                             MachineInstr &CombOp,
-                                             MachineRegisterInfo &MRI) {
-  Register PackResult = (MemOp.uses().begin())->getReg();
-
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(PackResult))
-    return false;
-
-  std::optional<APInt> NoImmediate = {};
-  bool IsSigned = true;
-
-  return getCombinedOpcodePACK(MemOp, CombOp, NoImmediate, IsSigned)
-      .has_value();
 }
 
 /// Check if this AIE4 intrinsic has a scale parameter.
@@ -8068,20 +8044,6 @@ bool AIE4InstructionSelector::setUnpackSizeRegister(MachineIRBuilder &MIB,
 
   setRestoreCtrlRegister(MIB, I, MRI, AIE4::crUnpackSize, UnpackSize);
   return true;
-}
-
-bool AIE4InstructionSelector::canCombineSRS(MachineInstr &MemOp,
-                                            MachineInstr &CombOp,
-                                            MachineRegisterInfo &MRI) {
-  Register SrsResult = (MemOp.uses().begin())->getReg();
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(SrsResult))
-    return false;
-
-  const std::optional<APInt> NoImmediate = {};
-  const bool IsSigned = true;
-
-  return getCombinedOpcodeSRS(MemOp, CombOp, NoImmediate, IsSigned).has_value();
 }
 
 std::optional<LoadStoreOpcodes> AIE4InstructionSelector::getCombinedOpcodeSRS(

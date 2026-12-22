@@ -326,8 +326,6 @@ private:
   getCombinedOpcodeSRS(const MachineInstr &MemOp, const MachineInstr &CombOp,
                        std::optional<APInt> Immediate, bool IsSigned) override;
   std::optional<unsigned> getSRSModeForIntrinsic(Intrinsic::ID ID) override;
-  bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
-                     MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodePACK(const MachineInstr &MemOp, const MachineInstr &CombOp,
                         std::optional<APInt> Immediate, bool IsSigned) override;
@@ -335,8 +333,6 @@ private:
     return IntrinsicID == Intrinsic::aie2ps_pack_I512_I8_I16 ||
            IntrinsicID == Intrinsic::aie2ps_pack_I1024_I8_I16;
   }
-  bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
-                      MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
       const MachineInstr &MemOp, const MachineInstr &CombOp,
       std::optional<APInt> Immediate, bool IsSigned) override;
@@ -3172,20 +3168,6 @@ std::optional<LoadStoreOpcodes> AIE2PSInstructionSelector::getCombinedOpcodeSRS(
   return {};
 }
 
-bool AIE2PSInstructionSelector::canCombineSRS(MachineInstr &MemOp,
-                                              MachineInstr &CombOp,
-                                              MachineRegisterInfo &MRI) {
-  Register SrsResult = (MemOp.uses().begin())->getReg();
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(SrsResult))
-    return false;
-
-  const std::optional<APInt> NoImmediate = {};
-  const bool IsSigned = true;
-
-  return getCombinedOpcodeSRS(MemOp, CombOp, NoImmediate, IsSigned).has_value();
-}
-
 std::optional<unsigned>
 AIE2PSInstructionSelector::getSRSModeForIntrinsic(Intrinsic::ID ID) {
   // Selects the mode of the accumulator for SRS instructions
@@ -3419,22 +3401,6 @@ AIE2PSInstructionSelector::getCombinedOpcodePACK(const MachineInstr &MemOp,
     }
   }
   return {};
-}
-
-bool AIE2PSInstructionSelector::canCombinePACK(MachineInstr &MemOp,
-                                               MachineInstr &CombOp,
-                                               MachineRegisterInfo &MRI) {
-  Register PackResult = (MemOp.uses().begin())->getReg();
-
-  if (MemOp.getParent() != CombOp.getParent() ||
-      !MRI.hasOneNonDBGUse(PackResult))
-    return false;
-
-  std::optional<APInt> NoImmediate = {};
-  bool IsSigned = true;
-
-  return getCombinedOpcodePACK(MemOp, CombOp, NoImmediate, IsSigned)
-      .has_value();
 }
 
 std::optional<LoadStoreOpcodes>

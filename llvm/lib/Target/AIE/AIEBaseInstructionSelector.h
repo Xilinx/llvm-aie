@@ -346,10 +346,6 @@ protected:
   bool selectG_AIE_LOAD_UNPACK(MachineInstr &UNPACKI, MachineRegisterInfo &MRI);
 
   // Virtual methods for PACK combine
-  virtual bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
-                              MachineRegisterInfo &MRI) {
-    return false;
-  }
   virtual std::optional<LoadStoreOpcodes>
   getCombinedOpcodePACK(const MachineInstr &MemOp, const MachineInstr &CombOp,
                         std::optional<APInt> Immediate, bool IsSigned) {
@@ -361,17 +357,15 @@ protected:
   }
   virtual bool selectG_AIE_STORE_PACK(MachineInstr &StoreI,
                                       MachineRegisterInfo &MRI);
+  bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp);
 
   /// Shared implementation for G_AIE_STORE_SRS selection.
   /// Returns true if SRS combine was successful.
   virtual bool selectG_AIE_STORE_SRS(MachineInstr &StoreI,
                                      MachineRegisterInfo &MRI);
 
-  /// Check if SRS combine is possible. Override in derived classes.
-  virtual bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
-                             MachineRegisterInfo &MRI) {
-    return false;
-  }
+  /// Check if SRS combine is possible.
+  bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp);
 
   /// Get combined opcode for SRS store. Override in derived classes.
   virtual std::optional<LoadStoreOpcodes>

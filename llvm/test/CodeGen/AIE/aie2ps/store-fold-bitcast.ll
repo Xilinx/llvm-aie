@@ -4,7 +4,7 @@
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-; RUN: llc -O2 -mtriple=aie2ps -stop-after=instruction-select %s -o - | FileCheck %s
+; RUN: llc -O2 -mtriple=aie2ps -stop-after=instruction-select --verify-machineinstrs %s -o - | FileCheck %s
 
 ; A bitcast passes the srs result to the store.
 define void @srs_bitcast_store(ptr %d, <32 x i32> %acc, i32 %sh) {
@@ -39,8 +39,9 @@ define void @srs_bitcast_store_and_srs_store(ptr %d, ptr %e, <32 x i32> %acc, i3
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:acc1024 = COPY [[COPY2]]
   ; CHECK-NEXT:   $crsrsmode = MOVX_mvx_cr_imm 0
   ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:es = COPY [[COPY3]]
-  ; CHECK-NEXT:   VST_SRS_4x_dm_sts_srs_cm_idx_imm_srsSign1 [[COPY4]], [[COPY5]], [[COPY]], 0, implicit-def $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1 :: (store (<16 x s16>) into %ir.d)
-  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm %4:vec256, [[COPY1]], 0 :: (store (<32 x s8>) into %ir.e)
+  ; CHECK-NEXT:   [[VSRS_4x_mv_w_srs_cm_srsSign1_:%[0-9]+]]:vec256 = VSRS_4x_mv_w_srs_cm_srsSign1 [[COPY4]], [[COPY5]], implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VSRS_4x_mv_w_srs_cm_srsSign1_]], [[COPY]], 0 :: (store (<16 x s16>) into %ir.d)
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VSRS_4x_mv_w_srs_cm_srsSign1_]], [[COPY1]], 0 :: (store (<32 x s8>) into %ir.e)
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crsrsmode
   %v = call <32 x i8> @llvm.aie2ps.I256.v32.acc32.srs(<32 x i32> %acc, i32 %sh, i32 1)
   %b = bitcast <32 x i8> %v to <16 x i16>
@@ -76,8 +77,9 @@ define void @pack_bitcast_store_and_pack_store(ptr %d, ptr %e, <32 x i16> %x) {
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:ep = COPY $p1
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:vec512 = COPY $x0
   ; CHECK-NEXT:   $crpacksize = MOVX_mvx_cr_imm 1
-  ; CHECK-NEXT:   VST_PACK_dmw_sts_pack_idx_imm_packSign1 [[COPY2]], [[COPY]], 0, implicit $crpacksize, implicit $crsat, implicit $packsign1 :: (store (<16 x s16>) into %ir.d)
-  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm %3:vec256, [[COPY1]], 0 :: (store (<32 x s8>) into %ir.e)
+  ; CHECK-NEXT:   [[VPACK_mv_pack_w_packSign1_:%[0-9]+]]:vec256 = VPACK_mv_pack_w_packSign1 [[COPY2]], implicit $crpacksize, implicit $crsat, implicit $packsign1
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VPACK_mv_pack_w_packSign1_]], [[COPY]], 0 :: (store (<16 x s16>) into %ir.d)
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VPACK_mv_pack_w_packSign1_]], [[COPY1]], 0 :: (store (<32 x s8>) into %ir.e)
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $crpacksize
   %v = call <32 x i8> @llvm.aie2ps.pack.I512.I8.I16(<32 x i16> %x, i32 1)
   %b = bitcast <32 x i8> %v to <16 x i16>
@@ -113,8 +115,9 @@ define void @conv_bitcast_store_and_conv_store(ptr %d, ptr %e, <16 x float> %f) 
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:ep = COPY $p1
   ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:vec512 = COPY $x0
   ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:acc512 = COPY [[COPY2]]
-  ; CHECK-NEXT:   VST_CONV_bf16_fp32_dmw_sts_srs_bf16_idx_imm [[COPY3]], [[COPY]], 0, implicit-def $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd :: (store (<8 x s32>) into %ir.d)
-  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm %3:vec256, [[COPY1]], 0 :: (store (<16 x s16>) into %ir.e)
+  ; CHECK-NEXT:   [[VCONV_bf16_fp32_mv_conv_mv_w_srs_bf16_:%[0-9]+]]:vec256 = VCONV_bf16_fp32_mv_conv_mv_w_srs_bf16 [[COPY3]], implicit-def dead $srf2fflags, implicit $crf2fmask, implicit $crfpconvsat, implicit $crrnd
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VCONV_bf16_fp32_mv_conv_mv_w_srs_bf16_]], [[COPY]], 0 :: (store (<8 x s32>) into %ir.d)
+  ; CHECK-NEXT:   VST_dmw_sts_w_st_idx_imm [[VCONV_bf16_fp32_mv_conv_mv_w_srs_bf16_]], [[COPY1]], 0 :: (store (<16 x s16>) into %ir.e)
   ; CHECK-NEXT:   PseudoRET implicit $lr
   %v = call <16 x bfloat> @llvm.aie2ps.v16accfloat.to.v16bf16(<16 x float> %f)
   %b = bitcast <16 x bfloat> %v to <8 x i32>
