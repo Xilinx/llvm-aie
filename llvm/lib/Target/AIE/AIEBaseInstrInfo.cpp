@@ -2200,6 +2200,10 @@ bool AIEBaseInstrInfo::canInsertSelect(const MachineBasicBlock &MBB,
     return false;
   }
 
+  // insertSelect needs a select for the branch condition.
+  if (!Support->branchToSelect(Cond[0].getImm()))
+    return false;
+
   // Check register classes.
   const MachineRegisterInfo &MRI = MBB.getParent()->getRegInfo();
   const TargetRegisterClass *RCTrue = MRI.getRegClass(TrueReg);
@@ -2241,6 +2245,7 @@ void AIEBaseInstrInfo::insertSelect(MachineBasicBlock &MBB,
   Register ConditionReg = Cond[1].getReg();
 
   const unsigned SelectOpcode = Support->branchToSelect(BranchOpcode);
+  assert(SelectOpcode && "No select for this branch");
   Register ConstrainedCondReg = MRI.createVirtualRegister(SelectRegisterClass);
 
   BuildMI(MBB, MI, DL, get(TargetOpcode::COPY), ConstrainedCondReg)
@@ -2252,10 +2257,39 @@ void AIEBaseInstrInfo::insertSelect(MachineBasicBlock &MBB,
   InputOperands.push_back(TrueReg);
   InputOperands.push_back(FalseReg);
 
-  BuildMI(MBB, MI, DL, get(SelectOpcode), DestReg)
-      .addReg(Support->getSelectSrcOperand(InputOperands, 0))
-      .addReg(Support->getSelectSrcOperand(InputOperands, 1))
-      .addReg(Support->getSelectSrcOperand(InputOperands, 2));
+  const MCInstrDesc &SelectDesc = get(SelectOpcode);
+  // The select operand classes do not necessarily accept the PHI ones, even
+  // with the same registers: TableGen does not make eR a sub-class of the
+  // mRx/mRy select operands. Use a register directly if its class is
+  // accepted, or can be constrained without losing registers. Otherwise, go
+  // through a copy in the operand class.
+  auto UseAsOperand = [&](Register Reg, unsigned OpIdx) {
+    const TargetRegisterClass *OpRC = getRegClass(SelectDesc, OpIdx);
+    const TargetRegisterClass *RC = MRI.getRegClass(Reg);
+    return !OpRC || OpRC->hasSubClassEq(RC) ||
+           MRI.constrainRegClass(Reg, OpRC, RC->getNumRegs());
+  };
+
+  SmallVector<Register, 3> SelectSrcs;
+  for (unsigned I = 0; I < InputOperands.size(); ++I) {
+    Register Src = Support->getSelectSrcOperand(InputOperands, I);
+    if (!UseAsOperand(Src, I + 1)) {
+      Register Copy = MRI.createVirtualRegister(getRegClass(SelectDesc, I + 1));
+      BuildMI(MBB, MI, DL, get(TargetOpcode::COPY), Copy).addReg(Src);
+      Src = Copy;
+    }
+    SelectSrcs.push_back(Src);
+  }
+  Register SelectDst = DestReg;
+  if (!UseAsOperand(DestReg, 0))
+    SelectDst = MRI.createVirtualRegister(getRegClass(SelectDesc, 0));
+
+  BuildMI(MBB, MI, DL, SelectDesc, SelectDst)
+      .addReg(SelectSrcs[0])
+      .addReg(SelectSrcs[1])
+      .addReg(SelectSrcs[2]);
+  if (SelectDst != DestReg)
+    BuildMI(MBB, MI, DL, get(TargetOpcode::COPY), DestReg).addReg(SelectDst);
 }
 
 unsigned AIEBaseInstrInfo::getMaxLoadStoreSizeBytes() const {
