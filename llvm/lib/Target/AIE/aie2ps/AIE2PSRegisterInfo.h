@@ -50,7 +50,7 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
   const TargetRegisterClass *
   getLargestLegalSuperClass(const TargetRegisterClass *RC,
                             const MachineFunction &MF) const override;
-  bool isTypeLegalForClass(const TargetRegisterClass &RC, LLT T) const override;
+  std::optional<Scalar20RegClassIDs> getScalar20RegClassIDs() const override;
   const TargetRegisterClass *
   getGPRRegClass(const MachineFunction &MF) const override;
   std::optional<MCRegister> getControlRegister(unsigned Idx) const override;

@@ -101,6 +101,20 @@ struct AIEBaseRegisterInfo : public TargetRegisterInfo {
     return {};
   }
 
+  /// IDs of the register classes holding 20-bit pointers, modifiers and
+  /// special registers, which isTypeLegalForClass needs to handle.
+  struct Scalar20RegClassIDs {
+    unsigned Ptr;
+    unsigned Mod;
+    unsigned Special;
+  };
+  virtual std::optional<Scalar20RegClassIDs> getScalar20RegClassIDs() const {
+    return std::nullopt;
+  }
+
+  using TargetRegisterInfo::isTypeLegalForClass;
+  bool isTypeLegalForClass(const TargetRegisterClass &RC, LLT T) const override;
+
   // Whether redundant assignments to reserved registers can be simplified by
   // WAWEdges
   bool isSimplifiableReservedReg(MCRegister PhysReg) const override {
