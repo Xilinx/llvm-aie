@@ -911,6 +911,53 @@ numeric attributes. Concatenation is available in both match and rewrite
 contexts; in an explicit rewrite section, assign the result using `let`, as with
 numeric arithmetic.
 
+### Dictionary Attribute Expression
+
+A dictionary attribute expression contains key expressions and attribute values:
+
+```pdll
+let key = "name";
+let literal = {"name" = "value"};
+let dynamic = {key = "value"};
+let callable = {MakeKey() = "value"};
+let composed = {"prefix_" + key = "value"};
+let nested = {"inner" = dynamic};
+let empty = {};
+```
+
+Literal keys must be quoted. An unquoted identifier is a variable reference, not
+a literal name; an undefined identifier is an error. Keys can be attribute-valued
+expressions, including calls, concatenations, and conditional expressions. At
+runtime, each key must be a nonempty `StringAttr`; other attributes and empty
+strings cause the insertion to fail. Key contents need not be identifiers.
+Block-string literal keys (`{[{name}] = value}`) are also supported.
+
+An entry may omit `= value`. Its key is still evaluated normally, and its value
+defaults to `UnitAttr`, which represents presence without an associated value.
+With `key` equal to `"name"` as above, the following dictionaries are equivalent:
+
+```pdll
+let flags = {"enabled", key};
+let explicitFlags = {"enabled" = attr<"unit">, "name" = attr<"unit">};
+```
+
+If multiple keys evaluate to the same string, the last entry's value is kept.
+Here, both keys evaluate to `"name"`, so the result is `{"name" = "second"}`:
+
+```pdll
+let replacement = {"name" = "first", key = "second"};
+```
+
+Dictionary expressions work in both match and rewrite contexts. Calls and
+operators used in keys follow their usual context rules. As with other fallible
+native rewrites, invalid keys during rewriting require a recovery-capable
+rewriter.
+
+This syntax is distinct from an operation's attribute list. In
+`op<test.example> {name = value}`, `name` remains a static attribute name.
+Operation attribute lists continue to accept both identifier and quoted names;
+they do not evaluate key expressions.
+
 ### Conditional Expression
 
 A conditional expression `condition ? trueValue : falseValue` selects one of two

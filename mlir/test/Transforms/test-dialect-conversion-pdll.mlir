@@ -39,3 +39,16 @@ func.func @TestConditionalRewriteFailure() {
   %wide = "test.select_recovery"() {condition = 1267650600228229401496703205376 : i128} : () -> i64
   return
 }
+
+// Neither failed dictionary may leak a value attribute into the fallback.
+// CHECK-LABEL: @TestDictionaryRewriteFailure
+func.func @TestDictionaryRewriteFailure() {
+  // CHECK: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting dictionary rewrite}}
+  %integer = "test.dictionary_recovery"() {key = 1 : i32} : () -> i64
+  // CHECK-NEXT: "test.cast"() : () -> f64
+  // expected-remark @+1 {{attempting dictionary rewrite}}
+  %empty = "test.dictionary_recovery"() {key = ""} : () -> i64
+  // CHECK-NEXT: return
+  return
+}

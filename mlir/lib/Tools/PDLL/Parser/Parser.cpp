@@ -2857,62 +2857,49 @@ FailureOr<ast::Expr *> Parser::parseDeclRefExpr(StringRef name, SMRange loc) {
 }
 
 FailureOr<ast::Expr *> Parser::parseDictAttrExpr() {
-  consumeToken(Token::l_brace);
   SMRange loc = curToken.getLoc();
+  consumeToken(Token::l_brace);
 
   FailureOr<ast::Expr *> dictAttrCall =
       ast::AttributeExpr::create(ctx, loc, "{}");
-  if (failed(dictAttrCall))
-    return failure();
-
-  // No key-values inside dictionary
-  if (consumeIf(Token::r_brace)) {
+  if (consumeIf(Token::r_brace))
     return dictAttrCall;
-  }
 
-  // Add each nested attribute to the dict
+  ast::Decl *builtinFunction = builtins.addEntryToDictionaryAttr_Rewrite;
+  if (parserContext != ParserContext::Rewrite)
+    builtinFunction = builtins.addEntryToDictionaryAttr_Constraint;
   do {
-    FailureOr<ast::NamedAttributeDecl *> decl =
-        parseNamedAttributeDecl(std::nullopt);
-    if (failed(decl))
-      return failure();
-
-    ast::NamedAttributeDecl *namedDecl = *decl;
-
-    std::string stringAttrValue =
-        "\"" + std::string((*namedDecl).getName().getName()) + "\"";
-    auto *stringAttr = ast::AttributeExpr::create(ctx, loc, stringAttrValue);
-
-    // Declare it as a variable
-    std::string anonName =
-        llvm::formatv("dict{0}", anonymousDeclNameCounter++).str();
-    FailureOr<ast::VariableDecl *> stringAttrDecl =
-        createVariableDecl(anonName, namedDecl->getLoc(), stringAttr, {});
-    if (failed(stringAttrDecl))
-      return failure();
-
-    // Get its reference
-    auto stringAttrRef = parseDeclRefExpr(
-        (*stringAttrDecl)->getName().getName(), namedDecl->getLoc());
-    if (failed(stringAttrRef))
-      return failure();
-
-    // Create addEntryToDictionaryAttr native call.
-    SmallVector<ast::Expr *> arrayAttrArgs{*dictAttrCall, *stringAttrRef,
-                                           namedDecl->getValue()};
-
-    FailureOr<ast::Expr *> entryToDictionaryCall;
-    if (parserContext == ParserContext::Rewrite) {
-      entryToDictionaryCall = createBuiltinCall(
-          loc, builtins.addEntryToDictionaryAttr_Rewrite, arrayAttrArgs);
+    FailureOr<ast::Expr *> key;
+    if (curToken.is(Token::string_block)) {
+      // Block strings remain literal keys, not general expressions.
+      std::string literal;
+      llvm::raw_string_ostream os(literal);
+      os << '"';
+      llvm::printEscapedString(curToken.getStringValue(), os);
+      os << '"';
+      key = ast::AttributeExpr::create(ctx, curToken.getLoc(), literal);
+      consumeToken();
     } else {
-      entryToDictionaryCall = createBuiltinCall(
-          loc, builtins.addEntryToDictionaryAttr_Constraint, arrayAttrArgs);
+      key = parseExpr();
     }
+    if (failed(key))
+      return failure();
+
+    ast::Expr *value;
+    if (consumeIf(Token::equal)) {
+      auto attr = parseExpr();
+      if (failed(attr))
+        return failure();
+      value = *attr;
+    } else {
+      value = ast::AttributeExpr::create(ctx, (*key)->getLoc(), "unit");
+    }
+
+    SmallVector<ast::Expr *> args{*dictAttrCall, *key, value};
+    auto entryToDictionaryCall = createBuiltinCall(loc, builtinFunction, args);
     if (failed(entryToDictionaryCall))
       return failure();
 
-    // Uses the new array for the next element.
     dictAttrCall = entryToDictionaryCall;
   } while (consumeIf(Token::comma));
   if (failed(parseToken(Token::r_brace,

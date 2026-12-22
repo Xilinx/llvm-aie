@@ -22,9 +22,11 @@ namespace builtin {
 LogicalResult addEntryToDictionaryAttr(PatternRewriter &rewriter,
                                        PDLResultList &results,
                                        ArrayRef<PDLValue> args) {
-  auto dictAttr = cast<DictionaryAttr>(args[0].cast<Attribute>());
-  auto name = cast<StringAttr>(args[1].cast<Attribute>());
+  auto dictAttr = dyn_cast_or_null<DictionaryAttr>(args[0].cast<Attribute>());
+  auto name = dyn_cast_or_null<StringAttr>(args[1].cast<Attribute>());
   auto attrEntry = args[2].cast<Attribute>();
+  if (!dictAttr || !name || name.getValue().empty() || !attrEntry)
+    return failure();
 
   std::vector<NamedAttribute> values = dictAttr.getValue().vec();
 
@@ -33,7 +35,7 @@ LogicalResult addEntryToDictionaryAttr(PatternRewriter &rewriter,
     return namedAttr.getName() == name.getValue();
   });
 
-  values.push_back(rewriter.getNamedAttr(name, attrEntry));
+  values.push_back(rewriter.getNamedAttr(name.getValue(), attrEntry));
   results.push_back(rewriter.getDictionaryAttr(values));
   return success();
 }

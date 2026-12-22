@@ -141,3 +141,65 @@ Pattern TestStringConcatRewrite {
     replace root with op<test.success> {value = concatenated};
   };
 }
+
+Constraint DictionaryKey() -> Attr {
+  return "called";
+}
+
+Rewrite DictionaryKeyRewrite() -> Attr {
+  return "called";
+}
+
+// Bare identifiers are variables, including in nested unit entries. Computed
+// keys share the literal-key namespace, with the last entry winning.
+Pattern TestDictionaryMatch {
+  let root = op<test.dictionary_match> {
+    key = key: Attr, suffix = suffix: Attr, condition = condition: Attr,
+    expected = expected: Attr
+  };
+  let collision = "collision";
+  let dictionary = {
+    "literal" = attr<"1 : i32">,
+    key = attr<"2 : i32">,
+    DictionaryKey() = attr<"3 : i32">,
+    "prefix_" + suffix = attr<"4 : i32">,
+    condition ? "yes" : "no" = attr<"5 : i32">,
+    "collision" = attr<"0 : i32">,
+    collision = attr<"6 : i32">,
+    "coll" + "ision" = attr<"7 : i32">,
+    "unit",
+    "unit_" + suffix,
+    "nested" = {"quote\"key" = {key}}
+  };
+  dictionary == expected;
+  replace root with op<test.success> {value = dictionary};
+}
+
+Pattern TestDictionaryRewrite {
+  let root = op<test.dictionary_rewrite> {
+    key = key: Attr, suffix = suffix: Attr, condition = condition: Attr
+  };
+  rewrite root with {
+    let collision = "collision";
+    let dictionary = {
+      "literal" = attr<"1 : i32">,
+      key = attr<"2 : i32">,
+      DictionaryKeyRewrite() = attr<"3 : i32">,
+      "prefix_" + suffix = attr<"4 : i32">,
+      condition ? "yes" : "no" = attr<"5 : i32">,
+      "collision" = attr<"0 : i32">,
+      collision = attr<"6 : i32">,
+      "coll" + "ision" = attr<"7 : i32">,
+      "unit",
+      "unit_" + suffix,
+      "nested" = {"quote\"key" = {key}}
+    };
+    replace root with op<test.success> {value = dictionary};
+  };
+}
+
+Pattern TestDictionaryInvalidMatchKey {
+  let root = op<test.dictionary_invalid_match> {key = key: Attr};
+  let dictionary = {key = attr<"1 : i32">};
+  replace root with op<test.success> {value = dictionary};
+}

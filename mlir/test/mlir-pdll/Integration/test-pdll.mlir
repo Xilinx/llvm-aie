@@ -143,3 +143,52 @@ func.func @concat_mixed_types() {
   // CHECK-NEXT: return
   return
 }
+
+// CHECK-LABEL: func @dictionary_match
+func.func @dictionary_match() {
+  // CHECK-NEXT: "test.success"() {value = {called = 3 : i32, collision = 7 : i32, literal = 1 : i32, nested = {"quote\22key" = {variable}}, prefix_tail = 4 : i32, unit, unit_tail, variable = 2 : i32, yes = 5 : i32}}
+  "test.dictionary_match"() {
+    key = "variable", suffix = "tail", condition = true,
+    expected = {
+      literal = 1 : i32, variable = 2 : i32, called = 3 : i32,
+      prefix_tail = 4 : i32, yes = 5 : i32, collision = 7 : i32,
+      unit, unit_tail, nested = {"quote\"key" = {variable}}
+    }
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = {called = 3 : i32, collision = 7 : i32, literal = 1 : i32, nested = {"quote\22key" = {variable}}, no = 5 : i32, prefix_tail = 4 : i32, unit, unit_tail, variable = 2 : i32}}
+  "test.dictionary_match"() {
+    key = "variable", suffix = "tail", condition = false,
+    expected = {
+      literal = 1 : i32, variable = 2 : i32, called = 3 : i32,
+      prefix_tail = 4 : i32, no = 5 : i32, collision = 7 : i32,
+      unit, unit_tail, nested = {"quote\"key" = {variable}}
+    }
+  } : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// CHECK-LABEL: func @dictionary_rewrite
+func.func @dictionary_rewrite() {
+  // CHECK-NEXT: "test.success"() {value = {called = 3 : i32, collision = 7 : i32, literal = 1 : i32, nested = {"quote\22key" = {variable}}, prefix_tail = 4 : i32, unit, unit_tail, variable = 2 : i32, yes = 5 : i32}}
+  "test.dictionary_rewrite"() {
+    key = "variable", suffix = "tail", condition = true
+  } : () -> ()
+  // CHECK-NEXT: "test.success"() {value = {called = 3 : i32, collision = 7 : i32, literal = 1 : i32, nested = {"quote\22key" = {variable}}, no = 5 : i32, prefix_tail = 4 : i32, unit, unit_tail, variable = 2 : i32}}
+  "test.dictionary_rewrite"() {
+    key = "variable", suffix = "tail", condition = false
+  } : () -> ()
+  // CHECK-NEXT: return
+  return
+}
+
+// Invalid keys must fail the match without producing a replacement.
+// CHECK-LABEL: func @dictionary_invalid_match_key
+func.func @dictionary_invalid_match_key() {
+  // CHECK-NEXT: "test.dictionary_invalid_match"() {key = 1 : i32}
+  "test.dictionary_invalid_match"() {key = 1 : i32} : () -> ()
+  // CHECK-NEXT: "test.dictionary_invalid_match"() {key = ""}
+  "test.dictionary_invalid_match"() {key = ""} : () -> ()
+  // CHECK-NEXT: return
+  return
+}
