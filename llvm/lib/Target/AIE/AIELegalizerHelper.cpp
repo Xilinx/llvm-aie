@@ -28,11 +28,22 @@
 #include "llvm/IR/IntrinsicsAIE2PS.h"
 #include "llvm/IR/IntrinsicsAIE4.h"
 #include "llvm/IR/RuntimeLibcalls.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/ErrorHandling.h"
 #include <cassert>
 #include <cstdint>
 
 namespace llvm {
+
+// The vector unit's floating-point add, which scalar G_FADD / G_FSUB use by
+// default, does not round to nearest and flushes subnormals. Also read by
+// AIETTICommon::isAllowedInZOL, since the libcalls must stay out of
+// zero-overhead loops.
+cl::opt<bool> AIEIEEEScalarFAdd(
+    "aie-ieee-scalar-fadd", cl::Hidden, cl::init(false),
+    cl::desc("Lower scalar float add and subtract to the __addsf3 and "
+             "__subsf3 libcalls, which round to nearest, instead of the "
+             "vector unit"));
 
 AIELegalizerHelper::AIELegalizerHelper(const AIEBaseSubtarget &ST) : ST(ST) {}
 
@@ -1780,8 +1791,9 @@ bool AIELegalizerHelper::legalizeG_FNEG(LegalizerHelper &Helper,
       ST, Helper, MI, APInt::getSignMask(DstTy.getScalarSizeInBits()), Opc);
 }
 
-bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(LegalizerHelper &Helper,
-                                               MachineInstr &MI) const {
+bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(
+    LegalizerHelper &Helper, MachineInstr &MI,
+    LostDebugLocObserver &LocObserver) const {
 
   MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
   MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
@@ -1792,6 +1804,20 @@ bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(LegalizerHelper &Helper,
 
   assert(MRI.getType(DstReg) == S32 &&
          "Expected float32 type in custom legalization.");
+
+  if (AIEIEEEScalarFAdd) {
+    LLVMContext &Ctx = MIRBuilder.getMF().getFunction().getContext();
+    Type *FloatTy = Type::getFloatTy(Ctx);
+    const RTLIB::Libcall Libcall = MI.getOpcode() == TargetOpcode::G_FADD
+                                       ? RTLIB::ADD_F32
+                                       : RTLIB::SUB_F32;
+    if (createLibcall(MIRBuilder, Libcall, {DstReg, FloatTy, 0},
+                      {{SrcLHS, FloatTy, 0}, {SrcRHS, FloatTy, 0}},
+                      LocObserver) != LegalizerHelper::Legalized)
+      return false;
+    MI.eraseFromParent();
+    return true;
+  }
 
   const LLT InsertVecLLT = V16FP32;
 
