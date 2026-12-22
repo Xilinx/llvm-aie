@@ -9,8 +9,8 @@
 ; Isolated GEMM_int8_1 gemm_generic<(out_mode_t)1, signed char, false>:
 ; non-psum path (enable_psum_int32 = 0), out_mode_t = 1.
 
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining -o - %s | FileCheck %s --check-prefix=ASM
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining -pass-remarks-output=- \
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining -o - %s | FileCheck %s --check-prefix=ASM
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining -pass-remarks-output=- \
 ; RUN:   -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
 ;
 %"struct.std::__1::array.24" = type { [7 x %"struct.std::__1::array.25"] }

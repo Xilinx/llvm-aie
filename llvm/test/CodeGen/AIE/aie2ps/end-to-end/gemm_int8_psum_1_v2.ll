@@ -9,8 +9,8 @@
 ; Isolated from Gemm_int8_4 gemm_generic<(out_mode_t)1, signed char, true>.
 ; The pre-OLP input exercises outer-loop and post-pipelining together.
 ;
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining -o - %s | FileCheck %s
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining -pass-remarks-output=- -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining -o - %s | FileCheck %s
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining -pass-remarks-output=- -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
 
 %"struct.std::__1::array" = type { [7 x %"struct.std::__1::array.28"] }
 %"struct.std::__1::array.28" = type { [2 x i32] }
