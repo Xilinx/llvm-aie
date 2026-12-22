@@ -136,8 +136,6 @@ private:
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodePACK(const MachineInstr &MemOp, const MachineInstr &CombOp,
                         std::optional<APInt> Immediate, bool IsSigned) override;
-  bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
-                      MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
       const MachineInstr &MemOp, const MachineInstr &CombOp,
       std::optional<APInt> Immediate, bool IsSigned) override;
@@ -2750,28 +2748,12 @@ std::optional<LoadStoreOpcodes> AIE2InstructionSelector::getCombinedOpcodePACK(
   return {};
 }
 
-bool AIE2InstructionSelector::canCombinePACK(MachineInstr &MemOp,
-                                             MachineInstr &CombOp,
-                                             MachineRegisterInfo &MRI) {
-
-  std::optional<APInt> NoImmediate = {};
-  bool IsSigned = true;
-
-  return getCombinedOpcodePACK(MemOp, CombOp, NoImmediate, IsSigned)
-      .has_value();
-}
-
 bool AIE2InstructionSelector::selectG_AIE_STORE_PACK(MachineInstr &StoreI,
                                                      MachineRegisterInfo &MRI) {
 
   Register PackResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *PackOp = getDefIgnoringCopiesAndBitcasts(PackResult, MRI);
-
-  assert(PackOp && "Expected SSA.");
-
-  if (!canCombinePACK(StoreI, *PackOp, MRI) ||
-      StoreI.getParent() != PackOp->getParent() ||
-      !MRI.hasOneNonDBGUse(PackResult))
+  MachineInstr *PackOp = getFoldableDef(StoreI, PackResult, MRI);
+  if (!PackOp || !canCombinePACK(StoreI, *PackOp))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic
@@ -2933,13 +2915,8 @@ bool AIE2InstructionSelector::selectG_AIE_STORE_SRS(MachineInstr &StoreI,
                                                     MachineRegisterInfo &MRI) {
 
   Register SrsResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *SrsOp = getDefIgnoringCopiesAndBitcasts(SrsResult, MRI);
-
-  assert(SrsOp && "Expected SSA.");
-
-  if (!canCombineSRSUPS(StoreI, *SrsOp) ||
-      StoreI.getParent() != SrsOp->getParent() ||
-      !MRI.hasOneNonDBGUse(SrsResult))
+  MachineInstr *SrsOp = getFoldableDef(StoreI, SrsResult, MRI);
+  if (!SrsOp || !canCombineSRSUPS(StoreI, *SrsOp))
     return false;
 
   // Note: Operand 1 is the ID of the intrinsic
