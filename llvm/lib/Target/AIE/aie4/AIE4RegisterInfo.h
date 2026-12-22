@@ -46,7 +46,7 @@ struct AIE4RegisterInfo : public AIE4GenRegisterInfo {
   const TargetRegisterClass &getMinClassForRegBank(const RegisterBank &RB,
                                                    LLT Ty) const override;
   const std::set<int> &getSubRegSplit(int RegClassId) const override;
-  bool isTypeLegalForClass(const TargetRegisterClass &RC, LLT T) const override;
+  std::optional<Scalar20RegClassIDs> getScalar20RegClassIDs() const override;
   const uint32_t *getCallPreservedMask(const MachineFunction &MF,
                                        CallingConv::ID /*CC*/) const override;
   bool isFifoPhysReg(const Register Reg) const override;
