@@ -9,8 +9,8 @@
 ; Isolated GEMM_int8_4 gemm_generic<(out_mode_t)1, signed char, true>:
 ; psum-int32 path (enable_psum_int32 = 1), out_mode_t = 1.
 
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining --aie-outer-loop-pipelining-mode=first -o - %s | FileCheck %s
-; RUN: llc -mtriple=aie2ps --aie-enable-outer-loop-pipelining --aie-outer-loop-pipelining-mode=first -pass-remarks-output=- \
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining --aie-outer-loop-pipelining-mode=first -o - %s | FileCheck %s
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps --aie-enable-outer-loop-pipelining --aie-outer-loop-pipelining-mode=first -pass-remarks-output=- \
 ; RUN:   -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
 ;
 
