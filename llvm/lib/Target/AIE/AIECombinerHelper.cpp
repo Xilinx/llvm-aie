@@ -6014,9 +6014,24 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
+/// Broadcast element \p Idx of the concatenation of the shuffle sources
+/// \p Src1Reg and \p Src2Reg to \p DstReg.
+static void buildBroadcastElement(MachineIRBuilder &B, MachineRegisterInfo &MRI,
+                                  Register Src1Reg, Register Src2Reg,
+                                  unsigned Idx, Register DstReg) {
+  const LLT SrcTy = MRI.getType(Src1Reg);
+  // Scalar sources (e.g., from <1 x i64> lowered to s64) have one element.
+  const unsigned NumSrcElems = SrcTy.isVector() ? SrcTy.getNumElements() : 1;
+  Register EltReg = Idx < NumSrcElems ? Src1Reg : Src2Reg;
+  if (SrcTy.isVector())
+    EltReg = B.buildExtractVectorElementConstant(SrcTy.getElementType(), EltReg,
+                                                 Idx % NumSrcElems)
+                 .getReg(0);
+  buildBroadcastVector(B, MRI, EltReg, DstReg);
+}
+
 /// \returns true if it is possible to combine the shuffle vector with a mask
-/// that extracts an element from the first source vector and broadcasts
-/// it. E.g.:
+/// that extracts an element from a source vector and broadcasts it. E.g.:
 /// From :  %X:_(<4 x s64>) = COPY $wl0
 ///         %1:_(<4 x s64>) = COPY $wl1
 ///         %2:_(<8 x s64>) = G_SHUFFLE_VECTOR %X(<4 x s64>), %1(<4 x s64>),
@@ -6036,25 +6051,11 @@ static bool matchShuffleToVecEltBroadcast(MachineInstr &MI,
   assert(UniqOpIdx >= 0 && "Couldn't find a unique operand to extract!");
 
   const Register DstReg = MI.getOperand(0).getReg();
-  const Register SrcReg = MI.getOperand(1).getReg();
-  const LLT SrcTy = MRI.getType(SrcReg);
-
-  // Handle scalar sources (e.g., from <1 x i64> lowered to s64).
-  // For scalar, only element 0 exists, so broadcast it directly.
-  if (!SrcTy.isVector()) {
-    if (*UniqOpIdx != 0)
-      return false;
-    MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-      buildBroadcastVector(B, MRI, SrcReg, DstReg);
-    };
-    return true;
-  }
+  const Register Src1Reg = MI.getOperand(1).getReg();
+  const Register Src2Reg = MI.getOperand(2).getReg();
 
   MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-    const LLT DstElemTy = SrcTy.getElementType();
-    auto Extr =
-        B.buildExtractVectorElementConstant(DstElemTy, SrcReg, *UniqOpIdx);
-    buildBroadcastVector(B, MRI, Extr.getReg(0), DstReg);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *UniqOpIdx, DstReg);
   };
   return true;
 }
