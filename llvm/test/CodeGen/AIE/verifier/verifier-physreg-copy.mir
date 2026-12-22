@@ -5,21 +5,11 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: llc -mtriple=aie2 -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
 # RUN: llc -mtriple=aie2p -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
+# RUN: llc -mtriple=aie2ps -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
 # RUN: llc -mtriple=aie4 -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
 # RUN: llc -mtriple=aie4a -run-pass none -verify-machineinstrs -o - %s | FileCheck %s
-# FIXME: AIE2 and AIE2PS only accept address space 0 pointers on the pointer
-# register classes, so other pointers copied from them mismatch in size.
-# RUN: not --crash llc -mtriple=aie2 -run-pass none -verify-machineinstrs -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=ERR
-# RUN: not --crash llc -mtriple=aie2ps -run-pass none -verify-machineinstrs -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=ERR
-
-# ERR-NOT: Bad machine code
-# ERR: Bad machine code: Copy Instruction is illegal with mismatching sizes
-# ERR-NEXT: - function: verify_physreg_copies_more_addressspaces
-# ERR-NEXT: - basic block: %bb.0
-# ERR-NEXT: - instruction: %0:_(p1) = COPY $p0
-# ERR-NEXT: Def Size = 20, Src Size = 32
-# ERR: LLVM ERROR: Found 15 machine code errors.
 
 # Make sure that we can copy pointer types from/to physical registers,
 # without the machine verifier complaining about mismatching copy
