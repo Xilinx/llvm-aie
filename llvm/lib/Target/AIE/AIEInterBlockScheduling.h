@@ -412,6 +412,7 @@ public:
   int getScheduleLength() const;
 
   bool isSafeToIgnoreMemDeps() const { return IsSafeToIgnoreMemDeps; }
+  void setSafeToIgnoreMemDeps() { IsSafeToIgnoreMemDeps = true; }
 
   /// Return the outer loop context if this block is an outer-loop pipelined
   /// loop latch.

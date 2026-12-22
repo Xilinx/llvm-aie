@@ -193,7 +193,8 @@ exit:
   ret void
 }
 
-; Stage 0 loads the outer stride from memory that may alias %dst.
+; Stage 0 loads the outer stride from memory that may alias %dst. The stride
+; also advances %src, so the load stays in stage 0.
 define void @stage0_load(ptr noalias %src, ptr %dst, ptr %stride.ptr, i32 %N, i32 %M) {
 ; CHECK-LABEL: define void @stage0_load(
 ; CHECK-SAME: ptr noalias [[SRC:%.*]], ptr [[DST:%.*]], ptr [[STRIDE_PTR:%.*]], i32 [[N:%.*]], i32 [[M:%.*]]) {
@@ -212,34 +213,34 @@ define void @stage0_load(ptr noalias %src, ptr %dst, ptr %stride.ptr, i32 %N, i3
 ; CHECK-NEXT:    [[DST_PTR_STEADY:%.*]] = phi ptr [ [[DST]], %[[STAGE0_TOP]] ], [ [[DST_NEXT_STEADY:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
 ; CHECK-NEXT:    [[VAL_STEADY_PHI:%.*]] = phi i32 [ [[VAL_STEADY_TOP]], %[[STAGE0_TOP]] ], [ [[VAL_STEADY_BOTTOM:%.*]], %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]] ]
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    [[STRIDE_STEADY:%.*]] = load i32, ptr [[STRIDE_PTR]], align 4
-; CHECK-NEXT:    [[DST_NEXT_STEADY]] = getelementptr inbounds i32, ptr [[DST_PTR_STEADY]], i32 [[STRIDE_STEADY]]
-; CHECK-NEXT:    [[SRC_NEXT_STEADY]] = getelementptr inbounds i32, ptr [[SRC_PTR_STEADY]], i32 1
 ; CHECK-NEXT:    br label %[[STEADY_STAGE1_INNER_INNER_HEADER:.*]]
 ; CHECK:       [[STEADY_STAGE1_INNER_INNER_HEADER]]:
-; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_TOP]] ], [ [[ACC_NEXT_STEADY:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
-; CHECK-NEXT:    [[ACC_NEXT_STEADY]] = add i32 [[ACC_STEADY]], [[VAL_STEADY_PHI]]
+; CHECK-NEXT:    [[ACC_STEADY:%.*]] = phi i32 [ 0, %[[STEADY_STAGE1_TOP]] ], [ [[RESULT_INNER_RESULT_PHI:%.*]], %[[STEADY_STAGE1_INNER_INNER_HEADER]] ]
+; CHECK-NEXT:    [[RESULT_INNER_RESULT_PHI]] = add i32 [[ACC_STEADY]], [[VAL_STEADY_PHI]]
 ; CHECK-NEXT:    [[INNER_COND_STEADY:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
 ; CHECK-NEXT:    br i1 [[INNER_COND_STEADY]], label %[[STEADY_STAGE1_INNER_INNER_HEADER]], label %[[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]], !llvm.loop [[LOOP0]]
 ; CHECK:       [[STEADY_STAGE1_BOTTOM_AND_STAGE0_TOP]]:
-; CHECK-NEXT:    store i32 [[ACC_NEXT_STEADY]], ptr [[DST_PTR_STEADY]], align 4
+; CHECK-NEXT:    store i32 [[RESULT_INNER_RESULT_PHI]], ptr [[DST_PTR_STEADY]], align 4
+; CHECK-NEXT:    [[STRIDE_STEADY:%.*]] = load i32, ptr [[STRIDE_PTR]], align 4
+; CHECK-NEXT:    [[DST_NEXT_STEADY]] = getelementptr inbounds i32, ptr [[DST_PTR_STEADY]], i32 [[STRIDE_STEADY]]
+; CHECK-NEXT:    [[SRC_NEXT_STEADY]] = getelementptr inbounds i32, ptr [[SRC_PTR_STEADY]], i32 [[STRIDE_STEADY]]
 ; CHECK-NEXT:    [[I_NEXT_STEADY]] = add nuw i32 [[I_STEADY]], 1
 ; CHECK-NEXT:    [[OUTER_COND_STEADY:%.*]] = icmp eq i32 [[I_NEXT_STEADY]], [[OUTER_TRIP_ADJ]]
 ; CHECK-NEXT:    [[VAL_STEADY_BOTTOM]] = load i32, ptr [[SRC_NEXT_STEADY]], align 4
 ; CHECK-NEXT:    br i1 [[OUTER_COND_STEADY]], label %[[LASTITER_STAGE1_TOP:.*]], label %[[STEADY_STAGE1_TOP]], !llvm.loop [[LOOP7:![0-9]+]]
 ; CHECK:       [[LASTITER_STAGE1_TOP]]:
 ; CHECK-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[M]])
-; CHECK-NEXT:    [[STRIDE_LASTITER:%.*]] = load i32, ptr [[STRIDE_PTR]], align 4
-; CHECK-NEXT:    [[DST_NEXT_LASTITER:%.*]] = getelementptr inbounds i32, ptr [[DST_NEXT_STEADY]], i32 [[STRIDE_LASTITER]]
-; CHECK-NEXT:    [[SRC_NEXT_LASTITER:%.*]] = getelementptr inbounds i32, ptr [[SRC_NEXT_STEADY]], i32 1
 ; CHECK-NEXT:    br label %[[LASTITER_STAGE1_INNER_INNER_HEADER:.*]]
 ; CHECK:       [[LASTITER_STAGE1_INNER_INNER_HEADER]]:
 ; CHECK-NEXT:    [[ACC_LASTITER:%.*]] = phi i32 [ 0, %[[LASTITER_STAGE1_TOP]] ], [ [[ACC_NEXT_LASTITER:%.*]], %[[LASTITER_STAGE1_INNER_INNER_HEADER]] ]
 ; CHECK-NEXT:    [[ACC_NEXT_LASTITER]] = add i32 [[ACC_LASTITER]], [[VAL_STEADY_BOTTOM]]
-; CHECK-NEXT:    [[INNER_COND_LASTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
-; CHECK-NEXT:    br i1 [[INNER_COND_LASTITER]], label %[[LASTITER_STAGE1_INNER_INNER_HEADER]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP0]]
+; CHECK-NEXT:    [[INNER_COND_FIRSTITER:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; CHECK-NEXT:    br i1 [[INNER_COND_FIRSTITER]], label %[[LASTITER_STAGE1_INNER_INNER_HEADER]], label %[[LASTITER_STAGE1_BOTTOM:.*]], !llvm.loop [[LOOP0]]
 ; CHECK:       [[LASTITER_STAGE1_BOTTOM]]:
 ; CHECK-NEXT:    store i32 [[ACC_NEXT_LASTITER]], ptr [[DST_NEXT_STEADY]], align 4
+; CHECK-NEXT:    [[STRIDE_EPILOGUE:%.*]] = load i32, ptr [[STRIDE_PTR]], align 4
+; CHECK-NEXT:    [[DST_NEXT_EPILOGUE:%.*]] = getelementptr inbounds i32, ptr [[DST_NEXT_STEADY]], i32 [[STRIDE_EPILOGUE]]
+; CHECK-NEXT:    [[SRC_NEXT_LASTITER:%.*]] = getelementptr inbounds i32, ptr [[SRC_NEXT_STEADY]], i32 [[STRIDE_EPILOGUE]]
 ; CHECK-NEXT:    br label %[[EXIT]]
 ; CHECK:       [[EXIT]]:
 ; CHECK-NEXT:    ret void
@@ -270,7 +271,7 @@ outer.latch:
   store i32 %result, ptr %dst.ptr, align 4
   %stride = load i32, ptr %stride.ptr, align 4
   %dst.next = getelementptr inbounds i32, ptr %dst.ptr, i32 %stride
-  %src.next = getelementptr inbounds i32, ptr %src.ptr, i32 1
+  %src.next = getelementptr inbounds i32, ptr %src.ptr, i32 %stride
   %i.next = add nuw i32 %i, 1
   %outer.cond = icmp eq i32 %i.next, %N
   br i1 %outer.cond, label %exit, label %outer.header, !llvm.loop !0
