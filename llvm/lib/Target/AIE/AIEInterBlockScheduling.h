@@ -247,6 +247,8 @@ struct InsertDescriptor {
 
   /// SWP clones present at this end. Membership is what matters; list order
   /// is not a schedule order (depths come from CycleMap).
+  /// These are the first-iteration copies of a prologue and the last-iteration
+  /// copies of an epilogue, one per loop body instruction.
   std::vector<MachineInstr *> Clones;
 
   /// Cycle of each instruction in Bundles. Epilogue: bundle index from the
@@ -255,6 +257,9 @@ struct InsertDescriptor {
 
   bool empty() const { return Bundles.empty(); }
   size_t size() const { return Bundles.size(); }
+
+  /// All instructions in Bundles, of every stage and iteration.
+  std::vector<MachineInstr *> getInstrs() const;
 
   void clear() {
     Bundles.clear();
@@ -348,6 +353,10 @@ public:
   const Region &getTop() const { return Regions.back(); }
   Region &getTop() { return Regions.back(); }
   const Region &getBottom() const { return Regions.front(); }
+  /// Return the edge DAG from this block to \p Succ from PerSuccEdges, or
+  /// null if absent. Populated by buildPerSuccEdges().
+  InterBlockEdges *getPerSuccEdge(const MachineBasicBlock *Succ);
+  const InterBlockEdges *getPerSuccEdge(const MachineBasicBlock *Succ) const;
   /// Return the self-loop back-edge DAG from PerSuccEdges, or null if absent.
   /// Populated by buildPerSuccEdges().
   InterBlockEdges *getLoopSelfEdge();
@@ -599,8 +608,8 @@ public:
 
   void buildPerSuccEdges(MachineBasicBlock *BB);
 
-  /// Update PerSuccEdges of BB for the successor \p For
-  void updatePerSuccEdges(MachineBasicBlock *BB, MachineBasicBlock *For);
+  /// Rebuild the edge in PerSuccEdges of \p BB to the successor \p Succ.
+  void updatePerSuccEdge(MachineBasicBlock *BB, MachineBasicBlock *Succ);
 
   void buildGraph(InterBlockEdges &);
 

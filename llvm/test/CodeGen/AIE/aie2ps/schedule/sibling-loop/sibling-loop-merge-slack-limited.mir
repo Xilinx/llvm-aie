@@ -16,7 +16,8 @@
 # RUN:   | FileCheck %s --check-prefix=DISABLED
 # REQUIRES: asserts
 #
-# Test sibling loop optimization: partial merge limited by scheduling slack.
+# Test sibling loop optimization: the scheduling slack equals the number of
+# matching bundles, so all of them are merged.
 #
 # Generated from gemm_int8_outerloop_pipelined.ll with:
 #   llc -mtriple=aie2ps -O2 -stop-before=postmisched
@@ -28,38 +29,41 @@
 #
 # Slack analysis:
 #   The epilogue (bb.3) has 20 bundles, the prologue (bb.1) has 12 bundles.
-#   The tightest cross-boundary edge has:
-#     Height=5 Depth=0 Lat=3 Slack=2
-#   This is a 3-cycle latency dependency between an epilogue VST_SRS
-#   instruction at Height=5 (5 cycles from the end of bb.3) and the
-#   first prologue instruction at Depth=0 (the start of bb.1). With only
-#   5 cycles of distance but 3 cycles of required latency, the slack is
-#   5 + 0 - 3 = 2. This means only 2 bundles can safely overlap.
+#   The slack is computed on the inter-block edges of the latch, which
+#   ignore load/store memory dependences across the boundary. The epilogue
+#   stores therefore do not constrain the prologue loads. The tightest
+#   cross-boundary edges both start at a VADDMAC in the last bundle of bb.3
+#   (PreDepth=-1):
+#     PreDepth=-1 PostDepth=0 Lat=-6 Slack=7
+#   an anti dependence to the VLDB in the first bundle of bb.1, and
+#     PreDepth=-1 PostDepth=12 Lat=6 Slack=7
+#   its latency to the end of bb.1 (12 bundles). This means 7 bundles can
+#   safely overlap. The last-iteration prologue (bb.4) gives the same slack.
 #
 # Resource analysis:
-#   With MaxMerge capped at min(7 matching, 2 slack, 2 slack) = 2,
-#   the resource check tries MergeCount=2: the first 2 prologue bundles
-#   can overlay the last 2 epilogue bundles without functional unit
+#   With MaxMerge capped at min(7 matching, 7 slack, 7 slack) = 7,
+#   the resource check tries MergeCount=7: the first 7 prologue bundles
+#   can overlay the last 7 epilogue bundles without functional unit
 #   conflicts. The check passes on the first try.
 #
-# Result: 2 of 7 matching bundles are merged into the epilogue and
+# Result: all 7 matching bundles are merged into the epilogue and
 # transferred to the preheader.
 #
 # Verify the optimizer finds 7 matching bundles between prologues.
 # DBG: optimizeSiblingLoops: Processing outer loop latch
 # DBG: Found 7 matching bundles
 #
-# Verify slack computation limits the merge to 2 bundles.
-# DBG: Slack (Epilogue->SteadyPrologue): 2 cycles
-# DBG: Slack (Epilogue->LastIterPrologue): 2 cycles
+# Verify slack computation allows all 7 bundles.
+# DBG: Slack (Epilogue->SteadyPrologue): 7 cycles
+# DBG: Slack (Epilogue->LastIterPrologue): 7 cycles
 #
-# Verify resource mergeability check passes with 2 bundles.
-# DBG: Resource mergeability check passed with 2 bundles
-# DBG: Can merge 2 bundles into epilogue
-# DBG: Sibling loop optimization complete: moved 2 bundles
+# Verify resource mergeability check passes with 7 bundles.
+# DBG: Resource mergeability check passed with 7 bundles
+# DBG: Can merge 7 bundles into epilogue
+# DBG: Sibling loop optimization complete: moved 7 bundles
 #
 # Verify the epilogue (bb.3) contains merged prologue instructions
-# (VMUL and VADDMAC from the first 2 prologue bundles).
+# (VMUL and VADDMAC from the first prologue bundles).
 # MIR-LABEL: bb.3.steady_bottom:
 # MIR:       VMUL_vmul_vmul_cm_core_X_X
 # MIR:       VADDMAC_vaddmac_vmul_cm_core_X_X

@@ -46,6 +46,7 @@
 
 using namespace llvm;
 using namespace llvm::AIE;
+using Side = InterBlockEdges::Side;
 
 static cl::opt<bool> InsertCycleSeparators(
     "aie-prera-cycle-separators", cl::init(false),
@@ -401,12 +402,12 @@ void AIEPostRASchedStrategy::initializeBotScoreBoard() {
         // InsertInCycle handles MultiSlotPseudo alternatives internally.
         DEBUG_BLOCKS(dbgs() << " Unscheduled Successor\n");
         for (SUnit &SU : SE) {
-          if (!SE.isPostBoundaryNode(&SU))
+          if (!SE.is(SU, Side::Post))
             continue;
           MachineInstr *MI = SU.getInstr();
           if (!MI)
             continue;
-          const int StaticDepth = SE.getPostDepths().getDistanceOr(&SU, 0);
+          const int StaticDepth = SE.getBoundaryDistance(SU).value_or(0);
           // Insert at every cycle from StaticDepth to FirstBlockedCycle-1.
           for (int C = StaticDepth; C < FirstBlockedCycle; C++)
             InsertInCycle(*MI, C);
@@ -1351,14 +1352,14 @@ void AIEPostRASchedStrategy::handleRegionConflicts(
 int getEarliestLoopCarriedUse(const SUnit &SU,
                               const InterBlockEdges &LoopEdges) {
   const SUnit *SUInCurrentIteration =
-      LoopEdges.getPreBoundaryNode(SU.getInstr());
+      LoopEdges.getNode(Side::Pre, SU.getInstr());
   assert(SUInCurrentIteration);
 
   // Look at loop-carried dependencies to see how early the instruction will be
   // needed in the next iteration.
   int EarliestCycle = std::numeric_limits<int>::max();
   for (const SDep &Succ : SUInCurrentIteration->Succs) {
-    if (!LoopEdges.isPostBoundaryNode(Succ.getSUnit()))
+    if (!LoopEdges.is(*Succ.getSUnit(), Side::Post))
       continue;
     EarliestCycle = std::min(EarliestCycle, int(Succ.getSUnit()->getHeight()));
   }

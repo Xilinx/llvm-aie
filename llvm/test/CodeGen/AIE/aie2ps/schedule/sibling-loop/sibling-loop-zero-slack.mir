@@ -9,7 +9,8 @@
 # RUN:   | FileCheck %s --check-prefix=DBG
 # REQUIRES: asserts
 #
-# Test sibling loop optimization: no merge due to zero scheduling slack.
+# Test sibling loop optimization: partial merge limited by the scheduling
+# slack of a register dependence.
 #
 # Generated from gemm_int8_outerloop_blocks.ll with:
 #   llc -mtriple=aie2ps -O2 --aie-enable-outer-loop-pipelining -stop-before=postmisched
@@ -21,29 +22,33 @@
 #
 # Slack analysis:
 #   The epilogue (bb.3) has 16 bundles, the prologue (bb.1) has 12 bundles.
-#   Multiple cross-boundary edges have negative slack. The tightest is:
-#     Height=1 Depth=0 Lat=3 Slack=-2
-#   This is a 3-cycle latency dependency between the JNZD branch at the
-#   very end of the epilogue (Height=1, the last bundle of bb.3) and the
-#   first prologue instruction at Depth=0 (the start of bb.1). With only
-#   1 cycle of distance but 3 cycles of required latency, the slack is
-#   1 + 0 - 3 = -2. After clamping to max(0, -2) = 0, no overlap is
-#   possible.
+#   The slack is computed on the inter-block edges of the latch, which
+#   ignore load/store memory dependences across the boundary. The stores in
+#   the delay slots of the epilogue therefore do not constrain the prologue
+#   loads. The tightest cross-boundary edge is:
+#     PreDepth=-5 PostDepth=3 Lat=2 Slack=6
+#   This is a register dependence from a VSHUFFLE 5 cycles before the end
+#   of bb.3 to a VADDMAC in cycle 3 of bb.1. With 8 cycles of distance and
+#   2 cycles of required latency, the slack is 3 + 5 - 2 = 6. The edges
+#   to the last-iteration prologue (bb.4) give the same slack.
 #
-# Result: No merge possible. The optimizer bails out immediately after
-# computing zero slack for the Epilogue->SteadyPrologue path without
-# even checking the LastIterPrologue or resource mergeability.
+# Result: 6 of 7 matching bundles are merged into the epilogue and
+# transferred to the preheader. The resource check passes on the first try.
 #
 # Verify the optimizer finds 7 matching bundles.
 # DBG: optimizeSiblingLoops: Processing outer loop latch
 # DBG: Found 7 matching bundles
 #
-# Verify the slack computation yields 0 (clamped from -2).
-# DBG: Computed slack: -2
-# DBG: Slack (Epilogue->SteadyPrologue): 0 cycles
+# Verify slack computation limits the merge to 6 bundles.
+# DBG: Computed slack: 6
+# DBG: Slack (Epilogue->SteadyPrologue): 6 cycles
+# DBG: Computed slack: 6
+# DBG: Slack (Epilogue->LastIterPrologue): 6 cycles
 #
-# Verify the optimizer bails out due to zero slack.
-# DBG: No slack to steady prologue, skipping
+# Verify resource mergeability check passes with 6 bundles.
+# DBG: Resource mergeability check passed with 6 bundles
+# DBG: Can merge 6 bundles into epilogue
+# DBG: Sibling loop optimization complete: moved 6 bundles
 --- |
 
   define dso_local void @gemm(i32 %0, ptr addrspace(5) %1, ptr addrspace(5) %2, ptr %p_psum, ptr %p_c, ptr %p_bias, i20 %3, i20 %4, i20 %5, i20 %6, i20 %7, i20 %idx.ext.i, i20 %8, i20 %9, i20 %10, i20 %11, i20 %12, i32 %13, i32 %14, i32 %15, i32 %16, i32 %or23.i.i.i.i, <64 x i8> %17, i32 %18, i32 %19, i32 %20, i32 %21, i32 %22, i32 %or22.i.i.i.i, i32 %conv166, i32 %conv.i.i.i.i, i20 %idx.ext.i478, i20 %23, i20 %24, i20 %25, i20 %26, i20 %27, i20 %28) #3 {

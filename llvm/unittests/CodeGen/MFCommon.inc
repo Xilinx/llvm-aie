@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// Modifications (c) Copyright 2024-2025 Advanced Micro Devices, Inc. or its
+// Modifications (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its
 // affiliates
 //
 //===----------------------------------------------------------------------===//
@@ -39,9 +39,11 @@ static const uint16_t BogusIgnoreRegPressureSets[] = {
 
 class BogusRegisterInfo : public TargetRegisterInfo {
 public:
-  BogusRegisterInfo()
+  // \p ID describes the registers for codegen, e.g. whether they are
+  // allocatable. It is needed by derived classes that add registers.
+  BogusRegisterInfo(const TargetRegisterInfoDesc *ID = nullptr)
       : TargetRegisterInfo(
-            nullptr, BogusRegisterClasses, BogusRegisterClasses,
+            ID, BogusRegisterClasses, BogusRegisterClasses,
             ArrayRef<uint16_t>(BogusIgnoreRegPressureSets, size_t{0}), nullptr,
             nullptr, nullptr, LaneBitmask(~0u), nullptr, nullptr) {
     InitMCRegisterInfo(nullptr, 0, 0, 0, nullptr, 0, nullptr, 0, nullptr,
@@ -101,11 +103,14 @@ public:
 
 template <typename TIIClass> class TestSubTarget : public TargetSubtargetInfo {
 public:
+  // \p IS, \p OC and \p FP are the stages, operand cycles and forwardings of
+  // the itineraries of \p ProcDescs, if any.
   TestSubTarget(TargetMachine &TM, StringRef CPU = "", StringRef TuneCPU = "",
-                ArrayRef<SubtargetSubTypeKV> ProcDescs = {})
+                ArrayRef<SubtargetSubTypeKV> ProcDescs = {},
+                const InstrStage *IS = nullptr, const unsigned *OC = nullptr,
+                const unsigned *FP = nullptr)
       : TargetSubtargetInfo(Triple(""), CPU, TuneCPU, "", {}, {}, ProcDescs,
-                            nullptr, nullptr, nullptr, nullptr, nullptr,
-                            nullptr),
+                            nullptr, nullptr, nullptr, IS, OC, FP),
         FL(), TL(TM, *this) {}
   ~TestSubTarget() override = default;
 

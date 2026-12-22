@@ -33,6 +33,7 @@ add_llvm_target_unittest(AIETests
   AIEScheduleDAGMITest.cpp
   AIEOuterLoopPipelinerTest.cpp
   AIETestTarget.cpp
+  AIETestTargetTest.cpp
   BundleTest.cpp
   BlockStateInsertMapsTest.cpp
   IndexExprTest.cpp
