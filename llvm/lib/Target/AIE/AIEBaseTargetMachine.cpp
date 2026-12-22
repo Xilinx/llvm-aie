@@ -447,11 +447,11 @@ void AIEBasePassConfig::addPreSched2() {
 
 ScheduleDAGInstrs *
 AIEBaseTargetMachine::createPostMachineScheduler(MachineSchedContext *C) const {
-  ScheduleDAGMI *DAG =
+  AIEScheduleDAGMI *DAG =
       new AIEScheduleDAGMI(C, std::make_unique<AIEPostRASchedStrategy>(C),
                            /* RemoveKillFlags=*/true);
-  for (auto &Mutation :
-       AIEBaseSubtarget::getPostRAMutationsImpl(getTargetTriple(), C->AA))
+  for (auto &Mutation : AIEBaseSubtarget::getPostRAMutationsImpl(
+           getTargetTriple(), C->AA, DAG->getSchedImpl()->getInterBlock()))
     DAG->addMutation(std::move(Mutation));
   return DAG;
 }
