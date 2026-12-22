@@ -19,17 +19,16 @@ define void @add_v8i32(ptr noalias %p, ptr noalias %q) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
-; CHECK-NEXT:    [[I:%.*]] = phi i20 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[P_I:%.*]] = getelementptr <8 x i32>, ptr [[P:%.*]], i20 [[I]]
-; CHECK-NEXT:    [[Q_I:%.*]] = getelementptr <8 x i32>, ptr [[Q:%.*]], i20 [[I]]
-; CHECK-NEXT:    [[A:%.*]] = load <8 x i32>, ptr [[P_I]], align 32
-; CHECK-NEXT:    [[B:%.*]] = load <8 x i32>, ptr [[Q_I]], align 32
+; CHECK-NEXT:    [[A:%.*]] = load <8 x i32>, ptr [[P_I:%.*]], align 32
+; CHECK-NEXT:    [[B:%.*]] = load <8 x i32>, ptr [[Q_I:%.*]], align 32
 ; CHECK-NEXT:    [[C:%.*]] = add <8 x i32> [[A]], [[B]]
 ; CHECK-NEXT:    store <8 x i32> [[C]], ptr [[Q_I]], align 32
-; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i20 [[I]], 1
-; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i20 [[I_NEXT]], 2
-; CHECK-NEXT:    br i1 [[DONE]], label [[EXIT:%.*]], label [[LOOP]], !llvm.loop [[LOOP0:![0-9]+]]
-; CHECK:       exit:
+; CHECK-NEXT:    [[P_I_1:%.*]] = getelementptr <8 x i32>, ptr [[P_I]], i20 1
+; CHECK-NEXT:    [[Q_I_1:%.*]] = getelementptr <8 x i32>, ptr [[Q_I]], i20 1
+; CHECK-NEXT:    [[A_1:%.*]] = load <8 x i32>, ptr [[P_I_1]], align 32
+; CHECK-NEXT:    [[B_1:%.*]] = load <8 x i32>, ptr [[Q_I_1]], align 32
+; CHECK-NEXT:    [[C_1:%.*]] = add <8 x i32> [[A_1]], [[B_1]]
+; CHECK-NEXT:    store <8 x i32> [[C_1]], ptr [[Q_I_1]], align 32
 ; CHECK-NEXT:    ret void
 ;
 entry:
@@ -57,17 +56,16 @@ define void @and_v4i32(ptr noalias %p, ptr noalias %q) {
 ; CHECK-NEXT:  entry:
 ; CHECK-NEXT:    br label [[LOOP:%.*]]
 ; CHECK:       loop:
-; CHECK-NEXT:    [[I:%.*]] = phi i20 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
-; CHECK-NEXT:    [[P_I:%.*]] = getelementptr <4 x i32>, ptr [[P:%.*]], i20 [[I]]
-; CHECK-NEXT:    [[Q_I:%.*]] = getelementptr <4 x i32>, ptr [[Q:%.*]], i20 [[I]]
-; CHECK-NEXT:    [[A:%.*]] = load <4 x i32>, ptr [[P_I]], align 16
-; CHECK-NEXT:    [[B:%.*]] = load <4 x i32>, ptr [[Q_I]], align 16
+; CHECK-NEXT:    [[A:%.*]] = load <4 x i32>, ptr [[P_I:%.*]], align 16
+; CHECK-NEXT:    [[B:%.*]] = load <4 x i32>, ptr [[Q_I:%.*]], align 16
 ; CHECK-NEXT:    [[C:%.*]] = and <4 x i32> [[A]], [[B]]
 ; CHECK-NEXT:    store <4 x i32> [[C]], ptr [[Q_I]], align 16
-; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i20 [[I]], 1
-; CHECK-NEXT:    [[DONE:%.*]] = icmp eq i20 [[I_NEXT]], 2
-; CHECK-NEXT:    br i1 [[DONE]], label [[EXIT:%.*]], label [[LOOP]], !llvm.loop [[LOOP0]]
-; CHECK:       exit:
+; CHECK-NEXT:    [[P_I_1:%.*]] = getelementptr <4 x i32>, ptr [[P_I]], i20 1
+; CHECK-NEXT:    [[Q_I_1:%.*]] = getelementptr <4 x i32>, ptr [[Q_I]], i20 1
+; CHECK-NEXT:    [[A_1:%.*]] = load <4 x i32>, ptr [[P_I_1]], align 16
+; CHECK-NEXT:    [[B_1:%.*]] = load <4 x i32>, ptr [[Q_I_1]], align 16
+; CHECK-NEXT:    [[C_1:%.*]] = and <4 x i32> [[A_1]], [[B_1]]
+; CHECK-NEXT:    store <4 x i32> [[C_1]], ptr [[Q_I_1]], align 16
 ; CHECK-NEXT:    ret void
 ;
 entry:

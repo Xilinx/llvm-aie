@@ -243,6 +243,17 @@ void AIETTICommon::adjustUnrollingPreferences(
   UP.FullUnrollMaxCount = 32;
   UP.Threshold = MaxUnrollCost;
   UP.AllowExpensiveTripCount = true;
+  if (hasShortVectorArithmetic(L)) {
+    // The cost analysis of the unrolled loop needs a valid TCK_SizeAndLatency
+    // of every instruction, see getArithmeticInstrCost.
+    UP.MaxIterationsCountToAnalyze = 0;
+    // Without a pragma, leave the loop to the pipeliners. For an idiom that
+    // should be unrolled, applyLoopIdiomUnrolling raises the threshold again.
+    if (!AIELoopUtils::hasUnrollPragma(L)) {
+      UP.Threshold = 0;
+      UP.Partial = false;
+    }
+  }
 
   if (L->getNumBlocks() == 1) {
     BasicBlock *LoopBlock = L->getHeader();
@@ -324,6 +335,19 @@ bool AIETTICommon::isScalarizedVectorOpIdiomLoop(const Loop *L) const {
   }
 
   return IsVectorLoopIdiom;
+}
+
+bool AIETTICommon::isShortVector(const Type *Ty) {
+  const auto *VTy = dyn_cast<FixedVectorType>(Ty);
+  return VTy && VTy->getPrimitiveSizeInBits() < 512;
+}
+
+bool AIETTICommon::hasShortVectorArithmetic(const Loop *L) {
+  return any_of(L->blocks(), [](const BasicBlock *BB) {
+    return any_of(*BB, [](const Instruction &I) {
+      return (I.isBinaryOp() || I.isUnaryOp()) && isShortVector(I.getType());
+    });
+  });
 }
 
 bool AIETTICommon::isScalarLoop(const Loop *L) {

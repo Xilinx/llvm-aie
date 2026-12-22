@@ -61,6 +61,9 @@ public:
   bool isGetSSExtractInsertVectorSequence(const Instruction &I) const;
   bool isScalarizedVectorOpIdiomLoop(const Loop *L) const;
   static bool isScalarLoop(const Loop *L);
+  /// Whether \p Ty is a vector that is too short for vector arithmetic.
+  static bool isShortVector(const Type *Ty);
+  static bool hasShortVectorArithmetic(const Loop *L);
 
   void adjustUnrollingPreferences(Loop *L, ScalarEvolution &SE,
                                   TTI::UnrollingPreferences &UP,
@@ -162,16 +165,21 @@ public:
   // LLVM IR types during mid-level optimization, while LegalizerInfo uses
   // LLT machine types and is only initialized when GlobalISel is active.
   // No upstream LLVM target queries LegalizerInfo from TTI.
+  //
+  // An existing instruction has a valid code size though: without one, the
+  // loop it is in is never unrolled, not even with a pragma. Its other costs
+  // stay invalid: with a valid one, SimplifyCFG speculates the instruction and
+  // creates a select of a short vector, which is not always legal either.
   InstructionCost getArithmeticInstrCost(
       unsigned Opcode, Type *Ty, TTI::TargetCostKind CostKind,
       TTI::OperandValueInfo Opd1Info = {TTI::OK_AnyValue, TTI::OP_None},
       TTI::OperandValueInfo Opd2Info = {TTI::OK_AnyValue, TTI::OP_None},
       ArrayRef<const Value *> Args = {},
       const Instruction *CxtI = nullptr) const override {
-    if (auto *VTy = dyn_cast<FixedVectorType>(Ty)) {
-      if (VTy->getPrimitiveSizeInBits() < 512)
-        return InstructionCost::getInvalid();
-    }
+    const bool IsSizeOfInstr =
+        CostKind == TTI::TCK_CodeSize && CxtI && CxtI->getType() == Ty;
+    if (AIETTICommon::isShortVector(Ty) && !IsSizeOfInstr)
+      return InstructionCost::getInvalid();
     return BaseT::getArithmeticInstrCost(Opcode, Ty, CostKind, Opd1Info,
                                          Opd2Info, Args, CxtI);
   }
