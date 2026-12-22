@@ -4,20 +4,36 @@
 ;
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ;
-; @hinted and @unhinted have the same loop, with and without the
-; llvm.loop.hint.aie-premisched-subtree-pressure loop hint. The accumulator
-; peak of this loop (reduced from MLLib ReduceSumC8Bf16) causes spills. The
-; pre-RA scheduler does not handle the hint yet, so both loops spill.
+; llvm.loop.hint.aie-premisched-subtree-pressure enables the subtree
+; register-pressure heuristic of the pre-RA scheduler for a loop. Without it,
+; the accumulator peak of this loop (reduced from MLLib ReduceSumC8Bf16) causes
+; spills. @hinted and @unhinted have the same loop, with and without the hint.
+; As for any loop hint, an explicit command-line option wins, and
+; --aie-ignore-loop-hints ignores the hint.
 ;
 ; RUN: llc -O2 %s -o - | \
+; RUN:   FileCheck %s --check-prefixes=HINTED-NOSPILL,UNHINTED-SPILL
+; RUN: llc -O2 -aie-premisched-subtree-pressure %s -o - | \
+; RUN:   FileCheck %s --check-prefixes=HINTED-NOSPILL,UNHINTED-NOSPILL
+; RUN: llc -O2 --aie-premisched-subtree-pressure=false %s -o - | \
 ; RUN:   FileCheck %s --check-prefixes=HINTED-SPILL,UNHINTED-SPILL
 ; RUN: llc -O2 --aie-ignore-loop-hints %s -o - | \
 ; RUN:   FileCheck %s --check-prefixes=HINTED-SPILL,UNHINTED-SPILL
+
+; HINTED-NOSPILL-LABEL: {{^}}hinted:
+; HINTED-NOSPILL-NOT:   Folded Spill
+; HINTED-NOSPILL-NOT:   Folded Reload
+; HINTED-NOSPILL:       .Lfunc_end0:
 
 ; HINTED-SPILL-LABEL: {{^}}hinted:
 ; HINTED-SPILL:       64-byte Folded Spill
 ; HINTED-SPILL:       64-byte Folded Reload
 ; HINTED-SPILL:       .Lfunc_end0:
+
+; UNHINTED-NOSPILL-LABEL: unhinted:
+; UNHINTED-NOSPILL-NOT:   Folded Spill
+; UNHINTED-NOSPILL-NOT:   Folded Reload
+; UNHINTED-NOSPILL:       .Lfunc_end1:
 
 ; UNHINTED-SPILL-LABEL: unhinted:
 ; UNHINTED-SPILL:       64-byte Folded Spill

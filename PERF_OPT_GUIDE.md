@@ -589,6 +589,51 @@ hint. The command-line equivalents act on every loop of the compilation:
 Check the result with the `aie-hardware-loops` remarks (see
 [Hardware loop remarks](#hardware-loop-remarks)).
 
+### Reducing register pressure in the pre-RA scheduler
+A loop body that runs several independent computations, for example a
+set of reduction chains that each go through a 2048-bit accumulator,
+can need more registers than the target has when the pre-RA scheduler
+interleaves those computations. The register allocator then spills
+inside the loop, which costs cycles and stack: spilling one 2048-bit
+accumulator takes 256 bytes of stack, enough to overflow the stack of
+a core.
+
+The symptom is spill code in the loop body of the assembly (`-S`),
+typically on accumulator registers:
+```
+vst   bmll0, [sp, #-448]   // 64-byte Folded Spill
+vlda  bmll3, [sp, #-448]   // 64-byte Folded Reload
+```
+
+For such a loop, ask the pre-RA scheduler to finish one independent
+computation before it starts the next one:
+```cpp
+#pragma clang loop hint(aie-premisched-subtree-pressure, 1)
+for (int i = 0; i < count; i++) {
+    // Independent accumulator computations are no longer interleaved
+    // when that would exceed the accumulator registers.
+}
+```
+
+| Key                                | Type | Default | Effect                                                                      |
+|------------------------------------|------|---------|-----------------------------------------------------------------------------|
+| `aie-premisched-subtree-pressure`  | 0/1  | 0       | 1 schedules independent computations one at a time when registers run out  |
+
+The hint applies to the loop's latch block, which is the whole body of
+a single-block loop, and only when that block needs more registers
+than available in its original order, before scheduling. Other blocks
+are left unchanged. Apply it to loops that spill, and check that the
+spills are gone and that the loop did not get longer (`BundleCount` of
+the loop body, see
+[Assembly-level remarks](#assembly-level-remarks)). On a loop that
+does not spill, the scheduler can lose instruction-level parallelism
+for no gain, which is why the option is off by default.
+
+To find the loops that would benefit, pass
+`--aie-premisched-subtree-pressure` to `llc` (`-mllvm
+--aie-premisched-subtree-pressure` with clang): it enables the same
+behavior on every loop of the compilation.
+
 ### Disabling per-loop overrides
 For debugging, pass `--aie-ignore-loop-hints` to `llc`
 to ignore all `hint(...)` metadata globally.
@@ -1825,6 +1870,9 @@ Use this checklist when writing or reviewing kernel code:
 16. Outer loop pipelining enabled only where no outer iteration loads
     data that another outer iteration stores (in-place kernels work on
     a separate tile per outer iteration)
+17. Loops with spill code in their body tried with `#pragma clang loop
+    hint(aie-premisched-subtree-pressure, 1)`, with the spills gone and
+    the loop's `BundleCount` not increased
 
 ## 17. Changes
 
