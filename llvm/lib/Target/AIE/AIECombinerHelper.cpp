@@ -7277,6 +7277,34 @@ bool llvm::matchPairedExtracts(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
+/// \returns the constant that is in every lane of the vector \p Reg, if any.
+static std::optional<APInt> getConstantSplat(Register Reg,
+                                             const MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &TII) {
+  const MachineInstr *DefMI = getDefIgnoringCopies(Reg, MRI);
+  const unsigned Opcode = DefMI->getOpcode();
+
+  // A broadcast fills one vector register. A shorter splat is the lower part
+  // of a broadcast, a longer one is a broadcast concatenated with itself.
+  const auto IsFirstSource = [&](const MachineOperand &MO) {
+    return MO.getReg() == DefMI->getOperand(1).getReg();
+  };
+  if (Opcode == TII.getGenericUnpadVectorOpcode() ||
+      (Opcode == TargetOpcode::G_CONCAT_VECTORS &&
+       all_of(DefMI->uses(), IsFirstSource)))
+    return getConstantSplat(DefMI->getOperand(1).getReg(), MRI, TII);
+
+  if (Opcode != TII.getGenericBroadcastVectorOpcode())
+    return getIConstantSplatVal(Reg, MRI);
+
+  const auto Cst =
+      getIConstantVRegValWithLookThrough(DefMI->getOperand(1).getReg(), MRI);
+  if (!Cst)
+    return std::nullopt;
+  // The scalar can be wider than a lane.
+  return Cst->Value.zextOrTrunc(MRI.getType(Reg).getScalarSizeInBits());
+}
+
 bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
                                const AIEBaseInstrInfo &TII,
                                BuildFnTy &MatchInfo) {
@@ -7292,23 +7320,17 @@ bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
   const Register SrcReg1 = MI.getOperand(1).getReg();
   const Register SrcReg2 = MI.getOperand(2).getReg();
 
-  const MachineInstr *DefAmtMI = MRI.getVRegDef(SrcReg2);
-
-  if (DefAmtMI->getOpcode() != TII.getGenericBroadcastVectorOpcode())
+  const std::optional<APInt> Amount = getConstantSplat(SrcReg2, MRI, TII);
+  if (!Amount)
     return false;
 
-  auto CstSrc =
-      getIConstantVRegValWithLookThrough(DefAmtMI->getOperand(1).getReg(), MRI);
-
-  if (!CstSrc)
-    return false;
-
-  const int ShiftAmount = CstSrc->Value.getZExtValue();
-  assert(ShiftAmount >= 0 && "Invalid shift amount");
+  // Nothing is left of a lane after a shift by its size or more.
+  const unsigned ShiftAmount =
+      Amount->getLimitedValue(DstType.getScalarSizeInBits());
 
   MatchInfo = [=, &MRI](MachineIRBuilder &B) {
     Register CurAddReg = SrcReg1;
-    for (int NumAdds = 0; NumAdds < ShiftAmount; NumAdds++) {
+    for (unsigned NumAdds = 0; NumAdds < ShiftAmount; NumAdds++) {
       Register AddReg = MRI.cloneVirtualRegister(SrcReg1);
       B.buildInstr(TargetOpcode::G_ADD)
           .addDef(AddReg)
@@ -7318,6 +7340,45 @@ bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
     }
 
     B.buildCopy(DstReg, CurAddReg);
+  };
+
+  return true;
+}
+
+// Vectors are multiplied only into accumulators. Build the product with a
+// constant from additions instead: from the highest bit of the factor down,
+// double the sum and add the source for every bit that is set.
+bool llvm::matchSplatMulToAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              const AIEBaseInstrInfo &TII,
+                              BuildFnTy &MatchInfo) {
+
+  assert(MI.getOpcode() == TargetOpcode::G_MUL);
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const LLT DstType = MRI.getType(DstReg);
+
+  if (!DstType.isFixedVector())
+    return false;
+
+  const Register SrcReg = MI.getOperand(1).getReg();
+  const std::optional<APInt> Factor =
+      getConstantSplat(MI.getOperand(2).getReg(), MRI, TII);
+  if (!Factor || Factor->isZero())
+    return false;
+
+  MatchInfo = [=](MachineIRBuilder &B) {
+    const APInt AbsFactor = Factor->abs();
+    Register Product = SrcReg;
+    for (int Bit = AbsFactor.logBase2() - 1; Bit >= 0; Bit--) {
+      Product = B.buildAdd(DstType, Product, Product).getReg(0);
+      if (AbsFactor[Bit])
+        Product = B.buildAdd(DstType, Product, SrcReg).getReg(0);
+    }
+
+    if (Factor->isNegative())
+      B.buildNeg(DstReg, Product);
+    else
+      B.buildCopy(DstReg, Product);
   };
 
   return true;

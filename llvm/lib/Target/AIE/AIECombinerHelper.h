@@ -473,6 +473,10 @@ bool matchShuffleToExtractInsertEltToBroadcast(MachineInstr &MI,
 bool matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
                          const AIEBaseInstrInfo &TII, BuildFnTy &MatchInfo);
 
+/// Match a vector multiplication by the splat of a constant other than zero.
+bool matchSplatMulToAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
+                        const AIEBaseInstrInfo &TII, BuildFnTy &MatchInfo);
+
 bool matchNarrowPhi(MachineInstr &Phi, MachineRegisterInfo &MRI,
                     CombinerHelper &Helper, GISelChangeObserver &Observer,
                     BuildFnTy &MatchInfo);
