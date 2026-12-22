@@ -118,18 +118,11 @@ int test_extract_exponent(v64bfp16ebs8 v, int idx) {return extract_exponent(v,id
 // CHECK-NEXT:  entry:
 // CHECK-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64BFP16EBS16]] [[V_COERCE]], 0
 // CHECK-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// CHECK-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// CHECK-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I]], label [[IF_THEN_I_I:%.*]], label [[IF_ELSE_I_I:%.*]]
-// CHECK:       if.then.i.i:
-// CHECK-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label [[_ZL15EXTRACT_V32INT813V64BFP16EBS16I_EXIT:%.*]]
-// CHECK:       if.else.i.i:
-// CHECK-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label [[_ZL15EXTRACT_V32INT813V64BFP16EBS16I_EXIT]]
-// CHECK:       _ZL15extract_v32int813v64bfp16ebs16i.exit:
-// CHECK-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], [[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], [[IF_ELSE_I_I]] ]
-// CHECK-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie2p.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 33) [[MUL_I_I]])
+// CHECK-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// CHECK-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // CHECK-NEXT:    ret <32 x i8> [[TMP3]]
 //
 v32int8 test_extract_v32int8(v64bfp16ebs16 v, int idx ) {return extract_v32int8(v,idx);}
@@ -139,18 +132,11 @@ v32int8 test_extract_v32int8(v64bfp16ebs16 v, int idx ) {return extract_v32int8(
 // CHECK-NEXT:  entry:
 // CHECK-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64BFP16EBS8]] [[V_COERCE]], 0
 // CHECK-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// CHECK-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// CHECK-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I]], label [[IF_THEN_I_I:%.*]], label [[IF_ELSE_I_I:%.*]]
-// CHECK:       if.then.i.i:
-// CHECK-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label [[_ZL15EXTRACT_V32INT812V64BFP16EBS8I_EXIT:%.*]]
-// CHECK:       if.else.i.i:
-// CHECK-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label [[_ZL15EXTRACT_V32INT812V64BFP16EBS8I_EXIT]]
-// CHECK:       _ZL15extract_v32int812v64bfp16ebs8i.exit:
-// CHECK-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], [[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], [[IF_ELSE_I_I]] ]
-// CHECK-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// CHECK-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie2p.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 33) [[MUL_I_I]])
+// CHECK-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// CHECK-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // CHECK-NEXT:    ret <32 x i8> [[TMP3]]
 //
 v32int8 test_extract_v32int8(v64bfp16ebs8 v, int idx) {return extract_v32int8(v, idx);}
@@ -199,6 +185,7 @@ v128bfp16ebs8 test_insert(v128bfp16ebs8 v, int idx, v64int8 m ) {return insert(v
 //
 v128bfp16ebs8 test_concat(v64bfp16ebs8 v1, v64bfp16ebs8 v2) {return concat(v1,v2);}
 
+//
 // CHECK-LABEL: define dso_local %struct.v128bfp16ebs8 @_Z11test_insert13v128bfp16ebs8i12v64bfp16ebs8(
 // CHECK-SAME: [[STRUCT_V128BFP16EBS8:%.*]] [[V_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V64BFP16EBS8:%.*]] [[VSUB_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
@@ -245,6 +232,7 @@ v128bfp16ebs8 test_insert(v128bfp16ebs8 v , int idx, v64bfp16ebs8 vsub) { return
 //
 v128bfp16ebs8 test_set_v128bfp16ebs8(int idx, v64bfp16ebs8 vsub) {return set_v128bfp16ebs8(idx, vsub);}
 
+//
 // CHECK-LABEL: define dso_local %struct.v128bfp16ebs8 @_Z11test_insert13v128bfp16ebs8ii(
 // CHECK-SAME: [[STRUCT_V128BFP16EBS8:%.*]] [[V_COERCE:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[EXP:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
@@ -381,7 +369,6 @@ v128bfp16ebs16 test_insert(v128bfp16ebs16 v, int idx, v64bfp16ebs16 vsub) {retur
 //
 v128bfp16ebs16 test_set_v128bfp16ebs16(int idx, v64bfp16ebs16 vsub) {return set_v128bfp16ebs16(idx, vsub);}
 
-//
 // CHECK-LABEL: define dso_local %struct.v128bfp16ebs16 @_Z11test_insert14v128bfp16ebs16ii(
 // CHECK-SAME: [[STRUCT_V128BFP16EBS16:%.*]] [[V_COERCE:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[EXP:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
