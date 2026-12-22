@@ -442,7 +442,8 @@ define <8 x i16> @test_vsel16_nonseq_lower_with_bitcast(<32 x i16> %a, <32 x i16
 ; Negative test: lanes 8 to 15 of the wider type are the upper half
 define <8 x i32> @test_vsel16_upper_half_of_wider_lanes(<32 x i16> %a, <32 x i16> %b, i32 %sel) {
 ; CHECK-LABEL: @test_vsel16_upper_half_of_wider_lanes(
-; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie4.vadd16.mask.512(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 0, i32 2, i32 [[SEL:%.*]], i32 0)
+; CHECK-NEXT:    [[SEL:%.*]] = and i32 [[SEL1:%.*]], 65535
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie4.vadd16.mask.512(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 0, i32 2, i32 [[SEL]], i32 0)
 ; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <16 x i32>
 ; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <16 x i32> [[BC]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 ; CHECK-NEXT:    ret <8 x i32> [[RESULT]]
@@ -472,8 +473,7 @@ define <8 x i32> @test_vsel16_lower_half_of_wider_lanes(<32 x i16> %a, <32 x i16
 ; Test that lanes 16 to 31 of the narrower type are in the lower half
 define <16 x i8> @test_vsel16_lower_half_of_narrower_lanes(<32 x i16> %a, <32 x i16> %b, i32 %sel) {
 ; CHECK-LABEL: @test_vsel16_lower_half_of_narrower_lanes(
-; CHECK-NEXT:    [[MASKED:%.*]] = and i32 [[SEL:%.*]], 65535
-; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie4.vadd16.mask.512(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 0, i32 2, i32 [[MASKED]], i32 0)
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie4.vadd16.mask.512(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 0, i32 2, i32 [[MASKED:%.*]], i32 0)
 ; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <64 x i8>
 ; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <64 x i8> [[BC]], <64 x i8> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
 ; CHECK-NEXT:    ret <16 x i8> [[RESULT]]

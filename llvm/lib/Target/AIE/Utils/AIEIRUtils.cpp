@@ -97,7 +97,13 @@ bool checkIfUsersDontAccessLanesHigherThan(Instruction *User, Type *CurrentType,
                                            int HighestLane) {
   // If it's a bitcast, recursively check all its users
   if (BitCastInst *BitCast = dyn_cast<BitCastInst>(User)) {
-    Type *BitCastType = BitCast->getType();
+    // The same bits are another number of lanes in the new type.
+    auto *BitCastType = dyn_cast<FixedVectorType>(BitCast->getType());
+    if (!BitCastType)
+      return false;
+    const int NumLanes = cast<FixedVectorType>(CurrentType)->getNumElements();
+    const int NumBitCastLanes = BitCastType->getNumElements();
+    HighestLane = (HighestLane + 1) * NumBitCastLanes / NumLanes - 1;
     for (Use &U : BitCast->uses()) {
       Instruction *BitCastUser = cast<Instruction>(U.getUser());
       if (!checkIfUsersDontAccessLanesHigherThan(BitCastUser, BitCastType,
