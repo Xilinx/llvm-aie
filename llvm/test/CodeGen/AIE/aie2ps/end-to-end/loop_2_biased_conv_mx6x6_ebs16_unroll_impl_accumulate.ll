@@ -10,8 +10,8 @@
 ; Same fex0 WAR recurrence as the initial tap; the extra work is on the $dm
 ; accumulators, not the fex file. Post-pipeliner II=7 (MII=6), NS=3.
 ;
-; RUN: llc -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=ASM
-; RUN: llc -mtriple=aie2ps -pass-remarks-output=- \
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=ASM
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps -pass-remarks-output=- \
 ; RUN:   -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
 
 ; Function Attrs: mustprogress noinline

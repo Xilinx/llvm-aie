@@ -10,8 +10,8 @@
 ; Same fex0 WAR recurrence as the stride-2 initial tap; post-pipeliner II=10 ==
 ; MII (ResMII=8/RecMII=10), NS=3.
 ;
-; RUN: llc -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=ASM
-; RUN: llc -mtriple=aie2ps -pass-remarks-output=- \
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps %s -o - | FileCheck %s --check-prefix=ASM
+; RUN: llc -verify-machineinstrs -mtriple=aie2ps -pass-remarks-output=- \
 ; RUN:   -pass-remarks-filter='pipeliner' %s -o /dev/null | FileCheck %s --check-prefix=REMARKS
 
 ; Function Attrs: mustprogress noinline
