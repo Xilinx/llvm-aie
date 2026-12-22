@@ -4,8 +4,12 @@
 # See https://llvm.org/LICENSE.txt for license information.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
-# (c) Copyright 2024 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -march=aie2 -run-pass=machine-scheduler %s -o - | FileCheck %s
+# (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
+# RUN: llc -march=aie2 -run-pass=machine-scheduler %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,DEFAULT
+# RUN: llc -march=aie2 -run-pass=machine-scheduler \
+# RUN:   -aie-premisched-subtree-pressure %s -o - \
+# RUN:   | FileCheck %s --check-prefixes=CHECK,SUBTREE
 
 # A smaller example reduced from conv2d_inner.mir
 # There are two test cases:
@@ -13,7 +17,9 @@
 #    VSHIFT_ALIGN early (in bottom-up), even if they increase the pressure
 #  - Another example where the pressure is artificially increased with 3 eY
 #    registers that are live across the loop. The VLDA should be scheduled
-#    earlier to help reduce the pressure and avoid spills.
+#    earlier to help reduce the pressure and avoid spills. With
+#    -aie-premisched-subtree-pressure, the subtree ranks further change the
+#    order to reduce spills.
 
 
 ---
@@ -118,55 +124,105 @@ body: |
 name: conv2d_innermost_high_pressure
 tracksRegLiveness: true
 body: |
-  ; CHECK-LABEL: name: conv2d_innermost_high_pressure
-  ; CHECK: bb.0.entry:
-  ; CHECK-NEXT:   successors: %bb.1(0x80000000)
-  ; CHECK-NEXT:   liveins: $p0, $m0, $cm0, $cm1, $s0, $d1, $x0, $y2, $r0, $d0_3d
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[COPY:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:vec1024 = COPY $y2
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = COPY $cm0
-  ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:er = COPY $r0
-  ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:eds = COPY $d0_3d
-  ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = COPY $cm0
-  ; CHECK-NEXT:   [[COPY7:%[0-9]+]]:er = COPY $r0
-  ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY10:%[0-9]+]]:vec1024 = COPY $y2
-  ; CHECK-NEXT:   [[COPY11:%[0-9]+]]:vec1024 = COPY $y2
-  ; CHECK-NEXT:   [[COPY12:%[0-9]+]]:ep_as_32bit = COPY $p0
-  ; CHECK-NEXT:   [[COPY13:%[0-9]+]]:ep_as_32bit = COPY $p0
-  ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY16:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY17:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY18:%[0-9]+]]:vec512 = COPY $x0
-  ; CHECK-NEXT:   [[COPY19:%[0-9]+]]:mss = COPY $s0
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.1
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.1:
-  ; CHECK-NEXT:   successors: %bb.2(0x40000000), %bb.1(0x40000000)
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT:   [[COPY20:%[0-9]+]]:vec512 = COPY [[COPY1]]
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY3]], [[COPY14]], [[COPY20]], [[COPY4]], implicit [[COPY2]], implicit [[COPY10]], implicit [[COPY11]]
-  ; CHECK-NEXT:   [[COPY8:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY8]], [[COPY19]], [[COPY16]], [[COPY4]]
-  ; CHECK-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY6]], [[COPY15]], [[COPY20]], [[COPY4]]
-  ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY [[COPY18]]
-  ; CHECK-NEXT:   [[COPY9:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY9]], [[COPY19]], [[COPY17]], [[COPY4]]
-  ; CHECK-NEXT:   undef [[COPY18:%[0-9]+]].sub_256_lo:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
-  ; CHECK-NEXT:   [[COPY18:%[0-9]+]].sub_256_hi:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
-  ; CHECK-NEXT:   undef [[COPY16:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
-  ; CHECK-NEXT:   [[COPY16:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
-  ; CHECK-NEXT:   undef [[COPY17:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
-  ; CHECK-NEXT:   [[COPY17:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit, [[COPY5:%[0-9]+]].sub_dim_count:eds, [[COPY5:%[0-9]+]].sub_hi_dim_then_sub_dim_count:eds = VLDA_3D_dmw_lda_w [[COPY13]], [[COPY5]]
-  ; CHECK-NEXT:   [[COPY14:%[0-9]+]]:vec512 = VSHUFFLE [[COPY8]], [[COPY9]], [[COPY4]]
-  ; CHECK-NEXT:   [[COPY15:%[0-9]+]]:vec512 = VSHUFFLE [[COPY14]], [[COPY]], [[COPY4]]
-  ; CHECK-NEXT:   PseudoJNZ [[COPY7]], %bb.1
-  ; CHECK-NEXT:   PseudoJ_jump_imm %bb.2
-  ; CHECK-NEXT: {{  $}}
-  ; CHECK-NEXT: bb.2:
-  ; CHECK-NEXT:   PseudoRET implicit $lr
+  ; DEFAULT-LABEL: name: conv2d_innermost_high_pressure
+  ; DEFAULT: bb.0.entry:
+  ; DEFAULT-NEXT:   successors: %bb.1(0x80000000)
+  ; DEFAULT-NEXT:   liveins: $p0, $m0, $cm0, $cm1, $s0, $d1, $x0, $y2, $r0, $d0_3d
+  ; DEFAULT-NEXT: {{  $}}
+  ; DEFAULT-NEXT:   [[COPY:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY2:%[0-9]+]]:vec1024 = COPY $y2
+  ; DEFAULT-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = COPY $cm0
+  ; DEFAULT-NEXT:   [[COPY4:%[0-9]+]]:er = COPY $r0
+  ; DEFAULT-NEXT:   [[COPY5:%[0-9]+]]:eds = COPY $d0_3d
+  ; DEFAULT-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = COPY $cm0
+  ; DEFAULT-NEXT:   [[COPY7:%[0-9]+]]:er = COPY $r0
+  ; DEFAULT-NEXT:   [[COPY8:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY9:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY10:%[0-9]+]]:vec1024 = COPY $y2
+  ; DEFAULT-NEXT:   [[COPY11:%[0-9]+]]:vec1024 = COPY $y2
+  ; DEFAULT-NEXT:   [[COPY12:%[0-9]+]]:ep_as_32bit = COPY $p0
+  ; DEFAULT-NEXT:   [[COPY13:%[0-9]+]]:ep_as_32bit = COPY $p0
+  ; DEFAULT-NEXT:   [[COPY14:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY15:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY16:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY17:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY18:%[0-9]+]]:vec512 = COPY $x0
+  ; DEFAULT-NEXT:   [[COPY19:%[0-9]+]]:mss = COPY $s0
+  ; DEFAULT-NEXT:   PseudoJ_jump_imm %bb.1
+  ; DEFAULT-NEXT: {{  $}}
+  ; DEFAULT-NEXT: bb.1:
+  ; DEFAULT-NEXT:   successors: %bb.2(0x40000000), %bb.1(0x40000000)
+  ; DEFAULT-NEXT: {{  $}}
+  ; DEFAULT-NEXT:   [[COPY20:%[0-9]+]]:vec512 = COPY [[COPY1]]
+  ; DEFAULT-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY3]], [[COPY14]], [[COPY20]], [[COPY4]], implicit [[COPY2]], implicit [[COPY10]], implicit [[COPY11]]
+  ; DEFAULT-NEXT:   [[COPY8:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY8]], [[COPY19]], [[COPY16]], [[COPY4]]
+  ; DEFAULT-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY6]], [[COPY15]], [[COPY20]], [[COPY4]]
+  ; DEFAULT-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY [[COPY18]]
+  ; DEFAULT-NEXT:   [[COPY9:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY9]], [[COPY19]], [[COPY17]], [[COPY4]]
+  ; DEFAULT-NEXT:   undef [[COPY18:%[0-9]+]].sub_256_lo:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
+  ; DEFAULT-NEXT:   [[COPY18:%[0-9]+]].sub_256_hi:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
+  ; DEFAULT-NEXT:   undef [[COPY16:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; DEFAULT-NEXT:   [[COPY16:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; DEFAULT-NEXT:   undef [[COPY17:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; DEFAULT-NEXT:   [[COPY17:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit, [[COPY5:%[0-9]+]].sub_dim_count:eds, [[COPY5:%[0-9]+]].sub_hi_dim_then_sub_dim_count:eds = VLDA_3D_dmw_lda_w [[COPY13]], [[COPY5]]
+  ; DEFAULT-NEXT:   [[COPY14:%[0-9]+]]:vec512 = VSHUFFLE [[COPY8]], [[COPY9]], [[COPY4]]
+  ; DEFAULT-NEXT:   [[COPY15:%[0-9]+]]:vec512 = VSHUFFLE [[COPY14]], [[COPY]], [[COPY4]]
+  ; DEFAULT-NEXT:   PseudoJNZ [[COPY7]], %bb.1
+  ; DEFAULT-NEXT:   PseudoJ_jump_imm %bb.2
+  ; DEFAULT-NEXT: {{  $}}
+  ; DEFAULT-NEXT: bb.2:
+  ; DEFAULT-NEXT:   PseudoRET implicit $lr
+  ;
+  ; SUBTREE-LABEL: name: conv2d_innermost_high_pressure
+  ; SUBTREE: bb.0.entry:
+  ; SUBTREE-NEXT:   successors: %bb.1(0x80000000)
+  ; SUBTREE-NEXT:   liveins: $p0, $m0, $cm0, $cm1, $s0, $d1, $x0, $y2, $r0, $d0_3d
+  ; SUBTREE-NEXT: {{  $}}
+  ; SUBTREE-NEXT:   [[COPY:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY2:%[0-9]+]]:vec1024 = COPY $y2
+  ; SUBTREE-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = COPY $cm0
+  ; SUBTREE-NEXT:   [[COPY4:%[0-9]+]]:er = COPY $r0
+  ; SUBTREE-NEXT:   [[COPY5:%[0-9]+]]:eds = COPY $d0_3d
+  ; SUBTREE-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = COPY $cm0
+  ; SUBTREE-NEXT:   [[COPY7:%[0-9]+]]:er = COPY $r0
+  ; SUBTREE-NEXT:   [[COPY8:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY9:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY10:%[0-9]+]]:vec1024 = COPY $y2
+  ; SUBTREE-NEXT:   [[COPY11:%[0-9]+]]:vec1024 = COPY $y2
+  ; SUBTREE-NEXT:   [[COPY12:%[0-9]+]]:ep_as_32bit = COPY $p0
+  ; SUBTREE-NEXT:   [[COPY13:%[0-9]+]]:ep_as_32bit = COPY $p0
+  ; SUBTREE-NEXT:   [[COPY14:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY15:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY16:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY17:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY18:%[0-9]+]]:vec512 = COPY $x0
+  ; SUBTREE-NEXT:   [[COPY19:%[0-9]+]]:mss = COPY $s0
+  ; SUBTREE-NEXT:   PseudoJ_jump_imm %bb.1
+  ; SUBTREE-NEXT: {{  $}}
+  ; SUBTREE-NEXT: bb.1:
+  ; SUBTREE-NEXT:   successors: %bb.2(0x40000000), %bb.1(0x40000000)
+  ; SUBTREE-NEXT: {{  $}}
+  ; SUBTREE-NEXT:   [[COPY20:%[0-9]+]]:vec512 = COPY [[COPY1]]
+  ; SUBTREE-NEXT:   [[COPY6:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY6]], [[COPY15]], [[COPY20]], [[COPY4]]
+  ; SUBTREE-NEXT:   [[COPY3:%[0-9]+]]:acc1024 = VMAC_vmac_cm_core_dense [[COPY3]], [[COPY14]], [[COPY20]], [[COPY4]], implicit [[COPY2]], implicit [[COPY10]], implicit [[COPY11]]
+  ; SUBTREE-NEXT:   [[COPY8:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY8]], [[COPY19]], [[COPY16]], [[COPY4]]
+  ; SUBTREE-NEXT:   [[COPY9:%[0-9]+]]:vec512 = VSHIFT_ALIGN [[COPY9]], [[COPY19]], [[COPY17]], [[COPY4]]
+  ; SUBTREE-NEXT:   [[COPY1:%[0-9]+]]:vec512 = COPY [[COPY18]]
+  ; SUBTREE-NEXT:   undef [[COPY18:%[0-9]+]].sub_256_lo:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
+  ; SUBTREE-NEXT:   [[COPY18:%[0-9]+]].sub_256_hi:vec512, [[COPY12:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY12]], 32
+  ; SUBTREE-NEXT:   undef [[COPY16:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; SUBTREE-NEXT:   [[COPY16:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; SUBTREE-NEXT:   undef [[COPY17:%[0-9]+]].sub_256_lo:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit = VLDA_dmw_lda_w_ag_pstm_nrm_imm [[COPY13]], 32
+  ; SUBTREE-NEXT:   [[COPY17:%[0-9]+]].sub_256_hi:vec512, [[COPY13:%[0-9]+]]:ep_as_32bit, [[COPY5:%[0-9]+]].sub_dim_count:eds, [[COPY5:%[0-9]+]].sub_hi_dim_then_sub_dim_count:eds = VLDA_3D_dmw_lda_w [[COPY13]], [[COPY5]]
+  ; SUBTREE-NEXT:   [[COPY14:%[0-9]+]]:vec512 = VSHUFFLE [[COPY8]], [[COPY9]], [[COPY4]]
+  ; SUBTREE-NEXT:   [[COPY15:%[0-9]+]]:vec512 = VSHUFFLE [[COPY14]], [[COPY]], [[COPY4]]
+  ; SUBTREE-NEXT:   PseudoJNZ [[COPY7]], %bb.1
+  ; SUBTREE-NEXT:   PseudoJ_jump_imm %bb.2
+  ; SUBTREE-NEXT: {{  $}}
+  ; SUBTREE-NEXT: bb.2:
+  ; SUBTREE-NEXT:   PseudoRET implicit $lr
   bb.0.entry:
     liveins: $p0, $m0, $cm0, $cm1, $s0, $d1, $x0, $y2, $r0, $d0_3d
 

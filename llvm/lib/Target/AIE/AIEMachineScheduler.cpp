@@ -19,6 +19,7 @@
 #include "AIEInterBlockScheduling.h"
 #include "AIEMaxLatencyFinder.h"
 #include "AIEPostPipeliner.h"
+#include "Utils/AIELoopOptionOverrides.h"
 #include "Utils/AIELoopUtils.h"
 #include "llvm/ADT/PostOrderIterator.h"
 #include "llvm/ADT/iterator_range.h"
@@ -66,6 +67,10 @@ static cl::opt<unsigned> NumCriticalFreeRegs(
     "aie-premisched-near-critical-regs", cl::init(2),
     cl::desc("Number of free registers below which premisched should actively "
              "try to reduce the pressure."));
+static cl::opt<bool> EnableSubtreePressure(
+    "aie-premisched-subtree-pressure", cl::Hidden, cl::init(false),
+    cl::desc("In regions exceeding a register limit, schedule independent "
+             "computations one at a time to reduce register pressure."));
 
 static cl::opt<unsigned> BottomUpCycles(
     "aie-bottomup-cycles", cl::init(std::numeric_limits<int>::max()),
@@ -1497,6 +1502,7 @@ void AIEPreRASchedStrategy::initialize(ScheduleDAGMI *DAG) {
   const std::vector<unsigned> &RegionMaxPressure =
       static_cast<ScheduleDAGMILive *>(DAG)->getRegPressure().MaxSetPressure;
   PSetThresholds.clear();
+  ExcessPSets = BitVector(RegionMaxPressure.size());
   for (unsigned PSet = 0, EndPSet = RegionMaxPressure.size(); PSet < EndPSet;
        ++PSet) {
     unsigned MaxPressure = RegionMaxPressure[PSet];
@@ -1506,15 +1512,20 @@ void AIEPreRASchedStrategy::initialize(ScheduleDAGMI *DAG) {
     // artificially reduce that threshold to force more conservative scheduling.
     if (MaxPressure > Limit) {
       unsigned ExtraPressure = MaxPressure - Limit;
-      if (Limit > ExtraPressure)
+      if (Limit > ExtraPressure) {
         Limit -= ExtraPressure;
-      else
+        if (!is_contained(TRI->getIgnoreRegPressureSets(), PSet))
+          ExcessPSets.set(PSet);
+      } else {
         Limit = 0;
+      }
       LLVM_DEBUG(dbgs() << TRI->getRegPressureSetName(PSet)
                         << " Decreased Threshold to " << Limit << "\n");
     }
     PSetThresholds.push_back(Limit);
   }
+
+  initSubtreeHeuristic();
 }
 
 MachineBasicBlock *AIEPreRASchedStrategy::nextBlock() {
@@ -1625,6 +1636,173 @@ const SUnit *findPressureReducer(unsigned CriticalPSet, ArrayRef<SUnit *> Nodes,
   return nullptr;
 }
 
+void AIEPreRASchedStrategy::initSubtreeHeuristic() {
+  // Loops can override the option with a loop hint.
+  const bool Enabled =
+      CurMBB ? AIE::LoopOptionOverrides(*CurMBB).get(EnableSubtreePressure)
+             : EnableSubtreePressure;
+  UseSubtreeHeuristic = Enabled && EnableFinerRPTracking && ExcessPSets.any() &&
+                        DAG->isTrackingPressure();
+
+  if (!UseSubtreeHeuristic)
+    return;
+
+  // Own the DFS result: ScheduleDAGMILive::computeDFSResult() would make the
+  // DAG keep it and recompute it for every later region of the function.
+  SubtreeDFS = std::make_unique<SchedDFSResult>(/*IsBottomUp=*/true,
+                                                /*SubtreeLimit=*/8);
+  SubtreeDFS->resize(DAG->SUnits.size());
+  SubtreeDFS->compute(DAG->SUnits);
+  computeSubtreeLiveIns();
+}
+
+void AIEPreRASchedStrategy::computeSubtreeLiveIns() {
+  const SchedDFSResult &DFS = *SubtreeDFS;
+  const auto IsExcessDataDep = [&](const SDep &Dep) {
+    return Dep.getKind() == SDep::Data && !Dep.getSUnit()->isBoundaryNode() &&
+           isExcessReg(Dep.getReg());
+  };
+
+  SubtreeLiveIns.assign(DFS.getNumSubtrees(), {});
+  for (const SUnit &SU : DAG->SUnits) {
+    const unsigned Tree = DFS.getSubtreeID(&SU);
+    auto &LiveIns = SubtreeLiveIns[Tree];
+    for (const SDep &Pred : SU.Preds) {
+      if (!IsExcessDataDep(Pred))
+        continue;
+      const SUnit &Def = *Pred.getSUnit();
+      const Register Reg = Pred.getReg();
+      if (DFS.getSubtreeID(&Def) == Tree ||
+          any_of(LiveIns,
+                 [&](const SubtreeLiveIn &LI) { return LI.Reg == Reg; }))
+        continue;
+      const bool IsShared = any_of(Def.Succs, [&](const SDep &Succ) {
+        return IsExcessDataDep(Succ) && Succ.getReg() == Reg &&
+               DFS.getSubtreeID(Succ.getSUnit()) != Tree;
+      });
+      LiveIns.push_back({Reg, IsShared});
+    }
+  }
+  LLVM_DEBUG(dbgs() << "Subtree heuristic enabled with " << DFS.getNumSubtrees()
+                    << " subtrees\n");
+}
+
+bool AIEPreRASchedStrategy::isExcessReg(Register Reg) const {
+  if (!Reg.isVirtual())
+    return false;
+  const TargetRegisterClass *RC = DAG->MRI.getRegClass(Reg);
+  for (const int *PSet = TRI->getRegClassPressureSets(RC); *PSet != -1; ++PSet)
+    if (ExcessPSets.test(*PSet))
+      return true;
+  return false;
+}
+
+SmallVector<unsigned, 4>
+AIEPreRASchedStrategy::getNearLimitPSets(const SUnit &SU) const {
+  SmallVector<unsigned, 4> PSets;
+  const RegPressureTracker &BotRPT = DAG->getBotRPTracker();
+  const std::vector<unsigned> &CurrPressure = BotRPT.getRegSetPressureAtPos();
+  for (const PressureChange &PC : estimatePressureDiff(SU, BotRPT)) {
+    if (!PC.isValid())
+      break;
+    const unsigned PSet = PC.getPSet();
+    const int Inc = PC.getUnitInc();
+    if (Inc <= 0 || !ExcessPSets.test(PSet))
+      continue;
+    const unsigned Margin = NumCriticalFreeRegs * Inc;
+    const unsigned Limit = Context->RegClassInfo->getRegPressureSetLimit(PSet);
+    if (CurrPressure[PSet] + Inc + Margin > Limit)
+      PSets.push_back(PSet);
+  }
+  return PSets;
+}
+
+bool AIEPreRASchedStrategy::endsLiveRangeIn(const SUnit &Node,
+                                            ArrayRef<unsigned> PSets) const {
+  const RegPressureTracker &BotRPT = DAG->getBotRPTracker();
+  const PressureDiff NodeDiff = estimatePressureDiff(Node, BotRPT);
+  const auto GetUnitInc = [&](unsigned PSet) {
+    for (const PressureChange &PC : NodeDiff) {
+      if (!PC.isValid())
+        break;
+      if (PC.getPSet() == PSet)
+        return PC.getUnitInc();
+    }
+    return 0;
+  };
+
+  // Bottom-up, scheduling the def of a live register ends its live range.
+  const LiveRegSet &LiveRegs = BotRPT.getLiveRegs();
+  for (const MachineOperand &Def : Node.getInstr()->all_defs()) {
+    const Register Reg = Def.getReg();
+    if (!Reg.isVirtual() || !LiveRegs.contains(VirtRegOrUnit(Reg)).any())
+      continue;
+    const TargetRegisterClass *RC = DAG->MRI.getRegClass(Reg);
+    for (const int *PSet = TRI->getRegClassPressureSets(RC); *PSet != -1;
+         ++PSet)
+      if (is_contained(PSets, unsigned(*PSet)) && GetUnitInc(*PSet) <= 0)
+        return true;
+  }
+  return false;
+}
+
+AIEPreRASchedStrategy::SubtreeRank
+AIEPreRASchedStrategy::getSubtreeRank(const SUnit &SU) const {
+  if (!UseSubtreeHeuristic || !isNearExcessLimit(SU))
+    return NotCritical;
+
+  const LiveRegSet &LiveRegs = DAG->getBotRPTracker().getLiveRegs();
+  const auto IsLive = [&](Register Reg) {
+    return LiveRegs.contains(VirtRegOrUnit(Reg)).any();
+  };
+
+  // Bottom-up, scheduling the def of a live register ends its live range.
+  if (any_of(SU.getInstr()->all_defs(), [&](const MachineOperand &Def) {
+        return isExcessReg(Def.getReg()) && IsLive(Def.getReg());
+      }))
+    return ContinuesSubtree;
+
+  const auto &LiveIns = SubtreeLiveIns[SubtreeDFS->getSubtreeID(&SU)];
+  if (any_of(LiveIns, [&](const SubtreeLiveIn &LI) { return IsLive(LI.Reg); }))
+    return StartsSubtreeWithLiveInput;
+  if (any_of(LiveIns, [](const SubtreeLiveIn &LI) { return LI.IsShared; }))
+    return StartsSubtreeWithSharedInput;
+  return StartsIndependentSubtree;
+}
+
+StringRef AIEPreRASchedStrategy::getSubtreeRankName(SubtreeRank Rank) {
+  switch (Rank) {
+  case NotCritical:
+    return "NotCritical";
+  case ContinuesSubtree:
+    return "ContinuesSubtree";
+  case StartsSubtreeWithLiveInput:
+    return "StartsSubtreeWithLiveInput";
+  case StartsIndependentSubtree:
+    return "StartsIndependentSubtree";
+  case StartsSubtreeWithSharedInput:
+    return "StartsSubtreeWithSharedInput";
+  }
+  llvm_unreachable("Unknown subtree rank");
+}
+
+const SUnit *
+AIEPreRASchedStrategy::findBetterRankedNode(const SUnit &SU, SubtreeRank Rank,
+                                            ArrayRef<SUnit *> Nodes) const {
+  const SmallVector<unsigned, 4> NearLimitPSets = getNearLimitPSets(SU);
+  for (const SUnit *Node : Nodes) {
+    if (Node == &SU || !canBeDelayed(SU, *Node))
+      continue;
+    // A node that does not raise excess pressure is only worth waiting for if
+    // it ends a live range in a set that SU brings near its limit.
+    const SubtreeRank NodeRank = getSubtreeRank(*Node);
+    if (NodeRank == NotCritical ? endsLiveRangeIn(*Node, NearLimitPSets)
+                                : NodeRank < Rank)
+      return Node;
+  }
+  return nullptr;
+}
+
 bool AIEPreRASchedStrategy::isAvailableNode(SUnit &SU, SchedBoundary &Zone,
                                             bool /*VerifyReadyCycle*/) {
   // Force verifying if SU is ready to be scheduled in terms of cycle.
@@ -1634,6 +1812,19 @@ bool AIEPreRASchedStrategy::isAvailableNode(SUnit &SU, SchedBoundary &Zone,
     return Avail;
   if (!Avail)
     return false;
+
+  // Do not open new excess live ranges while a node that is about to become
+  // ready would continue or end the ones already open (see SubtreeRank).
+  if (const SubtreeRank Rank = getSubtreeRank(SU); Rank != NotCritical) {
+    if (const SUnit *Better =
+            findBetterRankedNode(SU, Rank, Zone.Pending.elements())) {
+      LLVM_DEBUG(dbgs() << "** Delaying SU(" << SU.NodeNum
+                        << ") with subtree rank " << getSubtreeRankName(Rank)
+                        << ": waiting for SU(" << Better->NodeNum << ")\n");
+      SUDelayerMap[SU.NodeNum] = Better->NodeNum;
+      return false;
+    }
+  }
 
   // The node can be scheduled, but check if it increases the pressure too much.
   // If so, try to delay it until another instruction decreases the pressure.
@@ -1724,6 +1915,18 @@ bool AIEPreRASchedStrategy::tryCandidate(SchedCandidate &Cand,
   if (tryLess(getWeakLeft(TryCand.SU, TryCand.AtTop),
               getWeakLeft(Cand.SU, Cand.AtTop), TryCand, Cand, Weak))
     return TryCand.Reason != NoCand;
+
+  // Prefer the candidate that opens fewer excess live ranges (see
+  // SubtreeRank). The decision is reported as REG-CRIT, so print the ranks.
+  const SubtreeRank TryRank = getSubtreeRank(*TryCand.SU);
+  const SubtreeRank CandRank = getSubtreeRank(*Cand.SU);
+  if (tryLess(TryRank, CandRank, TryCand, Cand, RegCritical)) {
+    LLVM_DEBUG(dbgs() << "  Subtree rank: SU(" << TryCand.SU->NodeNum << ") "
+                      << getSubtreeRankName(TryRank) << " vs SU("
+                      << Cand.SU->NodeNum << ") "
+                      << getSubtreeRankName(CandRank) << "\n");
+    return TryCand.Reason != NoCand;
+  }
 
   // Main change from GenericScheduler: try and better estimate the
   // pressure changes for both candidates.
