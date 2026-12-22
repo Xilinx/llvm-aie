@@ -85,8 +85,8 @@ define dso_local void @gemm_int8_1(ptr noalias %p_a, ptr noalias %p_b, ptr noali
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: gemm_int8_1:
 ; ASM:       // %bb.0: // %entry
-; ASM-NEXT:    mova m0, #48; nopb ; nops ; nopx ; mov dj0, #37; nopv
-; ASM-NEXT:    lda.u8 r2, [p5, dj0]; paddb [p5], m0; nopm
+; ASM-NEXT:    mova m0, #48; mov dj0, #37
+; ASM-NEXT:    lda.u8 r2, [p5, dj0]; paddb [p5], m0
 ; ASM-NEXT:    lda.u8 r7, [p5], #4; mov m0, #-48
 ; ASM-NEXT:    lda.u8 r24, [p5], m0
 ; ASM-NEXT:    mova m0, #68
@@ -97,12 +97,12 @@ define dso_local void @gemm_int8_1(ptr noalias %p_a, ptr noalias %p_b, ptr noali
 ; ASM-NEXT:    lda dn4, [p5], #-8; mov m1, #-44
 ; ASM-NEXT:    lda dj4, [p5], m1; mov m1, #76
 ; ASM-NEXT:    lda m3, [p5], m1
-; ASM-NEXT:    nop
 ; ASM-NEXT:    mova r0, #0
-; ASM-NEXT:    lda m1, [p5], #-8; sub r4, r0, r2; mov m2, #-40
-; ASM-NEXT:    lda dn1, [p5], #-8; and r27, r2, r4; mov r1, #32
-; ASM-NEXT:    lda dj1, [p5], #12; clz r2, r27; mov m4, #120
-; ASM-NEXT:    lda dn5, [p5], #-8; sel.eqz r2, r1, r2, r27; mov r4, #31
+; ASM-NEXT:    sub r4, r0, r2
+; ASM-NEXT:    lda m1, [p5], #-8; and r27, r2, r4; mov m2, #-40
+; ASM-NEXT:    lda dn1, [p5], #-8; clz r4, r27; mov r2, #32
+; ASM-NEXT:    lda dj1, [p5], #12; sel.eqz r2, r2, r4, r27; mov m4, #120
+; ASM-NEXT:    lda dn5, [p5], #-8; movx r4, #31
 ; ASM-NEXT:    lda dj5, [p5], m2; sub r2, r4, r2; mov m2, #15
 ; ASM-NEXT:    lda.u8 r28, [p5], m2; movx r4, #3; mov m2, #-47
 ; ASM-NEXT:    lda.u8 r17, [p5], m2; lshl r2, r2, r4

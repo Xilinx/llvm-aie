@@ -107,15 +107,15 @@ define dso_local void @gemm_int8_psum_0(
 ; CHECK-NEXT:    lda dj4, [p5], m1; mov m1, #76
 ; CHECK-NEXT:    lda m4, [p5], m1
 ; CHECK-NEXT:    vlda bmlh1, [p4], #64
-; CHECK-NEXT:    vlda bmhl1, [p4], #64; or r21, r10, r10; mov r23, r12
-; CHECK-NEXT:    lda m1, [p5], #-8; movx r1, #0; mov r3, #32
-; CHECK-NEXT:    lda dn1, [p5], #-8; st p6, [sp, #-64]; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE // 4-byte Folded Spill
-; CHECK-NEXT:    lda dj1, [p5], #12; sub r2, r1, r0; mov m2, #-40
-; CHECK-NEXT:    lda dn5, [p5], #-8; and r27, r0, r2; mov r7, #-8
-; CHECK-NEXT:    lda dj5, [p5], m2; clz r0, r27; mov m2, #14
-; CHECK-NEXT:    lda.u8 r4, [p5], m2; lshl r17, r16, r7; mov m2, #-46
-; CHECK-NEXT:    lda.s16 r18, [p5], m2; sel.eqz r0, r3, r0, r27; mov r2, #31
-; CHECK-NEXT:    lda r28, [p5], #16; add r30, r30, #-1; mov m2, #80
+; CHECK-NEXT:    vlda bmhl1, [p4], #64; movx r1, #0; mov r21, r10
+; CHECK-NEXT:    lda m1, [p5], #-8; st p6, [sp, #-64]; movxm p6, ##_ZN3aie6detail19transpose_bits_implILj8EaLj64EE13shuffle_modesE // 4-byte Folded Spill
+; CHECK-NEXT:    lda dn1, [p5], #-8; sub r2, r1, r0; mov m2, #-40
+; CHECK-NEXT:    lda dj1, [p5], #12; and r27, r0, r2; mov r7, #-8
+; CHECK-NEXT:    lda dn5, [p5], #-8; clz r2, r27; mov r0, #32
+; CHECK-NEXT:    lda dj5, [p5], m2; lshl r17, r16, r7; mov m2, #14
+; CHECK-NEXT:    lda.u8 r4, [p5], m2; sel.eqz r0, r0, r2, r27; mov m2, #-46
+; CHECK-NEXT:    lda.s16 r18, [p5], m2; add r30, r30, #-1; mov r23, r12
+; CHECK-NEXT:    lda r28, [p5], #16; movx r2, #31; mov m2, #80
 ; CHECK-NEXT:    lda m5, [p5], m2; sub r0, r2, r0; mov r19, r8
 ; CHECK-NEXT:    lda m2, [p5], #-4; movx r2, #3; mov dc2, #0
 ; CHECK-NEXT:    lda dn2, [p5], #-4; lshl r0, r0, r2; mov m3, #32

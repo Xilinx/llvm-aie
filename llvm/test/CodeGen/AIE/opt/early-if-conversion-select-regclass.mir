@@ -5,14 +5,13 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
-# RUN: llc -mtriple aie2ps -run-pass=early-ifcvt -aie-if-conv-critical-path-limit=5 %s -o - | FileCheck %s
-# RUN: llc -mtriple aie4 -run-pass=early-ifcvt -aie-if-conv-critical-path-limit=5 %s -o - | FileCheck %s
+# RUN: llc -mtriple aie2ps -run-pass=early-ifcvt -aie-if-conv-critical-path-limit=5 %s -verify-machineinstrs -o - | FileCheck %s
+# RUN: llc -mtriple aie4 -run-pass=early-ifcvt -aie-if-conv-critical-path-limit=5 %s -verify-machineinstrs -o - | FileCheck %s
 
 # The select that replaces the PHI takes its value operands in mRx/mRy, but the
 # PHI inputs (and result) can be in eR. Although eR has the same registers as
 # mRx and mRy, it is not one of their sub-classes, so the select operands must
 # be constrained.
-# FIXME: The select keeps the eR operands, which the machine verifier rejects.
 
 # The ctlz zero check: the constant on the zero path is in eR.
 ---
@@ -27,7 +26,7 @@ body:             |
   ; CHECK-NEXT:   liveins: $r0
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:mlockid_reg = COPY $r0
-  ; CHECK-NEXT:   [[MOV_RLC_imm11_pseudo:%[0-9]+]]:er = MOV_RLC_imm11_pseudo 32
+  ; CHECK-NEXT:   [[MOV_RLC_imm11_pseudo:%[0-9]+]]:mlockid_reg = MOV_RLC_imm11_pseudo 32
   ; CHECK-NEXT:   [[CLZ:%[0-9]+]]:mlockid_reg = CLZ [[COPY]]
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:mr27_select = COPY [[COPY]]
   ; CHECK-NEXT:   [[SEL_EQZ:%[0-9]+]]:mlockid_reg = SEL_EQZ [[MOV_RLC_imm11_pseudo]], [[CLZ]], [[COPY1]]
@@ -67,10 +66,10 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:er = COPY $r0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:er = COPY $r1
-  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:er = COPY $r2
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:er = COPY [[COPY1]]
+  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mlockid_reg = COPY $r2
+  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:mlockid_reg = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:mr27_select = COPY [[COPY]]
-  ; CHECK-NEXT:   [[SEL_EQZ:%[0-9]+]]:er = SEL_EQZ [[COPY2]], [[COPY3]], [[COPY4]]
+  ; CHECK-NEXT:   [[SEL_EQZ:%[0-9]+]]:mlockid_reg = SEL_EQZ [[COPY2]], [[COPY3]], [[COPY4]]
   ; CHECK-NEXT:   $r0 = COPY [[SEL_EQZ]]
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.0:
@@ -108,11 +107,12 @@ body:             |
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT:   [[COPY:%[0-9]+]]:er = COPY $r0
   ; CHECK-NEXT:   [[COPY1:%[0-9]+]]:er = COPY $r1
-  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:er = COPY $r2
-  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:er = COPY [[COPY1]]
+  ; CHECK-NEXT:   [[COPY2:%[0-9]+]]:mlockid_reg = COPY $r2
+  ; CHECK-NEXT:   [[COPY3:%[0-9]+]]:mlockid_reg = COPY [[COPY1]]
   ; CHECK-NEXT:   [[COPY4:%[0-9]+]]:mr27_select = COPY [[COPY]]
-  ; CHECK-NEXT:   [[SEL_EQZ:%[0-9]+]]:msclst = SEL_EQZ [[COPY2]], [[COPY3]], [[COPY4]]
-  ; CHECK-NEXT:   $r0 = COPY [[SEL_EQZ]]
+  ; CHECK-NEXT:   [[SEL_EQZ:%[0-9]+]]:mrx = SEL_EQZ [[COPY2]], [[COPY3]], [[COPY4]]
+  ; CHECK-NEXT:   [[COPY5:%[0-9]+]]:msclst = COPY [[SEL_EQZ]]
+  ; CHECK-NEXT:   $r0 = COPY [[COPY5]]
   ; CHECK-NEXT:   PseudoRET implicit $lr, implicit $r0
   bb.0:
     successors: %bb.2, %bb.1

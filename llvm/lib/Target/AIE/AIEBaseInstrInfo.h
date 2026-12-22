@@ -263,9 +263,9 @@ struct AIEBaseInstrInfo : public TargetInstrInfo {
       return Registers[SelectInputOperandsOrder[SelectOpIdx]];
     }
 
-    // Convert a branch opcode to a select opcode.
-    unsigned branchToSelect(unsigned Opcode) {
-      return BranchToSelectMap[Opcode];
+    // Convert a branch opcode to a select opcode, or 0 if there is none.
+    unsigned branchToSelect(unsigned Opcode) const {
+      return BranchToSelectMap.lookup(Opcode);
     }
   };
 

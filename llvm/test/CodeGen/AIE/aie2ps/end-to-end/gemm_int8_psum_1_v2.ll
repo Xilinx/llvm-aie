@@ -85,7 +85,7 @@ define dso_local void @gemm_int8_psum_1_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-LABEL: gemm_int8_psum_1_v2:
 ; CHECK:       // %bb.0: // %entry
 ; CHECK-NEXT:    mova m0, #48; nopb ; nops ; nopx ; mov dj0, #37; nopv
-; CHECK-NEXT:    lda.u8 r0, [p5, dj0]; paddb [p5], m0; nopx ; mov m2, #-44
+; CHECK-NEXT:    lda.u8 r0, [p5, dj0]; paddb [p5], m0; nopx ; mov m2, #-44; nops
 ; CHECK-NEXT:    lda.u8 r28, [p5], m2
 ; CHECK-NEXT:    lda r1, [p5], m0
 ; CHECK-NEXT:    mova m0, #24
@@ -96,12 +96,12 @@ define dso_local void @gemm_int8_psum_1_v2(ptr noalias %p_a, ptr noalias %p_b, p
 ; CHECK-NEXT:    lda dn4, [p5], #-8; mov m1, #-48
 ; CHECK-NEXT:    lda dj4, [p5], m1; mov m1, #80
 ; CHECK-NEXT:    lda m3, [p5], m1
-; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mova r18, #0
-; CHECK-NEXT:    lda m1, [p5], #-8; sub r2, r18, r0
-; CHECK-NEXT:    lda dn1, [p5], #-8; and r27, r0, r2; mov r3, #32
-; CHECK-NEXT:    lda dj1, [p5], #12; clz r0, r27; mov m4, #124
-; CHECK-NEXT:    lda dn5, [p5], #-8; sel.eqz r0, r3, r0, r27; mov r2, #31
+; CHECK-NEXT:    sub r2, r18, r0
+; CHECK-NEXT:    lda m1, [p5], #-8; and r27, r0, r2
+; CHECK-NEXT:    lda dn1, [p5], #-8; clz r2, r27; mov r0, #32
+; CHECK-NEXT:    lda dj1, [p5], #12; sel.eqz r0, r0, r2, r27; mov m4, #124
+; CHECK-NEXT:    lda dn5, [p5], #-8; movx r2, #31
 ; CHECK-NEXT:    lda dj5, [p5], m2; sub r0, r2, r0; mov m2, #15
 ; CHECK-NEXT:    lda.u8 r30, [p5], m2; movx r2, #3; mov m2, #-47
 ; CHECK-NEXT:    lda.u8 r27, [p5], m2; lshl r0, r0, r2
