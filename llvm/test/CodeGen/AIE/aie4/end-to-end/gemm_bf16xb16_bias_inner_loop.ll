@@ -27,20 +27,20 @@ declare { <64 x bfloat>, <2 x i32> } @llvm.aie4.vaddbfloat16.1024(<64 x bfloat>,
 define dso_local void @test_gemm_bf16_bias_inner_loop(
 ; CHECK-LABEL: test_gemm_bf16_bias_inner_loop:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    nopa ; nopx ; vldb y0, [p1], #128
+; CHECK-NEXT:    nopa ; nopx ; vldb y1, [p1], #128
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    movs i0, #0
-; CHECK-NEXT:    mova r8, #0; vldb y2, [p1], #128; mov r1, r8
-; CHECK-NEXT:    mmac.f dma[i0], dma[i0], x0, zb, r8
+; CHECK-NEXT:    mova r8, #0; mov r1, r8
+; CHECK-NEXT:    vldb y2, [p1], #128; mmac.f dma[i0], dma[i0], x2, zb, r8
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vldb y2, [p4, #0]; movs i1, #1
-; CHECK-NEXT:    vldb y0, [p3, #0]; mmac.f dmb[i0], dma[i0], x1, zb, r8
-; CHECK-NEXT:    mmac.f dma[i1], dma[i1], x4, zb, r8
+; CHECK-NEXT:    vldb y0, [p3, #0]
+; CHECK-NEXT:    movs i1, #1; vldb y2, [p4, #0]; mmac.f dmb[i0], dma[i0], x3, zb, r8
+; CHECK-NEXT:    nop
 ; CHECK-NEXT:    mmac.f dmb[i1], dmb[i1], x5, zb, r8
 ; CHECK-NEXT:    vldb y1, [p5, #0]
-; CHECK-NEXT:    vconv.bf16.fp32 y3, dma[i0]; vmov cmah[i0], y2
-; CHECK-NEXT:    vconv.bf16.fp32 y4, dmb[i0]; vmov cmal[i0], y0
+; CHECK-NEXT:    vconv.bf16.fp32 y3, dma[i0]; vmov cmal[i0], y0; mmac.f dma[i1], dma[i1], x4, zb, r8
+; CHECK-NEXT:    vconv.bf16.fp32 y4, dmb[i0]; vmov cmah[i0], y2
 ; CHECK-NEXT:    vmov cmbl[i0], y0
 ; CHECK-NEXT:    movs i2, #2; vmov cmbh[i0], y2
 ; CHECK-NEXT:    vlda y3, [p1], #128; vldb za[i0++], [p0], #128; vmax_lt.bf16 y3, r17:r16, y1, y3; movs i6, #1

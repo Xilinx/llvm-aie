@@ -4,7 +4,7 @@
 ; See https://llvm.org/LICENSE.txt for license information.
 ; SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ;
-; (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+; (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -O2 -mtriple=aie2 --issue-limit=1 %s -o - | FileCheck %s --check-prefix=AIE2
 ; RUN: llc -O2 -mtriple=aie2p --issue-limit=1 %s -o - | FileCheck %s --check-prefix=AIE2P
 
@@ -191,17 +191,17 @@ define i32 @extract_v4i32(<4 x i32> %v) nounwind {
 ; AIE2:       // %bb.0:
 ; AIE2-NEXT:    nopx ; mov r4, r16
 ; AIE2-NEXT:    mov r5, r17
-; AIE2-NEXT:    mova r16, #0
+; AIE2-NEXT:    mova r16, #2
 ; AIE2-NEXT:    mova r17, #1
-; AIE2-NEXT:    vextract.s32 r1, x0, r17
-; AIE2-NEXT:    mova r17, #2
 ; AIE2-NEXT:    vextract.s32 r0, x0, r16
+; AIE2-NEXT:    mova r16, #0
 ; AIE2-NEXT:    vextract.s32 r2, x0, r17
 ; AIE2-NEXT:    mova r17, #3
+; AIE2-NEXT:    vextract.s32 r1, x0, r16
 ; AIE2-NEXT:    vextract.s32 r3, x0, r17
-; AIE2-NEXT:    vpush.hi.32 x0, x0, r0
 ; AIE2-NEXT:    vpush.hi.32 x0, x0, r1
 ; AIE2-NEXT:    vpush.hi.32 x0, x0, r2
+; AIE2-NEXT:    vpush.hi.32 x0, x0, r0
 ; AIE2-NEXT:    vpush.hi.32 x0, x0, r3
 ; AIE2-NEXT:    vpush.hi.32 x0, x0, r0
 ; AIE2-NEXT:    vpush.hi.32 x0, x0, r0
