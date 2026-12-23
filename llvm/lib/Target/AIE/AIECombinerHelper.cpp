@@ -5972,7 +5972,7 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
       if (Idx != EffPos + (int)NumSrcElems) {
         return false;
       }
-      DstMask |= uint64_t(1) << I;
+      DstMask |= uint64_t(1) << EffPos;
     }
     return true;
   };
@@ -5995,8 +5995,9 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
   }
 
   MatchInfo = [=, &MRI, &TII](MachineIRBuilder &B) {
+    // One mask bit per lane of the sources.
     const unsigned ScalarSize =
-        NumDstElems == DoubleScalarRegSize ? DoubleScalarRegSize : 32;
+        NumSrcElems == DoubleScalarRegSize ? DoubleScalarRegSize : 32;
     MachineInstrBuilder MaskReg =
         B.buildConstant(LLT::scalar(ScalarSize), DstMask);
     const unsigned VSelOpc = TII.getGenericVSelOpcode();
