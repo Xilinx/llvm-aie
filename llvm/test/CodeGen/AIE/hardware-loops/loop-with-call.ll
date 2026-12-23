@@ -366,16 +366,16 @@ define void @__addsf3_lowered_to_call(ptr %a) {
 ; AIE2:       // %bb.0: // %entry
 ; AIE2-NEXT:    paddb [sp], #128; nopa ; nops ; nopxm ; nopv
 ; AIE2-NEXT:    st r21, [sp, #-40]; nopx // 4-byte Folded Spill
-; AIE2-NEXT:    st r19, [sp, #-48] // 4-byte Folded Spill
+; AIE2-NEXT:    st r18, [sp, #-52] // 4-byte Folded Spill
 ; AIE2-NEXT:    st p6, [sp, #-32] // 4-byte Folded Spill
 ; AIE2-NEXT:    mov p6, p0
 ; AIE2-NEXT:    st r20, [sp, #-44] // 4-byte Folded Spill
 ; AIE2-NEXT:    mova r16, #0; st r16, [sp, #-60] // 4-byte Folded Spill
 ; AIE2-NEXT:    st r17, [sp, #-56]; or r29, r16, r16 // 4-byte Folded Spill
-; AIE2-NEXT:    st r18, [sp, #-52]; vinsert.32 x0, x0, r29, r16 // 4-byte Folded Spill
+; AIE2-NEXT:    st r19, [sp, #-48]; vinsert.32 x0, x0, r29, r16 // 4-byte Folded Spill
 ; AIE2-NEXT:    st lr, [sp, #-64]; vmov bmh0, x0 // 4-byte Folded Spill
 ; AIE2-NEXT:    mova r21, #1; st r22, [sp, #-36] // 4-byte Folded Spill
-; AIE2-NEXT:    mova r19, #16; vst amhl0, [sp, #-128]; movxm r18, #16256 // 32-byte Folded Spill
+; AIE2-NEXT:    mova r18, #16; vst amhl0, [sp, #-128]; movxm r19, #16256 // 32-byte Folded Spill
 ; AIE2-NEXT:    mova r17, #0; vst amhh0, [sp, #-96]; or r22, r16, r16; mov r20, #28 // 32-byte Folded Spill
 ; AIE2-NEXT:  .LBB3_1: // %for.cond1.preheader
 ; AIE2-NEXT:    // =>This Inner Loop Header: Depth=1
@@ -384,8 +384,8 @@ define void @__addsf3_lowered_to_call(ptr %a) {
 ; AIE2-NEXT:    nop // Delay Slot 4
 ; AIE2-NEXT:    nop // Delay Slot 3
 ; AIE2-NEXT:    nop // Delay Slot 2
-; AIE2-NEXT:    lshl r1, r18, r19; mov r2, r16 // Delay Slot 1
-; AIE2-NEXT:    nopb ; vlda amhl1, [sp, #-128]; nops ; nopxm ; nopv // 32-byte Folded Reload
+; AIE2-NEXT:    lshl r1, r19, r18; mov r2, r16 // Delay Slot 1
+; AIE2-NEXT:    vlda amhl1, [sp, #-128]; nopxm // 32-byte Folded Reload
 ; AIE2-NEXT:    vlda amhh1, [sp, #-96] // 32-byte Folded Reload
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    nop
@@ -394,13 +394,13 @@ define void @__addsf3_lowered_to_call(ptr %a) {
 ; AIE2-NEXT:    vinsert.32 x0, x0, r29, r0
 ; AIE2-NEXT:    vmov bmh0, x0; vadd.f bmh1, bmh0, bmh1, r20
 ; AIE2-NEXT:    nop
-; AIE2-NEXT:    xor r0, r17, r21
-; AIE2-NEXT:    st.s16 r18, [p6, #0]; jnz r0, #.LBB3_1
-; AIE2-NEXT:    nop // Delay Slot 5
-; AIE2-NEXT:    nop // Delay Slot 4
+; AIE2-NEXT:    xor r1, r17, r21
+; AIE2-NEXT:    st.s16 r19, [p6, #0]; jnz r1, #.LBB3_1
+; AIE2-NEXT:    mov r0, crRnd // Delay Slot 5
+; AIE2-NEXT:    mov crRnd, #12 // Delay Slot 4
 ; AIE2-NEXT:    vconv.bf16.fp32 wl2, bmh1 // Delay Slot 3
-; AIE2-NEXT:    nop // Delay Slot 2
-; AIE2-NEXT:    mova r17, #1; vextract.s16 r18, x2, r16 // Delay Slot 1
+; AIE2-NEXT:    mov crRnd, r0 // Delay Slot 2
+; AIE2-NEXT:    mova r17, #1; vextract.s16 r19, x2, r16 // Delay Slot 1
 ; AIE2-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE2-NEXT:    nop
 ; AIE2-NEXT:    lda p6, [sp, #-32] // 4-byte Folded Reload
@@ -424,13 +424,13 @@ define void @__addsf3_lowered_to_call(ptr %a) {
 ; AIE2P-NEXT:    nopa ; nopb ; paddxm [sp], #192
 ; AIE2P-NEXT:    st p6, [sp, #-40] // 4-byte Folded Spill
 ; AIE2P-NEXT:    st r9, [sp, #-56] // 4-byte Folded Spill
-; AIE2P-NEXT:    st r10, [sp, #-52] // 4-byte Folded Spill
-; AIE2P-NEXT:    st r11, [sp, #-48]; vmov bmlh0, x1 // 4-byte Folded Spill
+; AIE2P-NEXT:    st r11, [sp, #-48] // 4-byte Folded Spill
+; AIE2P-NEXT:    st r10, [sp, #-52]; vmov bmlh0, x1 // 4-byte Folded Spill
 ; AIE2P-NEXT:    mova r8, #0; st r8, [sp, #-60]; mov p6, p0 // 4-byte Folded Spill
 ; AIE2P-NEXT:    st r12, [sp, #-44]; vinsert.32 x0, x1, #0, r8 // 4-byte Folded Spill
 ; AIE2P-NEXT:    st lr, [sp, #-64]; vmov bmll0, x0 // 4-byte Folded Spill
-; AIE2P-NEXT:    vst bmlh0, [sp, #-128]; movxm r10, #16256 // 64-byte Folded Spill
-; AIE2P-NEXT:    mova r12, #60; vst bmll0, [sp, #-192]; movx r11, #16; mov r9, #1 // 64-byte Folded Spill
+; AIE2P-NEXT:    vst bmlh0, [sp, #-128]; movxm r11, #16256 // 64-byte Folded Spill
+; AIE2P-NEXT:    mova r12, #60; vst bmll0, [sp, #-192]; movx r10, #16; mov r9, #1 // 64-byte Folded Spill
 ; AIE2P-NEXT:  .LBB3_1: // %for.cond1.preheader
 ; AIE2P-NEXT:    // =>This Inner Loop Header: Depth=1
 ; AIE2P-NEXT:    nopa ; nopb ; nops ; jl #__mulsf3; nopv
@@ -438,22 +438,22 @@ define void @__addsf3_lowered_to_call(ptr %a) {
 ; AIE2P-NEXT:    nop // Delay Slot 4
 ; AIE2P-NEXT:    nop // Delay Slot 3
 ; AIE2P-NEXT:    nop // Delay Slot 2
-; AIE2P-NEXT:    mova r2, #0; lshl r1, r10, r11 // Delay Slot 1
-; AIE2P-NEXT:    vlda bmll1, [sp, #-192]; nopb ; nopx // 64-byte Folded Reload
-; AIE2P-NEXT:    vlda bmlh1, [sp, #-128] // 64-byte Folded Reload
+; AIE2P-NEXT:    mova r2, #0; lshl r1, r11, r10 // Delay Slot 1
+; AIE2P-NEXT:    vlda bmll1, [sp, #-192]; nopb ; nops ; nopxm ; nopv // 64-byte Folded Reload
+; AIE2P-NEXT:    vlda bmlh1, [sp, #-128]; nopx // 64-byte Folded Reload
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    vmov bmlh2, x5
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    vinsert.32 x4, x1, #0, r0; vadd.f dm3, dm2, dm1, r12
 ; AIE2P-NEXT:    vmov bmll2, x4
-; AIE2P-NEXT:    xor r0, r8, r9
-; AIE2P-NEXT:    st.s16 r10, [p6, #0]; jnz r0, #.LBB3_1
-; AIE2P-NEXT:    nop // Delay Slot 5
-; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    xor r1, r8, r9
+; AIE2P-NEXT:    st.s16 r11, [p6, #0]; jnz r1, #.LBB3_1
+; AIE2P-NEXT:    mov r0, crrnd // Delay Slot 5
+; AIE2P-NEXT:    mov crrnd, #12 // Delay Slot 4
 ; AIE2P-NEXT:    vconv.bf16.fp32 wl6, bmll3 // Delay Slot 3
-; AIE2P-NEXT:    nop // Delay Slot 2
-; AIE2P-NEXT:    mova r8, #1; vextract.16 r10, x6, #0, vaddsign1 // Delay Slot 1
+; AIE2P-NEXT:    mov crrnd, r0 // Delay Slot 2
+; AIE2P-NEXT:    mova r8, #1; vextract.16 r11, x6, #0, vaddsign1 // Delay Slot 1
 ; AIE2P-NEXT:  // %bb.2: // %for.cond.cleanup
 ; AIE2P-NEXT:    nop
 ; AIE2P-NEXT:    lda lr, [sp, #-64] // 4-byte Folded Reload
