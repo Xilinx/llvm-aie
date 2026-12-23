@@ -416,7 +416,7 @@ INTRINSIC(unsigned int) extract_uint32(unsigned long long a, int idx) {
     return __builtin_aiev2p_ext_I32_I64((v2uint32)a, 1);
 }
 INTRINSIC(unsigned long long) concat(unsigned int a, unsigned int b) {
-  return insert(set_uint64(a, 0), 1, b);
+  return insert(set_uint64(0, a), 1, b);
 }
 
 // Generic extract primitives

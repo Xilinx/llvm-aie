@@ -1933,24 +1933,15 @@ unsigned int test_extract_uint32(unsigned long long a, int idx)
 // CHECK-AIE2P-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
 // CHECK-AIE2P-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-AIE2P-NEXT:  entry:
-// CHECK-AIE2P-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[A]], 0
-// CHECK-AIE2P-NEXT:    br i1 [[CMP_I_I]], label [[IF_THEN_I_I:%.*]], label [[IF_ELSE_I_I:%.*]]
-// CHECK-AIE2P:       if.then.i.i:
-// CHECK-AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 0, i32 0)
-// CHECK-AIE2P-NEXT:    br label [[_ZL6CONCATJJ_EXIT:%.*]]
-// CHECK-AIE2P:       if.else.i.i:
-// CHECK-AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 0, i32 1)
-// CHECK-AIE2P-NEXT:    br label [[_ZL6CONCATJJ_EXIT]]
-// CHECK-AIE2P:       _ZL6concatjj.exit:
-// CHECK-AIE2P-NEXT:    [[RETVAL_0_IN_I_I:%.*]] = phi <2 x i32> [ [[TMP0]], [[IF_THEN_I_I]] ], [ [[TMP1]], [[IF_ELSE_I_I]] ]
-// CHECK-AIE2P-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[RETVAL_0_IN_I_I]], i32 [[B]], i32 1)
-// CHECK-AIE2P-NEXT:    [[RETVAL_0_I4_I:%.*]] = bitcast <2 x i32> [[TMP2]] to i64
-// CHECK-AIE2P-NEXT:    ret i64 [[RETVAL_0_I4_I]]
+// CHECK-AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 [[A]], i32 0)
+// CHECK-AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
+// CHECK-AIE2P-NEXT:    [[RETVAL_0_I2_I:%.*]] = bitcast <2 x i32> [[TMP1]] to i64
+// CHECK-AIE2P-NEXT:    ret i64 [[RETVAL_0_I2_I]]
 //
 // CHECK-AIE2PS-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
 // CHECK-AIE2PS-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-AIE2PS-NEXT:  entry:
-// CHECK-AIE2PS-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> <i32 undef, i32 poison>, i32 0, i32 [[A]]
+// CHECK-AIE2PS-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> poison, i32 [[A]], i64 0
 // CHECK-AIE2PS-NEXT:    [[VECINS_I2_I:%.*]] = insertelement <2 x i32> [[VECINS_I_I]], i32 [[B]], i64 1
 // CHECK-AIE2PS-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I2_I]] to i64
 // CHECK-AIE2PS-NEXT:    ret i64 [[TMP0]]

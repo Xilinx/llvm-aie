@@ -1891,24 +1891,15 @@ unsigned int test_extract_uint32(unsigned long long a, int idx)
 // AIE2P-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
 // AIE2P-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // AIE2P-NEXT:  entry:
-// AIE2P-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[A]], 0
-// AIE2P-NEXT:    br i1 [[CMP_I_I]], label [[IF_THEN_I_I:%.*]], label [[IF_ELSE_I_I:%.*]]
-// AIE2P:       if.then.i.i:
-// AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 0, i32 0)
-// AIE2P-NEXT:    br label [[_ZL6CONCATJJ_EXIT:%.*]]
-// AIE2P:       if.else.i.i:
-// AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 0, i32 1)
-// AIE2P-NEXT:    br label [[_ZL6CONCATJJ_EXIT]]
-// AIE2P:       _ZL6concatjj.exit:
-// AIE2P-NEXT:    [[RETVAL_0_IN_I_I:%.*]] = phi <2 x i32> [ [[TMP0]], [[IF_THEN_I_I]] ], [ [[TMP1]], [[IF_ELSE_I_I]] ]
-// AIE2P-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[RETVAL_0_IN_I_I]], i32 [[B]], i32 1)
-// AIE2P-NEXT:    [[RETVAL_0_I4_I:%.*]] = bitcast <2 x i32> [[TMP2]] to i64
-// AIE2P-NEXT:    ret i64 [[RETVAL_0_I4_I]]
+// AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 [[A]], i32 0)
+// AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
+// AIE2P-NEXT:    [[RETVAL_0_I2_I:%.*]] = bitcast <2 x i32> [[TMP1]] to i64
+// AIE2P-NEXT:    ret i64 [[RETVAL_0_I2_I]]
 //
 // AIE4-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
 // AIE4-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // AIE4-NEXT:  entry:
-// AIE4-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> <i32 undef, i32 poison>, i32 0, i32 [[A]]
+// AIE4-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> poison, i32 [[A]], i64 0
 // AIE4-NEXT:    [[VECINS_I2_I:%.*]] = insertelement <2 x i32> [[VECINS_I_I]], i32 [[B]], i64 1
 // AIE4-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I2_I]] to i64
 // AIE4-NEXT:    ret i64 [[TMP0]]

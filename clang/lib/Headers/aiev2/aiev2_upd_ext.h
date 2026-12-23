@@ -222,7 +222,7 @@ INTRINSIC(unsigned int) extract_uint32(unsigned long long a, int idx) {
     return __builtin_aiev2_ext_I32_I64((v2uint32)a, 1);
 }
 INTRINSIC(unsigned long long) concat(unsigned int a, unsigned int b) {
-  return insert(set_u64(a, 0), 1, b);
+  return insert(set_u64(0, a), 1, b);
 }
 
 // Extract 256-bit portion from 512-bit register
