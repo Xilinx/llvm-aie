@@ -1782,6 +1782,9 @@ bool AIEBaseInstrInfo::allowDisconnectedLiveComponents(
   // Build separate sets for steady-side and peeled-side OLP blocks.
   SmallPtrSet<const MachineBasicBlock *, 8> SteadyBlocks;
   SmallPtrSet<const MachineBasicBlock *, 8> PeeledBlocks;
+  // Entry blocks of both regions.
+  SmallPtrSet<const MachineBasicBlock *, 4> SteadyTops;
+  SmallPtrSet<const MachineBasicBlock *, 4> PeeledTops;
   for (const MachineBasicBlock &MBB : MF) {
     if (!AIELoopUtils::isOuterLoopPipelined(MBB))
       continue;
@@ -1795,9 +1798,19 @@ bool AIEBaseInstrInfo::allowDisconnectedLiveComponents(
     PeeledBlocks.insert(OLS->PeeledIterTop);
     PeeledBlocks.insert(OLS->PeeledIterInner);
     PeeledBlocks.insert(OLS->PeeledIterBottom);
+    SteadyTops.insert(OLS->SteadyTop);
+    PeeledTops.insert(OLS->PeeledIterTop);
   }
   if (SteadyBlocks.empty())
     return false;
+
+  // Whether VNI is the value of LI that is live into one of Tops.
+  auto FlowsInto = [&](const VNInfo *VNI,
+                       const SmallPtrSetImpl<const MachineBasicBlock *> &Tops) {
+    return any_of(Tops, [&](const MachineBasicBlock *Top) {
+      return LI.getVNInfoAt(LIS.getMBBStartIdx(Top)) == VNI;
+    });
+  };
 
   // Allow the disconnected interval only if it has defs on BOTH sides
   // (steady and peeled), confirming the vreg merger intentionally shared it
@@ -1805,6 +1818,11 @@ bool AIEBaseInstrInfo::allowDisconnectedLiveComponents(
   // outer preheader or shared exit) are tolerated - they provide initial
   // values or epilogue uses that naturally become part of the merged
   // interval without compromising its safety.
+  // The register coalescer can however join a side's def with a value
+  // defined before that side, e.g. with a constant in the outer preheader, or
+  // in peel-first mode, in the first-iteration bottom (the steady preheader).
+  // A value therefore stands for a side if it is defined there, or if it only
+  // flows into that side's top.
   bool HasSteady = false, HasPeeled = false;
   for (const VNInfo *VNI : LI.valnos) {
     if (VNI->isUnused())
@@ -1812,10 +1830,10 @@ bool AIEBaseInstrInfo::allowDisconnectedLiveComponents(
     const MachineBasicBlock *DefMBB = LIS.getMBBFromIndex(VNI->def);
     if (!DefMBB)
       return false;
-    if (SteadyBlocks.count(DefMBB))
-      HasSteady = true;
-    else if (PeeledBlocks.count(DefMBB))
-      HasPeeled = true;
+    const bool IntoSteady = FlowsInto(VNI, SteadyTops);
+    const bool IntoPeeled = FlowsInto(VNI, PeeledTops);
+    HasSteady |= SteadyBlocks.contains(DefMBB) || (IntoSteady && !IntoPeeled);
+    HasPeeled |= PeeledBlocks.contains(DefMBB) || (IntoPeeled && !IntoSteady);
   }
   return HasSteady && HasPeeled;
 }
