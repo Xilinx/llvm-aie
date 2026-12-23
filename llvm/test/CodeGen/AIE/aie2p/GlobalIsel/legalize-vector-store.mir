@@ -2908,3 +2908,150 @@ body:             |
     G_STORE %1(<32 x s64>), %0(p0) :: (store (<32 x s64>), align 16)
     PseudoRET implicit $lr
 ...
+---
+name:            test_v128int16
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; AIE2P-LABEL: name: test_v128int16
+    ; AIE2P: liveins: $p0
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2P-NEXT: [[DEF:%[0-9]+]]:_(<64 x s16>) = G_IMPLICIT_DEF
+    ; AIE2P-NEXT: G_STORE [[DEF]](<64 x s16>), [[COPY]](p0) :: (store (<64 x s16>), align 64)
+    ; AIE2P-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2P-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2P-NEXT: G_STORE [[DEF]](<64 x s16>), [[PTR_ADD]](p0) :: (store (<64 x s16>) into unknown-address + 128, align 64)
+    ; AIE2P-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE2PS-LABEL: name: test_v128int16
+    ; AIE2PS: liveins: $p0
+    ; AIE2PS-NEXT: {{  $}}
+    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2PS-NEXT: [[DEF:%[0-9]+]]:_(<64 x s16>) = G_IMPLICIT_DEF
+    ; AIE2PS-NEXT: G_STORE [[DEF]](<64 x s16>), [[COPY]](p0) :: (store (<64 x s16>), align 64)
+    ; AIE2PS-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2PS-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2PS-NEXT: G_STORE [[DEF]](<64 x s16>), [[PTR_ADD]](p0) :: (store (<64 x s16>) into unknown-address + 128, align 64)
+    ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v128int16
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(<32 x s16>) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: G_STORE [[DEF]](<32 x s16>), [[COPY]](p0) :: (store (<32 x s16>))
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<32 x s16>), [[PTR_ADD]](p0) :: (store (<32 x s16>) into unknown-address + 64)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<32 x s16>), [[PTR_ADD1]](p0) :: (store (<32 x s16>) into unknown-address + 128)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 192
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<32 x s16>), [[PTR_ADD2]](p0) :: (store (<32 x s16>) into unknown-address + 192)
+    ; AIE4-NEXT: PseudoRET implicit $lr
+    %0:_(p0) = COPY $p0
+    %1:_(<128 x s16>) = G_IMPLICIT_DEF
+    G_STORE %1(<128 x s16>), %0(p0) :: (store (<128 x s16>), align 64)
+    PseudoRET implicit $lr
+
+...
+
+---
+name:            test_v256int8
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; AIE2P-LABEL: name: test_v256int8
+    ; AIE2P: liveins: $p0
+    ; AIE2P-NEXT: {{  $}}
+    ; AIE2P-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2P-NEXT: [[DEF:%[0-9]+]]:_(<128 x s8>) = G_IMPLICIT_DEF
+    ; AIE2P-NEXT: G_STORE [[DEF]](<128 x s8>), [[COPY]](p0) :: (store (<128 x s8>), align 64)
+    ; AIE2P-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2P-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2P-NEXT: G_STORE [[DEF]](<128 x s8>), [[PTR_ADD]](p0) :: (store (<128 x s8>) into unknown-address + 128, align 64)
+    ; AIE2P-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE2PS-LABEL: name: test_v256int8
+    ; AIE2PS: liveins: $p0
+    ; AIE2PS-NEXT: {{  $}}
+    ; AIE2PS-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE2PS-NEXT: [[DEF:%[0-9]+]]:_(<128 x s8>) = G_IMPLICIT_DEF
+    ; AIE2PS-NEXT: G_STORE [[DEF]](<128 x s8>), [[COPY]](p0) :: (store (<128 x s8>), align 64)
+    ; AIE2PS-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE2PS-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE2PS-NEXT: G_STORE [[DEF]](<128 x s8>), [[PTR_ADD]](p0) :: (store (<128 x s8>) into unknown-address + 128, align 64)
+    ; AIE2PS-NEXT: PseudoRET implicit $lr
+    ;
+    ; AIE4-LABEL: name: test_v256int8
+    ; AIE4: liveins: $p0
+    ; AIE4-NEXT: {{  $}}
+    ; AIE4-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; AIE4-NEXT: [[DEF:%[0-9]+]]:_(<64 x s8>) = G_IMPLICIT_DEF
+    ; AIE4-NEXT: G_STORE [[DEF]](<64 x s8>), [[COPY]](p0) :: (store (<64 x s8>))
+    ; AIE4-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 64
+    ; AIE4-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<64 x s8>), [[PTR_ADD]](p0) :: (store (<64 x s8>) into unknown-address + 64)
+    ; AIE4-NEXT: [[C1:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; AIE4-NEXT: [[PTR_ADD1:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C1]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<64 x s8>), [[PTR_ADD1]](p0) :: (store (<64 x s8>) into unknown-address + 128)
+    ; AIE4-NEXT: [[C2:%[0-9]+]]:_(s20) = G_CONSTANT i20 192
+    ; AIE4-NEXT: [[PTR_ADD2:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C2]](s20)
+    ; AIE4-NEXT: G_STORE [[DEF]](<64 x s8>), [[PTR_ADD2]](p0) :: (store (<64 x s8>) into unknown-address + 192)
+    ; AIE4-NEXT: PseudoRET implicit $lr
+    %0:_(p0) = COPY $p0
+    %1:_(<256 x s8>) = G_IMPLICIT_DEF
+    G_STORE %1(<256 x s8>), %0(p0) :: (store (<256 x s8>), align 64)
+    PseudoRET implicit $lr
+
+...
+
+---
+name:            test_v128int16_align256
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; CHECK-LABEL: name: test_v128int16_align256
+    ; CHECK: liveins: $p0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:_(<64 x s16>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: G_STORE [[DEF]](<64 x s16>), [[COPY]](p0) :: (store (<64 x s16>), align 256)
+    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; CHECK-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; CHECK-NEXT: G_STORE [[DEF]](<64 x s16>), [[PTR_ADD]](p0) :: (store (<64 x s16>) into unknown-address + 128)
+    ; CHECK-NEXT: PseudoRET implicit $lr
+    %0:_(p0) = COPY $p0
+    %1:_(<128 x s16>) = G_IMPLICIT_DEF
+    G_STORE %1(<128 x s16>), %0(p0) :: (store (<128 x s16>), align 256)
+    PseudoRET implicit $lr
+
+...
+
+---
+name:            test_v256int8_align256
+body:             |
+  bb.1.entry:
+    liveins: $p0
+
+    ; CHECK-LABEL: name: test_v256int8_align256
+    ; CHECK: liveins: $p0
+    ; CHECK-NEXT: {{  $}}
+    ; CHECK-NEXT: [[COPY:%[0-9]+]]:_(p0) = COPY $p0
+    ; CHECK-NEXT: [[DEF:%[0-9]+]]:_(<128 x s8>) = G_IMPLICIT_DEF
+    ; CHECK-NEXT: G_STORE [[DEF]](<128 x s8>), [[COPY]](p0) :: (store (<128 x s8>), align 256)
+    ; CHECK-NEXT: [[C:%[0-9]+]]:_(s20) = G_CONSTANT i20 128
+    ; CHECK-NEXT: [[PTR_ADD:%[0-9]+]]:_(p0) = nuw inbounds G_PTR_ADD [[COPY]], [[C]](s20)
+    ; CHECK-NEXT: G_STORE [[DEF]](<128 x s8>), [[PTR_ADD]](p0) :: (store (<128 x s8>) into unknown-address + 128)
+    ; CHECK-NEXT: PseudoRET implicit $lr
+    %0:_(p0) = COPY $p0
+    %1:_(<256 x s8>) = G_IMPLICIT_DEF
+    G_STORE %1(<256 x s8>), %0(p0) :: (store (<256 x s8>), align 256)
+    PseudoRET implicit $lr
+
+...
