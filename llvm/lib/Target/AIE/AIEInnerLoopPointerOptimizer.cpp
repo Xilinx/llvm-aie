@@ -34,10 +34,26 @@
 //   after the last load/store that uses the preceding chain node.  This creates
 //   adjacent (load, ptr+=delta) pairs for post-increment instruction selection.
 //
+// Optimization 3 — splitLoadStoreCursors:
+//   Gives the stores of a pointer PHI their own PHI when the PHI is also the
+//   address of loads and a stored value is computed from one of these loads
+//   (e.g. an in-place update).  With a single cursor, the load post-increments
+//   it while the store still needs the old value, so a pointer copy is needed
+//   every iteration; the copy closes a loop-carried recurrence through the
+//   load-to-store latency.  With one cursor each, both accesses can
+//   post-increment independently:
+//
+//     Before: p = phi [init | p+S];  v = load p;  store f(v), p
+//     After:  p = phi [init | p+S];  q = phi [init | q+S];
+//             v = load p;  store f(v), q
+//
+//   Runs after LSR, which would merge the two equivalent PHIs again.
+//
 //===----------------------------------------------------------------------===//
 
 #include "AIE.h"
 #include "Utils/AIEIRUtils.h"
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/Analysis/LoopInfo.h"
 #include "llvm/IR/Function.h"
 #include "llvm/IR/IRBuilder.h"
@@ -47,6 +63,7 @@
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/raw_ostream.h"
+#include "llvm/Transforms/Utils/Local.h"
 
 #include <utility>
 
@@ -77,6 +94,17 @@ cl::opt<unsigned> MaxFoldedShiftsPerLoop(
              "offset is folded into a hoisted variable shift"),
     cl::init(1), cl::Hidden);
 
+cl::opt<bool> EnableLoadStoreCursorSplit(
+    "aie-enable-load-store-cursor-split",
+    cl::desc("Give the stores of a pointer phi their own phi when the stored "
+             "value depends on a load through the same phi"),
+    cl::init(true), cl::Hidden);
+
+cl::opt<unsigned> MaxCursorSplitsPerLoop(
+    "aie-ilpo-max-cursor-splits",
+    cl::desc("Maximum number of load/store cursor splits per inner loop"),
+    cl::init(2), cl::Hidden);
+
 //===----------------------------------------------------------------------===//
 // Local helpers
 //===----------------------------------------------------------------------===//
@@ -101,21 +129,33 @@ bool hasDirectMemAccess(Value *V) {
   return false;
 }
 
+/// Returns true if \p U is the address operand of a load or a store. A store
+/// of the pointer itself, even to itself, is a value use.
+bool isMemoryAddressUse(const Use &U) {
+  if (const auto *LI = dyn_cast<LoadInst>(U.getUser()))
+    return U.getOperandNo() == LI->getPointerOperandIndex();
+  if (const auto *SI = dyn_cast<StoreInst>(U.getUser()))
+    return U.getOperandNo() == SI->getPointerOperandIndex();
+  return false;
+}
+
 /// Recursively validates the use-def tree rooted at \p V and collects all
 /// constant-index GEPs (excluding \p ExcludeGEP) into \p SiblingGEPs.
 ///
 /// Each node in the tree must be one of:
 ///   - GetElementPtrInst with a constant last index (collected, then recurse)
 ///   - AddrSpaceCastInst (transparent wrapper, recurse into its users)
-///   - LoadInst / StoreInst (terminal — OK)
+///   - LoadInst / StoreInst address operand (terminal — OK)
 ///
 /// A GEP that belongs to a different block than \p Body, or has a
 /// non-constant last index, causes the function to return false immediately.
-/// Any other user type also returns false.
+/// Any other use, including a store of the node as a value, also returns
+/// false.
 bool collectValidUsers(Value *V, GetElementPtrInst *ExcludeGEP,
                        BasicBlock *Body,
                        SmallVectorImpl<GetElementPtrInst *> &SiblingGEPs) {
-  for (User *U : V->users()) {
+  for (const Use &VUse : V->uses()) {
+    User *const U = VUse.getUser();
     if (auto *GEP = dyn_cast<GetElementPtrInst>(U)) {
       if (GEP == ExcludeGEP)
         continue;
@@ -128,7 +168,7 @@ bool collectValidUsers(Value *V, GetElementPtrInst *ExcludeGEP,
     } else if (isa<AddrSpaceCastInst>(U)) {
       if (!collectValidUsers(U, ExcludeGEP, Body, SiblingGEPs))
         return false;
-    } else if (!AIEIRUtils::isMemoryAddressOperand(V, U)) {
+    } else if (!isMemoryAddressUse(VUse)) {
       return false; // Not a memory-address use (or unrecognized user type).
     }
   }
@@ -186,6 +226,49 @@ BasicBlock *getShiftOffsetInsertionPoint(Loop *L, Value *Stride) {
     Best = PH;
   }
   return Best;
+}
+
+/// Returns true if the value stored by \p SI is computed, within one iteration
+/// of \p Body, from one of \p Loads. The walk stops at PHIs: a value that only
+/// reaches the store through a PHI comes from a previous iteration.
+bool storedValueDependsOn(const StoreInst *SI,
+                          const SmallPtrSetImpl<const Instruction *> &Loads,
+                          const BasicBlock *Body) {
+  SmallVector<const Instruction *, 16> Worklist;
+  SmallPtrSet<const Instruction *, 16> Visited;
+  auto Push = [&](const Value *V) {
+    const auto *I = dyn_cast<Instruction>(V);
+    if (I && I->getParent() == Body && !isa<PHINode>(I) &&
+        Visited.insert(I).second)
+      Worklist.push_back(I);
+  };
+  Push(SI->getValueOperand());
+  while (!Worklist.empty()) {
+    const Instruction *const I = Worklist.pop_back_val();
+    if (Loads.contains(I))
+      return true;
+    for (const Value *Op : I->operands())
+      Push(Op);
+  }
+  return false;
+}
+
+/// Returns the counterpart of \p V, a node of a cursor's address tree, on the
+/// cursor that \p VMap maps the original cursor to. GEPs and addrspacecasts
+/// are cloned on demand, right after the original, and recorded in \p VMap.
+Value *getSplitCursorAddress(Value *V, DenseMap<Value *, Value *> &VMap) {
+  if (Value *const Mapped = VMap.lookup(V))
+    return Mapped;
+  auto *const I = cast<Instruction>(V);
+  assert((isa<GetElementPtrInst>(I) || isa<AddrSpaceCastInst>(I)) &&
+         "Unexpected node in a cursor address tree");
+  Value *const NewBase = getSplitCursorAddress(I->getOperand(0), VMap);
+  Instruction *const Clone = I->clone();
+  Clone->setOperand(0, NewBase);
+  Clone->setName(I->getName() + ".st");
+  Clone->insertAfter(I->getIterator());
+  VMap[V] = Clone;
+  return Clone;
 }
 
 //===----------------------------------------------------------------------===//
@@ -273,6 +356,7 @@ private:
   bool runOnLoop(Loop *L);
   bool tryOptimizeLoop(InnerLoopStructure &ILS);
   bool normalizePhiToLoadBase(InnerLoopStructure &ILS);
+  bool splitLoadStoreCursors(InnerLoopStructure &ILS);
   bool buildPostIncChain(InnerLoopStructure &ILS);
 };
 
@@ -319,6 +403,8 @@ bool AIEInnerLoopPointerOptimizer::tryOptimizeLoop(InnerLoopStructure &ILS) {
   bool Changed = false;
   if (EnablePhiNormalization)
     Changed |= normalizePhiToLoadBase(ILS);
+  if (EnableLoadStoreCursorSplit)
+    Changed |= splitLoadStoreCursors(ILS);
   if (EnablePostIncChain)
     Changed |= buildPostIncChain(ILS);
   return Changed;
@@ -504,6 +590,134 @@ bool AIEInnerLoopPointerOptimizer::normalizePhiToLoadBase(
     Changed = true;
   }
   return Changed;
+}
+
+/// Give the stores of a shared load/store cursor their own pointer PHI.
+///
+/// Candidates are pointer PHIs whose back-edge value is a GEP by a
+/// loop-invariant stride used only by the PHI, whose user tree only consists
+/// of constant-offset GEPs, addrspacecasts and memory addresses in the loop
+/// body, and that are the address of at least one load and of at least one
+/// store whose value depends on one of these loads in the same iteration.
+///
+///   Before:
+///     %p      = phi ptr [ %init, %preheader ], [ %p.next, %body ]
+///     %p.hi   = getelementptr i8, ptr %p, i20 64
+///     %v      = load ..., ptr %p.hi
+///     %p.next = getelementptr i8, ptr %p, i20 S
+///     store f(%v), ptr %p.hi
+///
+///   After:
+///     %p         = phi ptr [ %init, %preheader ], [ %p.next, %body ]
+///     %p.st      = phi ptr [ %init, %preheader ], [ %p.next.st, %body ]
+///     %p.hi      = getelementptr i8, ptr %p, i20 64
+///     %p.hi.st   = getelementptr i8, ptr %p.st, i20 64
+///     %v         = load ..., ptr %p.hi
+///     %p.next    = getelementptr i8, ptr %p, i20 S
+///     store f(%v), ptr %p.hi.st
+///     %p.next.st = getelementptr i8, ptr %p.st, i20 S   ; at end of body
+///
+/// All stores of the cursor move to the new PHI; the loads stay. Each split
+/// keeps one more pointer register live in the loop, so at most
+/// aie-ilpo-max-cursor-splits PHIs are split per loop.
+bool AIEInnerLoopPointerOptimizer::splitLoadStoreCursors(
+    InnerLoopStructure &ILS) {
+  LLVM_DEBUG(dbgs() << "ILPO: Splitting shared load/store cursors\n");
+
+  BasicBlock *const Body = ILS.getBody();
+  BasicBlock *const Preheader = ILS.getPreheader();
+  Loop *const L = ILS.getLoop();
+
+  struct Candidate {
+    PHINode *Phi;
+    GetElementPtrInst *BackGEP;
+    SmallVector<StoreInst *, 4> Stores;
+  };
+  SmallVector<Candidate, 2> Candidates;
+
+  for (PHINode &Phi : Body->phis()) {
+    if (Candidates.size() >= MaxCursorSplitsPerLoop)
+      break;
+    if (!Phi.getType()->isPointerTy() || Phi.getNumIncomingValues() != 2)
+      continue;
+
+    // --- Structural check ---
+    // The back-edge value must be phi + loop-invariant stride, and nothing
+    // else may use it: the new PHI repeats the same address sequence.
+    auto *const BackGEP =
+        dyn_cast<GetElementPtrInst>(Phi.getIncomingValueForBlock(Body));
+    if (!BackGEP || BackGEP->getPointerOperand() != &Phi ||
+        !AIEIRUtils::isSimpleI8GEP(BackGEP) || !BackGEP->hasOneUse() ||
+        !L->isLoopInvariant(BackGEP->getOperand(1)))
+      continue;
+
+    // --- User tree validation ---
+    SmallVector<GetElementPtrInst *, 4> AddressGEPs;
+    if (!collectValidUsers(&Phi, BackGEP, Body, AddressGEPs))
+      continue;
+
+    // --- Memory accesses of the cursor ---
+    SmallPtrSet<const Instruction *, 8> Loads;
+    SmallVector<StoreInst *, 4> Stores;
+    bool AllInBody = true;
+    auto CollectAccesses = [&](Value *Node) {
+      for (Instruction *MemI : AIEIRUtils::collectMemUsers(Node)) {
+        AllInBody &= MemI->getParent() == Body;
+        if (auto *const SI = dyn_cast<StoreInst>(MemI))
+          Stores.push_back(SI);
+        else
+          Loads.insert(MemI);
+      }
+    };
+    CollectAccesses(&Phi);
+    for (GetElementPtrInst *GEP : AddressGEPs)
+      CollectAccesses(GEP);
+    if (!AllInBody || Loads.empty() || Stores.empty())
+      continue;
+
+    // --- Profitability ---
+    // Only a store that waits for a load of the same cursor turns the shared
+    // post-increment into a recurrence.
+    if (llvm::none_of(Stores, [&](const StoreInst *SI) {
+          return storedValueDependsOn(SI, Loads, Body);
+        })) {
+      LLVM_DEBUG(dbgs() << "ILPO:   Skip phi (no store depends on a load): "
+                        << Phi << "\n");
+      continue;
+    }
+
+    Candidates.push_back({&Phi, BackGEP, std::move(Stores)});
+  }
+
+  // --- Transform ---
+  for (Candidate &C : Candidates) {
+    LLVM_DEBUG(dbgs() << "ILPO:   Splitting store cursor off phi: " << *C.Phi
+                      << "\n");
+    PHINode *const StorePhi =
+        PHINode::Create(C.Phi->getType(), 2, C.Phi->getName() + ".st",
+                        std::next(C.Phi->getIterator()));
+    auto *const StoreBack = cast<GetElementPtrInst>(C.BackGEP->clone());
+    StoreBack->setOperand(0, StorePhi);
+    StoreBack->setName(C.BackGEP->getName() + ".st");
+    // Placed last, like normalizePhiToLoadBase does; buildPostIncChain then
+    // moves the chain GEPs after the stores that use them.
+    StoreBack->insertBefore(Body->getTerminator()->getIterator());
+    StorePhi->addIncoming(C.Phi->getIncomingValueForBlock(Preheader),
+                          Preheader);
+    StorePhi->addIncoming(StoreBack, Body);
+
+    DenseMap<Value *, Value *> VMap;
+    VMap[C.Phi] = StorePhi;
+    SmallVector<WeakTrackingVH, 4> OldAddresses;
+    for (StoreInst *SI : C.Stores) {
+      OldAddresses.push_back(SI->getPointerOperand());
+      SI->setOperand(SI->getPointerOperandIndex(),
+                     getSplitCursorAddress(SI->getPointerOperand(), VMap));
+    }
+    // Address nodes that only fed the stores are dead now.
+    RecursivelyDeleteTriviallyDeadInstructionsPermissive(OldAddresses);
+  }
+  return !Candidates.empty();
 }
 
 /// Reposition and re-root post-increment GEPs (Pattern 2).

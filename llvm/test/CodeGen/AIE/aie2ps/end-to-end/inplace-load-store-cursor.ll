@@ -18,33 +18,29 @@
 define void @inplace_one_cursor(ptr %buf, i32 %n, i32 %shift) {
 ; CHECK-LABEL: inplace_one_cursor:
 ; CHECK:       // %bb.0: // %entry
-; CHECK-NEXT:    movs p1, p0
-; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p1], #32
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    add.nc lc, r0, #-1; mov s0, #0
-; CHECK-NEXT:    movx crupsmode, #0
-; CHECK-NEXT:    movx crsrsmode, #0; addm.nc ls, pc, #.LBB0_1
-; CHECK-NEXT:    nopa ; nopb ; nops ; add.nc le, pc, #.L_LEnd0; mov s1, r1; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; movs p1, p0; nopx
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; add.nc lc, r0, #-9
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; add.nc ls, pc, #.LBB0_1; addm.nc le, pc, #.L_LEnd0; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; nopx ; mov s0, #0; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; movx crupsmode, #0; nopm ; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; nops ; movx crsrsmode, #0; mov s1, r1; nopv
 ; CHECK-NEXT:  .LBB0_1: // %for.body
 ; CHECK-NEXT:    // =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p1], #32; nopb ; vst.srs.4x cml0, s1, srssign1, [p0, #0]; nopx ; mov p0, p1; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
-; CHECK-NEXT:    nopa ; nopb ; nopxm
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    nop
 ; CHECK-NEXT:  .L_LEnd0:
-; CHECK-NEXT:    nopa ; nopb ; nops ; nopxm ; nopv
+; CHECK-NEXT:    vlda.ups.4x cml0, s0, upssign1, [p0], #32; nopb ; vst.srs.4x cml0, s1, srssign1, [p1], #32; nopxm ; nopv
 ; CHECK-NEXT:  // %bb.2: // %exit
-; CHECK-NEXT:    nopa ; nopb ; vst.srs.4x cml0, s1, srssign1, [p0, #0]; nopx ; mov p0, p1; nopv
-; CHECK-NEXT:    nopa ; ret lr
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32; nopb ; nopx
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32; ret lr
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32 // Delay Slot 5
+; CHECK-NEXT:    vst.srs.4x cml0, s1, srssign1, [p1], #32 // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
