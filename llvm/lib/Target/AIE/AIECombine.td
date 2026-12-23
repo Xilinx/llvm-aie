@@ -312,6 +312,12 @@ def combine_narrow_zext_s20 : GICombineRule<
          [{ return matchNarrowZext(*${root}, MRI, Observer, ${matchinfo}); }]),
   (apply [{ Helper.applyBuildFnNoErase(*${root}, ${matchinfo}); }])>;
 
+def combine_mul_of_const_scale : GICombineRule<
+  (defs root:$root, build_fn_matchinfo:$matchinfo),
+  (match (wip_match_opcode G_MUL): $root,
+         [{ return matchMulOfConstScale(*${root}, MRI, ${matchinfo}); }]),
+  (apply [{ Helper.applyBuildFn(*${root}, ${matchinfo}); }])>;
+
 def combine_widen_fmul : GICombineRule<
   (defs root:$root, build_fn_matchinfo:$matchinfo),
   (match (wip_match_opcode G_FMUL): $root,
@@ -478,6 +484,7 @@ def aie_additional_combines : GICombineGroup<[
   combine_vector_shuffle_extract_subvec,
   combine_narrow_trunc_s20_const,
   combine_narrow_zext_s20,
+  combine_mul_of_const_scale,
   combine_concat_unmerge_phis,
   combine_trunc_ext,
   combine_load_const,
