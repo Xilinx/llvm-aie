@@ -6356,13 +6356,11 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
     for (unsigned SplatMaskLen = 2;
          SplatMaskLen <= NumSrcElems && SplatMaskLen <= MaskSize;
          SplatMaskLen *= 2) {
-      if (Mask[0] != -1 && Mask[0] % SplatMaskLen != 0)
-        return std::nullopt;
-
-      // Get Height (start value)
+      // Get Height (start value). It must be a multiple of the length, also if
+      // the first lane is undef.
       std::optional<unsigned> Height =
           MaskMatch::getHeight(Mask, /*Period*/ SplatMaskLen);
-      if (!Height)
+      if (!Height || *Height % SplatMaskLen != 0)
         return std::nullopt;
 
       // Check the mask
@@ -6378,8 +6376,11 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   if (!SplatMaskData)
     return false;
 
-  const int SplatMaskStart = SplatMaskData->first;
   const unsigned SplatMaskLen = SplatMaskData->second;
+  // The subvector may be in either source.
+  const Register SrcReg =
+      MI.getOperand(SplatMaskData->first < (int)NumSrcElems ? 1 : 2).getReg();
+  const unsigned SplatMaskStart = SplatMaskData->first % NumSrcElems;
 
   const LLT ElemTy = Src1Ty.getElementType();
   const LLT DstSubvecType =
@@ -6394,7 +6395,7 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   if (CanExtractSubvector) {
     MatchInfo = [=, &MRI, &TII](MachineIRBuilder &B) {
       auto Extract = buildExtractSubvector(B, MRI, TII, ExtractSubvecDstReg,
-                                           Src1Reg, SubIdx);
+                                           SrcReg, SubIdx);
       buildBroadcastVector(B, MRI, Extract.getReg(0), DstReg);
     };
     return true;
@@ -6413,7 +6414,7 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   // better job for this case.
   if (NumSubVectors > 1 && NumDstElems > SplatMaskLen) {
     MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-      buildUnmergeVector(B, MRI, ExtractSubvecDstReg, Src1Reg, NumSubVectors,
+      buildUnmergeVector(B, MRI, ExtractSubvecDstReg, SrcReg, NumSubVectors,
                          SubIdx);
 
       const SmallVector<Register, 2> ConcatOps(NumDstElems / SplatMaskLen,
