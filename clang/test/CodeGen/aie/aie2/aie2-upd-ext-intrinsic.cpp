@@ -12,18 +12,81 @@
 
 // CHECK-LABEL: @_Z12test_ext_w64Dv2_jijij(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A_:%.*]] to i64
 // CHECK-NEXT:    [[SUB_I_I:%.*]] = add i32 [[ELEMS:%.*]], -1
 // CHECK-NEXT:    [[AND_I_I:%.*]] = and i32 [[SUB_I_I]], [[IDX:%.*]]
 // CHECK-NEXT:    [[MUL_I:%.*]] = mul nsw i32 [[AND_I_I]], [[STEP:%.*]]
-// CHECK-NEXT:    [[SH_PROM_I:%.*]] = zext nneg i32 [[MUL_I]] to i64
-// CHECK-NEXT:    [[SHR_I:%.*]] = ashr i64 [[TMP0]], [[SH_PROM_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I:%.*]] = and i32 [[ELEM_MASK:%.*]], [[TMP1]]
-// CHECK-NEXT:    ret i32 [[VECEXT_I]]
+// CHECK-NEXT:    [[SHR_I:%.*]] = ashr i32 [[MUL_I]], 5
+// CHECK-NEXT:    [[VECEXT_I:%.*]] = extractelement <2 x i32> [[A_:%.*]], i32 [[SHR_I]]
+// CHECK-NEXT:    [[SUB_I:%.*]] = sub nsw i32 32, [[STEP]]
+// CHECK-NEXT:    [[AND_I:%.*]] = and i32 [[MUL_I]], 31
+// CHECK-NEXT:    [[SUB1_I:%.*]] = sub nsw i32 [[SUB_I]], [[AND_I]]
+// CHECK-NEXT:    [[SHL_I:%.*]] = shl i32 [[VECEXT_I]], [[SUB1_I]]
+// CHECK-NEXT:    [[SHR3_I:%.*]] = ashr i32 [[SHL_I]], [[SUB_I]]
+// CHECK-NEXT:    ret i32 [[SHR3_I]]
 //
 int test_ext_w64(mask64 a_, int idx, unsigned int elems, int step, unsigned int elem_mask){
     return ext_w64(a_,idx,elems,step,elem_mask);
+}
+
+// CHECK-LABEL: @_Z17test_extract_elemDv8_DB8_i(
+// CHECK-NEXT:  entry:
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V:%.*]] to <2 x i32>
+// CHECK-NEXT:    [[AND_I_I_I_I:%.*]] = shl i32 [[IDX:%.*]], 2
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I_I]], 28
+// CHECK-NEXT:    [[SUB1_I_I_I:%.*]] = xor i32 [[AND_I_I_NOT_I_I]], 28
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB1_I_I_I]]
+// CHECK-NEXT:    [[SHR3_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 28
+// CHECK-NEXT:    ret i32 [[SHR3_I_I_I]]
+//
+int test_extract_elem(v16int4 v, int idx) {
+    return extract_elem(v, idx);
+}
+
+// CHECK-LABEL: @_Z17test_extract_elemDv8_ai(
+// CHECK-NEXT:  entry:
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V:%.*]] to <2 x i32>
+// CHECK-NEXT:    [[AND_I_I_I_I:%.*]] = shl i32 [[IDX:%.*]], 3
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I_I]], 24
+// CHECK-NEXT:    [[SUB1_I_I_I:%.*]] = xor i32 [[AND_I_I_NOT_I_I]], 24
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB1_I_I_I]]
+// CHECK-NEXT:    [[SHR3_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 24
+// CHECK-NEXT:    ret i32 [[SHR3_I_I_I]]
+//
+int test_extract_elem(v8int8 v, int idx) {
+    return extract_elem(v, idx);
+}
+
+// CHECK-LABEL: @_Z17test_extract_elemDv4_si(
+// CHECK-NEXT:  entry:
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <4 x i16> [[V:%.*]] to <2 x i32>
+// CHECK-NEXT:    [[AND_I_I_I_I:%.*]] = shl i32 [[IDX:%.*]], 4
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I_I]], 16
+// CHECK-NEXT:    [[SUB1_I_I_I:%.*]] = xor i32 [[AND_I_I_NOT_I_I]], 16
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB1_I_I_I]]
+// CHECK-NEXT:    [[SHR3_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 16
+// CHECK-NEXT:    ret i32 [[SHR3_I_I_I]]
+//
+int test_extract_elem(v4int16 v, int idx) {
+    return extract_elem(v, idx);
+}
+
+// CHECK-LABEL: @_Z17test_extract_elemDv2_ii(
+// CHECK-NEXT:  entry:
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[IDX:%.*]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[V:%.*]], i32 [[MUL_I_I_I]]
+// CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
+//
+int test_extract_elem(v2int32 v, int idx) {
+    return extract_elem(v, idx);
 }
 
 // CHECK-LABEL: @_Z15test_insert_ullyij(
