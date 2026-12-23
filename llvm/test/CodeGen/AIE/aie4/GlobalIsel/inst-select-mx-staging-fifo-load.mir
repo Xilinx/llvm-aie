@@ -395,8 +395,8 @@ body:             |
     ; CHECK-NEXT: %idx:ei = COPY $r1
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:eldfiforeg = COPY %fifo
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:eps = COPY %stream
-    ; CHECK-NEXT: $srfifoa_wd, %7:eldfiforeg, %posout:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_raw_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
-    ; CHECK-NEXT: %srwdout:er = COPY $srfifoa_wd
+    ; CHECK-NEXT: %9:msrfifo_wd_b, %7:eldfiforeg, %posout:mrf2a = VLDB_POP_ebs8_dmy_ldb_fifo_dmy_ldb_fifo_mxibz_idx_normal_ss_pop_mI_idx_raw_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+    ; CHECK-NEXT: %srwdout:er = COPY %9
     ; CHECK-NEXT: %fifoout:fifo2048 = COPY %7
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %fifoout, implicit %posout, implicit %srwdout
     %stream:gprregbank(s32) = COPY $r2
@@ -424,8 +424,8 @@ body:             |
     ; CHECK-NEXT: %idx:ei = COPY $r1
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:eldfiforeg = COPY %fifo
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:eps = COPY %stream
-    ; CHECK-NEXT: $srfifoa_wd, %idxout:ei, %8:eldfiforeg, %posout:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_pm_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
-    ; CHECK-NEXT: %srwdout:er = COPY $srfifoa_wd
+    ; CHECK-NEXT: %10:msrfifo_wd_b, %idxout:ei, %8:eldfiforeg, %posout:mrf2a = VLDB_POP_dmy_ldb_fifo_dmy_ldb_fifo_mxiz_idx_normal_ss_pop_mI_idx_pm_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zga
+    ; CHECK-NEXT: %srwdout:er = COPY %10
     ; CHECK-NEXT: %fifoout:fifo2048 = COPY %8
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %idxout, implicit %fifoout, implicit %posout, implicit %srwdout
     %stream:gprregbank(s32) = COPY $r2
@@ -534,8 +534,8 @@ body:             |
     ; CHECK-NEXT: %idx:ei = COPY $r1
     ; CHECK-NEXT: [[COPY:%[0-9]+]]:eldfiforeg = COPY %fifo
     ; CHECK-NEXT: [[COPY1:%[0-9]+]]:eps = COPY %stream
-    ; CHECK-NEXT: $srfifoa_wd, %7:eldfiforeg, %posout:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_raw_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
-    ; CHECK-NEXT: %srwdout:er = COPY $srfifoa_wd
+    ; CHECK-NEXT: %9:msrfifo_wd_b, %7:eldfiforeg, %posout:mrf2a = VLDB_POP_fp4_dmy_ldb_fifo_mxfp4z_idx_normal_ss_pop_mI_idx_raw_E6 %idx, [[COPY1]], [[COPY]], %pos, implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
+    ; CHECK-NEXT: %srwdout:er = COPY %9
     ; CHECK-NEXT: %fifoout:fifo2048 = COPY %7
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %fifoout, implicit %posout, implicit %srwdout
     %stream:gprregbank(s32) = COPY $r2

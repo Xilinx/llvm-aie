@@ -618,10 +618,9 @@ foreach RegName = [
   def RegName : AIE4_0BitReg<!tolower(RegName)>;
 }
 
-def sub_srss_lo  : SubRegIndex<32,  0>;
-def sub_srss_hi  : SubRegIndex<32, 32>;
-
-let SubRegIndices = [sub_srss_lo, sub_srss_hi], CoveredBySubRegs = 1 in {
+// These pairs reuse the eL indices: every leaf sub-register index takes one of
+// the 64 lane mask bits, and AIE4 has no spare one for a duplicate pair.
+let SubRegIndices = [sub_l_even, sub_l_odd], CoveredBySubRegs = 1 in {
   def srSS_tlast : AIE4_0BitReg<"srss_tlast", [!cast<Register>("srSS0_tlast"),
                                                !cast<Register>("srSS1_tlast")]>;
   def srSS_cf : AIE4_0BitReg<"srss_cf", [!cast<Register>("srSS0_cf"),
@@ -1383,18 +1382,23 @@ foreach RC = [eP, eM, eDN, eDJ, eDC, eSpecial20] in // TODO: add mSPa if needed
 def sub_ptr : SubRegIndex<20, 0>;
 def sub_fifo : SubRegIndex<2048, 20>;
 def sub_avail : SubRegIndex<32, 2068>;
+def sub_srwd : SubRegIndex<32, 2100>;
 
 // The FIFO load-state composite is spilled/reloaded one sub-register at a time
-// (sub_fifo as two 1024-bit halves through Y, sub_ptr and sub_avail as scalars
-// that each round up to a 32-bit slot), so its real spill footprint is
-// 2048 + 32 + 32 = 2112 bits (264 bytes), not the tightly packed covered
-// extent of 20 + 2048 + 32 = 2100 bits.
+// (sub_fifo as two 1024-bit halves through Y, sub_ptr, sub_avail and sub_srwd
+// as scalars that each round up to a 32-bit slot), so its real spill footprint
+// is 2048 + 3 * 32 = 2144 bits (268 bytes), not the tightly packed covered
+// extent of 20 + 2048 + 32 + 32 = 2132 bits.
 class AIE4FifoCompoundRegisterClass<dag reglist>
-    : AIE4RegisterClass<2112, 1024, [i32], reglist>;
+    : AIE4RegisterClass<2144, 1024, [i32], reglist>;
 
-let SubRegIndices = [sub_fifo, sub_ptr, sub_avail], CoveredBySubRegs = 1 in {
-  def plfr0 : AIE4_1BitReg<0, "plfr0", [lf0, p0, r24]>;
-  def plfr1 : AIE4_1BitReg<1, "plfr1", [lf1, p1, r25]>;
+// The FIFO load instructions only encode the pointer index. It also selects the
+// FIFO register, the position register and, for stream loads, the srFifo*_wd
+// status register, so all of them are lanes of one composite register.
+let SubRegIndices = [sub_fifo, sub_ptr, sub_avail, sub_srwd],
+    CoveredBySubRegs = 1 in {
+  def plfr0 : AIE4_1BitReg<0, "plfr0", [lf0, p0, r24, srFifoa_wd]>;
+  def plfr1 : AIE4_1BitReg<1, "plfr1", [lf1, p1, r25, srFifob_wd]>;
 }
 def ePSRFLdF : AIE4FifoCompoundRegisterClass<(add plfr0, plfr1)>;
 
