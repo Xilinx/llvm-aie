@@ -79,6 +79,10 @@ struct AIE2PSRegisterInfo : public AIE2PSGenRegisterInfo {
                                        unsigned SrcConstVal) const override;
 
   Register getUnpackSignCtrlReg() const override;
+  Register getPackSignCtrlReg() const override;
+  Register getPackSizeCtrlReg() const override;
+  Register getSRSSignCtrlReg() const override;
+  Register getSRSModeCtrlReg() const override;
   std::optional<int64_t> getAssumedCtrlRegValue(MCRegister Reg) const override;
 
   void getTargetSubRegs(std::vector<unsigned> &, unsigned Size,

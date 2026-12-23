@@ -71,11 +71,6 @@ public:
   bool selectVUNPACK(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVPACK(MachineInstr &I, MachineRegisterInfo &MRI);
   bool selectVINSERT(MachineInstr &I, MachineRegisterInfo &MRI);
-  bool selectG_AIE_STORE_CONV(MachineInstr &StoreI, MachineRegisterInfo &MRI);
-  bool selectG_AIE_STORE_SRS(MachineInstr &StoreI,
-                             MachineRegisterInfo &MRI) override;
-  bool selectG_AIE_STORE_PACK(MachineInstr &StoreI,
-                              MachineRegisterInfo &MRI) override;
   bool selectG_AIE_LOAD_UPS(MachineInstr &UPSI, MachineRegisterInfo &MRI,
                             std::optional<unsigned> crUPSModeVal) override;
   bool selectVSHUFFLEBFP640(MachineInstr &I, MachineRegisterInfo &MRI);
@@ -326,14 +321,20 @@ private:
   getCombinedOpcodeCONVStore(const MachineInstr &MemOp,
                              const MachineInstr &CombOp,
                              std::optional<APInt> Immediate) final;
+  bool storeConvSourceBeforeAddressingMode() const override { return true; }
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodeSRS(const MachineInstr &MemOp, const MachineInstr &CombOp,
                        std::optional<APInt> Immediate, bool IsSigned) override;
+  std::optional<unsigned> getSRSModeForIntrinsic(Intrinsic::ID ID) override;
   bool canCombineSRS(MachineInstr &MemOp, MachineInstr &CombOp,
                      MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes>
   getCombinedOpcodePACK(const MachineInstr &MemOp, const MachineInstr &CombOp,
                         std::optional<APInt> Immediate, bool IsSigned) override;
+  bool isPackI8Intrinsic(Intrinsic::ID IntrinsicID) const override {
+    return IntrinsicID == Intrinsic::aie2ps_pack_I512_I8_I16 ||
+           IntrinsicID == Intrinsic::aie2ps_pack_I1024_I8_I16;
+  }
   bool canCombinePACK(MachineInstr &MemOp, MachineInstr &CombOp,
                       MachineRegisterInfo &MRI) override;
   std::optional<LoadStoreOpcodes> getCombinedOpcodeUNPACKLoad(
@@ -2793,52 +2794,6 @@ AIE2PSInstructionSelector::getCombinedOpcodeCONVStore(
   }
 }
 
-bool AIE2PSInstructionSelector::selectG_AIE_STORE_CONV(
-    MachineInstr &StoreI, MachineRegisterInfo &MRI) {
-  Register ConvResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *ConvOp = getDefIgnoringCopiesAndBitcasts(ConvResult, MRI);
-
-  assert(ConvOp && "Expected SSA.");
-
-  if (StoreI.getParent() != ConvOp->getParent() ||
-      !MRI.hasOneNonDBGUse(ConvResult))
-    return false;
-
-  // The fused VST.CONV executes at the store.
-  const std::optional<APInt> NoImmediate = {};
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeCONVStore(StoreI, *ConvOp, NoImmediate);
-  if (!LSO || !canDelayCtrlRegReader(*ConvOp, StoreI, TII.get(LSO->ISelOpcode)))
-    return false;
-
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMInfo)
-    return false;
-
-  LSO = getCombinedOpcodeCONVStore(StoreI, *ConvOp, AMInfo->ImmediateOffset);
-
-  assert(LSO && "Unexpected VST.CONV combine failure");
-
-  carryCtrlRegs(*ConvOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
-  auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
-
-  for (auto Def : StoreI.defs())
-    NewInstr.addDef(Def.getReg());
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = ConvOp->getOperand(2).getReg();
-  NewInstr.addUse(SrcReg);
-
-  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
-
-  NewInstr.cloneMemRefs(StoreI);
-
-  makeDeadMI(*ConvOp, MRI);
-  StoreI.eraseFromParent();
-  return constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI);
-}
-
 std::optional<LoadStoreOpcodes> AIE2PSInstructionSelector::getCombinedOpcodeSRS(
     const MachineInstr &MemOp, const MachineInstr &CombOp,
     std::optional<APInt> Immediate, bool IsSigned) {
@@ -3235,88 +3190,25 @@ bool AIE2PSInstructionSelector::canCombineSRS(MachineInstr &MemOp,
   return getCombinedOpcodeSRS(MemOp, CombOp, NoImmediate, IsSigned).has_value();
 }
 
-bool AIE2PSInstructionSelector::selectG_AIE_STORE_SRS(
-    MachineInstr &StoreI, MachineRegisterInfo &MRI) {
-  Register SrsResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *SrsOp = getDefIgnoringCopiesAndBitcasts(SrsResult, MRI);
-
-  assert(SrsOp && "Expected SSA.");
-
-  if (!canCombineSRS(StoreI, *SrsOp, MRI))
-    return false;
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = SrsOp->getOperand(2).getReg();
-  Register ShftReg = SrsOp->getOperand(3).getReg();
-  Register SignReg = SrsOp->getOperand(4).getReg();
-
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for unsigned
-  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
-
-  // The fused VST.SRS executes at the store.
-  const std::optional<APInt> NoImmediate = {};
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodeSRS(StoreI, *SrsOp, NoImmediate, IsSigned);
-  if (!LSO || !canDelayCtrlRegReader(*SrsOp, StoreI, TII.get(LSO->ISelOpcode)))
-    return false;
-
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMInfo)
-    return false;
-
-  unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
-  TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
-  assert(((MemOpLoadStoreSize == 256 &&
-           (SrcRegSize == 512 || SrcRegSize == 1024)) ||
-          (MemOpLoadStoreSize == 512 &&
-           (SrcRegSize == 1024 || SrcRegSize == 2048))) &&
-         "Unexpected VST.SRS size");
-
-  LSO = getCombinedOpcodeSRS(StoreI, *SrsOp, AMInfo->ImmediateOffset, IsSigned);
-
-  assert(LSO && "Unexpected VST.SRS combine failure");
-
-  carryCtrlRegs(*SrsOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
-
-  auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
-
-  for (auto Def : StoreI.defs())
-    NewInstr.addDef(Def.getReg());
-
-  NewInstr.addUse(SrcReg);
-  NewInstr.addUse(ShftReg);
-
-  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
-
-  NewInstr.cloneMemRefs(StoreI);
-
+std::optional<unsigned>
+AIE2PSInstructionSelector::getSRSModeForIntrinsic(Intrinsic::ID ID) {
   // Selects the mode of the accumulator for SRS instructions
   // 0 – 32-bit accumulator lane
   // 1 – 64-bit accumulator lane
-  switch (cast<GIntrinsic>(SrsOp)->getIntrinsicID()) {
+  switch (ID) {
   case Intrinsic::aie2ps_I512_v64_acc32_srs:
   case Intrinsic::aie2ps_I512_v32_acc32_srs:
   case Intrinsic::aie2ps_I256_v16_acc32_srs:
   case Intrinsic::aie2ps_I256_v32_acc32_srs:
-    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crSRSMode, 0);
-    break;
+    return 0;
   case Intrinsic::aie2ps_I512_v32_acc64_srs:
   case Intrinsic::aie2ps_I512_v16_acc64_srs:
   case Intrinsic::aie2ps_I256_v8_acc64_srs:
   case Intrinsic::aie2ps_I256_v16_acc64_srs:
-    setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crSRSMode, 1);
-    break;
+    return 1;
+  default:
+    return std::nullopt;
   }
-
-  if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::srsSign0, SignReg);
-
-  makeDeadMI(*SrsOp, MRI);
-  StoreI.eraseFromParent();
-  return constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI);
 }
 
 std::optional<LoadStoreOpcodes>
@@ -3547,80 +3439,6 @@ bool AIE2PSInstructionSelector::canCombinePACK(MachineInstr &MemOp,
 
   return getCombinedOpcodePACK(MemOp, CombOp, NoImmediate, IsSigned)
       .has_value();
-}
-
-bool AIE2PSInstructionSelector::selectG_AIE_STORE_PACK(
-    MachineInstr &StoreI, MachineRegisterInfo &MRI) {
-  Register PackResult = (StoreI.uses().begin())->getReg();
-  MachineInstr *PackOp = getDefIgnoringCopiesAndBitcasts(PackResult, MRI);
-
-  if (!canCombinePACK(StoreI, *PackOp, MRI))
-    return false;
-
-  // Note: Operand 1 is the ID of the intrinsic
-  Register SrcReg = PackOp->getOperand(2).getReg();
-  Register SignReg = PackOp->getOperand(3).getReg();
-
-  auto SignVal = getIConstantVRegValWithLookThrough(SignReg, MRI);
-  bool ConstantSign = SignVal ? true : false;
-  // SignVal = 1 for signed and 0 for dynamically signed
-  const bool IsSigned = ConstantSign ? SignVal.value().Value == 0x1 : false;
-
-  // The fused VST.PACK executes at the store.
-  const std::optional<APInt> NoImmediate = {};
-  std::optional<LoadStoreOpcodes> LSO =
-      getCombinedOpcodePACK(StoreI, *PackOp, NoImmediate, IsSigned);
-  if (!LSO || !canDelayCtrlRegReader(*PackOp, StoreI, TII.get(LSO->ISelOpcode)))
-    return false;
-
-  std::optional<AddressingModeInfo> AMInfo =
-      getOrDefineAddressingRegister(StoreI, MRI);
-  if (!AMInfo)
-    return false;
-
-  unsigned MemOpLoadStoreSize = getLoadStoreSize(StoreI);
-  TypeSize SrcRegSize = MRI.getType(SrcReg).getSizeInBits();
-  assert(((MemOpLoadStoreSize == 256 && SrcRegSize == 512) ||
-          (MemOpLoadStoreSize == 512 && SrcRegSize == 1024)) &&
-         "Unexpected VST.PACK size");
-
-  LSO =
-      getCombinedOpcodePACK(StoreI, *PackOp, AMInfo->ImmediateOffset, IsSigned);
-
-  assert(LSO && "Unexpected VST.PACK combine failure");
-
-  carryCtrlRegs(*PackOp, StoreI, TII.get(LSO->ISelOpcode), MRI);
-
-  // Note: the output size (I8 or I4) is not encoded as part of the instruction,
-  // but it is read from the crPackSize register.
-  auto NewInstr = MIB.buildInstr(LSO->ISelOpcode);
-
-  for (auto Def : StoreI.defs())
-    NewInstr.addDef(Def.getReg());
-
-  NewInstr.addUse(SrcReg);
-
-  addAddressingMode(NewInstr, *AMInfo, LSO->FitsImmediateRange, false, MRI);
-
-  NewInstr.cloneMemRefs(StoreI);
-
-  // Set the crPackSize before NewInstr
-  // Selects the size of the Pack instructions
-  // 0 – Destination is 4 bits
-  // 1 – Destination is 8 bits
-  const bool Is8Bit = cast<GIntrinsic>(PackOp)->getIntrinsicID() ==
-                          Intrinsic::aie2ps_pack_I512_I8_I16 ||
-                      cast<GIntrinsic>(PackOp)->getIntrinsicID() ==
-                          Intrinsic::aie2ps_pack_I1024_I8_I16;
-
-  setRestoreCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::crPackSize, Is8Bit);
-
-  if (!ConstantSign)
-    setUnsetCtrlRegister(MIB, *NewInstr, MRI, AIE2PS::packSign0, SignReg);
-
-  StoreI.eraseFromParent();
-  makeDeadMI(*PackOp, MRI);
-  return constrainSelectedInstRegOperands(*NewInstr.getInstr(), TII, TRI, RBI);
 }
 
 std::optional<LoadStoreOpcodes>
