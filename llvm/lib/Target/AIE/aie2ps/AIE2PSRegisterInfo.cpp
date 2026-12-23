@@ -900,6 +900,22 @@ Register AIE2PSRegisterInfo::getUnpackSignCtrlReg() const {
   return AIE2PS::unpackSign0;
 }
 
+Register AIE2PSRegisterInfo::getPackSignCtrlReg() const {
+  return AIE2PS::packSign0;
+}
+
+Register AIE2PSRegisterInfo::getPackSizeCtrlReg() const {
+  return AIE2PS::crPackSize;
+}
+
+Register AIE2PSRegisterInfo::getSRSSignCtrlReg() const {
+  return AIE2PS::srsSign0;
+}
+
+Register AIE2PSRegisterInfo::getSRSModeCtrlReg() const {
+  return AIE2PS::crSRSMode;
+}
+
 std::optional<int64_t>
 AIE2PSRegisterInfo::getAssumedCtrlRegValue(MCRegister Reg) const {
   switch (Reg.id()) {
