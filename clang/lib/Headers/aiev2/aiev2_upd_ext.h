@@ -204,22 +204,18 @@ inline unsigned int ext_v2u32(mask64 a, int idx) {
 // Scalar updates and extracts
 INTRINSIC(unsigned long long)
 insert(unsigned long long a, int idx, unsigned int b) {
-  if (idx == 0)
-    return (unsigned long long)__builtin_aiev2_upd_I64_I32((v2uint32)a, b, 0);
-  else
-    return (unsigned long long)__builtin_aiev2_upd_I64_I32((v2uint32)a, b, 1);
+  v2uint32 temp = (v2uint32)a;
+  temp[idx] = b;
+  return (unsigned long long)temp;
 }
 INTRINSIC(unsigned long long) set_u64(int idx, unsigned int b) {
-  if (idx == 0)
-    return (unsigned long long)__builtin_aiev2_set_I64_I32(b, 0);
-  else
-    return (unsigned long long)__builtin_aiev2_set_I64_I32(b, 1);
+  v2uint32 temp;
+  temp[idx] = b;
+  return (unsigned long long)temp;
 }
 INTRINSIC(unsigned int) extract_uint32(unsigned long long a, int idx) {
-  if (idx == 0)
-    return __builtin_aiev2_ext_I32_I64((v2uint32)a, 0);
-  else
-    return __builtin_aiev2_ext_I32_I64((v2uint32)a, 1);
+  v2uint32 temp = (v2uint32)a;
+  return temp[idx];
 }
 INTRINSIC(unsigned long long) concat(unsigned int a, unsigned int b) {
   return insert(set_u64(0, a), 1, b);

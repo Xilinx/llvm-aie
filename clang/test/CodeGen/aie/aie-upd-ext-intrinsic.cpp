@@ -1796,30 +1796,13 @@ unsigned int test_extract_elem(v2uint32 v, int idx)
 // CHECK:       if.then.i:
 // CHECK:       if.else.i:
 // CHECK:       _ZL6insertyij.exit:
-// AIE2P-LABEL: define dso_local noundef i64 @_Z11test_insertyij(
-// AIE2P-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE2P-NEXT:  entry:
-// AIE2P-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX]], 0
-// AIE2P-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
-// AIE2P-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// AIE2P:       if.then.i:
-// AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 0)
-// AIE2P-NEXT:    br label [[_ZL6INSERTYIJ_EXIT:%.*]]
-// AIE2P:       if.else.i:
-// AIE2P-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
-// AIE2P-NEXT:    br label [[_ZL6INSERTYIJ_EXIT]]
-// AIE2P:       _ZL6insertyij.exit:
-// AIE2P-NEXT:    [[RETVAL_0_IN_I:%.*]] = phi <2 x i32> [ [[TMP1]], [[IF_THEN_I]] ], [ [[TMP2]], [[IF_ELSE_I]] ]
-// AIE2P-NEXT:    [[RETVAL_0_I:%.*]] = bitcast <2 x i32> [[RETVAL_0_IN_I]] to i64
-// AIE2P-NEXT:    ret i64 [[RETVAL_0_I]]
-//
-// AIE4-LABEL: define dso_local noundef i64 @_Z11test_insertyij(
-// AIE4-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE4-NEXT:  entry:
-// AIE4-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
-// AIE4-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> [[TMP0]], i32 [[B]], i32 [[IDX]]
-// AIE4-NEXT:    [[TMP1:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
-// AIE4-NEXT:    ret i64 [[TMP1]]
+// CHECK-COMMON-LABEL: define dso_local noundef i64 @_Z11test_insertyij(
+// CHECK-COMMON-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
+// CHECK-COMMON-NEXT:  entry:
+// CHECK-COMMON-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
+// CHECK-COMMON-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> [[TMP0]], i32 [[B]], i32 [[IDX]]
+// CHECK-COMMON-NEXT:    [[TMP1:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
+// CHECK-COMMON-NEXT:    ret i64 [[TMP1]]
 //
 unsigned long long test_insert(unsigned long long a, int idx, unsigned int b)
 {
@@ -1828,28 +1811,12 @@ unsigned long long test_insert(unsigned long long a, int idx, unsigned int b)
 // CHECK:       if.then.i:
 // CHECK:       if.else.i:
 // CHECK:       _ZL10set_uint64ij.exit:
-// AIE2P-LABEL: define dso_local noundef i64 @_Z15test_set_uint64ij(
-// AIE2P-SAME: i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE2P-NEXT:  entry:
-// AIE2P-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX]], 0
-// AIE2P-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// AIE2P:       if.then.i:
-// AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 [[B]], i32 0)
-// AIE2P-NEXT:    br label [[_ZL10SET_UINT64IJ_EXIT:%.*]]
-// AIE2P:       if.else.i:
-// AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 [[B]], i32 1)
-// AIE2P-NEXT:    br label [[_ZL10SET_UINT64IJ_EXIT]]
-// AIE2P:       _ZL10set_uint64ij.exit:
-// AIE2P-NEXT:    [[RETVAL_0_IN_I:%.*]] = phi <2 x i32> [ [[TMP0]], [[IF_THEN_I]] ], [ [[TMP1]], [[IF_ELSE_I]] ]
-// AIE2P-NEXT:    [[RETVAL_0_I:%.*]] = bitcast <2 x i32> [[RETVAL_0_IN_I]] to i64
-// AIE2P-NEXT:    ret i64 [[RETVAL_0_I]]
-//
-// AIE4-LABEL: define dso_local noundef i64 @_Z15test_set_uint64ij(
-// AIE4-SAME: i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE4-NEXT:  entry:
-// AIE4-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> undef, i32 [[B]], i32 [[IDX]]
-// AIE4-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
-// AIE4-NEXT:    ret i64 [[TMP0]]
+// CHECK-COMMON-LABEL: define dso_local noundef i64 @_Z15test_set_uint64ij(
+// CHECK-COMMON-SAME: i32 noundef [[IDX:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
+// CHECK-COMMON-NEXT:  entry:
+// CHECK-COMMON-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> undef, i32 [[B]], i32 [[IDX]]
+// CHECK-COMMON-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
+// CHECK-COMMON-NEXT:    ret i64 [[TMP0]]
 //
 unsigned long long test_set_uint64(int idx, unsigned int b)
 {
@@ -1858,28 +1825,12 @@ unsigned long long test_set_uint64(int idx, unsigned int b)
 // CHECK:       if.then.i:
 // CHECK:       if.else.i:
 // CHECK:       _ZL14extract_uint32yi.exit:
-// AIE2P-LABEL: define dso_local noundef i32 @_Z19test_extract_uint32yi(
-// AIE2P-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE2P-NEXT:  entry:
-// AIE2P-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX]], 0
-// AIE2P-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
-// AIE2P-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// AIE2P:       if.then.i:
-// AIE2P-NEXT:    [[TMP1:%.*]] = tail call i32 @llvm.aie2p.ext.I32.I64(<2 x i32> [[TMP0]], i32 0)
-// AIE2P-NEXT:    br label [[_ZL14EXTRACT_UINT32YI_EXIT:%.*]]
-// AIE2P:       if.else.i:
-// AIE2P-NEXT:    [[TMP2:%.*]] = tail call i32 @llvm.aie2p.ext.I32.I64(<2 x i32> [[TMP0]], i32 1)
-// AIE2P-NEXT:    br label [[_ZL14EXTRACT_UINT32YI_EXIT]]
-// AIE2P:       _ZL14extract_uint32yi.exit:
-// AIE2P-NEXT:    [[RETVAL_0_I:%.*]] = phi i32 [ [[TMP1]], [[IF_THEN_I]] ], [ [[TMP2]], [[IF_ELSE_I]] ]
-// AIE2P-NEXT:    ret i32 [[RETVAL_0_I]]
-//
-// AIE4-LABEL: define dso_local noundef i32 @_Z19test_extract_uint32yi(
-// AIE4-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE4-NEXT:  entry:
-// AIE4-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
-// AIE4-NEXT:    [[VECEXT_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[IDX]]
-// AIE4-NEXT:    ret i32 [[VECEXT_I]]
+// CHECK-COMMON-LABEL: define dso_local noundef i32 @_Z19test_extract_uint32yi(
+// CHECK-COMMON-SAME: i64 noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
+// CHECK-COMMON-NEXT:  entry:
+// CHECK-COMMON-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A]] to <2 x i32>
+// CHECK-COMMON-NEXT:    [[VECEXT_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[IDX]]
+// CHECK-COMMON-NEXT:    ret i32 [[VECEXT_I]]
 //
 unsigned int test_extract_uint32(unsigned long long a, int idx)
 {
@@ -1888,21 +1839,13 @@ unsigned int test_extract_uint32(unsigned long long a, int idx)
 // CHECK:       if.then.i.i:
 // CHECK:       if.else.i.i:
 // CHECK:       _ZL6concatjj.exit:
-// AIE2P-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
-// AIE2P-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE2P-NEXT:  entry:
-// AIE2P-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2p.set.I64.I32(i32 [[A]], i32 0)
-// AIE2P-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2p.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
-// AIE2P-NEXT:    [[RETVAL_0_I2_I:%.*]] = bitcast <2 x i32> [[TMP1]] to i64
-// AIE2P-NEXT:    ret i64 [[RETVAL_0_I2_I]]
-//
-// AIE4-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
-// AIE4-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
-// AIE4-NEXT:  entry:
-// AIE4-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> poison, i32 [[A]], i64 0
-// AIE4-NEXT:    [[VECINS_I2_I:%.*]] = insertelement <2 x i32> [[VECINS_I_I]], i32 [[B]], i64 1
-// AIE4-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I2_I]] to i64
-// AIE4-NEXT:    ret i64 [[TMP0]]
+// CHECK-COMMON-LABEL: define dso_local noundef i64 @_Z11test_concatjj(
+// CHECK-COMMON-SAME: i32 noundef [[A:%.*]], i32 noundef [[B:%.*]]) local_unnamed_addr #[[ATTR0]] {
+// CHECK-COMMON-NEXT:  entry:
+// CHECK-COMMON-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> poison, i32 [[A]], i64 0
+// CHECK-COMMON-NEXT:    [[VECINS_I2_I:%.*]] = insertelement <2 x i32> [[VECINS_I_I]], i32 [[B]], i64 1
+// CHECK-COMMON-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I2_I]] to i64
+// CHECK-COMMON-NEXT:    ret i64 [[TMP0]]
 //
 unsigned long long test_concat(unsigned int a, unsigned int b)
 {
@@ -8959,3 +8902,6 @@ v16acc64 test_concat (v4acc64 a, v4acc64 b, v4acc64 c, v4acc64 d)
 {
     return concat(a, b, c, d);
 }
+//// NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
+// AIE2P: {{.*}}
+// AIE4: {{.*}}
