@@ -70,16 +70,14 @@ define <8 x i64> @ups_bitcast_other_use(ptr %p, ptr %q, i32 %sh) {
 define <16 x i64> @ups_bitcast_512(ptr %p, i32 %sh) {
 ; CHECK-LABEL: ups_bitcast_512:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    nopa ; nopb ; nopx ; mov p1, p0; nops
-; CHECK-NEXT:    vldb wl0, [p0, #0]; padds [p1], #32
-; CHECK-NEXT:    vldb wh0, [p1, #0]
-; CHECK-NEXT:    nop
+; CHECK-NEXT:    vlda.ups.s32.s16 bmh0, s0, [p0, #32]; nopb ; nopx
+; CHECK-NEXT:    vlda.ups.s32.s16 bml0, s0, [p0, #0]
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    ret lr
-; CHECK-NEXT:    nop // Delay Slot 5
-; CHECK-NEXT:    mov s0, r0 // Delay Slot 4
-; CHECK-NEXT:    vups.s32.s16 cm0, x0, s0 // Delay Slot 3
+; CHECK-NEXT:    mov s0, r0 // Delay Slot 5
+; CHECK-NEXT:    nop // Delay Slot 4
+; CHECK-NEXT:    nop // Delay Slot 3
 ; CHECK-NEXT:    nop // Delay Slot 2
 ; CHECK-NEXT:    nop // Delay Slot 1
   %l = load <64 x i8>, ptr %p, align 64

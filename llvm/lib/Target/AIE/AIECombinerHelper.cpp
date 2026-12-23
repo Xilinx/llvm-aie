@@ -5452,7 +5452,13 @@ bool llvm::matchLoadStoreSplit(GLoadStore &MI, MachineRegisterInfo &MRI,
 
   /// Avoid splitting operations that can be combined `as is`.
   if (IsLoad) {
-    for (MachineInstr &ConvInstr : MRI.use_instructions(ValReg)) {
+    Register Value = ValReg;
+    while (const MachineInstr *User = MRI.getOneNonDBGUser(Value)) {
+      if (!isCopyOrBitcast(*User))
+        break;
+      Value = User->getOperand(0).getReg();
+    }
+    for (MachineInstr &ConvInstr : MRI.use_instructions(Value)) {
       if (TII.canCombineWithLoadStore(ConvInstr))
         return false;
     }
