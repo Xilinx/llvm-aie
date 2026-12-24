@@ -149,6 +149,15 @@ public:
   // Must match the Legalizer's supported vector arithmetic widths (512-bit).
   unsigned getMinVectorRegisterBitWidth() const override { return 512; }
 
+  // By returning false here, we will prevent the following type
+  // of code from reaching the backend when GEPs are used as incoming values:
+  // for.body:     ; preds = %for.body, %for.preheader
+  //   %phi0 = phi ptr [ %in0, %for.body ], [ %out0, %for.preheader ]
+  //   %phi1 = phi ptr [ %phi0, %for.body ], [ %out1, %for.preheader ]
+  // This type of code can lead to additional pointer arithmetic and
+  // pointer moves (especially due to the pre-pipeliner).
+  bool isProfitableFoldGEPIntoPHI() const override { return false; }
+
   // AIE vector arithmetic only supports 512-bit operations (V64S8, V32S16,
   // V16S32). Sub-512-bit vector ops like <8 x i8> are illegal in the
   // GlobalISel Legalizer and would crash during code generation. Return

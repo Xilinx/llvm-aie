@@ -6,48 +6,33 @@
 ;
 ; (c) Copyright 2024-2026 Advanced Micro Devices, Inc. or its affiliates
 ;
-; Folding of GEPs incoming to a PHI into a single GEP after a PHI of indices,
-; which the TTI controls through isProfitableFoldGEPIntoPHI.
-; RUN: opt -mtriple=aie2 -passes=instcombine -S < %s | FileCheck %s --check-prefixes=CHECK,AIE2
-; RUN: opt -mtriple=aie2p -passes=instcombine -S < %s | FileCheck %s --check-prefixes=CHECK,FOLD
-; RUN: opt -mtriple=aie2ps -passes=instcombine -S < %s | FileCheck %s --check-prefixes=CHECK,FOLD
-; RUN: opt -mtriple=aie4 -passes=instcombine -S < %s | FileCheck %s --check-prefixes=CHECK,FOLD
+; The AIE TTI disables InstCombine's folding of GEPs incoming to a PHI into a
+; single GEP after a PHI of indices (isProfitableFoldGEPIntoPHI). The hook is
+; implemented in AIEBaseTTIImpl and therefore applies to all these targets.
+; RUN: opt -mtriple=aie2 -passes=instcombine -S < %s | FileCheck %s
+; RUN: opt -mtriple=aie2p -passes=instcombine -S < %s | FileCheck %s
+; RUN: opt -mtriple=aie2ps -passes=instcombine -S < %s | FileCheck %s
+; RUN: opt -mtriple=aie4 -passes=instcombine -S < %s | FileCheck %s
 
 %struct = type { i32, i32 }
 
 define i32 @dontFoldGEPs(ptr %dm, i1 %arg4, i64 %arg9, i64 %arg19) {
-; AIE2-LABEL: @dontFoldGEPs(
-; AIE2-NEXT:  bb:
-; AIE2-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[DM:%.*]], align 8
-; AIE2-NEXT:    br i1 [[ARG4:%.*]], label [[BB1:%.*]], label [[BB2:%.*]]
-; AIE2:       bb1:
-; AIE2-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[ARG9:%.*]] to i20
-; AIE2-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [[STRUCT:%.*]], ptr [[TMP0]], i20 [[TMP1]]
-; AIE2-NEXT:    br label [[BB3:%.*]]
-; AIE2:       bb2:
-; AIE2-NEXT:    [[TMP3:%.*]] = trunc nsw i64 [[ARG19:%.*]] to i20
-; AIE2-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[STRUCT]], ptr [[TMP0]], i20 [[TMP3]]
-; AIE2-NEXT:    br label [[BB3]]
-; AIE2:       bb3:
-; AIE2-NEXT:    [[PHI:%.*]] = phi ptr [ [[TMP2]], [[BB1]] ], [ [[TMP4]], [[BB2]] ]
-; AIE2-NEXT:    [[TMP5:%.*]] = load i32, ptr [[PHI]], align 4
-; AIE2-NEXT:    ret i32 [[TMP5]]
-;
-; FOLD-LABEL: @dontFoldGEPs(
-; FOLD-NEXT:  bb:
-; FOLD-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[DM:%.*]], align 8
-; FOLD-NEXT:    br i1 [[ARG4:%.*]], label [[BB1:%.*]], label [[BB2:%.*]]
-; FOLD:       bb1:
-; FOLD-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[ARG9:%.*]] to i20
-; FOLD-NEXT:    br label [[BB3:%.*]]
-; FOLD:       bb2:
-; FOLD-NEXT:    [[TMP2:%.*]] = trunc nsw i64 [[ARG19:%.*]] to i20
-; FOLD-NEXT:    br label [[BB3]]
-; FOLD:       bb3:
-; FOLD-NEXT:    [[DOTPN:%.*]] = phi i20 [ [[TMP1]], [[BB1]] ], [ [[TMP2]], [[BB2]] ]
-; FOLD-NEXT:    [[PHI:%.*]] = getelementptr inbounds [[STRUCT:%.*]], ptr [[TMP0]], i20 [[DOTPN]]
-; FOLD-NEXT:    [[TMP3:%.*]] = load i32, ptr [[PHI]], align 4
-; FOLD-NEXT:    ret i32 [[TMP3]]
+; CHECK-LABEL: @dontFoldGEPs(
+; CHECK-NEXT:  bb:
+; CHECK-NEXT:    [[TMP0:%.*]] = load ptr, ptr [[DM:%.*]], align 8
+; CHECK-NEXT:    br i1 [[ARG4:%.*]], label [[BB1:%.*]], label [[BB2:%.*]]
+; CHECK:       bb1:
+; CHECK-NEXT:    [[TMP1:%.*]] = trunc nsw i64 [[ARG9:%.*]] to i20
+; CHECK-NEXT:    [[TMP2:%.*]] = getelementptr inbounds [[STRUCT:%.*]], ptr [[TMP0]], i20 [[TMP1]]
+; CHECK-NEXT:    br label [[BB3:%.*]]
+; CHECK:       bb2:
+; CHECK-NEXT:    [[TMP3:%.*]] = trunc nsw i64 [[ARG19:%.*]] to i20
+; CHECK-NEXT:    [[TMP4:%.*]] = getelementptr inbounds [[STRUCT]], ptr [[TMP0]], i20 [[TMP3]]
+; CHECK-NEXT:    br label [[BB3]]
+; CHECK:       bb3:
+; CHECK-NEXT:    [[PHI:%.*]] = phi ptr [ [[TMP2]], [[BB1]] ], [ [[TMP4]], [[BB2]] ]
+; CHECK-NEXT:    [[TMP5:%.*]] = load i32, ptr [[PHI]], align 4
+; CHECK-NEXT:    ret i32 [[TMP5]]
 ;
 bb:
   %0 = load ptr, ptr %dm, align 8
@@ -71,39 +56,23 @@ bb3:
 ; Folding would turn the pointer PHI into an index PHI with a GEP recomputed
 ; from the base in every iteration.
 define void @dontFoldLoopGEPs(ptr %base, ptr %out, i20 %start, i20 %step, i32 %n) {
-; AIE2-LABEL: @dontFoldLoopGEPs(
-; AIE2-NEXT:  entry:
-; AIE2-NEXT:    [[P_INIT:%.*]] = getelementptr inbounds i32, ptr [[BASE:%.*]], i20 [[START:%.*]]
-; AIE2-NEXT:    br label [[LOOP:%.*]]
-; AIE2:       loop:
-; AIE2-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
-; AIE2-NEXT:    [[IDX:%.*]] = phi i20 [ [[START]], [[ENTRY]] ], [ [[IDX_NEXT:%.*]], [[LOOP]] ]
-; AIE2-NEXT:    [[P:%.*]] = phi ptr [ [[P_INIT]], [[ENTRY]] ], [ [[P_NEXT:%.*]], [[LOOP]] ]
-; AIE2-NEXT:    [[V:%.*]] = load i32, ptr [[P]], align 4
-; AIE2-NEXT:    store i32 [[V]], ptr [[OUT:%.*]], align 4
-; AIE2-NEXT:    [[IDX_NEXT]] = add i20 [[IDX]], [[STEP:%.*]]
-; AIE2-NEXT:    [[P_NEXT]] = getelementptr inbounds i32, ptr [[BASE]], i20 [[IDX_NEXT]]
-; AIE2-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
-; AIE2-NEXT:    [[COND:%.*]] = icmp ult i32 [[I_NEXT]], [[N:%.*]]
-; AIE2-NEXT:    br i1 [[COND]], label [[LOOP]], label [[EXIT:%.*]]
-; AIE2:       exit:
-; AIE2-NEXT:    ret void
-;
-; FOLD-LABEL: @dontFoldLoopGEPs(
-; FOLD-NEXT:  entry:
-; FOLD-NEXT:    br label [[LOOP:%.*]]
-; FOLD:       loop:
-; FOLD-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
-; FOLD-NEXT:    [[IDX:%.*]] = phi i20 [ [[START:%.*]], [[ENTRY]] ], [ [[IDX_NEXT:%.*]], [[LOOP]] ]
-; FOLD-NEXT:    [[P:%.*]] = getelementptr inbounds i32, ptr [[BASE:%.*]], i20 [[IDX]]
-; FOLD-NEXT:    [[V:%.*]] = load i32, ptr [[P]], align 4
-; FOLD-NEXT:    store i32 [[V]], ptr [[OUT:%.*]], align 4
-; FOLD-NEXT:    [[IDX_NEXT]] = add i20 [[IDX]], [[STEP:%.*]]
-; FOLD-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
-; FOLD-NEXT:    [[COND:%.*]] = icmp ult i32 [[I_NEXT]], [[N:%.*]]
-; FOLD-NEXT:    br i1 [[COND]], label [[LOOP]], label [[EXIT:%.*]]
-; FOLD:       exit:
-; FOLD-NEXT:    ret void
+; CHECK-LABEL: @dontFoldLoopGEPs(
+; CHECK-NEXT:  entry:
+; CHECK-NEXT:    [[P_INIT:%.*]] = getelementptr inbounds i32, ptr [[BASE:%.*]], i20 [[START:%.*]]
+; CHECK-NEXT:    br label [[LOOP:%.*]]
+; CHECK:       loop:
+; CHECK-NEXT:    [[I:%.*]] = phi i32 [ 0, [[ENTRY:%.*]] ], [ [[I_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[IDX:%.*]] = phi i20 [ [[START]], [[ENTRY]] ], [ [[IDX_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[P:%.*]] = phi ptr [ [[P_INIT]], [[ENTRY]] ], [ [[P_NEXT:%.*]], [[LOOP]] ]
+; CHECK-NEXT:    [[V:%.*]] = load i32, ptr [[P]], align 4
+; CHECK-NEXT:    store i32 [[V]], ptr [[OUT:%.*]], align 4
+; CHECK-NEXT:    [[IDX_NEXT]] = add i20 [[IDX]], [[STEP:%.*]]
+; CHECK-NEXT:    [[P_NEXT]] = getelementptr inbounds i32, ptr [[BASE]], i20 [[IDX_NEXT]]
+; CHECK-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 1
+; CHECK-NEXT:    [[COND:%.*]] = icmp ult i32 [[I_NEXT]], [[N:%.*]]
+; CHECK-NEXT:    br i1 [[COND]], label [[LOOP]], label [[EXIT:%.*]]
+; CHECK:       exit:
+; CHECK-NEXT:    ret void
 ;
 entry:
   %p.init = getelementptr inbounds i32, ptr %base, i20 %start
@@ -124,5 +93,3 @@ loop:
 exit:
   ret void
 }
-;; NOTE: These prefixes are unused and the list is autogenerated. Do not add tests below this line:
-; CHECK: {{.*}}
