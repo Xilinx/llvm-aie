@@ -5987,7 +5987,7 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
       if (Idx != EffPos + (int)NumSrcElems) {
         return false;
       }
-      DstMask |= uint64_t(1) << I;
+      DstMask |= uint64_t(1) << EffPos;
     }
     return true;
   };
@@ -6010,8 +6010,9 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
   }
 
   MatchInfo = [=, &MRI, &TII](MachineIRBuilder &B) {
+    // One mask bit per lane of the sources.
     const unsigned ScalarSize =
-        NumDstElems == DoubleScalarRegSize ? DoubleScalarRegSize : 32;
+        NumSrcElems == DoubleScalarRegSize ? DoubleScalarRegSize : 32;
     MachineInstrBuilder MaskReg =
         B.buildConstant(LLT::scalar(ScalarSize), DstMask);
     const unsigned VSelOpc = TII.getGenericVSelOpcode();
@@ -6371,13 +6372,11 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
     for (unsigned SplatMaskLen = 2;
          SplatMaskLen <= NumSrcElems && SplatMaskLen <= MaskSize;
          SplatMaskLen *= 2) {
-      if (Mask[0] != -1 && Mask[0] % SplatMaskLen != 0)
-        return std::nullopt;
-
-      // Get Height (start value)
+      // Get Height (start value). It must be a multiple of the length, also if
+      // the first lane is undef.
       std::optional<unsigned> Height =
           MaskMatch::getHeight(Mask, /*Period*/ SplatMaskLen);
-      if (!Height)
+      if (!Height || *Height % SplatMaskLen != 0)
         return std::nullopt;
 
       // Check the mask
@@ -6393,8 +6392,11 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   if (!SplatMaskData)
     return false;
 
-  const int SplatMaskStart = SplatMaskData->first;
   const unsigned SplatMaskLen = SplatMaskData->second;
+  // The subvector may be in either source.
+  const Register SrcReg =
+      MI.getOperand(SplatMaskData->first < (int)NumSrcElems ? 1 : 2).getReg();
+  const unsigned SplatMaskStart = SplatMaskData->first % NumSrcElems;
 
   const LLT ElemTy = Src1Ty.getElementType();
   const LLT DstSubvecType =
@@ -6409,7 +6411,7 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   if (CanExtractSubvector) {
     MatchInfo = [=, &MRI, &TII](MachineIRBuilder &B) {
       auto Extract = buildExtractSubvector(B, MRI, TII, ExtractSubvecDstReg,
-                                           Src1Reg, SubIdx);
+                                           SrcReg, SubIdx);
       buildBroadcastVector(B, MRI, Extract.getReg(0), DstReg);
     };
     return true;
@@ -6428,7 +6430,7 @@ static bool matchShuffleToSubvecBroadcast(MachineInstr &MI,
   // better job for this case.
   if (NumSubVectors > 1 && NumDstElems > SplatMaskLen) {
     MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-      buildUnmergeVector(B, MRI, ExtractSubvecDstReg, Src1Reg, NumSubVectors,
+      buildUnmergeVector(B, MRI, ExtractSubvecDstReg, SrcReg, NumSubVectors,
                          SubIdx);
 
       const SmallVector<Register, 2> ConcatOps(NumDstElems / SplatMaskLen,
@@ -6982,55 +6984,24 @@ bool llvm::matchShuffleToConcatExtractedSubvectors(MachineInstr &MI,
   if (!SubvecExtractIndices)
     return false;
 
-  // Since we can only unmerge and concat vectors of the same size, equalize the
-  // extract indices, by inserting additional extract indices if needed. E.g.
-  // for the shufflemask:
+  // Since we can only unmerge and concat vectors of the same size, take the
+  // smallest distance between the extract indices as the size. E.g. for the
+  // shufflemask:
   // (16, 17, 18, 19, 20, 21, 22, 23, 0, 1, 2, 3, undef, undef, undef, undef)
-  // We get SubvecExtractIndices = [0,8,12] which equalized becomes [0,4,8,12]
-  auto EqualizeExtractIndices = [=, &SubvecExtractIndices]() {
-    if (SubvecExtractIndices->size() < 2)
-      return *SubvecExtractIndices;
-    // Calculate the smallest difference between consecutive indices
-    unsigned MinDiff = Mask.size() - SubvecExtractIndices->back();
-    for (unsigned I = 1; I < SubvecExtractIndices->size(); ++I) {
-      unsigned Diff =
-          (*SubvecExtractIndices)[I] - (*SubvecExtractIndices)[I - 1];
-      MinDiff = std::min(MinDiff, Diff);
-    }
-    // Generate the new indices
-    SmallVector<unsigned> UsableSubvecExtractIndices;
-    unsigned StartIndex = (*SubvecExtractIndices)[0];
-    for (unsigned I = StartIndex; I < Mask.size(); I += MinDiff) {
-      UsableSubvecExtractIndices.push_back(I);
-    }
-    return UsableSubvecExtractIndices;
-  };
-
-  SmallVector<unsigned> EqualizedExtractIndices = EqualizeExtractIndices();
-
-  // Return the values in the mask for the given indices. For undef, return the
-  // expected value of the provided mask pattern.
-  auto getSubMaskValuesAtIndices = [&EqualizedExtractIndices, &Mask,
-                                    &SequentialMask]() {
-    unsigned NumSubVectors = EqualizedExtractIndices.size();
-    SmallVector<unsigned, 4> SubMask;
-    for (unsigned Idx : EqualizedExtractIndices) {
-      unsigned ExpectedMaskValue =
-          SequentialMask.getMaskValue(Idx % NumSubVectors);
-      SubMask.push_back(Mask[Idx] == -1 ? ExpectedMaskValue : Mask[Idx]);
-    }
-    return SubMask;
-  };
-
-  SmallVector<unsigned, 4> IndicesToExtract = getSubMaskValuesAtIndices();
-  unsigned NumSubVectors = IndicesToExtract.size();
+  // We get SubvecExtractIndices = [0,8,12] and thus 4 subvectors.
+  unsigned MinDiff = Mask.size() - SubvecExtractIndices->back();
+  for (unsigned I = 1; I < SubvecExtractIndices->size(); ++I) {
+    unsigned Diff = (*SubvecExtractIndices)[I] - (*SubvecExtractIndices)[I - 1];
+    MinDiff = std::min(MinDiff, Diff);
+  }
+  const unsigned NumSubVectors = divideCeil(Mask.size(), MinDiff);
 
   // The combine is not any better than scalarization
   if (NumSubVectors == NumDstElems)
     return false;
 
   // Subvectors cannot be extracted
-  if (!isPowerOfTwoOrZero(NumSubVectors)) {
+  if (!isPowerOfTwoOrZero(NumSubVectors) || NumDstElems % NumSubVectors != 0) {
     return false;
   }
 
@@ -7045,14 +7016,19 @@ bool llvm::matchShuffleToConcatExtractedSubvectors(MachineInstr &MI,
   if (SubVecSize <= 64)
     return false;
 
-  // Do not combine if any of the subvectors is not extractable with the
-  // determined NumSubVectors.
+  // Get the source element that each subvector starts with. Do not combine if
+  // any of the subvectors is not extractable with the determined NumSubVectors.
   // FIXME: Dynamically adjust the NumSubVecs and thus the
   // SubVecNumElts to have all subvectors extractable.
-  if (!all_of(IndicesToExtract, [=](const unsigned ExtractIdx) {
-        return !(ExtractIdx % SubVecNumElts);
-      })) {
-    return false;
+  SmallVector<unsigned, 4> IndicesToExtract;
+  for (unsigned I = 0; I < NumSubVectors; ++I) {
+    ArrayRef<int> SubMask = Mask.slice(I * SubVecNumElts, SubVecNumElts);
+    // An undef subvector can be any, take the first.
+    const int MaxIdx = *max_element(SubMask);
+    const unsigned Start = MaxIdx == -1 ? 0 : alignDown(MaxIdx, SubVecNumElts);
+    if (!MaskMatch{Start}.isValidMask(SubMask))
+      return false;
+    IndicesToExtract.push_back(Start);
   }
 
   MatchInfo = [=, &MRI, &TII](MachineIRBuilder &B) {
