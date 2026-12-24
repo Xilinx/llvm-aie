@@ -6029,9 +6029,24 @@ bool llvm::matchShuffleToVSel(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
+/// Broadcast element \p Idx of the concatenation of the shuffle sources
+/// \p Src1Reg and \p Src2Reg to \p DstReg.
+static void buildBroadcastElement(MachineIRBuilder &B, MachineRegisterInfo &MRI,
+                                  Register Src1Reg, Register Src2Reg,
+                                  unsigned Idx, Register DstReg) {
+  const LLT SrcTy = MRI.getType(Src1Reg);
+  // Scalar sources (e.g., from <1 x i64> lowered to s64) have one element.
+  const unsigned NumSrcElems = SrcTy.isVector() ? SrcTy.getNumElements() : 1;
+  Register EltReg = Idx < NumSrcElems ? Src1Reg : Src2Reg;
+  if (SrcTy.isVector())
+    EltReg = B.buildExtractVectorElementConstant(SrcTy.getElementType(), EltReg,
+                                                 Idx % NumSrcElems)
+                 .getReg(0);
+  buildBroadcastVector(B, MRI, EltReg, DstReg);
+}
+
 /// \returns true if it is possible to combine the shuffle vector with a mask
-/// that extracts an element from the first source vector and broadcasts
-/// it. E.g.:
+/// that extracts an element from a source vector and broadcasts it. E.g.:
 /// From :  %X:_(<4 x s64>) = COPY $wl0
 ///         %1:_(<4 x s64>) = COPY $wl1
 ///         %2:_(<8 x s64>) = G_SHUFFLE_VECTOR %X(<4 x s64>), %1(<4 x s64>),
@@ -6051,25 +6066,57 @@ static bool matchShuffleToVecEltBroadcast(MachineInstr &MI,
   assert(UniqOpIdx >= 0 && "Couldn't find a unique operand to extract!");
 
   const Register DstReg = MI.getOperand(0).getReg();
-  const Register SrcReg = MI.getOperand(1).getReg();
-  const LLT SrcTy = MRI.getType(SrcReg);
-
-  // Handle scalar sources (e.g., from <1 x i64> lowered to s64).
-  // For scalar, only element 0 exists, so broadcast it directly.
-  if (!SrcTy.isVector()) {
-    if (*UniqOpIdx != 0)
-      return false;
-    MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-      buildBroadcastVector(B, MRI, SrcReg, DstReg);
-    };
-    return true;
-  }
+  const Register Src1Reg = MI.getOperand(1).getReg();
+  const Register Src2Reg = MI.getOperand(2).getReg();
 
   MatchInfo = [=, &MRI](MachineIRBuilder &B) {
-    const LLT DstElemTy = SrcTy.getElementType();
-    auto Extr =
-        B.buildExtractVectorElementConstant(DstElemTy, SrcReg, *UniqOpIdx);
-    buildBroadcastVector(B, MRI, Extr.getReg(0), DstReg);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *UniqOpIdx, DstReg);
+  };
+  return true;
+}
+
+/// \returns true if each half of the shuffle broadcasts one element. E.g.:
+/// From :  %2:_(<16 x s32>) = G_SHUFFLE_VECTOR %0(<8 x s32>), %1(<8 x s32>),
+///         shufflemask(0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 8)
+/// To :    %3:_(s32) = G_EXTRACT_VECTOR_ELT %0, 0
+///         %4:_(<8 x s32>) = G_AIE_BROADCAST_VECTOR %3(s32)
+///         %5:_(s32) = G_EXTRACT_VECTOR_ELT %1, 0
+///         %6:_(<8 x s32>) = G_AIE_BROADCAST_VECTOR %5(s32)
+///         %2:_(<16 x s32>) = G_CONCAT_VECTORS %4, %6
+static bool matchShuffleToConcatOfBroadcasts(MachineInstr &MI,
+                                             MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &TII,
+                                             BuildFnTy &MatchInfo) {
+  const Register DstReg = MI.getOperand(0).getReg();
+  const LLT DstTy = MRI.getType(DstReg);
+  // Each half is a vector register.
+  if (!DstTy.isVector() ||
+      !is_contained({512u, 1024u, 2048u}, DstTy.getSizeInBits()))
+    return false;
+
+  // A half with one defined lane can be a part of a copy, which is cheaper.
+  auto GetSplatIndex = [](ArrayRef<int> Half) -> std::optional<int> {
+    if (count_if(Half, [](int Idx) { return Idx != -1; }) < 2)
+      return std::nullopt;
+    return MaskMatch::getUniqueIndex(Half);
+  };
+  ArrayRef<int> Mask = MI.getOperand(3).getShuffleMask();
+  const unsigned HalfSize = Mask.size() / 2;
+  const std::optional<int> LoIdx = GetSplatIndex(Mask.take_front(HalfSize));
+  const std::optional<int> HiIdx = GetSplatIndex(Mask.take_back(HalfSize));
+  if (!LoIdx || !HiIdx)
+    return false;
+
+  const Register Src1Reg = MI.getOperand(1).getReg();
+  const Register Src2Reg = MI.getOperand(2).getReg();
+
+  MatchInfo = [=, &MRI](MachineIRBuilder &B) {
+    const LLT HalfTy = DstTy.divide(2);
+    const Register Lo = MRI.createGenericVirtualRegister(HalfTy);
+    const Register Hi = MRI.createGenericVirtualRegister(HalfTy);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *LoIdx, Lo);
+    buildBroadcastElement(B, MRI, Src1Reg, Src2Reg, *HiIdx, Hi);
+    B.buildConcatVectors({DstReg}, {Lo, Hi});
   };
   return true;
 }
@@ -6505,6 +6552,8 @@ bool llvm::matchShuffleToBroadcast(MachineInstr &MI, MachineRegisterInfo &MRI,
   if (matchShuffleToVecEltBroadcast(MI, MRI, TII, MatchInfo))
     return true;
   if (matchShuffleToSubvecBroadcast(MI, MRI, TII, MatchInfo))
+    return true;
+  if (matchShuffleToConcatOfBroadcasts(MI, MRI, TII, MatchInfo))
     return true;
   return false;
 }
@@ -7243,6 +7292,34 @@ bool llvm::matchPairedExtracts(MachineInstr &MI, MachineRegisterInfo &MRI,
   return true;
 }
 
+/// \returns the constant that is in every lane of the vector \p Reg, if any.
+static std::optional<APInt> getConstantSplat(Register Reg,
+                                             const MachineRegisterInfo &MRI,
+                                             const AIEBaseInstrInfo &TII) {
+  const MachineInstr *DefMI = getDefIgnoringCopies(Reg, MRI);
+  const unsigned Opcode = DefMI->getOpcode();
+
+  // A broadcast fills one vector register. A shorter splat is the lower part
+  // of a broadcast, a longer one is a broadcast concatenated with itself.
+  const auto IsFirstSource = [&](const MachineOperand &MO) {
+    return MO.getReg() == DefMI->getOperand(1).getReg();
+  };
+  if (Opcode == TII.getGenericUnpadVectorOpcode() ||
+      (Opcode == TargetOpcode::G_CONCAT_VECTORS &&
+       all_of(DefMI->uses(), IsFirstSource)))
+    return getConstantSplat(DefMI->getOperand(1).getReg(), MRI, TII);
+
+  if (Opcode != TII.getGenericBroadcastVectorOpcode())
+    return getIConstantSplatVal(Reg, MRI);
+
+  const auto Cst =
+      getIConstantVRegValWithLookThrough(DefMI->getOperand(1).getReg(), MRI);
+  if (!Cst)
+    return std::nullopt;
+  // The scalar can be wider than a lane.
+  return Cst->Value.zextOrTrunc(MRI.getType(Reg).getScalarSizeInBits());
+}
+
 bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
                                const AIEBaseInstrInfo &TII,
                                BuildFnTy &MatchInfo) {
@@ -7258,23 +7335,17 @@ bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
   const Register SrcReg1 = MI.getOperand(1).getReg();
   const Register SrcReg2 = MI.getOperand(2).getReg();
 
-  const MachineInstr *DefAmtMI = MRI.getVRegDef(SrcReg2);
-
-  if (DefAmtMI->getOpcode() != TII.getGenericBroadcastVectorOpcode())
+  const std::optional<APInt> Amount = getConstantSplat(SrcReg2, MRI, TII);
+  if (!Amount)
     return false;
 
-  auto CstSrc =
-      getIConstantVRegValWithLookThrough(DefAmtMI->getOperand(1).getReg(), MRI);
-
-  if (!CstSrc)
-    return false;
-
-  const int ShiftAmount = CstSrc->Value.getZExtValue();
-  assert(ShiftAmount >= 0 && "Invalid shift amount");
+  // Nothing is left of a lane after a shift by its size or more.
+  const unsigned ShiftAmount =
+      Amount->getLimitedValue(DstType.getScalarSizeInBits());
 
   MatchInfo = [=, &MRI](MachineIRBuilder &B) {
     Register CurAddReg = SrcReg1;
-    for (int NumAdds = 0; NumAdds < ShiftAmount; NumAdds++) {
+    for (unsigned NumAdds = 0; NumAdds < ShiftAmount; NumAdds++) {
       Register AddReg = MRI.cloneVirtualRegister(SrcReg1);
       B.buildInstr(TargetOpcode::G_ADD)
           .addDef(AddReg)
@@ -7284,6 +7355,45 @@ bool llvm::matchBroadcastToShl(MachineInstr &MI, MachineRegisterInfo &MRI,
     }
 
     B.buildCopy(DstReg, CurAddReg);
+  };
+
+  return true;
+}
+
+// Vectors are multiplied only into accumulators. Build the product with a
+// constant from additions instead: from the highest bit of the factor down,
+// double the sum and add the source for every bit that is set.
+bool llvm::matchSplatMulToAdd(MachineInstr &MI, MachineRegisterInfo &MRI,
+                              const AIEBaseInstrInfo &TII,
+                              BuildFnTy &MatchInfo) {
+
+  assert(MI.getOpcode() == TargetOpcode::G_MUL);
+
+  const Register DstReg = MI.getOperand(0).getReg();
+  const LLT DstType = MRI.getType(DstReg);
+
+  if (!DstType.isFixedVector())
+    return false;
+
+  const Register SrcReg = MI.getOperand(1).getReg();
+  const std::optional<APInt> Factor =
+      getConstantSplat(MI.getOperand(2).getReg(), MRI, TII);
+  if (!Factor || Factor->isZero())
+    return false;
+
+  MatchInfo = [=](MachineIRBuilder &B) {
+    const APInt AbsFactor = Factor->abs();
+    Register Product = SrcReg;
+    for (int Bit = AbsFactor.logBase2() - 1; Bit >= 0; Bit--) {
+      Product = B.buildAdd(DstType, Product, Product).getReg(0);
+      if (AbsFactor[Bit])
+        Product = B.buildAdd(DstType, Product, SrcReg).getReg(0);
+    }
+
+    if (Factor->isNegative())
+      B.buildNeg(DstReg, Product);
+    else
+      B.buildCopy(DstReg, Product);
   };
 
   return true;

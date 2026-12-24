@@ -90,6 +90,21 @@ std::optional<Instruction *> instCombineDemandedBits(InstCombiner &IC,
   return std::nullopt;
 }
 
+std::optional<Instruction *> instCombineVSel(InstCombiner &IC,
+                                             IntrinsicInst &II,
+                                             unsigned NumLanes,
+                                             unsigned MaskOperand) {
+  // A mask that takes every lane from the same operand is a copy of it.
+  if (const auto *Mask = dyn_cast<ConstantInt>(II.getArgOperand(MaskOperand))) {
+    const APInt Lanes = Mask->getValue().trunc(NumLanes);
+    if (Lanes.isZero())
+      return IC.replaceInstUsesWith(II, II.getArgOperand(0));
+    if (Lanes.isAllOnes())
+      return IC.replaceInstUsesWith(II, II.getArgOperand(1));
+  }
+  return instCombineDemandedBits(IC, II, NumLanes, MaskOperand);
+}
+
 /// Helper function to recursively check if a user (and all its users if it's a
 /// bitcast) access lanes higher than HighestLane.
 bool checkIfUsersDontAccessLanesHigherThan(Instruction *User, Type *CurrentType,
@@ -97,7 +112,13 @@ bool checkIfUsersDontAccessLanesHigherThan(Instruction *User, Type *CurrentType,
                                            int HighestLane) {
   // If it's a bitcast, recursively check all its users
   if (BitCastInst *BitCast = dyn_cast<BitCastInst>(User)) {
-    Type *BitCastType = BitCast->getType();
+    // The same bits are another number of lanes in the new type.
+    auto *BitCastType = dyn_cast<FixedVectorType>(BitCast->getType());
+    if (!BitCastType)
+      return false;
+    const int NumLanes = cast<FixedVectorType>(CurrentType)->getNumElements();
+    const int NumBitCastLanes = BitCastType->getNumElements();
+    HighestLane = (HighestLane + 1) * NumBitCastLanes / NumLanes - 1;
     for (Use &U : BitCast->uses()) {
       Instruction *BitCastUser = cast<Instruction>(U.getUser());
       if (!checkIfUsersDontAccessLanesHigherThan(BitCastUser, BitCastType,

@@ -59,6 +59,14 @@ std::optional<Instruction *> instCombineDemandedBits(InstCombiner &IC,
                                                      unsigned NumBits,
                                                      unsigned Operand = 0);
 
+/// Simplify a vector select of \p NumLanes lanes, whose operand \p MaskOperand
+/// takes a lane from operand 1 if its bit is set and from operand 0 otherwise.
+/// Higher mask bits are ignored.
+std::optional<Instruction *> instCombineVSel(InstCombiner &IC,
+                                             IntrinsicInst &II,
+                                             unsigned NumLanes,
+                                             unsigned MaskOperand);
+
 /// Return the subtarget-specific loop-version-threshold intrinsic for \p TT, or
 /// Intrinsic::not_intrinsic if the subtarget does not support loop versioning.
 Intrinsic::ID getLoopVersionThresholdIntrinsic(const Triple &TT);

@@ -31,7 +31,7 @@ void AIE2PTTIImpl::getUnrollingPreferences(Loop *L, ScalarEvolution &SE,
                                            OptimizationRemarkEmitter *ORE) const {
   BaseT::getUnrollingPreferences(L, SE, UP, ORE);
   Common.adjustUnrollingPreferences(L, SE, UP, ORE);
-  Common.applyLoopIdiomUnrolling(L, UP);
+  Common.applyLoopIdiomUnrolling(L, SE, UP);
 }
 
 bool AIE2PTTIImpl::isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
@@ -70,11 +70,10 @@ AIE2PTTIImpl::instCombineIntrinsic(InstCombiner &IC, IntrinsicInst &II) const {
   default:
     break;
   case Intrinsic::aie2p_vsel16:
-    if (AIEIRUtils::isUpperPartOfResultDiscarded(II))
-      return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 2);
-    break;
+    return AIEIRUtils::instCombineVSel(
+        IC, II, AIEIRUtils::isUpperPartOfResultDiscarded(II) ? 16 : 32, 2);
   case Intrinsic::aie2p_vsel32:
-    return AIEIRUtils::instCombineDemandedBits(IC, II, 16, 2);
+    return AIEIRUtils::instCombineVSel(IC, II, 16, 2);
   }
   return std::nullopt;
 }

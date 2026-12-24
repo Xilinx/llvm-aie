@@ -436,6 +436,154 @@ define <8 x i16> @test_vsel16_nonseq_lower_with_bitcast(<32 x i16> %a, <32 x i16
   ret <8 x i16> %result
 }
 
+; Negative test: lanes 8 to 15 of the wider type are the upper half
+define <8 x i32> @test_vsel16_upper_half_of_wider_lanes(<32 x i16> %a, <32 x i16> %b, i32 %sel) {
+; CHECK-LABEL: @test_vsel16_upper_half_of_wider_lanes(
+; CHECK-NEXT:    [[SEL:%.*]] = and i32 [[SEL1:%.*]], 65535
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 [[SEL]])
+; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <16 x i32>
+; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <16 x i32> [[BC]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    ret <8 x i32> [[RESULT]]
+;
+  %masked = and i32 %sel, 65535
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> %b, i32 %masked)
+  %bc = bitcast <32 x i16> %vsel to <16 x i32>
+  %result = shufflevector <16 x i32> %bc, <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  ret <8 x i32> %result
+}
+
+; Test that lanes 0 to 7 of the wider type are in the lower half
+define <8 x i32> @test_vsel16_lower_half_of_wider_lanes(<32 x i16> %a, <32 x i16> %b, i32 %sel) {
+; CHECK-LABEL: @test_vsel16_lower_half_of_wider_lanes(
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 [[SEL:%.*]])
+; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <16 x i32>
+; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <16 x i32> [[BC]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+; CHECK-NEXT:    ret <8 x i32> [[RESULT]]
+;
+  %masked = and i32 %sel, 65535
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> %b, i32 %masked)
+  %bc = bitcast <32 x i16> %vsel to <16 x i32>
+  %result = shufflevector <16 x i32> %bc, <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+  ret <8 x i32> %result
+}
+
+; Test that lanes 16 to 31 of the narrower type are in the lower half
+define <16 x i8> @test_vsel16_lower_half_of_narrower_lanes(<32 x i16> %a, <32 x i16> %b, i32 %sel) {
+; CHECK-LABEL: @test_vsel16_lower_half_of_narrower_lanes(
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> [[B:%.*]], i32 [[MASKED:%.*]])
+; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <64 x i8>
+; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <64 x i8> [[BC]], <64 x i8> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+; CHECK-NEXT:    ret <16 x i8> [[RESULT]]
+;
+  %masked = and i32 %sel, 65535
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> %b, i32 %masked)
+  %bc = bitcast <32 x i16> %vsel to <64 x i8>
+  %result = shufflevector <64 x i8> %bc, <64 x i8> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+  ret <16 x i8> %result
+}
+
+; ============================================================================
+; Constant masks. The second operand is zero to tell it from the first.
+; ============================================================================
+
+; Test that a mask of zeros takes every lane from the first operand
+define <16 x i32> @test_vsel32_first_operand(<16 x i32> %a) {
+; CHECK-LABEL: @test_vsel32_first_operand(
+; CHECK-NEXT:    ret <16 x i32> [[VSEL:%.*]]
+;
+  %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 0)
+  ret <16 x i32> %vsel
+}
+
+; Test that a mask of ones takes every lane from the second operand
+define <16 x i32> @test_vsel32_second_operand(<16 x i32> %a) {
+; CHECK-LABEL: @test_vsel32_second_operand(
+; CHECK-NEXT:    ret <16 x i32> zeroinitializer
+;
+  %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 65535)
+  ret <16 x i32> %vsel
+}
+
+; Test that the mask bits above the 16 lanes do not matter
+define <16 x i32> @test_vsel32_first_operand_ignored_bits(<16 x i32> %a) {
+; CHECK-LABEL: @test_vsel32_first_operand_ignored_bits(
+; CHECK-NEXT:    ret <16 x i32> [[VSEL:%.*]]
+;
+  %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 -65536)
+  ret <16 x i32> %vsel
+}
+
+; Test that the mask bits above the 16 lanes do not matter
+define <16 x i32> @test_vsel32_second_operand_ignored_bits(<16 x i32> %a) {
+; CHECK-LABEL: @test_vsel32_second_operand_ignored_bits(
+; CHECK-NEXT:    ret <16 x i32> zeroinitializer
+;
+  %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 -1)
+  ret <16 x i32> %vsel
+}
+
+; Negative test: the mask takes lanes from both operands
+define <16 x i32> @test_vsel32_both_operands(<16 x i32> %a) {
+; CHECK-LABEL: @test_vsel32_both_operands(
+; CHECK-NEXT:    [[VSEL:%.*]] = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> [[A:%.*]], <16 x i32> zeroinitializer, i32 255)
+; CHECK-NEXT:    ret <16 x i32> [[VSEL]]
+;
+  %vsel = call <16 x i32> @llvm.aie2p.vsel32(<16 x i32> %a, <16 x i32> zeroinitializer, i32 255)
+  ret <16 x i32> %vsel
+}
+
+; Test that a mask of zeros takes every lane from the first operand
+define <32 x i16> @test_vsel16_first_operand(<32 x i16> %a) {
+; CHECK-LABEL: @test_vsel16_first_operand(
+; CHECK-NEXT:    ret <32 x i16> [[VSEL:%.*]]
+;
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 0)
+  ret <32 x i16> %vsel
+}
+
+; Test that a mask of ones takes every lane from the second operand
+define <32 x i16> @test_vsel16_second_operand(<32 x i16> %a) {
+; CHECK-LABEL: @test_vsel16_second_operand(
+; CHECK-NEXT:    ret <32 x i16> zeroinitializer
+;
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 -1)
+  ret <32 x i16> %vsel
+}
+
+; Negative test: the mask takes lanes from both operands
+define <32 x i16> @test_vsel16_both_operands(<32 x i16> %a) {
+; CHECK-LABEL: @test_vsel16_both_operands(
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> zeroinitializer, i32 65535)
+; CHECK-NEXT:    ret <32 x i16> [[VSEL]]
+;
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 65535)
+  ret <32 x i16> %vsel
+}
+
+; Test that the mask bits of discarded lanes do not matter
+define <16 x i16> @test_vsel16_second_operand_discarded_lanes(<32 x i16> %a) {
+; CHECK-LABEL: @test_vsel16_second_operand_discarded_lanes(
+; CHECK-NEXT:    ret <16 x i16> zeroinitializer
+;
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 65535)
+  %result = shufflevector <32 x i16> %vsel, <32 x i16> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  ret <16 x i16> %result
+}
+
+; Negative test: the mask bits of the used lanes select the other operand
+define <8 x i32> @test_vsel16_both_operands_upper_half_of_wider_lanes(<32 x i16> %a) {
+; CHECK-LABEL: @test_vsel16_both_operands_upper_half_of_wider_lanes(
+; CHECK-NEXT:    [[VSEL:%.*]] = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> [[A:%.*]], <32 x i16> zeroinitializer, i32 65535)
+; CHECK-NEXT:    [[BC:%.*]] = bitcast <32 x i16> [[VSEL]] to <16 x i32>
+; CHECK-NEXT:    [[RESULT:%.*]] = shufflevector <16 x i32> [[BC]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+; CHECK-NEXT:    ret <8 x i32> [[RESULT]]
+;
+  %vsel = call <32 x i16> @llvm.aie2p.vsel16(<32 x i16> %a, <32 x i16> zeroinitializer, i32 65535)
+  %bc = bitcast <32 x i16> %vsel to <16 x i32>
+  %result = shufflevector <16 x i32> %bc, <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+  ret <8 x i32> %result
+}
+
 ; ============================================================================
 ; Intrinsic declarations
 ; ============================================================================

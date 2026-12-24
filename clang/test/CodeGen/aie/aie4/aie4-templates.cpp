@@ -97,6 +97,7 @@ v16int32 test_broadcast_one_to_v16int32() { return broadcast_one_to<v16int32>();
 //
 v32bfloat16 test_broadcast_one_to_v32bfloat16() { return broadcast_one_to<v32bfloat16>(); }
 
+//
 // CHECK-LABEL: define dso_local noundef <64 x i8> @_Z30test_broadcast_zero_to_v64int8v(
 // CHECK-SAME: ) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
@@ -247,82 +248,65 @@ int test_extract_int_v16acc32(v16acc32 v, int idx) { return extract<int>(v, idx)
 // CHECK-LABEL: define dso_local noundef i32 @_Z25test_extract_int_v32acc32Dv32_u7__acc32i(
 // CHECK-SAME: <32 x i32> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
-// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
-// CHECK-NEXT:    [[TMP0:%.*]] = and i32 [[DIV_I]], 1
-// CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp eq i32 [[TMP0]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I_I]], label %[[IF_THEN_I_I_I:.*]], label %[[IF_ELSE_I_I_I:.*]]
-// CHECK:       [[IF_THEN_I_I_I]]:
 // CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i32> [[V]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV32_U7__ACC32ET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
 // CHECK-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i32> [[V]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV32_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIIDV32_U7__ACC32ET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE1_I_I_I]], %[[IF_ELSE_I_I_I]] ]
+// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
+// CHECK-NEXT:    [[AND_I_I_I:%.*]] = and i32 [[DIV_I]], 1
+// CHECK-NEXT:    [[SUB_I_I_I:%.*]] = sub nsw i32 0, [[AND_I_I_I]]
+// CHECK-NEXT:    [[TMP0:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I]], <16 x i32> [[SHUFFLE1_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I_I_I]], i32 0)
 // CHECK-NEXT:    [[AND_I:%.*]] = and i32 [[IDX]], 15
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x i32> [[RETVAL_0_I_I_I]], i32 [[AND_I]]
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x i32> [[TMP0]], i32 [[AND_I]]
 // CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
 //
 int test_extract_int_v32acc32(v32acc32 v, int idx) { return extract<int>(v, idx); }
 // CHECK-LABEL: define dso_local noundef i32 @_Z25test_extract_int_v64acc32Dv64_u7__acc32i(
 // CHECK-SAME: <64 x i32> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
-// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x i32> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[REM_I_I_I:%.*]] = srem i32 [[DIV_I]], 4
-// CHECK-NEXT:    switch i32 [[REM_I_I_I]], label %[[IF_ELSE_I_I_I:.*]] [
-// CHECK-NEXT:      i32 0, label %[[IF_THEN_I_I_I:.*]]
-// CHECK-NEXT:      i32 1, label %[[IF_THEN3_I_I_I:.*]]
-// CHECK-NEXT:      i32 2, label %[[IF_THEN8_I_I_I:.*]]
-// CHECK-NEXT:    ]
-// CHECK:       [[IF_THEN_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV64_U7__ACC32ET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_THEN3_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE4_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[IF_THEN8_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE9_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE10_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIIDV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIIDV64_U7__ACC32ET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <8 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE4_I_I_I]], %[[IF_THEN3_I_I_I]] ], [ [[SHUFFLE9_I_I_I]], %[[IF_THEN8_I_I_I]] ], [ [[SHUFFLE10_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <8 x i64> [[RETVAL_0_I_I_I]] to <16 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
+// CHECK-NEXT:    [[TMP3:%.*]] = shl i32 [[DIV_I]], 30
+// CHECK-NEXT:    [[TMP4:%.*]] = ashr i32 [[TMP3]], 31
+// CHECK-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP6:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[AND_I30_I_I_I:%.*]] = and i32 [[DIV_I]], 1
+// CHECK-NEXT:    [[SUB_I31_I_I_I:%.*]] = sub nsw i32 0, [[AND_I30_I_I_I]]
+// CHECK-NEXT:    [[TMP7:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP5]], <16 x i32> [[TMP6]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I31_I_I_I]], i32 0)
 // CHECK-NEXT:    [[AND_I:%.*]] = and i32 [[IDX]], 15
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x i32> [[TMP1]], i32 [[AND_I]]
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x i32> [[TMP7]], i32 [[AND_I]]
 // CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
 //
 int test_extract_int_v64acc32(v64acc32 v, int idx) { return extract<int>(v, idx); }
 // CHECK-LABEL: define dso_local noundef float @_Z30test_extract_float_v64accfloatDv64_u10__accfloati(
 // CHECK-SAME: <64 x float> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
-// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x float> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[REM_I_I_I:%.*]] = srem i32 [[DIV_I]], 4
-// CHECK-NEXT:    switch i32 [[REM_I_I_I]], label %[[IF_ELSE_I_I_I:.*]] [
-// CHECK-NEXT:      i32 0, label %[[IF_THEN_I_I_I:.*]]
-// CHECK-NEXT:      i32 1, label %[[IF_THEN3_I_I_I:.*]]
-// CHECK-NEXT:      i32 2, label %[[IF_THEN8_I_I_I:.*]]
-// CHECK-NEXT:    ]
-// CHECK:       [[IF_THEN_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIFDV64_U10__ACCFLOATET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_THEN3_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE4_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIFDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[IF_THEN8_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE9_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIFDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE10_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIFDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIFDV64_U10__ACCFLOATET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <8 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE4_I_I_I]], %[[IF_THEN3_I_I_I]] ], [ [[SHUFFLE9_I_I_I]], %[[IF_THEN8_I_I_I]] ], [ [[SHUFFLE10_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <8 x i64> [[RETVAL_0_I_I_I]] to <16 x float>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[DIV_I:%.*]] = sdiv i32 [[IDX]], 16
+// CHECK-NEXT:    [[TMP3:%.*]] = shl i32 [[DIV_I]], 30
+// CHECK-NEXT:    [[TMP4:%.*]] = ashr i32 [[TMP3]], 31
+// CHECK-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP6:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[AND_I30_I_I_I:%.*]] = and i32 [[DIV_I]], 1
+// CHECK-NEXT:    [[SUB_I31_I_I_I:%.*]] = sub nsw i32 0, [[AND_I30_I_I_I]]
+// CHECK-NEXT:    [[TMP7:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP5]], <16 x i32> [[TMP6]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I31_I_I_I]], i32 0)
+// CHECK-NEXT:    [[TMP8:%.*]] = bitcast <16 x i32> [[TMP7]] to <16 x float>
 // CHECK-NEXT:    [[AND_I:%.*]] = and i32 [[IDX]], 15
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x float> [[TMP1]], i32 [[AND_I]]
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <16 x float> [[TMP8]], i32 [[AND_I]]
 // CHECK-NEXT:    ret float [[VECEXT_I_I_I]]
 //
 float test_extract_float_v64accfloat(v64accfloat v, int idx) { return extract<float>(v, idx); }
@@ -331,94 +315,86 @@ float test_extract_float_v64accfloat(v64accfloat v, int idx) { return extract<fl
 // CHECK-SAME: <64 x i32> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x i32> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[REM_I_I_I:%.*]] = srem i32 [[IDX]], 4
-// CHECK-NEXT:    switch i32 [[REM_I_I_I]], label %[[IF_ELSE_I_I_I:.*]] [
-// CHECK-NEXT:      i32 0, label %[[IF_THEN_I_I_I:.*]]
-// CHECK-NEXT:      i32 1, label %[[IF_THEN3_I_I_I:.*]]
-// CHECK-NEXT:      i32 2, label %[[IF_THEN8_I_I_I:.*]]
-// CHECK-NEXT:    ]
-// CHECK:       [[IF_THEN_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_THEN3_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE4_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[IF_THEN8_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE9_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE10_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIDV16_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <8 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE4_I_I_I]], %[[IF_THEN3_I_I_I]] ], [ [[SHUFFLE9_I_I_I]], %[[IF_THEN8_I_I_I]] ], [ [[SHUFFLE10_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <8 x i64> [[RETVAL_0_I_I_I]] to <16 x i32>
-// CHECK-NEXT:    ret <16 x i32> [[TMP1]]
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP3:%.*]] = shl i32 [[IDX]], 30
+// CHECK-NEXT:    [[TMP4:%.*]] = ashr i32 [[TMP3]], 31
+// CHECK-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP6:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[AND_I30_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[SUB_I31_I_I_I:%.*]] = sub nsw i32 0, [[AND_I30_I_I_I]]
+// CHECK-NEXT:    [[TMP7:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP5]], <16 x i32> [[TMP6]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I31_I_I_I]], i32 0)
+// CHECK-NEXT:    ret <16 x i32> [[TMP7]]
 //
 v16acc32 test_extract_v16acc32(v64acc32 v, int idx) { return extract<v16acc32>(v, idx); }
 // CHECK-LABEL: define dso_local inreg noundef <32 x i32> @_Z21test_extract_v32acc32Dv64_u7__acc32i(
 // CHECK-SAME: <64 x i32> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x i32> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[TMP1:%.*]] = and i32 [[IDX]], 1
-// CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp eq i32 [[TMP1]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I_I]], label %[[IF_THEN_I_I_I:.*]], label %[[IF_ELSE_I_I_I:.*]]
-// CHECK:       [[IF_THEN_I_I_I]]:
 // CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV32_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 // CHECK-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV32_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIDV32_U7__ACC32DV64_U7__ACC32ET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <16 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE1_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[RETVAL_0_I_I_I]] to <32 x i32>
-// CHECK-NEXT:    ret <32 x i32> [[TMP2]]
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[AND_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[SUB_I_I_I:%.*]] = sub nsw i32 0, [[AND_I_I_I]]
+// CHECK-NEXT:    [[TMP3:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I_I_I]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I_I_I]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE5_I_I_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> [[TMP4]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    ret <32 x i32> [[SHUFFLE5_I_I_I_I]]
 //
 v32acc32 test_extract_v32acc32(v64acc32 v, int idx) { return extract<v32acc32>(v, idx); }
 // CHECK-LABEL: define dso_local inreg noundef <16 x float> @_Z24test_extract_v16accfloatDv64_u10__accfloati(
 // CHECK-SAME: <64 x float> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x float> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[REM_I_I_I:%.*]] = srem i32 [[IDX]], 4
-// CHECK-NEXT:    switch i32 [[REM_I_I_I]], label %[[IF_ELSE_I_I_I:.*]] [
-// CHECK-NEXT:      i32 0, label %[[IF_THEN_I_I_I:.*]]
-// CHECK-NEXT:      i32 1, label %[[IF_THEN3_I_I_I:.*]]
-// CHECK-NEXT:      i32 2, label %[[IF_THEN8_I_I_I:.*]]
-// CHECK-NEXT:    ]
-// CHECK:       [[IF_THEN_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_THEN3_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE4_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[IF_THEN8_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE9_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
-// CHECK-NEXT:    [[SHUFFLE10_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV16_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIDV16_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <8 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE4_I_I_I]], %[[IF_THEN3_I_I_I]] ], [ [[SHUFFLE9_I_I_I]], %[[IF_THEN8_I_I_I]] ], [ [[SHUFFLE10_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <8 x i64> [[RETVAL_0_I_I_I]] to <16 x float>
-// CHECK-NEXT:    ret <16 x float> [[TMP1]]
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[TMP3:%.*]] = shl i32 [[IDX]], 30
+// CHECK-NEXT:    [[TMP4:%.*]] = ashr i32 [[TMP3]], 31
+// CHECK-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP6:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[TMP4]], i32 0)
+// CHECK-NEXT:    [[AND_I30_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[SUB_I31_I_I_I:%.*]] = sub nsw i32 0, [[AND_I30_I_I_I]]
+// CHECK-NEXT:    [[TMP7:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP5]], <16 x i32> [[TMP6]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I31_I_I_I]], i32 0)
+// CHECK-NEXT:    [[TMP8:%.*]] = bitcast <16 x i32> [[TMP7]] to <16 x float>
+// CHECK-NEXT:    ret <16 x float> [[TMP8]]
 //
 v16accfloat test_extract_v16accfloat(v64accfloat v, int idx) { return extract<v16accfloat>(v, idx); }
 // CHECK-LABEL: define dso_local inreg noundef <32 x float> @_Z24test_extract_v32accfloatDv64_u10__accfloati(
 // CHECK-SAME: <64 x float> inreg noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast <64 x float> [[V]] to <32 x i64>
-// CHECK-NEXT:    [[TMP1:%.*]] = and i32 [[IDX]], 1
-// CHECK-NEXT:    [[CMP_I_I_I:%.*]] = icmp eq i32 [[TMP1]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I_I]], label %[[IF_THEN_I_I_I:.*]], label %[[IF_ELSE_I_I_I:.*]]
-// CHECK:       [[IF_THEN_I_I_I]]:
 // CHECK-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV32_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT:.*]]
-// CHECK:       [[IF_ELSE_I_I_I]]:
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <16 x i64> [[SHUFFLE_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
 // CHECK-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i64> [[TMP0]], <32 x i64> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// CHECK-NEXT:    br label %[[_Z7EXTRACTIDV32_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]
-// CHECK:       [[_Z7EXTRACTIDV32_U10__ACCFLOATDV64_U10__ACCFLOATET_T0_I_EXIT]]:
-// CHECK-NEXT:    [[RETVAL_0_I_I_I:%.*]] = phi <16 x i64> [ [[SHUFFLE_I_I_I]], %[[IF_THEN_I_I_I]] ], [ [[SHUFFLE1_I_I_I]], %[[IF_ELSE_I_I_I]] ]
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[RETVAL_0_I_I_I]] to <32 x float>
-// CHECK-NEXT:    ret <32 x float> [[TMP2]]
+// CHECK-NEXT:    [[TMP2:%.*]] = bitcast <16 x i64> [[SHUFFLE1_I_I_I]] to <32 x i32>
+// CHECK-NEXT:    [[SHUFFLE2_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// CHECK-NEXT:    [[AND_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[SUB_I_I_I:%.*]] = sub nsw i32 0, [[AND_I_I_I]]
+// CHECK-NEXT:    [[TMP3:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I_I]], <16 x i32> [[SHUFFLE2_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I_I_I]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE1_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[SHUFFLE3_I_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I_I_I]], <16 x i32> [[SHUFFLE3_I_I_I_I]], i32 0, i32 2, i32 range(i32 -1, 1) [[SUB_I_I_I]], i32 0)
+// CHECK-NEXT:    [[SHUFFLE5_I_I_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> [[TMP4]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// CHECK-NEXT:    [[TMP5:%.*]] = bitcast <32 x i32> [[SHUFFLE5_I_I_I_I]] to <32 x float>
+// CHECK-NEXT:    ret <32 x float> [[TMP5]]
 //
 v32accfloat test_extract_v32accfloat(v64accfloat v, int idx) { return extract<v32accfloat>(v, idx); }
 
@@ -477,7 +453,6 @@ v16uint32 test_shuffle_v16uint32(unsigned int b, unsigned int m) { return shuffl
 // CHECK-NEXT:    ret <32 x bfloat> [[TMP2]]
 //
 v32bfloat16 test_shuffle_v32bfloat16(bfloat16 b, unsigned int m) { return shuffle<v32bfloat16>(b, m); }
-//
 // CHECK-LABEL: define dso_local noundef <16 x float> @_Z21test_shuffle_v16floatfj(
 // CHECK-SAME: float noundef [[B:%.*]], i32 noundef [[M:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  [[ENTRY:.*:]]

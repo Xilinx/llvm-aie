@@ -11,14 +11,19 @@
 #include "AIEBaseTargetTransformInfo.h"
 #include "Utils/AIELoopOptionOverrides.h"
 #include "Utils/AIELoopUtils.h"
+#include "llvm/Analysis/ScalarEvolution.h"
+#include "llvm/Analysis/ScalarEvolutionExpressions.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
 #include "llvm/CodeGen/BasicTTIImpl.h"
 #include "llvm/IR/Constants.h"
 #include "llvm/IR/Instruction.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/Intrinsics.h"
+#include "llvm/IR/PatternMatch.h"
+#include <limits>
 
 using namespace llvm;
+using namespace llvm::PatternMatch;
 
 #define DEBUG_TYPE "aietti"
 
@@ -111,6 +116,14 @@ static cl::opt<unsigned> LoopIdiomUnrollingThreshold(
     "aie-loop-idiom-unrolling-threshold",
     cl::desc("Unrolling threshold for unrolling vector idiom loops"),
     cl::init(350), cl::Hidden);
+
+static cl::opt<unsigned> VectorHalvesMaxInstsPerIndex(
+    "aie-unroll-vector-halves-max-insts-per-index",
+    cl::desc(
+        "Largest body, in instructions per llvm.is.constant of a subvector "
+        "index, of a loop over the halves of a vector that is unrolled "
+        "without a pragma"),
+    cl::init(20), cl::Hidden);
 
 static cl::opt<bool> MergeCongruentIVs(
     "aie-merge-congruent-ivs", cl::Hidden, cl::init(false),
@@ -243,6 +256,17 @@ void AIETTICommon::adjustUnrollingPreferences(
   UP.FullUnrollMaxCount = 32;
   UP.Threshold = MaxUnrollCost;
   UP.AllowExpensiveTripCount = true;
+  if (hasShortVectorArithmetic(L)) {
+    // The cost analysis of the unrolled loop needs a valid TCK_SizeAndLatency
+    // of every instruction, see getArithmeticInstrCost.
+    UP.MaxIterationsCountToAnalyze = 0;
+    // Without a pragma, leave the loop to the pipeliners. For an idiom that
+    // should be unrolled, applyLoopIdiomUnrolling raises the threshold again.
+    if (!AIELoopUtils::hasUnrollPragma(L)) {
+      UP.Threshold = 0;
+      UP.Partial = false;
+    }
+  }
 
   if (L->getNumBlocks() == 1) {
     BasicBlock *LoopBlock = L->getHeader();
@@ -263,9 +287,13 @@ void AIETTICommon::adjustUnrollingPreferences(
 }
 
 void AIETTICommon::applyLoopIdiomUnrolling(
-    Loop *L, TTI::UnrollingPreferences &UP) const {
+    Loop *L, ScalarEvolution &SE, TTI::UnrollingPreferences &UP) const {
   if (isScalarizedVectorOpIdiomLoop(L) || isScalarLoop(L)) {
     UP.Threshold = LoopIdiomUnrollingThreshold;
+  } else if (isVectorHalvesIdiomLoop(L, SE)) {
+    // The loop is small, so also with optsize.
+    UP.Threshold = std::numeric_limits<unsigned>::max();
+    UP.OptSizeThreshold = UP.Threshold;
   } else if (UnrollOnlyLoopsWithPragma && !AIELoopUtils::hasUnrollPragma(L)) {
     UP.Threshold = 0;
     UP.Partial = false;
@@ -324,6 +352,63 @@ bool AIETTICommon::isScalarizedVectorOpIdiomLoop(const Loop *L) const {
   }
 
   return IsVectorLoopIdiom;
+}
+
+// Two iterations with the induction variable as the index of a subvector. The
+// intrinsics ask llvm.is.constant about the index and need less code if it is a
+// constant, as it is after full unrolling. The other instructions get a second
+// copy, so there is a limit on them.
+bool AIETTICommon::isVectorHalvesIdiomLoop(const Loop *L, ScalarEvolution &SE) {
+  if (!L->isInnermost())
+    return false;
+
+  // Loops are not rotated with minsize: the header runs once more, to exit.
+  const bool ExitsInHeader =
+      !L->isRotatedForm() && L->getExitingBlock() == L->getHeader();
+  if (SE.getSmallConstantTripCount(L) != (ExitsInHeader ? 3 : 2))
+    return false;
+
+  auto IsKnownInEachIteration = [&](Value *V) {
+    const auto *AddRec = dyn_cast<SCEVAddRecExpr>(SE.getSCEV(V));
+    return AddRec && AddRec->getLoop() == L &&
+           all_of(AddRec->operands(), IsaPred<SCEVConstant>);
+  };
+
+  unsigned NumSubvectorIndices = 0;
+  unsigned NumInsts = 0;
+  for (const BasicBlock *BB : L->blocks()) {
+    for (const Instruction &I : *BB) {
+      Value *Index;
+      if (match(&I, m_Intrinsic<Intrinsic::is_constant>(m_Value(Index))) &&
+          SE.isSCEVable(Index->getType()) && IsKnownInEachIteration(Index))
+        ++NumSubvectorIndices;
+      // Not the TTI cost: that of a subvector shuffle is one per element, but
+      // it is a copy.
+      if (!isa<ShuffleVectorInst, BitCastInst, PHINode>(I))
+        ++NumInsts;
+    }
+  }
+  if (NumSubvectorIndices == 0)
+    return false;
+
+  LLVM_DEBUG(dbgs() << "Loop over vector halves in "
+                    << L->getHeader()->getParent()->getName() << ": "
+                    << NumInsts << " instructions, " << NumSubvectorIndices
+                    << " subvector indices\n");
+  return NumInsts <= VectorHalvesMaxInstsPerIndex * NumSubvectorIndices;
+}
+
+bool AIETTICommon::isShortVector(const Type *Ty) {
+  const auto *VTy = dyn_cast<FixedVectorType>(Ty);
+  return VTy && VTy->getPrimitiveSizeInBits() < 512;
+}
+
+bool AIETTICommon::hasShortVectorArithmetic(const Loop *L) {
+  return any_of(L->blocks(), [](const BasicBlock *BB) {
+    return any_of(*BB, [](const Instruction &I) {
+      return (I.isBinaryOp() || I.isUnaryOp()) && isShortVector(I.getType());
+    });
+  });
 }
 
 bool AIETTICommon::isScalarLoop(const Loop *L) {

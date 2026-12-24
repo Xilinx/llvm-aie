@@ -17,18 +17,11 @@
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT18V512INT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT18V512INT1I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V256INT18V512INT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -38,18 +31,11 @@ v256int1 test_extract_v256int1 (v512int1 a, int idx){return extract_v256int1(a, 
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT19V512UINT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT19V512UINT1I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V256UINT19V512UINT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -59,18 +45,11 @@ v256uint1 test_extract_v256uint1 (v512uint1 a, int idx){return extract_v256uint1
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V256INT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V256INT2I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V128INT28V256INT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -81,18 +60,11 @@ v128int2 test_extract_v128int2 (v256int2 a, int idx){return extract_v128int2(a, 
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V256UINT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V256UINT2I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V128UINT29V256UINT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -102,19 +74,9 @@ v128uint2 test_extract_v128uint2 (v256uint2 a, int idx){return extract_v128uint2
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V256INT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V256INT1_EXIT]]
-// COMMON:       [[_ZL12SET_V512INT1I8V256INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1:%.*]] poison, <64 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[SHUFFLE_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1:%.*]] poison, <64 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512int1 test_set_v512int1 (int idx, v256int1 b){return set_v512int1(idx, b);}
@@ -123,19 +85,9 @@ v512int1 test_set_v512int1 (int idx, v256int1 b){return set_v512int1(idx, b);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V256UINT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[_ZL13SET_V512UINT1I9V256UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1:%.*]] poison, <64 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[SHUFFLE_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1:%.*]] poison, <64 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint1 test_set_v512uint1 (int idx, v256uint1 b){return set_v512uint1(idx, b);}
@@ -144,19 +96,9 @@ v512uint1 test_set_v512uint1 (int idx, v256uint1 b){return set_v512uint1(idx, b)
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I8V128INT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I8V128INT2_EXIT]]
-// COMMON:       [[_ZL12SET_V256INT2I8V128INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2:%.*]] poison, <64 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[SHUFFLE_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2:%.*]] poison, <64 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256int2 test_set_v256int2 (int idx, v128int2 b){return set_v256int2(idx, b);}
@@ -165,19 +107,9 @@ v256int2 test_set_v256int2 (int idx, v128int2 b){return set_v256int2(idx, b);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I9V128UINT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[_ZL13SET_V256UINT2I9V128UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2:%.*]] poison, <64 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[SHUFFLE_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2:%.*]] poison, <64 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256uint2 test_set_v256uint2 (int idx, v128uint2 b){return set_v256uint2(idx, b);}
@@ -187,62 +119,46 @@ v256uint2 test_set_v256uint2 (int idx, v128uint2 b){return set_v256uint2(idx, b)
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V256INT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V256INT1I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V128INT18V256INT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 16
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE1_I_I]] to <16 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT1:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v128int1 test_extract_v128int1 ( v256int1 a, int idx ){return extract_v128int1(a, idx);}
 
+//
 // COMMON-LABEL: define dso_local %struct.v128uint1 @_Z22test_extract_v128uint19v256uint1i(
 // COMMON-SAME: [[STRUCT_V256UINT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V256UINT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V256UINT1I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V128UINT19V256UINT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 16
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE1_I_I]] to <16 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT1:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v128uint1 test_extract_v128uint1 ( v256uint1 a, int idx ){return extract_v128uint1(a, idx);}
 
+//
 // COMMON-LABEL: define dso_local %struct.v64int2 @_Z20test_extract_v64int28v128int2i(
 // COMMON-SAME: [[STRUCT_V128INT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V128INT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V128INT2I_EXIT]]
-// COMMON:       [[_ZL15EXTRACT_V64INT28V128INT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 16
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE1_I_I]] to <16 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64INT2:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V64INT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -253,18 +169,12 @@ v64int2 test_extract_v64int2 ( v128int2 a, int idx ){return extract_v64int2(a, i
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V128UINT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V128UINT2I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V64UINT29V128UINT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 16
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE1_I_I]] to <16 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64UINT2:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V64UINT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -275,18 +185,10 @@ v64uint2 test_extract_v64uint2 ( v128uint2 a, int idx ){return extract_v64uint2(
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT1I8V128INT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT1I8V128INT1_EXIT]]
-// COMMON:       [[_ZL12SET_V256INT1I8V128INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -297,18 +199,10 @@ v256int1 test_set_v256int1 (int idx, v128int1 a ){return set_v256int1(idx, a);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT1I9V128UINT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[_ZL13SET_V256UINT1I9V128UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -319,18 +213,10 @@ v256uint1 test_set_v256uint1 (int idx, v128uint1 a ){return set_v256uint1(idx, a
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V128INT2I7V64INT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL12SET_V128INT2I7V64INT2_EXIT]]
-// COMMON:       [[_ZL12SET_V128INT2I7V64INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -341,18 +227,10 @@ v128int2 test_set_v128int2 (int idx, v64int2 a ){return set_v128int2(idx, a);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V128UINT2I8V64UINT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL13SET_V128UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[_ZL13SET_V128UINT2I8V64UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <8 x i32> [[SHUFFLE_I_I]] to <32 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2:%.*]] poison, <32 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -363,28 +241,12 @@ v128uint2 test_set_v128uint2 (int idx, v64uint2 a ){return set_v128uint2(idx, a)
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V512INT1I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V512INT1I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V512INT1I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT18V512INT1I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V128INT18V512INT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT1:%.*]] poison, <16 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 48
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT1:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v128int1 test_extract_v128int1 ( v512int1 a, int idx ){return extract_v128int1(a, idx);}
@@ -394,28 +256,12 @@ v128int1 test_extract_v128int1 ( v512int1 a, int idx ){return extract_v128int1(a
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V512UINT1I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V512UINT1I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V512UINT1I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT19V512UINT1I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V128UINT19V512UINT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT1:%.*]] poison, <16 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 48
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT1:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v128uint1 test_extract_v128uint1 ( v512uint1 a, int idx ){return extract_v128uint1(a, idx);}
@@ -425,28 +271,12 @@ v128uint1 test_extract_v128uint1 ( v512uint1 a, int idx ){return extract_v128uin
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V256INT2I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V256INT2I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V256INT2I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL15EXTRACT_V64INT28V256INT2I_EXIT]]
-// COMMON:       [[_ZL15EXTRACT_V64INT28V256INT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64INT2:%.*]] poison, <16 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 48
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64INT2:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V64INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v64int2 test_extract_v64int2 ( v256int2 a, int idx ){return extract_v64int2(a, idx);}
@@ -456,28 +286,12 @@ v64int2 test_extract_v64int2 ( v256int2 a, int idx ){return extract_v64int2(a, i
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V256UINT2I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V256UINT2I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V256UINT2I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <4 x i32> <i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V64UINT29V256UINT2I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V64UINT29V256UINT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <4 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <4 x i32> [[RETVAL_0_I_I]] to <16 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64UINT2:%.*]] poison, <16 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 48
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP1]], <16 x i32> [[TMP1]], i32 0, i32 range(i32 0, 49) [[MUL_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP2]], <16 x i32> poison, <4 x i32> <i32 0, i32 1, i32 2, i32 3>
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <4 x i32> [[SHUFFLE_I_I]] to <16 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V64UINT2:%.*]] poison, <16 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V64UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v64uint2 test_extract_v64uint2 ( v256uint2 a, int idx ){return extract_v64uint2(a, idx);}
@@ -487,32 +301,10 @@ v64uint2 test_extract_v64uint2 ( v256uint2 a, int idx ){return extract_v64uint2(
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V128INT1_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE5_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE11_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE13_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[_ZL12SET_V512INT1I8V128INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1:%.*]] poison, <64 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512int1 test_set_v512int1 ( int idx, v128int1 a ){return set_v512int1(idx, a);}
@@ -522,32 +314,10 @@ v512int1 test_set_v512int1 ( int idx, v128int1 a ){return set_v512int1(idx, a);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V128UINT1_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE5_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE11_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE13_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[_ZL13SET_V512UINT1I9V128UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1:%.*]] poison, <64 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint1 test_set_v512uint1 ( int idx, v128uint1 a ){return set_v512uint1(idx, a);}
@@ -557,32 +327,10 @@ v512uint1 test_set_v512uint1 ( int idx, v128uint1 a ){return set_v512uint1(idx, 
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I7V64INT2_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE5_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE11_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE13_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL12SET_V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[_ZL12SET_V256INT2I7V64INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2:%.*]] poison, <64 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256int2 test_set_v256int2 ( int idx, v64int2 a ){return set_v256int2(idx, a);}
@@ -592,32 +340,10 @@ v256int2 test_set_v256int2 ( int idx, v64int2 a ){return set_v256int2(idx, a);}
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <16 x i8> [[TMP0]] to <4 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I8V64UINT2_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE5_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE11_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> undef, <8 x i32> <i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE13_I_I]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL13SET_V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[_ZL13SET_V256UINT2I8V64UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2:%.*]] poison, <64 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP1]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256uint2 test_set_v256uint2 ( int idx, v64uint2 a ){return set_v256uint2(idx, a);}
@@ -628,28 +354,17 @@ v256uint2 test_set_v256uint2 ( int idx, v64uint2 a ){return set_v256uint2(idx, a
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT19V1024INT1I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT19V1024INT1I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT19V1024INT1I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT19V1024INT1I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V256INT19V1024INT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1:%.*]] poison, <32 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP2:%.*]] = shl i32 [[IDX]], 30
+// COMMON-NEXT:    [[TMP3:%.*]] = ashr i32 [[TMP2]], 31
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I]], <16 x i32> [[SHUFFLE1_I_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[TMP3]], i32 0)
+// COMMON-NEXT:    [[AND_I28_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I28_I_I]], 32
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP4]], <16 x i32> [[TMP4]], i32 0, i32 range(i32 0, 49) [[MUL_I_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I29_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE_I29_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1:%.*]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v256int1 test_extract_v256int1_from_v1024int1(v1024int1 a, int idx) {
@@ -660,18 +375,12 @@ v256int1 test_extract_v256int1_from_v1024int1(v1024int1 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024INT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V512INT19V1024INT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V512INT19V1024INT1I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V512INT19V1024INT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE1_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -683,28 +392,17 @@ v512int1 test_extract_v512int1_from_v1024int1(v1024int1 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT110V1024UINT1I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT110V1024UINT1I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT110V1024UINT1I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT110V1024UINT1I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V256UINT110V1024UINT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1:%.*]] poison, <32 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP2:%.*]] = shl i32 [[IDX]], 30
+// COMMON-NEXT:    [[TMP3:%.*]] = ashr i32 [[TMP2]], 31
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I]], <16 x i32> [[SHUFFLE1_I_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[TMP3]], i32 0)
+// COMMON-NEXT:    [[AND_I28_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I28_I_I]], 32
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP4]], <16 x i32> [[TMP4]], i32 0, i32 range(i32 0, 49) [[MUL_I_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I29_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE_I29_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1:%.*]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v256uint1 test_extract_v256uint1_from_v1024uint1(v1024uint1 a, int idx) {
@@ -715,18 +413,12 @@ v256uint1 test_extract_v256uint1_from_v1024uint1(v1024uint1 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024UINT1]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V512UINT110V1024UINT1I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V512UINT110V1024UINT1I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V512UINT110V1024UINT1I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE1_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -740,28 +432,17 @@ v512uint1 test_extract_v512uint1_from_v1024uint1(v1024uint1 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V512INT2I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V512INT2I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V512INT2I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V128INT28V512INT2I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V128INT28V512INT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2:%.*]] poison, <32 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP2:%.*]] = shl i32 [[IDX]], 30
+// COMMON-NEXT:    [[TMP3:%.*]] = ashr i32 [[TMP2]], 31
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I]], <16 x i32> [[SHUFFLE1_I_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[TMP3]], i32 0)
+// COMMON-NEXT:    [[AND_I28_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I28_I_I]], 32
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP4]], <16 x i32> [[TMP4]], i32 0, i32 range(i32 0, 49) [[MUL_I_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I29_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE_I29_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2:%.*]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v128int2 test_extract_v128int2_from_v512int2(v512int2 a, int idx) {
@@ -772,18 +453,12 @@ v128int2 test_extract_v128int2_from_v512int2(v512int2 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT28V512INT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL16EXTRACT_V256INT28V512INT2I_EXIT]]
-// COMMON:       [[_ZL16EXTRACT_V256INT28V512INT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE1_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -795,28 +470,17 @@ v256int2 test_extract_v256int2_from_v512int2(v512int2 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN3_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN8_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V512UINT2I_EXIT:.*]]
-// COMMON:       [[IF_THEN3_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V512UINT2I_EXIT]]
-// COMMON:       [[IF_THEN8_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE9_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V512UINT2I_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE10_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <8 x i32> <i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V128UINT29V512UINT2I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V128UINT29V512UINT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE4_I_I]], %[[IF_THEN3_I_I]] ], [ [[SHUFFLE9_I_I]], %[[IF_THEN8_I_I]] ], [ [[SHUFFLE10_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2:%.*]] poison, <32 x i8> [[TMP2]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[SHUFFLE1_I_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP2:%.*]] = shl i32 [[IDX]], 30
+// COMMON-NEXT:    [[TMP3:%.*]] = ashr i32 [[TMP2]], 31
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I_I]], <16 x i32> [[SHUFFLE1_I_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[TMP3]], i32 0)
+// COMMON-NEXT:    [[AND_I28_I_I:%.*]] = shl i32 [[IDX]], 5
+// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I28_I_I]], 32
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vshift.I512.I512(<16 x i32> [[TMP4]], <16 x i32> [[TMP4]], i32 0, i32 range(i32 0, 49) [[MUL_I_I_I]])
+// COMMON-NEXT:    [[SHUFFLE_I29_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE_I29_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2:%.*]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v128uint2 test_extract_v128uint2_from_v512uint2(v512uint2 a, int idx) {
@@ -827,18 +491,12 @@ v128uint2 test_extract_v128uint2_from_v512uint2(v512uint2 a, int idx) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT2]] [[A_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT29V512UINT2I_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
 // COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL17EXTRACT_V256UINT29V512UINT2I_EXIT]]
-// COMMON:       [[_ZL17EXTRACT_V256UINT29V512UINT2I_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP2:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE1_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i32> [[TMP2]] to <64 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2:%.*]] poison, <64 x i8> [[TMP3]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -850,24 +508,19 @@ v256uint2 test_extract_v256uint2_from_v512uint2(v512uint2 a, int idx) {
 // COMMON-LABEL: define dso_local %struct.v1024int1 @_Z30test_insert_v1024int1_v512int19v1024int1i8v512int1(
 // COMMON-SAME: [[STRUCT_V1024INT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V512INT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
-// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024INT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V512INT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <64 x i8> [[TMP1]] to <16 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_END_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V512INT1_EXIT:.*]]
-// COMMON:       [[IF_END_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> [[SHUFFLE_I_I]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V512INT1_EXIT]]
-// COMMON:       [[_ZL6INSERT9V1024INT1I8V512INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_END_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1]] poison, <128 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V1024INT1]] [[A_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <128 x i8> [[TMP2]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP1]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE5_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024int1 test_insert_v1024int1_v512int1(v1024int1 a, int idx, v512int1 b) {
@@ -877,33 +530,21 @@ v1024int1 test_insert_v1024int1_v512int1(v1024int1 a, int idx, v512int1 b) {
 // COMMON-SAME: [[STRUCT_V1024INT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V256INT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024INT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V256INT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP1]] to <8 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V256INT1_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[_ZL6INSERT9V1024INT1I8V256INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1]] poison, <128 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V256INT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP2]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 3
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 24
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw i32 255, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[SHR_I_I:%.*]] = lshr i32 [[SHL_I_I]], 16
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHR_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE4_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024int1 test_insert_v1024int1_v256int1(v1024int1 a, int idx, v256int1 b) {
@@ -912,24 +553,19 @@ v1024int1 test_insert_v1024int1_v256int1(v1024int1 a, int idx, v256int1 b) {
 // COMMON-LABEL: define dso_local %struct.v1024uint1 @_Z32test_insert_v1024uint1_v512uint110v1024uint1i9v512uint1(
 // COMMON-SAME: [[STRUCT_V1024UINT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V512UINT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
-// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024UINT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <64 x i8> [[TMP1]] to <16 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_END_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V512UINT1_EXIT:.*]]
-// COMMON:       [[IF_END_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> [[SHUFFLE_I_I]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V512UINT1_EXIT]]
-// COMMON:       [[_ZL6INSERT10V1024UINT1I9V512UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_END_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1]] poison, <128 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V1024UINT1]] [[A_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <128 x i8> [[TMP2]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP1]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE5_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024uint1 test_insert_v1024uint1_v512uint1(v1024uint1 a, int idx, v512uint1 b) {
@@ -939,33 +575,21 @@ v1024uint1 test_insert_v1024uint1_v512uint1(v1024uint1 a, int idx, v512uint1 b) 
 // COMMON-SAME: [[STRUCT_V1024UINT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V256UINT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V1024UINT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP1]] to <8 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V256UINT1_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL6INSERT10V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[_ZL6INSERT10V1024UINT1I9V256UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1]] poison, <128 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP2]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 3
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 24
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw i32 255, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[SHR_I_I:%.*]] = lshr i32 [[SHL_I_I]], 16
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHR_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE4_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024uint1 test_insert_v1024uint1_v256uint1(v1024uint1 a, int idx, v256uint1 b) {
@@ -976,24 +600,19 @@ v1024uint1 test_insert_v1024uint1_v256uint1(v1024uint1 a, int idx, v256uint1 b) 
 // COMMON-LABEL: define dso_local %struct.v512int2 @_Z29test_insert_v512int2_v256int28v512int2i8v256int2(
 // COMMON-SAME: [[STRUCT_V512INT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V256INT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
-// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V256INT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <64 x i8> [[TMP1]] to <16 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_END_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V256INT2_EXIT:.*]]
-// COMMON:       [[IF_END_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> [[SHUFFLE_I_I]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V256INT2_EXIT]]
-// COMMON:       [[_ZL6INSERT8V512INT2I8V256INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_END_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2]] poison, <128 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V512INT2]] [[A_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <128 x i8> [[TMP2]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP1]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE5_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512int2 test_insert_v512int2_v256int2(v512int2 a, int idx, v256int2 b) {
@@ -1003,95 +622,68 @@ v512int2 test_insert_v512int2_v256int2(v512int2 a, int idx, v256int2 b) {
 // COMMON-SAME: [[STRUCT_V512INT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128INT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128INT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP1]] to <8 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V128INT2_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[_ZL6INSERT8V512INT2I8V128INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2]] poison, <128 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128INT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP2]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 3
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 24
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw i32 255, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[SHR_I_I:%.*]] = lshr i32 [[SHL_I_I]], 16
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHR_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE4_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512int2 test_insert_v512int2_v128int2(v512int2 a, int idx, v128int2 b) {
   return insert(a, idx, b);
 }
+//
 // COMMON-LABEL: define dso_local %struct.v512uint2 @_Z31test_insert_v512uint2_v256uint29v512uint2i9v256uint2(
 // COMMON-SAME: [[STRUCT_V512UINT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V256UINT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
-// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <64 x i8> [[TMP1]] to <16 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP3]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_END_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V256UINT2_EXIT:.*]]
-// COMMON:       [[IF_END_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[TMP2]], <32 x i32> [[SHUFFLE_I_I]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V256UINT2_EXIT]]
-// COMMON:       [[_ZL6INSERT9V512UINT2I9V256UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_END_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2]] poison, <128 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V512UINT2]] [[A_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <128 x i8> [[TMP2]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[SUB_I_I:%.*]] = sub nsw i32 0, [[AND_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[SHUFFLE_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP3]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP1]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SUB_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE5_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint2 test_insert_v512uint2_v256uint2(v512uint2 a, int idx, v256uint2 b) {
   return insert(a, idx, b);
 }
+//
 // COMMON-LABEL: define dso_local %struct.v512uint2 @_Z31test_insert_v512uint2_v128uint29v512uint2i9v128uint2(
 // COMMON-SAME: [[STRUCT_V512UINT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128UINT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP1]] to <8 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V128UINT2_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 56, i32 57, i32 58, i32 59, i32 60, i32 61, i32 62, i32 63>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <32 x i32> [[SHUFFLE1_I_I]], <32 x i32> [[TMP2]], <32 x i32> <i32 32, i32 33, i32 34, i32 35, i32 36, i32 37, i32 38, i32 39, i32 40, i32 41, i32 42, i32 43, i32 44, i32 45, i32 46, i32 47, i32 48, i32 49, i32 50, i32 51, i32 52, i32 53, i32 54, i32 55, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[_ZL6INSERT9V512UINT2I9V128UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2]] poison, <128 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <128 x i8> [[TMP0]] to <32 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i8> [[TMP2]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP3]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 3
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 24
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw i32 255, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <32 x i32> [[TMP1]], <32 x i32> poison, <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[SHR_I_I:%.*]] = lshr i32 [[SHL_I_I]], 16
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[SHUFFLE2_I_I]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHR_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE4_I_I:%.*]] = shufflevector <16 x i32> [[TMP4]], <16 x i32> [[TMP5]], <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <32 x i32> [[SHUFFLE4_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2]] poison, <128 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint2 test_insert_v512uint2_v128uint2(v512uint2 a, int idx, v128uint2 b) {
@@ -1099,37 +691,22 @@ v512uint2 test_insert_v512uint2_v128uint2(v512uint2 a, int idx, v128uint2 b) {
 }
 
 // --- quarter insert ---
+//
 // COMMON-LABEL: define dso_local %struct.v512int1 @_Z29test_insert_v512int1_v128int18v512int1i8v128int1(
 // COMMON-SAME: [[STRUCT_V512INT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128INT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128INT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT1I8V128INT1_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 0, i32 1, i32 2, i32 3, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 0, i32 1, i32 2, i32 3, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V512INT1I8V128INT1_EXIT]]
-// COMMON:       [[_ZL6INSERT8V512INT1I8V128INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1]] poison, <64 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128INT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 12
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <16 x i32> [[TMP5]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT1]] poison, <64 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512int1 test_insert_v512int1_v128int1(v512int1 a, int idx, v128int1 b) {
@@ -1140,70 +717,37 @@ v512int1 test_insert_v512int1_v128int1(v512int1 a, int idx, v128int1 b) {
 // COMMON-SAME: [[STRUCT_V512UINT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128UINT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT1I9V128UINT1_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 0, i32 1, i32 2, i32 3, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 0, i32 1, i32 2, i32 3, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V512UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[_ZL6INSERT9V512UINT1I9V128UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1]] poison, <64 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 12
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <16 x i32> [[TMP5]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT1]] poison, <64 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint1 test_insert_v512uint1_v128uint1(v512uint1 a, int idx, v128uint1 b) {
   return insert(a, idx, b);
 }
-//
 // COMMON-LABEL: define dso_local %struct.v256int2 @_Z28test_insert_v256int2_v64int28v256int2i7v64int2(
 // COMMON-SAME: [[STRUCT_V256INT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V64INT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V64INT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT2I7V64INT2_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 0, i32 1, i32 2, i32 3, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 0, i32 1, i32 2, i32 3, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT2I7V64INT2_EXIT]]
-// COMMON:       [[_ZL6INSERT8V256INT2I7V64INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2]] poison, <64 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V64INT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 12
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <16 x i32> [[TMP5]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT2]] poison, <64 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256int2 test_insert_v256int2_v64int2(v256int2 a, int idx, v64int2 b) {
@@ -1213,33 +757,17 @@ v256int2 test_insert_v256int2_v64int2(v256int2 a, int idx, v64int2 b) {
 // COMMON-SAME: [[STRUCT_V256UINT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V64UINT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN5_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT2I8V64UINT2_EXIT:.*]]
-// COMMON:       [[IF_THEN5_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 0, i32 1, i32 2, i32 3, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 0, i32 1, i32 2, i32 3, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE1_I_I]], <16 x i32> [[TMP2]], <16 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 0, i32 1, i32 2, i32 3>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[_ZL6INSERT9V256UINT2I8V64UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <16 x i32> [ [[SHUFFLE2_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN5_I_I]] ], [ [[SHUFFLE11_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP4:%.*]] = bitcast <16 x i32> [[RETVAL_0_I_I]] to <64 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2]] poison, <64 x i8> [[TMP4]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 12
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[TMP1]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <16 x i32> [[TMP5]] to <64 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT2]] poison, <64 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v256uint2 test_insert_v256uint2_v64uint2(v256uint2 a, int idx, v64uint2 b) {
@@ -1247,27 +775,24 @@ v256uint2 test_insert_v256uint2_v64uint2(v256uint2 a, int idx, v64uint2 b) {
 }
 
 // --- half insert into 256-bit ---
+//
 // COMMON-LABEL: define dso_local %struct.v128int2 @_Z28test_insert_v128int2_v64int28v128int2i7v64int2(
 // COMMON-SAME: [[STRUCT_V128INT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V64INT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V64INT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V128INT2I7V64INT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP2]], <8 x i32> [[SHUFFLE_I_I]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V128INT2I7V64INT2_EXIT]]
-// COMMON:       [[_ZL6INSERT8V128INT2I7V64INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2]] poison, <32 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V64INT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 4
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE2_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128INT2]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v128int2 test_insert_v128int2_v64int2(v128int2 a, int idx, v64int2 b) {
@@ -1277,50 +802,41 @@ v128int2 test_insert_v128int2_v64int2(v128int2 a, int idx, v64int2 b) {
 // COMMON-SAME: [[STRUCT_V128UINT2:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V64UINT2:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V128UINT2I8V64UINT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP2]], <8 x i32> [[SHUFFLE_I_I]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V128UINT2I8V64UINT2_EXIT]]
-// COMMON:       [[_ZL6INSERT9V128UINT2I8V64UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2]] poison, <32 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V64UINT2]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 4
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE2_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V128UINT2]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V128UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v128uint2 test_insert_v128uint2_v64uint2(v128uint2 a, int idx, v64uint2 b) {
   return insert(a, idx, b);
 }
-//
 // COMMON-LABEL: define dso_local %struct.v256int1 @_Z29test_insert_v256int1_v128int18v256int1i8v128int1(
 // COMMON-SAME: [[STRUCT_V256INT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128INT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128INT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT1I8V128INT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP2]], <8 x i32> [[SHUFFLE_I_I]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL6INSERT8V256INT1I8V128INT1_EXIT]]
-// COMMON:       [[_ZL6INSERT8V256INT1I8V128INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1]] poison, <32 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128INT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 4
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE2_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256INT1]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v256int1 test_insert_v256int1_v128int1(v256int1 a, int idx, v128int1 b) {
@@ -1330,23 +846,19 @@ v256int1 test_insert_v256int1_v128int1(v256int1 a, int idx, v128int1 b) {
 // COMMON-SAME: [[STRUCT_V256UINT1:%.*]] [[A_COERCE:%.*]], i32 noundef [[IDX:%.*]], [[STRUCT_V128UINT1:%.*]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[A_COERCE]], 0
-// COMMON-NEXT:    [[TMP1:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[B_COERCE]], 0
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP1]] to <4 x i32>
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> undef, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[TMP4:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP4]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <8 x i32> [[SHUFFLE_I_I]], <8 x i32> [[TMP2]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT1I9V128UINT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <8 x i32> [[TMP2]], <8 x i32> [[SHUFFLE_I_I]], <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 8, i32 9, i32 10, i32 11>
-// COMMON-NEXT:    br label %[[_ZL6INSERT9V256UINT1I9V128UINT1_EXIT]]
-// COMMON:       [[_ZL6INSERT9V256UINT1I9V128UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <8 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE2_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP5:%.*]] = bitcast <8 x i32> [[RETVAL_0_I_I]] to <32 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1]] poison, <32 x i8> [[TMP5]], 0
+// COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP2:%.*]] = extractvalue [[STRUCT_V128UINT1]] [[B_COERCE]], 0
+// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <16 x i8> [[TMP2]] to <4 x i32>
+// COMMON-NEXT:    [[SHUFFLE_I_I_I:%.*]] = shufflevector <4 x i32> [[TMP3]], <4 x i32> poison, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison, i32 poison>
+// COMMON-NEXT:    [[TMP4:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vextract.broadcast128.I512(<16 x i32> [[SHUFFLE_I_I_I]], i32 0)
+// COMMON-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
+// COMMON-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 4
+// COMMON-NEXT:    [[SHL_I_I:%.*]] = shl nuw nsw i32 15, [[MUL_I_I]]
+// COMMON-NEXT:    [[TMP5:%.*]] = tail call noundef <16 x i32> @llvm.aie4.vadd32.mask.512(<16 x i32> [[SHUFFLE_I_I]], <16 x i32> [[TMP4]], i32 0, i32 2, i32 range(i32 -1, -16777215) [[SHL_I_I]], i32 0)
+// COMMON-NEXT:    [[SHUFFLE2_I_I:%.*]] = shufflevector <16 x i32> [[TMP5]], <16 x i32> poison, <8 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP6:%.*]] = bitcast <8 x i32> [[SHUFFLE2_I_I]] to <32 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V256UINT1]] poison, <32 x i8> [[TMP6]], 0
 // COMMON-NEXT:    ret [[STRUCT_V256UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v256uint1 test_insert_v256uint1_v128uint1(v256uint1 a, int idx, v128uint1 b) {
@@ -1359,19 +871,9 @@ v256uint1 test_insert_v256uint1_v128uint1(v256uint1 a, int idx, v128uint1 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512INT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V512INT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V512INT1_EXIT]]
-// COMMON:       [[_ZL13SET_V1024INT1I8V512INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1:%.*]] poison, <128 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024INT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024int1 test_set_v1024int1_v512(int idx, v512int1 b) {
@@ -1382,31 +884,8 @@ v1024int1 test_set_v1024int1_v512(int idx, v512int1 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V256INT1_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE5_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE11_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE13_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V1024INT1I8V256INT1_EXIT]]
-// COMMON:       [[_ZL13SET_V1024INT1I8V256INT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024INT1:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024INT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -1418,19 +897,9 @@ v1024int1 test_set_v1024int1_v256(int idx, v256int1 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V512UINT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V512UINT1_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V512UINT1_EXIT]]
-// COMMON:       [[_ZL14SET_V1024UINT1I9V512UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1:%.*]] poison, <128 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024UINT1]] [[DOTFCA_0_INSERT_I]]
 //
 v1024uint1 test_set_v1024uint1_v512(int idx, v512uint1 b) {
@@ -1441,31 +910,8 @@ v1024uint1 test_set_v1024uint1_v512(int idx, v512uint1 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT1]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V256UINT1_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE5_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE11_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE13_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL14SET_V1024UINT1I9V256UINT1_EXIT]]
-// COMMON:       [[_ZL14SET_V1024UINT1I9V256UINT1_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V1024UINT1:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V1024UINT1]] [[DOTFCA_0_INSERT_I]]
 //
@@ -1479,19 +925,9 @@ v1024uint1 test_set_v1024uint1_v256(int idx, v256uint1 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256INT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V256INT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V256INT2_EXIT]]
-// COMMON:       [[_ZL12SET_V512INT2I8V256INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2:%.*]] poison, <128 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512int2 test_set_v512int2_v256(int idx, v256int2 b) {
@@ -1502,31 +938,8 @@ v512int2 test_set_v512int2_v256(int idx, v256int2 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128INT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V128INT2_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE5_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE11_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE13_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL12SET_V512INT2I8V128INT2_EXIT]]
-// COMMON:       [[_ZL12SET_V512INT2I8V128INT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512INT2:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512INT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -1538,19 +951,9 @@ v512int2 test_set_v512int2_v128(int idx, v128int2 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V256UINT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <64 x i8> [[TMP0]] to <16 x i32>
-// COMMON-NEXT:    [[TMP2:%.*]] = and i32 [[IDX]], 1
-// COMMON-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[TMP2]], 0
-// COMMON-NEXT:    br i1 [[CMP_I_I]], label %[[IF_THEN_I_I:.*]], label %[[IF_ELSE_I_I:.*]]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V256UINT2_EXIT:.*]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V256UINT2_EXIT]]
-// COMMON:       [[_ZL13SET_V512UINT2I9V256UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE1_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP3:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
-// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2:%.*]] poison, <128 x i8> [[TMP3]], 0
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <16 x i32> [[TMP1]], <16 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT2]] [[DOTFCA_0_INSERT_I]]
 //
 v512uint2 test_set_v512uint2_v256(int idx, v256uint2 b) {
@@ -1561,31 +964,8 @@ v512uint2 test_set_v512uint2_v256(int idx, v256uint2 b) {
 // COMMON-NEXT:  [[ENTRY:.*:]]
 // COMMON-NEXT:    [[TMP0:%.*]] = extractvalue [[STRUCT_V128UINT2]] [[B_COERCE]], 0
 // COMMON-NEXT:    [[TMP1:%.*]] = bitcast <32 x i8> [[TMP0]] to <8 x i32>
-// COMMON-NEXT:    [[REM_I_I:%.*]] = srem i32 [[IDX]], 4
-// COMMON-NEXT:    switch i32 [[REM_I_I]], label %[[IF_ELSE_I_I:.*]] [
-// COMMON-NEXT:      i32 0, label %[[IF_THEN_I_I:.*]]
-// COMMON-NEXT:      i32 1, label %[[IF_THEN4_I_I:.*]]
-// COMMON-NEXT:      i32 2, label %[[IF_THEN10_I_I:.*]]
-// COMMON-NEXT:    ]
-// COMMON:       [[IF_THEN_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE1_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V128UINT2_EXIT:.*]]
-// COMMON:       [[IF_THEN4_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE5_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE6_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE5_I_I]], <16 x i32> undef, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[IF_THEN10_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE11_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    [[SHUFFLE12_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE11_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[IF_ELSE_I_I]]:
-// COMMON-NEXT:    [[SHUFFLE13_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> undef, <16 x i32> <i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
-// COMMON-NEXT:    [[SHUFFLE14_I_I:%.*]] = shufflevector <16 x i32> [[SHUFFLE13_I_I]], <16 x i32> undef, <32 x i32> <i32 16, i32 17, i32 18, i32 19, i32 20, i32 21, i32 22, i32 23, i32 24, i32 25, i32 26, i32 27, i32 28, i32 29, i32 30, i32 31, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15>
-// COMMON-NEXT:    br label %[[_ZL13SET_V512UINT2I9V128UINT2_EXIT]]
-// COMMON:       [[_ZL13SET_V512UINT2I9V128UINT2_EXIT]]:
-// COMMON-NEXT:    [[RETVAL_0_I_I:%.*]] = phi <32 x i32> [ [[SHUFFLE1_I_I]], %[[IF_THEN_I_I]] ], [ [[SHUFFLE6_I_I]], %[[IF_THEN4_I_I]] ], [ [[SHUFFLE12_I_I]], %[[IF_THEN10_I_I]] ], [ [[SHUFFLE14_I_I]], %[[IF_ELSE_I_I]] ]
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[RETVAL_0_I_I]] to <128 x i8>
+// COMMON-NEXT:    [[SHUFFLE_I_I:%.*]] = shufflevector <8 x i32> [[TMP1]], <8 x i32> poison, <32 x i32> <i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7>
+// COMMON-NEXT:    [[TMP2:%.*]] = bitcast <32 x i32> [[SHUFFLE_I_I]] to <128 x i8>
 // COMMON-NEXT:    [[DOTFCA_0_INSERT_I:%.*]] = insertvalue [[STRUCT_V512UINT2:%.*]] poison, <128 x i8> [[TMP2]], 0
 // COMMON-NEXT:    ret [[STRUCT_V512UINT2]] [[DOTFCA_0_INSERT_I]]
 //
@@ -1668,6 +1048,7 @@ v1024uint1 test_concat_v1024uint1_4way(v256uint1 a, v256uint1 b, v256uint1 c, v2
 }
 
 // --- concat v512int2/v512uint2 ---
+//
 // COMMON-LABEL: define dso_local %struct.v512int2 @_Z25test_concat_v512int2_2way8v256int2S_(
 // COMMON-SAME: [[STRUCT_V256INT2:%.*]] [[A_COERCE:%.*]], [[STRUCT_V256INT2]] [[B_COERCE:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]

@@ -416,8 +416,52 @@ INTRINSIC(unsigned long long) concat(unsigned int a, unsigned int b) {
   return insert(set_uint64(a, 0), 1, b);
 }
 
+// Helpers of the extract, insert and set primitives below for an index that is
+// not a compile-time constant. The index only goes into shift amounts and
+// select masks, as branches on it would prevent the surrounding loop from being
+// pipelined.
+
+// Rotate a so that its byte at the given offset becomes byte 0.
+INTRINSIC(v16int32) rotate_512(v16int32 a, int offset) {
+  return __builtin_aie4_vshift_I512_I512(a, a, 0, offset);
+}
+
+// Take the lanes of b whose mask bit is set and the other lanes of a.
+INTRINSIC(v16int32) select_512(v16int32 a, v16int32 b, unsigned int mask) {
+  return __builtin_aie4_vadd32_mask_512(a, b, __SIGN_UNSIGNED, VSEL, mask,
+                                        FP32_PAR_ORDER);
+}
+
+// Apply the same mask to both halves.
+INTRINSIC(v32int32) select_1024(v32int32 a, v32int32 b, unsigned int mask) {
+  v16int32 a_lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+  v16int32 a_hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+  v16int32 b_lo = __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+  v16int32 b_hi = __builtin_shufflevector(b, b, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+  v16int32 lo = select_512(a_lo, b_lo, mask);
+  v16int32 hi = select_512(a_hi, b_hi, mask);
+  return __builtin_shufflevector(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+                                 24, 25, 26, 27, 28, 29, 30, 31);
+}
+
+// Copy b to all the 128-bit subvectors.
+INTRINSIC(v16int32) broadcast_128_512(v4int32 b) {
+  v16int32 tmp = __builtin_shufflevector(b, b, 0, 1, 2, 3, -1, -1, -1, -1, -1,
+                                         -1, -1, -1, -1, -1, -1, -1);
+  return __builtin_aie4_vextract_broadcast128_I512(tmp, 0);
+}
+
 // Generic extract primitives
 INTRINSIC(v8int32) extract_256_512(v16int32 a, int idx) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 tmp = rotate_512(a, (idx & 1) * 32);
+    return __builtin_shufflevector(tmp, tmp, 0, 1, 2, 3, 4, 5, 6, 7);
+  }
   if (idx % 2 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7);
   else
@@ -425,6 +469,13 @@ INTRINSIC(v8int32) extract_256_512(v16int32 a, int idx) {
 }
 
 INTRINSIC(v16int32) extract_512_1024(v32int32 a, int idx) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16int32 hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+    return select_512(lo, hi, -(idx & 1));
+  }
   if (idx % 2 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
                                    12, 13, 14, 15);
@@ -434,6 +485,8 @@ INTRINSIC(v16int32) extract_512_1024(v32int32 a, int idx) {
 }
 
 INTRINSIC(v8int32) extract_256_1024(v32int32 a, int idx) {
+  if (!__builtin_constant_p(idx))
+    return extract_256_512(extract_512_1024(a, idx >> 1), idx);
   if (idx % 4 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7);
   if (idx % 4 == 1)
@@ -445,6 +498,13 @@ INTRINSIC(v8int32) extract_256_1024(v32int32 a, int idx) {
 }
 
 INTRINSIC(v16acc64) extract_ACC1024_ACC2048(v32acc64 a, int idx) {
+  if (!__builtin_constant_p(idx)) {
+    v16acc64 lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16acc64 hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+    return select_1024(lo, hi, -(idx & 1));
+  }
   if (idx % 2 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
                                    12, 13, 14, 15);
@@ -454,6 +514,8 @@ INTRINSIC(v16acc64) extract_ACC1024_ACC2048(v32acc64 a, int idx) {
 }
 
 INTRINSIC(v8acc64) extract_ACC512_ACC2048(v32acc64 a, int idx) {
+  if (!__builtin_constant_p(idx))
+    return extract_512_1024(extract_ACC1024_ACC2048(a, idx >> 1), idx);
   if (idx % 4 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7);
   if (idx % 4 == 1)
@@ -466,6 +528,11 @@ INTRINSIC(v8acc64) extract_ACC512_ACC2048(v32acc64 a, int idx) {
 
 // Generic insert primitives
 INTRINSIC(v16int32) insert_256_512(v16int32 a, int idx, v8int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 tmp = __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1,
+                                           2, 3, 4, 5, 6, 7);
+    return select_512(a, tmp, 0xffu << ((idx & 1) * 8));
+  }
   v8int32 undef;
   v16int32 tmp = __builtin_shufflevector(b, undef, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
                                          10, 11, 12, 13, 14, 15);
@@ -478,6 +545,17 @@ INTRINSIC(v16int32) insert_256_512(v16int32 a, int idx, v8int32 b) {
 }
 
 INTRINSIC(v32int32) insert_512_1024(v32int32 a, int idx, v16int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16int32 hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+    lo = select_512(b, lo, -(idx & 1));
+    hi = select_512(hi, b, -(idx & 1));
+    return __builtin_shufflevector(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                   23, 24, 25, 26, 27, 28, 29, 30, 31);
+  }
   v16int32 undef;
   v32int32 tmp = __builtin_shufflevector(
       b, undef, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
@@ -493,6 +571,20 @@ INTRINSIC(v32int32) insert_512_1024(v32int32 a, int idx, v16int32 b) {
 }
 
 INTRINSIC(v32int32) insert_256_1024(v32int32 a, int idx, v8int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16int32 hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+    v16int32 tmp = __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1,
+                                           2, 3, 4, 5, 6, 7);
+    unsigned int mask = 0xffu << ((idx & 3) * 8);
+    lo = select_512(lo, tmp, mask);
+    hi = select_512(hi, tmp, mask >> 16);
+    return __builtin_shufflevector(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                   23, 24, 25, 26, 27, 28, 29, 30, 31);
+  }
   v8int32 undef_256;
   v16int32 undef_512;
   v16int32 tmp_512 = __builtin_shufflevector(b, undef_256, 0, 1, 2, 3, 4, 5, 6,
@@ -520,6 +612,12 @@ INTRINSIC(v32int32) insert_256_1024(v32int32 a, int idx, v8int32 b) {
 
 // Generic 128-bit insert primitives
 INTRINSIC(v8int32) insert_128_256(v8int32 a, int idx, v4int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 tmp = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, -1, -1,
+                                           -1, -1, -1, -1, -1, -1);
+    tmp = select_512(tmp, broadcast_128_512(b), 0xfu << ((idx & 1) * 4));
+    return __builtin_shufflevector(tmp, tmp, 0, 1, 2, 3, 4, 5, 6, 7);
+  }
   v4int32 undef;
   v8int32 tmp = __builtin_shufflevector(b, undef, 0, 1, 2, 3, 4, 5, 6, 7);
   if (idx % 2 == 0)
@@ -529,6 +627,8 @@ INTRINSIC(v8int32) insert_128_256(v8int32 a, int idx, v4int32 b) {
 }
 
 INTRINSIC(v16int32) insert_128_512(v16int32 a, int idx, v4int32 b) {
+  if (!__builtin_constant_p(idx))
+    return select_512(a, broadcast_128_512(b), 0xfu << ((idx & 3) * 4));
   v4int32 undef_128;
   v8int32 undef_256;
   v8int32 tmp_256 =
@@ -551,6 +651,11 @@ INTRINSIC(v16int32) insert_128_512(v16int32 a, int idx, v4int32 b) {
 
 // Generic 128-bit set primitives
 INTRINSIC(v8int32) set_128_256(int idx, v4int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    v16int32 tmp = broadcast_128_512(b);
+    return __builtin_shufflevector(tmp, tmp, 0, 1, 2, 3, 4, 5, 6, 7);
+  }
   v4int32 tmp;
   if (idx % 2 == 0)
     return __builtin_shufflevector(b, tmp, 0, 1, 2, 3, 4, 5, 6, 7);
@@ -559,6 +664,10 @@ INTRINSIC(v8int32) set_128_256(int idx, v4int32 b) {
 }
 
 INTRINSIC(v16int32) set_128_512(int idx, v4int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return broadcast_128_512(b);
+  }
   v4int32 tmp;
   v8int32 tmp2;
   v8int32 tmp3;
@@ -597,6 +706,17 @@ concat_128_512(v4int32 a0, v4int32 a1, v4int32 a2, v4int32 a3) {
 }
 
 INTRINSIC(v32acc64) insert_ACC1024_ACC2048(v32acc64 a, int idx, v16acc64 b) {
+  if (!__builtin_constant_p(idx)) {
+    v16acc64 lo = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16acc64 hi = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23,
+                                          24, 25, 26, 27, 28, 29, 30, 31);
+    lo = select_1024(b, lo, -(idx & 1));
+    hi = select_1024(hi, b, -(idx & 1));
+    return __builtin_shufflevector(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                   23, 24, 25, 26, 27, 28, 29, 30, 31);
+  }
   v32acc64 tmp = __builtin_shufflevector(
       b, b, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, -1, -1, -1,
       -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1);
@@ -612,6 +732,24 @@ INTRINSIC(v32acc64) insert_ACC1024_ACC2048(v32acc64 a, int idx, v16acc64 b) {
 }
 
 INTRINSIC(v32acc64) insert_ACC512_ACC2048(v32acc64 a, int idx, v8acc64 b) {
+  if (!__builtin_constant_p(idx)) {
+    v8acc64 a0 = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7);
+    v8acc64 a1 = __builtin_shufflevector(a, a, 8, 9, 10, 11, 12, 13, 14, 15);
+    v8acc64 a2 = __builtin_shufflevector(a, a, 16, 17, 18, 19, 20, 21, 22, 23);
+    v8acc64 a3 = __builtin_shufflevector(a, a, 24, 25, 26, 27, 28, 29, 30, 31);
+    idx &= 3;
+    a0 = select_512(a0, b, -(idx == 0));
+    a1 = select_512(a1, b, -(idx == 1));
+    a2 = select_512(a2, b, -(idx == 2));
+    a3 = select_512(a3, b, -(idx == 3));
+    v16acc64 lo = __builtin_shufflevector(a0, a1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    v16acc64 hi = __builtin_shufflevector(a2, a3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                          10, 11, 12, 13, 14, 15);
+    return __builtin_shufflevector(lo, hi, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+                                   23, 24, 25, 26, 27, 28, 29, 30, 31);
+  }
   v16acc64 tmp_1024 = __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, -1,
                                               -1, -1, -1, -1, -1, -1, -1);
   v32acc64 tmp_2048 = __builtin_shufflevector(
@@ -637,6 +775,11 @@ INTRINSIC(v32acc64) insert_ACC512_ACC2048(v32acc64 a, int idx, v8acc64 b) {
 
 // Generic set primitives
 INTRINSIC(v16int32) set_256_512(int idx, v8int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4,
+                                   5, 6, 7);
+  }
   v8int32 tmp;
   if (idx % 2 == 0)
     return __builtin_shufflevector(b, tmp, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
@@ -647,6 +790,12 @@ INTRINSIC(v16int32) set_256_512(int idx, v8int32 b) {
 }
 
 INTRINSIC(v32int32) set_512_1024(int idx, v16int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                   10, 11, 12, 13, 14, 15);
+  }
   v16int32 tmp;
   if (idx % 2 == 0)
     return __builtin_shufflevector(b, tmp, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
@@ -659,6 +808,12 @@ INTRINSIC(v32int32) set_512_1024(int idx, v16int32 b) {
 }
 
 INTRINSIC(v32int32) set_256_1024(int idx, v8int32 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4,
+                                   5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3,
+                                   4, 5, 6, 7);
+  }
   v8int32 tmp;
   v16int32 tmp2;
   v16int32 tmp3;
@@ -692,6 +847,12 @@ INTRINSIC(v32int32) set_256_1024(int idx, v8int32 b) {
 }
 
 INTRINSIC(v32acc64) set_ACC1024_ACC2048(int idx, v16acc64 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+                                   12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
+                                   10, 11, 12, 13, 14, 15);
+  }
   if (idx % 2 == 0)
     return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
                                    12, 13, 14, 15, -1, -1, -1, -1, -1, -1, -1,
@@ -703,6 +864,12 @@ INTRINSIC(v32acc64) set_ACC1024_ACC2048(int idx, v16acc64 b) {
 }
 
 INTRINSIC(v32acc64) set_ACC512_ACC2048(int idx, v8acc64 b) {
+  if (!__builtin_constant_p(idx)) {
+    // The other subvectors are undefined.
+    return __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3, 4,
+                                   5, 6, 7, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1, 2, 3,
+                                   4, 5, 6, 7);
+  }
   v16acc64 tmp = __builtin_shufflevector(b, b, 0, 1, 2, 3, 4, 5, 6, 7, -1, -1,
                                          -1, -1, -1, -1, -1, -1);
 
@@ -1770,6 +1937,12 @@ INTRINSIC(v32acc64) concat(v16acc64 a0, v16acc64 a1) {
 
 // Generic 128-bit extract primitives
 INTRINSIC(v4int32) extract_128_256(v8int32 a, int idx) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 tmp = __builtin_shufflevector(a, a, 0, 1, 2, 3, 4, 5, 6, 7, -1, -1,
+                                           -1, -1, -1, -1, -1, -1);
+    tmp = rotate_512(tmp, (idx & 1) * 16);
+    return __builtin_shufflevector(tmp, tmp, 0, 1, 2, 3);
+  }
   if (idx % 2 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3);
   else
@@ -1777,6 +1950,10 @@ INTRINSIC(v4int32) extract_128_256(v8int32 a, int idx) {
 }
 
 INTRINSIC(v4int32) extract_128_512(v16int32 a, int idx) {
+  if (!__builtin_constant_p(idx)) {
+    v16int32 tmp = rotate_512(a, (idx & 3) * 16);
+    return __builtin_shufflevector(tmp, tmp, 0, 1, 2, 3);
+  }
   if (idx % 4 == 0)
     return __builtin_shufflevector(a, a, 0, 1, 2, 3);
   if (idx % 4 == 1)
