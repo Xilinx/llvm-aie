@@ -1,0 +1,62 @@
+# NOTE: Test for AIERegDefUseTracker - crSRSMode saved and restored in a loop
+# This file is licensed under the Apache License v2.0 with LLVM Exceptions.
+# See https://llvm.org/LICENSE.txt for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
+
+# RUN: llc -verify-machineinstrs --mtriple=aie2ps -O2 \
+# RUN:   --start-before=postmisched %s \
+# RUN:   --aie-postpipeliner-vreg-mode=1 \
+# RUN:   --aie-postpipeliner-phys-mode=0 \
+# RUN:   --debug-only=aie-reg-liverange \
+# RUN:   --aie-test-regdefuse-tracker \
+# RUN:   --aie-simplify-reserved-regs \
+# RUN:   -o /dev/null 2>&1 | FileCheck %s
+# REQUIRES: asserts
+
+# Test 21: crSRSMode saved and restored around two SRS modes in a loop
+#
+# Unlike test 15, the loop saves the mode before writing it and restores it
+# after the SRS operations. The save reads the value that the previous
+# iteration restored, and the exit reads the restored value: crSRSMode, which
+# no live-in or live-out list records, carries a value across iterations. It is
+# live-in and live-out, so its ranges stay physical and the restore stays last.
+#
+# CHECK-DAG: Reject: base register not fully defined in block:   - LR#{{[0-9]+}} Base=crSRSMode defs=1 uses=0 [RESERVED] firstDef: $crsrsmode = MOV_alu_mv_mv_mv_sc_r killed $r1
+# CHECK-DAG: Reject: base register not fully defined in block:   - LR#{{[0-9]+}} Base=crSRSMode defs=0 uses=1
+# CHECK: FINAL LIVE RANGES
+# CHECK-NOT: for crSRSMode
+
+---
+name:            test_crsrsmode_save_restore
+alignment:       16
+tracksRegLiveness: true
+body:             |
+  bb.0:
+    successors: %bb.1
+    liveins: $r2, $cml0, $dm5, $s1, $s2
+
+    $lc = ADD_NC_add_lc_ri $r2, 0
+    MOVXM_lng_cg_ls_abs %bb.1, implicit-def $ls
+    MOVXM_lng_cg_le_abs <mcsymbol .L_LEnd0>, implicit-def $le
+    $crsrsmode = MOVX_mvx_cr_imm 0
+
+  bb.1 (align 16):
+    successors: %bb.1, %bb.2
+    liveins: $cml0, $dm5, $s1, $s2
+
+    $r1 = MOV_alu_mv_mv_mv_r_sc $crsrsmode
+    $crsrsmode = MOVX_mvx_cr_imm 0
+    $x0 = VSRS_2x_mv_x_srs_cm_srsSign1 $cml0, $s1, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $crsrsmode = MOVX_mvx_cr_imm 1
+    $x0 = VSRS_4x_mv_x_srs_dm_srsSign1 $dm5, $s2, implicit-def dead $srsrs_of, implicit $crrnd, implicit $crsrsmode, implicit $crsat, implicit $srssign1
+    $crsrsmode = MOV_alu_mv_mv_mv_sc_r killed $r1
+    PseudoLoopEnd <mcsymbol .L_LEnd0>, %bb.1
+
+  bb.2 (align 16):
+
+    RET implicit $lr
+    DelayedSchedBarrier implicit $crsrsmode
+
+...
