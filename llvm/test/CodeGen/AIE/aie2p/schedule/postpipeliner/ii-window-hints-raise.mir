@@ -60,14 +60,16 @@ body:             |
   ; HINT-NEXT: Function:        res_mii_above_60_maxii
   ; HINT-NEXT: Args:
   ; HINT-NEXT:   - String:          Schedule found
-  ; HINT-NEXT:   - Pipeliner:       loop-aware
-  ; HINT-NEXT:   - II:              '70'
-  ; HINT-NEXT:   - NS:              '1'
+  ; HINT-NEXT:   - Pipeliner:       postpipeliner
+  ; HINT-NEXT:   - II:              '62'
+  ; HINT-NEXT:   - NS:              '2'
   ; HINT-NEXT:   - Loop:            bb.1.for.body
   ; HINT-NEXT:   - Prologue:        bb.0.entry
-  ; HINT-NEXT:   - PrologueBundles: '3'
+  ; HINT-NEXT:   - PrologueBundles: '62'
   ; HINT-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; HINT-NEXT:   - EpilogueBundles: '6'
+  ; HINT-NEXT:   - EpilogueBundles: '13'
+  ; HINT-NEXT:   - VregMode:        Physical
+  ; HINT-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_186_1_0_NodeNum
   ; HINT-NEXT: ...
   ; DEFAULT: --- !Passed
   ; DEFAULT-NEXT: Pass:            pipeliner
@@ -177,14 +179,16 @@ body:             |
   ; HINT-NEXT: Function:        long_chain_maxtry
   ; HINT-NEXT: Args:
   ; HINT-NEXT:   - String:          Schedule found
-  ; HINT-NEXT:   - Pipeliner:       loop-aware
-  ; HINT-NEXT:   - II:              '57'
-  ; HINT-NEXT:   - NS:              '1'
+  ; HINT-NEXT:   - Pipeliner:       postpipeliner
+  ; HINT-NEXT:   - II:              '29'
+  ; HINT-NEXT:   - NS:              '2'
   ; HINT-NEXT:   - Loop:            bb.1.for.body
   ; HINT-NEXT:   - Prologue:        bb.0.entry
-  ; HINT-NEXT:   - PrologueBundles: '3'
+  ; HINT-NEXT:   - PrologueBundles: '29'
   ; HINT-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-  ; HINT-NEXT:   - EpilogueBundles: '6'
+  ; HINT-NEXT:   - EpilogueBundles: '33'
+  ; HINT-NEXT:   - VregMode:        Physical
+  ; HINT-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_87_1_0_NodeNum
   ; HINT-NEXT: ...
   ; DEFAULT: --- !Passed
   ; DEFAULT-NEXT: Pass:            pipeliner

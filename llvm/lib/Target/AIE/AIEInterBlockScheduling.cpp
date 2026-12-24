@@ -1148,8 +1148,8 @@ SchedulingStage InterBlockScheduling::updateScheduling(BlockState &BS) {
       }
 
       const int ResMII = PostSWP.getResMII(*BS.TheBlock);
-      const int StartII = std::max(ResMII, PostPipelinerMinII.getValue());
-      if (StartII <= PostPipelinerMaxII) {
+      const int StartII = std::max(ResMII, BS.getMinII());
+      if (StartII <= BS.getMaxII()) {
         BS.FixPoint.II = StartII;
         BS.FixPoint.IITries = 1;
         return SchedulingStage::Pipelining;
@@ -1186,8 +1186,8 @@ SchedulingStage InterBlockScheduling::updatePipelining(BlockState &BS) {
   // We progressed through all pipeliner modes and failed.
   // Try a larger II.
   // We cut off at larger IIs to prevent excessive compilation time.
-  if (++BS.FixPoint.II <= PostPipelinerMaxII &&
-      ++BS.FixPoint.IITries <= PostPipelinerMaxTryII) {
+  if (++BS.FixPoint.II <= BS.getMaxII() &&
+      ++BS.FixPoint.IITries <= BS.getMaxIITries()) {
     BS.FixPoint.PipelinerMode = firstPipelinerMode();
     if (BS.FixPoint.PipelinerMode != PostPipelinerMode::None) {
       return SchedulingStage::Pipelining;
@@ -2156,6 +2156,10 @@ void BlockState::setBlockProperties() {
   IsSafeToIgnoreMemDeps = OuterLoopContext.has_value()
                               ? true
                               : Overrides.get(PostSchedIgnoreMemoryDeps);
+
+  MinII = Overrides.get(PostPipelinerMinII);
+  MaxII = Overrides.get(PostPipelinerMaxII);
+  MaxIITries = Overrides.get(PostPipelinerMaxTryII);
 }
 
 InterBlockEdges *BlockState::getLoopSelfEdge() {

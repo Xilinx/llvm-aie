@@ -697,7 +697,12 @@ determined by:
   loop (e.g., accumulator feedback chains)
 
 MII = max(Resource MII, Recurrence MII). The pipeliner tries to find a
-schedule at MII; if it fails it increments II and retries.
+schedule at MII; if it fails it increments II and retries. The post-RA
+pipeliner gives up after trying 20 IIs (`aie-postpipeliner-maxtry-ii`) or
+above II 60 (`aie-postpipeliner-maxii`), so a loop whose resource MII is
+above 60 stays unpipelined. Each II tried costs compile time; to search
+further for one loop, use the hints of these options, e.g.
+`#pragma clang loop hint(aie-postpipeliner-maxii, 80)`.
 
 **NS (Number of Stages)**: How many overlapping iterations are in
 flight. More stages = more overlap but also more prologue/epilogue
@@ -1599,6 +1604,8 @@ Args:
 `Pipeliner: loop-aware` and `NS: 1`. Common causes of that outcome:
 - Minimum trip count too low for the stage count (add
   `min_iteration_count`)
+- No schedule within the post-RA pipeliner's II search (see
+  [Key concepts](#key-concepts))
 - Resource conflicts that prevent any valid II
 - Register pressure too high (loop body too complex)
 
