@@ -64,15 +64,19 @@ MachineInstr *findFlagAccess(MachineInstr &Reader, MachineInstr &Dest,
                              const MCInstrDesc &FusedDesc,
                              const MCInstrDesc *DestDesc);
 
-/// \return the control registers that \p MF accesses itself, before instruction
+/// The control registers that a function accesses itself, before instruction
 /// selection: with a set_ctrl_reg or get_ctrl_reg, or with inline assembly or
 /// one of an unknown index, which may access any of them. Calls do not count:
 /// a callee may only rely on the registers that hold a value across calls.
-BitVector getCtrlRegsAccessedByFunction(const MachineFunction &MF);
+struct CtrlRegsUsedByFunction {
+  BitVector Accessed;
+  /// As above, except that inline assembly only writes the registers that it
+  /// defines.
+  BitVector Written;
+};
 
-/// \return the control registers that \p MF may write itself, as above, except
-/// that inline assembly only writes the registers that it defines.
-BitVector getCtrlRegsWrittenByFunction(const MachineFunction &MF);
+/// \return the control registers that \p MF accesses and writes itself.
+CtrlRegsUsedByFunction getCtrlRegsUsedByFunction(const MachineFunction &MF);
 
 /// \return the control registers that \p FusedDesc reads and that the program
 /// may write between \p Reader and \p Dest: those written in between, or all of
