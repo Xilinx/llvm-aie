@@ -195,6 +195,7 @@ add_llvm_target(AIECodeGen
    AIEPostSelectOptimize.cpp
    AIEPseudoBranchExpansion.cpp
    AIEPtrModOptimizer.cpp
+   AIERedundantCtrlRegWrites.cpp
    AIERegClassConstrainer.cpp
    AIERegDefUseTracker.cpp
    AIEScarceRegScheduling.cpp

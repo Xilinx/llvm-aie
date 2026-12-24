@@ -207,7 +207,7 @@ define dso_local void @conv2d(i32 %0, ptr %add.ptr3, ptr %cond, ptr %cond.i, ptr
 ; ASM-NEXT:    vlda x0, [p4], #64; nopb ; padds.3d [p0], d0; nopxm ; vmac dm0, dm0, x6, x0, r8
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
 ; ASM-NEXT:    vlda x2, [p4], #64; nopb ; movs dj0, r22; nopx ; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
-; ASM-NEXT:    vlda x0, [p4], #64; nopb ; movs m0, r17; movx crsrsmode, #0; mov s0, r3; vmac dm0, dm0, x6, x0, r8
+; ASM-NEXT:    vlda x0, [p4], #64; nopb ; movs m0, r17; nopx ; mov s0, r3; vmac dm0, dm0, x6, x0, r8
 ; ASM-NEXT:    lda p6, [sp, #-60]; nopb ; nopx ; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    lda r8, [sp, #-64]; mov srssign0, r4; vmac dm0, dm0, x6, x0, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    paddxm [sp], #-64; vshuffle x6, x4, x4, r6; vmac dm1, dm1, x6, x2, r8
