@@ -49,11 +49,11 @@ inline int ext_w32(int a, int idx, unsigned int elems, int step,
   return ((a << (32 - (idx + 1) * step)) >> (32 - step));
 }
 
-inline int ext_w64(mask64 a_, int idx, unsigned int elems, int step,
+inline int ext_w64(mask64 a, int idx, unsigned int elems, int step,
                    unsigned int elem_mask) {
-  long long a = (long long)(a_);
-  idx = get_idx(idx, elems);
-  return ((v2int32)((a >> (idx * step)) & elem_mask))[0];
+  int bit = get_idx(idx, elems) * step;
+  int word = ((v2int32)a)[bit >> 5];
+  return (word << (32 - step - (bit & 31))) >> (32 - step);
 }
 
 inline unsigned int ext_u32(unsigned int a, int idx, unsigned int elems,
