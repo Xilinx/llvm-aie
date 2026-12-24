@@ -71,6 +71,19 @@ body:             |
   ; HINT-NEXT:   - VregMode:        Physical
   ; HINT-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_186_1_0_NodeNum
   ; HINT-NEXT: ...
+  ; DEFAULT: --- !Missed
+  ; DEFAULT-NEXT: Pass:            postpipeliner
+  ; DEFAULT-NEXT: Name:            MaxIIExceeded
+  ; DEFAULT-NEXT: Function:        res_mii_above_60_maxii
+  ; DEFAULT-NEXT: Args:
+  ; DEFAULT-NEXT:   - String:          'loop '
+  ; DEFAULT-NEXT:   - Loop:            bb.1.for.body
+  ; DEFAULT-NEXT:   - String:          ' not pipelined: '
+  ; DEFAULT-NEXT:   - String:          'ResMII '
+  ; DEFAULT-NEXT:   - ResMII:          '62'
+  ; DEFAULT-NEXT:   - String:          ' > aie-postpipeliner-maxii '
+  ; DEFAULT-NEXT:   - MaxII:           '60'
+  ; DEFAULT-NEXT: ...
   ; DEFAULT: --- !Passed
   ; DEFAULT-NEXT: Pass:            pipeliner
   ; DEFAULT-NEXT: Name:            schedule

@@ -1604,8 +1604,9 @@ Args:
 `Pipeliner: loop-aware` and `NS: 1`. Common causes of that outcome:
 - Minimum trip count too low for the stage count (add
   `min_iteration_count`)
-- No schedule within the post-RA pipeliner's II search (see
-  [Key concepts](#key-concepts))
+- Resource MII above the largest II the post-RA pipeliner tries (reported
+  under `-Rpass-missed=postpipeliner`), or no schedule within its II
+  search (see [Key concepts](#key-concepts))
 - Resource conflicts that prevent any valid II
 - Register pressure too high (loop body too complex)
 
@@ -1739,13 +1740,14 @@ flags in the last column below.
 |-------------------------|--------------------------|----------|------------------------------------------------------------------------|-------------------------------------------|
 | `pipeliner`             | `schedule`               | Passed   | II, NS, prologue/epilogue bundles; `Pipeliner` field names the scheduler | `-Rpass=pipeliner`                      |
 | `postpipeliner`         | `VersionGuardUnpatched`  | Missed   | Versioned loop was pipelined but its runtime guard could not be patched | `-Rpass-missed=postpipeliner`            |
+| `postpipeliner`         | `MaxIIExceeded`          | Missed   | Loop was not tried because its II search starts above `aie-postpipeliner-maxii` | `-Rpass-missed=postpipeliner`    |
 | `aie-hardware-loops`    | `analysis`               | Analysis | Per-loop ZOL conversion result (`Zero-Overhead-Loop: true/false`)      | `-Rpass-analysis=aie-hardware-loops`      |
 | `aie-asm-printer`       | `analysis`               | Analysis | Per-block `BundleCount` and `ByteCount`                                | `-Rpass-analysis=aie-asm-printer`         |
 | `aie-multi-slot-pseudo` | `missing-memory-bank`    | Missed   | Load reached the multi-slot materializer without a DM bank annotation  | `-Rpass-missed=aie-multi-slot-pseudo`     |
 
 A loop that was not software-pipelined still appears under
 `-Rpass=pipeliner` with `Pipeliner: loop-aware` and `NS: 1`. The
-`postpipeliner` Missed remark fires only when a versioned loop's
+`VersionGuardUnpatched` remark fires only when a versioned loop's
 runtime guard could not be patched after pipelining.
 
 For the YAML record (recommended for CI / postmortem analysis),

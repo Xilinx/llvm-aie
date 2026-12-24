@@ -6,6 +6,10 @@
 # (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 
 # RUN: llc -verify-machineinstrs --mtriple=aie2p %s --start-before=postmisched -pass-remarks-output=- -pass-remarks-filter=pipeliner -o /dev/null | FileCheck %s
+# RUN: llc -verify-machineinstrs --mtriple=aie2p %s --start-before=postmisched --aie-postpipeliner-maxii=3 -pass-remarks-missed=postpipeliner -o /dev/null 2>&1 | FileCheck %s --check-prefix=MISSED --implicit-check-not=remark:
+
+# With a maximum II of 3, only the search of @minii starts above it.
+# MISSED: remark: {{.*}}not pipelined: aie-postpipeliner-minii 4 > aie-postpipeliner-maxii 3
 
 # The post-RA pipeliner's II search options (aie-postpipeliner-minii, -maxii,
 # -maxtry-ii) set per loop through llvm.loop.hint metadata. Every function
