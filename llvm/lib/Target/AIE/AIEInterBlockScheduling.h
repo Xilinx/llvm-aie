@@ -304,6 +304,13 @@ class BlockState {
   // will be loaded in a further iteration.
   bool IsSafeToIgnoreMemDeps = false;
 
+  // The limits of the post-RA pipeliner's II search: the values of the
+  // aie-postpipeliner-minii, -maxii and -maxtry-ii options for this loop, which
+  // loop hints can set.
+  int MinII = 0;
+  int MaxII = 0;
+  int MaxIITries = 0;
+
   // This holds an instance of the RegLiveRangeTracker for loops.
   std::unique_ptr<llvm::RegLiveRangeTracker> RegTracker;
 
@@ -412,6 +419,11 @@ public:
   int getScheduleLength() const;
 
   bool isSafeToIgnoreMemDeps() const { return IsSafeToIgnoreMemDeps; }
+
+  /// Limits of the post-RA pipeliner's II search.
+  int getMinII() const { return MinII; }
+  int getMaxII() const { return MaxII; }
+  int getMaxIITries() const { return MaxIITries; }
 
   /// Return the outer loop context if this block is an outer-loop pipelined
   /// loop latch.
