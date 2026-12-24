@@ -32,6 +32,7 @@
 #include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/ScheduleHazardRecognizer.h"
 #include <memory>
+#include <optional>
 
 namespace llvm::AIE {
 
@@ -275,6 +276,12 @@ class BlockState {
   /// Maintain the index of the region that is currently being updated.
   unsigned CurrentRegion = 0;
 
+  /// The empty regions before a scheduling boundary that starts the block and
+  /// after one that ends it. The machine scheduler skips them, unless the
+  /// post-pipeliner puts a SWP epilogue or prologue there.
+  std::optional<Region> EmptyTop;
+  std::optional<Region> EmptyBottom;
+
   /// Per-CFG-successor inter-block DDG edges. One entry per successor.
   /// An edge spans the predecessor's bottom region and the successor's top
   /// region. TopInsert and BottomInsert are both in that region only when
@@ -342,6 +349,13 @@ public:
     CurrentRegion = Regions.size();
     Regions.emplace_back(BB, RegionBegin, RegionEnd);
   }
+  /// Complete the regions once all of them are gathered: every block gets at
+  /// least one, and the skipped ones at its ends are remembered.
+  void finishGathering();
+  /// Called when the post-pipeliner has filled TopInsert or BottomInsert, so
+  /// that the region it will be scheduled in exists.
+  void addTopInsertRegion();
+  void addBottomInsertRegion();
   auto &getCurrentRegion() const { return Regions.at(CurrentRegion); }
   auto &getCurrentRegion() { return Regions[CurrentRegion]; }
   auto &getPostSWP() const { return *PostSWP; }
