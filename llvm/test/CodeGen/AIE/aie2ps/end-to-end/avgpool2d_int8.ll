@@ -85,9 +85,9 @@ define dso_local void @avgpool2d(ptr noalias %ifm_ptr, ptr noalias %ofm_ptr, ptr
 ; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wh1, unpacksign1; vshuffle x3, x11, x1, r4; vmac cml1, cml1, x5, x2,r8
 ; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x9, wl11, unpacksign1; vshift x11, x3, x1, r6; vmac cml6, cml6, x11, x2,r8
 ; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x11, wh11, unpacksign1; vshift x4, x4, x10, r16; vmul cml1, x7, x0,r8
-; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x7, wl1, unpacksign1; movx crsrsmode, #0; vshift x1, x4, x1, r0; vmul cml6, x10, x0,r8
-; ASM-NEXT:    vunpack x1, wh1, unpacksign1; add.nc ls, pc, #.LBB0_1; vshuffle x11, x5, x3, r2; vmac cml1, cml1, x10, x0,r8
-; ASM-NEXT:    vunpack x7, wl3, unpacksign1; add.nc le, pc, #.L_LEnd0; vshuffle x4, x5, x3, r4; vmac cml6, cml6, x4, x0,r8
+; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x7, wl1, unpacksign1; add.nc ls, pc, #.LBB0_1; vshift x1, x4, x1, r0; vmul cml6, x10, x0,r8
+; ASM-NEXT:    vunpack x1, wh1, unpacksign1; add.nc le, pc, #.L_LEnd0; vshuffle x11, x5, x3, r2; vmac cml1, cml1, x10, x0,r8
+; ASM-NEXT:    vunpack x7, wl3, unpacksign1; movx crsrsmode, #0; vshuffle x4, x5, x3, r4; vmac cml6, cml6, x4, x0,r8
 ; ASM-NEXT:    vst.srs.4x cml1, s0, srssign1, [p1], #32; vunpack x3, wh3, unpacksign1; add.nc lc, r18, #-2; vshift x1, x4, x3, r6; vmac cml1, cml1, x10, x2,r8
 ; ASM-NEXT:  .LBB0_1: // %for.body
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1

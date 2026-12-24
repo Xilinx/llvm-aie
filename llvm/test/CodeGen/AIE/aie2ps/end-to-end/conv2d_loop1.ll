@@ -105,7 +105,7 @@ define dso_local void @conv2d.for.body.i(i32 %0, ptr %add.ptr.i.i, ptr %add.ptr4
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: conv2d.for.body.i:
 ; ASM:       // %bb.0: // %newFuncRoot
-; ASM-NEXT:    paddxm [sp], #64; nopxm
+; ASM-NEXT:    paddxm [sp], #64; nopb ; nopx
 ; ASM-NEXT:    st p7, [sp, #-60] // 4-byte Folded Spill
 ; ASM-NEXT:    mova m0, #-68; mov p7, sp
 ; ASM-NEXT:    paddb [p7], m0
@@ -128,15 +128,15 @@ define dso_local void @conv2d.for.body.i(i32 %0, ptr %add.ptr.i.i, ptr %add.ptr4
 ; ASM-NEXT:    lda dn6, [p7], #-4
 ; ASM-NEXT:    lda r17, [p7], #-4
 ; ASM-NEXT:    lda m4, [p7], #-4
-; ASM-NEXT:    mov r23, r8
-; ASM-NEXT:    vlda.ups.2x cml3, s1, upssign1, [p3], #64; or r24, r10, r10; mov r25, r12
-; ASM-NEXT:    vlda.ups.2x cml1, s1, upssign1, [p4], #64; movx r16, #7; mov s1, r2
-; ASM-NEXT:    vlda.ups.2x cmh3, s1, upssign1, [p3], #64; movx r18, #64; mov s0, r1
-; ASM-NEXT:    vlda.ups.2x cmh1, s1, upssign1, [p4], #64; movs m5, p5; movx r12, #264; mov dc0, #0
-; ASM-NEXT:    vlda.ups.2x cml2, s1, upssign1, [p3], #64; vldb x2, [p0], m5; or r10, r3, r3; mov r20, p0; movs dc4, dc0
-; ASM-NEXT:    lda m3, [p7], #-4; vldb.3d x4, [p0], d0; movxm p5, #.LBB0_1
+; ASM-NEXT:    or r23, r8, r8; mov r24, r10
+; ASM-NEXT:    vlda.ups.2x cml3, s1, upssign1, [p3], #64; or r25, r12, r12; mov s1, r2
+; ASM-NEXT:    vlda.ups.2x cml1, s1, upssign1, [p4], #64; movx r16, #7; mov s0, r1
+; ASM-NEXT:    vlda.ups.2x cmh3, s1, upssign1, [p3], #64; movs m5, p5; movxm p5, #.LBB0_1
+; ASM-NEXT:    vlda.ups.2x cmh1, s1, upssign1, [p4], #64; movx r18, #64; mov dc0, #0
+; ASM-NEXT:    vlda.ups.2x cml2, s1, upssign1, [p3], #64; vldb x2, [p0], m5; movx r12, #264; mov r20, p0; movs dc4, dc0
+; ASM-NEXT:    lda m3, [p7], #-4; vldb.3d x4, [p0], d0; or r10, r3, r3; mov s2, r6
 ; ASM-NEXT:    lda dj3, [p7], #-4; movx crupsmode, #0; mov dc7, #0
-; ASM-NEXT:    lda dj7, [p7], #-4; movs dc3, dc7; add r0, r0, #-1; mov s2, r6
+; ASM-NEXT:    lda dj7, [p7], #-4; movs dc3, dc7; add r0, r0, #-1; mov srssign0, r7
 ; ASM-NEXT:    lda dn3, [p7, #0]; vldb.128 wl8, [p6, #0]; movx r2, #63; mov dc6, dc7; movs dc2, dc7
 ; ASM-NEXT:    lda dn7, [p7, #-4]; movs p7, p1; and r20, r20, r2; mov dc5, dc7
 ; ASM-NEXT:    vlda.ups.2x cml0, s1, upssign1, [p4], #64; vldb x1, [p7], #64; add r30, r20, #1; addm.nc r20, r0, #-1; movs dc1, dc7
@@ -168,9 +168,9 @@ define dso_local void @conv2d.for.body.i(i32 %0, ptr %add.ptr.i.i, ptr %add.ptr4
 ; ASM-NEXT:    vlda x4, [p7], #64; nopb ; nops ; nopx ; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:  // %bb.3: // %steady.stage1.bottom.and.stage0.top
 ; ASM-NEXT:    // in Loop: Header=BB0_1 Depth=1
-; ASM-NEXT:    vlda.ups.2x cml3, s1, upssign1, [p3], #64; paddb [p1], m6; nops ; nopx ; mov srssign0, r7; vmac dm0, dm0, x9, x4, r8
+; ASM-NEXT:    vlda.ups.2x cml3, s1, upssign1, [p3], #64; paddb [p1], m6; nops ; nopxm ; vmac dm0, dm0, x9, x4, r8
 ; ASM-NEXT:    vlda.ups.2x cml1, s1, upssign1, [p4], #64; paddb.3d [p1], d2; nops ; add r30, r22, #1; vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8
-; ASM-NEXT:    vlda.ups.2x cmh3, s1, upssign1, [p3], #64; movs p7, p1; nopx ; vmac dm1, dm1, x7, x4, r8
+; ASM-NEXT:    vlda.ups.2x cmh3, s1, upssign1, [p3], #64; nopb ; nopx ; movs p7, p1; vmac dm1, dm1, x7, x4, r8
 ; ASM-NEXT:    vlda.ups.2x cmh1, s1, upssign1, [p4], #64; vldb x1, [p7], #64; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:    vlda.ups.2x cml2, s1, upssign1, [p3], #64; vldb x10, [p7], #64; mov r0, dc6; vmac dm0, dm0, x9, x4, r8
 ; ASM-NEXT:    vlda.ups.2x cml0, s1, upssign1, [p4], #64; lshl r0, r0, r16; vshift.align x9, x9, s0, x6, r30; vmac dm4, dm3, x7, x11, r8
@@ -183,7 +183,7 @@ define dso_local void @conv2d.for.body.i(i32 %0, ptr %add.ptr.i.i, ptr %add.ptr4
 ; ASM-NEXT:    add r30, r0, #1
 ; ASM-NEXT:    vst.srs.4x dm7, s2, srssign0, [p2], m4; jnzd r20, r20, p5
 ; ASM-NEXT:    vst.srs.4x dm6, s2, srssign0, [p2], m7 // Delay Slot 5
-; ASM-NEXT:    vst.3d.srs.4x dm5, s2, srssign0, [p2], d3; vldb x6, [p0], m5; movx srssign0, #0; mov r3, p0 // Delay Slot 4
+; ASM-NEXT:    vst.3d.srs.4x dm5, s2, srssign0, [p2], d3; vldb x6, [p0], m5; mov r3, p0 // Delay Slot 4
 ; ASM-NEXT:    vlda.3d x6, [p0], d0 // Delay Slot 3
 ; ASM-NEXT:    vldb x11, [p7], #64; and r22, r3, r2; vshift.align x7, x7, s0, x3, r30; vmul dm4, x0, x8, r12 // Delay Slot 2
 ; ASM-NEXT:    vlda x4, [p7], #64; vshift.align x9, x9, s0, x5, r30 // Delay Slot 1
@@ -204,10 +204,10 @@ define dso_local void @conv2d.for.body.i(i32 %0, ptr %add.ptr.i.i, ptr %add.ptr4
 ; ASM-NEXT:  .L_LEnd0:
 ; ASM-NEXT:    vlda x4, [p7], #64; nopb ; nops ; nopx ; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:  // %bb.6: // %lastiter.stage1.bottom
-; ASM-NEXT:    lda p7, [sp, #-60]; movs m0, r17; vmac dm0, dm0, x9, x4, r8 // 4-byte Folded Reload
+; ASM-NEXT:    lda p7, [sp, #-60]; movs m0, r17; nopx ; vmac dm0, dm0, x9, x4, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    lda p6, [sp, #-64]; nopb ; movs dj0, r17; add r30, r22, #1; vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8 // 4-byte Folded Reload
-; ASM-NEXT:    paddxm [sp], #-64; or r12, r25, r25; mov srssign0, r7; vmac dm1, dm1, x7, x4, r8
-; ASM-NEXT:    or r10, r24, r24; vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
+; ASM-NEXT:    paddxm [sp], #-64; or r10, r24, r24; mov r12, r25; vmac dm1, dm1, x7, x4, r8
+; ASM-NEXT:    vshift.align x7, x7, s0, x6, r30; vmac dm2, dm2, x9, x11, r8
 ; ASM-NEXT:    vmac dm0, dm0, x9, x4, r8
 ; ASM-NEXT:    vshift.align x9, x9, s0, x6, r30; vmac dm3, dm3, x7, x11, r8
 ; ASM-NEXT:    mov s0, r6; vmac dm1, dm1, x7, x4, r8
