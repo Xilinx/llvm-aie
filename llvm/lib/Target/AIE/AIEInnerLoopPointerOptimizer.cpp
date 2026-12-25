@@ -87,6 +87,15 @@ ConstantInt *getConstantGEPLastIndex(const GetElementPtrInst *GEP) {
   return dyn_cast<ConstantInt>(GEP->getOperand(GEP->getNumOperands() - 1));
 }
 
+/// Returns the pointer \p V is an address-space cast of, looking through any
+/// number of casts. Value::stripPointerCasts() would also look through GEPs
+/// with a zero offset.
+const Value *stripAddrSpaceCasts(const Value *V) {
+  while (const auto *Cast = dyn_cast<AddrSpaceCastInst>(V))
+    V = Cast->getPointerOperand();
+  return V;
+}
+
 /// Returns true if \p V is used as a direct memory address (possibly through
 /// a transparent chain of AddrSpaceCasts) without an intervening GEP.
 /// This identifies Pattern 2 (load-base form) so that normalizePhiToLoadBase
@@ -475,10 +484,10 @@ bool AIEInnerLoopPointerOptimizer::normalizePhiToLoadBase(
     BackGEP->replaceAllUsesWith(&Phi);
     BackGEP->eraseFromParent();
 
-    // Adjust direct sibling GEPs for the shifted PHI. Variable-stride
-    // candidates have no siblings.
+    // Adjust the sibling GEPs rooted on the shifted PHI or on an address-space
+    // cast of it. Variable-stride candidates have no siblings.
     for (GetElementPtrInst *GEP : SiblingGEPs) {
-      if (GEP->getPointerOperand() != &Phi)
+      if (stripAddrSpaceCasts(GEP->getPointerOperand()) != &Phi)
         continue;
       const ConstantInt *const OldCI = getConstantGEPLastIndex(GEP);
       const int64_t NewOffset =
