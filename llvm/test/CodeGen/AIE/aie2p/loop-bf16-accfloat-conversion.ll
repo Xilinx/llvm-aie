@@ -23,9 +23,13 @@ define void @step(ptr noalias %a, ptr noalias %b, ptr noalias %c, i32 %mode, ptr
 ; HWLOOP-SAME: ptr noalias [[A:%.*]], ptr noalias [[B:%.*]], ptr noalias [[C:%.*]], i32 [[MODE:%.*]], ptr noalias [[O:%.*]], i32 [[N:%.*]]) {
 ; HWLOOP-NEXT:  [[ENTRY:.*]]:
 ; HWLOOP-NEXT:    [[TABLE:%.*]] = call align 64 dereferenceable(64) ptr @get_table()
+; HWLOOP-NEXT:    [[SMAX:%.*]] = call i32 @llvm.smax.i32(i32 [[N]], i32 32)
+; HWLOOP-NEXT:    [[TMP0:%.*]] = add nsw i32 [[SMAX]], -1
+; HWLOOP-NEXT:    [[TMP1:%.*]] = lshr i32 [[TMP0]], 5
+; HWLOOP-NEXT:    [[TMP2:%.*]] = add nuw nsw i32 [[TMP1]], 1
+; HWLOOP-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[TMP2]])
 ; HWLOOP-NEXT:    br label %[[FOR_BODY:.*]]
 ; HWLOOP:       [[FOR_BODY]]:
-; HWLOOP-NEXT:    [[I:%.*]] = phi i32 [ 0, %[[ENTRY]] ], [ [[I_NEXT:%.*]], %[[FOR_BODY]] ]
 ; HWLOOP-NEXT:    [[A_I:%.*]] = phi ptr [ [[A]], %[[ENTRY]] ], [ [[A_NEXT:%.*]], %[[FOR_BODY]] ]
 ; HWLOOP-NEXT:    [[O_I:%.*]] = phi ptr [ [[O]], %[[ENTRY]] ], [ [[O_NEXT:%.*]], %[[FOR_BODY]] ]
 ; HWLOOP-NEXT:    [[BEFORE:%.*]] = load <32 x bfloat>, ptr [[B]], align 64
@@ -39,9 +43,8 @@ define void @step(ptr noalias %a, ptr noalias %b, ptr noalias %c, i32 %mode, ptr
 ; HWLOOP-NEXT:    store <32 x float> [[MAC_1]], ptr [[O_I]], align 64
 ; HWLOOP-NEXT:    [[A_NEXT]] = getelementptr inbounds nuw i8, ptr [[A_I]], i20 64
 ; HWLOOP-NEXT:    [[O_NEXT]] = getelementptr inbounds nuw i8, ptr [[O_I]], i20 128
-; HWLOOP-NEXT:    [[I_NEXT]] = add nuw nsw i32 [[I]], 32
-; HWLOOP-NEXT:    [[CMP:%.*]] = icmp slt i32 [[I_NEXT]], [[N]]
-; HWLOOP-NEXT:    br i1 [[CMP]], label %[[FOR_BODY]], label %[[EXIT:.*]]
+; HWLOOP-NEXT:    [[TMP3:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; HWLOOP-NEXT:    br i1 [[TMP3]], label %[[FOR_BODY]], label %[[EXIT:.*]]
 ; HWLOOP:       [[EXIT]]:
 ; HWLOOP-NEXT:    ret void
 ;
@@ -128,6 +131,16 @@ define void @end_pointer(ptr noalias %a, ptr %end, <4 x bfloat> %c, ptr noalias 
 ; HWLOOP-LABEL: define void @end_pointer(
 ; HWLOOP-SAME: ptr noalias [[A:%.*]], ptr [[END:%.*]], <4 x bfloat> [[C:%.*]], ptr noalias [[O:%.*]]) {
 ; HWLOOP-NEXT:  [[ENTRY:.*]]:
+; HWLOOP-NEXT:    [[A2:%.*]] = ptrtoint ptr [[A]] to i20
+; HWLOOP-NEXT:    [[END1:%.*]] = ptrtoint ptr [[END]] to i20
+; HWLOOP-NEXT:    [[TMP0:%.*]] = add nuw i20 [[A2]], 32
+; HWLOOP-NEXT:    [[UMAX:%.*]] = call i20 @llvm.umax.i20(i20 [[END1]], i20 [[TMP0]])
+; HWLOOP-NEXT:    [[TMP1:%.*]] = add i20 [[UMAX]], -1
+; HWLOOP-NEXT:    [[TMP2:%.*]] = sub i20 [[TMP1]], [[A2]]
+; HWLOOP-NEXT:    [[TMP3:%.*]] = zext i20 [[TMP2]] to i32
+; HWLOOP-NEXT:    [[TMP4:%.*]] = lshr i32 [[TMP3]], 5
+; HWLOOP-NEXT:    [[TMP5:%.*]] = add nuw nsw i32 [[TMP4]], 1
+; HWLOOP-NEXT:    call void @llvm.set.loop.iterations.i32(i32 [[TMP5]])
 ; HWLOOP-NEXT:    br label %[[FOR_BODY:.*]]
 ; HWLOOP:       [[FOR_BODY]]:
 ; HWLOOP-NEXT:    [[A_I:%.*]] = phi ptr [ [[A]], %[[ENTRY]] ], [ [[A_NEXT:%.*]], %[[FOR_BODY]] ]
@@ -140,8 +153,8 @@ define void @end_pointer(ptr noalias %a, ptr %end, <4 x bfloat> %c, ptr noalias 
 ; HWLOOP-NEXT:    store <32 x bfloat> [[AFTER]], ptr [[O_1]], align 64
 ; HWLOOP-NEXT:    [[A_NEXT]] = getelementptr inbounds nuw i8, ptr [[A_I]], i20 32
 ; HWLOOP-NEXT:    [[O_NEXT]] = getelementptr inbounds nuw i8, ptr [[O_I]], i20 128
-; HWLOOP-NEXT:    [[CMP:%.*]] = icmp ult ptr [[A_NEXT]], [[END]]
-; HWLOOP-NEXT:    br i1 [[CMP]], label %[[FOR_BODY]], label %[[EXIT:.*]]
+; HWLOOP-NEXT:    [[TMP6:%.*]] = call i1 @llvm.loop.decrement.i32(i32 1)
+; HWLOOP-NEXT:    br i1 [[TMP6]], label %[[FOR_BODY]], label %[[EXIT:.*]]
 ; HWLOOP:       [[EXIT]]:
 ; HWLOOP-NEXT:    ret void
 ;
