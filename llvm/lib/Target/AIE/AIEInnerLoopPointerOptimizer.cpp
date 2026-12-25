@@ -487,7 +487,10 @@ bool AIEInnerLoopPointerOptimizer::normalizePhiToLoadBase(
                         << OldCI->getSExtValue() << " -> " << NewOffset
                         << "\n");
       GEP->setOperand(GEP->getNumOperands() - 1,
-                      ConstantInt::get(OldCI->getType(), NewOffset));
+                      ConstantInt::getSigned(OldCI->getType(), NewOffset));
+      // Adding a negative offset wraps in the unsigned sense.
+      if (NewOffset < 0)
+        GEP->setNoWrapFlags(GEP->getNoWrapFlags().withoutNoUnsignedWrap());
     }
 
     // Insert the new back-edge advancement at the END of the body.
