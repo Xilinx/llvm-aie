@@ -184,10 +184,11 @@ LLVM_ABI bool sinkRegionForLoopNest(DomTreeNode *, AAResults *, LoopInfo *,
 /// guaranteed to execute in the loop, but are safe to speculatively execute.
 LLVM_ABI bool hoistRegion(DomTreeNode *, AAResults *, LoopInfo *,
                           DominatorTree *, AssumptionCache *,
-                          TargetLibraryInfo *, Loop *, MemorySSAUpdater &,
-                          ScalarEvolution *, ICFLoopSafetyInfo *,
-                          SinkAndHoistLICMFlags &, OptimizationRemarkEmitter *,
-                          bool, bool AllowSpeculation);
+                          TargetLibraryInfo *, TargetTransformInfo *, Loop *,
+                          MemorySSAUpdater &, ScalarEvolution *,
+                          ICFLoopSafetyInfo *, SinkAndHoistLICMFlags &,
+                          OptimizationRemarkEmitter *, bool,
+                          bool AllowSpeculation);
 
 /// Return true if the induction variable \p IV in a Loop whose latch is
 /// \p LatchBlock would become dead if the exit test \p Cond were removed.
