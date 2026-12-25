@@ -134,6 +134,9 @@ unsigned tryRegionAlignment(MultiBlockRegion &PadRegion, unsigned PadBytes,
         continue;
 
       AIE::MachineBundle Bundle = TII.getAIEMachineBundle(MI);
+      // A bundle without a VLIW format (inline asm) cannot be elongated.
+      if (Bundle.isStandalone())
+        continue;
       const VLIWFormat *Format = Bundle.getFormatOrNull();
       assert(Format);
       const unsigned BundleSize = Format->getSize();
@@ -365,11 +368,27 @@ void padRegions(std::vector<MultiBlockRegion> &AllRegions) {
   }
 }
 
+/// Take inline asm out of its bundle once alignment is done: it has no VLIW
+/// format, and the AsmPrinter emits a top-level INLINEASM itself.
+bool unbundleInlineAsm(MachineFunction &MF) {
+  bool Changed = false;
+  for (MachineBasicBlock &MBB : MF) {
+    for (MachineInstr &MI : make_early_inc_range(MBB)) {
+      if (!MI.isBundle() || !std::next(MI.getIterator())->isInlineAsm())
+        continue;
+      std::next(MI.getIterator())->unbundleFromPred();
+      MI.eraseFromParent();
+      Changed = true;
+    }
+  }
+  return Changed;
+}
+
 } // namespace
 
 bool AIEMachineAlignment::runOnMachineFunction(MachineFunction &MF) {
   if (SkipMachineAlignment)
-    return false;
+    return unbundleInlineAsm(MF);
   // This discards all of the MachineBasicBlock numbers and recomputes them.
   // This guarantees that the MBB numbers are sequential, dense, and match the
   // ordering of the blocks within the function.
@@ -420,6 +439,7 @@ bool AIEMachineAlignment::runOnMachineFunction(MachineFunction &MF) {
 
   verifyDistanceToLoopEnd(MF);
 
+  unbundleInlineAsm(MF);
   return true;
 }
 

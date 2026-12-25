@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIE4ISelLowering.h"
+#include "AIE4RegisterInfo.h"
 #include "AIEBaseSubtarget.h"
 #include "AIEMachineFunctionInfo.h"
 #include "MCTargetDesc/aie4/AIE4MCTargetDesc.h"
@@ -274,4 +275,13 @@ bool AIE4TargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
   default:
     return false;
   }
+}
+
+std::pair<unsigned, const TargetRegisterClass *>
+AIE4TargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
+                                                 StringRef Constraint,
+                                                 MVT VT) const {
+  if (Constraint == "r")
+    return std::make_pair(0U, &AIE4::eRRegClass);
+  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 }
