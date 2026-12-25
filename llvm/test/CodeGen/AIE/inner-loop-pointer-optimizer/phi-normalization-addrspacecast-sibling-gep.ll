@@ -29,16 +29,14 @@
 ;   %g1 = gep %cast,   4
 ;   %g2 = gep %cast2,  8
 ;   %g3 = gep %g2,     8   ; unchanged
-;
-; FIXME: %g1 and %g2 keep their offsets.
 
 ; CHECK-LABEL: define i32 @cast_sibling_gep
 ; CHECK:       entry:
 ; CHECK:         %ptr.shifted.init = getelementptr i8, ptr %init, i20 64
 ; CHECK:       loop:
 ; CHECK:         %ptr = phi ptr [ %ptr.shifted.init, %entry ], [ %ptr.back, %loop ]
-; CHECK:         %g1 = getelementptr inbounds i8, ptr addrspace(5) %cast, i20 68
-; CHECK:         %g2 = getelementptr inbounds i8, ptr %cast2, i20 72
+; CHECK:         %g1 = getelementptr inbounds i8, ptr addrspace(5) %cast, i20 4
+; CHECK:         %g2 = getelementptr inbounds i8, ptr %cast2, i20 8
 ; CHECK:         %g3 = getelementptr inbounds i8, ptr %g2, i20 8
 
 define i32 @cast_sibling_gep(ptr %init, i32 %n) {
