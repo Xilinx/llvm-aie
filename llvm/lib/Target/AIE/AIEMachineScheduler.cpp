@@ -369,7 +369,8 @@ void AIEPostRASchedStrategy::initializeBotScoreBoard() {
 
   // Populate the scoreboard from each successor block individually.
   // Scheduled successors have their top-region bundles replayed.
-  // unscheduled successors use the static depth of the successor nodes.
+  // unscheduled successors use the static depth of the successor nodes, up to
+  // the least number of cycles that the successor can take.
   // Empty and unknown successors are treated conservatively
   // (FirstBlockedCycle = 0).
   // The pipeline depth is the starting supremum: it is reduced as we see
@@ -400,6 +401,9 @@ void AIEPostRASchedStrategy::initializeBotScoreBoard() {
         // possibly occupy (i.e., from its static depth to FirstBlockedCycle-1).
         // InsertInCycle handles MultiSlotPseudo alternatives internally.
         DEBUG_BLOCKS(dbgs() << " Unscheduled Successor\n");
+        // The successor can end right after its longest dependence chain and
+        // the delay slots. The cycles after that are unknown.
+        int MinLength = 0;
         for (SUnit &SU : SE) {
           if (!SE.isPostBoundaryNode(&SU))
             continue;
@@ -407,10 +411,15 @@ void AIEPostRASchedStrategy::initializeBotScoreBoard() {
           if (!MI)
             continue;
           const int StaticDepth = SE.getPostDepths().getDistanceOr(&SU, 0);
+          if (!MachineBundle::isNoHazardMetaInstruction(MI->getOpcode())) {
+            const int DelaySlots = TheTII->getNumDelaySlots(*MI);
+            MinLength = std::max(MinLength, StaticDepth + 1 + DelaySlots);
+          }
           // Insert at every cycle from StaticDepth to FirstBlockedCycle-1.
           for (int C = StaticDepth; C < FirstBlockedCycle; C++)
             InsertInCycle(*MI, C);
         }
+        FirstBlockedCycle = std::min(FirstBlockedCycle, MinLength);
         continue;
       }
       DEBUG_BLOCKS(dbgs() << " Replay bundles\n");

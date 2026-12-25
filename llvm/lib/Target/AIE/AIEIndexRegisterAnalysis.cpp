@@ -18,9 +18,11 @@
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineOperand.h"
+#include "llvm/CodeGen/ScheduleDAG.h"
 #include "llvm/CodeGen/TargetRegisterInfo.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 #include "llvm/Support/Casting.h"
+#include "llvm/Support/CommandLine.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/WithColor.h"
 
@@ -28,6 +30,11 @@
 
 using namespace llvm;
 using namespace llvm::AIE;
+
+static cl::opt<bool> EnableRelaxedAccMatrixDeps(
+    "aie-relaxed-acc-matrix-deps", cl::Hidden, cl::init(true),
+    cl::desc("Remove false dependencies on accumulator matrix registers "
+             "when symbolic index analysis proves disjoint element access"));
 
 // Local alias matching IndexRegAnalysis::MIRegKey for use in the
 // file-scope helpers below.
@@ -834,4 +841,36 @@ bool IndexRegAnalysis::areAccessesDisjoint(
   if (!VB)
     return false;
   return areDisjoint(*VA, *VB, Domain);
+}
+
+bool IndexRegAnalysis::isFalseAccumulatorDep(
+    const SDep &Dep, const MachineInstr &MI, int Iter, int PredIter,
+    std::optional<IndexIterationDomain> Domain) const {
+  // Targets without index registers don't run the analysis.
+  if (!EnableRelaxedAccMatrixDeps || !TII)
+    return false;
+
+  const SDep::Kind K = Dep.getKind();
+  if (K != SDep::Anti && K != SDep::Output && K != SDep::Data)
+    return false;
+  const auto *TRI = MI.getMF()->getSubtarget().getRegisterInfo();
+  if (llvm::none_of(TII->getAccumulatorMatrixRegisters(), [&](MCPhysReg AR) {
+        return TRI->regsOverlap(Dep.getReg(), AR);
+      }))
+    return false;
+
+  const MachineInstr &PredMI = *Dep.getSUnit()->getInstr();
+  const auto IdxRegs = findIndexRegs(TII->getIndexRegisters(), MI);
+  const auto PredIdxRegs = findIndexRegs(TII->getIndexRegisters(), PredMI);
+  if (IdxRegs.empty() || PredIdxRegs.empty())
+    return false;
+
+  // Conservatively require every (idx, idx) pair to be provably disjoint.
+  // Instructions with multiple eI operands (e.g. MMAC with two indices) must
+  // agree on all pairings.
+  return llvm::all_of(IdxRegs, [&](MCRegister A) {
+    return llvm::all_of(PredIdxRegs, [&](MCRegister B) {
+      return areAccessesDisjoint(&MI, A, Iter, &PredMI, B, PredIter, Domain);
+    });
+  });
 }

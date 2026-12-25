@@ -65,11 +65,6 @@ static cl::opt<bool> EnableWAWStickyRegisters(
     "aie-pipeliner-waw-sticky-registers", cl::Hidden, cl::init(true),
     cl::desc("Apply sticky registers WAW dependency removal"));
 
-static cl::opt<bool> EnableRelaxedAccMatrixDeps(
-    "aie-relaxed-acc-matrix-deps", cl::Hidden, cl::init(true),
-    cl::desc("Remove false dependencies on accumulator matrix registers "
-             "when symbolic index analysis proves disjoint element access"));
-
 static cl::opt<bool> ForcePostPipeliner(
     "aie-force-postpipeliner",
     cl::desc(
@@ -1037,11 +1032,9 @@ class RelaxedAccumulatorAntiDeps : public ScheduleDAGMutation {
     const auto &IBS = Sched->getInterBlock();
     const auto &IdxAnalysis = IBS.getIndexRegAnalysis();
     const auto &ST = DAG->MF.getSubtarget<AIEBaseSubtarget>();
-    const auto *const TRI = ST.getRegisterInfo();
     const auto &TII = *ST.getInstrInfo();
-    ArrayRef<MCPhysReg> IndexRegs = TII.getIndexRegisters();
-    ArrayRef<MCPhysReg> AccRegs = TII.getAccumulatorMatrixRegisters();
-    if (IndexRegs.empty() || AccRegs.empty())
+    if (TII.getIndexRegisters().empty() ||
+        TII.getAccumulatorMatrixRegisters().empty())
       return;
 
     // Pipelined DAG detection: post-pipeliner lays out two copies of the
@@ -1051,65 +1044,31 @@ class RelaxedAccumulatorAntiDeps : public ScheduleDAGMutation {
     const auto &BS = IBS.getBlockState(DAG->getBB());
     const int NInstr = BS.getCurrentRegion().getFreeInstructions().size();
     const int NumSUs = DAG->SUnits.size();
-    const bool IsPipelined = NumSUs >= 2 * NInstr;
+    const bool IsPipelined = NInstr > 0 && NumSUs >= 2 * NInstr;
     auto IterationDomain = IdxAnalysis.getIterationDomain(DAG->getBB());
 
-    auto IterAndBase =
-        [&](const SUnit *S) -> std::pair<int, const MachineInstr *> {
-      if (!IsPipelined)
-        return {0, S->getInstr()};
-      // In a pipelined DAG, duplicated SUnits share the same MI.
-      return {S->NodeNum / NInstr, S->getInstr()};
+    // In a pipelined DAG, duplicated SUnits share the same MI.
+    auto GetIter = [&](const SUnit &S) -> int {
+      return IsPipelined ? S.NodeNum / NInstr : 0;
     };
 
     for (SUnit &SU : DAG->SUnits) {
       // Snapshot preds because removePred mutates SU.Preds.
       SmallVector<SDep, 4> Preds(SU.Preds.begin(), SU.Preds.end());
       for (const SDep &Dep : Preds) {
-        SDep::Kind K = Dep.getKind();
-        if (K != SDep::Anti && K != SDep::Output && K != SDep::Data)
-          continue;
-        Register Reg = Dep.getReg();
-        if (!llvm::any_of(AccRegs, [&](MCPhysReg AR) {
-              return TRI->regsOverlap(Reg, AR);
-            }))
-          continue;
-
         SUnit *PredSU = Dep.getSUnit();
-        auto IdxRegsSU = AIE::findIndexRegs(IndexRegs, *SU.getInstr());
-        auto IdxRegsPred = AIE::findIndexRegs(IndexRegs, *PredSU->getInstr());
-        if (IdxRegsSU.empty() || IdxRegsPred.empty())
-          continue;
-
-        // Conservatively require every (idx, idx) pair to be provably
-        // disjoint before removing the edge. Instructions with multiple
-        // eI operands (e.g. MMAC with two indices) must agree on all
-        // pairings.
-        auto [IterSU, BaseSU] = IterAndBase(&SU);
-        auto [IterPred, BasePred] = IterAndBase(PredSU);
-        // Copy into plain variables so the lambda capture is C++17-legal
-        // (capturing structured bindings requires C++20).
-        const int ISU = IterSU;
-        const int IPred = IterPred;
-        const MachineInstr *BSU = BaseSU;
-        const MachineInstr *BPred = BasePred;
-        auto AllDisjoint = [&]() {
-          for (MCRegister A : IdxRegsSU)
-            for (MCRegister B : IdxRegsPred)
-              if (!IdxAnalysis.areAccessesDisjoint(BSU, A, ISU, BPred, B, IPred,
-                                                   IterationDomain))
-                return false;
-          return true;
-        };
-        if (!AllDisjoint())
+        if (!IdxAnalysis.isFalseAccumulatorDep(Dep, *SU.getInstr(), GetIter(SU),
+                                               GetIter(*PredSU),
+                                               IterationDomain))
           continue;
 
         LLVM_DEBUG(dbgs() << "RelaxedAccumulatorAntiDeps: removing "
-                          << (K == SDep::Anti     ? "anti"
-                              : K == SDep::Output ? "output"
-                                                  : "data")
+                          << (Dep.getKind() == SDep::Anti     ? "anti"
+                              : Dep.getKind() == SDep::Output ? "output"
+                                                              : "data")
                           << " dep SU" << PredSU->NodeNum << " -> SU"
-                          << SU.NodeNum << " on " << printReg(Reg, TRI)
+                          << SU.NodeNum << " on "
+                          << printReg(Dep.getReg(), ST.getRegisterInfo())
                           << "\n");
         SU.removePred(Dep);
       }
@@ -1129,8 +1088,7 @@ AIEBaseSubtarget::getPostRAMutationsImpl(const Triple &TT, AAResults *AA) {
     Mutations.emplace_back(std::make_unique<MachineSchedWAWEdges>());
     Mutations.emplace_back(std::make_unique<BiasDepth>());
     Mutations.emplace_back(std::make_unique<ZOLOrderingEdges>());
-    if (EnableRelaxedAccMatrixDeps)
-      Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>());
+    Mutations.emplace_back(std::make_unique<RelaxedAccumulatorAntiDeps>());
     Mutations.emplace_back(std::make_unique<EmitFixedSUnits>());
     Mutations.emplace_back(std::make_unique<RegionStartEdges>());
     Mutations.emplace_back(std::make_unique<RegionEndEdges>());

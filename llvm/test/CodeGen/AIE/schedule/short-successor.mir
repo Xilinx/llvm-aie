@@ -41,17 +41,19 @@ body:             |
   ; AIE2-NEXT:   liveins: $r0, $r1, $r2, $r4
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT:   ACQ_mLockId_imm 51, $r1
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT: bb.3:
   ; AIE2-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
   ; AIE2-NEXT:   liveins: $r0, $r1, $r2, $r4
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT:   JNZ $r0, %bb.1
-  ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   DelayedSchedBarrier
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT: bb.4:
@@ -77,6 +79,7 @@ body:             |
   ; AIE2P-NEXT:   liveins: $r0, $r1, $r2, $r4
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT:   ACQ_mLockId_imm 51, $r1
+  ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT: bb.3:
   ; AIE2P-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
@@ -84,10 +87,10 @@ body:             |
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT:   JNZ $r0, %bb.1
   ; AIE2P-NEXT:   NOP
-  ; AIE2P-NEXT:   NOP
-  ; AIE2P-NEXT:   NOP
-  ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2P-NEXT:   NOP
+  ; AIE2P-NEXT:   NOP
+  ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT:   DelayedSchedBarrier
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT: bb.4:
@@ -113,6 +116,7 @@ body:             |
   ; AIE2PS-NEXT:   liveins: $r0, $r1, $r2, $r4
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT:   ACQ_mLockId_imm 51, $r1
+  ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.3:
   ; AIE2PS-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
@@ -120,10 +124,10 @@ body:             |
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT:   JNZ $r0, %bb.1
   ; AIE2PS-NEXT:   NOP
-  ; AIE2PS-NEXT:   NOP
-  ; AIE2PS-NEXT:   NOP
-  ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2PS-NEXT:   NOP
+  ; AIE2PS-NEXT:   NOP
+  ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT:   DelayedSchedBarrier
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.4:
@@ -180,6 +184,7 @@ body:             |
   ; AIE2-NEXT:   liveins: $r0, $r1, $r2, $r4
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT:   ACQ_mLockId_imm 51, $r1
+  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT: bb.3:
   ; AIE2-NEXT:   successors: %bb.1(0x40000000), %bb.4(0x40000000)
@@ -187,10 +192,10 @@ body:             |
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT:   JNZ $r0, %bb.1
   ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
+  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   DelayedSchedBarrier
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT: bb.4:
@@ -226,9 +231,9 @@ body:             |
   ; AIE2P-NEXT:   JNZ $r0, %bb.1
   ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT:   NOP
-  ; AIE2P-NEXT:   NOP
-  ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2P-NEXT:   NOP
+  ; AIE2P-NEXT:   NOP
   ; AIE2P-NEXT:   DelayedSchedBarrier
   ; AIE2P-NEXT: {{  $}}
   ; AIE2P-NEXT: bb.4:
@@ -264,9 +269,9 @@ body:             |
   ; AIE2PS-NEXT:   JNZ $r0, %bb.1
   ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT:   NOP
-  ; AIE2PS-NEXT:   NOP
-  ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2PS-NEXT:   NOP
+  ; AIE2PS-NEXT:   NOP
   ; AIE2PS-NEXT:   DelayedSchedBarrier
   ; AIE2PS-NEXT: {{  $}}
   ; AIE2PS-NEXT: bb.4:
@@ -336,8 +341,8 @@ body:             |
   ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   NOP
-  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   REL_mLockId_imm 50, $r1
+  ; AIE2-NEXT:   NOP
   ; AIE2-NEXT:   DelayedSchedBarrier
   ; AIE2-NEXT: {{  $}}
   ; AIE2-NEXT: bb.4:
