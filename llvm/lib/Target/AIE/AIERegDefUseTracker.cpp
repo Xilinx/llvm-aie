@@ -954,6 +954,17 @@ void RegLiveRangeTracker::processOperand(MachineOperand &MO,
 
 void RegLiveRangeTracker::processDefsInInstruction(MachineInstr &MI,
                                                    LivenessScanState &State) {
+  // A later read of units that MI defines dead observes an undefined value.
+  // The dead def must not join the live range of that read.
+  PartSet DeadUnits;
+  for (const MachineOperand &MO : MI.all_defs())
+    if (MO.getReg().isPhysical() && MO.isDead())
+      DeadUnits |= getRegUnits(MO.getReg().asMCReg());
+  for (const MachineOperand &MO : MI.all_defs())
+    if (MO.getReg().isPhysical() && !MO.isDead())
+      DeadUnits -= getRegUnits(MO.getReg().asMCReg());
+  killLiveUnits(DeadUnits, State);
+
   // Process all def operands — both explicit and implicit. Implicit defs
   // produce non-virtualizable live ranges used for scheduling relaxation.
   for (MachineOperand &MO : MI.operands())

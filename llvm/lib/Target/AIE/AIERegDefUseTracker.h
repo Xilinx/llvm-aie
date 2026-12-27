@@ -480,7 +480,8 @@ class RegLiveRangeTracker {
   /// aliasing ranges and update the live units.
   void processOperand(MachineOperand &MO, LivenessScanState &State);
 
-  /// Process def operands for a single instruction (reverse pass).
+  /// Process def operands for a single instruction (reverse pass). A dead def
+  /// gets a live range of its own.
   void processDefsInInstruction(MachineInstr &MI, LivenessScanState &State);
 
   /// Apply the kill flags of MI's register uses (reverse pass). A killed use
