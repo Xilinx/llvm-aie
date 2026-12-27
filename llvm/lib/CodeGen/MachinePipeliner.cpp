@@ -3743,6 +3743,102 @@ bool SMSchedule::normalizeNonPipelinedInstructions(
   return true;
 }
 
+/// Return true if \p A and \p B load the same constant into a register.
+static bool writeSameConstant(const MachineInstr &A, const MachineInstr &B) {
+  return A.isMoveImmediate() && A.all_uses().empty() && A.isIdenticalTo(B);
+}
+
+/// Return true if a physical register is overwritten between a definition and
+/// its use by an instruction of any iteration, or if a use comes before the
+/// definition in the previous iteration that it reads. The dependences in the
+/// DAG only cover instructions of the same iteration, and a target can drop
+/// those of a definition without a use.
+bool SMSchedule::isPhysRegClobbered(const SwingSchedulerDAG *SSD) const {
+  const TargetRegisterInfo *TRI = SSD->TRI;
+  const int II = InitiationInterval;
+
+  // The definitions of each register unit, in program order.
+  DenseMap<MCRegUnit, SmallVector<const SUnit *, 4>> UnitDefs;
+  for (const SUnit &SU : SSD->SUnits)
+    for (const MachineOperand &MO : SU.getInstr()->all_defs())
+      if (MO.getReg().isPhysical())
+        for (MCRegUnit Unit : TRI->regunits(MO.getReg()))
+          UnitDefs[Unit].push_back(&SU);
+
+  auto GetCycle = [&](const SUnit *SU) {
+    return InstrToCycle.at(const_cast<SUnit *>(SU));
+  };
+
+  // orderDependence only sorts the instructions of a cycle along edges.
+  auto HasEdge = [&](const SUnit *Src, const SUnit *Dst) {
+    return any_of(SSD->getDDG()->getOutEdges(Src),
+                  [&](const SwingSchedulerDDGEdge &Edge) {
+                    return Edge.getDst() == Dst && Edge.getDistance() == 0;
+                  });
+  };
+
+  auto IsClobbered = [&](const SUnit &Use, ArrayRef<const SUnit *> Defs) {
+    // The value comes from the last definition before the use. Without one, it
+    // comes from the last definition of the previous iteration, and in the
+    // first iteration from before the loop.
+    ArrayRef<const SUnit *> Before = Defs.take_while(
+        [&](const SUnit *Def) { return Def->NodeNum < Use.NodeNum; });
+    const bool IsLoopCarried = Before.empty();
+    const SUnit *Def = IsLoopCarried ? Defs.back() : Before.back();
+    const int DefIteration = IsLoopCarried ? -1 : 0;
+    const int Start = GetCycle(Def) + DefIteration * II;
+    const int End = GetCycle(&Use);
+    if (Start >= End) {
+      LLVM_DEBUG(dbgs() << "SU(" << Use.NodeNum
+                        << ") reads a physical register before SU("
+                        << Def->NodeNum << ") writes it\n");
+      return true;
+    }
+
+    for (const SUnit *Other : Defs) {
+      const bool IsSameValue =
+          writeSameConstant(*Other->getInstr(), *Def->getInstr());
+      // Visit the iterations in which Other is in a cycle from Start to End. In
+      // the first iteration, a value from before the loop must also survive the
+      // cycles before Start.
+      int Iteration = divideCeilSigned(Start - GetCycle(Other), II);
+      if (IsLoopCarried)
+        Iteration = std::min(Iteration, 0);
+      for (int Cycle = GetCycle(Other) + Iteration * II; Cycle <= End;
+           Cycle += II, ++Iteration) {
+        if (Iteration == DefIteration &&
+            (Other == Def || (Cycle == Start && HasEdge(Other, Def))))
+          continue;
+        // An instruction reads a register before it writes it.
+        if (Iteration == 0 && Cycle == End &&
+            (Other == &Use || HasEdge(&Use, Other)))
+          continue;
+        // A constant that is written again does no harm, but it is not the
+        // value from before the loop.
+        if (IsSameValue && !(IsLoopCarried && Iteration >= 0))
+          continue;
+        LLVM_DEBUG(dbgs() << "SU(" << Other->NodeNum
+                          << ") overwrites a physical register between SU("
+                          << Def->NodeNum << ") and SU(" << Use.NodeNum
+                          << ")\n");
+        return true;
+      }
+    }
+    return false;
+  };
+
+  for (const SUnit &SU : SSD->SUnits)
+    for (const MachineOperand &MO : SU.getInstr()->all_uses())
+      // A write of a constant register, such as a zero register, has no effect.
+      if (MO.getReg().isPhysical() && MO.readsReg() &&
+          !MRI.isConstantPhysReg(MO.getReg()))
+        for (MCRegUnit Unit : TRI->regunits(MO.getReg()))
+          if (auto Defs = UnitDefs.find(Unit);
+              Defs != UnitDefs.end() && IsClobbered(SU, Defs->second))
+            return true;
+  return false;
+}
+
 // Check if the generated schedule is valid. This function checks if
 // an instruction that uses a physical register is scheduled in a
 // different stage than the definition. The pipeliner does not handle
@@ -3769,7 +3865,7 @@ bool SMSchedule::isValidSchedule(SwingSchedulerDAG *SSD) {
         }
     }
   }
-  return true;
+  return !isPhysRegClobbered(SSD);
 }
 
 /// A property of the node order in swing-modulo-scheduling is
