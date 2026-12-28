@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 
 #include "mlir/Analysis/DataFlow/SparseAnalysis.h"
@@ -167,6 +170,7 @@ struct TestWrittenToPass
   TestWrittenToPass(const TestWrittenToPass &other) : PassWrapper(other) {
     interprocedural = other.interprocedural;
     assumeFuncWrites = other.assumeFuncWrites;
+    skipTaggedRegions = other.skipTaggedRegions;
   }
 
   StringRef getArgument() const override { return "test-written-to"; }
@@ -179,12 +183,22 @@ struct TestWrittenToPass
       llvm::cl::desc(
           "assume external functions have write effect on all arguments")};
 
+  Option<bool> skipTaggedRegions{
+      *this, "skip-tagged-regions", llvm::cl::init(false),
+      llvm::cl::desc(
+          "skip initialization of regions tagged with skip_regions")};
+
   void runOnOperation() override {
     Operation *op = getOperation();
 
     SymbolTableCollection symbolTable;
 
-    DataFlowSolver solver(DataFlowConfig().setInterprocedural(interprocedural));
+    DataFlowConfig config;
+    config.setInterprocedural(interprocedural);
+    if (skipTaggedRegions)
+      config.setRegionInitializationFilter(
+          [](Operation *op) { return !op->hasAttr("skip_regions"); });
+    DataFlowSolver solver(config);
     loadBaselineAnalyses(solver);
     solver.load<WrittenToAnalysis>(symbolTable, assumeFuncWrites);
     if (failed(solver.initializeAndRun(op)))
@@ -205,9 +219,12 @@ struct TestWrittenToPass
       }
       for (auto [index, operand] : llvm::enumerate(op->getResults())) {
         const WrittenTo *writtenTo = solver.lookupState<WrittenTo>(operand);
-        assert(writtenTo && "expected a sparse lattice");
+        assert((writtenTo || skipTaggedRegions) && "expected a sparse lattice");
         os << " result #" << index << ": ";
-        writtenTo->print(os);
+        if (writtenTo)
+          writtenTo->print(os);
+        else
+          os << "no state";
         os << "\n";
       }
     });

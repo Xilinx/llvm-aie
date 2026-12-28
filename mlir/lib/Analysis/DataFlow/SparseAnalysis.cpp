@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 
 #include "mlir/Analysis/DataFlow/SparseAnalysis.h"
@@ -53,6 +56,9 @@ AbstractSparseForwardDataFlowAnalysis::AbstractSparseForwardDataFlowAnalysis(
 
 LogicalResult
 AbstractSparseForwardDataFlowAnalysis::initialize(Operation *top) {
+  if (!getSolverConfig().shouldInitializeRegions(top))
+    return initializeRecursively(top);
+
   // Mark the entry block arguments as having reached their pessimistic
   // fixpoints.
   for (Region &region : top->getRegions()) {
@@ -77,6 +83,9 @@ AbstractSparseForwardDataFlowAnalysis::initializeRecursively(Operation *op) {
            << OpWithFlags(op, OpPrintingFlags().skipRegions());
     return failure();
   }
+
+  if (!getSolverConfig().shouldInitializeRegions(op))
+    return success();
 
   for (Region &region : op->getRegions()) {
     LDBG() << "Processing region with " << region.getBlocks().size()
@@ -375,6 +384,8 @@ LogicalResult
 AbstractSparseBackwardDataFlowAnalysis::initializeRecursively(Operation *op) {
   if (failed(visitOperation(op)))
     return failure();
+  if (!getSolverConfig().shouldInitializeRegions(op))
+    return success();
 
   for (Region &region : op->getRegions()) {
     for (Block &block : region) {
