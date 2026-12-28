@@ -4,6 +4,9 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
+// Modifications (c) Copyright 2026 Advanced Micro Devices, Inc. or its
+// affiliates
+//
 //===----------------------------------------------------------------------===//
 //
 // This file defines a generic framework for writing data-flow analysis in MLIR.
@@ -294,8 +297,23 @@ public:
   /// Return `true` if the solver operates interprocedurally, `false` otherwise.
   bool isInterprocedural() const { return interprocedural; }
 
+  /// Set a predicate that enables initialization inside an operation's regions.
+  /// Sparse analyses and dead-code analysis skip those regions when the
+  /// predicate returns false. Use this only when the analyses do not need to
+  /// propagate state through excluded regions.
+  DataFlowConfig &setRegionInitializationFilter(bool (*filter)(Operation *)) {
+    regionInitializationFilter = filter;
+    return *this;
+  }
+
+  /// Return true if initialization should descend into the operation's regions.
+  bool shouldInitializeRegions(Operation *op) const {
+    return !regionInitializationFilter || regionInitializationFilter(op);
+  }
+
 private:
   bool interprocedural = true;
+  bool (*regionInitializationFilter)(Operation *) = nullptr;
 };
 
 //===----------------------------------------------------------------------===//
