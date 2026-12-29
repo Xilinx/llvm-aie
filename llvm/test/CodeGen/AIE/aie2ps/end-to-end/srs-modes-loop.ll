@@ -5,9 +5,15 @@
 ; (c) Copyright 2026 Advanced Micro Devices, Inc. or its affiliates
 ; RUN: llc -O2 -mtriple=aie2ps --aie-force-postpipeliner -asm-verbose=false \
 ; RUN:   %s -o - | FileCheck %s
+; RUN: llc -O2 -mtriple=aie2ps --aie-force-postpipeliner \
+; RUN:   --aie-postpipeliner-phys-mode=0 -asm-verbose=false %s -o - \
+; RUN:   | FileCheck %s --check-prefix=VIRT
+; RUN: llc -O2 -mtriple=aie2ps --aie-force-postpipeliner \
+; RUN:   --aie-postpipeliner-phys-mode=0 --aie-simplify-reserved-regs \
+; RUN:   -asm-verbose=false %s -o - | FileCheck %s --check-prefix=VIRT-SIMPLIFY
 
-; Each iteration writes the SRS mode of its first SRS: the post-pipeliner
-; assumes that no value of the mode crosses an iteration of this loop.
+; Each iteration writes the SRS mode of its first SRS, and restores the mode
+; set before the loop after its last SRS: the exit reads it.
 define void @srs_modes_loop(ptr %out, <32 x i32> %va, <16 x i64> %vb, i32 %sh, i32 %n) {
 ; CHECK-LABEL: srs_modes_loop:
 ; CHECK:         mova r2, #1; nopx ; mov s0, r0
@@ -28,6 +34,46 @@ define void @srs_modes_loop(ptr %out, <32 x i32> %va, <16 x i64> %vb, i32 %sh, i
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
+;
+; VIRT-LABEL: srs_modes_loop:
+; VIRT:         mova r2, #1; nopx ; mov s0, r0
+; VIRT-NEXT:    max r2, r1, r2; addm.nc ls, pc, #.LBB0_1
+; VIRT-NEXT:    nopa ; nopb ; nops ; add.nc lc, r2, #0; addm.nc le, pc, #.L_LEnd0; nopv
+; VIRT-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmll0, x4; nopv
+; VIRT-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmlh0, x5; nopv
+; VIRT-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmll1, x6; nopv
+; VIRT-NEXT:    nopa ; nopb ; nops ; movx crsrsmode, #0; vmov bmlh1, x7; nopv
+; VIRT-NEXT:  .LBB0_1:
+; VIRT-NEXT:    nopa ; nopb ; nops ; movx crsrsmode, #0; mov r22, crsrsmode; nopv
+; VIRT-NEXT:    nopa ; nopb ; vst.srs.2x cml0, s0, srssign1, [p0], #64; movx crsrsmode, #1; nopm ; nopv
+; VIRT-NEXT:  .L_LEnd0:
+; VIRT-NEXT:    nopa ; nopb ; vst.srs.2x cml1, s0, srssign1, [p0], #64; nopx ; mov crsrsmode, r22; nopv
+; VIRT-NEXT:    nopa ; ret lr
+; VIRT-NEXT:    nop
+; VIRT-NEXT:    nop
+; VIRT-NEXT:    nop
+; VIRT-NEXT:    nop
+; VIRT-NEXT:    nop
+;
+; VIRT-SIMPLIFY-LABEL: srs_modes_loop:
+; VIRT-SIMPLIFY:         mova r2, #1; nopx ; mov s0, r0
+; VIRT-SIMPLIFY-NEXT:    max r2, r1, r2; addm.nc ls, pc, #.LBB0_1
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; add.nc lc, r2, #0; addm.nc le, pc, #.L_LEnd0; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmll0, x4; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmlh0, x5; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; nopx ; vmov bmll1, x6; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; movx crsrsmode, #0; vmov bmlh1, x7; nopv
+; VIRT-SIMPLIFY-NEXT:  .LBB0_1:
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; nops ; movx crsrsmode, #0; mov r22, crsrsmode; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; vst.srs.2x cml0, s0, srssign1, [p0], #64; movx crsrsmode, #1; nopm ; nopv
+; VIRT-SIMPLIFY-NEXT:  .L_LEnd0:
+; VIRT-SIMPLIFY-NEXT:    nopa ; nopb ; vst.srs.2x cml1, s0, srssign1, [p0], #64; nopx ; mov crsrsmode, r22; nopv
+; VIRT-SIMPLIFY-NEXT:    nopa ; ret lr
+; VIRT-SIMPLIFY-NEXT:    nop
+; VIRT-SIMPLIFY-NEXT:    nop
+; VIRT-SIMPLIFY-NEXT:    nop
+; VIRT-SIMPLIFY-NEXT:    nop
+; VIRT-SIMPLIFY-NEXT:    nop
 entry:
   call void @llvm.aie2ps.set.ctrl.reg(i32 8, i32 0)
   br label %loop

@@ -324,7 +324,7 @@ PartSet RegLiveRangeTracker::getRegUnits(MCRegister Reg,
 
 PartSet
 RegLiveRangeTracker::getLiveInUnits(const MachineBasicBlock &MBB) const {
-  PartSet Units;
+  PartSet Units = CrossingReservedUnits;
   for (const auto &LiveIn : MBB.liveins())
     Units |= getRegUnits(LiveIn.PhysReg, LiveIn.LaneMask);
   return Units;
@@ -332,10 +332,40 @@ RegLiveRangeTracker::getLiveInUnits(const MachineBasicBlock &MBB) const {
 
 PartSet
 RegLiveRangeTracker::getLiveOutUnits(const MachineBasicBlock &MBB) const {
-  PartSet Units;
+  PartSet Units = CrossingReservedUnits;
   for (const auto &LiveOut : MBB.liveouts())
     Units |= getRegUnits(LiveOut.PhysReg, LiveOut.LaneMask);
   return Units;
+}
+
+PartSet
+llvm::getReservedUnitsCrossingIterations(ArrayRef<MachineInstr *> Body,
+                                         const MachineRegisterInfo &MRI) {
+  const TargetRegisterInfo &TRI = *MRI.getTargetRegisterInfo();
+  auto GetReservedUnits = [&](const MachineOperand &MO) {
+    PartSet Units;
+    if (MO.isReg() && MO.getReg().isPhysical() && MRI.isReserved(MO.getReg()))
+      for (const MCRegUnit Unit : TRI.regunits(MO.getReg()))
+        Units.set(RegUnit(Unit));
+    return Units;
+  };
+  PartSet Written, ReadSinceWrite, Crossing;
+  for (const MachineInstr *MI : Body) {
+    for (const MachineOperand &MO : MI->operands())
+      if (MO.isReg() && MO.readsReg()) {
+        const PartSet Units = GetReservedUnits(MO);
+        Crossing |= Units - Written;
+        ReadSinceWrite |= Units;
+      }
+    for (const MachineOperand &MO : MI->operands())
+      if (MO.isReg() && MO.isDef()) {
+        const PartSet Units = GetReservedUnits(MO);
+        Written |= Units;
+        ReadSinceWrite -= Units;
+      }
+  }
+  Crossing |= Written - ReadSinceWrite;
+  return Crossing;
 }
 
 PartSet
@@ -1393,6 +1423,9 @@ void RegLiveRangeTracker::analyze(MachineBasicBlock &MBB,
 
   // Initialize state for liveness scan.
   LivenessScanState State;
+
+  CrossingReservedUnits =
+      getReservedUnitsCrossingIterations(SemanticOrder, MF->getRegInfo());
 
   // Collect the operands and the first def of each register unit.
   collectOperandsAndFirstDefs(SemanticOrder, State);
