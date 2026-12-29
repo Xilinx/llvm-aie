@@ -28,19 +28,10 @@ int test_ext_w64(mask64 a_, int idx, unsigned int elems, int step, unsigned int 
 
 // CHECK-LABEL: @_Z15test_insert_ullyij(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX:%.*]], 0
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A:%.*]] to <2 x i32>
-// CHECK-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// CHECK:       if.then.i:
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B:%.*]], i32 0)
-// CHECK-NEXT:    br label [[_ZL6INSERTYIJ_EXIT:%.*]]
-// CHECK:       if.else.i:
-// CHECK-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
-// CHECK-NEXT:    br label [[_ZL6INSERTYIJ_EXIT]]
-// CHECK:       _ZL6insertyij.exit:
-// CHECK-NEXT:    [[RETVAL_0_IN_I:%.*]] = phi <2 x i32> [ [[TMP1]], [[IF_THEN_I]] ], [ [[TMP2]], [[IF_ELSE_I]] ]
-// CHECK-NEXT:    [[RETVAL_0_I:%.*]] = bitcast <2 x i32> [[RETVAL_0_IN_I]] to i64
-// CHECK-NEXT:    ret i64 [[RETVAL_0_I]]
+// CHECK-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> [[TMP0]], i32 [[B:%.*]], i32 [[IDX:%.*]]
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
+// CHECK-NEXT:    ret i64 [[TMP1]]
 //
 unsigned long long test_insert_ull(unsigned long long a, int idx, unsigned int b) {
     return insert(a,idx,b);
@@ -48,18 +39,9 @@ unsigned long long test_insert_ull(unsigned long long a, int idx, unsigned int b
 
 // CHECK-LABEL: @_Z19test_extract_uint32yi(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX:%.*]], 0
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A:%.*]] to <2 x i32>
-// CHECK-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// CHECK:       if.then.i:
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call i32 @llvm.aie2.ext.I32.I64(<2 x i32> [[TMP0]], i32 0)
-// CHECK-NEXT:    br label [[_ZL14EXTRACT_UINT32YI_EXIT:%.*]]
-// CHECK:       if.else.i:
-// CHECK-NEXT:    [[TMP2:%.*]] = tail call i32 @llvm.aie2.ext.I32.I64(<2 x i32> [[TMP0]], i32 1)
-// CHECK-NEXT:    br label [[_ZL14EXTRACT_UINT32YI_EXIT]]
-// CHECK:       _ZL14extract_uint32yi.exit:
-// CHECK-NEXT:    [[RETVAL_0_I:%.*]] = phi i32 [ [[TMP1]], [[IF_THEN_I]] ], [ [[TMP2]], [[IF_ELSE_I]] ]
-// CHECK-NEXT:    ret i32 [[RETVAL_0_I]]
+// CHECK-NEXT:    [[VECEXT_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[IDX:%.*]]
+// CHECK-NEXT:    ret i32 [[VECEXT_I]]
 //
 unsigned int test_extract_uint32(unsigned long long a, int idx) {
     return extract_uint32(a,idx);
@@ -67,19 +49,10 @@ unsigned int test_extract_uint32(unsigned long long a, int idx) {
 
 // CHECK-LABEL: @_Z15test_concat_ulljj(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[CMP_I_I:%.*]] = icmp eq i32 [[A:%.*]], 0
-// CHECK-NEXT:    br i1 [[CMP_I_I]], label [[IF_THEN_I_I:%.*]], label [[IF_ELSE_I_I:%.*]]
-// CHECK:       if.then.i.i:
-// CHECK-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2.set.I64.I32(i32 0, i32 0)
-// CHECK-NEXT:    br label [[_ZL6CONCATJJ_EXIT:%.*]]
-// CHECK:       if.else.i.i:
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2.set.I64.I32(i32 0, i32 1)
-// CHECK-NEXT:    br label [[_ZL6CONCATJJ_EXIT]]
-// CHECK:       _ZL6concatjj.exit:
-// CHECK-NEXT:    [[RETVAL_0_IN_I_I:%.*]] = phi <2 x i32> [ [[TMP0]], [[IF_THEN_I_I]] ], [ [[TMP1]], [[IF_ELSE_I_I]] ]
-// CHECK-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2.upd.I64.I32(<2 x i32> [[RETVAL_0_IN_I_I]], i32 [[B:%.*]], i32 1)
-// CHECK-NEXT:    [[RETVAL_0_I4_I:%.*]] = bitcast <2 x i32> [[TMP2]] to i64
-// CHECK-NEXT:    ret i64 [[RETVAL_0_I4_I]]
+// CHECK-NEXT:    [[VECINS_I_I:%.*]] = insertelement <2 x i32> poison, i32 [[A:%.*]], i64 0
+// CHECK-NEXT:    [[VECINS_I2_I:%.*]] = insertelement <2 x i32> [[VECINS_I_I]], i32 [[B:%.*]], i64 1
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I2_I]] to i64
+// CHECK-NEXT:    ret i64 [[TMP0]]
 //
 unsigned long long test_concat_ull(unsigned int a, unsigned int b) {
   return concat(a,b);
@@ -150,19 +123,10 @@ v128uint4 test_set_v128uint4_idx( int idx, v32uint4 a ){
 
 // CHECK-LABEL: @_Z11test_insertyij(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX:%.*]], 0
 // CHECK-NEXT:    [[TMP0:%.*]] = bitcast i64 [[A:%.*]] to <2 x i32>
-// CHECK-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// CHECK:       if.then.i:
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B:%.*]], i32 0)
-// CHECK-NEXT:    br label [[_ZL6INSERTYIJ_EXIT:%.*]]
-// CHECK:       if.else.i:
-// CHECK-NEXT:    [[TMP2:%.*]] = tail call <2 x i32> @llvm.aie2.upd.I64.I32(<2 x i32> [[TMP0]], i32 [[B]], i32 1)
-// CHECK-NEXT:    br label [[_ZL6INSERTYIJ_EXIT]]
-// CHECK:       _ZL6insertyij.exit:
-// CHECK-NEXT:    [[RETVAL_0_IN_I:%.*]] = phi <2 x i32> [ [[TMP1]], [[IF_THEN_I]] ], [ [[TMP2]], [[IF_ELSE_I]] ]
-// CHECK-NEXT:    [[RETVAL_0_I:%.*]] = bitcast <2 x i32> [[RETVAL_0_IN_I]] to i64
-// CHECK-NEXT:    ret i64 [[RETVAL_0_I]]
+// CHECK-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> [[TMP0]], i32 [[B:%.*]], i32 [[IDX:%.*]]
+// CHECK-NEXT:    [[TMP1:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
+// CHECK-NEXT:    ret i64 [[TMP1]]
 //
 unsigned long long test_insert(unsigned long long a, int idx, unsigned int b){
    return insert(a,idx,b);
@@ -171,18 +135,9 @@ unsigned long long test_insert(unsigned long long a, int idx, unsigned int b){
 
 // CHECK-LABEL: @_Z12test_set_u64ij(
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[CMP_I:%.*]] = icmp eq i32 [[IDX:%.*]], 0
-// CHECK-NEXT:    br i1 [[CMP_I]], label [[IF_THEN_I:%.*]], label [[IF_ELSE_I:%.*]]
-// CHECK:       if.then.i:
-// CHECK-NEXT:    [[TMP0:%.*]] = tail call <2 x i32> @llvm.aie2.set.I64.I32(i32 [[B:%.*]], i32 0)
-// CHECK-NEXT:    br label [[_ZL7SET_U64IJ_EXIT:%.*]]
-// CHECK:       if.else.i:
-// CHECK-NEXT:    [[TMP1:%.*]] = tail call <2 x i32> @llvm.aie2.set.I64.I32(i32 [[B]], i32 1)
-// CHECK-NEXT:    br label [[_ZL7SET_U64IJ_EXIT]]
-// CHECK:       _ZL7set_u64ij.exit:
-// CHECK-NEXT:    [[RETVAL_0_IN_I:%.*]] = phi <2 x i32> [ [[TMP0]], [[IF_THEN_I]] ], [ [[TMP1]], [[IF_ELSE_I]] ]
-// CHECK-NEXT:    [[RETVAL_0_I:%.*]] = bitcast <2 x i32> [[RETVAL_0_IN_I]] to i64
-// CHECK-NEXT:    ret i64 [[RETVAL_0_I]]
+// CHECK-NEXT:    [[VECINS_I:%.*]] = insertelement <2 x i32> undef, i32 [[B:%.*]], i32 [[IDX:%.*]]
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[VECINS_I]] to i64
+// CHECK-NEXT:    ret i64 [[TMP0]]
 //
 unsigned long long test_set_u64(int idx, unsigned int b){
    return set_u64(idx,b);

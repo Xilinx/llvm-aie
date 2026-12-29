@@ -585,6 +585,8 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
       .custom();
 
   getActionDefinitionsBuilder(G_SHUFFLE_VECTOR)
+      // <2 x s32> is a pair of scalar registers.
+      .lowerIf(typeIs(0, V2S32))
       .unsupportedIf(IsNotValidDestinationVector)
       // Checks if the shuffle is "canonical", this enables additional actions
       // in the LLVM combiner and can change shuffle vectors legalization

@@ -413,7 +413,7 @@ INTRINSIC(unsigned int) extract_uint32(unsigned long long a, int idx) {
   return temp[idx];
 }
 INTRINSIC(unsigned long long) concat(unsigned int a, unsigned int b) {
-  return insert(set_uint64(a, 0), 1, b);
+  return insert(set_uint64(0, a), 1, b);
 }
 
 // Generic extract primitives
