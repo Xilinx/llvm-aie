@@ -644,6 +644,8 @@ class PipelineExtractor : public PipelineScheduleVisitor {
         Prologue->BottomInsert.Clones.push_back(It->second);
     }
     Prologue->BottomInsert.rebuildCycleMapFromEnd();
+    if (!CopyTo.empty())
+      Prologue->addBottomInsertRegion();
 
     InPrologue = false;
     InLoop = true;
@@ -677,6 +679,10 @@ class PipelineExtractor : public PipelineScheduleVisitor {
         Epilogue->TopInsert.Clones.push_back(It->second);
     }
     Epilogue->TopInsert.rebuildCycleMapFromStart();
+    // A block with other predecessors does not keep the SWP epilogue, see
+    // makeDedicatedLoopExit.
+    if (!CopyTo.empty() && Epilogue->TheBlock->pred_size() == 1)
+      Epilogue->addTopInsertRegion();
   }
   void startBundle() override { CurrentBundle.clear(); }
   void addToBundle(MachineInstr *MI) override {
@@ -756,13 +762,7 @@ bool InterBlockScheduling::leaveBlock() {
     // This is the first visit to this block. The region decomposition has been
     // gathered. Now transition to Scheduling so the next pass actually
     // schedules the gathered regions.
-    //
-    // The machine scheduler may skip enterRegion entirely for blocks that have
-    // no schedulable region (empty blocks or single-instruction blocks). Ensure
-    // the invariant that every block has at least one region by creating one
-    // that covers the full block content.
-    if (BS.getRegions().empty())
-      BS.addRegion(BS.TheBlock, BS.TheBlock->begin(), BS.TheBlock->end());
+    BS.finishGathering();
     if (BS.Kind == BlockType::Loop) {
       // For loops, also create the interblock edges between the top and the
       // bottom region.
@@ -1440,8 +1440,9 @@ void InterBlockScheduling::buildGraph(InterBlockEdges &DAG) {
 
   // After the boundary. Epilogue clones as TopFixed. A pipelined successor
   // contributes its last-stage kernel head as TopFixed with an empty free
-  // range; otherwise the successor's top-region free instructions. An empty
-  // region is an empty block, so it contributes no free nodes.
+  // range; otherwise the successor's top-region free instructions. The top
+  // region of an empty block, or of one that starts with a scheduling boundary,
+  // may be empty and then contributes no free nodes.
   addFixedInstrs(Succ.TopInsert, DAG, SuccBB);
   if (Succ.isPipelined()) {
     addLoopHeadBundles(DAG, Succ.getTop().Bundles, HR->getConflictHorizon(),
@@ -2125,6 +2126,47 @@ void BlockState::restorePipelining() {
       RegTracker->restoreOriginalPhysRegs();
     }
   }
+}
+
+void BlockState::finishGathering() {
+  // The machine scheduler may skip enterRegion entirely for blocks that have
+  // no schedulable region (empty blocks or single-instruction blocks). Ensure
+  // the invariant that every block has at least one region by creating one
+  // that covers the full block content.
+  if (Regions.empty())
+    addRegion(TheBlock, TheBlock->begin(), TheBlock->end());
+
+  // In a block without free instructions, the one region also takes the SWP
+  // fragments.
+  if (getTop().getFreeInstructions().empty())
+    return;
+
+  // The first and the last instruction are in the top and the bottom region,
+  // unless they are scheduling boundaries.
+  auto IsReal = [](const MachineInstr &MI) {
+    return !MI.isDebugOrPseudoInstr();
+  };
+  const auto First = find_if(*TheBlock, IsReal);
+  if (First == TheBlock->end())
+    return;
+  if (!is_contained(getTop().getFreeInstructions(), &*First))
+    EmptyTop.emplace(TheBlock, TheBlock->begin(), First);
+  const MachineBasicBlock::iterator Last = *find_if(reverse(*TheBlock), IsReal);
+  if (!is_contained(getBottom().getFreeInstructions(), &*Last))
+    EmptyBottom.emplace(TheBlock, std::next(Last), TheBlock->end());
+}
+
+// Regions are ordered bottom-up.
+void BlockState::addTopInsertRegion() {
+  if (EmptyTop)
+    Regions.push_back(std::move(*EmptyTop));
+  EmptyTop.reset();
+}
+
+void BlockState::addBottomInsertRegion() {
+  if (EmptyBottom)
+    Regions.insert(Regions.begin(), std::move(*EmptyBottom));
+  EmptyBottom.reset();
 }
 
 int BlockState::getScheduleLength() const {
