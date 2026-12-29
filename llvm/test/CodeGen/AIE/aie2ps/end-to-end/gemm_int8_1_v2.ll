@@ -192,10 +192,10 @@ define dso_local void @gemm_int8_1_v2(ptr noalias %p_a, ptr noalias %p_b, ptr no
 ; CHECK-NEXT:  .L_LEnd0:
 ; CHECK-NEXT:    vlda.3d x6, [p0], d0; nopb ; nops ; nopx ; vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
 ; CHECK-NEXT:  // %bb.6: // %lastiter.stage1.bottom
-; CHECK-NEXT:    nopx ; vshuffle x5, x3, x3, r4; vmac dm1, dm1, x8, x9, r8
-; CHECK-NEXT:    movx crsrsmode, #0; vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
-; CHECK-NEXT:    or r12, r21, r21; vshuffle x9, x7, x7, r16; vmac dm3, dm3, x8, x5, r8
-; CHECK-NEXT:    or r10, r19, r19; vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
+; CHECK-NEXT:    nopa ; nopx ; vshuffle x5, x3, x3, r4; vmac dm1, dm1, x8, x9, r8
+; CHECK-NEXT:    or r12, r21, r21; vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
+; CHECK-NEXT:    or r10, r19, r19; vshuffle x9, x7, x7, r16; vmac dm3, dm3, x8, x5, r8
+; CHECK-NEXT:    vshuffle x3, x1, x1, r2; vmac dm2, dm2, x6, x5, r8
 ; CHECK-NEXT:    vshuffle x5, x3, x3, r4; vmac dm1, dm1, x8, x9, r8
 ; CHECK-NEXT:    vshuffle x7, x10, x10, r6; vmac dm0, dm0, x6, x9, r8
 ; CHECK-NEXT:    vshuffle x9, x7, x7, r16; vmac dm3, dm3, x8, x5, r8

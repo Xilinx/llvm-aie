@@ -238,10 +238,10 @@ define void @conv2d_opt_outerloop_out_mode_1(
 ; ASM-NEXT:  .L_LEnd0:
 ; ASM-NEXT:    vlda x4, [p7], #64; vldb.pop.3d x6, [p0, lf0, r24, d0]; nops ; nopx ; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:  // %bb.10: // %lastiter.stage1.bottom
-; ASM-NEXT:    vlda x2, [p7], #64; nopb ; nopxm ; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    vlda x4, [p7], #64; movx crsrsmode, #0; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8
-; ASM-NEXT:    vlda x2, [p7], #64; or r12, r21, r21; mov s0, r16; vmac dm0, dm0, x10, x2, r8
-; ASM-NEXT:    lda p7, [sp, #-60]; or r10, r19, r19; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8 // 4-byte Folded Reload
+; ASM-NEXT:    vlda x2, [p7], #64; nopb ; nops ; nopxm ; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    vlda x4, [p7], #64; or r12, r21, r21; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8
+; ASM-NEXT:    vlda x2, [p7], #64; or r10, r19, r19; mov s0, r16; vmac dm0, dm0, x10, x2, r8
+; ASM-NEXT:    lda p7, [sp, #-60]; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    lda p6, [sp, #-64]; vmac dm0, dm0, x10, x2, r8 // 4-byte Folded Reload
 ; ASM-NEXT:    paddxm [sp], #-64; vshuffle x10, x8, x6, r6; vmac dm1, dm1, x10, x4, r8
 ; ASM-NEXT:    vmac dm0, dm0, x10, x2, r8
