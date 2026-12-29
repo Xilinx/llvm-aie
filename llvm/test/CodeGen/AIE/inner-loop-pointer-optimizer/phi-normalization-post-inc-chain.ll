@@ -15,6 +15,7 @@
 ; RUN:     -aie-enable-inner-loop-pointer-opt=true \
 ; RUN:     -aie-enable-phi-normalization=false \
 ; RUN:     -aie-enable-post-inc-chain=true \
+; RUN:     -aie-enable-load-store-cursor-split=false \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=POSTINC
 ;
@@ -34,6 +35,7 @@
 ; RUN:     -aie-enable-inner-loop-pointer-opt=true \
 ; RUN:     -aie-enable-phi-normalization=false \
 ; RUN:     -aie-enable-post-inc-chain=true \
+; RUN:     -aie-enable-load-store-cursor-split=false \
 ; RUN:     -stop-after=aie-inner-loop-pointer-optimizer \
 ; RUN:     -o - %s 2>&1 | FileCheck %s --check-prefix=POSTINC
 ;
