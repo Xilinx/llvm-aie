@@ -1482,6 +1482,28 @@ bool AIELegalizerHelper::legalizeG_FCMP(
   const Register IdxReg = MRI.createGenericVirtualRegister(S32);
   MIRBuilder.buildConstant(IdxReg, 0);
 
+  // The vector compare orders -0.0 below +0.0, but fcmp takes them for equal.
+  // Both agree if the first operand is not -0.0, or if the second is not +0.0.
+  // So a constant zero gets the fitting sign, at no cost. Between two unknown
+  // values, replace -0.0 by +0.0 in the first operand.
+  auto GetConstant = [&](Register Reg) {
+    return getAnyConstantVRegValWithLookThrough(Reg, MRI);
+  };
+  auto IsZero = [&](Register Reg) {
+    const auto Cst = GetConstant(Reg);
+    return Cst && (Cst->Value.isZero() || Cst->Value.isSignMask());
+  };
+  auto CanonicalizeZero = [&](Register SrcReg) {
+    auto Bits = MIRBuilder.buildShl(S32, MIRBuilder.buildAnyExt(S32, SrcReg),
+                                    MIRBuilder.buildConstant(S32, 16));
+    auto IsNegZero = MIRBuilder.buildICmp(
+        CmpInst::ICMP_EQ, S32, Bits,
+        MIRBuilder.buildConstant(S32, APInt::getSignMask(32)));
+    return MIRBuilder
+        .buildSelect(S16, IsNegZero, MIRBuilder.buildConstant(S16, 0), SrcReg)
+        .getReg(0);
+  };
+
   auto CreateAndInsert = [&](const Register &SrcReg) {
     Register Vec512Reg = MRI.createGenericVirtualRegister(V32S16);
     MIRBuilder.buildInstr(TargetOpcode::G_INSERT_VECTOR_ELT, {Vec512Reg},
@@ -1489,32 +1511,39 @@ bool AIELegalizerHelper::legalizeG_FCMP(
     return Vec512Reg;
   };
 
-  Register Vec512LHS = CreateAndInsert(LHS);
-  Register Vec512RHS = CreateAndInsert(RHS);
-
   const bool IsFCmpEq = FPred == CmpInst::FCMP_OEQ;
   const bool IsFCmpNEq = FPred == CmpInst::FCMP_ONE;
+  const bool NeedsBothOrders = IsFCmpEq || IsFCmpNEq;
 
-  if (SwapOperands) {
-    std::swap(Vec512LHS, Vec512RHS);
+  Register First = SwapOperands ? RHS : LHS;
+  Register Second = SwapOperands ? LHS : RHS;
+  if (!GetConstant(First) && !GetConstant(Second)) {
+    First = CanonicalizeZero(First);
+    if (NeedsBothOrders)
+      Second = CanonicalizeZero(Second);
   }
 
-  Register TmpDstReg = DstReg;
-  if (IsFCmpNEq || IsFCmpEq) {
-    TmpDstReg = MRI.createGenericVirtualRegister(S32);
-  }
+  auto Insert = [&](Register Reg, int64_t ZeroBits) {
+    return CreateAndInsert(
+        IsZero(Reg) ? MIRBuilder.buildConstant(S16, ZeroBits).getReg(0) : Reg);
+  };
+  auto BuildCompare = [&](Register Dst, Register A, Register B) {
+    const Register Vec512A = Insert(A, /*ZeroBits=*/0);
+    const Register Vec512B = Insert(B, /*ZeroBits=*/-0x8000);
+    MIRBuilder.buildIntrinsic(FCmpIntrID, Dst, false, false)
+        .addUse(Vec512A)
+        .addUse(Vec512B);
+  };
 
-  MIRBuilder.buildIntrinsic(FCmpIntrID, TmpDstReg, false, false)
-      .addUse(Vec512LHS)
-      .addUse(Vec512RHS);
+  const Register TmpDstReg =
+      NeedsBothOrders ? MRI.createGenericVirtualRegister(S32) : DstReg;
+  BuildCompare(TmpDstReg, First, Second);
 
   // a != b : a < b || a > b
   // a == b : a >= b && b >= a
-  if (IsFCmpNEq || IsFCmpEq) {
+  if (NeedsBothOrders) {
     const Register TmpDstReg2 = MRI.createGenericVirtualRegister(S32);
-    MIRBuilder.buildIntrinsic(FCmpIntrID, TmpDstReg2, false, false)
-        .addUse(Vec512RHS)
-        .addUse(Vec512LHS);
+    BuildCompare(TmpDstReg2, Second, First);
     if (IsFCmpEq) {
       MIRBuilder.buildAnd(DstReg, TmpDstReg, TmpDstReg2);
     } else {
