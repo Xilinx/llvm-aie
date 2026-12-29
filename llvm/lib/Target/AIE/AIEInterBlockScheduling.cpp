@@ -1568,6 +1568,7 @@ void InterBlockScheduling::updatePerSuccEdges(MachineBasicBlock *BB,
 }
 
 void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
+  const MachineRegisterInfo &MRI = BB->getParent()->getRegInfo();
   DEBUG_BLOCKS(dbgs() << format("recordPostDepth Pred=%d\n", BB->getNumber()));
   for (const auto &SEPtr : getBlockState(BB).getPerSuccEdges()) {
     InterBlockEdges &SE = *SEPtr;
@@ -1583,11 +1584,22 @@ void InterBlockScheduling::recordPostDepths(MachineBasicBlock *BB) {
       // Compute a static lower-bound on each instruction's cycle position
       // within the successor block, using the inter-block DDG latencies.
       DEBUG_BLOCKS(dbgs() << " Unscheduled\n");
+      const auto IterationDomain = IdxRegAnalysis.getIterationDomain(SuccBB);
       for (auto &SU : SE.SUnits) {
         if (!SE.isPostBoundaryNode(&SU))
           continue;
         int Depth = 0;
         for (auto &Dep : SU.Preds) {
+          // Leave out the dependences that the successor's own DAG can drop:
+          // those between writes of a status register (WAWEdges,
+          // WAWStickyRegistersEdges), and those between different elements of
+          // an accumulator matrix register (RelaxedAccumulatorAntiDeps).
+          if (Dep.getKind() == SDep::Output && MRI.isReserved(Dep.getReg()))
+            continue;
+          if (IdxRegAnalysis.isFalseAccumulatorDep(Dep, *SU.getInstr(),
+                                                   /*Iter=*/0, /*PredIter=*/0,
+                                                   IterationDomain))
+            continue;
           SUnit *PredSU = Dep.getSUnit();
           if (SE.isPostBoundaryNode(PredSU)) {
             const int NewDepth =

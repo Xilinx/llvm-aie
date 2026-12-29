@@ -34,6 +34,7 @@ struct AIEBaseInstrInfo;
 class MachineBasicBlock;
 class MachineFunction;
 class MachineInstr;
+class SDep;
 class TargetRegisterInfo;
 } // namespace llvm
 
@@ -178,6 +179,15 @@ public:
   bool areAccessesDisjoint(
       const MachineInstr *MIA, MCRegister IdxRegA, int IterA,
       const MachineInstr *MIB, MCRegister IdxRegB, int IterB,
+      std::optional<IndexIterationDomain> Domain = std::nullopt) const;
+
+  /// Return true if the dependence \p Dep of \p MI is on an accumulator matrix
+  /// register and every index register of \p MI provably selects another
+  /// element than every index register of the predecessor. \p Iter and
+  /// \p PredIter are the loop iterations of the two instructions. Always false
+  /// with -aie-relaxed-acc-matrix-deps=0.
+  bool isFalseAccumulatorDep(
+      const SDep &Dep, const MachineInstr &MI, int Iter = 0, int PredIter = 0,
       std::optional<IndexIterationDomain> Domain = std::nullopt) const;
 
 private:

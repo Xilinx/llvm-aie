@@ -9,16 +9,17 @@
 
 # Latency of the ExitSU edges of inter-block DAGs. Each function is a two-block
 # loop. Post-order schedules the latch bb.2 before the header bb.1, so the
-# scoreboard of the latch only reserves the header's instructions, and the
-# ExitSU edge of the bb.2 -> bb.1 DAG decides how close the instruction at the
-# end of the latch may get to the branch. The exit bb.3 starts with a delay
-# chain, so the bb.2 -> bb.3 edge doesn't constrain it.
+# scoreboard of the latch reserves the header's instructions and every cycle
+# after the header. That and the ExitSU edge of the bb.2 -> bb.1 DAG decide how
+# close the instruction at the end of the latch may get to the branch. The exit
+# bb.3 starts with a delay chain, so the bb.2 -> bb.3 edge doesn't constrain it.
 #
 # In vmacLive the VMAC accumulates onto cm0, which is live around the loop. The
 # VMAC writes cm0 in cycle 5, the length of its pipeline.
 #
 # In acqLatch the latch ends with an ACQ. It has no result and reads its
-# operand in cycle 1, but its pipeline is 5 cycles long. In acqLatchAcqHeader
+# operand in cycle 1, but its pipeline is 5 cycles long. The header takes one
+# cycle, so 3 cycles have to follow the ACQ. In acqLatchAcqHeader
 # the header starts with another ACQ, and both hold the semaphore interface in
 # cycles 2 to 5, so the ACQ of the latch must leave it before the header
 # takes it.
@@ -128,10 +129,10 @@ body:             |
   ; CHECK-NEXT:   renamable $r3 = GE renamable $r0, renamable $r2
   ; CHECK-NEXT:   JNZ killed renamable $r3, %bb.1
   ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   NOP
-  ; CHECK-NEXT:   NOP
   ; CHECK-NEXT:   ACQ_mLockId_imm 0, $r1
+  ; CHECK-NEXT:   NOP
+  ; CHECK-NEXT:   NOP
+  ; CHECK-NEXT:   NOP
   ; CHECK-NEXT:   DelayedSchedBarrier
   ; CHECK-NEXT: {{  $}}
   ; CHECK-NEXT: bb.3:
