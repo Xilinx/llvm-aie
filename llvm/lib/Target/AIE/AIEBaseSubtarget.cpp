@@ -823,18 +823,47 @@ static SmallVector<SDep, 4> getPreds(SUnit &SU) {
 class WAWEdges : public ScheduleDAGMutation {
 
   AIEPostRASchedStrategy *Scheduler = nullptr;
+  // The output dependencies that were removed, with the later write.
+  using RemovedDeps = SmallVector<std::pair<SDep, SUnit *>, 4>;
+
   // Updates the dependency to the instruction with last live write of the same
   // register
   void updateOutputDeps(SUnit *SU, Register Reg,
-                        std::map<Register, SUnit *> &PhysRegWriters) {
+                        std::map<Register, SUnit *> &PhysRegWriters,
+                        RemovedDeps &Removed, const TargetRegisterInfo *TRI) {
     for (const SDep &Dep : getPreds(*SU)) {
       if (Dep.getKind() == SDep::Output && Dep.getReg() == Reg) {
+        // A write that also reads the register has no anti-dependency to SU.
+        if (Dep.getSUnit()->getInstr()->readsRegister(Reg, TRI))
+          continue;
         auto It = PhysRegWriters.find(Dep.getReg());
         if (It != PhysRegWriters.end()) {
           It->second->addPred(Dep);
         }
         SU->removePred(Dep);
+        Removed.emplace_back(Dep, SU);
       }
+    }
+  }
+
+  // A read only has an anti-dependency to the next write of the register. If
+  // nothing reads that write either, only the output dependency from it keeps
+  // a later write behind the read. Give the later write an anti-dependency too.
+  static void copyAntiDeps(const SDep &OutputDep, SUnit &SU) {
+    const Register Reg = OutputDep.getReg();
+    SUnit *PrevWrite = OutputDep.getSUnit();
+    if (any_of(PrevWrite->Succs, [Reg](const SDep &Dep) {
+          return Dep.getKind() == SDep::Data && Dep.getReg() == Reg;
+        }))
+      return;
+    for (SDep Dep : getPreds(*PrevWrite)) {
+      if (Dep.getKind() != SDep::Anti || Dep.getReg() != Reg)
+        continue;
+      // An output latency has one cycle more than the difference between the
+      // cycles of the writes.
+      Dep.setSignedLatency(Dep.getSignedLatency() +
+                           OutputDep.getSignedLatency() - 1);
+      SU.addPred(Dep);
     }
   }
 
@@ -874,6 +903,7 @@ public:
     }
     // Stores latest live write of physical register.
     std::map<Register, SUnit *> PhysRegWriters;
+    RemovedDeps Removed;
     for (SUnit &SU : reverse(DAG->SUnits)) {
       MachineInstr &MI = *SU.getInstr();
       for (MIBundleOperands MO(MI); MO.isValid(); ++MO) {
@@ -884,7 +914,7 @@ public:
           if (!LiveRegs.contains(PhysReg)) {
             // The physical register isn't live, simplify WAW dependencies that
             // are internal to the region
-            updateOutputDeps(&SU, PhysReg, PhysRegWriters);
+            updateOutputDeps(&SU, PhysReg, PhysRegWriters, Removed, TRI);
           } else {
             PhysRegWriters[PhysReg] = &SU;
           }
@@ -892,6 +922,16 @@ public:
       }
       LiveRegs.stepBackward(MI);
     }
+    // In program order, so that the edges pass through several unread writes.
+    for (const auto &[OutputDep, SU] : reverse(Removed))
+      copyAntiDeps(OutputDep, *SU);
+    // The DAG across a block boundary also needs them for the dependencies that
+    // stay: the DAG of the block can remove those.
+    for (SUnit &SU : DAG->SUnits)
+      for (const SDep &Dep : getPreds(SU))
+        if (Dep.getKind() == SDep::Output &&
+            RI->isSimplifiableReservedReg(Dep.getReg()))
+          copyAntiDeps(Dep, SU);
     LLVM_DEBUG(dumpDependencies(DAG, SDep::Output, "WAW"));
   };
 };
