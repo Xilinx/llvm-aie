@@ -22,6 +22,7 @@
 #include "llvm/Analysis/TargetTransformInfo.h"
 
 namespace llvm {
+class DominatorTree;
 class Loop;
 class ScalarEvolution;
 
@@ -48,6 +49,8 @@ public:
                                 AssumptionCache &AC, TargetLibraryInfo *LibInfo,
                                 HardwareLoopInfo &HWLoopInfo) const override;
   bool isProfitableOuterLSR(const Loop &L) const override;
+  bool isProfitableToHoistFromLoop(const Instruction &I, const Loop &L,
+                                   const DominatorTree &DT) const override;
 
   InstructionCost getMemoryOpCost(
       unsigned Opcode, Type *Src, Align Alignment, unsigned AddressSpace,

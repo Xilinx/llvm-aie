@@ -1003,6 +1003,11 @@ public:
   /// then/else to before if.
   LLVM_ABI bool isProfitableToHoist(Instruction *I) const;
 
+  /// Return true if it is profitable to hoist \p I out of \p L. LICM asks this
+  /// for loop-invariant instructions, GVN before PRE of a load in the header.
+  LLVM_ABI bool isProfitableToHoistFromLoop(const Instruction &I, const Loop &L,
+                                            const DominatorTree &DT) const;
+
   /// Return true if congruent IVs should be merged.
   LLVM_ABI bool shouldMergeCongruentIVs(const PHINode *IV1,
                                         const PHINode *IV2) const;

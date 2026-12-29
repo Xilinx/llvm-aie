@@ -466,6 +466,11 @@ public:
 
   virtual bool isProfitableToHoist(Instruction *I) const { return true; }
 
+  virtual bool isProfitableToHoistFromLoop(const Instruction &I, const Loop &L,
+                                           const DominatorTree &DT) const {
+    return true;
+  }
+
   virtual bool shouldMergeCongruentIVs(const PHINode *IV1,
                                        const PHINode *IV2) const {
     return true;

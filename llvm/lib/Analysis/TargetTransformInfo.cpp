@@ -606,6 +606,11 @@ bool TargetTransformInfo::isProfitableToHoist(Instruction *I) const {
   return TTIImpl->isProfitableToHoist(I);
 }
 
+bool TargetTransformInfo::isProfitableToHoistFromLoop(
+    const Instruction &I, const Loop &L, const DominatorTree &DT) const {
+  return TTIImpl->isProfitableToHoistFromLoop(I, L, DT);
+}
+
 bool TargetTransformInfo::useAA() const { return TTIImpl->useAA(); }
 
 bool TargetTransformInfo::isTypeLegal(Type *Ty) const {

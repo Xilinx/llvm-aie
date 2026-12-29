@@ -10,6 +10,8 @@
 
 #include "AIE2PTargetTransformInfo.h"
 #include "Utils/AIEIRUtils.h"
+#include "llvm/Analysis/ValueTracking.h"
+#include "llvm/IR/Dominators.h"
 #include "llvm/IR/IntrinsicsAIE2P.h"
 #include "llvm/Transforms/InstCombine/InstCombiner.h"
 
@@ -43,6 +45,36 @@ bool AIE2PTTIImpl::isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
 
 bool AIE2PTTIImpl::isProfitableOuterLSR(const Loop &L) const {
   return Common.isProfitableOuterLSR(L);
+}
+
+static bool isBF16ToAccFloat(const Instruction &I) {
+  const auto *II = dyn_cast<IntrinsicInst>(&I);
+  return II &&
+         (II->getIntrinsicID() == Intrinsic::aie2p_v16bf16_to_v16accfloat ||
+          II->getIntrinsicID() == Intrinsic::aie2p_v32bf16_to_v32accfloat);
+}
+
+/// LICM and GVN do not look at register pressure. If they hoist the loads and
+/// intrinsic calls that follow a bf16 to accfloat conversion, some kernels
+/// spill and others are no longer pipelined. So hoist an instruction that is
+/// not safe to speculate only if it comes before every conversion in the loop.
+/// This is a heuristic: it hoists what LICM hoisted while the conversions were
+/// not marked willreturn.
+bool AIE2PTTIImpl::isProfitableToHoistFromLoop(const Instruction &I,
+                                               const Loop &L,
+                                               const DominatorTree &DT) const {
+  // Some loads are safe to speculate only at the end of the loop's predecessor.
+  const BasicBlock *Pred = L.getLoopPredecessor();
+  if (isSafeToSpeculativelyExecute(&I, Pred ? Pred->getTerminator() : nullptr,
+                                   /*AC=*/nullptr, &DT))
+    return true;
+
+  auto MayPrecedeI = [&](const Instruction &Conv) {
+    return isBF16ToAccFloat(Conv) && &Conv != &I && !DT.dominates(&I, &Conv);
+  };
+  return none_of(L.blocks(), [&](const BasicBlock *BB) {
+    return any_of(*BB, MayPrecedeI);
+  });
 }
 
 InstructionCost AIE2PTTIImpl::getMemoryOpCost(unsigned Opcode, Type *Src,
