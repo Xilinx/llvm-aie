@@ -97,6 +97,7 @@ static LegalityPredicate vectorSmallerThan(unsigned TypeIdx, unsigned Size) {
 
 static const LLT P0 = LLT::pointer(0, 20);
 
+static const LLT S1 = LLT::scalar(1);
 static const LLT S8 = LLT::scalar(8);
 static const LLT S16 = LLT::scalar(16);
 static const LLT S5 = LLT::scalar(5);
@@ -260,6 +261,17 @@ AIE4LegalizerInfo::AIE4LegalizerInfo(const AIE4Subtarget &ST) : AIEHelper(ST) {
   getActionDefinitionsBuilder(G_FNEG)
       .lowerFor({S16, S32, S64})
       .customFor({V16S32, V32S32, V32S16, V64S8, V64S16, V128S8});
+
+  getActionDefinitionsBuilder(G_FCOPYSIGN)
+      .lowerFor({{S16, S16}, {S32, S32}, {S64, S64}})
+      .customFor({{V16S32, V16S32}, {V32S16, V32S16}})
+      .clampMaxNumElements(0, S16, 32)
+      .clampMaxNumElements(0, S32, 16)
+      .scalarize(0);
+
+  getActionDefinitionsBuilder(G_IS_FPCLASS)
+      .lowerFor({{S1, S32}, {S1, S64}})
+      .customFor({{S1, S16}});
 
   getActionDefinitionsBuilder(G_FMUL)
       .legalFor({V64S16, V32S16, S32})
@@ -959,6 +971,10 @@ bool AIE4LegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_ICMP(Helper, cast<GICmp>(MI));
   case TargetOpcode::G_FNEG:
     return AIEHelper.legalizeG_FNEG(Helper, MI);
+  case TargetOpcode::G_FCOPYSIGN:
+    return AIEHelper.legalizeG_FCOPYSIGN(Helper, MI);
+  case TargetOpcode::G_IS_FPCLASS:
+    return AIEHelper.legalizeG_IS_FPCLASS(Helper, MI);
   }
   llvm_unreachable("Un-expected custom legalization");
 }
