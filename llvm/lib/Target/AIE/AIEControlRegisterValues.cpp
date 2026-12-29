@@ -62,7 +62,7 @@ enum class CtrlRegWrite {
 /// \return how \p MI may write the control register \p Reg as the program sees
 /// it. Writes of selected instructions are ignored: selection restores the
 /// program's value after its instruction where the program may observe it (see
-/// getCtrlRegsAccessedByFunction).
+/// getCtrlRegsUsedByFunction).
 CtrlRegWrite getCtrlRegWrite(const MachineInstr &MI, MCRegister Reg) {
   if (MI.isCall() || MI.isInlineAsm())
     return CtrlRegWrite::Unknown;
@@ -243,40 +243,38 @@ MachineInstr *llvm::findFlagAccess(MachineInstr &Reader, MachineInstr &Dest,
   return nullptr;
 }
 
-static BitVector getCtrlRegsUsedByFunction(const MachineFunction &MF,
-                                           bool Reads) {
+CtrlRegsUsedByFunction
+llvm::getCtrlRegsUsedByFunction(const MachineFunction &MF) {
   const AIEBaseInstrInfo &TII = getTII(MF);
   const AIEBaseRegisterInfo &TRI = getTRI(MF);
-  BitVector Regs(TRI.getNumRegs());
+  CtrlRegsUsedByFunction Used{BitVector(TRI.getNumRegs()),
+                              BitVector(TRI.getNumRegs())};
   for (const MachineBasicBlock &MBB : MF)
     for (const MachineInstr &MI : MBB) {
       if (MI.isInlineAsm()) {
-        if (Reads)
-          return Regs.set();
+        Used.Accessed.set();
         for (const MachineOperand &MO : MI.all_defs())
           if (MO.getReg().isPhysical())
             for (MCRegAliasIterator AI(MO.getReg(), &TRI, true); AI.isValid();
                  ++AI)
-              Regs.set(*AI);
+              Used.Written.set(*AI);
         continue;
       }
-      if (!TII.isSetCtrlReg(MI) && !(Reads && TII.isGetCtrlReg(MI)))
+      const bool Writes = TII.isSetCtrlReg(MI);
+      if (!Writes && !TII.isGetCtrlReg(MI))
         continue;
-      const std::optional<MCRegister> Reg =
-          getAccessedReg(MI, /*Status=*/false);
-      if (!Reg)
-        return Regs.set();
-      Regs.set(*Reg);
+      if (const std::optional<MCRegister> Reg =
+              getAccessedReg(MI, /*Status=*/false)) {
+        Used.Accessed.set(*Reg);
+        if (Writes)
+          Used.Written.set(*Reg);
+        continue;
+      }
+      Used.Accessed.set();
+      if (Writes)
+        Used.Written.set();
     }
-  return Regs;
-}
-
-BitVector llvm::getCtrlRegsAccessedByFunction(const MachineFunction &MF) {
-  return getCtrlRegsUsedByFunction(MF, /*Reads=*/true);
-}
-
-BitVector llvm::getCtrlRegsWrittenByFunction(const MachineFunction &MF) {
-  return getCtrlRegsUsedByFunction(MF, /*Reads=*/false);
+  return Used;
 }
 
 SmallVector<CarriedCtrlReg, 4>
