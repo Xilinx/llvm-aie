@@ -53,6 +53,466 @@ define i32 @extract_v2i32_dyn(<2 x i32> %v, i32 %idx) nounwind {
   ret i32 %1
 }
 
+define signext i8 @extract_v8i8_signext(<8 x i8> %v) nounwind {
+; AIE2-LABEL: extract_v8i8_signext:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; AIE2-NEXT:    nop // Delay Slot 5
+; AIE2-NEXT:    nop // Delay Slot 4
+; AIE2-NEXT:    mova r0, #-8 // Delay Slot 3
+; AIE2-NEXT:    lshl r0, r17, r0 // Delay Slot 2
+; AIE2-NEXT:    extend.s8 r0, r0 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v8i8_signext:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    mova r0, #-8 // Delay Slot 3
+; AIE2P-NEXT:    lshl r0, r3, r0 // Delay Slot 2
+; AIE2P-NEXT:    extend.s8 r0, r0 // Delay Slot 1
+  %1 = extractelement <8 x i8> %v, i32 5
+  ret i8 %1
+}
+
+define zeroext i8 @extract_v8i8_zeroext(<8 x i8> %v) nounwind {
+; AIE2-LABEL: extract_v8i8_zeroext:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopb ; nopa ; nops ; ret lr ; nopm ; nopv
+; AIE2-NEXT:    nop // Delay Slot 5
+; AIE2-NEXT:    nop // Delay Slot 4
+; AIE2-NEXT:    mova r0, #-8 // Delay Slot 3
+; AIE2-NEXT:    lshl r0, r17, r0 // Delay Slot 2
+; AIE2-NEXT:    extend.u8 r0, r0 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v8i8_zeroext:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    nopa ; nopb ; nops ; ret lr; nopm ; nopv
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    mova r0, #-8 // Delay Slot 3
+; AIE2P-NEXT:    lshl r0, r3, r0 // Delay Slot 2
+; AIE2P-NEXT:    extend.u8 r0, r0 // Delay Slot 1
+  %1 = extractelement <8 x i8> %v, i32 5
+  ret i8 %1
+}
+
+define signext i8 @extract_v8i8_dyn(<8 x i8> %v, i32 %idx) nounwind {
+; AIE2-LABEL: extract_v8i8_dyn:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    mova r0, #-2; nopb ; nopx
+; AIE2-NEXT:    mova r2, #3
+; AIE2-NEXT:    lshl r27, r1, r0
+; AIE2-NEXT:    and r1, r1, r2
+; AIE2-NEXT:    sel.nez r0, r17, r16, r27
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    lshl r1, r1, r2 // Delay Slot 5
+; AIE2-NEXT:    mova r2, #0 // Delay Slot 4
+; AIE2-NEXT:    sub r1, r2, r1 // Delay Slot 3
+; AIE2-NEXT:    lshl r0, r0, r1 // Delay Slot 2
+; AIE2-NEXT:    extend.s8 r0, r0 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v8i8_dyn:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    mova r0, #-2; nopb ; nopx
+; AIE2P-NEXT:    lshl r27, r1, r0
+; AIE2P-NEXT:    sel.nez r0, r3, r2, r27
+; AIE2P-NEXT:    mova r2, #3
+; AIE2P-NEXT:    and r1, r1, r2
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    lshl r1, r1, r2 // Delay Slot 5
+; AIE2P-NEXT:    mova r2, #0 // Delay Slot 4
+; AIE2P-NEXT:    sub r1, r2, r1 // Delay Slot 3
+; AIE2P-NEXT:    lshl r0, r0, r1 // Delay Slot 2
+; AIE2P-NEXT:    extend.s8 r0, r0 // Delay Slot 1
+  %1 = extractelement <8 x i8> %v, i32 %idx
+  ret i8 %1
+}
+
+define signext i16 @extract_v4i16_signext(<4 x i16> %v) nounwind {
+; AIE2-LABEL: extract_v4i16_signext:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    nop // Delay Slot 5
+; AIE2-NEXT:    nop // Delay Slot 4
+; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    nop // Delay Slot 2
+; AIE2-NEXT:    extend.s16 r0, r17 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_signext:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    nop // Delay Slot 2
+; AIE2P-NEXT:    extend.s16 r0, r3 // Delay Slot 1
+  %1 = extractelement <4 x i16> %v, i32 2
+  ret i16 %1
+}
+
+define zeroext i16 @extract_v4i16_zeroext(<4 x i16> %v) nounwind {
+; AIE2-LABEL: extract_v4i16_zeroext:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    nop // Delay Slot 5
+; AIE2-NEXT:    nop // Delay Slot 4
+; AIE2-NEXT:    nop // Delay Slot 3
+; AIE2-NEXT:    nop // Delay Slot 2
+; AIE2-NEXT:    extend.u16 r0, r17 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_zeroext:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    nop // Delay Slot 5
+; AIE2P-NEXT:    nop // Delay Slot 4
+; AIE2P-NEXT:    nop // Delay Slot 3
+; AIE2P-NEXT:    nop // Delay Slot 2
+; AIE2P-NEXT:    extend.u16 r0, r3 // Delay Slot 1
+  %1 = extractelement <4 x i16> %v, i32 2
+  ret i16 %1
+}
+
+define signext i16 @extract_v4i16_dyn(<4 x i16> %v, i32 %idx) nounwind {
+; AIE2-LABEL: extract_v4i16_dyn:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    mova r0, #1
+; AIE2-NEXT:    mova r2, #-1
+; AIE2-NEXT:    lshl r27, r1, r2
+; AIE2-NEXT:    and r0, r1, r0
+; AIE2-NEXT:    mova r1, #4
+; AIE2-NEXT:    sel.nez r2, r17, r16, r27
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    lshl r0, r0, r1 // Delay Slot 5
+; AIE2-NEXT:    mova r1, #0 // Delay Slot 4
+; AIE2-NEXT:    sub r0, r1, r0 // Delay Slot 3
+; AIE2-NEXT:    lshl r0, r2, r0 // Delay Slot 2
+; AIE2-NEXT:    extend.s16 r0, r0 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_dyn:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    mova r0, #-1
+; AIE2P-NEXT:    lshl r27, r1, r0
+; AIE2P-NEXT:    sel.nez r0, r3, r2, r27
+; AIE2P-NEXT:    mova r2, #1
+; AIE2P-NEXT:    and r1, r1, r2
+; AIE2P-NEXT:    mova r2, #4
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    lshl r1, r1, r2 // Delay Slot 5
+; AIE2P-NEXT:    mova r2, #0 // Delay Slot 4
+; AIE2P-NEXT:    sub r1, r2, r1 // Delay Slot 3
+; AIE2P-NEXT:    lshl r0, r0, r1 // Delay Slot 2
+; AIE2P-NEXT:    extend.s16 r0, r0 // Delay Slot 1
+  %1 = extractelement <4 x i16> %v, i32 %idx
+  ret i16 %1
+}
+
+define signext i16 @extract_v4i16_trunc(<4 x i32> %v) nounwind {
+; AIE2-LABEL: extract_v4i16_trunc:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopx ; mov r4, r16
+; AIE2-NEXT:    mov r5, r17
+; AIE2-NEXT:    mova r16, #0
+; AIE2-NEXT:    mova r17, #1
+; AIE2-NEXT:    vextract.s32 r0, x0, r16
+; AIE2-NEXT:    mova r16, #2
+; AIE2-NEXT:    vextract.s32 r1, x0, r17
+; AIE2-NEXT:    mova r17, #3
+; AIE2-NEXT:    vextract.s32 r3, x0, r17
+; AIE2-NEXT:    vextract.s32 r2, x0, r16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    or r17, r5, r5 // Delay Slot 4
+; AIE2-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 2
+; AIE2-NEXT:    or r16, r4, r4 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_trunc:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    nopx ; vextract.32 r1, x0, #1, vaddsign1
+; AIE2P-NEXT:    vextract.32 r2, x0, #2, vaddsign1
+; AIE2P-NEXT:    vextract.32 r0, x0, #0, vaddsign1
+; AIE2P-NEXT:    vextract.32 r3, x0, #3, vaddsign1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 4
+; AIE2P-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2P-NEXT:    vextract.16 r0, x0, #2, vaddsign1 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+  %1 = trunc <4 x i32> %v to <4 x i16>
+  %2 = extractelement <4 x i16> %1, i32 2
+  ret i16 %2
+}
+
+define signext i16 @extract_v4i16_trunc_half(<8 x i32> %v) nounwind {
+; AIE2-LABEL: extract_v4i16_trunc_half:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopa ; nopb ; nopx ; mov r4, r16
+; AIE2-NEXT:    mova r16, #4
+; AIE2-NEXT:    vextract.s32 r0, x0, r16
+; AIE2-NEXT:    mova r16, #5
+; AIE2-NEXT:    vextract.s32 r1, x0, r16
+; AIE2-NEXT:    mova r16, #6
+; AIE2-NEXT:    vextract.s32 r2, x0, r16
+; AIE2-NEXT:    mova r16, #7
+; AIE2-NEXT:    vextract.s32 r3, x0, r16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    mova r16, #1 // Delay Slot 4
+; AIE2-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 2
+; AIE2-NEXT:    or r16, r4, r4 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_trunc_half:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    mova r0, #16; nopb ; nopxm ; nops
+; AIE2P-NEXT:    vshift x0, x0, x0, r0
+; AIE2P-NEXT:    vextract.32 r1, x0, #1, vaddsign1
+; AIE2P-NEXT:    vextract.32 r2, x0, #2, vaddsign1
+; AIE2P-NEXT:    vextract.32 r0, x0, #0, vaddsign1
+; AIE2P-NEXT:    vextract.32 r3, x0, #3, vaddsign1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 4
+; AIE2P-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2P-NEXT:    vextract.16 r0, x0, #1, vaddsign1 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+  %1 = trunc <8 x i32> %v to <8 x i16>
+  %2 = shufflevector <8 x i16> %1, <8 x i16> poison, <4 x i32> <i32 4, i32 5, i32 6, i32 7>
+  %3 = extractelement <4 x i16> %2, i32 1
+  ret i16 %3
+}
+
+define signext i16 @extract_v4i16_build(i16 %a, i16 %b, i16 %c, i16 %d, i32 %idx) nounwind {
+; AIE2-LABEL: extract_v4i16_build:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    nopa ; nopb ; nopx ; mov r6, r16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r4
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    mov r16, r5 // Delay Slot 4
+; AIE2-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 2
+; AIE2-NEXT:    or r16, r6, r6 // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_build:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    nopx ; vpush.hi.16 x0, x0, r1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r4
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 4
+; AIE2P-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2P-NEXT:    vextract.16 r0, x0, r5, vaddsign1 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+  %1 = insertelement <4 x i16> poison, i16 %a, i32 0
+  %2 = insertelement <4 x i16> %1, i16 %b, i32 1
+  %3 = insertelement <4 x i16> %2, i16 %c, i32 2
+  %4 = insertelement <4 x i16> %3, i16 %d, i32 3
+  %5 = extractelement <4 x i16> %4, i32 %idx
+  ret i16 %5
+}
+
+define signext i16 @extract_v4i16_insert(<4 x i16> %v, i16 %a, i32 %idx) nounwind {
+; AIE2-LABEL: extract_v4i16_insert:
+; AIE2:       // %bb.0:
+; AIE2-NEXT:    mova r0, #16; nopb ; nopxm ; nops
+; AIE2-NEXT:    mova r3, #-16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r16
+; AIE2-NEXT:    lshl r4, r16, r3
+; AIE2-NEXT:    lshl r0, r17, r0
+; AIE2-NEXT:    lshl r3, r17, r3
+; AIE2-NEXT:    mova r16, #1
+; AIE2-NEXT:    or r0, r4, r0
+; AIE2-NEXT:    mov r29, r16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r17
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    mova r17, #0
+; AIE2-NEXT:    vmov wl0, wh0
+; AIE2-NEXT:    vinsert.16 x0, x0, r29, r1
+; AIE2-NEXT:    vextract.s16 r1, x0, r16
+; AIE2-NEXT:    mova r16, #2
+; AIE2-NEXT:    vextract.s16 r0, x0, r17
+; AIE2-NEXT:    vextract.s16 r3, x0, r16
+; AIE2-NEXT:    mova r16, #3
+; AIE2-NEXT:    vextract.s16 r4, x0, r16
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r4
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2-NEXT:    ret lr
+; AIE2-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2-NEXT:    or r16, r2, r2 // Delay Slot 4
+; AIE2-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2-NEXT:    vextract.s16 r0, x0, r16 // Delay Slot 2
+; AIE2-NEXT:    nop // Delay Slot 1
+;
+; AIE2P-LABEL: extract_v4i16_insert:
+; AIE2P:       // %bb.0:
+; AIE2P-NEXT:    mova r0, #16; nopb ; nopxm
+; AIE2P-NEXT:    mova r5, #-16
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2P-NEXT:    mova r29, #1
+; AIE2P-NEXT:    lshl r6, r2, r5
+; AIE2P-NEXT:    lshl r7, r3, r0
+; AIE2P-NEXT:    or r6, r6, r7
+; AIE2P-NEXT:    lshl r7, r3, r5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r6
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r7
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vmov wl0, wh0
+; AIE2P-NEXT:    vinsert.16 x0, x0, r29, r1
+; AIE2P-NEXT:    vextract.64 r3:r2, x0, #0, vaddsign1
+; AIE2P-NEXT:    nop
+; AIE2P-NEXT:    lshl r1, r2, r5
+; AIE2P-NEXT:    lshl r0, r3, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r2
+; AIE2P-NEXT:    or r0, r1, r0
+; AIE2P-NEXT:    lshl r1, r3, r5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r3
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r1
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0
+; AIE2P-NEXT:    ret lr
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 5
+; AIE2P-NEXT:    vpush.hi.16 x0, x0, r0 // Delay Slot 4
+; AIE2P-NEXT:    vmov wl0, wh0 // Delay Slot 3
+; AIE2P-NEXT:    vextract.16 r0, x0, r4, vaddsign1 // Delay Slot 2
+; AIE2P-NEXT:    nop // Delay Slot 1
+  %1 = insertelement <4 x i16> %v, i16 %a, i32 1
+  %2 = extractelement <4 x i16> %1, i32 %idx
+  ret i16 %2
+}
+
 ; 128-bit vectors
 define signext i8 @extract_v16i8_signext(<16 x i8> %v) nounwind {
 ; AIE2-LABEL: extract_v16i8_signext:

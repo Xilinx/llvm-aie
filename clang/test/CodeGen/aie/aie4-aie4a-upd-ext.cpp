@@ -1914,14 +1914,9 @@ v2float test_insert_v2float(v2float v, int idx, float val) { return insert(v, id
 // COMMON-LABEL: define dso_local noundef float @_Z25test_extract_elem_v2floatDv2_fi(
 // COMMON-SAME: <2 x float> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // COMMON-NEXT:  [[ENTRY:.*:]]
-// COMMON-NEXT:    [[TMP0:%.*]] = bitcast <2 x float> [[V]] to i64
-// COMMON-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 5
-// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 32
-// COMMON-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// COMMON-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// COMMON-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// COMMON-NEXT:    [[TMP2:%.*]] = bitcast i32 [[TMP1]] to float
-// COMMON-NEXT:    ret float [[TMP2]]
+// COMMON-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[IDX]], 1
+// COMMON-NEXT:    [[TMP0:%.*]] = extractelement <2 x float> [[V]], i32 [[MUL_I_I_I]]
+// COMMON-NEXT:    ret float [[TMP0]]
 //
 float test_extract_elem_v2float(v2float v, int idx) { return extract_elem(v, idx); }
 

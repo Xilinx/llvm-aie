@@ -493,8 +493,8 @@ AIE2LegalizerInfo::AIE2LegalizerInfo(const AIE2Subtarget &ST) : AIEHelper(ST) {
         return Query.Types[1].getScalarSizeInBits() == 8 &&
                Query.Types[1].getNumElements() == 2;
       })
-      // Custom legalize 2 x 32 vectors
-      .customIf(typeInSet(1, {V2S32}))
+      // Custom legalize 64-bit vectors
+      .customIf(typeInSet(1, {V8S8, V4S16, V2S32}))
       // Extend vectors to have at least 256-bits
       .clampMinNumElements(1, S8, 32)
       .clampMinNumElements(1, S16, 16)

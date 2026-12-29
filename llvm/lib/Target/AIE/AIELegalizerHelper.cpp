@@ -824,7 +824,16 @@ bool AIELegalizerHelper::legalizeG_EXTRACT_VECTOR_ELT(LegalizerHelper &Helper,
     break;
   }
   case 64: {
-    assert(SrcVecTy == V2S32 && "Unexpected 64bit vector!");
+    if (SrcVecTy != V2S32) {
+      // Not every target can truncate to or build a 64-bit vector: widen these,
+      // for the artifact combiner to forward their elements. Any other vector
+      // is read with bit arithmetic.
+      const MachineInstr *Def = getDefIgnoringCopies(SrcVecReg, MRI);
+      if (isa<GTrunc, GUnmerge, GMergeLikeInstr, GInsertVectorElement>(Def))
+        return Helper.moreElementsVector(MI, 1, SrcVecTy.multiplyElements(4)) ==
+               LegalizerHelper::Legalized;
+      return Helper.bitcast(MI, 1, V2S32) == LegalizerHelper::Legalized;
+    }
     const Register Reg0 = MRI.createGenericVirtualRegister(S32);
     const Register Reg1 = MRI.createGenericVirtualRegister(S32);
     MIRBuilder.buildUnmerge({Reg0, Reg1}, SrcVecReg);

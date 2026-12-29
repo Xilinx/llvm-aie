@@ -106,15 +106,17 @@
 // CHECK-LABEL: define dso_local noundef i32 @_Z12test_ext_w64Dv2_jijij(
 // CHECK-SAME: <2 x i32> noundef [[A_:%.*]], i32 noundef [[IDX:%.*]], i32 noundef [[ELEMS:%.*]], i32 noundef [[STEP:%.*]], i32 noundef [[ELEM_MASK:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A_]] to i64
 // CHECK-NEXT:    [[SUB_I:%.*]] = add i32 [[ELEMS]], -1
 // CHECK-NEXT:    [[AND_I:%.*]] = and i32 [[SUB_I]], [[IDX]]
-// CHECK-NEXT:    [[MUL_I:%.*]] = mul nsw i32 [[AND_I]], [[STEP]]
-// CHECK-NEXT:    [[SH_PROM_I:%.*]] = zext nneg i32 [[MUL_I]] to i64
-// CHECK-NEXT:    [[SHR_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I:%.*]] = and i32 [[ELEM_MASK]], [[TMP1]]
-// CHECK-NEXT:    ret i32 [[VECEXT_I]]
+// CHECK-NEXT:    [[MUL_I:%.*]] = mul i32 [[AND_I]], [[STEP]]
+// CHECK-NEXT:    [[SHR_I:%.*]] = ashr i32 [[MUL_I]], 5
+// CHECK-NEXT:    [[VECEXT_I:%.*]] = extractelement <2 x i32> [[A_]], i32 [[SHR_I]]
+// CHECK-NEXT:    [[SUB1_I:%.*]] = sub nsw i32 32, [[STEP]]
+// CHECK-NEXT:    [[AND2_I:%.*]] = and i32 [[MUL_I]], 31
+// CHECK-NEXT:    [[SUB3_I:%.*]] = sub nsw i32 [[SUB1_I]], [[AND2_I]]
+// CHECK-NEXT:    [[SHL_I:%.*]] = shl i32 [[VECEXT_I]], [[SUB3_I]]
+// CHECK-NEXT:    [[SHR5_I:%.*]] = ashr i32 [[SHL_I]], [[SUB1_I]]
+// CHECK-NEXT:    ret i32 [[SHR5_I]]
 //
   int test_ext_w64(mask64 a_, int idx, unsigned int elems, int step, unsigned int elem_mask)
   {
@@ -525,17 +527,18 @@
   {
     return ext_v8w4(a, idx);
   }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 16) i32 @_Z14test_ext_v16w4Dv2_ji(
+// CHECK-LABEL: define dso_local noundef range(i32 -8, 8) i32 @_Z14test_ext_v16w4Dv2_ji(
 // CHECK-SAME: <2 x i32> noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A]] to i64
 // CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 2
-// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 60
-// CHECK-NEXT:    [[SH_PROM_I_I:%.*]] = zext nneg i32 [[MUL_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = and i32 [[TMP1]], 15
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I]]
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = lshr i32 [[AND_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I:%.*]] = and i32 [[MUL_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = extractelement <2 x i32> [[A]], i32 [[SHR_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I:%.*]] = and i32 [[AND_I_I]], 28
+// CHECK-NEXT:    [[SUB3_I_I:%.*]] = xor i32 [[AND_I_NOT_I]], 28
+// CHECK-NEXT:    [[SHL_I_I:%.*]] = shl i32 [[VECEXT_I_I]], [[SUB3_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I:%.*]] = ashr i32 [[SHL_I_I]], 28
+// CHECK-NEXT:    ret i32 [[SHR5_I_I]]
 //
   int test_ext_v16w4(mask64       a, int idx)
   {
@@ -571,17 +574,18 @@
   {
     return ext_v4w8(a, idx);
   }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 256) i32 @_Z13test_ext_v8w8Dv2_ji(
+// CHECK-LABEL: define dso_local noundef range(i32 -128, 128) i32 @_Z13test_ext_v8w8Dv2_ji(
 // CHECK-SAME: <2 x i32> noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A]] to i64
 // CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 3
-// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 56
-// CHECK-NEXT:    [[SH_PROM_I_I:%.*]] = zext nneg i32 [[MUL_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = and i32 [[TMP1]], 255
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I]]
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = lshr i32 [[AND_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I:%.*]] = and i32 [[MUL_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = extractelement <2 x i32> [[A]], i32 [[SHR_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I:%.*]] = and i32 [[AND_I_I]], 24
+// CHECK-NEXT:    [[SUB3_I_I:%.*]] = xor i32 [[AND_I_NOT_I]], 24
+// CHECK-NEXT:    [[SHL_I_I:%.*]] = shl i32 [[VECEXT_I_I]], [[SUB3_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I:%.*]] = ashr i32 [[SHL_I_I]], 24
+// CHECK-NEXT:    ret i32 [[SHR5_I_I]]
 //
   int test_ext_v8w8(mask64       a, int idx)
   {
@@ -603,17 +607,18 @@
   {
     return ext_v2w16(a, idx);
   }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 65536) i32 @_Z14test_ext_v4w16Dv2_ji(
+// CHECK-LABEL: define dso_local noundef range(i32 -32768, 32768) i32 @_Z14test_ext_v4w16Dv2_ji(
 // CHECK-SAME: <2 x i32> noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A]] to i64
 // CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 4
-// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 48
-// CHECK-NEXT:    [[SH_PROM_I_I:%.*]] = zext nneg i32 [[MUL_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = and i32 [[TMP1]], 65535
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I]]
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = lshr i32 [[AND_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I:%.*]] = and i32 [[MUL_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = extractelement <2 x i32> [[A]], i32 [[SHR_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I:%.*]] = and i32 [[AND_I_I]], 16
+// CHECK-NEXT:    [[SUB3_I_I:%.*]] = xor i32 [[AND_I_NOT_I]], 16
+// CHECK-NEXT:    [[SHL_I_I:%.*]] = shl i32 [[VECEXT_I_I]], [[SUB3_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I:%.*]] = ashr i32 [[SHL_I_I]], 16
+// CHECK-NEXT:    ret i32 [[SHR5_I_I]]
 //
   int test_ext_v4w16(mask64       a, int idx)
   {
@@ -622,13 +627,9 @@
 // CHECK-LABEL: define dso_local noundef i32 @_Z14test_ext_v2w32Dv2_ji(
 // CHECK-SAME: <2 x i32> noundef [[A:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[A]] to i64
-// CHECK-NEXT:    [[AND_I_I:%.*]] = shl i32 [[IDX]], 5
-// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[AND_I_I]], 32
-// CHECK-NEXT:    [[SH_PROM_I_I:%.*]] = zext nneg i32 [[MUL_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I]] to i32
-// CHECK-NEXT:    ret i32 [[TMP1]]
+// CHECK-NEXT:    [[MUL_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[VECEXT_I_I:%.*]] = extractelement <2 x i32> [[A]], i32 [[MUL_I_I]]
+// CHECK-NEXT:    ret i32 [[VECEXT_I_I]]
 //
   int test_ext_v2w32(mask64       a, int idx)
   {
@@ -1529,17 +1530,19 @@ int test_extract_elem( v8int4 v, int idx)
 {
     return extract_elem(v, idx);
 }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 16) i32 @_Z17test_extract_elemDv8_DB8_i(
+// CHECK-LABEL: define dso_local noundef range(i32 -8, 8) i32 @_Z17test_extract_elemDv8_DB8_i(
 // CHECK-SAME: <8 x i8> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V]] to i64
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V]] to <2 x i32>
 // CHECK-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 2
-// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 60
-// CHECK-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = and i32 [[TMP1]], 15
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I]], 28
+// CHECK-NEXT:    [[SUB3_I_I_I:%.*]] = xor i32 [[AND_I_NOT_I_I]], 28
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB3_I_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 28
+// CHECK-NEXT:    ret i32 [[SHR5_I_I_I]]
 //
 int test_extract_elem(v16int4 v, int idx)
 {
@@ -1578,17 +1581,19 @@ int test_extract_elem(v4int8 v,  int idx)
 {
     return extract_elem(v, idx);
 }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 256) i32 @_Z17test_extract_elemDv8_ai(
+// CHECK-LABEL: define dso_local noundef range(i32 -128, 128) i32 @_Z17test_extract_elemDv8_ai(
 // CHECK-SAME: <8 x i8> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V]] to i64
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <8 x i8> [[V]] to <2 x i32>
 // CHECK-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 3
-// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 56
-// CHECK-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = and i32 [[TMP1]], 255
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I]], 24
+// CHECK-NEXT:    [[SUB3_I_I_I:%.*]] = xor i32 [[AND_I_NOT_I_I]], 24
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB3_I_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 24
+// CHECK-NEXT:    ret i32 [[SHR5_I_I_I]]
 //
 int test_extract_elem(v8int8 v,  int idx)
 {
@@ -1610,17 +1615,19 @@ int test_extract_elem(v2int16 v, int idx)
 {
     return extract_elem(v, idx);
 }
-// CHECK-LABEL: define dso_local noundef range(i32 0, 65536) i32 @_Z17test_extract_elemDv4_si(
+// CHECK-LABEL: define dso_local noundef range(i32 -32768, 32768) i32 @_Z17test_extract_elemDv4_si(
 // CHECK-SAME: <4 x i16> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <4 x i16> [[V]] to i64
+// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <4 x i16> [[V]] to <2 x i32>
 // CHECK-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 4
-// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 48
-// CHECK-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = and i32 [[TMP1]], 65535
-// CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = lshr i32 [[AND_I_I_I]], 5
+// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = and i32 [[MUL_I_I_I]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[TMP0]], i32 [[SHR_I_I_I]]
+// CHECK-NEXT:    [[AND_I_NOT_I_I:%.*]] = and i32 [[AND_I_I_I]], 16
+// CHECK-NEXT:    [[SUB3_I_I_I:%.*]] = xor i32 [[AND_I_NOT_I_I]], 16
+// CHECK-NEXT:    [[SHL_I_I_I:%.*]] = shl i32 [[VECEXT_I_I_I]], [[SUB3_I_I_I]]
+// CHECK-NEXT:    [[SHR5_I_I_I:%.*]] = ashr i32 [[SHL_I_I_I]], 16
+// CHECK-NEXT:    ret i32 [[SHR5_I_I_I]]
 //
 int test_extract_elem(v4int16 v, int idx)
 {
@@ -1629,13 +1636,9 @@ int test_extract_elem(v4int16 v, int idx)
 // CHECK-LABEL: define dso_local noundef i32 @_Z17test_extract_elemDv2_ii(
 // CHECK-SAME: <2 x i32> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x i32> [[V]] to i64
-// CHECK-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 5
-// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 32
-// CHECK-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// CHECK-NEXT:    ret i32 [[TMP1]]
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[VECEXT_I_I_I:%.*]] = extractelement <2 x i32> [[V]], i32 [[MUL_I_I_I]]
+// CHECK-NEXT:    ret i32 [[VECEXT_I_I_I]]
 //
 int test_extract_elem(v2int32 v, int idx)
 {
@@ -1830,14 +1833,9 @@ v2float test_insert(v2float v, int idx, float val)
 // CHECK-LABEL: define dso_local noundef float @_Z17test_extract_elemDv2_fi(
 // CHECK-SAME: <2 x float> noundef [[V:%.*]], i32 noundef [[IDX:%.*]]) local_unnamed_addr #[[ATTR0]] {
 // CHECK-NEXT:  entry:
-// CHECK-NEXT:    [[TMP0:%.*]] = bitcast <2 x float> [[V]] to i64
-// CHECK-NEXT:    [[AND_I_I_I:%.*]] = shl i32 [[IDX]], 5
-// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[AND_I_I_I]], 32
-// CHECK-NEXT:    [[SH_PROM_I_I_I:%.*]] = zext nneg i32 [[MUL_I_I_I]] to i64
-// CHECK-NEXT:    [[SHR_I_I_I:%.*]] = lshr i64 [[TMP0]], [[SH_PROM_I_I_I]]
-// CHECK-NEXT:    [[TMP1:%.*]] = trunc i64 [[SHR_I_I_I]] to i32
-// CHECK-NEXT:    [[TMP2:%.*]] = bitcast i32 [[TMP1]] to float
-// CHECK-NEXT:    ret float [[TMP2]]
+// CHECK-NEXT:    [[MUL_I_I_I:%.*]] = and i32 [[IDX]], 1
+// CHECK-NEXT:    [[TMP0:%.*]] = extractelement <2 x float> [[V]], i32 [[MUL_I_I_I]]
+// CHECK-NEXT:    ret float [[TMP0]]
 //
 float test_extract_elem(v2float v, int idx)
 {
