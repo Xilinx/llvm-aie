@@ -1780,6 +1780,47 @@ bool AIELegalizerHelper::legalizeG_FNEG(LegalizerHelper &Helper,
       ST, Helper, MI, APInt::getSignMask(DstTy.getScalarSizeInBits()), Opc);
 }
 
+// A 512-bit vector takes the magnitude of the first operand and the sign of the
+// second one with two splat masks.
+bool AIELegalizerHelper::legalizeG_FCOPYSIGN(LegalizerHelper &Helper,
+                                             MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const auto [DstReg, MagReg, SignReg] = MI.getFirst3Regs();
+  const LLT Ty = MIRBuilder.getMRI()->getType(DstReg);
+  const unsigned EltSize = Ty.getScalarSizeInBits();
+  assert(Ty.isVector() && EltSize <= 32 && "Expected a vector G_FCOPYSIGN");
+
+  const unsigned BcstOpc = ST.getInstrInfo()->getGenericBroadcastVectorOpcode();
+  auto MaskedWith = [&](Register Src, const APInt &Mask) {
+    auto Scalar = MIRBuilder.buildConstant(S32, Mask.zext(32));
+    return MIRBuilder.buildAnd(Ty, Src,
+                               MIRBuilder.buildInstr(BcstOpc, {Ty}, {Scalar}));
+  };
+  auto Mag = MaskedWith(MagReg, APInt::getSignedMaxValue(EltSize));
+  auto Sign = MaskedWith(SignReg, APInt::getSignMask(EltSize));
+  MIRBuilder.buildOr(DstReg, Mag, Sign, MachineInstr::Disjoint);
+
+  MI.eraseFromParent();
+  return true;
+}
+
+// The generic lowering takes s16 for an IEEE half. A bfloat is the upper half
+// of a float of the same class, so test that float.
+bool AIELegalizerHelper::legalizeG_IS_FPCLASS(LegalizerHelper &Helper,
+                                              MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const auto [DstReg, SrcReg] = MI.getFirst2Regs();
+  assert(MIRBuilder.getMRI()->getType(SrcReg) == S16 && "Expected a bfloat");
+
+  auto AnyExt = MIRBuilder.buildAnyExt(S32, SrcReg);
+  auto Float =
+      MIRBuilder.buildShl(S32, AnyExt, MIRBuilder.buildConstant(S32, 16));
+  MIRBuilder.buildIsFPClass(DstReg, Float, MI.getOperand(2).getImm());
+
+  MI.eraseFromParent();
+  return true;
+}
+
 bool AIELegalizerHelper::legalizeG_FADD_G_FSUB(LegalizerHelper &Helper,
                                                MachineInstr &MI) const {
 
