@@ -440,10 +440,6 @@ list(REMOVE_ITEM aie2_GENERIC_SOURCES
   divdc3.c      # unsupported instruction : G_FCOPYSIGN
   ffssi2.c      # unsupported instruction : G_CTTZ_ZERO_UNDEF
   ffsdi2.c      # unsupported instruction : G_CTTZ_ZERO_UNDEF
-  fixsfdi.c     # unsupported instruction : G_FCMP
-  fixdfdi.c     # unsupported instruction : G_FCMP
-  fixunsdfdi.c  # unsupported instruction : G_FPTOUI
-  fixunssfdi.c  # unsupported instruction : G_FPTOUI
   muldc3.c      # unsupported instruction : G_FCOPYSIGN
   mulsc3.c      # unsupported instruction : G_FCOPYSIGN
   udivmoddi4.c  # unsupported instruction : G_CTTZ_ZERO_UNDEF
