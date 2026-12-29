@@ -849,6 +849,7 @@ public:
   normalizeNonPipelinedInstructions(SwingSchedulerDAG *SSD,
                                     TargetInstrInfo::PipelinerLoopInfo *PLI);
   bool isValidSchedule(SwingSchedulerDAG *SSD);
+  bool isPhysRegClobbered(const SwingSchedulerDAG *SSD) const;
   void finalizeSchedule(SwingSchedulerDAG *SSD);
   void orderDependence(const SwingSchedulerDAG *SSD, SUnit *SU,
                        std::deque<SUnit *> &Insts) const;
