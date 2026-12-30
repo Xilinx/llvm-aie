@@ -178,6 +178,28 @@ for.cond.cleanup:                                 ; preds = %for.body
   ret i64 %m
 }
 
+; A vector i64 mul lowers to a __muldi3 libcall for each element, so no ZOL must
+; be formed.
+
+; CHECK-NOT: llvm.set.loop.iterations
+; CHECK-NOT: llvm.loop.decrement
+
+define dso_local <8 x i64> @mul_v8i64_test(i32 noundef %n, <8 x i64> %x, <8 x i64> %y) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:                                         ; preds = %entry, %for.body
+  %i.05 = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %acc = phi <8 x i64> [ %x, %entry ], [ %m, %for.body ]
+  %m = mul <8 x i64> %acc, %y
+  %inc = add nuw nsw i32 %i.05, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:                                 ; preds = %for.body
+  ret <8 x i64> %m
+}
+
 ; frem lowers to a fmodf libcall, so no ZOL must be formed.
 
 ; CHECK-NOT: llvm.set.loop.iterations

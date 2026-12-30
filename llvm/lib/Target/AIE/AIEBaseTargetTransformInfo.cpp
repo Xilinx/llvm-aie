@@ -174,6 +174,13 @@ bool AIETTICommon::isAllowedInZOL(Instruction &I) const {
     if (!CmpTy->getScalarType()->isBFloatTy()) {
       return false;
     }
+    // vge.bf16 and vlt.bf16 are false for NaNs, so only the ordered relations
+    // use them. The other compares are widened to f32, which is a libcall.
+    const CmpInst::Predicate Pred = cast<FCmpInst>(I).getPredicate();
+    if (!CmpTy->isVectorTy() &&
+        (CmpInst::isUnordered(Pred) || Pred == CmpInst::FCMP_ORD)) {
+      return false;
+    }
     break;
   }
   case Instruction::FPExt: {
@@ -226,8 +233,9 @@ bool AIETTICommon::isAllowedInZOL(Instruction &I) const {
   case Instruction::URem:
     return false;
   case Instruction::Mul:
-    // i32 MUL is legal; i64 MUL lowers to a __muldi3 libcall.
-    if (!Ty->isVectorTy() && Ty->getScalarType()->getScalarSizeInBits() > 32)
+    // i32 MUL is legal; i64 MUL lowers to a __muldi3 libcall, for each element
+    // of a vector.
+    if (Ty->getScalarSizeInBits() > 32)
       return false;
     break;
   }

@@ -52,10 +52,13 @@ bool AIE4TTICommon::isAllowedInZOL(Instruction &I) const {
     if (I.getType()->getScalarType()->isFloatTy())
       return true;
     break;
-  case Instruction::FCmp:
-    if (I.getOperand(0)->getType()->getScalarType()->isFloatTy())
+  case Instruction::FCmp: {
+    // bf16 compares are widened to f32.
+    const Type *CmpTy = I.getOperand(0)->getType()->getScalarType();
+    if (CmpTy->isFloatTy() || CmpTy->isBFloatTy())
       return true;
     break;
+  }
   default:
     break;
   }
