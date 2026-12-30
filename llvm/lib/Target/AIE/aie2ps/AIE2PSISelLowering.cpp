@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIE2PSISelLowering.h"
+#include "AIE2PSRegisterInfo.h"
 #include "AIEBaseSubtarget.h"
 #include "MCTargetDesc/aie2ps/AIE2PSMCTargetDesc.h"
 #include "llvm/IR/IntrinsicsAIE2PS.h"
@@ -204,4 +205,12 @@ bool AIE2PSTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
     return true;
   }
   return false;
+}
+
+std::pair<unsigned, const TargetRegisterClass *>
+AIE2PSTargetLowering::getRegForInlineAsmConstraint(
+    const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
+  if (Constraint == "r")
+    return std::make_pair(0U, &AIE2PS::eRRegClass);
+  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 }

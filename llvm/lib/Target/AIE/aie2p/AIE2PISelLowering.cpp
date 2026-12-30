@@ -13,6 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIE2PISelLowering.h"
+#include "AIE2PRegisterInfo.h"
 #include "AIEBaseSubtarget.h"
 #include "MCTargetDesc/aie2p/AIE2PMCTargetDesc.h"
 #include "llvm/CodeGen/TargetLowering.h"
@@ -203,4 +204,13 @@ AIE2PTargetLowering::getPreferredVectorAction(MVT VT) const {
     return TypeWidenVector;
 
   return TargetLoweringBase::getPreferredVectorAction(VT);
+}
+
+std::pair<unsigned, const TargetRegisterClass *>
+AIE2PTargetLowering::getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
+                                                  StringRef Constraint,
+                                                  MVT VT) const {
+  if (Constraint == "r")
+    return std::make_pair(0U, &AIE2P::eRRegClass);
+  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 }
