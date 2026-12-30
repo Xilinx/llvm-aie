@@ -436,6 +436,14 @@ void InterBlockScheduling::enterFunction(MachineFunction *MF) {
     IdxRegAnalysis.analyzeFunction(*MF, TII);
 }
 
+/// \returns "bb.<N>.<irname>" when \p MBB has an IR name, "bb.<N>" otherwise.
+static std::string getMBBLabel(const MachineBasicBlock &MBB) {
+  std::string Buf;
+  raw_string_ostream OS(Buf);
+  MBB.printName(OS, MachineBasicBlock::PrintNameIr);
+  return Buf;
+}
+
 /// Emit a loop scheduling optimization remark with pipeliner kind, II, NS,
 /// loop name, prologue/epilogue MBB names and bundle counts, and optional
 /// scheduling and register-allocation heuristic names.
@@ -448,23 +456,16 @@ emitPipelinerRemark(MachineOptimizationRemarkEmitter &More,
                     StringRef SchedHeuristic = {},
                     StringRef AllocHeuristic = {}) {
   const auto DbgLoc = LoopBB->begin()->getDebugLoc();
-  auto MBBLabel = [](const MachineBasicBlock *MBB) {
-    // return "bb.<N>.<irname>" when an IR name is present, or "bb.<N>".
-    std::string Buf;
-    raw_string_ostream OS(Buf);
-    MBB->printName(OS, MachineBasicBlock::PrintNameIr);
-    return Buf;
-  };
   More.emit([&]() {
     auto R = MachineOptimizationRemark("pipeliner", "schedule", DbgLoc, LoopBB);
     R << "Schedule found" << ore::NV("Pipeliner", Pipeliner)
       << ore::NV("II", II) << ore::NV("NS", NS)
-      << ore::NV("Loop", MBBLabel(LoopBB));
+      << ore::NV("Loop", getMBBLabel(*LoopBB));
     if (PrologueBS)
-      R << ore::NV("Prologue", MBBLabel(PrologueBS->TheBlock))
+      R << ore::NV("Prologue", getMBBLabel(*PrologueBS->TheBlock))
         << ore::NV("PrologueBundles", PrologueBundles);
     if (EpilogueBS)
-      R << ore::NV("Epilogue", MBBLabel(EpilogueBS->TheBlock))
+      R << ore::NV("Epilogue", getMBBLabel(*EpilogueBS->TheBlock))
         << ore::NV("EpilogueBundles", EpilogueBundles);
     if (!VregMode.empty())
       R << ore::NV("VregMode", VregMode);
@@ -472,6 +473,28 @@ emitPipelinerRemark(MachineOptimizationRemarkEmitter &More,
       R << ore::NV("SchedHeuristic", SchedHeuristic);
     if (!AllocHeuristic.empty())
       R << ore::NV("AllocHeuristic", AllocHeuristic);
+    return R;
+  });
+}
+
+/// Emit a missed remark for a loop that the post-RA pipeliner skips because its
+/// II search would start at \p StartII, above \p MaxII.
+static void emitMaxIIRemark(MachineBasicBlock &LoopBB, int ResMII, int StartII,
+                            int MaxII) {
+  // The IR branch has the location of the loop statement; the first instruction
+  // can come from an inlined function or have no line.
+  const BasicBlock *BB = LoopBB.getBasicBlock();
+  const DebugLoc Loc = BB ? BB->getTerminator()->getDebugLoc() : DebugLoc();
+  MachineOptimizationRemarkEmitter More(*LoopBB.getParent(), nullptr);
+  More.emit([&]() {
+    auto R = MachineOptimizationRemarkMissed("postpipeliner", "MaxIIExceeded",
+                                             Loc, &LoopBB);
+    R << "loop " << ore::NV("Loop", getMBBLabel(LoopBB)) << " not pipelined: ";
+    if (StartII == ResMII)
+      R << "ResMII " << ore::NV("ResMII", ResMII);
+    else
+      R << "aie-postpipeliner-minii " << ore::NV("MinII", StartII);
+    R << " > aie-postpipeliner-maxii " << ore::NV("MaxII", MaxII);
     return R;
   });
 }
@@ -1148,12 +1171,18 @@ SchedulingStage InterBlockScheduling::updateScheduling(BlockState &BS) {
       }
 
       const int ResMII = PostSWP.getResMII(*BS.TheBlock);
-      const int StartII = std::max(ResMII, PostPipelinerMinII.getValue());
-      if (StartII <= PostPipelinerMaxII) {
+      const int StartII = std::max(ResMII, BS.getMinII());
+      DEBUG_LOOPAWARE(dbgs() << "Post-RA pipeliner II search: from " << StartII
+                             << " to " << BS.getMaxII() << ", at most "
+                             << BS.getMaxIITries() << " tries\n");
+      if (StartII <= BS.getMaxII()) {
         BS.FixPoint.II = StartII;
         BS.FixPoint.IITries = 1;
         return SchedulingStage::Pipelining;
       }
+      // A maximum of 0 turns the post-RA pipeliner off: nothing was missed.
+      if (BS.getMaxII() > 0)
+        emitMaxIIRemark(*BS.TheBlock, ResMII, StartII, BS.getMaxII());
     }
   }
   return SchedulingStage::SchedulingDone;
@@ -1186,8 +1215,8 @@ SchedulingStage InterBlockScheduling::updatePipelining(BlockState &BS) {
   // We progressed through all pipeliner modes and failed.
   // Try a larger II.
   // We cut off at larger IIs to prevent excessive compilation time.
-  if (++BS.FixPoint.II <= PostPipelinerMaxII &&
-      ++BS.FixPoint.IITries <= PostPipelinerMaxTryII) {
+  if (++BS.FixPoint.II <= BS.getMaxII() &&
+      ++BS.FixPoint.IITries <= BS.getMaxIITries()) {
     BS.FixPoint.PipelinerMode = firstPipelinerMode();
     if (BS.FixPoint.PipelinerMode != PostPipelinerMode::None) {
       return SchedulingStage::Pipelining;
@@ -2156,6 +2185,10 @@ void BlockState::setBlockProperties() {
   IsSafeToIgnoreMemDeps = OuterLoopContext.has_value()
                               ? true
                               : Overrides.get(PostSchedIgnoreMemoryDeps);
+
+  MinII = Overrides.get(PostPipelinerMinII);
+  MaxII = Overrides.get(PostPipelinerMaxII);
+  MaxIITries = Overrides.get(PostPipelinerMaxTryII);
 }
 
 InterBlockEdges *BlockState::getLoopSelfEdge() {

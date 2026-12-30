@@ -697,7 +697,12 @@ determined by:
   loop (e.g., accumulator feedback chains)
 
 MII = max(Resource MII, Recurrence MII). The pipeliner tries to find a
-schedule at MII; if it fails it increments II and retries.
+schedule at MII; if it fails it increments II and retries. The post-RA
+pipeliner gives up after trying 20 IIs (`aie-postpipeliner-maxtry-ii`) or
+above II 60 (`aie-postpipeliner-maxii`), so a loop whose resource MII is
+above 60 stays unpipelined. Each II tried costs compile time; to search
+further for one loop, use the hints of these options, e.g.
+`#pragma clang loop hint(aie-postpipeliner-maxii, 80)`.
 
 **NS (Number of Stages)**: How many overlapping iterations are in
 flight. More stages = more overlap but also more prologue/epilogue
@@ -1599,6 +1604,9 @@ Args:
 `Pipeliner: loop-aware` and `NS: 1`. Common causes of that outcome:
 - Minimum trip count too low for the stage count (add
   `min_iteration_count`)
+- Resource MII above the largest II the post-RA pipeliner tries (reported
+  under `-Rpass-missed=postpipeliner`), or no schedule within its II
+  search (see [Key concepts](#key-concepts))
 - Resource conflicts that prevent any valid II
 - Register pressure too high (loop body too complex)
 
@@ -1732,13 +1740,14 @@ flags in the last column below.
 |-------------------------|--------------------------|----------|------------------------------------------------------------------------|-------------------------------------------|
 | `pipeliner`             | `schedule`               | Passed   | II, NS, prologue/epilogue bundles; `Pipeliner` field names the scheduler | `-Rpass=pipeliner`                      |
 | `postpipeliner`         | `VersionGuardUnpatched`  | Missed   | Versioned loop was pipelined but its runtime guard could not be patched | `-Rpass-missed=postpipeliner`            |
+| `postpipeliner`         | `MaxIIExceeded`          | Missed   | Loop was not tried because its II search starts above `aie-postpipeliner-maxii` | `-Rpass-missed=postpipeliner`    |
 | `aie-hardware-loops`    | `analysis`               | Analysis | Per-loop ZOL conversion result (`Zero-Overhead-Loop: true/false`)      | `-Rpass-analysis=aie-hardware-loops`      |
 | `aie-asm-printer`       | `analysis`               | Analysis | Per-block `BundleCount` and `ByteCount`                                | `-Rpass-analysis=aie-asm-printer`         |
 | `aie-multi-slot-pseudo` | `missing-memory-bank`    | Missed   | Load reached the multi-slot materializer without a DM bank annotation  | `-Rpass-missed=aie-multi-slot-pseudo`     |
 
 A loop that was not software-pipelined still appears under
 `-Rpass=pipeliner` with `Pipeliner: loop-aware` and `NS: 1`. The
-`postpipeliner` Missed remark fires only when a versioned loop's
+`VersionGuardUnpatched` remark fires only when a versioned loop's
 runtime guard could not be patched after pipelining.
 
 For the YAML record (recommended for CI / postmortem analysis),
