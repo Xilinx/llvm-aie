@@ -141,6 +141,108 @@ for.cond.cleanup:
   ret float %s
 }
 
+; bf16 compares that are unordered, or ord, are widened to f32, and so lower to
+; __*sf2 libcalls, except on AIE4.
+; CHECK-LABEL: bf16_fcmp_une
+; FCMP-LIBCALL-NOT: call void @llvm.set.loop.iterations
+; FCMP-NATIVE: call void @llvm.set.loop.iterations
+; LEGAL-LABEL: name: bf16_fcmp_une
+; LEGAL-FCMP-LIBCALL: PseudoJL &__nesf2
+; LEGAL-FCMP-NATIVE-NOT: PseudoJL
+define dso_local bfloat @bf16_fcmp_une(ptr noalias %p, i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi bfloat [ 0.000000e+00, %entry ], [ %s, %for.body ]
+  %pp = getelementptr inbounds bfloat, ptr %p, i32 %i
+  %x = load bfloat, ptr %pp, align 2
+  %c = fcmp une bfloat %x, %a
+  %s = select i1 %c, bfloat %x, bfloat %a
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret bfloat %s
+}
+
+; CHECK-LABEL: bf16_fcmp_ult
+; FCMP-LIBCALL-NOT: call void @llvm.set.loop.iterations
+; FCMP-NATIVE: call void @llvm.set.loop.iterations
+; LEGAL-LABEL: name: bf16_fcmp_ult
+; LEGAL-FCMP-LIBCALL: PseudoJL &__gesf2
+; LEGAL-FCMP-NATIVE-NOT: PseudoJL
+define dso_local bfloat @bf16_fcmp_ult(ptr noalias %p, i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi bfloat [ 0.000000e+00, %entry ], [ %s, %for.body ]
+  %pp = getelementptr inbounds bfloat, ptr %p, i32 %i
+  %x = load bfloat, ptr %pp, align 2
+  %c = fcmp ult bfloat %x, %a
+  %s = select i1 %c, bfloat %x, bfloat %a
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret bfloat %s
+}
+
+; CHECK-LABEL: bf16_fcmp_ord
+; FCMP-LIBCALL-NOT: call void @llvm.set.loop.iterations
+; FCMP-NATIVE: call void @llvm.set.loop.iterations
+; LEGAL-LABEL: name: bf16_fcmp_ord
+; LEGAL-FCMP-LIBCALL: PseudoJL &__unordsf2
+; LEGAL-FCMP-NATIVE-NOT: PseudoJL
+define dso_local bfloat @bf16_fcmp_ord(ptr noalias %p, i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi bfloat [ 0.000000e+00, %entry ], [ %s, %for.body ]
+  %pp = getelementptr inbounds bfloat, ptr %p, i32 %i
+  %x = load bfloat, ptr %pp, align 2
+  %c = fcmp ord bfloat %x, %a
+  %s = select i1 %c, bfloat %x, bfloat %a
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret bfloat %s
+}
+
+; The other bf16 compares use vge.bf16 or vlt.bf16, or eq.f and the like on AIE4.
+; CHECK-LABEL: bf16_fcmp_olt
+; CHECK: call void @llvm.set.loop.iterations
+; CHECK: call i1 @llvm.loop.decrement
+; LEGAL-LABEL: name: bf16_fcmp_olt
+; LEGAL-NOT: PseudoJL
+define dso_local bfloat @bf16_fcmp_olt(ptr noalias %p, i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi bfloat [ 0.000000e+00, %entry ], [ %s, %for.body ]
+  %pp = getelementptr inbounds bfloat, ptr %p, i32 %i
+  %x = load bfloat, ptr %pp, align 2
+  %c = fcmp olt bfloat %x, %a
+  %s = select i1 %c, bfloat %x, bfloat %a
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret bfloat %s
+}
+
 ; CHECK-LABEL: f32_fadd
 ; CHECK: call void @llvm.set.loop.iterations
 ; CHECK: call i1 @llvm.loop.decrement
