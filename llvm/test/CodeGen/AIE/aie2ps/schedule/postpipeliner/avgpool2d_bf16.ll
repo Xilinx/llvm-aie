@@ -40,37 +40,38 @@ define weak_odr dso_local void @_Z9avgpool2dILh1E8bfloat16Qsr5mllib5utilsE11is_o
 ; CHECK-NEXT:    st lr, [sp, #-56]; movxm r8, #50332476 // 4-byte Folded Spill Delay Slot 3
 ; CHECK-NEXT:    st r12, [sp, #-48]; vbcst.16 x0, r2 // 4-byte Folded Spill Delay Slot 2
 ; CHECK-NEXT:    mova r10, #1; movs p7, p1; add r1, r0, #-2; mov r9, p2 // Delay Slot 1
-; CHECK-NEXT:    mova m0, #24; nopb ; movs p0, r9
-; CHECK-NEXT:    lda.u16 r26, [p0], m0
+; CHECK-NEXT:    mova m0, #24; nopb ; movs p0, r9; nopxm ; nopv
+; CHECK-NEXT:    lda.u16 r26, [p0], m0; nopx
 ; CHECK-NEXT:    lda.s16 r22, [p0], #12; mov m0, #-7
-; CHECK-NEXT:    lda.s16 r24, [p0], m0; vinsert.32 x2, x0, #0, r0
-; CHECK-NEXT:    lda.s8 r2, [p0], #1; vmov bmll0, x2
-; CHECK-NEXT:    lda.s16 r4, [p0], #2
-; CHECK-NEXT:    vconv.bf16.fp32 wl2, bmll0
+; CHECK-NEXT:    lda.s16 r24, [p0], m0
+; CHECK-NEXT:    lda.s8 r2, [p0], #1; vinsert.32 x2, x0, #0, r0
+; CHECK-NEXT:    lda.s16 r4, [p0], #2; vmov bmll0, x2
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    lda.s16 r6, [p0], #2; movxm r12, #50331708
+; CHECK-NEXT:    vconv.bf16.fp32 wl2, bmll0; movx crrnd, #12; mov r1, crrnd
+; CHECK-NEXT:    lda.s16 r6, [p0], #2
+; CHECK-NEXT:    movxm r12, #50331708
 ; CHECK-NEXT:    vmul.f cml0, x0, x2, r12
-; CHECK-NEXT:    nop
-; CHECK-NEXT:    lda.s16 r16, [p0], #-8; movs m1, r22; extend.s8 r22, r24; mov r28, #-8
-; CHECK-NEXT:    vldb x4, [p6], #64; lshl r18, r4, r28
-; CHECK-NEXT:    vldb x6, [p6], #64; extend.s8 r4, r4
-; CHECK-NEXT:    vldb x8, [p6], #64; extend.s8 r18, r18
-; CHECK-NEXT:    vldb x10, [p6], #64; lshl r0, r6, r28
-; CHECK-NEXT:    vlda x7, [p6], m1; vconv.bf16.fp32 x2, cml0; extend.s8 r6, r6
-; CHECK-NEXT:    vlda x10, [p6], #64; extend.s8 r20, r0
-; CHECK-NEXT:    lshl r0, r16, r28
+; CHECK-NEXT:    lda.s16 r18, [p0], #-8; movs m1, r22; extend.s8 r22, r24; mov r28, #-8
+; CHECK-NEXT:    lshl r16, r4, r28
+; CHECK-NEXT:    vldb x4, [p6], #64; extend.s8 r4, r4
+; CHECK-NEXT:    vldb x6, [p6], #64; extend.s8 r16, r16
+; CHECK-NEXT:    vldb x8, [p6], #64; lshl r20, r6, r28
+; CHECK-NEXT:    vldb x10, [p6], #64; extend.s8 r6, r6
+; CHECK-NEXT:    vlda x7, [p6], m1; vconv.bf16.fp32 x2, cml0; extend.s8 r20, r20; mov crrnd, r1
+; CHECK-NEXT:    vlda x10, [p6], #64; lshl r0, r18, r28
+; CHECK-NEXT:    lshl r6, r6, r10
 ; CHECK-NEXT:    lda.s16 r30, [p0], #-6; lshl r28, r24, r28; vextbcst.16 x2, x2, #0
 ; CHECK-NEXT:    extend.s8 r24, r28; vshuffle x1, x4, x6, r22
-; CHECK-NEXT:    extend.s8 r1, r16; vshuffle x3, x4, x6, r24
-; CHECK-NEXT:    lshl r6, r6, r10; vshuffle x5, x8, x10, r22; vmul.f cml2, x1, x0, r8
-; CHECK-NEXT:    extend.s8 r3, r0; vshuffle x9, x8, x10, r24
-; CHECK-NEXT:    vlda x5, [p6], #64; lshl r0, r2, r10; vshift x8, x3, x5, r6
+; CHECK-NEXT:    extend.s8 r5, r0; vshuffle x3, x4, x6, r24
+; CHECK-NEXT:    lshl r0, r2, r10; vshuffle x5, x8, x10, r22; vmul.f cml2, x1, x0, r8
+; CHECK-NEXT:    lshl r2, r4, r10; vshuffle x9, x8, x10, r24
+; CHECK-NEXT:    vlda x5, [p6], #64; lshl r4, r16, r10; vshift x8, x3, x5, r6
 ; CHECK-NEXT:    vlda x9, [p6], #64; lshl r16, r20, r10; vshift x11, x3, x5, r0
-; CHECK-NEXT:    movs m2, r30; vldb x8, [p6], #64; lshl r2, r4, r10; vshift x11, x11, x9, r16; vmul.f cml0, x8, x0, r8
-; CHECK-NEXT:    vlda x6, [p6], m2; lshl r4, r18, r10; vshift x4, x1, x3, r2
-; CHECK-NEXT:    vshift x6, x3, x5, r4
-; CHECK-NEXT:    lda m0, [p0], #-8; vldb x8, [p6], #64; lshl r18, r1, r10; vshift x3, x1, x3, r0; vmac.f cml1, cml0, x11, x0, r8
-; CHECK-NEXT:    lda dn0, [p0], #-8; lshl r20, r3, r10; vshift x4, x4, x5, r18
+; CHECK-NEXT:    movs m2, r30; vldb x8, [p6], #64; vshift x11, x11, x9, r16; vmul.f cml0, x8, x0, r8
+; CHECK-NEXT:    vlda x6, [p6], m2; vshift x4, x1, x3, r2
+; CHECK-NEXT:    extend.s8 r3, r18; vshift x6, x3, x5, r4
+; CHECK-NEXT:    lda m0, [p0], #-8; vldb x8, [p6], #64; lshl r18, r3, r10; vshift x3, x1, x3, r0; vmac.f cml1, cml0, x11, x0, r8
+; CHECK-NEXT:    lda dn0, [p0], #-8; lshl r20, r5, r10; vshift x4, x4, x5, r18
 ; CHECK-NEXT:    lda dj0, [p0], #12; vshift x6, x6, x7, r20; vmac.f cml3, cml2, x3, x0, r8
 ; CHECK-NEXT:    lda dn4, [p0, #0]; vshuffle x7, x10, x5, r22
 ; CHECK-NEXT:    lda dj4, [p0, #-8]; vshuffle x11, x10, x5, r24; vmac.f cml4, cml1, x6, x2, r8
