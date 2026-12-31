@@ -36,6 +36,8 @@ def aie_merge_combines : GICombineGroup<[
   merge_of_x_and_zero
 ]>;
 
+// Without div_rem_to_divrem: a G_SDIVREM becomes two calls, also where the
+// division alone becomes shifts or a multiplication.
 def aie_generic_combines : GICombineGroup<[trivial_combines, vector_ops_combines,
   insert_vec_elt_combines, extract_vec_elt_combines, combines_for_extload,
   combine_extracted_vector_load,
@@ -49,10 +51,10 @@ def aie_generic_combines : GICombineGroup<[trivial_combines, vector_ops_combines
   trunc_shift, aie_merge_combines,
   const_combines, xor_of_and_with_same_reg, ptr_add_with_zero,
   shift_immed_chain, shift_of_shifted_logic_chain, load_or_combine,
-  div_rem_to_divrem, funnel_shift_combines, commute_shift,
+  funnel_shift_combines, commute_shift,
   form_bitfield_extract, constant_fold_binops, constant_fold_fma,
   constant_fold_cast_op, fabs_fneg_fold,
-  intdiv_combines, mulh_combines, redundant_neg_operands,
+  intdiv_combines, srem_pow2_to_mask, mulh_combines, redundant_neg_operands,
   and_or_disjoint_mask, fma_combines, fold_binop_into_select,
   sub_add_reg, select_to_minmax, cmp_combines,
   fsub_to_fneg, commute_constant_to_rhs, match_ands, match_ors,

@@ -23,7 +23,7 @@
 
 ; Operations that lower inline on every AIE target with hardware loops, even
 ; though their neighbours are libcalls: scalar f32 add/sub/neg, and integer
-; division by a constant power of two, or its negation for sdiv.
+; division by a constant power of two, or its negation for sdiv and srem.
 ; A loop body made only of them must become a zero-overhead loop (CHECK run:
 ; the hallmark intrinsics), and its legalized body must hold no call (LEGAL
 ; run: PseudoJL is the AIE call opcode used for libcalls).
@@ -72,27 +72,6 @@ for.body:
 
 for.cond.cleanup:
   ret i32 %d
-}
-
-; srem by a power of two is not expanded and lowers to __modsi3.
-; CHECK-LABEL: srem_pow2
-; CHECK-NOT: call void @llvm.set.loop.iterations
-; LEGAL-LABEL: name: srem_pow2
-; LEGAL: PseudoJL &__modsi3
-define dso_local i32 @srem_pow2(i32 noundef %n) local_unnamed_addr {
-entry:
-  br label %for.body
-
-for.body:
-  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
-  %a = phi i32 [ 1000, %entry ], [ %r, %for.body ]
-  %r = srem i32 %a, 8
-  %inc = add nuw nsw i32 %i, 1
-  %exitcond.not = icmp eq i32 %inc, %n
-  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
-
-for.cond.cleanup:
-  ret i32 %r
 }
 
 ; sdiv by a constant that is not a power of two lowers to __divsi3.
@@ -273,6 +252,48 @@ for.cond.cleanup:
 
 ; udiv by a power of two is normally an lshr by the time it reaches codegen,
 ; but the combiner expands it as well.
+; CHECK-LABEL: srem_pow2
+; CHECK: call void @llvm.set.loop.iterations
+; CHECK: call i1 @llvm.loop.decrement
+; LEGAL-LABEL: name: srem_pow2
+; LEGAL-NOT: PseudoJL
+define dso_local i32 @srem_pow2(i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi i32 [ 1000, %entry ], [ %r, %for.body ]
+  %r = srem i32 %a, 8
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret i32 %r
+}
+
+; CHECK-LABEL: srem_neg_pow2
+; CHECK: call void @llvm.set.loop.iterations
+; CHECK: call i1 @llvm.loop.decrement
+; LEGAL-LABEL: name: srem_neg_pow2
+; LEGAL-NOT: PseudoJL
+define dso_local i32 @srem_neg_pow2(i32 noundef %n) local_unnamed_addr {
+entry:
+  br label %for.body
+
+for.body:
+  %i = phi i32 [ 0, %entry ], [ %inc, %for.body ]
+  %a = phi i32 [ 1000, %entry ], [ %r, %for.body ]
+  %r = srem i32 %a, -8
+  %inc = add nuw nsw i32 %i, 1
+  %exitcond.not = icmp eq i32 %inc, %n
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body, !llvm.loop !0
+
+for.cond.cleanup:
+  ret i32 %r
+}
+
 ; CHECK-LABEL: udiv_pow2
 ; CHECK: call void @llvm.set.loop.iterations
 ; CHECK: call i1 @llvm.loop.decrement
