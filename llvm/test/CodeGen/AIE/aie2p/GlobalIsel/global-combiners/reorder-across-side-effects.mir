@@ -273,8 +273,7 @@ body:             |
     PseudoRET implicit $lr, implicit %first, implicit %second, implicit %ptr1
 ...
 
-# FIXME: The store writes what the second load reads, but the load moves above
-# it.
+# The store writes what the second load reads, so the load stays below it.
 ---
 name:            no_reorder_across_store
 legalized:       true
@@ -290,9 +289,9 @@ body:             |
     ; CHECK-NEXT: %value:_(s32) = COPY $r0
     ; CHECK-NEXT: %off:_(s20) = G_CONSTANT i20 12
     ; CHECK-NEXT: %inc:_(s20) = G_CONSTANT i20 4
-    ; CHECK-NEXT: %second:_(s32) = G_AIE_OFFSET_LOAD [[COPY]](p0), %off(s20) :: (load (s32) from %ir.p + 12)
     ; CHECK-NEXT: %first:_(s32), %ptr1:_(p0) = G_AIE_POSTINC_LOAD [[COPY]], %inc(s20) :: (load (s32) from %ir.p)
     ; CHECK-NEXT: G_AIE_OFFSET_STORE %value(s32), [[COPY]](p0), %off(s20) :: (store (s32) into %ir.p + 12)
+    ; CHECK-NEXT: %second:_(s32) = G_AIE_OFFSET_LOAD [[COPY]](p0), %off(s20) :: (load (s32) from %ir.p + 12)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %first(s32), implicit %second(s32), implicit %ptr1(p0)
     %0:_(p0) = COPY $p0
     %value:_(s32) = COPY $r0
@@ -309,8 +308,7 @@ body:             |
     PseudoRET implicit $lr, implicit %first, implicit %second, implicit %ptr1
 ...
 
-# FIXME: The store may write what the second load reads, but the load moves above
-# it.
+# The store may write what the second load reads.
 ---
 name:            no_reorder_across_may_alias_store
 legalized:       true
@@ -327,9 +325,9 @@ body:             |
     ; CHECK-NEXT: %value:_(s32) = COPY $r0
     ; CHECK-NEXT: %off:_(s20) = G_CONSTANT i20 12
     ; CHECK-NEXT: %inc:_(s20) = G_CONSTANT i20 4
-    ; CHECK-NEXT: %second:_(s32) = G_AIE_OFFSET_LOAD [[COPY]](p0), %off(s20) :: (load (s32) from %ir.p + 12)
     ; CHECK-NEXT: %first:_(s32), %ptr1:_(p0) = G_AIE_POSTINC_LOAD [[COPY]], %inc(s20) :: (load (s32) from %ir.p)
     ; CHECK-NEXT: G_STORE %value(s32), [[COPY1]](p0) :: (store (s32))
+    ; CHECK-NEXT: %second:_(s32) = G_AIE_OFFSET_LOAD [[COPY]](p0), %off(s20) :: (load (s32) from %ir.p + 12)
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit %first(s32), implicit %second(s32), implicit %ptr1(p0)
     %0:_(p0) = COPY $p0
     %1:_(p0) = COPY $p1

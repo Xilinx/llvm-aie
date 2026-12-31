@@ -501,12 +501,12 @@ bool OffsetCombiner::isReorderCandidate(
     }
   }
 
-  // Reject if a scheduling barrier (side-effecting instruction, call, etc.)
-  // sits between the two insertion points. Moving the load above such a
-  // barrier would violate memory ordering.
+  // Reject if a scheduling barrier (side-effecting instruction, call, etc.) or
+  // a store that may alias sits between the two insertion points. Moving the
+  // load above it would violate memory ordering.
   const SUnit &OffsetSU = DAG->SUnits[InsertionPointNodeNum];
   for (const SDep &Pred : OffsetSU.Preds) {
-    if (!Pred.isBarrier())
+    if (!Pred.isNormalMemoryOrBarrier())
       continue;
 
     // The instruction would move from its current position to the candidate's
