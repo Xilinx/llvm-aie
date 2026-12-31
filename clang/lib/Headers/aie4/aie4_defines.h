@@ -4,7 +4,7 @@
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// (c) Copyright 2025 Advanced Micro Devices, Inc. or its affiliates
+// (c) Copyright 2025-2026 Advanced Micro Devices, Inc. or its affiliates
 //
 //===----------------------------------------------------------------------===//
 
@@ -38,8 +38,6 @@
 #define srSS1_tlast 17
 #define srSS1_cf 18
 #define srSS1_tkeep 19
-#define srFifoa_wd 20
-#define srFifob_wd 21
 #define srMX6bError 22
 
 #define crVecSat 23

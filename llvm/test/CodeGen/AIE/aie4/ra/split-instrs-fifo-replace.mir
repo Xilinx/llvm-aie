@@ -49,7 +49,7 @@ body:             |
     liveins: $sf, $p2, $r26, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4
 
     ; CHECK-LABEL: name: test_replace_3D_opIdx8
-    ; CHECK: liveins: $sf, $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p2, $r26, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $sf, $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p2, $r26, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $sf, $p2, $r26, $dc0, $dc4 = VST_FLUSH_3D $sf, $p2, $r26, $d0_3d, implicit-def $srfifo_of
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $sf, implicit $p2, implicit $r26, implicit $dc0, implicit $dc4
@@ -65,7 +65,7 @@ body:             |
     liveins: $p0, $lf0, $r24, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4
 
     ; CHECK-LABEL: name: test_replace_3D_opIdx9
-    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $lf0, $m0, $m4, $p0, $r24, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $lf0, $m0, $m4, $p0, $r24, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $x0, $p0, $lf0, $r24, $dc0, $dc4 = VLDA_POP_3D_dmy_lda_fifo_x $p0, $lf0, $r24, $d0_3d, implicit-def $srfifo_uf
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $x0, implicit $p0, implicit $lf0, implicit $r24, implicit $dc0, implicit $dc4
@@ -80,7 +80,7 @@ body:             |
     liveins: $idx0, $p0, $lf0, $r24, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4
 
     ; CHECK-LABEL: name: VLDB_POP_idx_fifo_3D_basic
-    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $idx0, $lf0, $m0, $m4, $p0, $r24, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $idx0, $lf0, $m0, $m4, $p0, $r24, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $idx0, $p0, $lf0, $r24, $dc0, $dc4 = VLDB_POP_3D_dmy_ldb_fifo_dmy_ldb_fifo_mxfz_idx_fifo_3d_pop_mI_idx_pm_E6 $idx0, $p0, $lf0, $r24, $d0_3d, implicit-def $na, implicit-def $srfifo_uf, implicit-def $za, implicit-def $zea, implicit-def $zsa
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $idx0, implicit $p0, implicit $lf0, implicit $r24, implicit $dc0, implicit $dc4

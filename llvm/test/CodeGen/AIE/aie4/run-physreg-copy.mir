@@ -556,11 +556,32 @@ name:            test_copy_plfr
 body: |
   bb.0:
     ; CHECK-LABEL: name: test_copy_plfr
-    ; CHECK: $lfl1 = VMOV_alu_mv_mv_mv_1024_mv_1024_f_fy $lfl0
+    ; CHECK: $r25 = MOV_alu_mv_mv_mv_r_sc $srfifoa_wd, implicit $plfr0
+    ; CHECK-NEXT: $srfifob_wd = MOV_alu_mv_mv_mv_sc_r killed $r25
+    ; CHECK-NEXT: $lfl1 = VMOV_alu_mv_mv_mv_1024_mv_1024_f_fy $lfl0
     ; CHECK-NEXT: $lfh1 = VMOV_alu_mv_mv_mv_1024_mv_1024_f_fy $lfh0
     ; CHECK-NEXT: $p1 = MOV_scalar_pseudo $p0
     ; CHECK-NEXT: $r25 = MOV_OR_pseudo $r24
   $plfr1 = COPY $plfr0
+...
+
+---
+# sub_srwd (srFifoa_wd) is not defined here. The verifier must still accept its
+# read, which is covered by the implicit use of the partially live composite.
+name:            test_copy_plfr_undef_srwd
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $lf0, $p0, $r24
+    ; CHECK-LABEL: name: test_copy_plfr_undef_srwd
+    ; CHECK: $r25 = MOV_alu_mv_mv_mv_r_sc $srfifoa_wd, implicit $plfr0
+    ; CHECK-NEXT: $srfifob_wd = MOV_alu_mv_mv_mv_sc_r killed $r25
+    ; CHECK-NEXT: $lfl1 = VMOV_alu_mv_mv_mv_1024_mv_1024_f_fy killed $lfl0
+    ; CHECK-NEXT: $lfh1 = VMOV_alu_mv_mv_mv_1024_mv_1024_f_fy killed $lfh0
+    ; CHECK-NEXT: $p1 = MOV_scalar_pseudo killed $p0
+    ; CHECK-NEXT: $r25 = MOV_OR_pseudo killed $r24
+    $plfr1 = COPY killed $plfr0
+    PseudoRET implicit $lr, implicit $plfr1
 ...
 
 

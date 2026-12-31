@@ -66,7 +66,7 @@ body:             |
     liveins: $p0, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4
 
     ; CHECK-LABEL: name: PADDA_3D_basic
-    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $p0, $dc0, $dc4 = PADDA_3D $p0, $d0_3d
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $p0, implicit $dc0, implicit $dc4
@@ -82,7 +82,7 @@ body:             |
     liveins: $p0, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4
 
     ; CHECK-LABEL: name: LDA_3D_basic
-    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $r4, $p0, $dc0, $dc4 = LDA_3D_dms_lda_scalar $p0, $d0_3d
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $r4, implicit $p0, implicit $dc0, implicit $dc4
@@ -98,7 +98,7 @@ body:             |
     liveins: $p0, $m0, $dn0, $dj0, $dc0, $m4, $dn4, $dj4, $dc4, $s0
 
     ; CHECK-LABEL: name: VLDA_3D_UPS_basic
-    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $s0, $d0_3d:0xF000000000103800
+    ; CHECK: liveins: $dc0, $dc4, $dj0, $dj4, $dn0, $dn4, $m0, $m4, $p0, $s0, $d0_3d:0x7800000000103800
     ; CHECK-NEXT: {{  $}}
     ; CHECK-NEXT: $dmb19, $p0, $dc0, $dc4 = VLDA_3D_UPS_4x_dmx_lda_ups_x2d_mDM_imm_upsSign0 $s0, $p0, $d0_3d, implicit-def $srups_of, implicit $crsat, implicit $crupsmode, implicit $upssign0
     ; CHECK-NEXT: PseudoRET implicit $lr, implicit $dmb19, implicit $p0, implicit $dc0, implicit $dc4

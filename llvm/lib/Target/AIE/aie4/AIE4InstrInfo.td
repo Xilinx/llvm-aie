@@ -671,7 +671,10 @@ def ST_D_SPILL : Pseudo<(outs ), (ins eD:$src, c12n_step4:$imm), "st_d_spill", "
 def ST_DS_SPILL : Pseudo<(outs ), (ins eDS:$src, c12n_step4:$imm), "st_ds_spill", "$src, [sp, $imm]">;
 def VST_ACC65536_SPILL : Pseudo<(outs ), (ins ACC65536:$src, c17n_step128:$imm), "vst_acc65536_spill", "$src, [sp, $imm]">;
 def VST_ACC32768_SPILL : Pseudo<(outs ), (ins ACC32768:$src, c17n_step128:$imm), "vst_acc32768_spill", "$src, [sp, $imm]">;
-def VST_PLFR_SPILL : Pseudo<(outs), (ins VEC1024:$fifo_lo, VEC1024:$fifo_hi, mSclSt:$avail, mSclSt:$ptr, c17n_step128:$imm), "vst_plfr_spill", "$fifo_lo, $fifo_hi, $avail, $ptr, [sp, $imm]">;
+// srFifo*_wd cannot be stored directly; $wd_tmp is the GPR it is bounced
+// through. The full composite is an implicit use of the pseudo.
+let Constraints = "@earlyclobber $wd_tmp" in
+def VST_PLFR_SPILL : Pseudo<(outs mRm:$wd_tmp), (ins VEC1024:$fifo_lo, VEC1024:$fifo_hi, mSclSt:$avail, mSclSt:$ptr, c17n_step128:$imm), "vst_plfr_spill", "$wd_tmp, $fifo_lo, $fifo_hi, $avail, $ptr, [sp, $imm]">;
 // The MXI registers are spilled in 288-bit units, each occupying a 64-byte
 // slice of the spill slot. The 1152-bit Y and 576-bit X pseudos are expanded
 // down that sub-register hierarchy until only W spills remain.

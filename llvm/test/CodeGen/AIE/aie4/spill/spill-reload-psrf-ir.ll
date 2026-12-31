@@ -25,12 +25,12 @@ declare { ptr, <64 x i32>, i32 } @llvm.aie4.fifo.ld.fill.p0.p0(ptr, <64 x i32>, 
 define { ptr, <64 x i32>, i32 } @test_plfr_spill_across_call(ptr %base, <64 x i32> %fifo_buf, i32 %avail) {
 ; CHECK-LABEL: test_plfr_spill_across_call:
 ; CHECK:       // %bb.0:
-; CHECK-NEXT:    movs p0, p1; or r24, r1, r1
-; CHECK-NEXT:    vldb.fill [p0, lf0, r24]; nopx
+; CHECK-NEXT:    nop ; nopa ; nopb ; movs p0, p1; or r24, r1, r1; nopm ; nopv ; nopv2
+; CHECK-NEXT:    vldb.fill [p0, lf0, r24]
 ; CHECK-NEXT:    vmov lfl0, cmal1
-; CHECK-NEXT:    vmov lfh0, cmah1
-; CHECK-NEXT:    paddxm [sp], #384
-; CHECK-NEXT:    st lr, [sp, #-120] // 4-byte Folded Spill
+; CHECK-NEXT:    paddxm [sp], #384; vmov lfh0, cmah1
+; CHECK-NEXT:    st lr, [sp, #-116] // 4-byte Folded Spill
+; CHECK-NEXT:    st r0, [sp, #-120]; mov r0, srfifoa_wd // 4-byte Folded Spill
 ; CHECK-NEXT:    st r24, [sp, #-128]; vmov y0, lfl0 // 4-byte Folded Spill
 ; CHECK-NEXT:    st p0, [sp, #-124]; jl #clobber // 4-byte Folded Spill
 ; CHECK-NEXT:    vst y0, [sp, #-384]; vmov y1, lfh0 // 128-byte Folded Spill Delay Slot 5
@@ -40,7 +40,7 @@ define { ptr, <64 x i32>, i32 } @test_plfr_spill_across_call(ptr %base, <64 x i3
 ; CHECK-NEXT:    nop // Delay Slot 1
 ; CHECK-NEXT:    vlda y1, [sp, #-256]; nopxm ; nops // 128-byte Folded Reload
 ; CHECK-NEXT:    vlda y0, [sp, #-384] // 128-byte Folded Reload
-; CHECK-NEXT:    lda lr, [sp, #-120] // 4-byte Folded Reload
+; CHECK-NEXT:    lda lr, [sp, #-116] // 4-byte Folded Reload
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop

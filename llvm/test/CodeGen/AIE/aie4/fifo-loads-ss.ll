@@ -15,16 +15,16 @@ define dso_local noundef i32 @test_fifo_ld_pop_ss_32(i32 noundef %idx_ss, ptr no
 ; CHECK-NEXT:    nop ; vlda cmal0, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nopb ; vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda.pop r0, ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    movs p1, r1; vmov lfh0, cmah0
+; CHECK-NEXT:    vlda.pop r0, ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    movs p1, r1; vmov lfh1, cmah0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -49,16 +49,16 @@ define dso_local noundef <64 x i8> @test_fifo_ld_pop_ss_512(i32 noundef %idx_ss,
 ; CHECK-NEXT:    nop ; vlda cmal0, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nopb ; vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda.pop x0, ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    movs p1, r0; vmov lfh0, cmah0
+; CHECK-NEXT:    vlda.pop x0, ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    movs p1, r0; vmov lfh1, cmah0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -83,16 +83,16 @@ define dso_local noundef <128 x i8> @test_fifo_ld_pop_ss_1024(i32 noundef %idx_s
 ; CHECK-NEXT:    nop ; vlda cmal0, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nopb ; vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda.pop y2, ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    movs p1, r0; vmov lfh0, cmah0
+; CHECK-NEXT:    vlda.pop y2, ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    movs p1, r0; vmov lfh1, cmah0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -117,16 +117,16 @@ define dso_local void @test_fifo_fill_ss(i32 noundef %idx_ss, ptr nocapture nonn
 ; CHECK-NEXT:    nop ; vlda cmal0, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    nopb ; vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vlda.fill ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    movs p1, r0; vmov lfh0, cmah0
+; CHECK-NEXT:    vlda.fill ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    movs p1, r0; vmov lfh1, cmah0
 ; CHECK-NEXT:    nop
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -150,16 +150,16 @@ define dso_local noundef <128 x i8> @test_fifo_ld_pop_ss_unpack_4x(i32 noundef %
 ; CHECK-NEXT:    nop ; vlda cmal0, [p0, #0]; nopb ; nops ; nopxm ; nopv ; nopv2
 ; CHECK-NEXT:    vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vldb.pop.unpack.4x y2, unpacksign0, ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    nop ; mova p1, #1; nopb ; nops ; nopx ; vmov lfh0, cmah0; nopv ; nopv2
+; CHECK-NEXT:    vldb.pop.unpack.4x y2, unpacksign0, ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    nop ; mova p1, #1; nopb ; nops ; nopx ; vmov lfh1, cmah0; nopv ; nopv2
 ; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    movx crunpacksize, #2; mov unpacksign0, r0
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3
@@ -184,16 +184,16 @@ define dso_local noundef <128 x i8> @test_fifo_ld_pop_ss_unpack_8x(i32 noundef %
 ; CHECK-NEXT:    vlda cmal0, [p0, #0]
 ; CHECK-NEXT:    vlda cmah0, [p0, #128]
 ; CHECK-NEXT:    mova dj0, #256
-; CHECK-NEXT:    lda r24, [p0, dj0]
+; CHECK-NEXT:    lda r25, [p0, dj0]
 ; CHECK-NEXT:    nop
-; CHECK-NEXT:    vldb.pop.unpack.8x y2, unpacksign0, ss[p1, lf0, r24,srfifoa_wd]
-; CHECK-NEXT:    vmov lfl0, cmal0
-; CHECK-NEXT:    nop ; mova p1, #0; nopb ; nops ; nopx ; vmov lfh0, cmah0; nopv ; nopv2
+; CHECK-NEXT:    vldb.pop.unpack.8x y2, unpacksign0, ss[p1, lf1, r25,srfifob_wd]
+; CHECK-NEXT:    vmov lfl1, cmal0
+; CHECK-NEXT:    nop ; mova p1, #0; nopb ; nops ; nopx ; vmov lfh1, cmah0; nopv ; nopv2
 ; CHECK-NEXT:    nopx
 ; CHECK-NEXT:    mov unpacksign0, r0
-; CHECK-NEXT:    vmov cmah0, lfh0
-; CHECK-NEXT:    vmov cmal0, lfl0
-; CHECK-NEXT:    st r24, [p0, dj0]; ret lr
+; CHECK-NEXT:    vmov cmah0, lfh1
+; CHECK-NEXT:    vmov cmal0, lfl1
+; CHECK-NEXT:    st r25, [p0, dj0]; ret lr
 ; CHECK-NEXT:    vst cmah0, [p0, #128] // Delay Slot 5
 ; CHECK-NEXT:    vst cmal0, [p0, #0] // Delay Slot 4
 ; CHECK-NEXT:    nop // Delay Slot 3

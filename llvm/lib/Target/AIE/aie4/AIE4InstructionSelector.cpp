@@ -4582,8 +4582,11 @@ bool AIE4InstructionSelector::selectMXStagingFifoLoad(
   // The stream form writes the remaining word count to a status register, and
   // leads with it rather than with the auto-incremented index.
   SmallVector<DstOp, 6> Defs;
+  const Register SrWdReg =
+      IsStreaming ? MRI.createVirtualRegister(&AIE4::mSRFifo_wd_bRegClass)
+                  : Register();
   if (IsStreaming)
-    Defs.push_back(AIE4::srFifoa_wd);
+    Defs.push_back(SrWdReg);
   if (IsAutoInc)
     Defs.push_back(IdxDstReg);
   if (PtrDstReg)
@@ -4604,8 +4607,8 @@ bool AIE4InstructionSelector::selectMXStagingFifoLoad(
     return false;
 
   if (IsStreaming) {
-    auto CopyBackSrWd = MIB.buildInstr(TargetOpcode::COPY, {SrWdDstReg}, {})
-                            .addReg(AIE4::srFifoa_wd);
+    auto CopyBackSrWd =
+        MIB.buildInstr(TargetOpcode::COPY, {SrWdDstReg}, {}).addReg(SrWdReg);
     if (!selectCopy(*CopyBackSrWd, MRI))
       return false;
   }
@@ -7107,7 +7110,8 @@ bool AIE4InstructionSelector::selectPutMSMx(MachineInstr &I,
 bool AIE4InstructionSelector::selectFifoLdPopSS(MachineInstr &I,
                                                 MachineRegisterInfo &MRI) {
   const unsigned Opcode = TII.getOpCode(I);
-  const Register SrWdPhysReg = AIE4::srFifoa_wd;
+  const Register SrWdReg =
+      MRI.createVirtualRegister(&AIE4::mSRFifo_wd_aRegClass);
   const Register DataOut = I.getOperand(0).getReg();
   const Register FifoOut = I.getOperand(1).getReg();
   const Register PosOut = I.getOperand(2).getReg();
@@ -7116,13 +7120,12 @@ bool AIE4InstructionSelector::selectFifoLdPopSS(MachineInstr &I,
   const Register FifoIn = I.getOperand(6).getReg();
   const Register PosIn = I.getOperand(7).getReg();
 
-  MachineInstrBuilder MI =
-      MIB.buildInstr(Opcode, {DataOut, SrWdPhysReg, FifoOut, PosOut},
-                     {StreamIdx, FifoIn, PosIn});
+  MachineInstrBuilder MI = MIB.buildInstr(
+      Opcode, {DataOut, SrWdReg, FifoOut, PosOut}, {StreamIdx, FifoIn, PosIn});
   MI.cloneMemRefs(I);
 
   auto CopyBackSrWd =
-      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdPhysReg);
+      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdReg);
   if (!selectCopy(*CopyBackSrWd, MRI))
     return false;
 
@@ -7133,7 +7136,8 @@ bool AIE4InstructionSelector::selectFifoLdPopSS(MachineInstr &I,
 bool AIE4InstructionSelector::selectFifoFillSS(MachineInstr &I,
                                                MachineRegisterInfo &MRI) {
   const unsigned Opcode = TII.getOpCode(I);
-  const Register SrWdPhysReg = AIE4::srFifoa_wd;
+  const Register SrWdReg =
+      MRI.createVirtualRegister(&AIE4::mSRFifo_wd_aRegClass);
   const Register FifoOut = I.getOperand(0).getReg();
   const Register PosOut = I.getOperand(1).getReg();
   const Register SrWdOut = I.getOperand(2).getReg();
@@ -7141,12 +7145,12 @@ bool AIE4InstructionSelector::selectFifoFillSS(MachineInstr &I,
   const Register FifoIn = I.getOperand(5).getReg();
   const Register PosIn = I.getOperand(6).getReg();
 
-  MachineInstrBuilder MI = MIB.buildInstr(
-      Opcode, {SrWdPhysReg, FifoOut, PosOut}, {StreamIdx, FifoIn, PosIn});
+  MachineInstrBuilder MI = MIB.buildInstr(Opcode, {SrWdReg, FifoOut, PosOut},
+                                          {StreamIdx, FifoIn, PosIn});
   MI.cloneMemRefs(I);
 
   auto CopyBackSrWd =
-      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdPhysReg);
+      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdReg);
   if (!selectCopy(*CopyBackSrWd, MRI))
     return false;
 
@@ -7158,7 +7162,8 @@ bool AIE4InstructionSelector::selectFifoLdPopSSUnpack(MachineInstr &I,
                                                       MachineRegisterInfo &MRI,
                                                       bool SetCrUnpackSize) {
   const unsigned Opcode = TII.getOpCode(I);
-  const Register SrWdPhysReg = AIE4::srFifoa_wd;
+  const Register SrWdReg =
+      MRI.createVirtualRegister(&AIE4::mSRFifo_wd_aRegClass);
   const Register DataOut = I.getOperand(0).getReg();
   const Register FifoOut = I.getOperand(1).getReg();
   const Register PosOut = I.getOperand(2).getReg();
@@ -7174,15 +7179,14 @@ bool AIE4InstructionSelector::selectFifoLdPopSSUnpack(MachineInstr &I,
   if (SetCrUnpackSize)
     setRestoreCtrlRegister(MIB, I, MRI, AIE4::crUnpackSize, 2);
 
-  MachineInstrBuilder MI =
-      MIB.buildInstr(Opcode, {DataOut, SrWdPhysReg, FifoOut, PosOut},
-                     {StreamIdx, FifoIn, PosIn});
+  MachineInstrBuilder MI = MIB.buildInstr(
+      Opcode, {DataOut, SrWdReg, FifoOut, PosOut}, {StreamIdx, FifoIn, PosIn});
   MI.cloneMemRefs(I);
 
   setUnsetCtrlRegister(MIB, *MI, MRI, AIE4::unpackSign0, UnpackSignReg);
 
   auto CopyBackSrWd =
-      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdPhysReg);
+      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdReg);
   if (!selectCopy(*CopyBackSrWd, MRI))
     return false;
 
@@ -7546,14 +7550,16 @@ bool AIE4InstructionSelector::selectVLD_FIFO_POP_SS_MXINT8_1152(
   const Register PosIn = I.getOperand(10).getReg();
 
   const Register MxiYReg = MRI.createVirtualRegister(&AIE4::eMXI_YsRegClass);
-  auto MI = MIB.buildInstr(Opcode, {MxiYReg, AIE4::srFifoa_wd, FifoOut, PosOut},
+  const Register SrWdReg =
+      MRI.createVirtualRegister(&AIE4::mSRFifo_wd_aRegClass);
+  auto MI = MIB.buildInstr(Opcode, {MxiYReg, SrWdReg, FifoOut, PosOut},
                            {StreamIdx, FifoIn, PosIn});
   MI.cloneMemRefs(I);
   if (!constrainSelectedInstRegOperands(*MI, TII, TRI, RBI))
     return false;
 
-  auto CopyBackSrWd = MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {})
-                          .addReg(AIE4::srFifoa_wd);
+  auto CopyBackSrWd =
+      MIB.buildInstr(TargetOpcode::COPY, {SrWdOut}, {}).addReg(SrWdReg);
   if (!selectCopy(*CopyBackSrWd, MRI))
     return false;
 
