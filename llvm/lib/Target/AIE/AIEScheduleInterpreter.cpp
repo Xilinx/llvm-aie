@@ -303,6 +303,22 @@ DenseMap<unsigned, AIE::LivenessVector> AIEScheduleInterpreter::buildLiveness(
     return It->second;
   };
 
+  // Lanes written anywhere in the schedule, per live range. Tracked live ranges
+  // never read live-in values (see RegLiveRangeTracker::applySafetyFiltering),
+  // so a lane read but never written by a live range that has writes is undef,
+  // e.g. the high half of a super-register read after a sub-register def. It
+  // must not be kept live backward to the top of the schedule.
+  DenseMap<unsigned, LaneBitmask> DefinedLanes;
+  for (const auto &CycleEvents : Schedule)
+    for (const auto &Event : CycleEvents)
+      if (Event.Type == EventType::Write)
+        DefinedLanes[Event.LRIndex] |=
+            getLaneMaskFor(TRI, Tracker, Event.SubRegIdx, Event.LRIndex);
+  const auto ReadableLanes = [&](unsigned LRIndex) {
+    const auto It = DefinedLanes.find(LRIndex);
+    return It == DefinedLanes.end() ? LaneBitmask::getAll() : It->second;
+  };
+
   // Lanes a bypass read gets from the bypass: those written in its cycle by a
   // def of the same live range with the same forwarding class. That def wrote
   // the bypass one cycle earlier, so the read does not need them in the RF.
@@ -397,7 +413,7 @@ DenseMap<unsigned, AIE::LivenessVector> AIEScheduleInterpreter::buildLiveness(
       if (Event.Type == EventType::Read) {
         LaneBitmask M =
             getLaneMaskFor(TRI, Tracker, Event.SubRegIdx, Event.LRIndex) &
-            ~BypassedLanes(Event, Events);
+            ReadableLanes(Event.LRIndex) & ~BypassedLanes(Event, Events);
 
         // Reads make the register live going backward from this cycle.
         ActiveMask[Event.LRIndex] |= M;

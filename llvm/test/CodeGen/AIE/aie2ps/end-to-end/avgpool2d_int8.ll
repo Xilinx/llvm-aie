@@ -30,15 +30,15 @@ define dso_local void @avgpool2d(ptr noalias %ifm_ptr, ptr noalias %ofm_ptr, ptr
 ; REMARKS-NEXT:   - Prologue:        bb.0.entry
 ; REMARKS-NEXT:   - PrologueBundles: '52'
 ; REMARKS-NEXT:   - Epilogue:        bb.2.for.cond.cleanup
-; REMARKS-NEXT:   - EpilogueBundles: '22'
+; REMARKS-NEXT:   - EpilogueBundles: '36'
 ; REMARKS-NEXT:   - VregMode:        Virtual
-; REMARKS-NEXT:   - SchedHeuristic:  Config_72_1_0_Latest_Run0
+; REMARKS-NEXT:   - SchedHeuristic:  AvoidBankConflicts_Config_72_1_0_NodeNum
 ; REMARKS-NEXT:   - AllocHeuristic:  scarce register class scoring
 ; REMARKS-NEXT: ...
 ; ASM-LABEL: avgpool2d:
 ; ASM:       // %bb.0: // %entry
 ; ASM-NEXT:    lda.u8 r2, [p2, #0]; nopb ; nops ; nopx ; mov m0, #46; nopv
-; ASM-NEXT:    mova m0, #-42; paddb [p2], m0
+; ASM-NEXT:    mova m0, #-42; paddb [p2], m0; nopm
 ; ASM-NEXT:    lda.s16 r16, [p2], m0
 ; ASM-NEXT:    mova m0, #24
 ; ASM-NEXT:    lda.u16 r18, [p2], m0
@@ -53,83 +53,97 @@ define dso_local void @avgpool2d(ptr noalias %ifm_ptr, ptr noalias %ofm_ptr, ptr
 ; ASM-NEXT:    lda dj0, [p2], #12
 ; ASM-NEXT:    lda dn4, [p2, #0]
 ; ASM-NEXT:    lda dj4, [p2, #-8]
-; ASM-NEXT:    vlda wl11, [p0], #32
-; ASM-NEXT:    vlda wh11, [p0], #32
-; ASM-NEXT:    vlda wl1, [p0], #32
-; ASM-NEXT:    vlda wh1, [p0], #32; movs m1, r20
-; ASM-NEXT:    vlda wl10, [p0], m1; movx crunpacksize, #1; mov r1, r8
-; ASM-NEXT:    vlda wl5, [p0], #32; add r26, r2, #-2; mov dc0, #0
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wl4, unpacksign1; mul r26, r26, r16; mov r28, #-8
-; ASM-NEXT:    vlda wl3, [p0], #32; vunpack x10, wh4, unpacksign1; extend.s8 r2, r4; mov r8, #552
-; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x10, wl11, unpacksign1; lshl r4, r4, r28; vbcst.16 x0, r16; movs m2, r22
-; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x4, wh11, unpacksign1; lshl r28, r6, r28; vbcst.16 x2, r26
-; ASM-NEXT:    vlda wl5, [p0], #32; vunpack x10, wl1, unpacksign1; extend.s8 r4, r4; vshuffle x4, x11, x1, r2
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wh1, unpacksign1; extend.s8 r6, r6; vshuffle x3, x11, x1, r4
-; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x9, wl11, unpacksign1; extend.s8 r16, r28; vshift x11, x3, x1, r6
-; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x11, wh11, unpacksign1; movs dc4, dc0; nopx ; vshift x4, x4, x10, r16; vmul cml1, x7, x0,r8
-; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x7, wl1, unpacksign1; vshift x1, x4, x1, r0; vmul cml6, x10, x0,r8
-; ASM-NEXT:    vunpack x1, wh1, unpacksign1; vshuffle x11, x5, x3, r2; vmac cml1, cml1, x10, x0,r8
-; ASM-NEXT:    vunpack x7, wl3, unpacksign1; vshuffle x4, x5, x3, r4; vmac cml6, cml6, x4, x0,r8
-; ASM-NEXT:    vunpack x3, wh3, unpacksign1; vshift x1, x4, x3, r6; vmac cml1, cml1, x10, x2,r8
-; ASM-NEXT:    vlda wl11, [p0], #32; vunpack x4, wl11, unpacksign1; vshift x7, x11, x8, r16; vmac cml6, cml6, x7, x2,r8
-; ASM-NEXT:    vlda wh11, [p0], #32; vunpack x4, wh11, unpacksign1; vshift x3, x7, x3, r0; vmac cml1, cml1, x9, x0,r8
-; ASM-NEXT:    vlda wl1, [p0], #32; vunpack x4, wl1, unpacksign1; vshuffle x11, x5, x4, r2; vmac cml6, cml6, x11, x0,r8
-; ASM-NEXT:    vlda wh1, [p0], #32; vunpack x4, wh1, unpacksign1; vshuffle x5, x5, x4, r4; vmac cml1, cml1, x7, x0,r8
-; ASM-NEXT:    vlda wl10, [p0], m1; vunpack x5, wl3, unpacksign1; vshift x1, x5, x4, r6; vmac cml6, cml6, x1, x0,r8
-; ASM-NEXT:    vlda wl5, [p0], #32; vunpack x11, wh3, unpacksign1; vshift x5, x11, x6, r16; vmac cml1, cml1, x7, x2,r8
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wl4, unpacksign1; vshift x3, x5, x4, r0; vmac cml6, cml6, x3, x2,r8
-; ASM-NEXT:    vlda wl3, [p0], #32; vunpack x10, wh4, unpacksign1; vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x10, wl11, unpacksign1; vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x4, wh11, unpacksign1; mov s0, r24; vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vlda wl5, [p0], #32; vunpack x10, wl1, unpacksign1; vshuffle x4, x11, x1, r2; vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wh1, unpacksign1; vshuffle x3, x11, x1, r4; vmac cml1, cml1, x5, x2,r8
-; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x9, wl11, unpacksign1; vshift x11, x3, x1, r6; vmac cml6, cml6, x11, x2,r8
-; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x11, wh11, unpacksign1; vshift x4, x4, x10, r16; vmul cml1, x7, x0,r8
-; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x7, wl1, unpacksign1; movx crsrsmode, #0; vshift x1, x4, x1, r0; vmul cml6, x10, x0,r8
-; ASM-NEXT:    vunpack x1, wh1, unpacksign1; add.nc ls, pc, #.LBB0_1; vshuffle x11, x5, x3, r2; vmac cml1, cml1, x10, x0,r8
-; ASM-NEXT:    vunpack x7, wl3, unpacksign1; add.nc le, pc, #.L_LEnd0; vshuffle x4, x5, x3, r4; vmac cml6, cml6, x4, x0,r8
-; ASM-NEXT:    vst.srs.4x cml1, s0, srssign1, [p1], #32; vunpack x3, wh3, unpacksign1; add.nc lc, r18, #-2; vshift x1, x4, x3, r6; vmac cml1, cml1, x10, x2,r8
+; ASM-NEXT:    vlda wl6, [p0], #32
+; ASM-NEXT:    vlda wh6, [p0], #32
+; ASM-NEXT:    vlda wl8, [p0], #32
+; ASM-NEXT:    vlda wh8, [p0], #32; movs m1, r20
+; ASM-NEXT:    vlda wl1, [p0], m1; movx crunpacksize, #1; mov r1, r8
+; ASM-NEXT:    vlda wl3, [p0], #32; add r26, r2, #-2; mov dc0, #0
+; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x5, wl4, unpacksign1; mul r26, r26, r16; mov r28, #-8
+; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x1, wh4, unpacksign1; extend.s8 r2, r4; mov r8, #552
+; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x8, wl11, unpacksign1; lshl r4, r4, r28; vbcst.16 x0, r16; movs m2, r22
+; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x10, wh11, unpacksign1; lshl r28, r6, r28; vbcst.16 x2, r26
+; ASM-NEXT:    vlda wl10, [p0], #32; vunpack x3, wl1, unpacksign1; extend.s8 r4, r4; vshuffle x4, x6, x8, r2
+; ASM-NEXT:    vlda wh10, [p0], #32; vunpack x1, wh1, unpacksign1; extend.s8 r6, r6; vshuffle x10, x6, x8, r4
+; ASM-NEXT:    vlda wl8, [p0], #32; vunpack x1, wl11, unpacksign1; extend.s8 r16, r28; vshift x11, x10, x8, r6
+; ASM-NEXT:    vlda wh8, [p0], #32; vunpack x4, wl3, unpacksign1; movs dc4, dc0; nopx ; vshift x10, x4, x1, r16; vmul cml5, x5, x0,r8
+; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x5, wh11, unpacksign1; vshift x1, x10, x8, r0; vmul cml3, x1, x0,r8
+; ASM-NEXT:    vunpack x10, wl1, unpacksign1; vshuffle x11, x3, x4, r2; vmac cml5, cml5, x8, x0,r8
+; ASM-NEXT:    vunpack x5, wh3, unpacksign1; vshuffle x5, x3, x4, r4; vmac cml3, cml3, x10, x0,r8
+; ASM-NEXT:    vunpack x4, wh1, unpacksign1; vshift x3, x5, x4, r6; vmac cml5, cml5, x3, x2,r8
+; ASM-NEXT:    vlda wl6, [p0], #32; vunpack x8, wl11, unpacksign1; vshift x5, x11, x8, r16; vmac cml3, cml3, x1, x2,r8
+; ASM-NEXT:    vlda wh6, [p0], #32; vunpack x5, wl3, unpacksign1; vshift x1, x5, x4, r0; vmac cml5, cml5, x1, x0,r8
+; ASM-NEXT:    vlda wl8, [p0], #32; vunpack x10, wl1, unpacksign1; vshuffle x11, x10, x8, r2
+; ASM-NEXT:    vlda wh8, [p0], #32; vunpack x4, wh11, unpacksign1; vshuffle x4, x10, x8, r4; vmac cml5, cml5, x4, x0,r8
+; ASM-NEXT:    vlda wl1, [p0], m1; vunpack x11, wh3, unpacksign1; vshift x3, x4, x8, r6; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vlda wl3, [p0], #32; vunpack x6, wh1, unpacksign1; vshift x10, x11, x6, r16; vmac cml5, cml5, x10, x2,r8
+; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x5, wl4, unpacksign1; vshift x1, x10, x8, r0; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x1, wh4, unpacksign1; vmac cml5, cml5, x8, x2,r8
+; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x8, wl11, unpacksign1; vmac cml3, cml3, x4, x2,r8
+; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x10, wh11, unpacksign1; mov s0, r24; vmac cml6, cml5, x5, x2,r8
+; ASM-NEXT:    vlda wl10, [p0], #32; vunpack x3, wl1, unpacksign1; vshuffle x4, x6, x8, r2; vmac cml1, cml3, x4, x2,r8
+; ASM-NEXT:    vlda wh10, [p0], #32; vunpack x1, wh1, unpacksign1; vshuffle x10, x6, x8, r4; vmac cml6, cml6, x10, x2,r8
+; ASM-NEXT:    vlda wl8, [p0], #32; vunpack x1, wl11, unpacksign1; vshift x11, x10, x8, r6; vmac cml1, cml1, x11, x2,r8
+; ASM-NEXT:    vlda wh8, [p0], #32; vunpack x4, wl3, unpacksign1; vshift x10, x4, x1, r16; vmul cml5, x5, x0,r8
+; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x5, wh11, unpacksign1; movx crsrsmode, #0; vshift x1, x10, x8, r0; vmul cml3, x1, x0,r8
+; ASM-NEXT:    vunpack x10, wl1, unpacksign1; add.nc ls, pc, #.LBB0_1; vshuffle x11, x3, x4, r2; vmac cml5, cml5, x8, x0,r8
+; ASM-NEXT:    vunpack x5, wh3, unpacksign1; add.nc le, pc, #.L_LEnd0; vshuffle x5, x3, x4, r4; vmac cml3, cml3, x10, x0,r8
+; ASM-NEXT:    vunpack x4, wh1, unpacksign1; add.nc lc, r18, #-2; vshift x3, x5, x4, r6; vmac cml5, cml5, x3, x2,r8
 ; ASM-NEXT:  .LBB0_1: // %for.body
 ; ASM-NEXT:    // =>This Inner Loop Header: Depth=1
-; ASM-NEXT:    vlda wl11, [p0], #32; vunpack x4, wl11, unpacksign1; vst.srs.4x cml6, s0, srssign1, [p1], #32; nopx ; vshift x7, x11, x8, r16; vmac cml6, cml6, x7, x2,r8
-; ASM-NEXT:    vlda wh11, [p0], #32; vunpack x4, wh11, unpacksign1; nops ; nopx ; vshift x3, x7, x3, r0; vmac cml1, cml1, x9, x0,r8
-; ASM-NEXT:    vlda wl1, [p0], #32; vunpack x4, wl1, unpacksign1; nops ; nopx ; vshuffle x11, x5, x4, r2; vmac cml6, cml6, x11, x0,r8
-; ASM-NEXT:    vlda wh1, [p0], #32; vunpack x4, wh1, unpacksign1; nopx ; vshuffle x5, x5, x4, r4; vmac cml1, cml1, x7, x0,r8
-; ASM-NEXT:    vlda wl10, [p0], m1; vunpack x5, wl3, unpacksign1; vshift x1, x5, x4, r6; vmac cml6, cml6, x1, x0,r8
-; ASM-NEXT:    vlda wl5, [p0], #32; vunpack x11, wh3, unpacksign1; vshift x5, x11, x6, r16; vmac cml1, cml1, x7, x2,r8
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wl4, unpacksign1; vshift x3, x5, x4, r0; vmac cml6, cml6, x3, x2,r8
-; ASM-NEXT:    vlda wl3, [p0], #32; vunpack x10, wh4, unpacksign1; vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x10, wl11, unpacksign1; vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x4, wh11, unpacksign1; vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vlda wl5, [p0], #32; vunpack x10, wl1, unpacksign1; vshuffle x4, x11, x1, r2; vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vlda wh5, [p0], #32; vunpack x7, wh1, unpacksign1; vshuffle x3, x11, x1, r4; vmac cml1, cml1, x5, x2,r8
-; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x9, wl11, unpacksign1; vshift x11, x3, x1, r6; vmac cml6, cml6, x11, x2,r8
-; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x11, wh11, unpacksign1; vshift x4, x4, x10, r16; vmul cml1, x7, x0,r8
-; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x7, wl1, unpacksign1; vshift x1, x4, x1, r0; vmul cml6, x10, x0,r8
-; ASM-NEXT:    vunpack x1, wh1, unpacksign1; vshuffle x11, x5, x3, r2; vmac cml1, cml1, x10, x0,r8
-; ASM-NEXT:    vunpack x7, wl3, unpacksign1; vshuffle x4, x5, x3, r4; vmac cml6, cml6, x4, x0,r8
+; ASM-NEXT:    vlda wl6, [p0], #32; vunpack x8, wl11, unpacksign1; nops ; nopx ; vshift x5, x11, x8, r16; vmac cml3, cml3, x1, x2,r8
+; ASM-NEXT:    vlda wh6, [p0], #32; vunpack x5, wl3, unpacksign1; nopx ; vshift x1, x5, x4, r0; vmac cml5, cml5, x1, x0,r8
+; ASM-NEXT:    vlda wl8, [p0], #32; vunpack x10, wl1, unpacksign1; vshuffle x11, x10, x8, r2; vmac cml1, cml1, x6, x2,r8
+; ASM-NEXT:    vlda wh8, [p0], #32; vunpack x4, wh11, unpacksign1; vshuffle x4, x10, x8, r4; vmac cml5, cml5, x4, x0,r8
+; ASM-NEXT:    vlda wl1, [p0], m1; vunpack x11, wh3, unpacksign1; vshift x3, x4, x8, r6; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vlda wl3, [p0], #32; vunpack x6, wh1, unpacksign1; vshift x10, x11, x6, r16; vmac cml5, cml5, x10, x2,r8
+; ASM-NEXT:    vlda wh3, [p0], #32; vunpack x5, wl4, unpacksign1; vshift x1, x10, x8, r0; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vlda wl4, [p0], #32; vunpack x1, wh4, unpacksign1; vmac cml5, cml5, x8, x2,r8
+; ASM-NEXT:    vlda wh4, [p0], #32; vunpack x8, wl11, unpacksign1; vmac cml3, cml3, x4, x2,r8
+; ASM-NEXT:    vlda wl8, [p0], m2; vunpack x10, wh11, unpacksign1; vmac cml6, cml5, x5, x2,r8
+; ASM-NEXT:    vlda wl10, [p0], #32; vunpack x3, wl1, unpacksign1; vshuffle x4, x6, x8, r2; vmac cml1, cml3, x4, x2,r8
+; ASM-NEXT:    vlda wh10, [p0], #32; vunpack x1, wh1, unpacksign1; vshuffle x10, x6, x8, r4; vmac cml6, cml6, x10, x2,r8
+; ASM-NEXT:    vlda wl8, [p0], #32; vunpack x1, wl11, unpacksign1; vshift x11, x10, x8, r6; vmac cml1, cml1, x11, x2,r8
+; ASM-NEXT:    vlda wh8, [p0], #32; vunpack x4, wl3, unpacksign1; vst.srs.4x cml6, s0, srssign1, [p1], #32; nopx ; vshift x10, x4, x1, r16; vmul cml5, x5, x0,r8
+; ASM-NEXT:    vlda.3d wl6, [p0], d0; vunpack x5, wh11, unpacksign1; vst.srs.4x cml1, s0, srssign1, [p1], #32; nopx ; vshift x1, x10, x8, r0; vmul cml3, x1, x0,r8
+; ASM-NEXT:    vunpack x10, wl1, unpacksign1; vshuffle x11, x3, x4, r2; vmac cml5, cml5, x8, x0,r8
+; ASM-NEXT:    vunpack x5, wh3, unpacksign1; vshuffle x5, x3, x4, r4; vmac cml3, cml3, x10, x0,r8
 ; ASM-NEXT:  .L_LEnd0:
-; ASM-NEXT:    nopa ; vunpack x3, wh3, unpacksign1; vst.srs.4x cml1, s0, srssign1, [p1], #32; nopx ; vshift x1, x4, x3, r6; vmac cml1, cml1, x10, x2,r8
+; ASM-NEXT:    nopa ; vunpack x4, wh1, unpacksign1; nops ; nopx ; vshift x3, x5, x4, r6; vmac cml5, cml5, x3, x2,r8
 ; ASM-NEXT:  // %bb.2: // %for.cond.cleanup
-; ASM-NEXT:    nopa ; vunpack x4, wl11, unpacksign1; vst.srs.4x cml6, s0, srssign1, [p1], #32; nopx ; vshift x7, x11, x8, r16; vmac cml6, cml6, x7, x2,r8
-; ASM-NEXT:    vunpack x4, wh11, unpacksign1; nopx ; vshift x3, x7, x3, r0; vmac cml1, cml1, x9, x0,r8
-; ASM-NEXT:    vunpack x4, wl1, unpacksign1; vshuffle x11, x5, x4, r2; vmac cml6, cml6, x11, x0,r8
-; ASM-NEXT:    vunpack x4, wh1, unpacksign1; vshuffle x5, x5, x4, r4; vmac cml1, cml1, x7, x0,r8
-; ASM-NEXT:    vunpack x5, wl3, unpacksign1; vshift x1, x5, x4, r6; vmac cml6, cml6, x1, x0,r8
-; ASM-NEXT:    vunpack x11, wh3, unpacksign1; vshift x5, x11, x6, r16; vmac cml1, cml1, x7, x2,r8
-; ASM-NEXT:    vshift x3, x5, x4, r0; vmac cml6, cml6, x3, x2,r8
-; ASM-NEXT:    vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vmac cml1, cml1, x4, x2,r8
-; ASM-NEXT:    vmac cml6, cml6, x4, x2,r8
-; ASM-NEXT:    vmac cml1, cml1, x5, x2,r8
-; ASM-NEXT:    mov r8, r1; vmac cml6, cml6, x11, x2,r8
+; ASM-NEXT:    nopa ; vunpack x8, wl11, unpacksign1; nops ; nopx ; vshift x5, x11, x8, r16; vmac cml3, cml3, x1, x2,r8
+; ASM-NEXT:    vunpack x5, wl3, unpacksign1; vshift x1, x5, x4, r0; vmac cml5, cml5, x1, x0,r8
+; ASM-NEXT:    vunpack x10, wl1, unpacksign1; vshuffle x11, x10, x8, r2; vmac cml1, cml1, x6, x2,r8
+; ASM-NEXT:    vunpack x4, wh11, unpacksign1; vshuffle x4, x10, x8, r4; vmac cml5, cml5, x4, x0,r8
+; ASM-NEXT:    vunpack x11, wh3, unpacksign1; vshift x3, x4, x8, r6; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vunpack x6, wh1, unpacksign1; vshift x10, x11, x6, r16; vmac cml5, cml5, x10, x2,r8
+; ASM-NEXT:    vshift x1, x10, x8, r0; vmac cml3, cml3, x5, x0,r8
+; ASM-NEXT:    vmac cml5, cml5, x8, x2,r8
+; ASM-NEXT:    vmac cml3, cml3, x4, x2,r8
+; ASM-NEXT:    vmac cml6, cml5, x5, x2,r8
+; ASM-NEXT:    vmac cml1, cml3, x4, x2,r8
+; ASM-NEXT:    vmac cml6, cml6, x10, x2,r8
+; ASM-NEXT:    vmac cml1, cml1, x11, x2,r8
+; ASM-NEXT:    vst.srs.4x cml6, s0, srssign1, [p1], #32
+; ASM-NEXT:    vst.srs.4x cml1, s0, srssign1, [p1], #32
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    mov r8, r1; vmac cml1, cml1, x6, x2,r8
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
+; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    nop
 ; ASM-NEXT:    ret lr
-; ASM-NEXT:    vst.srs.4x cml1, s0, srssign1, [p1], #32 // Delay Slot 5
-; ASM-NEXT:    vst.srs.4x cml6, s0, srssign1, [p1], #32 // Delay Slot 4
+; ASM-NEXT:    vst.srs.4x cml6, s0, srssign1, [p1], #32 // Delay Slot 5
+; ASM-NEXT:    vst.srs.4x cml1, s0, srssign1, [p1], #32 // Delay Slot 4
 ; ASM-NEXT:    nop // Delay Slot 3
 ; ASM-NEXT:    nop // Delay Slot 2
 ; ASM-NEXT:    nop // Delay Slot 1
