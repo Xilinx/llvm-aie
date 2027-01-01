@@ -9,6 +9,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "AIEBaseTargetTransformInfo.h"
+#include "AIELegalizerHelper.h"
 #include "Utils/AIELoopOptionOverrides.h"
 #include "Utils/AIELoopUtils.h"
 #include "llvm/Analysis/TargetTransformInfo.h"
@@ -158,9 +159,13 @@ bool AIETTICommon::isAllowedInZOL(Instruction &I) const {
   switch (I.getOpcode()) {
   case Instruction::FAdd:
   case Instruction::FSub:
-  case Instruction::FNeg:
     // Scalar f32 add/sub lower to a float adder (the vector one where there
-    // is no scalar one) and neg to a sign-mask xor, never to a libcall.
+    // is no scalar one), or to a libcall with --aie-ieee-scalar-fadd.
+    if (Ty->isFloatTy())
+      return !AIEIEEEScalarFAdd;
+    [[fallthrough]];
+  case Instruction::FNeg:
+    // Scalar f32 neg lowers to a sign-mask xor, never to a libcall.
     if (Ty->isFloatTy())
       break;
     [[fallthrough]];
