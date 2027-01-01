@@ -75,6 +75,7 @@ public:
                                     MachineInstr &MI) const;
   bool legalizeG_INSERT_VECTOR_ELT(LegalizerHelper &Helper,
                                    MachineInstr &MI) const;
+  bool legalizeG_FCMP_Vector(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FCMP(LegalizerHelper &Helper, MachineInstr &MI,
                       LostDebugLocObserver &LocObserver) const;
   bool legalizeG_FCMP_FP32_FP64(LegalizerHelper &Helper, MachineInstr &MI,
@@ -91,6 +92,9 @@ public:
   bool legalizeG_FNEG(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FADD_G_FSUB(LegalizerHelper &Helper, MachineInstr &MI) const;
   bool legalizeG_FMUL(LegalizerHelper &Helper, MachineInstr &MI) const;
+  bool legalizeG_FMIN_G_FMAX(LegalizerHelper &Helper, MachineInstr &MI) const;
+  bool legalizeG_VECREDUCE_FMIN_G_VECREDUCE_FMAX(LegalizerHelper &Helper,
+                                                 MachineInstr &MI) const;
   bool legalizeG_SELECT(LegalizerHelper &Helper, MachineInstr &MI,
                         const unsigned MaxBitSize = 512) const;
   bool legalizeG_ZEXT_G_ANYEXT(LegalizerHelper &Helper, MachineInstr &MI) const;

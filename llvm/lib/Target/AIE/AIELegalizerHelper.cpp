@@ -1409,6 +1409,219 @@ bool AIELegalizerHelper::legalizeG_FCMP_FP32_Unordered_AIE4(
   return true;
 }
 
+namespace {
+/// Integer operations on the lanes of one 512-bit vector of floats (16 x s32
+/// or 32 x s16) that work on their bit patterns, for the float compares and
+/// minimum and maximum that the AIE2P vector unit has no instruction for. A
+/// lane mask is an s32 with one bit per lane, as VLT, VGE and VEQZ produce
+/// and VSEL takes.
+class FloatLanes {
+  MachineIRBuilder &B;
+  const AIEBaseInstrInfo &TII;
+  const LLT S32 = LLT::scalar(32);
+
+public:
+  const LLT VecTy;
+  const unsigned NumLanes;
+  // The magnitude bits, the bits of infinity and the quiet bit of a lane.
+  const uint32_t MagBits, InfBits, QuietBit;
+
+  FloatLanes(MachineIRBuilder &B, const AIEBaseInstrInfo &TII, LLT VecTy)
+      : B(B), TII(TII), VecTy(VecTy), NumLanes(VecTy.getNumElements()),
+        MagBits(VecTy.getScalarSizeInBits() == 32 ? 0x7fffffff : 0x7fff),
+        InfBits(VecTy.getScalarSizeInBits() == 32 ? 0x7f800000 : 0x7f80),
+        QuietBit(VecTy.getScalarSizeInBits() == 32 ? 0x400000 : 0x40) {
+    assert((VecTy == LLT::fixed_vector(16, 32) ||
+            VecTy == LLT::fixed_vector(32, 16)) &&
+           "Expected a 512-bit vector of float or bfloat lanes");
+  }
+
+  Register scalar(uint32_t V) { return B.buildConstant(S32, V).getReg(0); }
+  /// Every lane set to the low bits of V.
+  Register splat(uint32_t V) {
+    return B
+        .buildInstr(TII.getGenericBroadcastVectorOpcode(), {VecTy}, {scalar(V)})
+        .getReg(0);
+  }
+  Register allLanes() { return scalar(maskTrailingOnes<uint32_t>(NumLanes)); }
+  Register band(Register X, Register Y) {
+    return B.buildAnd(VecTy, X, Y).getReg(0);
+  }
+  Register bor(Register X, Register Y) {
+    return B.buildOr(VecTy, X, Y).getReg(0);
+  }
+  Register bxor(Register X, Register Y) {
+    return B.buildXor(VecTy, X, Y).getReg(0);
+  }
+  Register sub(Register X, Register Y) {
+    return B.buildSub(VecTy, X, Y).getReg(0);
+  }
+  /// The lanes where X < Y, or X >= Y, as signed integers.
+  Register lt(Register X, Register Y) { return compare(true, X, Y); }
+  Register ge(Register X, Register Y) { return compare(false, X, Y); }
+  /// The lanes where X == Y.
+  Register eq(Register X, Register Y) {
+    const Intrinsic::ID ID =
+        NumLanes == 16 ? Intrinsic::aie2p_veqz32 : Intrinsic::aie2p_veqz16;
+    // The operands are built first: an intrinsic's uses must follow their
+    // definitions.
+    const Register Diff = sub(X, Y);
+    return B.buildIntrinsic(ID, {S32}, false, false).addUse(Diff).getReg(0);
+  }
+  /// Lane I of Y where bit I of Mask is set, of X elsewhere.
+  Register select(Register Mask, Register Y, Register X) {
+    return B.buildInstr(TII.getGenericVSelOpcode(), {VecTy}, {X, Y, Mask})
+        .getReg(0);
+  }
+  Register maskAnd(Register X, Register Y) {
+    return B.buildAnd(S32, X, Y).getReg(0);
+  }
+  Register maskOr(Register X, Register Y) {
+    return B.buildOr(S32, X, Y).getReg(0);
+  }
+  Register maskNot(Register X) {
+    return B.buildXor(S32, X, allLanes()).getReg(0);
+  }
+
+  Register magnitude(Register X) { return band(X, splat(MagBits)); }
+  /// The NaN lanes: those whose magnitude is above that of infinity.
+  Register isNaN(Register X) { return lt(splat(InfBits), magnitude(X)); }
+  /// The signaling NaN lanes: NaNs with the quiet bit clear.
+  Register isSNaN(Register X) {
+    return maskAnd(isNaN(X), eq(band(X, splat(QuietBit)), splat(0)));
+  }
+  Register quiet(Register X) { return bor(X, splat(QuietBit)); }
+  /// VMAX_LT.bf16 or VMIN_GE.bf16 of bfloat lanes.
+  Register bfloatMinMax(bool IsMax, Register X, Register Y) {
+    assert(NumLanes == 32 && "Expected bfloat lanes");
+    const Intrinsic::ID ID =
+        IsMax ? Intrinsic::aie2p_vmax_ltbf16 : Intrinsic::aie2p_vmin_gebf16;
+    return B.buildIntrinsic(ID, {VecTy, S32}, false, false)
+        .addUse(X)
+        .addUse(Y)
+        .getReg(0);
+  }
+  /// The lanes where X is negative, its sign bit set.
+  Register isNegative(Register X) { return lt(X, splat(0)); }
+
+private:
+  Register compare(bool LessThan, Register X, Register Y) {
+    const bool Wide = NumLanes == 16;
+    const Intrinsic::ID ID =
+        LessThan ? (Wide ? Intrinsic::aie2p_vlt32 : Intrinsic::aie2p_vlt16)
+                 : (Wide ? Intrinsic::aie2p_vge32 : Intrinsic::aie2p_vge16);
+    const Register Signed = scalar(1);
+    return B.buildIntrinsic(ID, {S32}, false, false)
+        .addUse(X)
+        .addUse(Y)
+        .addUse(Signed)
+        .getReg(0);
+  }
+};
+} // namespace
+
+/// The 256-bit vector Src in the low half of a 512-bit one whose upper lanes
+/// are undefined. The lane operations below are integer and select operations,
+/// so those lanes cannot trap, and they only ever reach the upper lanes of the
+/// result, which the callers drop.
+static Register padTo512(MachineIRBuilder &B, Register Src) {
+  const LLT Ty = B.getMRI()->getType(Src);
+  const LLT WideTy = Ty.multiplyElements(2);
+  const Register Undef = B.buildUndef(Ty).getReg(0);
+  return B.buildConcatVectors(WideTy, {Src, Undef}).getReg(0);
+}
+
+/// The lane mask of G_FCMP Pred on one 512-bit vector of float or bfloat
+/// lanes. Each lane maps to an integer that orders like the float: a negative
+/// number to its negated magnitude, so -0.0 and +0.0 both map to 0 and
+/// subnormals keep their place. A NaN makes the lane unordered.
+static Register buildFCmpLaneMask(FloatLanes &L, CmpInst::Predicate Pred,
+                                  Register A, Register B) {
+  if (Pred == CmpInst::FCMP_TRUE)
+    return L.allLanes();
+  if (Pred == CmpInst::FCMP_FALSE)
+    return L.scalar(0);
+  const Register Unordered = L.maskOr(L.isNaN(A), L.isNaN(B));
+  if (Pred == CmpInst::FCMP_UNO)
+    return Unordered;
+  if (Pred == CmpInst::FCMP_ORD)
+    return L.maskNot(Unordered);
+
+  auto Key = [&](Register X) {
+    const Register Mag = L.magnitude(X);
+    return L.select(L.isNegative(X), L.sub(L.splat(0), Mag), X);
+  };
+  const Register KA = Key(A), KB = Key(B);
+  Register Rel;
+  switch (CmpInst::getOrderedPredicate(Pred)) {
+  case CmpInst::FCMP_OEQ:
+    Rel = L.eq(KA, KB);
+    break;
+  case CmpInst::FCMP_ONE:
+    Rel = L.maskNot(L.eq(KA, KB));
+    break;
+  case CmpInst::FCMP_OLT:
+    Rel = L.lt(KA, KB);
+    break;
+  case CmpInst::FCMP_OLE:
+    Rel = L.ge(KB, KA);
+    break;
+  case CmpInst::FCMP_OGT:
+    Rel = L.lt(KB, KA);
+    break;
+  case CmpInst::FCMP_OGE:
+    Rel = L.ge(KA, KB);
+    break;
+  default:
+    llvm_unreachable("Unexpected float predicate");
+  }
+  return CmpInst::isUnordered(Pred) ? L.maskOr(Rel, Unordered)
+                                    : L.maskAnd(Rel, L.maskNot(Unordered));
+}
+
+// A compare of float or bfloat vectors, computed on the lanes' bit patterns
+// with the integer compares of the vector unit, which has no float compare
+// that follows IEEE 754. A 1024-bit vector is compared in two halves; a 256-bit
+// one is padded to 512 bits with undefined lanes, whose mask bits are dropped.
+bool AIELegalizerHelper::legalizeG_FCMP_Vector(LegalizerHelper &Helper,
+                                               MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+  auto &CmpMI = cast<GFCmp>(MI);
+  const CmpInst::Predicate Pred = CmpMI.getCond();
+  const Register DstReg = CmpMI.getReg(0);
+  const LLT VecTy = MRI.getType(CmpMI.getLHSReg());
+  const unsigned EltBits = VecTy.getScalarSizeInBits();
+  const LLT PartTy = LLT::fixed_vector(512 / EltBits, EltBits);
+  const unsigned NumLanes = VecTy.getNumElements();
+  assert(NumLanes <= 32 &&
+         (VecTy.getSizeInBits() == 256 || VecTy.getSizeInBits() % 512 == 0) &&
+         "Expected at most 32 lanes in 256-bit or 512-bit parts");
+  FloatLanes L(MIRBuilder, *ST.getInstrInfo(), PartTy);
+
+  Register Mask;
+  if (VecTy == PartTy) {
+    Mask = buildFCmpLaneMask(L, Pred, CmpMI.getLHSReg(), CmpMI.getRHSReg());
+  } else if (VecTy.getSizeInBits() == 256) {
+    Mask = buildFCmpLaneMask(L, Pred, padTo512(MIRBuilder, CmpMI.getLHSReg()),
+                             padTo512(MIRBuilder, CmpMI.getRHSReg()));
+  } else {
+    auto LHS = MIRBuilder.buildUnmerge(PartTy, CmpMI.getLHSReg());
+    auto RHS = MIRBuilder.buildUnmerge(PartTy, CmpMI.getRHSReg());
+    const Register Low = L.maskAnd(
+        buildFCmpLaneMask(L, Pred, LHS.getReg(0), RHS.getReg(0)), L.allLanes());
+    const Register High =
+        buildFCmpLaneMask(L, Pred, LHS.getReg(1), RHS.getReg(1));
+    Mask = L.maskOr(
+        Low, MIRBuilder.buildShl(S32, High, L.scalar(L.NumLanes)).getReg(0));
+  }
+  if (NumLanes < 32)
+    Mask = MIRBuilder.buildTrunc(LLT::scalar(NumLanes), Mask).getReg(0);
+  MIRBuilder.buildBitcast(DstReg, Mask);
+  MI.eraseFromParent();
+  return true;
+}
+
 /// Legalize FCMP operations.
 /// For single precision floating pt., we use libcalls.
 /// For bfloat16, we insert the bf16 elements into a 512bit vector (due to lack
@@ -1433,6 +1646,9 @@ bool AIELegalizerHelper::legalizeG_FCMP(
          "Mismatched operands for G_FCMP");
 
   assert(CmpInst::isFPPredicate(FPred) && "Unsupported FCmp predicate");
+
+  if (MRI.getType(LHS).isVector())
+    return legalizeG_FCMP_Vector(Helper, MI);
 
   if (FPred == CmpInst::FCMP_TRUE || FPred == CmpInst::FCMP_FALSE) {
     MIRBuilder.buildConstant(DstReg, FPred == CmpInst::FCMP_TRUE ? 1 : 0);
@@ -1622,6 +1838,206 @@ bool AIELegalizerHelper::legalizeG_FPEXT(LegalizerHelper &Helper,
   Register Cst = MIRBuilder.buildConstant(S32, 16).getReg(0);
   MIRBuilder.buildShl(DstReg, AnyExt, Cst);
 
+  MI.eraseFromParent();
+  return true;
+}
+
+// Scalar G_FMINNUM, G_FMAXNUM, G_FMINIMUM and G_FMAXIMUM on float or bfloat,
+// computed on the bit pattern with integer instructions, as the scalar unit
+// has no float compare. Flipping the magnitude bits of a negative number gives
+// an integer that orders like the float, with -0.0 below +0.0 and subnormals in
+// place; the larger or smaller key picks the result. NaNs are then handled as
+// the LangRef asks: minnum and maxnum return the other operand for a quiet NaN
+// and a quiet NaN for a signaling one, minimum and maximum return a quiet NaN
+// for any NaN. A bfloat is computed as the upper half of a float.
+static bool legalizeScalarFMinMax(LegalizerHelper &Helper, MachineInstr &MI) {
+  const LLT S16 = LLT::scalar(16), S32 = LLT::scalar(32);
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+  const auto [DstReg, LHSReg, RHSReg] = MI.getFirst3Regs();
+  const LLT Ty = MRI.getType(DstReg);
+  assert((Ty == S32 || Ty == S16) && "Expected a float or bfloat");
+  const unsigned Opc = MI.getOpcode();
+  const bool IsMax =
+      Opc == TargetOpcode::G_FMAXNUM || Opc == TargetOpcode::G_FMAXIMUM;
+  const bool PropagatesNaN =
+      Opc == TargetOpcode::G_FMINIMUM || Opc == TargetOpcode::G_FMAXIMUM;
+
+  auto C = [&](uint32_t V) { return MIRBuilder.buildConstant(S32, V); };
+  auto AsFloatBits = [&](Register R) -> Register {
+    if (Ty == S32)
+      return R;
+    return MIRBuilder.buildShl(S32, MIRBuilder.buildAnyExt(S32, R), C(16))
+        .getReg(0);
+  };
+  const Register A = AsFloatBits(LHSReg);
+  const Register B = AsFloatBits(RHSReg);
+
+  auto Key = [&](Register X) {
+    auto Sign = MIRBuilder.buildAShr(S32, X, C(31));
+    return MIRBuilder.buildXor(S32, X,
+                               MIRBuilder.buildAnd(S32, Sign, C(0x7fffffff)));
+  };
+  auto Pick = MIRBuilder.buildICmp(
+      IsMax ? CmpInst::ICMP_SGT : CmpInst::ICMP_SLT, S32, Key(A), Key(B));
+  Register Res = MIRBuilder.buildSelect(S32, Pick, A, B).getReg(0);
+
+  if (!MI.getFlag(MachineInstr::FmNoNans)) {
+    auto IsNaN = [&](Register X) {
+      return MIRBuilder.buildICmp(CmpInst::ICMP_UGT, S32,
+                                  MIRBuilder.buildAnd(S32, X, C(0x7fffffff)),
+                                  C(0x7f800000));
+    };
+    auto Quiet = [&](Register X) {
+      return MIRBuilder.buildOr(S32, X, C(0x400000));
+    };
+    auto Select = [&](auto Cond, auto T) {
+      Res = MIRBuilder.buildSelect(S32, Cond, T, Res).getReg(0);
+    };
+    if (PropagatesNaN) {
+      Select(IsNaN(B), Quiet(B));
+      Select(IsNaN(A), Quiet(A));
+    } else {
+      auto IsSNaN = [&](Register X) {
+        auto QuietBitClear = MIRBuilder.buildICmp(
+            CmpInst::ICMP_EQ, S32, MIRBuilder.buildAnd(S32, X, C(0x400000)),
+            C(0));
+        return MIRBuilder.buildAnd(S32, IsNaN(X), QuietBitClear);
+      };
+      Select(IsNaN(B), A);
+      Select(IsNaN(A), B);
+      Select(IsSNaN(B), Quiet(B));
+      Select(IsSNaN(A), Quiet(A));
+    }
+  }
+
+  if (Ty == S32) {
+    MIRBuilder.buildCopy(DstReg, Res);
+  } else {
+    MIRBuilder.buildTrunc(DstReg, MIRBuilder.buildLShr(S32, Res, C(16)));
+  }
+  MI.eraseFromParent();
+  return true;
+}
+
+/// G_FMINNUM, G_FMAXNUM, G_FMINIMUM or G_FMAXIMUM of the float or bfloat lanes
+/// of A and B, one 512-bit vector each. Flipping the magnitude bits of a
+/// negative float gives an integer that orders like the float, with -0.0
+/// below +0.0 and subnormals in place; the larger or smaller key picks the
+/// lane. VMAX_LT.bf16 and VMIN_GE.bf16 order bfloat lanes the same way, and
+/// return A when either lane is a NaN. NaNs are then handled as the LangRef
+/// asks: minnum and maxnum return the other operand for a quiet NaN and a
+/// quiet NaN for a signaling one, minimum and maximum return a quiet NaN for
+/// any NaN.
+static Register buildFMinMaxLanes(FloatLanes &L, unsigned Opc, bool NoNaNs,
+                                  Register A, Register B) {
+  const bool IsMax =
+      Opc == TargetOpcode::G_FMAXNUM || Opc == TargetOpcode::G_FMAXIMUM;
+  const bool PropagatesNaN =
+      Opc == TargetOpcode::G_FMINIMUM || Opc == TargetOpcode::G_FMAXIMUM;
+  Register Res;
+  if (L.NumLanes == 32) {
+    Res = L.bfloatMinMax(IsMax, A, B);
+  } else {
+    auto Key = [&](Register X) {
+      return L.select(L.isNegative(X), L.bxor(X, L.splat(L.MagBits)), X);
+    };
+    const Register ALess = L.lt(Key(A), Key(B));
+    Res = IsMax ? L.select(ALess, B, A) : L.select(ALess, A, B);
+  }
+  if (NoNaNs)
+    return Res;
+  const Register NaNA = L.isNaN(A), NaNB = L.isNaN(B);
+  if (PropagatesNaN) {
+    Res = L.select(NaNB, L.quiet(B), Res);
+    return L.select(NaNA, L.quiet(A), Res);
+  }
+  Res = L.select(NaNB, A, Res);
+  Res = L.select(NaNA, B, Res);
+  Res = L.select(L.isSNaN(B), L.quiet(B), Res);
+  return L.select(L.isSNaN(A), L.quiet(A), Res);
+}
+
+// G_FMINNUM, G_FMAXNUM, G_FMINIMUM and G_FMAXIMUM. A 512-bit vector of float
+// or bfloat lanes is computed with vector instructions on its bit patterns, a
+// 256-bit one padded to 512 bits, and a scalar with scalar instructions.
+bool AIELegalizerHelper::legalizeG_FMIN_G_FMAX(LegalizerHelper &Helper,
+                                               MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const auto [DstReg, DstTy, LHSReg, LHSTy, RHSReg, RHSTy] =
+      MI.getFirst3RegLLTs();
+  if (!DstTy.isVector())
+    return legalizeScalarFMinMax(Helper, MI);
+  const bool NoNaNs = MI.getFlag(MachineInstr::FmNoNans);
+  if (DstTy.getSizeInBits() == 256) {
+    // Padded to 512 bits; the result is the low half.
+    MachineRegisterInfo &MRI = *MIRBuilder.getMRI();
+    const LLT WideTy = DstTy.multiplyElements(2);
+    FloatLanes L(MIRBuilder, *ST.getInstrInfo(), WideTy);
+    const Register Wide = buildFMinMaxLanes(L, MI.getOpcode(), NoNaNs,
+                                            padTo512(MIRBuilder, LHSReg),
+                                            padTo512(MIRBuilder, RHSReg));
+    MIRBuilder.buildUnmerge({DstReg, MRI.createGenericVirtualRegister(DstTy)},
+                            Wide);
+    MI.eraseFromParent();
+    return true;
+  }
+  FloatLanes L(MIRBuilder, *ST.getInstrInfo(), DstTy);
+  MIRBuilder.buildCopy(
+      DstReg, buildFMinMaxLanes(L, MI.getOpcode(), NoNaNs, LHSReg, RHSReg));
+  MI.eraseFromParent();
+  return true;
+}
+
+// G_VECREDUCE_FMIN, G_VECREDUCE_FMAX, G_VECREDUCE_FMINIMUM and
+// G_VECREDUCE_FMAXIMUM of a 256-, 512- or 1024-bit vector of float or bfloat
+// lanes. A 1024-bit vector folds its two halves; a 256-bit one is put twice
+// into a 512-bit vector, which leaves the result unchanged. The 512-bit vector
+// then folds with itself rotated by VSHIFT, by half its width and less each
+// time, until lane 0 holds the result. The fast-math flags carry over to each
+// step.
+bool AIELegalizerHelper::legalizeG_VECREDUCE_FMIN_G_VECREDUCE_FMAX(
+    LegalizerHelper &Helper, MachineInstr &MI) const {
+  MachineIRBuilder &MIRBuilder = Helper.MIRBuilder;
+  const AIEBaseInstrInfo &TII = *ST.getInstrInfo();
+  const auto [DstReg, DstTy, SrcReg, SrcTy] = MI.getFirst2RegLLTs();
+  const unsigned EltBits = SrcTy.getScalarSizeInBits();
+  const LLT PartTy = LLT::fixed_vector(512 / EltBits, EltBits);
+  unsigned Opc;
+  switch (MI.getOpcode()) {
+  case TargetOpcode::G_VECREDUCE_FMIN:
+    Opc = TargetOpcode::G_FMINNUM;
+    break;
+  case TargetOpcode::G_VECREDUCE_FMAX:
+    Opc = TargetOpcode::G_FMAXNUM;
+    break;
+  case TargetOpcode::G_VECREDUCE_FMINIMUM:
+    Opc = TargetOpcode::G_FMINIMUM;
+    break;
+  case TargetOpcode::G_VECREDUCE_FMAXIMUM:
+    Opc = TargetOpcode::G_FMAXIMUM;
+    break;
+  default:
+    llvm_unreachable("Expected a float min or max reduction");
+  }
+  const bool NoNaNs = MI.getFlag(MachineInstr::FmNoNans);
+  FloatLanes L(MIRBuilder, TII, PartTy);
+  Register Acc = SrcReg;
+  if (SrcTy.getSizeInBits() == 1024) {
+    auto Parts = MIRBuilder.buildUnmerge(PartTy, SrcReg);
+    Acc = buildFMinMaxLanes(L, Opc, NoNaNs, Parts.getReg(0), Parts.getReg(1));
+  } else if (SrcTy.getSizeInBits() == 256) {
+    Acc = MIRBuilder.buildConcatVectors(PartTy, {SrcReg, SrcReg}).getReg(0);
+  }
+  for (unsigned Bytes = 32; Bytes >= EltBits / 8; Bytes /= 2) {
+    const Register Shifted =
+        MIRBuilder
+            .buildInstr(TII.getGenericVShiftOpcode(), {PartTy},
+                        {Acc, Acc, L.scalar(Bytes)})
+            .getReg(0);
+    Acc = buildFMinMaxLanes(L, Opc, NoNaNs, Acc, Shifted);
+  }
+  MIRBuilder.buildExtractVectorElementConstant(DstReg, Acc, 0);
   MI.eraseFromParent();
   return true;
 }
