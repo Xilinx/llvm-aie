@@ -18,6 +18,7 @@
 #include "llvm/CodeGen/GlobalISel/GenericMachineInstrs.h"
 #include "llvm/CodeGen/GlobalISel/LegalizerInfo.h"
 #include "llvm/CodeGen/TargetOpcodes.h"
+#include "llvm/IR/IntrinsicsAIE2PS.h"
 #include "llvm/Support/MathExtras.h"
 
 using namespace llvm;
@@ -269,9 +270,13 @@ AIE2PSLegalizerInfo::AIE2PSLegalizerInfo(const AIE2PSSubtarget &ST)
   // multiple parts. We also explicitly mark S16 -> S32 ZEXT as artificially
   // legal because of G_ICMP, but this operation is removed by
   // postlegalizer combiner.
+  // Vectors of s8 widen to s16 with VUNPACK, 256 or 512 bits of them at once.
+  const std::initializer_list<std::pair<LLT, LLT>> UnpackTypes = {
+      {V32S16, V32S8}, {V64S16, V64S8}};
   getActionDefinitionsBuilder(G_ZEXT)
       .legalFor({{S32, S20}, {S32, S16}})
       .customIf(all(typeIs(0, V2S16), typeIs(1, V2S8)))
+      .customFor(UnpackTypes)
       .clampScalar(0, S32, S32);
 
   // A packed sub-register vector such as <2 x s8> reaches its scalar form
@@ -279,9 +284,11 @@ AIE2PSLegalizerInfo::AIE2PSLegalizerInfo(const AIE2PSSubtarget &ST)
   getActionDefinitionsBuilder(G_ANYEXT)
       .legalFor({{S32, S20}, {S32, S16}})
       .customIf(all(typeIs(0, V2S16), typeIs(1, V2S8)))
+      .customFor(UnpackTypes)
       .clampScalar(0, S32, S32);
   getActionDefinitionsBuilder(G_SEXT)
       .legalFor({{S32, S20}})
+      .customFor(UnpackTypes)
       .clampScalar(0, S32, S32);
   // FIXME: (s|z|any)ext s20 to s64 is broken.
 
@@ -936,7 +943,12 @@ bool AIE2PSLegalizerInfo::legalizeCustom(
     return AIEHelper.legalizeG_CONCAT_VECTORS(Helper, MI);
   case TargetOpcode::G_ANYEXT:
   case TargetOpcode::G_ZEXT:
-    return AIEHelper.legalizeG_ZEXT_G_ANYEXT(Helper, MI);
+  case TargetOpcode::G_SEXT:
+    if (Helper.MIRBuilder.getMRI()->getType(MI.getOperand(1).getReg()) == V2S8)
+      return AIEHelper.legalizeG_ZEXT_G_ANYEXT(Helper, MI);
+    return AIEHelper.legalizeVectorExtendS8ToS16(
+        Helper, MI, Intrinsic::aie2ps_unpack_I512_I16_I8,
+        Intrinsic::aie2ps_unpack_I1024_I16_I8);
   case TargetOpcode::G_ADD:
   case TargetOpcode::G_SUB:
   case TargetOpcode::G_AND:
