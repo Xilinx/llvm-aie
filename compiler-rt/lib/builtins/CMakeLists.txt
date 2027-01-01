@@ -490,6 +490,7 @@ set (aie2_SOURCES
 
 set(aie2p_SOURCES
   ${aie2_GENERIC_SOURCES}
+  udivmoddi4.c
   aie2p/divsi3.c
   aie2p/modsi3.c
   aie2p/udivsi3.c
@@ -498,6 +499,7 @@ set(aie2p_SOURCES
 
 set(aie2ps_SOURCES
   ${aie2_GENERIC_SOURCES}
+  udivmoddi4.c
   aie2ps/divsi3.c
   aie2ps/modsi3.c
   aie2ps/udivsi3.c
@@ -506,6 +508,7 @@ set(aie2ps_SOURCES
 
 set(aie4_SOURCES
   ${aie2_GENERIC_SOURCES}
+  udivmoddi4.c
   aie4/divsi3.c
   aie4/modsi3.c
   aie4/udivsi3.c
