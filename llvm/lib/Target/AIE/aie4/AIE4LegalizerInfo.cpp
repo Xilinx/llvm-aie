@@ -545,6 +545,10 @@ AIE4LegalizerInfo::AIE4LegalizerInfo(const AIE4Subtarget &ST) : AIEHelper(ST) {
       .widenScalarToNextPow2(0, 32)
       .clampScalar(0, S32, S32);
 
+  // llvm.scmp / llvm.ucmp: two compares and the difference of their results.
+  // Vectors are left out: their lowering selects with a vector condition.
+  getActionDefinitionsBuilder({G_SCMP, G_UCMP}).lowerIf(isScalar(0));
+
   getActionDefinitionsBuilder({G_FRAME_INDEX, G_GLOBAL_VALUE}).legalFor({P0});
 
   getActionDefinitionsBuilder(G_INTTOPTR)
